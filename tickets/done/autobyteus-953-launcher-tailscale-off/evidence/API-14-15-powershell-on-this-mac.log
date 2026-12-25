@@ -1,0 +1,21 @@
+# API-14 and API-15: PowerShell launcher under a temporary PowerShell 7.7.1 on this Mac; API-14 the base 6a569d8bd7 launcher, API-15 the ticket's (5870c875c9) address functions; fake Docker (scripts/tests/windows/docker.ps1)
+# script: evidence/probes/mac_pwsh.ps1; 2026-12-25 09:06; no real address is printed. Look for: PASS / FAIL lines and RESULT.
+== API-14: the installed PowerShell launcher of the base commit, revision 3 published ==
+PASS  docker resolves to the tests' fake
+$ autobyteus-docker.ps1 (base) new-container --image autobyteus/test --tag v1  -> exit 0
+$ autobyteus-docker.ps1 (base) status  -> exit 0
+    | [AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 3; this one is 2). Reinstall it: powershell -NoProfile -ExecutionPolicy Bypass -Command "irm http://127.0.0.1:48955/autobyteus-docker.ps1 | iex; autobyteus-docker install"
+PASS  status: one notice with the install command
+$ autobyteus-docker.ps1 (base) upgrade --all  -> exit 0
+    | [AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 3; this one is 2). Reinstall it: powershell -NoProfile -ExecutionPolicy Bypass -Command "irm http://127.0.0.1:48955/autobyteus-docker.ps1 | iex; autobyteus-docker install"
+PASS  upgrade: one notice with the install command
+
+== API-15: the ticket's PowerShell address check, this Mac's real Tailscale CLI (switched off) and real sockets ==
+real CLI: ip -4 exit 0; answered a 100.x address: True
+PASS  the CLI names the address while Tailscale is off
+PASS  Test-ComputerHasAddress: that address -> false (nothing can bind to it)
+PASS  Get-HostTailscaleAddress returns nothing
+PASS  Test-ComputerHasAddress: an address this Mac has -> true
+PASS  Test-ComputerHasAddress: an address it does not have (192.0.2.10) -> false
+RESULT all checks passed
+-> exit 0

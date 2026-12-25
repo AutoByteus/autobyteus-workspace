@@ -1,0 +1,10 @@
+case: API-D02 (round 2)
+command: env -i PATH HOME=<temp> TMPDIR COREPACK_HOME=<user cache> node_modules/.bin/vitest run tests/integration/desktop-control/desktop-control-composition.integration.test.ts --no-watch
+commit: 4bb04b313e (code 62359603f4; server dist rebuilt before this run)
+environment: this host, Node v22.23.2, env -i
+date: 2026-12-24 15:33
+
+ ✓ tests/integration/desktop-control/desktop-control-composition.integration.test.ts (2 tests) 23ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0

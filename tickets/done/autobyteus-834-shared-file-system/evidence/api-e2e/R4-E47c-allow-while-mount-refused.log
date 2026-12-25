@@ -1,0 +1,29 @@
+# check: E47
+# command: third run: fresh Don't Allow; System Settings opened and AutoByteus expanded first; Disconnect, Connect; Network Volumes on at once
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:30 CET
+
+## Disconnect
+22:31:34.303 pressed 1798151494133 answered +224 ms
+## Connect
+22:31:34.836 pressed 1798151494780 answered +112 ms
+## after allowing
+22:31:51.702 Shared from other computers
+projectsConnected
+/Volumes/autobyteus-files/projects
+office · 9 GB free
+Copy path
+Disconnect
+Shared from this computer
+## mount watcher
+1798151494229 not-mounted folder mode 555 doors=1 17649
+1798151494384 not-mounted folder mode 555 doors=0 
+1798151495141 allow-switch-click
+1798151499885 not-mounted folder mode 555 doors=1 19701
+1798151499964 mounted #9 folder doors=1 19701
+1798151502243 later-click
+## macOS log
+2026-12-24 22:31:34.194 Df diskarbitrationd[118:dbc4] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 22:31:34.196 Df diskarbitrationd[118:dbc4] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:31:34.799 E  kernel[0:f464] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(19559) deny(1) file-mount /Volumes/autobyteus-files/projects

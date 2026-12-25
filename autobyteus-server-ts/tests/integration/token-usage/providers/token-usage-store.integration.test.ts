@@ -1,16 +1,22 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
 import { configureTokenUsageCapability } from "../../../../src/token-usage/providers/token-usage-capability.js";
-import {
-  buildCurrentTokenUsagePayload,
-  createCurrentTokenUsageTestHarness,
-} from "../../../helpers/token-usage-run-record-fixtures.js";
+import { RunUsageStatisticsProvider } from "../../../../src/token-usage/providers/statistics-provider.js";
+import { AgentTokenUsageSummaryService } from "../../../../src/token-usage/services/agent-token-usage-summary-service.js";
+import { buildCurrentTokenUsagePayload, createCurrentTokenUsageTestHarness } from "../../../helpers/token-usage-run-record-fixtures.js";
 
 const runIds = new Set<string>();
 const remember = (runId: string): string => {
   runIds.add(runId);
   return runId;
 };
+type Usage = NonNullable<Parameters<typeof buildCurrentTokenUsagePayload>[0]>;
+const store = () => createCurrentTokenUsageTestHarness(rootPrismaClient).store;
+const record = (usage: Usage) => store().recordObservation({ ...buildCurrentTokenUsagePayload(usage), billing: "per_token" });
+const summaryOf = (runId: string, delegated: string[][] = []) => new AgentTokenUsageSummaryService({
+  agents: { ownAgentsOf: async () => ({ agentRunIds: [], teamRunIds: [] }), agentRunIdsDelegatedBy: async (id) => id === runId ? delegated : [] },
+  store: store(),
+}).getAgentSummary(runId);
 
 beforeAll(async () => {
   await shutdownPrisma();
@@ -28,193 +34,75 @@ afterAll(async () => {
   await shutdownPrisma();
 });
 
-describe("TokenUsageRunStore", () => {
-  it("summarizes exact current components, costs, context, and report count without an event list", async () => {
+describe("token usage as stored and read back", () => {
+  it("the summary read back is the one the live event carried: tokens, costs, prices and context", async () => {
     const runId = remember("current-store-components");
-    const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId,
-      inputTokens: 115_908,
-      standardInputTokens: 13_444,
-      cacheReadTokens: 102_464,
-      outputTokens: 5_979,
-      inputCost: 0.31248,
-      outputCost: 0.167412,
-      totalCost: 0.479892,
-      inputPricePerMillion: 8,
-      outputPricePerMillion: 28,
-      currency: "CNY",
-      pricingPolicyKey: "catalog:glm:glm-5.2:bigmodel-cn",
-      latestPromptTokens: 13_206,
-      effectiveContextWindowTokens: 1_000_000,
-      contextWindowUsagePercent: 1.3206,
-    }));
+    const live = await record({
+      runId, inputTokens: 115_908, standardInputTokens: 13_444, cacheReadTokens: 102_464, outputTokens: 5_979,
+      inputCost: 0.31248, outputCost: 0.167412, totalCost: 0.479892, inputPricePerMillion: 8, outputPricePerMillion: 28,
+      latestPromptTokens: 13_206, effectiveContextWindowTokens: 1_000_000, contextWindowUsagePercent: 1.3206,
+    });
 
-    const summary = await store.getAgentRunSummary(runId);
+    const summary = await summaryOf(runId);
+    expect(summary).toEqual(live.run_summary_after_event);
     expect(summary).toMatchObject({
-      run_id: runId,
-      gross_input_tokens: 115_908,
-      standard_input_tokens: 13_444,
-      cache_read_input_tokens: 102_464,
-      output_tokens: 5_979,
-      total_tokens: 121_887,
-      cache_state: "positive",
-      estimated_api_input_cost: 0.31248,
-      estimated_api_output_cost: 0.167412,
-      estimated_api_total_cost: 0.479892,
-      currency: "CNY",
-      api_cost_status: "estimated",
-      latest_prompt_tokens: 13_206,
-      effective_context_window_tokens: 1_000_000,
-      context_window_usage_percent: 1.3206,
-      usage_report_count: 1,
+      run_id: runId, model_call_count: 1, gross_input_tokens: 115_908, standard_input_tokens: 13_444, cache_read_input_tokens: 102_464, output_tokens: 5_979,
+      cache_state: "positive", billed_cost: 0.479892, unpriced_tokens: 0,
+      latest_prompt_tokens: 13_206, effective_context_window_tokens: 1_000_000, context_window_usage_percent: 1.3206,
+      runtime_models: [{ runtime_kind: "autobyteus", model_display_name: "gpt-test", billing: "per_token", key: null, price_status: "priced",
+        estimated_api_input_cost: 0.31248, estimated_api_output_cost: 0.167412, estimated_api_total_cost: 0.479892,
+        unit_prices: { output: { status: "single", price_per_million: 28 } } }],
     });
     expect(summary.cache_read_input_token_rate).toBeCloseTo(102_464 / 115_908, 8);
-    expect(await rootPrismaClient.tokenUsageRunRecord.count({ where: { runId } })).toBe(1);
   });
 
-  it("keeps exact token totals but reports mixed currency and unit-price semantics truthfully", async () => {
-    const runId = remember("current-store-mixed-pricing");
-    const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId,
-      eventId: "usd-price",
-      inputTokens: 10,
-      outputTokens: 5,
-      inputCost: 0.0005,
-      outputCost: 0.0005,
-      reasoningTokens: 2,
-      reasoningCost: 0.0004,
-      totalCost: 0.001,
-      currency: "USD",
-      inputPricePerMillion: 5,
-      outputPricePerMillion: 30,
-    }));
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId,
-      eventId: "cny-price",
-      inputTokens: 3,
-      outputTokens: 7,
-      inputCost: 0.01,
-      outputCost: 0.01,
-      reasoningTokens: 4,
-      reasoningCost: 0.01,
-      totalCost: 0.02,
-      currency: "CNY",
-      inputPricePerMillion: 6,
-      outputPricePerMillion: 30,
-    }));
-
-    const summary = await store.getAgentRunSummary(runId);
-    expect(summary.gross_input_tokens).toBe(13);
-    expect(summary.output_tokens).toBe(12);
-    expect(summary.reasoning_output_tokens).toBe(6);
-    expect.soft(summary.currency).toBeNull();
-    expect.soft(summary.api_cost_status).toBe("mixed");
-    expect.soft(summary.estimated_api_input_cost).toBeNull();
-    expect.soft(summary.estimated_api_total_cost).toBeNull();
-    expect.soft(summary.unit_prices.standard_input).toEqual({ status: "mixed", price_per_million: null });
-    expect.soft(summary.unit_prices.output).toEqual({ status: "mixed", price_per_million: null });
-  });
-
-  it("stores standalone, direct, nested, and delegated runs once and sums only concrete team rows", async () => {
-    const rootTeamRunId = "root-team-current-store";
-    const standaloneRunId = remember("standalone-current-store");
-    const teamRunIds = [
-      remember("direct-member-a"),
-      remember("direct-member-b"),
-      remember("nested-member"),
-      remember("delegated-agent"),
-    ];
-    const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId: standaloneRunId,
-      inputTokens: 2,
-      outputTokens: 1,
-      agentName: "Standalone",
-    }));
-    for (const [index, runId] of teamRunIds.entries()) {
-      await store.recordObservation(buildCurrentTokenUsagePayload({
-        runId,
-        rootTeamRunId,
-        taskId: index === 3 ? "delegated-task" : null,
-        inputTokens: index + 1,
-        outputTokens: 1,
-        agentName: ["Direct A", "Direct B", "Nested", "Delegated"][index],
-      }));
-    }
-
-    const root = await store.getTeamRunSummary(rootTeamRunId);
-    expect(root.run_id).toBe(rootTeamRunId);
-    expect(root.gross_input_tokens).toBe(1 + 2 + 3 + 4);
-    expect(root.output_tokens).toBe(4);
-    expect(root.usage_report_count).toBe(4);
-    expect(await rootPrismaClient.tokenUsageRunRecord.count({
-      where: { OR: [{ runId: standaloneRunId }, { rootTeamRunId }] },
-    })).toBe(5);
-    expect(await rootPrismaClient.tokenUsageRunRecord.count({ where: { runId: rootTeamRunId } })).toBe(0);
-
-    const member = await store.getTeamMemberSummary({ rootTeamRunId, agentRunId: teamRunIds[2]! });
-    expect(member.gross_input_tokens).toBe(3);
-    const mismatched = await store.getTeamMemberSummary({ rootTeamRunId: "other-root", agentRunId: teamRunIds[2]! });
-    expect(mismatched.gross_input_tokens).toBe(0);
-    const standalone = await store.getAgentRunSummary(standaloneRunId);
-    expect(standalone.gross_input_tokens).toBe(2);
-  });
-
-  it("rolls a standalone run up over its children once each, keeping the host's context and model (REQ-006)", async () => {
-    const agentRunId = remember("standalone-rollup-host");
-    const collaborator = remember("standalone-rollup-collaborator");
-    const copy = remember("standalone-rollup-copy");
-    const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId: agentRunId, inputTokens: 100, outputTokens: 10, agentName: "Host",
-      latestPromptTokens: 1_000, effectiveContextWindowTokens: 10_000, contextWindowUsagePercent: 10,
-    }));
-    // The children report later, so their records are the newest overall.
-    await store.recordObservation(buildCurrentTokenUsagePayload({
-      runId: collaborator, inputTokens: 20, outputTokens: 2, agentName: "Collaborator",
-      latestPromptTokens: 9_000, effectiveContextWindowTokens: 10_000, contextWindowUsagePercent: 90,
-    }));
-    await store.recordObservation(buildCurrentTokenUsagePayload({ runId: copy, inputTokens: 3, outputTokens: 1, agentName: "Copy" }));
-
-    const summary = await store.getStandaloneRunSummary({
-      agentRunId,
-      // A repeated ID and an ID without a record (a child that never reported) are harmless.
-      childAgentRunIds: [collaborator, copy, collaborator, "standalone-rollup-never-reported"],
+  it("adds the runs an agent delegated once each, also one that never reported, and keeps the agent's own context", async () => {
+    const [host, collaborator, copy] = ["rollup-host", "rollup-collaborator", "rollup-copy"].map(remember);
+    await record({ runId: host!, inputTokens: 100, outputTokens: 10, latestPromptTokens: 1_000, effectiveContextWindowTokens: 10_000, contextWindowUsagePercent: 10 });
+    // They report later, so theirs are the newest readings overall.
+    await record({ runId: collaborator!, inputTokens: 20, outputTokens: 2, latestPromptTokens: 9_000, contextWindowUsagePercent: 90 });
+    await record({ runId: copy!, inputTokens: 3, outputTokens: 1 });
+    expect(await summaryOf(host!, [[collaborator!, copy!], ["rollup-never-reported"]])).toMatchObject({
+      run_id: host, gross_input_tokens: 123, output_tokens: 13, model_call_count: 3, delegated_run_count: 1,
+      latest_prompt_tokens: 1_000, context_window_usage_percent: 10,
     });
-    expect(summary).toMatchObject({
-      run_id: agentRunId,
-      gross_input_tokens: 100 + 20 + 3,
-      output_tokens: 10 + 2 + 1,
-      usage_report_count: 3,
-      latest_prompt_tokens: 1_000,
-      context_window_usage_percent: 10,
-    });
-    const exact = await Promise.all([agentRunId, collaborator, copy].map((runId) => store.getAgentRunSummary(runId)));
-    expect(summary.total_tokens).toBe(exact.reduce((sum, item) => sum + item.total_tokens, 0));
+  });
+});
 
-    const alone = await store.getStandaloneRunSummary({ agentRunId, childAgentRunIds: [] });
-    expect(alone).toEqual(await store.getAgentRunSummary(agentRunId));
+describe("Run Statistics: the runs that had usage in the period (C-6)", () => {
+  const at = (observedAt: string) => ({ observedAt });
+  const statistics = () => new RunUsageStatisticsProvider(store());
+
+  it("lists a run by the days it was used, with the usage of its whole life", async () => {
+    const runId = remember("statistics-agent");
+    await record({ runId, ...at("2032-05-31T23:59:59.000Z"), runCreatedAt: "2032-05-30T08:00:00.000Z", agentName: "Research Agent", inputTokens: 100, totalCost: 1 });
+    await record({ runId, ...at("2032-06-02T10:00:00.000Z"), inputTokens: 10, totalCost: 0.5 });
+    remember("statistics-older");
+    await record({ runId: "statistics-older", ...at("2032-05-31T10:00:00.000Z") });
+
+    const { rows } = await statistics().getRunsInPeriod("2032-06-01", "2032-06-02");
+    expect(rows).toMatchObject([{ rowId: `agent:${runId}`, rowKind: "AGENT_RUN", displayName: "Research Agent",
+      createdAt: "2032-05-30T08:00:00.000Z", createdTimeSource: "RUN_HISTORY",
+      figures: { gross_input_tokens: 110, billed_cost: 1.5, runtime_models: [{ model_display_name: "gpt-test" }] }, children: [] }]);
+    expect((await statistics().getRunsInPeriod("2032-06-01", "2032-06-01")).rows).toEqual([]);
   });
 
-  it("CR-461-004: rolls a team (or org) run up over the runs delegated from it, once each, keeping its own identity and context", async () => {
-    const rootTeamRunId = "rollup-team";
-    const member = remember("rollup-team-member");
-    const delegatedAgent = remember("rollup-delegated-agent");
-    const delegatedTeamMember = remember("rollup-delegated-team-member");
-    const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
-    await store.recordObservation(buildCurrentTokenUsagePayload({ runId: member, rootTeamRunId, inputTokens: 100, outputTokens: 10,
-      agentName: "Member", latestPromptTokens: 1_000, effectiveContextWindowTokens: 10_000, contextWindowUsagePercent: 10 }));
-    // A delegated agent run (its own root) and a member of a delegated team run (its own root team), reporting later.
-    await store.recordObservation(buildCurrentTokenUsagePayload({ runId: delegatedAgent, inputTokens: 20, outputTokens: 2, agentName: "Delegated",
-      latestPromptTokens: 9_000, effectiveContextWindowTokens: 10_000, contextWindowUsagePercent: 90 }));
-    await store.recordObservation(buildCurrentTokenUsagePayload({ runId: delegatedTeamMember, rootTeamRunId: "rollup-delegated-team",
-      inputTokens: 3, outputTokens: 1, agentName: "Delegated team member" }));
+  it("lists a Team whole when any member was used in the period: its members' figures add up to it", async () => {
+    const [designer, engineer] = ["statistics-designer", "statistics-engineer"].map(remember);
+    const team = { rootTeamRunId: "statistics-team", teamName: "Team New", runSummary: "Build a feature" };
+    await record({ ...team, runId: designer!, memberDisplayName: "Solution Designer", ...at("2032-06-29T10:05:00.000Z"), inputTokens: 100, totalCost: 1.1 });
+    await record({ ...team, runId: engineer!, memberDisplayName: "Implementation Engineer", ...at("2032-07-03T10:10:00.000Z"), inputTokens: 50, totalCost: 0.55 });
 
-    const summary = await store.getTeamRunSummary(rootTeamRunId, [delegatedAgent, delegatedTeamMember, delegatedAgent, member, "never-reported"]);
-    expect(summary).toMatchObject({ run_id: rootTeamRunId, root_team_run_id: rootTeamRunId, gross_input_tokens: 100 + 20 + 3,
-      output_tokens: 10 + 2 + 1, usage_report_count: 3, latest_prompt_tokens: 1_000, context_window_usage_percent: 10 });
-    expect(await store.getTeamRunSummary(rootTeamRunId)).toMatchObject({ gross_input_tokens: 100, usage_report_count: 1 });
+    const { rows } = await statistics().getRunsInPeriod("2032-07-01", "2032-07-31");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ rowId: "team:statistics-team", rowKind: "TEAM_RUN", runId: null, displayName: "Team New", figures: { gross_input_tokens: 150 } });
+    expect(rows[0]!.figures.billed_cost).toBeCloseTo(1.65, 10);
+    expect(rows[0]!.children.map((member) => [member.displayName, member.rowKind, member.figures.gross_input_tokens]).sort())
+      .toEqual([["Implementation Engineer", "MEMBER_RUN", 50], ["Solution Designer", "MEMBER_RUN", 100]]);
+  });
+
+  it("refuses a day that is none and a period that ends before it starts", async () => {
+    await expect(statistics().getRunsInPeriod("2032-02-31", "2032-03-01")).rejects.toThrow("TOKEN_USAGE_STATISTICS_DATE_INVALID:startDate");
+    await expect(statistics().getRunsInPeriod("2032-03-02", "2032-03-01")).rejects.toThrow("TOKEN_USAGE_STATISTICS_PERIOD_INVALID");
   });
 });

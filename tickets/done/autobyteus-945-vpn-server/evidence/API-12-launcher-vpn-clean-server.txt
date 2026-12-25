@@ -1,0 +1,82 @@
+Case: API-12 — vpn on a clean server with a real Docker (UC-001; AC-001 Linux, AC-008, AC-012)
+Date: 2026-12-24 19:45 CET
+Commit: cc20fff3ef (code = 286e4de772); program 0c66797; extensions b878fef
+Environment: own Linux VM (Ubuntu 24.04 arm64, Docker 29.1.3); image = fresh build (API-10) + lab catalog/program/CA overrides; lookup names answered by a lab stand-in (public address 203.0.113.10)
+Command (in the VM, from the commit export): bash scripts/public/docker/autobyteus-docker.sh vpn --image localhost:5000/autobyteus-server:945-api
+
+--- server before (interfaces, containers)
+--- before
+lo
+eth0
+lima0
+docker0
+lab0
+o0
+vethc6fc193
+registry registry:2
+
+--- command output (codes redacted), exit 0
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+945-api: Pulling from autobyteus-server
+Digest: sha256:f018dca29d34696bfe3651c447321152852870b975cd468b4936c9f1851e7078
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api
+localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<join code redacted>
+Valid once, until 2026-12-24T19:14:40Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<access code redacted>
+Valid once, until 2026-12-24T19:14:40.587Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51820 in your provider's firewall.
+
+--- server's interfaces now (veth* = Docker's own for containers)
+lo
+eth0
+lima0
+docker0
+lab0
+o0
+vethc6fc193
+veth0fc2925
+--- published ports
+8000/tcp -> 127.0.0.1:8001
+51820/udp -> 0.0.0.0:51820
+51820/udp -> [::]:51820
+--- interfaces inside the node's container
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0@if47        UP             6e:ba:6a:52:49:41 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+--- tun device in the container
+ls: cannot access '/dev/net/tun': No such file or directory
+--- the VPN program
+root         696 /home/autobyteus/data/extensions/private-network-autobyteus/data/program/autobyteus-vpn --state-dir /home/autobyteus/data/extensions/private-network-autobyteus/data/state --caller-socket <socket>
+root         757 sh -c ps -eo user,pid,args | grep "[a]utobyteus-vpn" | sed "s/--caller-socket <socket>
+Uid:	0	0	0	0
+CapEff:	00000000a82425fb
+Uid:	0	0	0	0
+CapEff:	00000000a82425fb
+--- listeners in the container
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+udp   UNCONN 0      0            0.0.0.0:51820      0.0.0.0:*          
+udp   UNCONN 0      0               [::]:51820         [::]:*          
+tcp   LISTEN 0      5            0.0.0.0:9223       0.0.0.0:*          
+tcp   LISTEN 0      511        127.0.0.1:40391      0.0.0.0:*          
+tcp   LISTEN 0      4096       127.0.0.1:37159      0.0.0.0:*          
+tcp   LISTEN 0      511        127.0.0.1:36577      0.0.0.0:*          
+tcp   LISTEN 0      5            0.0.0.0:5900       0.0.0.0:*          
+tcp   LISTEN 0      100          0.0.0.0:6080       0.0.0.0:*          
+tcp   LISTEN 0      10         127.0.0.1:9222       0.0.0.0:*          
+tcp   LISTEN 0      511          0.0.0.0:8000       0.0.0.0:*          
+tcp   LISTEN 0      5               [::]:5900          [::]:*          
+--- lookup stand-in calls
+2
+2026-12-24T19:44:39 lookup checkip.amazonaws.com from 172.17.0.3 -> 203.0.113.10
+2026-12-24T19:44:39 lookup checkip.amazonaws.com from 172.17.0.3 -> 203.0.113.10
+
+--- the published HTTP port 127.0.0.1:8001: from the Mac (outside the server) curl gives 000 (refused), from inside the server 200
+--- address the access code names (decoded, setup code not shown)
+{"nodeId": "srv_bWyMNTrdAj_uXDiH4sd4cH5u7-Y0bAZH", "address": "10.94.0.1:8000", "setupCode": "<redacted>", "expiresAt": "2026-12-24T19:14:40.587Z"}

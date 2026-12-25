@@ -38,6 +38,8 @@ import {
   type CapturedCall,
   type Json,
 } from "../../helpers/native-runtime-live-harness.js";
+import type { TokenUsageRunSummaryGraphql } from "../../../../src/api/graphql/types/token-usage-stats.js";
+import { onlyRuntimeModel, tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 
 const ENABLED = process.env.RUN_CLAUDE_5_5_E2E === "1";
@@ -315,17 +317,11 @@ describeLive("AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live)"
       + usage.read * HAIKU_TIERS.prompt_le_100k.read + usage.write5m * HAIKU_TIERS.prompt_le_100k.write5m
       + usage.write1h * HAIKU_TIERS.prompt_le_100k.write1h + usage.output * HAIKU_TIERS.prompt_le_100k.output) / 1_000_000, 0);
 
-    type Summary = { usageReportCount: number; standardInputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number;
-      cacheCreation5mInputTokens: number; cacheCreation1hInputTokens: number; outputTokens: number; grossInputTokens: number;
-      estimatedApiTotalCost: number | null; apiCostStatus: string; currency: string | null };
-    const query = `query($id: String!) { getAgentRunTokenUsageSummary(runId: $id) { usageReportCount standardInputTokens cacheReadInputTokens
-      cacheCreationInputTokens cacheCreation5mInputTokens cacheCreation1hInputTokens outputTokens grossInputTokens estimatedApiTotalCost
-      apiCostStatus currency } }`;
-    let summary: Summary | null = null;
+    let summary: TokenUsageRunSummaryGraphql | null = null;
     const deadline = Date.now() + 60_000;
     while (Date.now() < deadline) {
-      summary = (await harness.gql<{ getAgentRunTokenUsageSummary: Summary }>(query, { id: session.runId })).getAgentRunTokenUsageSummary;
-      if (summary.usageReportCount >= phaseCalls.length) break;
+      summary = await tokenUsageQueries((source, variables) => harness.gql(source, variables)).summaryOf(session.runId);
+      if (summary.modelCallCount >= phaseCalls.length) break;
       await wait(1_000);
     }
     harness.recordCase("C55-E2E-006", { error: error?.payload ?? null, perCall, expectedCost, lowTierOnlyCost, summary,
@@ -334,14 +330,15 @@ describeLive("AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live)"
     expect(error, `ERROR frame: ${JSON.stringify(error?.payload)}`).toBeNull();
     expect(perCall.some((entry) => entry.tierId === "prompt_le_100k"), "one call at ≤100K gross input").toBe(true);
     expect(perCall.some((entry) => entry.tierId === "prompt_gt_100k"), "one call at >100K gross input").toBe(true);
-    expect(summary!.usageReportCount).toBe(phaseCalls.length);
+    expect(summary!.modelCallCount).toBe(phaseCalls.length);
     expect(summary!.standardInputTokens).toBe(usages.reduce((sum, usage) => sum + usage.input, 0));
     expect(summary!.cacheReadInputTokens).toBe(usages.reduce((sum, usage) => sum + usage.read, 0));
     expect(summary!.cacheCreationInputTokens).toBe(usages.reduce((sum, usage) => sum + usage.creation, 0));
     expect(summary!.outputTokens).toBe(usages.reduce((sum, usage) => sum + usage.output, 0));
-    expect(summary!.apiCostStatus).toBe("estimated");
-    expect(summary!.estimatedApiTotalCost!).toBeCloseTo(expectedCost, 6);
-    expect(Math.abs(summary!.estimatedApiTotalCost! - lowTierOnlyCost), "the >100K call is not priced at the ≤100K tier").toBeGreaterThan(1e-4);
+    const model = onlyRuntimeModel(summary!);
+    expect(model).toMatchObject({ billing: "per_token", priceStatus: "priced" });
+    expect(model.estimatedApiTotalCost).toBeCloseTo(expectedCost, 6);
+    expect(Math.abs(model.estimatedApiTotalCost! - lowTierOnlyCost), "the >100K call is not priced at the ≤100K tier").toBeGreaterThan(1e-4);
     await harness.stopRun(session);
   }, STEP_TIMEOUT_MS + 120_000);
 });

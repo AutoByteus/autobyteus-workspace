@@ -1,0 +1,31 @@
+Command: node CRR-001-module-graph.mjs <core worktree> 19397e0ec8 118d3ddc72 (server src, type-only imports marked)
+
+files 2510 2519 edges 10652 10676
++ agent-tools/desktop-control/desktop-control-native-tools.ts -> agent-tools/desktop-control/desktop-control-tool-manifest.ts (value)
++ agent-tools/desktop-control/desktop-control-tool-contract.ts -> desktop-control/desktop-control-contract.ts (value)
++ agent-tools/desktop-control/desktop-control-tool-manifest.ts -> desktop-control/desktop-control-contract.ts (value)
++ agent-tools/desktop-control/desktop-control-tool-manifest.ts -> desktop-control/desktop-control-process-binding.ts (value)
++ agent-tools/desktop-control/desktop-control-tool-manifest.ts -> agent-tools/desktop-control/desktop-control-tool-contract.ts (value)
++ agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts -> agent-tools/mcp/providers/desktop-control-tools-mcp-adapter-provider.ts (value)
++ agent-tools/mcp/providers/desktop-control-tools-mcp-adapter-provider.ts -> agent-tools/desktop-control/desktop-control-tool-manifest.ts (value)
++ agent-tools/mcp/providers/desktop-control-tools-mcp-adapter-provider.ts -> agent-tools/mcp/agent-tool-mcp-adapter.ts (value)
++ agent-tools/mcp/providers/desktop-control-tools-mcp-adapter-provider.ts -> agent-tools/mcp/agent-tools-mcp-structured-json-result.ts (value)
++ agent-work-journal/rendering/platform/desktop-control-tool-converters.ts -> agent-work-journal/rendering/command-text.ts (value)
++ agent-work-journal/rendering/platform/desktop-control-tool-converters.ts -> agent-work-journal/rendering/platform/platform-line-parts.ts (value)
++ agent-work-journal/rendering/platform/platform-tool-converters.ts -> agent-work-journal/rendering/platform/desktop-control-tool-converters.ts (value)
++ compositions/build-studio-server.ts -> compositions/desktop-control-composition.ts (value)
++ compositions/desktop-control-composition.ts -> agent-definition/services/agent-definition-service.ts (type)
++ compositions/desktop-control-composition.ts -> agent-execution/services/agent-run-manager.ts (value)
++ compositions/desktop-control-composition.ts -> application-orchestration/stores/application-run-lookup-store.ts (type)
++ compositions/desktop-control-composition.ts -> desktop-control/desktop-control.ts (value)
++ compositions/desktop-control-composition.ts -> desktop-control/desktop-control-process-binding.ts (value)
++ compositions/desktop-control-composition.ts -> extensions/services/extension-manager.ts (type)
++ desktop-control/desktop-control-process-binding.ts -> desktop-control/desktop-control.ts (type)
++ desktop-control/desktop-control.ts -> extensions/domain/extension-error.ts (value)
++ desktop-control/desktop-control.ts -> extensions/domain/extension-description.ts (type)
++ desktop-control/desktop-control.ts -> extensions/services/extension-manager.ts (type)
++ desktop-control/desktop-control.ts -> desktop-control/desktop-control-contract.ts (value)
+new module pairs: agent-tools -> desktop-control; compositions -> desktop-control; desktop-control -> extensions
+two-way pairs base/head: 62/62
+largest cyclic group base/head: 79,2 / 79,2
+desktop-control in a cycle: false

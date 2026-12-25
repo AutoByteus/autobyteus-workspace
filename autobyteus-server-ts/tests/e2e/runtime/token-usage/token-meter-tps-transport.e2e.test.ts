@@ -90,8 +90,8 @@ suite('per-call TPS across real server and browser', () => {
     expect(receipt.status).toBe('pass');
     expect(receipt.errors).toEqual([]);
     expect(receipt.cleanup).toMatchObject({ browserClosed: true, nuxtStopped: true, routeRemoved: true });
-    const summary = (await graphql('query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) { runId outputTokens usageReportCount latestRuntimeKind latestModelIdentifier } }', { runId })).getAgentRunTokenUsageSummary;
-    expect(summary).toMatchObject({ runId, outputTokens: 1211, usageReportCount: 3,
+    const summary = (await graphql('query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) { runId outputTokens modelCallCount latestRuntimeKind latestModelIdentifier } }', { runId })).getAgentRunTokenUsageSummary;
+    expect(summary).toMatchObject({ runId, outputTokens: 1211, modelCallCount: 3,
       latestRuntimeKind: 'antigravity_cli', latestModelIdentifier: 'gemini-3.8-flash-low' });
     await fs.writeFile(path.join(outputDir, 'persisted-summary.json'), JSON.stringify(summary, null, 2));
   }, 180000);

@@ -1,0 +1,108 @@
+# IMP-28: a file its owner made read-only, saved over on real mounts (CR-006), with every case of saves.sh
+Command: probes/fix-crr-001/saves.sh <folder with autobyteus-file-server and carrier-stand-in.mjs>, run inside a test VM
+Commit: file server 917c3e1 (before), 7c37859 (after)
+Environment: throwaway Ubuntu 24.04 arm64 VM (kernels 7.0.0-44 and 6.8.0-155) and macOS 26 VM; storage and connected side in the same VM
+Date: 2026-12-23
+
+=== linux 7.0, before
+Linux 7.0.0-44-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+PASS saved over right after the name was looked up and not found
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+FAIL a read-only file not saved over (shell): no error, the file holds: {"name":"short"}|
+FAIL a read-only file not saved over (node): no error, the file holds: {"name":"short"}|
+PASS a read-only file not saved over after it was read
+FAIL a read-only file not saved over after it was looked up and not found: no error, the file holds: {"name":"short"}|
+LIMIT a read-only file appended to (this client names no size)
+PASS its own file saved over after its cache was dropped
+failed: 3
+exit=1
+
+=== linux 7.0, after
+Linux 7.0.0-44-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+PASS saved over right after the name was looked up and not found
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+PASS a read-only file not saved over (shell)
+PASS a read-only file not saved over (node)
+PASS a read-only file not saved over after it was read
+PASS a read-only file not saved over after it was looked up and not found
+LIMIT a read-only file appended to (this client names no size)
+PASS its own file saved over after its cache was dropped
+failed: 0
+exit=0
+
+=== linux 6.8, after
+Linux 6.8.0-155-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+FAIL saved over right after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+FAIL saved over 4 s after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS a new file
+PASS saved over after it was read (control)
+PASS a read-only file not saved over (shell)
+PASS a read-only file not saved over (node)
+PASS a read-only file not saved over after it was read
+FAIL a read-only file not saved over after it was looked up and not found: no error, the file holds: {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}|
+PASS a read-only file not appended to
+PASS its own file saved over after its cache was dropped
+failed: 3
+exit=1
+
+=== macOS, after
+Darwin 25.6.0
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+LIMIT saved over right after the name was looked up and not found (the macOS client names no size)
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+PASS a read-only file not saved over (shell)
+PASS a read-only file not saved over (node)
+PASS a read-only file not saved over after it was read
+FAIL a read-only file not saved over after it was looked up and not found: no error, the file holds: {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}|
+PASS a read-only file not appended to
+failed: 1
+exit=1

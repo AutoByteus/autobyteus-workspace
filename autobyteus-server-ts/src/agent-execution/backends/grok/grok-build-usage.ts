@@ -52,7 +52,7 @@ export const buildGrokBuildCallUsagePayload = (
   };
 };
 
-/** A turn total includes cache reads. It establishes neither a final prompt size nor a model-call count. */
+/** A turn total includes cache reads and names its number of model calls; it does not tell the final prompt size. */
 export const buildGrokBuildTurnUsagePayload = (
   usage: unknown,
   context: AcpSessionEffectContext,
@@ -69,6 +69,7 @@ export const buildGrokBuildTurnUsagePayload = (
     ingestion_kind: "grok_acp_turn",
     usage_scope: "per_turn",
     reports_model_call: false,
+    model_calls_in_total: count(usage.modelCalls),
     call_sequence: null,
     input_token_semantic: "gross_includes_cache",
     reported_input_tokens: input,

@@ -1,0 +1,23 @@
+case: API-R04
+command: fresh clone; npm test; node scripts/pack.mjs desktop-control --expect-version 1.0.0 (the release job's commands)
+commit: extensions b1a03e4
+environment: this host, Node v22.23.2, env -i, no build output in the clone
+date: 2026-12-24 13:50
+
+npm test exit=0
+# tests 184
+# pass 184
+# fail 0
+dist/desktop-control-1.0.0.tar.gz d3379f8a99cbd29803ef4769e87639d90d121526d470e0aec0e6c11ebc5684cf
+pack exit=0
+
+package contents:
+extension.json
+server/
+server/desktop_bus.py
+server/desktop_clipboard.py
+server/desktop_session.py
+server/index.mjs
+ui/
+ui/index.html
+d3379f8a99cbd29803ef4769e87639d90d121526d470e0aec0e6c11ebc5684cf  dist/desktop-control-1.0.0.tar.gz

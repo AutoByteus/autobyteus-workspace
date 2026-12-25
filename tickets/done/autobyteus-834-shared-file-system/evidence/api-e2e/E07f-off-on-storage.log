@@ -1,0 +1,23 @@
+# Case: E07f
+# Command: node tools/e07.mjs (Turn off on the storage computer, others connected)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:00:26 laptop Connect pressed; a step was asked: false
+22:00:37 study Connect pressed; a step was asked: false
+22:00:38 connected: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] | office computers ["laptop","study"]
+22:00:38 --- Turn off on office (the storage computer)
+22:00:42 asked first: Turn off Shared File System? | Embedded Node stops sharing projects. Agents working in that folder get errors until you turn it on again. The files stay where they are. | Cancel | Turn off
+22:00:50 office card after: Shared File System 1.0.0 Off Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer. While it is off, nothing is shared or connected. S
+22:00:52 laptop mount gone NOT gone | program inside: 9 calls after, errors 9 first ERR ls: cannot open directory '.': Input/output error 4.841104666 | longest call 4.84 s
+22:00:52 laptop folder: stat: cannot statx '/Volumes/autobyteus-files/projects': Input/output error | 1 | Input/output error | 1
+22:00:53 study mount gone NOT gone | program inside: 11 calls after, errors 11 first ERR ls: cannot open directory '.': Input/output error 4.992879797 | longest call 4.99 s
+22:00:53 study folder: stat: cannot statx '/Volumes/autobyteus-files/projects': Input/output error | 1 | Input/output error | 1
+22:00:57 laptop page reads: card[ Shared File System 1.0.0 Not ready Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Ask ] page[ Shared from other computers | projectsNot reachable | /Volumes/autobyteus-files/projects | Agents working in it get errors until Shared File System is on again on office; it reconnects by itself. | Disconnect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins. ]
+22:00:58 study fileShares [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"off"}] | laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"off"}]
+22:00:58 files on the storage disk: before bb588d219d314cac entries 4727 after bb588d219d314cac entries 4727
+22:01:02 office share after on: ok
+22:01:02 laptop office turned on: connected again 0.1s without a click
+22:01:02 study office turned on: connected again 0.1s without a click
+22:01:03 page errors: []

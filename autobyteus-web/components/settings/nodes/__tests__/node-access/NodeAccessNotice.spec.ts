@@ -17,7 +17,7 @@ import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
  */
 const B = 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const row = (overrides: Partial<Row> = {}): Row => ({
-  key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://100.88.1.2:8001', peer: null, name: 'studio', isEmbedded: false, ...overrides,
+  key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://192.168.2.31:8001', peer: null, name: 'studio', isEmbedded: false, ...overrides,
 })
 const encode = (value: unknown): string => `abps_${Buffer.from(JSON.stringify(value), 'utf8').toString('base64url')}`
 const inAnHour = (): string => new Date(Date.now() + 3_600_000).toISOString()
@@ -97,10 +97,16 @@ describe('NodeAccessNotice', () => {
     expect(connect).toHaveBeenCalledWith('remote-1', 'a-bare-setup-code')
   })
 
-  it('REQ-010: a code for a private-network address waits for this computer to join first (no connect)', async () => {
-    const wrapper = await submit(row(), code({ address: '100.88.1.2:8000' }))
+  it('REQ-010 / autobyteus-944 DEC-007: the row\'s own address decides: a private-network one waits for this computer to join first (no connect)', async () => {
+    const wrapper = await submit(row({ windowAddress: 'http://100.88.1.2:8000' }), code())
     expect(connect).not.toHaveBeenCalled()
     expect(wrapper.get(`[data-testid="node-access-connect-${B}"]`).attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="node-join-first"]').text()).toContain('100.88.1.2')
+
+    // The row sends the setup code to its own address, whatever the code names (its default is a private one here).
+    const local = await submit(row(), code({ address: '100.88.1.2:8000', otherAddresses: ['192.168.2.31:8001'] }))
+    expect(local.find('[data-testid="node-join-first"]').exists()).toBe(false)
+    expect(connect).toHaveBeenCalledWith('remote-1', 'made-up-setup-code')
   })
 
   it('autobyteus-661 CR-T6-003: a node the exchange did not reach reads in plain words, never "fetch failed"', async () => {

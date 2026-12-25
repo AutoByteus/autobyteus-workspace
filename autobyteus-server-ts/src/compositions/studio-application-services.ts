@@ -10,6 +10,7 @@ import type { AgentToolsMcpHost } from "../agent-tools/mcp/agent-tools-mcp-host.
 import type { createStudioPackageServices } from "./studio-package-services.js";
 import type { LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import type { ComputerManager } from "../computers/computer-manager.js";
+import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import type { HostDefinitionServices } from "./host-definition-services.js";
 import { getRuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
@@ -40,6 +41,8 @@ export const createStudioApplicationServices = (input: {
   applicationRunRemoval: ApplicationRunRemoval;
   remote: LateRemoteCollaborationBinding;
   computers: ComputerManager;
+  /** The node's extensions, for what an application's required extensions are (autobyteus-72). */
+  extensions: ExtensionManager;
   /** The Studio's application run lookup, built before the computers (autobyteus-808, A-13). */
   runLookupStore: ApplicationRunLookupStore;
   /** Observers of the applications' runs: the usage-limit detector (autobyteus-771 AR-004). */
@@ -65,6 +68,7 @@ export const createStudioApplicationServices = (input: {
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
     staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
     computers: { kind: "studio", manager: input.computers },
+    extensions: { kind: "studio", extensions: input.extensions },
     runLookupStore: input.runLookupStore,
     // Studio's stderr is the desktop's server log: handler stacks stay in each worker log (autobyteus-810, DEC-008).
     workerStderrEcho: null,

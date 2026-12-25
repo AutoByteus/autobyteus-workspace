@@ -276,6 +276,9 @@ importers:
       uuid:
         specifier: ^13.0.0
         version: 13.0.0
+      ws:
+        specifier: ^8.22.0
+        version: 8.22.0
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -316,9 +319,6 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@25.3.0)(happy-dom@15.11.7)(jsdom@25.0.1)(vite@7.3.7(@types/node@25.3.0)(jiti@2.7.0)(terser@5.51.2)(yaml@2.8.2))
-      ws:
-        specifier: ^8.22.0
-        version: 8.22.0
 
   autobyteus-team-stream-contracts:
     dependencies:

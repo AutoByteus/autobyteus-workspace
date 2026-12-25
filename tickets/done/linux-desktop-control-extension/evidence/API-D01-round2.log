@@ -1,0 +1,16 @@
+case: API-D01 (round 2)
+command: env -i PATH HOME=<temp> TMPDIR COREPACK_HOME=<user cache> node_modules/.bin/vitest run tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts --no-watch
+commit: 4bb04b313e (code 62359603f4; server dist rebuilt before this run)
+environment: this host, Node v22.23.2, env -i
+date: 2026-12-24 15:30
+
+ ✓ tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts (6 tests) 89921ms
+     ✓ DTC-01: without the extension, an agent is told Desktop Control is not on and where to turn it on  2072ms
+     ✓ DTC-02: installed from the catalog, a look gives the model the picture and every action reaches the extension  12211ms
+     ✓ DTC-03: an agent whose definition does not list the tools cannot find or call them  2241ms
+     ✓ DTC-04: over Agent Tools MCP the tools are listed and work for an agent that has them, and not for one that has not  3213ms
+     ✓ DTC-05: a team member's calls carry the name of its own definition  1998ms
+     ✓ DTC-06: turned off it is not on again, and removing it while off tells the part that it is being removed  1711ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0

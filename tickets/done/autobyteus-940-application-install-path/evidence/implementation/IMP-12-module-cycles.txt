@@ -1,0 +1,13 @@
+==== excerpt of /tmp/940-logs/IMP-12-module-cycles.log
+# check: IMP-12
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> pnpm check:module-cycles --ticket)
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:34 CET, load 29.10 32.57 31.10
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+  autobyteus-server-ts/src: files 2474; depth 1 85/689/62; depth 2 314/2036/108 -> 314/2033/108; depth 3 409/2603/128 -> 409/2600/128
+  autobyteus-web: files 1704 -> 1703; depth 1 21/72/11; depth 2 170/996/70 -> 169/993/70; depth 3 217/1266/79 -> 216/1262/79
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0

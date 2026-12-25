@@ -1,0 +1,38 @@
+# API-13 token-statistics-ui-probe.mjs --skip-server-build, real built server and nuxt dev, Google Chrome; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24 plus the probe change
+scenarios passed: TS-E2E-001-default-and-chart, TS-E2E-001-request-coherence, TS-E2E-002-truth-matrix-and-gaps, TS-E2E-003-detailed-usage, TS-E2E-001-loading-failure-retry, TS-E2E-004-run-details, TS-E2E-005-negative-file-boundary, TS-E2E-005-narrow-keyboard, TS-E2E-005-zh-CN
+failures: []
+runs by Est. cost: {
+ "descending": [
+  "E2E Product Team",
+  "Standalone Assistant",
+  "Subscription only",
+  "Unknown billing, large",
+  "Unknown billing, small"
+ ],
+ "ascending": [
+  "Unknown billing, small",
+  "Unknown billing, large",
+  "Subscription only",
+  "Standalone Assistant",
+  "E2E Product Team"
+ ]
+}
+
+## control: the two web files as before 5932b76a2f (expected: fails)
+Runs are not in the order of their estimated cost
+{
+ "descending": [
+  "E2E Product Team",
+  "Standalone Assistant",
+  "Subscription only",
+  "Unknown billing, large",
+  "Unknown billing, small"
+ ],
+ "ascending": [
+  "Subscription only",
+  "Unknown billing, large",
+  "Unknown billing, small",
+  "Standalone Assistant",
+  "E2E Product Team"
+ ]
+}

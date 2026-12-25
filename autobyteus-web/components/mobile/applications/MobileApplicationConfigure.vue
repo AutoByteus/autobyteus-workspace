@@ -18,6 +18,9 @@
     </header>
 
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6" data-testid="mobile-application-configure-scroll">
+      <!-- autobyteus-72: the desktop's notice of missing extensions, with "on {node}" and no link: a phone has no Settings for it. -->
+      <ApplicationRequiredExtensionsNotice class="mt-3" :application-id="applicationId" :app-name="appName" :node-name="nodeName" :links-to-settings="false" />
+
       <p v-if="setup.loading && !setup.configurationViews.length" class="mt-6 flex items-center gap-2 text-[0.9375rem] font-medium text-slate-600" role="status">
         <Icon icon="heroicons:arrow-path-20-solid" class="h-4 w-4 animate-spin text-slate-400 motion-reduce:animate-none" aria-hidden="true" />
         Loading…
@@ -130,6 +133,7 @@
 import { Icon } from '@iconify/vue';
 import { computed, onMounted, reactive, ref, toRef } from 'vue';
 import type { ApplicationLaunchSlotView } from '@autobyteus/application-sdk-contracts';
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue';
 import MobileApplicationSettingRow from '~/components/mobile/applications/MobileApplicationSettingRow.vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';

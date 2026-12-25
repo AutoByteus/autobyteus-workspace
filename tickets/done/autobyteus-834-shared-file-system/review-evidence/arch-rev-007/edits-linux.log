@@ -1,0 +1,18 @@
+cp: cannot create regular file '/home/admin/r7/autobyteus-file-server': Text file busy
+Linux 7.0.0-44-generic
+development
+git version 2.43.0
+== edits, control
+  written over, longer, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, longer, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+== edits on the mount
+  written over, longer, looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, longer, not looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, not looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, not looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0

@@ -58,6 +58,8 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { DEFAULT_IMAGE_GENERATION_MODEL_SETTING_KEY } from "../../../../src/config/media-default-model-settings.js";
 import { createLlmProviderApiKeyResolver } from "../../../../src/secret-management/resolution/runtime-provider-api-key-resolvers.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
+import type { TokenUsageRunSummaryGraphql } from "../../../../src/api/graphql/types/token-usage-stats.js";
+import { onlyRuntimeModel, tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
@@ -612,30 +614,24 @@ describeLive("AutoByteus native Anthropic prompt caching (live, strict preserved
       return total + (usage.input_tokens * price.input + usage.cache_read_input_tokens * price.read
         + usage.cache_creation_5m * price.write5m + usage.cache_creation_1h * price.write1h + usage.output_tokens * price.output) / 1_000_000;
     }, 0);
-    type Summary = { usageReportCount: number; standardInputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number;
-      cacheCreation5mInputTokens: number; cacheCreation1hInputTokens: number; outputTokens: number; grossInputTokens: number;
-      estimatedApiTotalCost: number | null; estimatedApiCacheReadInputCost: number | null; estimatedApiCacheCreation1hInputCost: number | null;
-      cacheState: string; apiCostStatus: string; currency: string | null };
-    const query = `query($id: String!) { getAgentRunTokenUsageSummary(runId: $id) { usageReportCount standardInputTokens cacheReadInputTokens
-      cacheCreationInputTokens cacheCreation5mInputTokens cacheCreation1hInputTokens outputTokens grossInputTokens estimatedApiTotalCost
-      estimatedApiCacheReadInputCost estimatedApiCacheCreation1hInputCost cacheState apiCostStatus currency } }`;
-    let summary: Summary | null = null;
+    let summary: TokenUsageRunSummaryGraphql | null = null;
     const deadline = Date.now() + 60_000;
     while (Date.now() < deadline) {
-      summary = (await gql<{ getAgentRunTokenUsageSummary: Summary }>(query, { id: runId })).getAgentRunTokenUsageSummary;
-      if (summary.usageReportCount >= ok.length && summary.cacheReadInputTokens >= raw.read) break;
+      summary = await tokenUsageQueries(gql).summaryOf(runId);
+      if (summary.modelCallCount >= ok.length && summary.cacheReadInputTokens >= raw.read) break;
       await wait(1_000);
     }
     recordCase("APC-E2E-007", { calls: ok.length, raw, expectedCost, summary });
-    expect(summary!.usageReportCount).toBe(ok.length);
+    expect(summary!.modelCallCount).toBe(ok.length);
     expect(summary!.standardInputTokens).toBe(raw.input);
     expect(summary!.cacheReadInputTokens).toBe(raw.read);
     expect(summary!.cacheCreation1hInputTokens).toBe(raw.write1h);
     expect(summary!.cacheCreation5mInputTokens).toBe(raw.write5m);
     expect(summary!.outputTokens).toBe(raw.output);
     expect(summary!.cacheState).toBe("positive");
-    expect(summary!.apiCostStatus).toBe("estimated");
-    expect(summary!.estimatedApiTotalCost!).toBeCloseTo(expectedCost, 4);
+    const model = onlyRuntimeModel(summary!);
+    expect(model).toMatchObject({ billing: "per_token", priceStatus: "priced" });
+    expect(model.estimatedApiTotalCost).toBeCloseTo(expectedCost, 4);
   }, 120_000);
 
   it("APC-E2E-005: Stop and reopen a run holding thinking: the first request strips once, is accepted, then append-only", async () => {

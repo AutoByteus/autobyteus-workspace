@@ -19,6 +19,9 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
   See "Dictating a message" in `docs/custom-application-development.md`
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
 - `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
+- `applicationClient.requiredExtensions.list()` for what the node has of each extension the application's
+  `requiredExtensions` declare (autobyteus-72): `ApplicationRequiredExtension[]` with one `state` each. Read it when the
+  part that needs one is used. See "Required extensions" in `docs/custom-application-development.md`
 
 
 ## Conversation reads from 0.5.0

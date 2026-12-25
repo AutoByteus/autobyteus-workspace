@@ -4,7 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { buildTokenUsageRunSummaryFromRecords } from "../../../../src/token-usage/projections/token-usage-run-aggregate.js";
+import { buildTokenUsageRunSummary } from "../../../../src/token-usage/projections/token-usage-run-aggregate.js";
 import { SqlTokenUsageRunRepository } from "../../../../src/token-usage/repositories/sql/token-usage-run-repository.js";
 import { emptyTokenUsageIdentitySummary } from "../../../../src/token-usage/projections/token-usage-run-record-state.js";
 import { emptyTokenUsagePricingSummary } from "../../../../src/token-usage/projections/token-usage-pricing-summary.js";
@@ -12,9 +12,9 @@ import { emptyTokenUsagePricingSummary } from "../../../../src/token-usage/proje
 const MIGRATION = "20261009120000_token_meter_context_readings";
 const migrationsDir = path.resolve("prisma", "migrations");
 
-const releasedMigrations = async (): Promise<string[]> =>
+const migrationsWhere = async (included: (name: string) => boolean): Promise<string[]> =>
   (await fs.readdir(migrationsDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name < MIGRATION)
+    .filter((entry) => entry.isDirectory() && included(entry.name))
     .map((entry) => entry.name)
     .sort();
 
@@ -38,7 +38,7 @@ describe("token meter context readings migration (D-7, DEC-005)", () => {
     const databasePath = path.join(root, "released.sqlite");
     const database = new DatabaseSync(databasePath);
     try {
-      for (const name of await releasedMigrations()) {
+      for (const name of await migrationsWhere((name) => name < MIGRATION)) {
         database.exec(await fs.readFile(path.join(migrationsDir, name, "migration.sql"), "utf8"));
       }
       // Released shape: a multi-call Claude sum (402.5 %) and a healthy Codex reading.
@@ -63,18 +63,21 @@ describe("token meter context readings migration (D-7, DEC-005)", () => {
           context_window_usage_percent: 35.97, context_compaction_threshold_tokens: null,
           accounting_total_tokens: 144_357, usage_report_count: 7, revision: 7 },
       ]);
+      for (const name of await migrationsWhere((name) => name > MIGRATION)) {
+        database.exec(await fs.readFile(path.join(migrationsDir, name, "migration.sql"), "utf8"));
+      }
     } finally {
       database.close();
     }
 
-    // The current reader projects the migrated rows without any old-shape branch.
+    // The current reader takes the migrated record as it is.
     const client = new PrismaClient({ datasources: { db: { url: `file:${databasePath}` } } });
     try {
       const repository = new SqlTokenUsageRunRepository(client);
-      const claude = await repository.getByRunId("claude-run");
-      const summary = buildTokenUsageRunSummaryFromRecords({ runId: "claude-run", records: [claude!] });
+      const [claude] = await repository.listByRunIds(["claude-run"]);
+      const summary = buildTokenUsageRunSummary({ runId: "claude-run", agent: claude!.record, runs: [claude!], delegatedRunCount: 0 });
       expect(summary).toMatchObject({ latest_prompt_tokens: null, context_window_usage_percent: null,
-        context_compaction_threshold_tokens: null, revision: 7, total_tokens: 4_025_193 });
+        context_compaction_threshold_tokens: null, revision: 7 });
     } finally {
       await client.$disconnect();
       await fs.rm(root, { recursive: true, force: true });

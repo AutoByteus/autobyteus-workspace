@@ -1,0 +1,31 @@
+# Case: E07g
+# Command: node tools/e07.mjs (Remove)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:01:26 --- Remove on laptop (connected)
+22:01:29 asked first: Remove Shared File System? | This deletes Shared File System from Embedded Node. It stops sharing and disconnects first; agents working in those folders get errors. The files stay on the computer that shares them, and the one-time setup stays. | Cancel | Remove
+22:01:38 laptop card after: Shared File System 1.0.0 Not installed Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer. Install
+22:01:41 laptop mount gone 0.2s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+22:01:41 laptop folder: dr-xr-xr-x root | 0 | Permission denied | 0
+22:01:41 left on laptop: drwxr-xr-x 4 root  root  4096 Dec 23 22:00 . | drwxr-xr-x 3 root  root  4096 Dec 23 16:30 .. | drwxr-xr-x 2 admin admin 4096 Dec 23 22:01 .skills | dr-xr-xr-x 2 root  root  4096 Dec 23 22:00 projects | known-shares.json | {"skillLinksDir":"/Volumes/autobyteus-files/.skills","shares":[]} |  | ls: cannot access '/etc/sudoers.d/autobyteus-files': Permission denied | /usr/local/lib/autobyteus-files: | helper | setup
+22:01:41 laptop fileShares [] | office computers ["study"] | study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+22:01:41 files on the storage disk: before bb588d219d314cac entries 4727 after bb588d219d314cac entries 4727
+22:01:56 laptop Connect pressed; a step was asked: false
+22:01:57 laptop installed again and connected: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+22:01:57 --- Remove on office (the storage computer)
+22:02:00 asked first: Remove Shared File System? | This deletes Shared File System from Embedded Node. It stops sharing and disconnects first; agents working in those folders get errors. The files stay on the computer that shares them, and the one-time setup stays. | Cancel | Remove
+22:02:08 office card after: Shared File System 1.0.0 Not installed Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet.
+22:02:11 laptop mount gone 1.2s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+22:02:11 laptop folder: dr-xr-xr-x root | 0 | Permission denied | 0
+22:02:12 study mount gone 1.2s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+22:02:12 study folder: dr-xr-xr-x root | 0 | Permission denied | 0
+22:02:12 left on office: drwxr-xr-x 3 root  root  4096 Dec 23 22:02 . | drwxr-xr-x 3 root  root  4096 Dec 23 16:30 .. | drwxr-xr-x 2 admin admin 4096 Dec 23 16:30 .skills | ls: cannot access '/Volumes/autobyteus-files/projects': No such file or directory | {"skillLinksDir":"/Volumes/autobyteus-files/.skills","shares":[]} | 0
+22:02:15 laptop page reads: card[ Shared File System 1.0.0 On Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for t ] page[ Shared from other computers | projectsNo longer shared | office · agents working in it get errors | Dismiss | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins. ]
+22:02:18 laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] | study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}]
+22:02:18 files on the storage disk: before bb588d219d314cac entries 4727 after bb588d219d314cac entries 4727
+22:02:31 installed again and shared; a step was asked: false
+22:02:47 laptop after sharing again: ["projects available used=true"]
+22:02:47 study after sharing again: ["projects available used=true"]
+22:02:47 page errors: []

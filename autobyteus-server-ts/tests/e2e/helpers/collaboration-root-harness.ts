@@ -62,7 +62,8 @@ export const stringsOf = (conversation: unknown): string[] =>
 
 export type CollaborationHarness = Awaited<ReturnType<typeof startCollaborationHarness>>;
 
-export const startCollaborationHarness = async (label: string) => {
+/** `beforeServer` prepares the data dir before the server starts (for example its Key Vault); what it answers closes it after the server. */
+export const startCollaborationHarness = async (label: string, options: Readonly<{ beforeServer?: () => Promise<() => Promise<void>> }> = {}) => {
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), `${label}-`));
   const workspace = path.join(dataDir, "workspace");
   await fs.mkdir(workspace);
@@ -70,6 +71,7 @@ export const startCollaborationHarness = async (label: string) => {
   const priorCase = process.env["AGY_FAKE_CASE"];
   process.env["AGY_FAKE_CASE"] = "linked_skills";
   appConfigProvider.config.setCustomAppDataDir(dataDir);
+  const closePrepared = await options.beforeServer?.();
   const started = await startStudioE2eRuntimeServer();
   const app: FastifyInstance = started.fastify;
   const url: URL = started.mainUrl;
@@ -319,6 +321,7 @@ export const startCollaborationHarness = async (label: string) => {
     for (const socket of sockets) socket.terminate();
     for (const root of [...active]) await terminate(root.kind, root.rootId).catch((error) => errors.push(String(error)));
     if (!serverStopped) await app.close();
+    await closePrepared?.();
     await fs.rm(dataDir, { recursive: true, force: true });
     if (priorCase === undefined) delete process.env["AGY_FAKE_CASE"]; else process.env["AGY_FAKE_CASE"] = priorCase;
     expect(errors, "owned cleanup").toEqual([]);

@@ -73,7 +73,9 @@ const inTestVpn = (address: string): boolean => new URL(address).hostname.starts
 
 const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine; vpnAddress?: string;
   /** Replaces the identity probe: what each address this node asks answers. */
-  probe?: (at: string) => Promise<string> } = {}): Promise<TestNode> => {
+  probe?: (at: string) => Promise<string>;
+  /** Replaces this node's own addresses, told the address a pair is asked at. */
+  ownAddresses?: (toward?: string) => string[] } = {}): Promise<TestNode> => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pairing-${label}-`)); roots.push(dir);
   const nodeId = nodeIdOf(label);
   const address = `http://${label}:29700`;
@@ -94,7 +96,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
       if (!there || (there.machine?.privateAddress === at) !== (machine !== null) || (machine !== null && there.machine!.id !== machine)) throw new Error("refused");
       return there.nodeId;
     } },
-    ownAddresses: () => options.addresses ?? (options.vpnAddress ? [options.vpnAddress, address] : [address]), ...(options.now ? { now: options.now } : {}),
+    ownAddresses: options.ownAddresses ?? (() => options.addresses ?? (options.vpnAddress ? [options.vpnAddress, address] : [address])), ...(options.now ? { now: options.now } : {}),
     privateNetwork: {
       providerId: async () => TS,
       ownAddress: async () => options.machine?.privateAddress ?? null,
@@ -135,6 +137,21 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     expect(JSON.parse(await fs.readFile(b.file, "utf8")).peers[0].publicKey).toBe(a.key.publicKeyText);
     expect(await signedRequestWorks(a, b)).toBe(true);
     expect(await signedRequestWorks(b, a)).toBe(true);
+  });
+
+  it("autobyteus-944 AC-005 a pair without a machine offers this node's addresses toward the address it asks at, so B keeps the one on that network", async () => {
+    const asked: Array<string | undefined> = [];
+    const onEachNetwork = ["http://alpha-private:29700", "http://alpha:29700"];
+    const a = await makeNode("alpha", { ownAddresses: (toward) => {
+      asked.push(toward);
+      return toward === "http://beta:29700" ? [...onEachNetwork].reverse() : onEachNetwork;
+    } });
+    const b = await makeNode("beta");
+    network.set("http://alpha-private:29700", a);
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    await a.pairing.pair({ address: b.address, grant, nodeId: b.nodeId });
+    expect(asked).toEqual([b.address]);
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://alpha:29700" });
   });
 
   it("NAS-48 a grant works once; a used, expired, unknown or other-machine grant is refused and nothing is stored", async () => {

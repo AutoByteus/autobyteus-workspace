@@ -30,7 +30,7 @@
         :data-testid="`node-access-connect-${row.key}`"
       >{{ busy ? t(k('access.connecting')) : t(k('access.connect')) }}</button>
     </form>
-    <NodeJoinFirstNotice v-if="needsJoin && !error && read" inline class="mt-1.5 pl-6" :address="read.address" />
+    <NodeJoinFirstNotice v-if="needsJoin && !error" inline class="mt-1.5 pl-6" :address="rowAddress" />
     <p v-if="error" class="mt-1.5 pl-6 text-sm text-red-700" role="alert" :data-testid="`node-access-error-${row.key}`">{{ error }}</p>
   </div>
 </template>
@@ -76,8 +76,13 @@ const read = computed(() => {
   const reading = looksLikeAccessCode(code.value) ? readAccessCode(code.value) : null
   return reading?.ok ? reading.fields : null
 })
-/** private-network-661 (REQ-010): a code with a private-network address needs this computer's node on the private network first. */
-const needsJoin = computed(() => network.needsJoinFor(read.value?.address))
+/**
+ * This row sends the setup code to its own address, not to one the code names: the owner put that address into his list
+ * himself, while a found node's address is announced by anyone (autobyteus-944 DEC-007).
+ */
+const rowAddress = computed(() => (props.row.windowAddress ?? '').replace(/^https?:\/\//i, '').replace(/\/+$/, ''))
+/** private-network-661 (REQ-010): a private-network address needs this computer's node on the private network first. */
+const needsJoin = computed(() => network.needsJoinFor(read.value ? rowAddress.value : null))
 
 const refusalText = (reason: AccessCodeRefusal): string =>
   reason === 'expired' ? t('nodes.nodeCode.errorExpired')

@@ -24,7 +24,7 @@ import { localParty, type MessagePublication } from "./message-publication.js";
 import { buildRemoteCommunicationInputMessage } from "./root-communication-runtime-builder.js";
 import { REFERENCE_FILE_REFUSAL_TEXT, REMOTE_REFUSAL } from "../remote/remote-refusal-codes.js";
 import type { RemoteEndpoint } from "../remote/remote-endpoint.js";
-import type { ReceivedFilesPlan, TransferredFile } from "../remote/transferred-files.js";
+import type { ReceivedFile, ReceivedFilesPlan } from "../remote/transferred-files.js";
 
 const NOT_HERE = "The agent with that run id is not running here, so the message was not sent. Use an exact run id you were given.";
 /** A recipient that stopped accepting input after the durable write (its slot can no longer be committed). */
@@ -97,8 +97,8 @@ export type RemoteAcceptInput = Readonly<{
   senderNodeName: string;
   /** The sending agent's address in its own run, as the request carried it (autobyteus-565); null when not sent. */
   senderAddress: string | null;
-  /** autobyteus-587: the reference files, complete in this node's received files; placed for the receiver at this commit. */
-  files: readonly TransferredFile[];
+  /** autobyteus-587: the reference files, here already; copies are placed for the receiver at this commit. */
+  files: readonly ReceivedFile[];
 }>;
 
 /**

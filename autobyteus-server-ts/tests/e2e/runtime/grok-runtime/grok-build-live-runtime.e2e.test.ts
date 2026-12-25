@@ -14,6 +14,8 @@ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-s
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
 import { isE2eTeamCommunicationMessage } from "../../helpers/team-communication-message-helpers.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { onlyRuntimeModel, tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
@@ -52,6 +54,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     return body.data;
   };
 
+  const recordedUsage = watchRecordedUsage();
   beforeAll(async () => {
     dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "grok-live-e2e-"));
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
@@ -73,6 +76,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
   }, 120_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
     for (const step of cleanup.reverse()) await step().catch(() => undefined);
     if (app) await app.close();
@@ -208,18 +212,19 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       .includes(String(m.payload.tool_name)))).toBe(false);
     expect(textSince(messages, from)).toContain("DONE-A");
     expect(stepA.some((m) => m.type === "ERROR")).toBe(false);
-    const usageA = stepA.filter((m) => m.type === "TOKEN_USAGE_UPDATED");
+    const usageA = recordedUsage.of(runId);
+    expect(stepA.filter((m) => m.type === "TOKEN_USAGE_UPDATED")).toHaveLength(usageA.length);
     const unified = /grok 2[.]/.test(spawnSync(grokCommand, ["--version"], { encoding: "utf8" }).stdout);
     if (unified) {
       expect(usageA).toHaveLength(1);
-      expect(usageA[0]!.payload).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_turn",
+      expect(usageA[0]).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_turn",
         usage_scope: "per_turn", model_identifier: modelIdentifier, reports_model_call: false, call_sequence: null });
-      expect(usageA[0]!.payload.reported_total_tokens).toBeGreaterThan(0);
+      expect(usageA[0]!.reported_total_tokens).toBeGreaterThan(0);
     } else {
       expect(usageA.length).toBeGreaterThanOrEqual(2);
-      expect(usageA.map((m) => m.payload.call_sequence)).toEqual(usageA.map((_, index) => index + 1));
+      expect(usageA.map((call) => call.call_sequence)).toEqual(usageA.map((_, index) => index + 1));
       for (const usage of usageA) {
-        expect(usage.payload).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_call",
+        expect(usage).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_call",
           usage_scope: "per_call", model_identifier: modelIdentifier });
       }
     }
@@ -307,17 +312,22 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(textSince(messages, from)).toContain(marker);
     expect(messages.slice(from).some((m) => m.type === "ERROR")).toBe(false);
 
-    let summary: { usageReportCount: number; latestRuntimeKind: string | null; apiCostStatus: string } | null = null;
+    const readSummary = () => tokenUsageQueries(graphql).summaryOf(runId);
+    // Grok 2.x names the number of calls in each turn's total; the run counts exactly those.
+    const namedCalls = () => recordedUsage.of(runId).reduce((sum, { raw_usage_json: raw }) => sum + Number(raw?.modelCalls ?? 0), 0);
+    let summary = await readSummary();
     for (let attempt = 0; attempt < 40; attempt++) {
-      summary = (await graphql<{ getAgentRunTokenUsageSummary: { usageReportCount: number; latestRuntimeKind: string | null;
-        apiCostStatus: string } }>(`query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) {
-        usageReportCount latestRuntimeKind apiCostStatus } }`, { runId })).getAgentRunTokenUsageSummary;
-      if (unified ? summary.latestRuntimeKind === "grok_build" : summary.usageReportCount >= usageA.length + 3) break;
+      if (summary.modelCallCount >= (unified ? Math.max(1, namedCalls()) : usageA.length + 3)) break;
       await wait(250);
+      summary = await readSummary();
     }
-    expect(summary).toMatchObject({ latestRuntimeKind: "grok_build", apiCostStatus: "estimated" });
-    if (unified) expect(summary?.usageReportCount).toBe(0);
-    console.info("GROK_LIVE_STANDALONE", JSON.stringify({ runId, sessionId, usageRows: summary?.usageReportCount,
+    expect(summary.latestRuntimeKind).toBe("grok_build");
+    expect(onlyRuntimeModel(summary).priceStatus).toBe("priced");
+    if (unified) {
+      expect(namedCalls()).toBeGreaterThan(0);
+      expect(summary.modelCallCount).toBe(namedCalls());
+    }
+    console.info("GROK_LIVE_STANDALONE", JSON.stringify({ runId, sessionId, modelCalls: summary.modelCallCount,
       stepAUsageRows: usageA.length, interruptLatencyMs }));
   }, 900_000);
 
@@ -360,7 +370,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(end.type).toBe("TURN_COMPLETED");
     expect(messages.filter((m) => m.type === "SEGMENT_CONTENT" && m.payload.turn_id === turnId)
       .map((m) => String(m.payload.delta ?? "")).join("")).toContain(marker);
-    expect(messages.some((m) => m.type === "TOKEN_USAGE_UPDATED" && m.payload.turn_id === turnId)).toBe(true);
+    expect(recordedUsage.of(runId).some((call) => call.turn_id === turnId)).toBe(true);
     expect(messages.some((m) => m.type === "ERROR")).toBe(false);
     await waitFor(messages, messages.indexOf(end), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
 

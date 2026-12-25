@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import json
 import os
 import re
@@ -12,6 +13,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == ADDED_PHONE_ROUTE and self.server.added_phone_name:
+            return self.send_json({"name": self.server.added_phone_name})
         if parsed.path == "/rest/remote-access/status":
             if self.server.status_delay_seconds > 0:
                 # Local regression only: simulates a slow host answering the app's connection check.
@@ -37,6 +40,9 @@ class Handler(BaseHTTPRequestHandler):
             # real page does.
             video_buttons = (VIDEO_BUTTONS % {"credential": MEDIA_CREDENTIAL}).encode("utf-8") if self.server.video_path else b""
             video_buttons += (AUDIO_BUTTON % {"credential": MEDIA_CREDENTIAL}).encode("utf-8") if self.server.audio_path else b""
+            # autobyteus-945: a page opened with a pairing link reports itself paired, as the real page does.
+            if self.server.added_phone_name:
+                video_buttons += (ADDED_PHONE_PAGE % json.dumps(self.server.added_phone_name)).encode("utf-8")
             body = b"""<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'><title>AutoByteus Fake Mobile</title></head><body><main style='font-family:-apple-system;padding:32px'><h1>AUTOBYTEUS_FAKE_MOBILE_READY</h1><p>Fake /mobile shell for iOS simulator smoke validation.</p><input type='file' aria-label='Attachment'>""" + video_buttons + b"""</main></body></html>"""
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -50,6 +56,27 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(404)
         self.end_headers()
+
+    def do_POST(self):
+        """autobyteus-945: the added phone's pairing link."""
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if urlparse(self.path).path != ADDED_PHONE_ROUTE or not self.server.added_phone_name:
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        origin = "http://%s:%d" % self.server.server_address[:2]
+        payload = {"serverBaseUrl": origin, "pairingCode": "fake-ios-pairing-code", "serverName": self.server.added_phone_name}
+        pairing = base64.urlsafe_b64encode(json.dumps(payload).encode("utf-8")).decode("ascii").rstrip("=")
+        self.send_json({"mobileUrl": "%s/mobile?pairing=%s" % (origin, pairing)})
+
+    def send_json(self, value):
+        body = json.dumps(value).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def send_media(self, path, content_type):
         """The file by one byte range with a strong ETag, only with the page's credential (autobyteus-574 D-1's contract)."""
@@ -100,6 +127,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print("%s - - [%s] %s" % (self.client_address[0], self.log_date_time_string(), fmt % args), flush=True)
 
+ADDED_PHONE_ROUTE = "/rest/remote-access/added-phone"
+ADDED_PHONE_PAGE = """<p><button style='font-size:20px;padding:12px' onclick="window.AutoByteusShell.postMessage(JSON.stringify({type:'showNodeList'}))">Switch node</button></p><script>if (location.search && window.AutoByteusShell) window.AutoByteusShell.postMessage(JSON.stringify({type:'paired',nodeName:%s}));</script>"""
 VIDEO_ROUTE = "/rest/files/videos/clip.mp4"
 AUDIO_ROUTE = "/rest/files/audio/memo.mp3"
 MEDIA_CREDENTIAL = "fake-ios-media-credential"
@@ -118,6 +147,8 @@ if __name__ == "__main__":
                         help="autobyteus-642: an MP3 the page hands the app to play (NativeMediaPlayerUITests).")
     parser.add_argument("--status-delay-seconds", type=float, default=0.0,
                         help="Delay each /rest/remote-access/status response (local slow-host regression; CI uses 0).")
+    parser.add_argument("--added-phone-name", default=None,
+                        help="autobyteus-945: answer the added-phone route as the computer of this name (AddedNodeUITests).")
     args = parser.parse_args()
     if args.status_delay_seconds < 0:
         parser.error("--status-delay-seconds must not be negative")
@@ -126,5 +157,6 @@ if __name__ == "__main__":
     server.status_delay_seconds = args.status_delay_seconds
     server.video_path = args.video
     server.audio_path = args.audio
+    server.added_phone_name = args.added_phone_name
     print(f"Fake AutoByteus node listening on http://{args.host}:{args.port}", flush=True)
     server.serve_forever()

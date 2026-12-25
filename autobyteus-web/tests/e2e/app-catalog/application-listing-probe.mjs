@@ -11,14 +11,15 @@
 //   P05 the list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003);
 //   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
 //   P07 Remove… asks first (Cancel focused, Escape cancels), then the app leaves and its data folder stays (AC-004);
-//   P08 a file: the warning, Install, the same app again → Replace; a refused file shows the reason (AC-005);
-//   P09 a folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006);
+//   P08 a file by its path (autobyteus-940): one field, no file button and no Browse…; the warning, Cancel, Install; the
+//       same app again → Replace; a refused file shows the reason and keeps the path;
+//   P09 a folder by its path: a missing path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed;
 //   P10 Settings: no Applications section, `?section=applications` opens the default section, Basics has
 //       Show application runs and it switches (AC-009);
 //   P11 a phone's credential in a browser: the installed apps open, the owner note, no owner controls (AC-007);
 //   P12 a desktop window bound to a node that needs connecting: the owner note names the node and the window sends
 //       no owner request (AC-007; design DS-001);
-//   P13 zh-CN: the page reads in Chinese with no raw message keys;
+//   P13 zh-CN: the page and the install dialog read in Chinese with no raw message keys;
 //   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008).
 // A built-in application has no ⋯ (AC-004): the node ships none, so ApplicationCard.spec covers it.
 //
@@ -66,14 +67,14 @@ const FUTURE = { listingId: 'acme/future-app', name: 'Future App' };
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const BASE_FIELDS = [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello' }];
 const V11_FIELDS = [...BASE_FIELDS, { key: 'closing', label: 'Closing line', kind: 'text', default: 'bye' }];
-// The refusals the probe provokes (a file that needs a replace confirmation, a broken file, a bad folder, an owner read
-// from a phone's credential).
+// The refusals the probe provokes over HTTP (an owner read from a phone's credential). The node's refusals of an install
+// by path are GraphQL answers, which the browser does not report.
 /** A cold `nuxt dev` may re-optimize its dependencies on the first page and fail that load ("504 Outdated Optimize Dep");
  * it is ready after a reload. The probe loads `/` until the main navigation shows; errors of that kind while it
  * warms up are kept in `evidence.devServerWarmup`, not counted as browser errors (as projects-left-navigation-probe does). */
 const DEV_WARMUP_NOISE = /Outdated Optimize Dep|Failed to fetch dynamically imported module|error caught during app initialization/;
 let warming = false;
-const PROVOKED_REFUSAL = /^console\[(P08|P09|P11)\][^:]*: Failed to load resource: the server responded with a status of (400|401|403|404|409|422)/;
+const PROVOKED_REFUSAL = /^console\[P11\][^:]*: Failed to load resource: the server responded with a status of (400|401|403|404|409|422)/;
 /** P14 restarts the node on purpose: the open window's sockets are refused until it is back. */
 const RESTART_SOCKETS = /^console\[P14\][^:]*: WebSocket connection to 'ws:\/\/127\.0\.0\.1:\d+\/ws\/[a-z/-]+' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED$/;
 const OWNER_READS = /\b(applicationListing|applicationPackages|installApplicationFromListing|importApplicationPackage|GetApplicationListing|GetApplicationPackages)\b/;
@@ -466,36 +467,56 @@ try {
     await page.locator(t('applications-install-your-own')).click();
     await page.locator(t('application-install-dialog')).waitFor({ timeout: timeoutMs });
   };
-  const closeInstallDialog = async () => {
-    await page.keyboard.press('Escape');
-    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
-  };
 
-  await kase('P08', 'A file: the warning, Install, the same app → Replace; a refused file shows the reason (AC-005)', async () => {
+  const installDialog = () => page.locator(t('application-install-dialog'));
+  const pathField = () => page.locator(t('application-path-input'));
+  const installByPath = async source => {
+    await pathField().fill(source);
+    await page.locator(t('application-path-install')).click();
+  };
+  const focused = () => page.evaluate(() => {
+    const active = document.activeElement;
+    return { tag: active?.tagName ?? null, testid: active?.getAttribute('data-testid') ?? null, insideDialog: Boolean(active?.closest('[data-testid="application-install-dialog"]')) };
+  });
+
+  await kase('P08', 'A file by its path: one field; the warning, Cancel, Install, the same app → Replace; a refused file shows the reason', async () => {
     await openPage();
     await openInstallDialog();
-    await page.setInputFiles(t('application-file-input'), fileV1.archive);
+    const label = (await installDialog().locator('label').innerText()).trim();
+    assert(/^Absolute path on \S/.test(label), 'the field names the node', label);
+    assert(await installDialog().locator('input').count() === 1 && await installDialog().locator('input[type="file"]').count() === 0, 'one field and no file input');
+    const buttons = (await installDialog().locator('button').allInnerTexts()).map(item => item.trim()).filter(Boolean);
+    assert(buttons.length === 1 && buttons[0] === 'Install', 'no file button and no Browse…', buttons);
+    await shot('P08-path-field');
+    await installByPath(fileV1.archive);
     await page.locator(t('application-file-warning')).waitFor({ timeout: timeoutMs });
     const warning = await text(t('application-file-warning'));
     assert(/Not checked by AutoByteus/.test(warning) && /file-v1\.tar\.gz is not from the list/.test(warning), 'the warning', warning);
     assert(!(await appOf(FILED.id)), 'nothing is installed before the owner agrees');
+    const focusAtWarning = await focused();
+    assert(focusAtWarning.insideDialog, 'the focus stays in the dialog at the warning', focusAtWarning);
     await shot('P08-file-warning');
+    await page.locator(t('application-file-cancel')).click();
+    assert(await pathField().inputValue() === fileV1.archive, 'Cancel returns to the field with the path');
+    assert(!(await appOf(FILED.id)), 'Cancel installed nothing');
+    await page.locator(t('application-path-install')).click();
     await page.locator(t('application-file-install')).click();
-    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
     const card = installedCard(FILED.name);
     await waitFor('Installed mark', async () => (await markOf(card)).includes('Installed'));
     assert(await text(t('application-card-source'), card) === 'From a file', 'the card says From a file');
+    assert(existsSync(fileV1.archive), 'the file stays where it was');
     await shot('P08-file-installed');
 
     await openInstallDialog();
-    await page.setInputFiles(t('application-file-input'), fileV2.archive);
+    await installByPath(fileV2.archive);
     await page.locator(t('application-file-install')).click();
     await page.locator(t('application-file-replace')).waitFor({ timeout: timeoutMs });
     const replace = await text(t('application-file-replace'));
     assert(/Replace File Probe\?/.test(replace) && /Its data and settings are kept\./.test(replace), 'replace confirmation', replace);
     await shot('P08-file-replace');
     await page.locator(t('application-file-replace-confirm')).click();
-    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
     // UXJ-003 / TR-007: the card says "✓ Replaced". A wrong mark is recorded as a product finding and the probe goes on,
     // so the cases after it still run; the probe's result is Fail while a finding stands.
     const replacedMark = await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'), 20000).then(() => true).catch(() => false);
@@ -509,38 +530,40 @@ try {
     const broken = path.join(ownedRoot, 'broken.tar.gz');
     await fs.writeFile(broken, 'not an archive');
     await openInstallDialog();
-    await page.setInputFiles(t('application-file-input'), broken);
+    await installByPath(broken);
     await page.locator(t('application-file-install')).click();
     await page.locator(t('application-install-error')).waitFor({ timeout: timeoutMs });
     const refused = await text(t('application-install-error'));
     assert(refused.length > 0, 'the node\'s reason shows');
+    assert(await pathField().inputValue() === broken, 'the path stays');
     await shot('P08-file-refused');
-    // UI spec: "Dialogs: Esc closes (not while installing)". The refusal clears the warning that held the Install the
-    // owner pressed, so focus may have left the dialog; a dialog Esc does not close is a product finding, closed with ✕.
-    const focusAfterRefusal = await page.evaluate(() => {
-      const active = document.activeElement;
-      return { tag: active?.tagName ?? null, testid: active?.getAttribute('data-testid') ?? null, insideDialog: Boolean(active?.closest('[data-testid="application-install-dialog"]')) };
-    });
+    // UI spec: "Dialogs: Esc closes (not while installing)". The warning that held the pressed Install is gone, so focus
+    // returns to the field; a dialog Esc does not close is a product finding, closed with ✕.
+    const focusAfterRefusal = await focused();
+    assert(focusAfterRefusal.testid === 'application-path-input', 'the focus returns to the field', focusAfterRefusal);
     await page.keyboard.press('Escape');
-    const escClosed = await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: 5000 }).then(() => true).catch(() => false);
+    const escClosed = await installDialog().waitFor({ state: 'detached', timeout: 5000 }).then(() => true).catch(() => false);
     if (!escClosed) {
       evidence.productFindings.push({ case: 'P08', expected: 'Esc closes the install dialog after a refused file (UI spec: Dialogs: Esc closes)', observed: { escClosed, focusAfterRefusal } });
       await page.locator(`${t('application-install-dialog')} header button`).click();
-      await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+      await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
     }
-    return { warning, replace, replacedMark, refused, focusAfterRefusal, escClosed };
+    return { label, warning, replace, replacedMark, refused, focusAtWarning, focusAfterRefusal, escClosed };
   });
 
-  await kase('P09', 'A folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006)', async () => {
+  await kase('P09', 'A folder by its path: a missing path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed', async () => {
     await openInstallDialog();
-    await page.fill(t('application-folder-input'), path.join(ownedRoot, 'no-such-folder'));
-    await page.locator(t('application-folder-install')).click();
+    const missing = path.join(ownedRoot, 'no-such-folder');
+    await installByPath(missing);
     await page.locator(t('application-install-error')).waitFor({ timeout: timeoutMs });
     const badPath = await text(t('application-install-error'));
+    assert(badPath === `There is no file or folder at ${missing} on this node.`, 'the reason names the path', badPath);
+    assert(await pathField().inputValue() === missing, 'the path stays');
+    const focusAfterRefusal = await focused();
+    assert(focusAfterRefusal.testid === 'application-path-input', 'the focus stays on the field', focusAfterRefusal);
     await shot('P09-bad-path');
-    await page.fill(t('application-folder-input'), folder.packageRoot);
-    await page.locator(t('application-folder-install')).click();
-    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    await installByPath(folder.packageRoot);
+    await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
     const card = installedCard(FOLDER.name);
     await card.waitFor({ timeout: timeoutMs });
     assert(await text(t('application-card-source'), card) === 'From a folder', 'the card says From a folder');
@@ -697,8 +720,16 @@ try {
     await shot('P13-zh-cn', zhPage);
     assert(/从文件或文件夹安装/.test(zhText) && /已安装/.test(zhText) && /可安装/.test(zhText), 'zh-CN texts', zhText.slice(0, 300));
     assert(!/applicationsPage\.|applications\.pages\.|\{\{/.test(zhText), 'no raw key or placeholder', zhText.slice(0, 300));
+    await zhPage.locator(t('applications-install-your-own')).click();
+    const zhInstall = zhPage.locator(t('application-install-dialog'));
+    await zhInstall.waitFor({ timeout: timeoutMs });
+    const zhDialog = (await zhInstall.innerText()).replace(/\s+/g, ' ');
+    const zhPlaceholder = await zhInstall.locator('input').getAttribute('placeholder');
+    await shot('P13-zh-cn-install', zhPage);
+    assert(/上的绝对路径/.test(zhDialog) && /文件夹就地使用/.test(zhDialog) && /文件夹/.test(zhPlaceholder ?? ''), 'zh-CN dialog texts', { zhDialog, zhPlaceholder });
+    assert(!/applicationsPage\.|\{\{/.test(zhDialog), 'no raw key or placeholder in the dialog', zhDialog);
     await zhContext.close();
-    return { sample: zhText.slice(0, 200) };
+    return { sample: zhText.slice(0, 200), dialog: zhDialog, placeholder: zhPlaceholder };
   });
 
   await kase('P14', 'A restart with ENABLE_APPLICATIONS=true in .env: the line is removed, the page opens (AC-008)', async () => {

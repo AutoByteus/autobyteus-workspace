@@ -689,13 +689,10 @@ const expectTokenHistoryUnavailable = async (serverUrl: string): Promise<void> =
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      query: `query DegradedTokenHistory($start: DateTime!, $end: DateTime!) {
-        usageStatisticsInPeriod(startTime: $start, endTime: $end) { runtimeKind inputTokens }
+      query: `query DegradedTokenHistory($startDate: String!, $endDate: String!) {
+        tokenUsageTaskStatisticsInPeriod(startDate: $startDate, endDate: $endDate) { rows { rowId } }
       }`,
-      variables: {
-        start: "2026-01-01T00:00:00.000Z",
-        end: "2049-01-01T00:00:00.000Z",
-      },
+      variables: { startDate: "2026-01-01", endDate: "2048-12-31" },
     }),
   });
   const payload = await response.json() as { errors?: Array<{ message?: string }> };
@@ -1158,33 +1155,21 @@ const exerciseHistoryAndNewWork = async (
 
   const memberReads = await executeGraphql<{
     memberHistory: { frames: unknown[] };
-    getAgentOrgMemberTokenUsageSummary: {
-      runId: string;
-      rootTeamRunId: string | null;
-      grossInputTokens: number;
-      outputTokens: number;
-      totalTokens: number;
-    };
+    getAgentOrgRunTokenUsage: { agents: Array<{ runId: string; grossInputTokens: number; outputTokens: number }> };
   }>(serverUrl, `
-    query MigratedAgentOrgLead($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
+    query MigratedAgentOrgLead($orgRunId: String!, $agentRunId: String!) {
       memberHistory: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) {
         frames
       }
-      getAgentOrgMemberTokenUsageSummary(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-        runId rootTeamRunId grossInputTokens outputTokens totalTokens
-      }
+      getAgentOrgRunTokenUsage(orgRunId: $orgRunId) { agents { runId grossInputTokens outputTokens } }
     }
-  `, { orgRunId, memberAddress: "/lead", agentRunId: `${orgRunId}-lead-run` });
+  `, { orgRunId, agentRunId: `${orgRunId}-lead-run` });
   // autobyteus-688 DEC-014: the migrated lead's history reads through its Org (the one history read; the member projection is gone).
   expect(Array.isArray(memberReads.memberHistory.frames), "the migrated Org lead's history reads through its Org").toBe(true);
-  // An Org member's tokens keep their exact accounting and claim no Team root.
-  expect(memberReads.getAgentOrgMemberTokenUsageSummary).toEqual({
-    runId: `${orgRunId}-lead-run`,
-    rootTeamRunId: null,
-    grossInputTokens: 13,
-    outputTokens: 8,
-    totalTokens: 21,
-  });
+  // An Org member's tokens from before the update keep their exact accounting on the Org's page.
+  expect(memberReads.getAgentOrgRunTokenUsage.agents).toEqual([
+    { runId: `${orgRunId}-lead-run`, grossInputTokens: 13, outputTokens: 8 },
+  ]);
 
   const restored = await restoreOrgRun(serverUrl, orgRunId);
   expect(restored.restoreAgentOrgRun).toMatchObject({ success: true, agentOrgRunId: orgRunId });

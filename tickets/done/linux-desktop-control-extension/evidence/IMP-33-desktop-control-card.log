@@ -1,0 +1,16 @@
+Check: IMP-33
+Command: the card probe of IMP-26 (IMP-26-desktop-control-card.mjs) with the version-7 package; screenshots IMP-33-card-*.png
+Commit: core 118d3ddc72, extensions 426a2e4 (merge of origin/main 3dc7559)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME; built server and web dev server, headless browser
+Date: 2026-12-25
+
+Reading it: the card renders as before in both languages, On (Not ready) and Off, with no page error. The two red toasts are the
+browser preview having no desktop app to update; IMP-26 shows them too.
+
+on-en: line="Not available on this desktop." card="Desktop Control 1.0.0 Not ready Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Not available on this desktop. Show settings View log Remove"
+on-zh-CN: line="此桌面不支持。" card="桌面控制 1.0.0 未就绪 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 此桌面不支持。 显示设置 查看日志 移除"
+off-en: line=null card="Desktop Control 1.0.0 Off Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Show settings View log Remove"
+off-zh-CN: line=null card="桌面控制 1.0.0 已关闭 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 显示设置 查看日志 移除"
+page errors: 0
+Pass
+cleanup done

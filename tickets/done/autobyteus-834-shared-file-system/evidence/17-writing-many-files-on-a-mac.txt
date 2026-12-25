@@ -1,0 +1,92 @@
+# Evidence 17: writing many files on a connected Mac, by how a program writes (QR-002, API/E2E round 2)
+Scripts: probes/mac-cache-options/writing.sh and writing-learn.sh
+Program: file server dc633cd as built (parts 1 and 2); with probes/mac-cache-options/door-learns.patch, a prototype, not product code (part 3)
+Environment: one macOS 26.6.2 VM with share program, carrier stand-in and real mount; the host was under other load (10 to 15 on 10 cores). Single runs.
+Date: 2026-12-24
+Part 1: no added delay. Its "tar unpacks" lines are not valid (the archive was not unpacked there); parts 2 and 3 check that all 500 files are there.
+Part 2: 1 ms each way. actimeo=3 are the options before SR-010.
+Part 3: 1 ms each way, first the built rule, then with PROBE_LEARN: the door also learns from the answers to the Mac's own saves, and repeats "not found". calls: NFS procedure number, sent to the storage computer or answered by the door.
+
+################ 1
+delay each way 0 ms, 500 files of 4 KB, built+dc633cd
+== actimeo=3
+    6.27 s  cp, file by file
+    5.63 s  cp -R
+    0.29 s  tar unpacks
+    6.84 s  git clone
+    3.40 s  python writes
+    4.11 s  node writes
+    4.66 s  temporary file and rename, python
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache
+    8.66 s  cp, file by file
+    8.01 s  cp -R
+    0.23 s  tar unpacks
+   13.91 s  git clone
+    4.17 s  python writes
+    4.29 s  node writes
+    5.55 s  temporary file and rename, python
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3
+    8.37 s  cp, file by file
+    7.34 s  cp -R
+    0.25 s  tar unpacks
+   15.61 s  git clone
+    3.92 s  python writes
+    3.92 s  node writes
+    5.24 s  temporary file and rename, python
+== actimeo=3
+    7.14 s  cp, file by file
+    5.33 s  cp -R
+    0.19 s  tar unpacks
+    5.33 s  git clone
+    3.54 s  python writes
+    3.45 s  node writes
+    4.66 s  temporary file and rename, python
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache
+    8.56 s  cp, file by file
+    8.02 s  cp -R
+    0.18 s  tar unpacks
+   12.34 s  git clone
+    3.79 s  python writes
+    4.02 s  node writes
+    6.00 s  temporary file and rename, python
+
+################ 2
+delay each way 1 ms, 500 files of 4 KB, built+dc633cd
+== actimeo=3
+   22.53 s  cp, file by file
+   24.10 s  cp -R
+   18.86 s  tar unpacks
+   64.05 s  git clone
+   12.37 s  python writes
+   13.02 s  node writes
+   24.00 s  temporary file and rename, python
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache
+   77.53 s  cp, file by file
+   76.41 s  cp -R
+   34.93 s  tar unpacks
+   87.06 s  git clone
+   19.50 s  python writes
+   20.80 s  node writes
+   36.48 s  temporary file and rename, python
+
+################ 3
+delay each way 1 ms, 500 files of 4 KB, 0.3.0-proto-learn
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache
+   76.59 s  cp, file by file
+   72.63 s  cp -R
+   33.29 s  tar unpacks
+   87.09 s  git clone
+   20.38 s  python writes
+   19.39 s  node writes
+   36.29 s  temporary file and rename, python
+calls: map[0 sent:1 1 door:24583 1 sent:44996 10 sent:1 12 sent:10 13 sent:1 14 sent:516 17 sent:65 18 sent:1337 19 sent:1 2 sent:10215 20 sent:1 21 sent:3060 3 sent:23912 4 sent:1698 5 sent:1 6 sent:537 7 sent:4061 8 sent:4069 9 sent:321]
+delay each way 1 ms, 500 files of 4 KB, 0.3.0-proto-learn
+== acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache
+   46.76 s  cp, file by file
+   44.35 s  cp -R
+   31.04 s  tar unpacks
+   75.15 s  git clone
+   17.28 s  python writes
+   17.23 s  node writes
+   31.47 s  temporary file and rename, python
+calls: map[0 sent:1 1 door:34251 1 sent:35197 10 sent:1 12 sent:10 13 sent:1 14 sent:514 17 sent:80 18 sent:927 19 sent:1 2 sent:10215 20 sent:1 21 sent:3057 3 door:9230 3 sent:14803 4 sent:1615 5 sent:1 6 sent:537 7 sent:4058 8 sent:4067 9 sent:302]

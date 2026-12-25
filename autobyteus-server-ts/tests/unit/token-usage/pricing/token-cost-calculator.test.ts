@@ -291,6 +291,20 @@ describe('TokenCostCalculator', () => {
     expect(enriched.estimated_api_total_cost).toBeCloseTo(37.2);
   });
 
+  it("chooses a turn total's price step by the prompt of one call (AC-028)", () => {
+    const turn = { usage_scope: 'per_turn', reports_model_call: false, standard_input_tokens: 750_000, accounting_input_tokens: 750_000 };
+    const step = (tokens: Record<string, unknown>) => calculator.applyPolicy(buildPayload(tokens), astraPrice).selected_pricing_tier_id;
+
+    const ofFiveCalls = calculator.applyPolicy(buildPayload({ ...turn, model_calls_in_total: 5 }), astraPrice);
+    expect(ofFiveCalls).toMatchObject({ selected_pricing_tier_id: 'standard_le_272k', input_price_per_million: 10 });
+    expect(ofFiveCalls.estimated_api_standard_input_cost).toBeCloseTo(7.5, 12);
+
+    expect(step({ ...turn, model_calls_in_total: 2 })).toBe('long_context_gt_272k');
+    // The runtime does not say how many calls it made: the total decides.
+    expect(step(turn)).toBe('long_context_gt_272k');
+    expect(step({ ...turn, model_calls_in_total: 0 })).toBe('long_context_gt_272k');
+  });
+
   it('selects input-size pricing tiers from event input tokens', () => {
     const tieredPrice: ResolvedTokenPricingPolicy = {
       ...basePrice,

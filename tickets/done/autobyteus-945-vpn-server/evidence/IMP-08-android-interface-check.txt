@@ -1,0 +1,44 @@
+Check: IMP-08 — a second app sees the address of a VPN another app made (design D-11, Android half)
+Command: probes/phone-check: build.sh, install both apps, list interface addresses without, with and after the VPN (10.94.0.5/32)
+Commit: workspace 115e1fadd5 (test apps only; no product code)
+Environment: own Android emulator autobyteus945_api35, Android 15 (API 35), arm64, headless
+Date: 2026-12-24 12:21 UTC
+
+== no VPN
+dummy0 up=true fe80::ec3c:d7ff:fecd:175%dummy0
+eth0 up=true fe80::5054:ff:fe12:3456%eth0
+eth0 up=true fec0::5054:ff:fe12:3456
+eth0 up=true 10.0.2.15
+wlan0 up=true fe80::c5f0:834d:d1d5:beea%wlan0
+wlan0 up=true fec0::82c:bebc:9c92:e77
+wlan0 up=true fec0::f13:25c6:4068:e3ed
+wlan0 up=true 10.0.2.16
+lo up=true ::1
+lo up=true 127.0.0.1
+done
+== VPN made by org.example.vpnmaker, seen by org.example.vpnviewer
+dummy0 up=true fe80::ec3c:d7ff:fecd:175%dummy0
+eth0 up=true fe80::5054:ff:fe12:3456%eth0
+eth0 up=true fec0::5054:ff:fe12:3456
+eth0 up=true 10.0.2.15
+wlan0 up=true fe80::c5f0:834d:d1d5:beea%wlan0
+wlan0 up=true fec0::82c:bebc:9c92:e77
+wlan0 up=true fec0::f13:25c6:4068:e3ed
+wlan0 up=true 10.0.2.16
+lo up=true ::1
+lo up=true 127.0.0.1
+tun0 up=true fe80::69c9:c982:9ea9:bbc9%tun0
+tun0 up=true 10.94.0.5
+done
+== VPN stopped
+dummy0 up=true fe80::ec3c:d7ff:fecd:175%dummy0
+eth0 up=true fe80::5054:ff:fe12:3456%eth0
+eth0 up=true fec0::5054:ff:fe12:3456
+eth0 up=true 10.0.2.15
+wlan0 up=true fe80::c5f0:834d:d1d5:beea%wlan0
+wlan0 up=true fec0::82c:bebc:9c92:e77
+wlan0 up=true fec0::f13:25c6:4068:e3ed
+wlan0 up=true 10.0.2.16
+lo up=true ::1
+lo up=true 127.0.0.1
+done

@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 4)
+## The extension contract (versions 1 to 7)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -28,8 +28,26 @@ without specifying where to mount them. No version-3 Computer Engine package was
 **Version 4** (autobyteus-808) changes the role's `start` input. Each entry in `hostFolders` must include its
 `mountPoint`. The node sends AutoByteus-Shared, the folders the user added and the node's computers folder.
 Older apps show "Needs a newer AutoByteus" before Install rather than sending an incompatible request.
-The current app supports extension contracts 1 to 4, but recognizes `provides: "computer-engine"` only from
-version 4. In a description below version 4, it reads that field as no role.
+
+**Version 5** (autobyteus-834) adds the [`shared-file-system` role](#the-role-shared-file-system): calls between the
+owner's own nodes, `ctx.sharesChanged`, `ctx.shortDir` for this role, the server part's `fromOwnNode`, the status fields
+`messageTranslations` and `turnOffWarning`, and the page bridge's `ownComputer`, `nodeName`, `pickFolder`,
+`statusChanged` and failure `code`. All additions are optional fields. An older AutoByteus shows "Needs a newer
+AutoByteus".
+
+**Version 6** (autobyteus-945) adds a [network the owner makes](#a-network-the-owner-makes-ownerrun) (`ownerRun`),
+where one of his computers is the server and the others join it: the status fields `needsSetup` and `removeWarning`,
+`ctx.privateNetwork.host` and `deviceRemoved`, the role's phone actions, and the page bridge's `openPage` and
+`saveFile`. All additions are optional fields. An older AutoByteus shows "Needs a newer AutoByteus".
+
+**Version 7** (autobyteus-60) adds the [`desktop-control` role](#the-role-desktop-control). An AutoByteus at 6 would
+show such an extension as on while no agent had its tools, so it shows "Needs a newer AutoByteus". Two optional
+additions come with it: `stop` receives `{ removing }`, and a package may hold program files in `server/` beside
+`index.mjs`.
+
+The current app supports extension contracts 1 to 7, but recognizes `provides: "computer-engine"` only from
+version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6 and
+`provides: "desktop-control"` only from version 7. Below that version it reads the field as absent.
 
 ### 1. `extension.json` (package root)
 
@@ -66,13 +84,15 @@ version 4. In a description below version 4, it reads that field as no role.
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine). At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`), or, from version 7, `"desktop-control"` (this computer's desktop, for agents' desktop tools). A node in a container lists an extension of any of these three roles `notAvailableHere` with the reason `container`: it cannot run a virtual machine, nothing can be mounted there and it has no desktop of the user. At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
+| `ownerRun` | version 6, optional, only with `provides: "private-network"`: `true` for a [network the owner makes](#a-network-the-owner-makes-ownerrun) (AutoByteus VPN). Any other value reads as absent |
 
 ### 2. The package
 
-One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one self-contained ES module), `ui/index.html`.
+One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one ES module that imports only Node's
+built-ins), `ui/index.html`. From version 7 `server/` may hold more program files, which `index.mjs` starts.
 The page may use inline scripts and styles, and load classic scripts (`<script src>`), stylesheets and images from
 `ui/`; fonts only as `data:` URLs. Not module scripts or font files loaded from files: from a sandboxed page these are
 CORS loads with `Origin: null`, which the node refuses.
@@ -94,13 +114,23 @@ must equal the entry without those two fields.
 export default {
   install(ctx: InstallContext): Promise<void>,   // Install and Update: fetch and prepare its programs inside ctx.dir
   start?(ctx: Context): Promise<void>,           // optional: at node start and when turned on (Install ends On)
-  status(ctx: Context): Promise<{ ready: boolean; message: string }>,
-  stop(ctx: Context): Promise<void>,             // turned off, updated, removed, or the node stops
+  status(ctx: Context): Promise<{ ready: boolean; message: string;
+    messageTranslations?: { [locale: string]: string };                               // version 5: the card's line
+    turnOffWarning?: { text: string; translations?: { [locale: string]: string } };    // version 5: asked before Off
+    needsSetup?: boolean;                                                             // version 6: network providers
+    removeWarning?: { text: string; translations?: { [locale: string]: string } } }>,  // version 6: added to Remove
+  stop(ctx: Context, options: { removing: boolean }): Promise<void>,  // turned off, updated, removed (`removing`, from
+                                                 // version 7), or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
+  fromOwnNode?: { ask(...), open(...) },   // version 5, the shared-file-system role: below
 }
-type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext };
+type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
+  shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void> };
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
-type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null };
+type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
+  host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
+    localNetwork: { id: string; address: string } | null }>;
+  deviceRemoved(id: string): Promise<void> };                                       // version 6
 type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
 type HostVpn = { interface: string; address: string; range: string | null; acceptedRanges: string[] };
 ```
@@ -120,9 +150,44 @@ or `0.0.0.0/0`). `changed()` tells core to read the admission facts again now. A
 `useNetwork {address}` and `stopUsing` (`private_network.md`).
 
 `ctx.dir` is the extension's own folder (kept on update, deleted on remove); it deletes downloaded archives after
-unpacking. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
+unpacking. `stop`'s second argument (autobyteus-60) is `removing: true` only at Remove, so an extension can withdraw
+what it has outside its folder; Remove loads the server part of an extension that is off and stops it too, and still
+removes one whose part cannot be loaded. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
 the node's process: a server part that blocks the event loop blocks the node, so long work goes to the programs it
 starts. Everything it throws is contained to its own card.
+
+`turnOffWarning.text` may name the node as `{node}`; the desktop asks with it before turning the extension off.
+`removeWarning.text` is shown in the Remove dialog the same way. `status` is asked while the extension is off too, when
+none of its programs runs.
+
+`needsSetup` says the owner has not set the network up yet (no server started, none joined). While it is `true` the
+desktop shows the card as "Not set up", opens its page after Install, and switches to it without waiting for it.
+
+#### A network the owner makes (`ownerRun`)
+
+Version 6 (autobyteus-945). The provider's program joins a network of its own, like any overlay provider, but the owner
+makes that network himself: one computer is its **server**, the others join it, and phones connect to it with the
+WireGuard app. Its `status` adds, for this kind:
+
+- `range`: the network's addresses (CIDR), so that the app knows which addresses lie on it;
+- `server`: `{ name, here, port, devices }` of the network's server, or `null`; `here` is true on the server, and only
+  there does `devices` hold the names of the devices that have connected;
+- `problem`: `"portInUse"`, `"noAnswer"` or `null`: why it is not on.
+
+Its role actions, beside `status`, `machines` and `relay`:
+
+- `addPhone {device?}` → `{ device, qrText }` (a code for a new phone, or a new one for the phone `device`) or
+  `{ refused: "notServer" | "noAddress" }`;
+- `phones` → `[{ device, name, onNetwork }]`, the server's phones;
+- `namePhone {device, name}`.
+
+`ctx.privateNetwork.host()` is what the node knows about the computer: its name, whether the node runs in a container,
+whether it runs in the Windows app (in WSL, in either network mode), and the local network it is on (`id`, empty when
+it cannot be told, and this computer's `address` there; `null` in a container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
+a phone paired over it loses its access. Both are for the extension's own network only.
+
+A visible owner-run network is one only the owner's devices are on, so "Visible on my private network" has its own
+stored value for it, on by default ([private_network.md](./private_network.md#a-network-the-owner-makes)).
 
 #### The role `computer-engine`
 
@@ -159,6 +224,80 @@ publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a co
 folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
 stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
 
+#### The role `shared-file-system`
+
+One computer's chosen folder used by the owner's other nodes at the same path, `/Volumes/autobyteus-files/<name>`
+(autobyteus-834). What the node does with its shares is in [file_shares.md](./file_shares.md).
+
+`ctx` additions, this role only:
+
+| Field | Meaning |
+| --- | --- |
+| `ownNodes.list()` → `[{ nodeId, name }]` | The owner's paired nodes, without agents' computers |
+| `ownNodes.ask(nodeId, input)` → `{ ok: true, output }` or `{ ok: false, reason }` | One question to this extension there; at most 5 s and 64 KB each way |
+| `ownNodes.open(nodeId, input, to)` → `{ ok: true, output, connection }` or `{ ok: false, reason, output? }` | An encrypted two-way stream to this extension there, joined to a local socket. `to` = `{ socketPath, firstLine? }`: a Unix socket the part's own program listens on, and a line written to it first. Answered within 15 s |
+| `sharesChanged()` → `Promise<void>` | A share was added or removed, own or connected; also called once in every `start(ctx)`, before the own share takes connections. Core asks the part's `shares` action itself (also during an Update), keeps names and paths, and moves the skill links of running agents. It never rejects |
+| `shortDir` | As for `computer-engine`: a folder with a short path, for the program's sockets |
+
+The part's export `fromOwnNode`:
+
+- `ask(ctx, from, input)` → output answers such a question; `from` is `{ nodeId, name }`.
+- `open(ctx, from, input)` → `{ output, to, joined?(connection) }` accepts a stream and names the socket it joins, or
+  `{ refused: output }`; `joined` is called when the bytes flow.
+
+`connection` is `{ ended: Promise<string>, end() }`, the same on both sides. The part never sees the bytes. Either side's
+program closing its socket, `end()`, Off, Unpair and the node's end each end the stream on both computers; there is no
+half-closed stream. `ended` resolves once, with a word for the log, and never rejects.
+
+`reason`: `notOwnNode` (not paired, or not own), `unreachable`, `notInstalled`, `off`, `refused` (the other part said no;
+its answer is `output`), `failed` (anything else; the log has the detail). A part being updated answers as
+`unreachable`, and so does a node that does not take this node's signature just now (401: the clocks are out of step, or
+it could not read its peers), so the caller tries again. `notOwnNode` comes from this node's own list, which an unpair
+empties on both nodes, or from the other node's own refusal; a node that was unpaired while it was off therefore reads
+`unreachable` until the owner disconnects. A part can be called before its `start(ctx)` is done (the node listens first): every call may be the
+first one, so the part reads its records at the first use, whichever call that is, and only then answers.
+
+The role action core calls: **`shares`** `{}` → `{ skillLinksDir, shares: [{ from: { nodeId, name } or null, name, path,
+folder or null, state }] }`. `from: null` is this computer's own share; `folder` is its real folder (`null` for a
+connected one). `state` of a connected share: `connecting`, `connected`, `unreachable`, `off`, `diskAway`,
+`notAllowedThere`, `notAllowedHere`, `ended`; of the own share: `starting`, `ok`, `diskAway`, `notAllowed`,
+`folderGone`. `ok` and `connected` mean the path can be opened now. `skillLinksDir` is always there. Answered from memory
+after the records are read.
+
+Between the nodes (own nodes only, never an agents' computer; both sides check):
+
+| Route | Request | Answer |
+| --- | --- | --- |
+| `POST /rest/remote/extension-messages` | `{ fromNodeId, toNodeId, extensionId, input }` | `{ accepted: true, nodeId, output }` or `{ accepted: false, nodeId, code, message }` |
+| `GET /rest/remote/extension-streams` (WebSocket upgrade), query `fromNodeId, toNodeId, extensionId, certificate` | `certificate`: the SHA-256 of the opener's certificate, inside the signed path | first text frame `{ accepted: true, nodeId, certificate, signature }`; a refusal is an ordinary HTTP answer (403), before any upgrade |
+
+After `accepted`, binary frames carry TLS 1.3 with both certificates checked against the two fingerprints. A carrier
+process of each node (`remote-collaboration/channel/carrier-process/`, started by `channel/stream-carrier/`) does the
+upgrade, the TLS and the piping, so the bytes never pass through either node's main thread.
+
+#### The role `desktop-control`
+
+From version 7. The provider operates the desktop of the user signed in on this computer for agents' desktop tools
+(core's side: [desktop-control.md](./desktop-control.md)). Core calls two actions through
+`callAction(id, action, { json, bytes: null })`:
+
+- **`view`** `{ "run": { "id", "agentName" } }` → `{ "outcome": "done", "picture": { "path", "width", "height" } }`:
+  a PNG of the screen at an absolute path on this computer.
+- **`act`** `{ "run", "action" }` → `{ "outcome": "done" }`. `action` is one of the following, with `x`, `y`, `toX`
+  and `toY` in pixels of the picture `view` returned:
+  - `{ "type": "click", "x", "y", "button": "left" | "right" | "middle", "count": 1 | 2 | 3 }`
+  - `{ "type": "drag", "x", "y", "toX", "toY" }`
+  - `{ "type": "scroll", "x", "y", "direction": "up" | "down" | "left" | "right", "steps": 1..20 }`
+  - `{ "type": "type", "text": "1 to 10000 characters", "terminal": boolean }` (`terminal`: it pastes with Ctrl+Shift+V)
+  - `{ "type": "keys", "keys": "ctrl+l" }`
+
+Either action may instead answer `{ "outcome": "refused", "reason", "message" }`: core gives the agent both and
+interprets neither. A thrown error is a failure, reported with its message. `agentName` is `null` only when the agent's
+definition cannot be read. Core refuses an application's run itself and calls neither action for it.
+
+What the role guarantees: only the desktop's own prompt grants control; the user can stop it at any time, and nothing
+reconnects until they allow it again; one agent run holds the desktop at a time.
+
 ### 5. The page bridge
 
 The page is shown in its card in a frame with `sandbox="allow-scripts"` and `connect-src 'none'`: it cannot reach the
@@ -169,9 +308,22 @@ network (the desktop adds the owner credential to every request to a node) or th
 page → AutoByteus   { "id": "7", "call": "setLanguage", "input": { "language": "en" } }
 AutoByteus → page   { "id": "7", "ok": true, "output": { … } }   or   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }               (no reply; clamped to 48–2000 px)
-AutoByteus → page   { "locale": "zh-CN" }                          (once, when the page loads)
+AutoByteus → page   { "locale": "zh-CN", "ownComputer": true, "nodeName": "Office Mac" }   (once, when the page loads)
 page → AutoByteus   { "openUrl": "https://…" }                     (no reply; autobyteus-661)
+page → AutoByteus   { "id": "8", "pickFolder": true }              (autobyteus-834)
+AutoByteus → page   { "id": "8", "ok": true, "output": { "path": "/Users/me/projects" } }   (path null when closed)
+page → AutoByteus   { "statusChanged": true }                      (no reply; autobyteus-834: the card reads the list now)
+page → AutoByteus   { "openPage": "phoneSetup" }                   (no reply; version 6, autobyteus-945)
+page → AutoByteus   { "saveFile": { "fileName": "tablet.conf", "content": "…" } }   (no reply; version 6)
 ```
+
+A failed answer also carries `code`, as the node gave it (`EXTENSION_OFF`; `ACTION_FAILED` when none).
+`ownComputer` is true in the computer's own desktop window; `nodeName` is the name of the window's node. `pickFolder`
+opens the system's folder window and is refused (`NOT_OWN_COMPUTER`) unless `ownComputer`.
+
+`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`; `device`, with `phoneSetup`, asks
+Phone Setup for a new code for that phone. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
+name and at most 64 KB; anything else is ignored. The content is a secret and is never logged.
 
 `openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
 its main process (`shell.openExternal`, IPC `extension-page:open-url`), a browser window with
@@ -188,7 +340,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -223,7 +375,8 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   `package.old` back and fails the Update (an error naming both when that fails too: no `package/` then, so the item
   offers Install); a `package.old` that cannot be deleted after the publish is only noted in the log line
   ("…installed; the earlier package's folder could not be deleted: …"), and the next swap deletes it first. **Remove:**
-  stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
+  stop with `removing: true` (first loading the server part of an extension that is off), delete the `ctx.shortDir` of a
+  `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
   only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
   `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed
   version ("Update to x failed: <name> could not be stopped") and does not start it again, and the part stays loaded, so
@@ -235,10 +388,21 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
   it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each), and so does a part
-  that is installing (autobyteus-770).
+  that is installing (autobyteus-770). The node answers before it gets to them, so until it has tried, an extension
+  that is on is listed as `starting`: the `vpn` command waits for that instead of asking a part that was never started
+  (`services/extension-starts.ts`, autobyteus-945).
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
+
+## Desktop Control (`desktop-control`)
+
+The `desktop-control` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 7 on
+`linux-x64` nodes that run directly in a GNOME Wayland session. It uses the desktop's own portal (RemoteDesktop,
+ScreenCast and Clipboard) through a Python program it starts with the system's `/usr/bin/python3`; it downloads nothing,
+and names missing system packages with one command line that it never runs. Its page holds Allow, Stop, Resume and
+Forget permission. The user's grant is GNOME's own, given in GNOME's window and remembered until Forget or Remove.
+[desktop-control.md](./desktop-control.md) has core's side.
 
 ## Developing an extension
 
@@ -256,6 +420,12 @@ download is still checked against its SHA-256.
 To add an extension: write its folder to the contract above, release its package, add its entry to the catalog and
 release the catalog. AutoByteus needs no change unless the extension needs something the contract does not have; that
 is a contract change (an optional field, or a new `contractVersion`).
+
+An application can name extensions it needs (`requiredExtensions`, autobyteus-72). The routes that tell it and its
+screens what the node has of them are application routes, open to phones, and give only the id, the name and one state:
+see [applications.md, Required Extensions](./applications.md#required-extensions). "Ready" is `isExtensionReady`
+(`src/extensions/domain/extension-item.ts`): installed, turned on and reported ready, the same rule Voice Input's
+dictation uses.
 
 ## Voice Input
 
@@ -322,6 +492,30 @@ with the facts of the VPN last used, for its page) and answers `status`, `useNet
 `ctx.hostNetwork`. Core does admission, discovery, pairing and the access code's address itself
 ([private_network.md](./private_network.md#routed-providers-your-vpn)). Its page shows this computer's address, network
 and interface on the VPN, the other connected VPNs, and Stop using.
+
+## AutoByteus VPN (`private-network-autobyteus`)
+
+Offered on every node, contract version 6, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
+network the owner runs on his own computer, with no account and no service of anyone else. Its server part installs the
+program `autobyteus-vpn` (`AutoByteus/autobyteus-tailscale`, `cmd/autobyteus-vpn`: WireGuard in userspace; pinned by
+each archive's SHA-256) and runs it from `start` with `ctx.privateNetwork`. The program keeps the network's keys in
+`ctx.dir/state`; the server part never reads them. It tells the program this computer's facts (`host()`) at start,
+every 60 s and before the owner starts the VPN or changes its address, and calls `deviceRemoved` when a device is
+removed. It keeps `ctx.dir/last-known.json` so that the card and the warnings can name the server and its devices while
+the extension is off. Its page starts the VPN or joins one with a code, adds computers, makes a WireGuard file for
+another device, removes devices and changes the server's address. Phones are added from Phone Setup.
+
+## Shared File System (`shared-file-system`)
+
+The `shared-file-system` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 5 on
+macOS and Linux outside containers. It installs the AutoByteus file server (`AutoByteus/autobyteus-file-server`, pinned
+by SHA-256) into `ctx.dir`. Its page shares one chosen folder and connects other nodes' shares; the folder appears at
+`/Volumes/autobyteus-files/<name>` on every node that uses it. The one-time step that lets the computer mount there
+needs an administrator once (macOS asks in its own window; on Linux the page shows the command). What it keeps in `ctx.dir`: `share.json` (the own share) and
+`connections.json`. Nothing is mounted by AutoByteus itself; the node's side is [file_shares.md](./file_shares.md).
+
+An **Update** shows no warning: a run that was working on a connected computer while the extension there was turned off,
+updated or disconnected keeps the old, dead folder. Stop that run and write to it again.
 
 ## Computer Engine (`computer-engine`)
 

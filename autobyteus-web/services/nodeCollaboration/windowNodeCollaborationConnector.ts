@@ -21,6 +21,7 @@ export const useNodeCollaborationConnector = (): NodeCollaborationConnector => {
       loadPeers: async () => { const store = useRemoteCollaborationStore(); await store.load(); return store.peers },
       pairWith: (input) => useRemoteCollaborationStore().pair(input),
       privateNetworkMachines: () => usePrivateNetworkNodesStore().readMachines(),
+      localNetworkOf: (address) => usePrivateNetworkNodesStore().localNetworkOf(address),
       renamePeer: (nodeId, name) => useRemoteCollaborationStore().rename(nodeId, name),
       unpairPeer: async (nodeId) => { await useRemoteCollaborationStore().unpair(nodeId); useRemoteCollaborationOffersStore().forget(nodeId) },
       changePeerAddress: (nodeId, address) => useRemoteCollaborationStore().changeAddress(nodeId, address),

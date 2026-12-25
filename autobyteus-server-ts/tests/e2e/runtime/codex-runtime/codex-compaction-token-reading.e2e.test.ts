@@ -8,6 +8,8 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 
 // Live proof that a Codex automatic compaction updates the Token Meter with Codex's own
@@ -30,6 +32,7 @@ suite("Codex compaction token reading (live E2E)", () => {
   let url: URL;
   let close: (() => Promise<void>) | null = null;
   let root = "";
+  const recordedUsage = watchRecordedUsage();
   beforeAll(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "codex-compaction-reading-"));
     const codexHome = path.join(root, "codex-home");
@@ -46,6 +49,7 @@ suite("Codex compaction token reading (live E2E)", () => {
     close = () => started.fastify.close();
   }, 120_000);
   afterAll(async () => {
+    recordedUsage.stop();
     if (close) await close();
     vi.unstubAllEnvs();
     if (root) await fs.rm(root, { recursive: true, force: true });
@@ -78,8 +82,6 @@ suite("Codex compaction token reading (live E2E)", () => {
       while (Date.now() < deadline) { if (predicate()) return; await new Promise((r) => setTimeout(r, 200)); }
       throw new Error(`Timed out waiting for ${label}: ${frames.slice(-20).map((f) => f.type).join(",")}`);
     };
-    const summary = async () => (await gql(`query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) {
-      usageReportCount revision totalTokens latestPromptTokens effectiveContextWindowTokens } }`, { runId })).getAgentRunTokenUsageSummary;
     const turn = async (content: string) => {
       const completed = frames.filter((f) => f.type === "TURN_COMPLETED").length;
       sendE2eSendMessageCommand(socket, { content });
@@ -93,42 +95,42 @@ suite("Codex compaction token reading (live E2E)", () => {
       await new Promise((r) => setTimeout(r, 1500));
 
       const relevant = frames.filter((f) => f.type === "TOKEN_USAGE_UPDATED" || f.type === "COMPACTION_STATUS");
-      const usage = relevant.filter((f) => f.type === "TOKEN_USAGE_UPDATED");
-      console.info("[codex compaction reading]", JSON.stringify(relevant.map((f) => f.type === "COMPACTION_STATUS"
-        ? { compaction: f.payload.status }
-        : { call: f.payload.reports_model_call, delta: f.payload.meter_delta_total_tokens, prompt: f.payload.latest_prompt_tokens,
-          count: f.payload.run_summary_after_event?.usage_report_count, revision: f.payload.run_summary_after_event?.revision,
-          total: f.payload.run_summary_after_event?.total_tokens })));
+      const usage = recordedUsage.withFrames(runId, frames).map((pair) => ({ ...pair, after: pair.usage.run_summary_after_event! }));
+      console.info("[codex compaction reading]", JSON.stringify(relevant.map((f) => {
+        if (f.type === "COMPACTION_STATUS") return { compaction: f.payload.status };
+        const { usage: report, after } = usage.find(({ frame }) => frame === f)!;
+        return { call: report.reports_model_call, delta: report.meter_delta_total_tokens, prompt: report.latest_prompt_tokens,
+          count: after.model_call_count, revision: after.revision, input: after.gross_input_tokens, output: after.output_tokens };
+      })));
       expect(relevant.some((f) => f.type === "COMPACTION_STATUS" && f.payload.status === "compacted")).toBe(true);
 
       // Every model call: Codex's own last-call context size over its window.
-      const calls = usage.filter((f) => f.payload.reports_model_call === true);
+      const calls = usage.filter(({ usage: { reports_model_call } }) => reports_model_call);
       expect(calls.length).toBeGreaterThanOrEqual(3);
-      for (const call of calls) {
-        expect(call.payload.latest_prompt_tokens).toBeGreaterThan(0);
-        expect(call.payload.effective_context_window_tokens).toBeGreaterThan(0);
+      for (const { usage: call } of calls) {
+        expect(call.latest_prompt_tokens).toBeGreaterThan(0);
+        expect(call.effective_context_window_tokens).toBeGreaterThan(0);
       }
       // Every compaction update: the post-compaction size, stored without a call or tokens (AC-006).
-      const readings = usage.filter((f) => f.payload.reports_model_call === false);
+      const readings = usage.filter(({ usage: { reports_model_call } }) => !reports_model_call);
       expect(readings.length).toBeGreaterThanOrEqual(1);
       for (const reading of readings) {
         const previous = usage[usage.indexOf(reading) - 1]!;
-        expect(reading.payload.meter_delta_total_tokens ?? 0).toBe(0);
-        expect(reading.payload.latest_prompt_tokens).toBeGreaterThan(0);
-        expect(reading.payload.latest_prompt_tokens).toBeLessThan(previous.payload.latest_prompt_tokens);
-        const before = previous.payload.run_summary_after_event;
-        const after = reading.payload.run_summary_after_event;
-        expect(after).toMatchObject({
-          usage_report_count: before.usage_report_count,
-          total_tokens: before.total_tokens,
-          revision: before.revision + 1,
-          latest_prompt_tokens: reading.payload.latest_prompt_tokens,
+        expect(reading.usage.meter_delta_total_tokens ?? 0).toBe(0);
+        expect(reading.usage.latest_prompt_tokens).toBeGreaterThan(0);
+        expect(reading.usage.latest_prompt_tokens).toBeLessThan(previous.usage.latest_prompt_tokens!);
+        expect(reading.after).toMatchObject({
+          model_call_count: previous.after.model_call_count,
+          gross_input_tokens: previous.after.gross_input_tokens,
+          output_tokens: previous.after.output_tokens,
+          revision: previous.after.revision + 1,
+          latest_prompt_tokens: reading.usage.latest_prompt_tokens,
         });
       }
       // The persisted summary is what the live stream ended with.
-      const last = usage.at(-1)!.payload.run_summary_after_event;
-      expect(await summary()).toMatchObject({ usageReportCount: last.usage_report_count, revision: last.revision,
-        totalTokens: last.total_tokens, latestPromptTokens: last.latest_prompt_tokens });
+      const last = usage.at(-1)!.frame.payload.run_summary_after_event;
+      expect(await tokenUsageQueries(gql).summaryOf(runId)).toMatchObject({ modelCallCount: last.model_call_count, revision: last.revision,
+        grossInputTokens: last.gross_input_tokens, outputTokens: last.output_tokens, latestPromptTokens: last.latest_prompt_tokens });
     } finally {
       socket.close();
       await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId }).catch(() => undefined);

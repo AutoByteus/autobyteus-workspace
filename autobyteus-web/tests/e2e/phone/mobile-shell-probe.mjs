@@ -254,6 +254,9 @@
 //                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
 //   MSP-816-2     Older, newer and damaged files on their own node: name and reason only.
 //   MSP-816-1     Two refused listing installs on their own node: name and reason only, no listing request or launch.
+//   MSP-72-1 autobyteus-72 AC-008, AC-009  An application that requires extensions: it opens, its page reads them,
+//                  Configure names what is missing on the computer without links, and "Check again" follows an install:
+//                  `mobile-applications-72-cases.mjs` (its own node apps72 and stand-in extension catalog).
 //   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
 //                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
@@ -338,6 +341,7 @@ import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-case
 // MSP-39-1 (autobyteus-39): dictation in an application's agent chat, run by the 781 module too (for the case-ID check).
 import { MOBILE_APPLICATIONS_39_CASE_IDS } from './mobile-applications-39-cases.mjs';
 import { runMobileApplications816Cases } from './mobile-applications-816-cases.mjs';
+import { runMobileApplications72Cases } from './mobile-applications-72-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
@@ -2862,6 +2866,7 @@ const runCases = async () => {
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runMobileApplications816Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir });
+  await runMobileApplications72Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, redact });
   await runAccountsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, root });
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 

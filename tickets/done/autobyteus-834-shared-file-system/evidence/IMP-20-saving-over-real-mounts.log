@@ -1,0 +1,139 @@
+# IMP-20: saving over a file on real NFS mounts, before and after CR-001
+Command: probes/fix-crr-001/saves.sh <folder with autobyteus-file-server and carrier-stand-in.mjs>, run inside a test VM
+Commit: file server fa59c1b (before); 917c3e1 production code (after: built from fa59c1b plus the change later committed)
+Environment: throwaway Ubuntu 24.04 arm64 VMs (kernels 7.0.0-44 and 6.8.0-155) and a macOS 26 VM; storage and connected side in the same VM
+Date: 2026-12-23
+Note: the "before" runs on Linux 7.0 and macOS used an earlier version of the script with fewer cases. All other runs used the committed script.
+The reviewer's own probe of CR-001 is in review-evidence/crr-001/.
+
+=== linux 7.0, before (earlier script)
+Linux 7.0.0-44-generic
+FAIL saved over with a shorter text (shell)
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+FAIL saved over with a shorter text (node)
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+FAIL saved over after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+FAIL its own file saved over after its cache was dropped
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+failed: 4
+exit=1
+
+=== mac, before (earlier script)
+Darwin 25.6.0
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+FAIL saved over after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+failed: 1
+exit=1
+
+=== linux 7.0, after
+Linux 7.0.0-44-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+PASS saved over right after the name was looked up and not found
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+PASS its own file saved over after its cache was dropped
+failed: 0
+exit=0
+=== mac, after
+Darwin 25.6.0
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+LIMIT saved over right after the name was looked up and not found (the macOS client names no size)
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+failed: 0
+exit=0
+
+=== linux 6.8, before
+Linux 6.8.0-155-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+FAIL saved over right after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+FAIL saved over 4 s after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS a new file
+PASS saved over after it was read (control)
+PASS its own file saved over after its cache was dropped
+failed: 2
+exit=1
+=== linux 6.8, after
+Linux 6.8.0-155-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+FAIL saved over right after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+FAIL saved over 4 s after the name was looked up and not found
+  expected: {"name":"short"}
+  got:      {"name":"short"}|onfiguration","items":[1,2,3,4,5,6,7,8,9]}
+PASS a new file
+PASS saved over after it was read (control)
+PASS its own file saved over after its cache was dropped
+failed: 2
+exit=1
+
+=== The same cases against Linux's own NFS server (knfsd), kernel 6.8: the client's behavior, not this program's
+6.8.0-155-generic
+never looked at, saved over: short|
+looked up and not found, saved over at once: short|":"a long configuration","items":[1,2,3,4,5,6,7,8,9]}|
+looked up and not found, saved over 4 s later: short|":"a long configuration","items":[1,2,3,4,5,6,7,8,9]}|

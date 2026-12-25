@@ -1,0 +1,60 @@
+API-14 (with the window part of API-15): the packaged desktop app
+Commit: cfe7cfb2cc (source fa83edf982). App: the Linux x64 AppImage that API-13 built from a fresh clone,
+1.5.21-beta.8, sha256 ded27aac70a126b5050666c540aaf43d806843193c28b8630fbc302813efbfb8.
+Environment: isolated instance (scripts/isolated-app/cli.mjs) with its own data root and ports, on a private
+Xvnc display, under `env -i`. Its embedded node reads a signed stand-in extension catalog on loopback
+(Computer Engine stand-in, one extension with no build here, one with a too-new contract). "Second Node" is a
+built server of this worktree; "Older Node" is the released server v1.5.21-beta.8. Both were added in the app
+with an access code. Date: 2026-12-25. Driven with Playwright over the app's control port.
+Lines below are the run's own output; "->" marks my note on the step.
+
+== this computer's window
+Requires Engine needs Computer Engine and Elsewhere Thing
+Computer Engine isn't installed on this computer. Install it in Settings → Extensions
+Elsewhere Thing isn't available on this computer.
+You can still use the rest of Requires Engine.
+Check again
+links ["#/settings?section=extensions&extension=computer-engine"]
+enter enabled true                                                                       (API-14-03)
+-> link clicked:
+/settings?section=extensions&extension=computer-engine {"top":288,"bottom":396,"viewport":772}   (API-14-04)
+-> Install pressed (the stand-in holds the install), back to the application:
+Computer Engine isn't ready yet. See it in Settings → Extensions | Elsewhere Thing isn't available on this computer.   (API-14-05, -06)
+-> greeting field edited, install released, Check again:
+Requires Engine needs Elsewhere Thing | Elsewhere Thing isn't available on this computer. | You can still use the rest of Requires Engine.
+check again buttons 0 greeting kept typed before Check again                             (API-14-07)
+-> (Enter stays off while the edit is unsaved, as before this change; Cancel, then Enter, then Configure)
+first in panel application-required-extensions-notice                                    (API-14-08)
+-> Computer Engine switched off in Settings, Configure panel again:
+Requires Engine needs Computer Engine and Elsewhere Thing | Computer Engine is turned off. Turn it on in Settings → Extensions | ...
+focus on application-required-extensions-check-again                                     (API-14-09)
+-> link clicked:
+/settings?section=extensions&extension=computer-engine {"top":1,"bottom":396,"viewport":772,"sharedFolders":false}   (API-14-10)
+-> switched on again:
+switch true   -> the installed card's settings and Shared folders show (API-14-11). The "Loading..." behind the
+                 settings block is the stand-in page, which never reports that it is ready.
+Requires Newer needs Newer Thing | Newer Thing needs a newer AutoByteus. Update AutoByteus | You can still use the rest of Requires Newer. | Check again
+links ["#/settings?section=updates"] enter enabled true                                  (API-14-12)
+/settings?section=updates ... AutoByteus Updates ... Updates are turned off for this isolated app instance.   (API-14-13)
+errors so far []
+
+== Second Node's own window
+Computer Engine isn't installed on Second Node. Install it in Settings → Extensions | Elsewhere Thing isn't available on Second Node.
+links ["#/settings?section=extensions&extension=computer-engine"] enter enabled true     (API-14-17)
+/settings?section=extensions&extension=computer-engine {"top":216,"bottom":324,"viewport":772}   (API-14-18)
+Requires Newer needs Newer Thing | Newer Thing needs a newer AutoByteus on Second Node. Update AutoByteus | ...
+links ["#/nodes"]                                                                        (API-14-19; the link opened #/nodes)
+errors so far []
+
+== Older Node's own window (API-15, AC-010): application without the key, a node without the status route
+required-extensions answers [[404,"http://127.0.0.1:39335/rest/applications/<id>/required-extensions"]]
+notices 0 alerts 0 enter enabled true                                                    (API-14-21)
+panel notices 0 panel alerts 0 first child application-agents-section                    (API-14-22)
+new errors ["console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "console: Failed to load resource: the server responded with a status of 404 (Not Found)"]
+-> the browser's own network log of the two expected 404s (page, then panel); no page error.
+
+The "1 update" badge in the sidebar is the fake CLI that the fixture team runs on (Antigravity CLI 1.2.11 ->
+1.6.4 runtime update), not this change.
+Behind the Configure panel (API-14-09) the running page says the bundled application did not complete the
+handshake: the fixture's page is a static HTML file without the SDK (tests/fixtures/application-configuration).

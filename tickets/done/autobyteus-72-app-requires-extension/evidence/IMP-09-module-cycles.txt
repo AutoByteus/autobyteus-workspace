@@ -1,0 +1,21 @@
+Check: IMP-09
+Command: pnpm check:module-cycles --ticket (on a clean commit)
+Commit: 3351f1485b. The later commit adds one named import from vue and no import edge
+Environment: Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022
+Date: 2026-12-25
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 248 members; prior groups [247]; members that were in no cyclic group: application-platform/required-extensions
+    new edge inside the group: application-platform/required-extensions -> application-bundles/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/required-extensions/application-required-extension-service.ts:5 -> autobyteus-server-ts/src/application-bundles/services/application-bundle-service.ts (T)
+    new edge inside the group: application-platform/runtime -> application-platform/required-extensions  T/V/D 1/1/0  autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts:64 -> autobyteus-server-ts/src/application-platform/required-extensions/application-required-extension-service.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 282 members; prior groups [281]; members that were in no cyclic group: application-platform/required-extensions
+    new edge inside the group: application-platform/required-extensions -> application-bundles/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/required-extensions/application-required-extension-service.ts:5 -> autobyteus-server-ts/src/application-bundles/services/application-bundle-service.ts (T)
+    new edge inside the group: application-platform/runtime -> application-platform/required-extensions  T/V/D 1/1/0  autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts:64 -> autobyteus-server-ts/src/application-platform/required-extensions/application-required-extension-service.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 111 members; prior groups [111]; members that were in no cyclic group: none
+    new edge inside the group: components/mobile/applications -> components/applications/setup  T/V/D 0/1/0  autobyteus-web/components/mobile/applications/MobileApplicationConfigure.vue:136 -> autobyteus-web/components/applications/setup/ApplicationRequiredExtensionsNotice.vue (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

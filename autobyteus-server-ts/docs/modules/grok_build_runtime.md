@@ -355,8 +355,10 @@ has not reported a call with numbers (as observed on Grok 2.x), a positive
 turn ends. Joined prompts share the turn ID but each has its own prompt ID
 in the usage key.
 Input includes cached tokens. This is not a single call or prompt: no
-call count, speed or context reading is inferred. A long turn can select
-a higher price tier than its individual calls would.
+speed or context reading is inferred. The report names its number of model
+calls (`modelCalls`, recorded as `model_calls_in_total`): these calls are
+counted, and the average call chooses the price tier. When Grok names no
+number, no call is counted and the turn total chooses the tier.
 
 - The prompt result is not recorded. Once call usage has been seen,
   turn totals are ignored for the rest of that session.

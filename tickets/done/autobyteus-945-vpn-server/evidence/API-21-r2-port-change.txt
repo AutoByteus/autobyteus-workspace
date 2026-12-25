@@ -1,0 +1,29 @@
+API-21 (round 2) - change the VPN port with one computer connected and one off (AC-011)
+Date: 2026-12-25. Times ending in Z are UTC. Workspace 9040f2c0ea, program 316b242, extension 1.0.0 (209cd1f).
+Why re-run: D-15 changed how a joined computer chooses the server's address (member.go).
+Set-up: the lab server (launcher container, real Docker), the lab member 9d647111eb93 behind its own router, and my
+isolated app as the second computer, joined with a code and then quit. The port was changed with the action the
+server page's Save calls (setAddress), then `vpn --name autobyteus-server-0` published it, as the page asks of a Docker
+owner.
+
+The run
+  00:12:56Z before: server port 51840, rows [{"name":"9d647111eb93","state":"connected"},{"name":"<test Mac>","state":"away"}]
+  00:12:56Z docker publishes: 51840/udp -> 0.0.0.0:51840
+  00:12:56Z change the port to 51850
+  {"port":51850,"problem":null,"rows":["moving","old"]}
+  00:12:56Z run vpn
+  [AutoByteus Docker] The VPN of autobyteus-server-0 uses UDP port 51850; publishing that one.
+  Allow UDP port 51850 in your provider's firewall.
+  00:13:00Z vpn done; docker publishes: 51850/udp -> 0.0.0.0:51850
+  00:13:02Z lab member: answers/port = true 51850, 2 s after vpn finished (looked every 1 s)
+  00:13:02Z rows [{"name":"9d647111eb93","state":"connected"},{"name":"<test Mac>","state":"old"}]
+
+The computer that was off
+  app started again, read after 45 s   card "Not ready": "Check that studio-server is on. This computer keeps trying."
+                                       "Did its address change, or was this computer removed there? Join with a new code."
+  server                               the same row, its name, state "old"
+  01:14:16 (UTC+1)  New code for that device (addComputer with its id), pasted under Join
+  10 s later                           card "On"; server: the same device id and name, "connected", port 51850
+
+Result: Pass. The connected computer was back by itself (2 s after `vpn` finished); the one that was off was named,
+did not get back by itself, and was back after a new code, still under its name.

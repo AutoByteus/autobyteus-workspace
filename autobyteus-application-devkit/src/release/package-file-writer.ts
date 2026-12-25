@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { create, list } from 'tar';
 
-/** The package file's limit in the listing contract (C-2): what AutoByteus downloads and uploads. */
+/** The package file's limit in the listing contract (C-2): what AutoByteus downloads, or reads at a path on the node. */
 const MAX_PACKAGE_FILE_BYTES = 100 * 1024 * 1024;
 const RELEASE_VERSION = /^\d+\.\d+\.\d+$/;
 

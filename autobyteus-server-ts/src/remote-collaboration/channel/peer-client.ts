@@ -25,7 +25,9 @@ import { runningAgentsOf } from "./peer-running-agents-answer.js";
 import type { RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
 import { openPeerRunObservation, type OpenWebSocket } from "./peer-run-observation-client.js";
 import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadata-types.js";
-import type { PeerNode } from "../domain/peer-node.js";
+import { isOwnUserNode, type PeerNode } from "../domain/peer-node.js";
+import type { SharedFileQuestion } from "../../agent-collaboration/execution/remote/transferred-files.js";
+import { receivedFilesStatusOf, sentFilesOnWire, sharedQuestionsOnWire } from "./peer-received-files-wire.js";
 import type { PeerRefusal } from "../domain/peer-refusal.js";
 import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration-settings-error.js";
 import { localRefusalText, peerRefusalText, REMOTE_REFUSAL } from "../domain/remote-refusals.js";
@@ -55,6 +57,7 @@ import {
   type OwnerCommandRequest,
   type RunSummariesRequest,
   type StartDelegatedRunRequest,
+  type ReceivedFilesStatusRequest,
 } from "../domain/remote-requests.js";
 import { availableCollaboratorEntry, type AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { PeerIdentityProbe } from "../settings/peer-directory.js";
@@ -79,18 +82,6 @@ type PeerAnswer = Readonly<{ accepted: boolean; nodeId?: unknown; code?: unknown
 
 const nonEmpty = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const count = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-
-/** The peer's status of the files asked about, read strictly: one entry per file, in order; `null` when malformed. */
-const receivedFilesOf = (answer: PeerAnswer, asked: readonly Readonly<{ sha256: string }>[]) => {
-  if (!count(answer.maxFileBytes) || !Array.isArray(answer.files) || answer.files.length !== asked.length) return null;
-  const files = answer.files.map((value: unknown, index) => {
-    const file = value as { sha256?: unknown; receivedBytes?: unknown; complete?: unknown } | null;
-    return file && file.sha256 === asked[index]!.sha256 && count(file.receivedBytes) && typeof file.complete === "boolean"
-      ? Object.freeze({ sha256: file.sha256, receivedBytes: file.receivedBytes, complete: file.complete }) : null;
-  });
-  return files.some((file) => file === null) ? null
-    : Object.freeze({ accepted: true as const, maxFileBytes: answer.maxFileBytes, files: Object.freeze(files as NonNullable<(typeof files)[number]>[]) });
-};
 
 /**
  * What the peer started, read strictly from its accepted answer (autobyteus-247 G-7): an Agent run, or a Team run
@@ -182,6 +173,11 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     return (await this.dependencies.peers.findByNodeId(nodeId))?.name ?? null;
   }
 
+  async isOwnUserNode(nodeId: string): Promise<boolean> {
+    const peer = await this.dependencies.peers.findByNodeId(nodeId);
+    return peer !== null && isOwnUserNode(peer);
+  }
+
   async startDelegatedRun(input: Readonly<{
     callBoundMs?: number;
     nodeId: string; address: string; delegatorAgentRunId: string; delegatingRun: DelegatingRunRef; work: DelegationWork;
@@ -245,7 +241,7 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     const receipt = (answer: PeerAnswer, peer: PeerNode): RemoteMessageReceipt => answer.receiverAddress === null || nonEmpty(answer.receiverAddress)
       ? Object.freeze({ accepted: true as const, receiverAddress: answer.receiverAddress as string | null })
       : refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the receiving agent"));
-    const files = input.files.map((file) => ({ sha256: file.sha256, size: file.size, name: file.name }));
+    const files = sentFilesOnWire(input.files);
     if (input.kind === "run_message") {
       return this.call(input.nodeId, REMOTE_RUN_MESSAGES_PATH, (envelope): DeliverRunMessageRequest => ({
         ...envelope, messageId: input.messageId, sender: { agentRunId: input.senderAgentRunId, address: input.senderAddress },
@@ -267,10 +263,11 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
   }
 
   /** autobyteus-587: what the peer holds of these files, and its per-file limit; a malformed answer is unreachable. */
-  receivedFilesStatus(nodeId: string, files: readonly Readonly<{ sha256: string; size: number }>[]): Promise<ReceivedFilesStatusReceipt> {
-    return this.call(nodeId, REMOTE_RECEIVED_FILES_STATUS_PATH, (envelope) => ({
-      ...envelope, files: files.map((file) => ({ sha256: file.sha256, size: file.size })),
-    }), "did not answer in time", (answer, peer) => receivedFilesOf(answer, files)
+  receivedFilesStatus(nodeId: string, files: readonly Readonly<{ sha256: string; size: number }>[],
+    sharedFiles: readonly SharedFileQuestion[]): Promise<ReceivedFilesStatusReceipt> {
+    return this.call(nodeId, REMOTE_RECEIVED_FILES_STATUS_PATH, (envelope): ReceivedFilesStatusRequest => ({
+      ...envelope, files: files.map((file) => ({ sha256: file.sha256, size: file.size })), sharedFiles: sharedQuestionsOnWire(sharedFiles),
+    }), "did not answer in time", (answer, peer) => receivedFilesStatusOf(answer, files, sharedFiles.length)
       ?? refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the files' status")));
   }
 

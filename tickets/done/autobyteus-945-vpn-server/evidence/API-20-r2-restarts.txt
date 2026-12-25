@@ -1,0 +1,9 @@
+Check API-20 (round 2): the joined computer comes back after server restarts
+Result: PASS, 5 of 5; connected 1.0 to 1.6 s after the node answered /rest/health (round 1: at most 2.2 s).
+Commits: workspace 9040f2c0ea, program 316b242, extension 209cd1f. Server container restarted with docker restart; joined node idle behind home-lan.
+
+restart 1: node healthy after 6.82 s; joined node connected 1.03 s after that
+restart 2: node healthy after 5.87 s; joined node connected 1.03 s after that
+restart 3: node healthy after 6.80 s; joined node connected 1.02 s after that
+restart 4: node healthy after 5.74 s; joined node connected 1.05 s after that
+restart 5: node healthy after 6.82 s; joined node connected 1.59 s after that

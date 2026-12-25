@@ -72,6 +72,11 @@ export const runStatusServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("RUN_STATUS_CHANGED"), payload: runStatusRunRefSchema.extend(agentStatus.shape).strict() }).strict(),
   /** A subscribed run's rows changed (a delegated run started, closed or came back, at any depth): read its view again. */
   z.object({ type: z.literal("RUN_TREE_CHANGED"), payload: runStatusRunRefSchema }).strict(),
+  /**
+   * The usage under a subscribed run changed: of one of its agents, or of a run below it (autobyteus-687 C-5a). It has no
+   * figures: read the run's usage again.
+   */
+  z.object({ type: z.literal("RUN_USAGE_CHANGED"), payload: runStatusRunRefSchema }).strict(),
 ]);
 export type RunStatusServerMessage = z.infer<typeof runStatusServerMessageSchema>;
 

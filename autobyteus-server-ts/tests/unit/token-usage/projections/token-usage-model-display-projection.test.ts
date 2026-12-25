@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildTokenUsageModelDisplayEntries,
   parseTokenUsageCompositeModelValue,
   resolveTokenUsageModelDisplayName,
+  resolveTokenUsageProviderDisplayName,
   type TokenUsageModelDisplayContext,
 } from "../../../../src/token-usage/projections/token-usage-model-display-projection.js";
 
@@ -11,19 +11,19 @@ const context = (names: Record<string, string> = {}): TokenUsageModelDisplayCont
 });
 
 const event = (input: Partial<{
-  runtime_kind: string;
-  model_provider: string | null;
-  provider_name: string | null;
-  model_identifier: string | null;
-  model_value: string | null;
+  runtimeKind: string | null;
+  modelProvider: string | null;
+  providerName: string | null;
+  modelIdentifier: string | null;
+  modelValue: string | null;
 }>) => ({
-  runtime_kind: input.runtime_kind ?? "autobyteus",
-  model_provider: input.model_provider ?? "OPENAI_COMPATIBLE",
-  provider_name: input.provider_name ?? null,
-  model_identifier: input.model_identifier === undefined
+  runtimeKind: input.runtimeKind === undefined ? "autobyteus" : input.runtimeKind,
+  modelProvider: input.modelProvider ?? "OPENAI_COMPATIBLE",
+  providerName: input.providerName ?? null,
+  modelIdentifier: input.modelIdentifier === undefined
     ? "openai-compatible:provider_A:qwen3.8-max-preview"
-    : input.model_identifier,
-  model_value: input.model_value === undefined ? "qwen3.8-max-preview" : input.model_value,
+    : input.modelIdentifier,
+  modelValue: input.modelValue === undefined ? "qwen3.8-max-preview" : input.modelValue,
 });
 
 describe("token usage model display projection", () => {
@@ -39,24 +39,24 @@ describe("token usage model display projection", () => {
     expect(resolveTokenUsageModelDisplayName(event({}), context({ provider_A: "alibaba_cloud" }))).toBe(
       "alibaba_cloud:qwen3.8-max-preview",
     );
-    expect(resolveTokenUsageModelDisplayName(event({ provider_name: "historical_provider" }), context({ provider_A: "renamed_provider" }))).toBe(
+    expect(resolveTokenUsageModelDisplayName(event({ providerName: "historical_provider" }), context({ provider_A: "renamed_provider" }))).toBe(
       "historical_provider:qwen3.8-max-preview",
     );
     expect(resolveTokenUsageModelDisplayName(event({
-      model_provider: "DEEPSEEK",
-      model_identifier: "deepseek-v4-flash",
-      model_value: "deepseek-v4-flash",
-    }), context())).toBe("DeepSeek:deepseek-v4-flash");
+      modelProvider: "DEEPSEEK",
+      modelIdentifier: "deepseek-v4-flash",
+      modelValue: "deepseek-v4-flash",
+    }), context())).toBe("deepseek-v4-flash");
     expect(resolveTokenUsageModelDisplayName(event({
-      model_provider: "GEMINI",
-      model_identifier: "gemini-3.7-flash",
-      model_value: "gemini-3.7-flash",
-    }), context())).toBe("Gemini:gemini-3.7-flash");
+      modelProvider: "GEMINI",
+      modelIdentifier: "gemini-3.7-flash",
+      modelValue: "gemini-3.7-flash",
+    }), context())).toBe("gemini-3.7-flash");
     expect(resolveTokenUsageModelDisplayName(event({
-      runtime_kind: "codex_app_server",
-      model_provider: "OPENAI",
-      model_identifier: "gpt-5.6-luna",
-      model_value: "gpt-5.6-luna",
+      runtimeKind: "codex_app_server",
+      modelProvider: "OPENAI",
+      modelIdentifier: "gpt-5.6-luna",
+      modelValue: "gpt-5.6-luna",
     }), context())).toBe("gpt-5.6-luna");
   });
 
@@ -65,55 +65,42 @@ describe("token usage model display projection", () => {
       "OpenAI-Compatible (provider_A):qwen3.8-max-preview",
     );
     expect(resolveTokenUsageModelDisplayName(event({
-      model_identifier: "openai-compatible:provider_A:qwen3",
-      model_value: "openai-compatible:provider_A",
+      modelIdentifier: "openai-compatible:provider_A:qwen3",
+      modelValue: "openai-compatible:provider_A",
     }), context())).toBe("OpenAI-Compatible (provider_A):qwen3");
     expect(resolveTokenUsageModelDisplayName(event({
-      model_identifier: "legacy-model",
-      model_value: "openai-compatible:provider_A",
+      modelIdentifier: "legacy-model",
+      modelValue: "openai-compatible:provider_A",
     }), context())).toBe("Unknown Provider:Unknown Model");
     expect(resolveTokenUsageModelDisplayName(event({
-      model_provider: "DEEPSEEK",
-      provider_name: "DeepSeek",
-      model_identifier: "legacy-model",
-      model_value: "openai-compatible:provider_A",
+      modelProvider: "DEEPSEEK",
+      providerName: "DeepSeek",
+      modelIdentifier: "legacy-model",
+      modelValue: "openai-compatible:provider_A",
     }), context())).toBe("Unknown Provider:Unknown Model");
     expect(resolveTokenUsageModelDisplayName(event({
-      model_identifier: null,
-      model_value: null,
+      modelIdentifier: null,
+      modelValue: null,
     }), context())).toBe("Unknown Provider:Unknown Model");
   });
 
   it("keeps displaying history recorded with the removed remote AutoByteus provider from its snapshot (REQ-008)", () => {
     const remoteRow = {
-      model_provider: "AUTOBYTEUS",
-      model_identifier: "gpt-4o:autobyteus@remote-llm.example.invalid:8000",
-      model_value: "gpt-4o",
+      modelProvider: "AUTOBYTEUS",
+      modelIdentifier: "gpt-4o:autobyteus@remote-llm.example.invalid:8000",
+      modelValue: "gpt-4o",
     };
-    expect(resolveTokenUsageModelDisplayName(event({ ...remoteRow, provider_name: "AutoByteus" }), context()))
+    expect(resolveTokenUsageModelDisplayName(event({ ...remoteRow, providerName: "AutoByteus" }), context()))
       .toBe("AutoByteus:gpt-4o");
     // Accepted at design review: a row the backfill could never fill has no current display name.
-    expect(resolveTokenUsageModelDisplayName(event({ ...remoteRow, provider_name: null }), context()))
+    expect(resolveTokenUsageModelDisplayName(event({ ...remoteRow, providerName: null }), context()))
       .toBe("Unknown Provider (AUTOBYTEUS):gpt-4o");
   });
 
-  it("keeps task raw/display entries aligned and falls back on cross-runtime collisions", () => {
-    const entries = buildTokenUsageModelDisplayEntries([
-      event({ model_identifier: "raw-A", model_value: "same" }),
-      event({
-        runtime_kind: "codex_app_server",
-        model_provider: "OPENAI",
-        model_identifier: "raw-A",
-        model_value: "same",
-      }),
-      event({
-        model_identifier: "openai-compatible:provider_A:raw-B",
-        model_value: "same",
-      }),
-    ], context({ provider_A: "provider" }));
-    expect(entries).toEqual([
-      { modelIdentifier: "openai-compatible:provider_A:raw-B", modelDisplayName: "provider:same" },
-      { modelIdentifier: "raw-A", modelDisplayName: "raw-A" },
-    ]);
+  it("names the provider on its own, and leaves earlier usage of several runtimes and models without a name", () => {
+    expect(resolveTokenUsageProviderDisplayName(event({}), context({ provider_A: "alibaba_cloud" }))).toBe("alibaba_cloud");
+    expect(resolveTokenUsageProviderDisplayName(event({ modelProvider: "DEEPSEEK", modelIdentifier: "deepseek-v4-flash" }))).toBe("DeepSeek");
+    const earlier = event({ runtimeKind: null, modelIdentifier: null, modelValue: null });
+    expect(resolveTokenUsageModelDisplayName(earlier)).toBeNull();
   });
 });

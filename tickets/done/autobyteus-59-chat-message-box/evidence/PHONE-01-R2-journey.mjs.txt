@@ -1,0 +1,78 @@
+// PHONE-01 and PHONE-02: the phone journey. APP='Box fixed'|'Box before'|'Box SR-001'  WIDTH/HEIGHT/SCALE from the env.
+import fs from 'node:fs';
+import { phone, openApp, appFrame, measure, brief, S, SCALE } from './phone-lib.mjs';
+export async function journey(page, shot, tag, APP) {
+  const out = [];
+  let frame = await openApp(page, APP);
+  const ui = () => {
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    return { input, send: frame.locator('[data-testid="agent-chat-send"]'), close: frame.locator('[data-testid="agent-chat-close"]'),
+      launcher: frame.locator('[data-testid="agent-chat-launcher"]'), handle: frame.locator('.abc-handle') };
+  };
+  const note = async (kind, step) => { await page.waitForTimeout(450); const m = await measure(frame); out.push({ kind, step, ...m });
+    console.log(`${kind.padEnd(11)} ${step.padEnd(34)} ${brief(m)}`); return m; };
+  const typeLines = async (n) => { for (let i = 1; i <= n; i += 1) { if (i > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.type(`line ${i} of a note`); } };
+  const clear = async () => { await ui().input.tap(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); };
+  for (const kind of ['border-box', 'content-box']) {
+    if ((await frame.locator('#bb').innerText()).endsWith('on') !== (kind === 'border-box')) {
+      if (await ui().close.isVisible()) await ui().close.tap();
+      await frame.locator('#bb').tap();
+    }
+    if (!(await ui().input.isVisible())) await ui().launcher.tap();
+    await ui().input.waitFor();
+    console.log(`${APP} ${await frame.evaluate(() => `${innerWidth}x${innerHeight}@${devicePixelRatio}`)}`);
+    const first = await note(kind, 'opened, half sheet, empty'); await shot(`${tag}-${kind}-half-empty`);
+    await ui().input.tap(); await note(kind, 'tapped: tall sheet, empty');
+    for (const n of [1, 2, 3, 5]) { await clear(); await typeLines(n); await note(kind, `${n} typed lines`); if (n === 3) await shot(`${tag}-${kind}-3lines`); }
+    await clear();
+    const sentence = 'please look at the invented order and tell me what is missing before the end of the week so we can send it';
+    const heights = []; let bars = 0;
+    for (const word of sentence.split(' ')) { await page.keyboard.type(`${word} `); const m = await measure(frame); if (heights.at(-1) !== m.h) heights.push(m.h); if (m.h < 167 && (m.bar >= 2 || m.scroll > m.client)) bars += 1; }
+    await note(kind, 'sentence typed word by word'); console.log(`    heights on the way ${heights.join(' ')}; words with a scrollbar while fitting: ${bars}`);
+    await shot(`${tag}-${kind}-sentence`);
+    await clear(); await page.keyboard.type('订单 42 好了吗 🎉 👨‍👩‍👧‍👦'); await note(kind, 'Chinese and emoji, 1 line');
+    await page.keyboard.press('Shift+Enter'); await note(kind, 'then Shift+Enter');
+    await page.keyboard.type('请帮我整理一下这份文件的内容，然后发给供应商。'); await note(kind, 'and a Chinese sentence'); await shot(`${tag}-${kind}-cjk`);
+    await clear(); await note(kind, 'after deleting');
+    await page.keyboard.insertText(Array.from({ length: 12 }, (_, i) => `line ${i + 1}`).join('\n'));
+    const many = await note(kind, 'pasted 12 lines'); await shot(`${tag}-${kind}-12lines`);
+    const reached = await ui().input.evaluate((b) => { b.scrollTop = b.scrollHeight; return b.scrollTop + b.clientHeight >= b.scrollHeight - 1; });
+    console.log(`    12 lines: value lines=${many.lines}, last line reachable=${reached}`);
+    // A long draft: a tap higher up places the caret there, and typing does not move the text away.
+    const scroll = () => ui().input.evaluate((b) => ({ top: b.scrollTop, max: b.scrollHeight - b.clientHeight, caret: b.selectionStart, length: b.value.length }));
+    await ui().input.evaluate((b) => { b.blur(); b.scrollTop = Math.round((b.scrollHeight - b.clientHeight) / 2); });
+    const before = await scroll(); await ui().input.tap(); await page.waitForTimeout(400); const tapped = await scroll();
+    await page.keyboard.type('XY'); const typed = await scroll();
+    console.log(`    long draft: scrolled ${before.top} of ${before.max}, after tap ${tapped.top} (caret ${tapped.caret}/${tapped.length}), after typing ${typed.top}`);
+    out.push({ kind, step: 'long draft', before, tapped, typed });
+    await clear(); await typeLines(3); await ui().send.tap(); await note(kind, 'after sending 3 lines'); console.log('   ', await frame.locator('#sent').innerText());
+    await ui().input.tap(); await typeLines(3);
+    await frame.locator('.abc-handle').tap(); await note(kind, 'handle: other sheet size, draft');
+    await frame.locator('.abc-handle').tap(); await note(kind, 'handle: and back, draft');
+    await ui().close.tap(); await page.waitForTimeout(500); await ui().launcher.tap(); await ui().input.waitFor(); await note(kind, 'closed and reopened, draft'); await shot(`${tag}-${kind}-reopened`);
+    // Leave the application with the draft and come back.
+    await page.getByTestId('mobile-application-back').tap(); await page.waitForTimeout(1500);
+    await page.locator('[data-testid^="mobile-application-row-"]', { hasText: APP }).first().tap(); frame = await appFrame(page);
+    await note(kind, 'left the application and back'); await shot(`${tag}-${kind}-back`);
+    // A refused send gives the text back: once while the user waits, once after the user has left.
+    await clear(); await page.keyboard.type('refuse this long invented request about the order so that it wraps onto more lines');
+    const typedRefused = await note(kind, 'a message that will be refused'); await ui().send.tap(); await note(kind, 'sent, waiting');
+    await page.waitForTimeout(7500); await note(kind, 'refused while waiting: restored'); await shot(`${tag}-${kind}-restored`);
+    await ui().send.tap(); await page.waitForTimeout(600); await page.getByTestId('mobile-application-back').tap(); await page.waitForTimeout(8000);
+    await page.locator('[data-testid^="mobile-application-row-"]', { hasText: APP }).first().tap(); frame = await appFrame(page);
+    await note(kind, 'refused while away: back again'); await shot(`${tag}-${kind}-restored-away`);
+    await ui().input.tap(); await page.keyboard.press('End'); await page.keyboard.type(' x'); await note(kind, 'after the next key');
+    await clear(); await ui().close.tap();
+  }
+  return out;
+}
+if (process.argv[1].endsWith('p6.mjs')) {
+  const APP = process.env.APP || 'Box fixed';
+  const tag = `p6-${APP.split(' ')[1]}-${process.env.WIDTH || 390}`;
+  const { context, page, shot } = await phone(Number(process.env.WIDTH || 390), Number(process.env.HEIGHT || 720));
+  try {
+    const out = await journey(page, shot, tag, APP);
+    fs.writeFileSync(`${S}/logs/${tag}.json`, JSON.stringify(out, null, 1));
+  } catch (error) { console.error('ERROR', error.message.split('\n').slice(0, 3).join(' ')); await shot(`${tag}-error`); process.exitCode = 1; }
+  finally { await context.close(); }
+}

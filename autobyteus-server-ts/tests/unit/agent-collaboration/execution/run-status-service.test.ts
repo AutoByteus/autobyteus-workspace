@@ -1,3 +1,4 @@
+import { AgentRunEventType } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RunStatusServerMessage } from "@autobyteus/collaboration-stream-contracts";
 import { RunStatusService, type RunStatusSources } from "../../../../src/agent-collaboration/execution/run-status-service.js";
@@ -49,7 +50,7 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   const peerObserve = observeOf("peer-team");
   peerObserves.set("peer-team", peerObserve);
   const summaryChanged = vi.fn();
-  const activity = new Set<(agentRunId: string, occurredAt: number) => void>();
+  const activity = new Set<Parameters<RunStatusSources["activity"]["subscribe"]>[0]>();
   /** Each ask of a peer run's node, by the run's ID. */
   const peerSummary = vi.fn(async (peer: unknown) => (input.summary?.((peer as { link: { teamRunId: string } }).link.teamRunId) ?? null) as never);
   const sources: RunStatusSources = {
@@ -87,7 +88,7 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   };
   const register = (runId: string, registered: boolean) => { for (const listener of registration.get(runId) ?? []) listener(registered); };
   /** An agent run's event on this node, at its time (C-8). */
-  const active = (agentRunId: string, occurredAt: number) => { for (const listener of activity) listener(agentRunId, occurredAt); };
+  const active = (agentRunId: string, occurredAt: number) => { for (const listener of activity) listener(agentRunId, occurredAt, AgentRunEventType.SEGMENT_CONTENT); };
   return { service, client, listeners, ended, live, register, observe, peerSummary, summaryChanged, active, applicationListeners, peer: { close: peerClose, observe: peerObserve, observer: () => peerObserver,
     observerOf: (id: string) => peerObservers.get(id)!, observeOf: (id: string) => peerObserves.get(id)! } };
 };
@@ -111,6 +112,16 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "app-run", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false } });
     connection.close();
     expect(h.applicationListeners.size).toBe(0);
+  });
+
+  it("autobyteus-687 C-5a: a run whose usage changed tells its subscribers, with no figures, and nobody else", async () => {
+    const h = harness({ agents: { team: ["lead"] } });
+    const [watching, other] = [h.client(), h.client()];
+    await watching.connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+    await other.connection.subscribe([{ kind: "agent", runId: "copy" }]);
+    h.service.usageChanged({ rootSubjectKind: "agent_team", rootRunId: "team" });
+    expect(watching.sent.at(-1)).toEqual({ type: "RUN_USAGE_CHANGED", payload: { kind: "agent_team", runId: "team" } });
+    expect(other.sent.map(({ type }) => type)).toEqual(["RUN_STATUS_SNAPSHOT"]);
   });
 
   it("a local run's own status, and offline when it is not running; one connection serves many runs", async () => {

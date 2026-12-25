@@ -1,0 +1,41 @@
+import { createRequire } from 'node:module'; import fs from 'node:fs';
+const M='<main checkout>/node_modules/.pnpm/';
+const find=(n)=>M+fs.readdirSync(M).filter(d=>d.startsWith(n+'@')).sort().pop()+'/node_modules/'+n;
+const req=createRequire(import.meta.url); const esbuild=req(find('esbuild')); const {chromium}=req(find('playwright-core'));
+const R='<worktree>/'; const W=R+'autobyteus-application-frontend-sdk/src/agent-chat/';
+const V=process.argv[2];
+const rep=(s,o,n)=>{if(!s.includes(o))throw new Error('no '+o);return s.replace(o,n)};
+const pl={name:'c',setup(b){b.onResolve({filter:/^@autobyteus\/application-sdk-contracts/},()=>({path:R+'autobyteus-application-sdk-contracts/src/index.ts'}));
+ b.onLoad({filter:/agent-chat-(view|styles)\.ts$/},a=>{let s=fs.readFileSync(a.path,'utf8');
+  if(V==='mirror'){ if(a.path.endsWith('view.ts')){
+    s=rep(s,'composer.append(voice.status, input, voice.button, send);','const fit = el("div", "abc-input-fit"); const mirror = el("div", "abc-input abc-input-mirror"); mirror.setAttribute("aria-hidden","true"); fit.append(mirror, input); composer.append(voice.status, fit, voice.button, send);');
+    s=s.replace(/    input\.style\.height = "auto";[\s\S]*?168\)\}px`;\n/,'    mirror.textContent = input.value + "\\u200b";\n');
+   } else { s=rep(s,'.abc-input { ','.abc-input-fit { flex: 1; min-width: 0; display: grid; }\n.abc-input-fit > .abc-input { grid-area: 1 / 1; width: 100%; margin: 0; }\n.abc-input-mirror { visibility: hidden; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; }\n.abc-input { ');
+     }}
+  if(V==='rows'&&a.path.endsWith('view.ts')) s=s.replace(/    input\.style\.height = "auto";[\s\S]*?168\)\}px`;\n/,'    input.rows = 1; const st = getComputedStyle(input); input.rows = Math.max(1, Math.round((input.scrollHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom)) / parseFloat(st.lineHeight)));\n');
+  if(V==='rows2'&&a.path.endsWith('view.ts')) s=s.replace(/    input\.style\.height = "auto";[\s\S]*?168\)\}px`;\n/,'    input.rows = 1; input.style.overflowY = "hidden"; const st = getComputedStyle(input); const lines = Math.round((input.scrollHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom)) / parseFloat(st.lineHeight)); input.rows = Math.max(1, lines); input.style.overflowY = "";\n');
+  return {contents:s,loader:'ts'};});}};
+const r=await esbuild.build({stdin:{contents:`import {mountAgentChat} from '${W}index.ts';
+ const page={entries:[],earlier:null,working:false,ended:true};
+ const c=mountAgentChat({client:{agentCommunication:{readConversation:async()=>page,connect(){throw 1}}},agentName:'Helper',placeholder:'Write a message',conversation:{address:{bindingId:'b',memberAddress:null}}}); c.open();`,resolveDir:W,loader:'ts'},bundle:true,write:false,format:'iife',plugins:[pl]});
+const js=r.outputFiles[0].text;
+const T=[...Array(7).keys()].map(n=>[n+'L',Array(n).fill('x').join('\n')]).concat([['wrap','word and more '.repeat(9)],['long','x'.repeat(130)],['nl','a\n'],['tab','a\tb  c   '.repeat(9)],...Array.from({length:14},(_,k)=>['w'+k,'words '.repeat(6+k*2)]),['12L',Array(12).fill('x').join('\n')]]);
+let bad=0,states=0; const hs={};
+for (const scale of [0.5,0.694,0.761,0.833,0.913,1,1.095,1.1,1.25,1.315,1.5,1.577,1.728,1.75,2,3]) {
+ const br=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,ignoreDefaultArgs:['--hide-scrollbars'],args:['--force-device-scale-factor='+scale,'--window-size=1280,900']});
+ const ctx=await br.newContext({viewport:null});
+ for (const w of [1280,390,320]) for (const css of ['*{box-sizing:border-box}','']) for (const font of ['system-ui','Georgia']) {
+  const p=await ctx.newPage(); p.on('pageerror',e=>console.log('ERR',e.message));
+  await p.setContent(`<body style="margin:0"><iframe style="border:0;width:${w}px;height:720px"></iframe>`); const f=await (await p.$('iframe')).contentFrame();
+  await f.setContent(`<!doctype html><style>${css} body{margin:0;font-family:${font}}</style><body></body>`); await f.addScriptTag({content:js}); await f.locator('textarea').waitFor();
+  for (const [n,t] of T){ await f.locator('textarea').fill(t); const m=await f.evaluate(()=>{const e=document.querySelector('textarea');const s=getComputedStyle(e);return {h:e.getBoundingClientRect().height,bar:e.offsetWidth-e.clientWidth-2*parseFloat(s.borderLeftWidth),over:e.scrollHeight-e.clientHeight}}); states++;
+   const at=m.h>=167.4; if(!at&&(m.bar>=2||m.over>0)){bad++; if(bad<15)console.log(V,'BAD',scale,w,css?'b':'c',font,n,JSON.stringify(m));}
+   if(n==='12L'&&(m.bar<2||!at))console.log('12L wrong',scale,w,JSON.stringify(m));
+   if(scale===1&&font==='system-ui')hs[w+(css?'b':'c')]=(hs[w+(css?'b':'c')]||'')+' '+n+':'+m.h.toFixed(2); }
+  if(scale===1&&css&&w===1280&&font==='system-ui'){ // narrowing with a draft
+   await p.$eval('iframe',e=>{e.style.width='720px'}); await f.locator('textarea').fill('word and more '.repeat(9)); const a=await f.evaluate(()=>document.querySelector('textarea').offsetHeight); await p.$eval('iframe',e=>{e.style.width='390px'}); await p.waitForTimeout(100);
+   console.log(V,'narrow 720->390',a,JSON.stringify(await f.evaluate(()=>{const e=document.querySelector('textarea');return [e.offsetHeight,e.scrollHeight-e.clientHeight,e.offsetWidth-e.clientWidth-2]})));
+   await p.screenshot({path:'<temporary folder>/'+V+'.png'}); }
+  await p.close(); }
+ await br.close(); }
+console.log(V,'states',states,'bad',bad); console.log(hs);

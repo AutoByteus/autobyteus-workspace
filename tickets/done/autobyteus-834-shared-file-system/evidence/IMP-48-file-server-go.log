@@ -1,0 +1,27 @@
+# check: IMP-48
+# command: (cd <repository root>; bash -c go version; echo "gofmt -l: [$(gofmt -l cmd internal)]"; for os in linux darwin; do for arch in amd64 arm64; do GOOS=$os GOARCH=$arch go vet ./... && GOOS=$os GOARCH=$arch go build -o /dev/null ./cmd/autobyteus-file-server && echo "$os/$arch: vet and build ok" || echo "$os/$arch: FAILED"; done; done; go test -race -count=1 ./...)
+# commit: 3842a84fd6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 20:07 CET, load 24.58 18.06 18.05
+go version go1.27.4 darwin/arm64
+gofmt -l: []
+linux/amd64: vet and build ok
+linux/arm64: vet and build ok
+darwin/amd64: vet and build ok
+darwin/arm64: vet and build ok
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.473s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	5.167s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	1.866s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.615s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	2.508s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	2.728s
+exit 0
+
+== the network rule broken one part at a time (same commit, restored after each)
+no network check: exit 1, --- FAIL: TestAFolderOnANetworkDriveIsNotShared
+no case folding on a Mac: exit 1, --- FAIL: TestAFolderOnANetworkDriveIsNotShared
+no Mac rule: exit 1, --- FAIL: TestAFolderOnANetworkDriveIsNotShared
+one Linux type missing: exit 1, --- FAIL: TestAFolderOnANetworkDriveIsNotShared
+asked after 'a whole disk': exit 1, --- FAIL: TestAFolderOnANetworkDriveIsNotShared
+tree after: 0 changed files

@@ -1,0 +1,89 @@
+# Case: E14
+# Command: listening sockets, token, traffic capture and change, unpair, teammate (tools/e14c.mjs, e14m.mjs, e14u.mjs)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:32:06 listening sockets of AutoByteus on laptop: 127.0.0.1:36855 "node",pid=3834;127.0.0.1:9229 "node",pid=3834;127.0.0.1:35379 "node",pid=3834;127.0.0.1:35057 "autobyteus-file",pid=3903;0.0.0.0:8000 "node",pid=3834;127.0.0.1:37169 "autobyteus-file",pid=3896;
+22:32:06 listening sockets of AutoByteus on office: 0.0.0.0:8000 "node",pid=2192;127.0.0.1:44817 "node",pid=2192;127.0.0.1:44359 "node",pid=2192;127.0.0.1:9229 "node",pid=2192;
+22:32:06 udp/other on office: 0
+22:32:07 another account can read the token in mountinfo: 1
+22:32:07 as that account:
+mount, the token from mountinfo -> status=13
+mount, a wrong token          -> status=13
+mount, no token               -> status=13
+getattr, a made-up handle      -> status=70
+getattr, an empty handle       -> status=70
+22:32:07 as that account, the folder itself: ls: cannot open directory '/Volumes/autobyteus-files/projects': Stale file handle | cat: /Volumes/autobyteus-files/projects/before.txt: Permission denied
+22:32:07 the owner’s program still reads: from-office-before
+22:32:07 socket folders on laptop: drwx------ admin /home/admin/j/data/private-network | drwx------ admin /home/admin/j/data/vm/fb6b9e | drwx------ admin /home/admin/j/data/vm/fb6b9e | drwx------ admin /home/admin/j/data/node-access
+22:32:07 socket folders on office: drwx------ admin /home/admin/j/data/vm/fb6b9e | srw------- admin /home/admin/j/data/vm/fb6b9e/s.sock | drwx------ admin /home/admin/j/data/node-access | srw------- admin /home/admin/j/data/node-access/local-control.sock | drwx------ admin /home/admin/j/data/private-network | srw------- admin /home/admin/j/data/private-network/caller.sock
+22:32:43 captured 3.1 MB | file name found 0 times | content 0 | 64 Z in a row 0 | the folder’s own file "before.txt" 0 | share name "projects" (sent openly, by design) 6
+22:32:46 forwarder: 2026-12-23T22:32:44.504Z changed one bit in a chunk of 65536 bytes, to 18800
+22:32:46 laptop copy: cp exit 0 after .213842663s ; cp exit 0
+22:32:54 state after: connected
+22:32:54 sha of source b8ef73c4d8c5efc2 | on the storage disk b8ef73c4d8c5efc2 | read back b8ef73c4d8c5efc2
+22:32:54 laptop log about the stream: 
+22:32:54 office log about the stream: {"level":40,"time":1798063258749,"pid":2192,"hostname":"office","reqId":"req-id","method":"GET","url":"/rest/remote/extension-streams?fromNodeId=srv_v7-ORyyiZE11eYyzz4n4GsQ2Q_8pGRqP&toNodeId=srv_9upcq
+{"level":40,"time":1798063258749,"pid":2192,"hostname":"office","reqId":"req-ie","method":"GET","url":"/rest/remote/extension-streams?fromNodeId=srv_4qsOjJUGmhYtItmmCaQOp1kayg193LFJ&toNodeId=srv_9upcq
+{"level":40,"time":1798063321975,"pid":2192,"hostname":"office","reqId":"req-jy","method":"GET","url":"/rest/remote/extension-streams?fromNodeId=srv_v7-ORyyiZE11eYyzz4n4GsQ2Q_8pGRqP&toNodeId=srv_9upcq
+{"level":40,"time":1798063321976,"pid":2192,"hostname":"office","reqId":"req-jz","method":"GET","url":"/rest/remote/extension-streams?fromNodeId=srv_4qsOjJUGmhYtItmmCaQOp1kayg193LFJ&toNodeId=srv_9upcq
+22:34:27 whole capture 124.0 MB (with the 40 MB copies) | file name 0 | content 0 | 64 Z in a row 0 | "before.txt" 0 | "e14-tampered" 0 | control: share name "projects" 49 | control: "extension-streams" 5
+22:34:51 round 1: cp exit 0 in 1268 ms | bit changed during it: true | state after: connected
+22:34:52 round 1: sha source c054dc32552b79b5 | on the storage disk c054dc32552b79b5 | read back through the share c054dc32552b79b5
+22:34:56 round 2: cp exit 0 in 1235 ms | bit changed during it: true | state after: connected
+22:34:56 round 2: sha source c054dc32552b79b5 | on the storage disk c054dc32552b79b5 | read back through the share c054dc32552b79b5
+22:35:00 round 3: cp exit 0 in 1244 ms | bit changed during it: true | state after: connected
+22:35:01 round 3: sha source c054dc32552b79b5 | on the storage disk c054dc32552b79b5 | read back through the share c054dc32552b79b5
+22:35:01 forwarder:
+2026-12-23T22:34:47.472Z changed one bit in a chunk of 13043 bytes, to 18800 #2
+2026-12-23T22:34:47.516Z closed #2 18800 after 17.8 s, 473910 bytes
+2026-12-23T22:34:52.067Z changed one bit in a chunk of 14480 bytes, to 18800 #22
+2026-12-23T22:34:52.111Z closed #22 18800 after 3.6 s, 80619377 bytes
+2026-12-23T22:34:56.674Z changed one bit in a chunk of 14480 bytes, to 18800 #28
+2026-12-23T22:34:56.676Z closed #28 18800 after 3.6 s, 80489656 bytes
+22:36:16 --- control: study is an own computer; the direct requests are answered
+file:///Users/normy/.cache/e834-api/tools/e14u.mjs:30
+  if (out?.error) throw new Error(out.error)
+                        ^
+
+Error: TypeError [ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING]: A dynamic import callback was not specified.
+    at importModuleDynamicallyCallback (node:internal/modules/esm/utils:273:9)
+    at <anonymous>:3:15
+    at <anonymous>:22:5
+    at direct (file:///Users/normy/.cache/e834-api/tools/e14u.mjs:30:25)
+    at file:///Users/normy/.cache/e834-api/tools/e14u.mjs:38:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.1
+22:36:21 --- control: study is an own computer; the direct requests are answered
+22:36:21 {"peers":["office:own","laptop:own"],"ownNodesTheExtensionSees":["office","laptop"],"ask":{"status":200,"body":"{\"accepted\":true,\"output\":{\"share\":{\"name\":\"projects\",\"state\":\"ok\",\"disk\":\"cloudimg-rootfs\",\"freeBytes\":7738056704,\"sizeBytes\":18253459456}},}"},"open":{"status":101}}
+22:36:25 study reads before: 1798065385.235303263 mounted=1 from-office-
+22:36:25 --- office unpairs study while study is connected
+22:36:37 last read that answered: -0.1 s after the unpair | first refused read: 0.1 s, mounted=0, head: cannot open '/Volumes/autobyteus-files/projects/before.txt' for reading: Unknown error 512 | now: mounted=0 head: cannot open '/Volumes/autobyteus-files/projects/before.txt' for reading: No such file or directory
+22:36:37 study’s mounts: /Volumes/autobyteus-files/skillws | folder: dr-xr-xr-x 2 root root 4096 Dec 23 22:14 /Volumes/autobyteus-files/projects
+22:36:37 study’s list of shares: ["usbwork@here:ok","projects@office:ended","skillws@laptop:connected"] | office’s peers: ["laptop:own"]
+22:36:37 --- not paired: direct requests
+22:36:37 {"peers":["laptop:own"],"ownNodesTheExtensionSees":["laptop"],"ask":{"status":401,"body":"{\"error\":\"NODE_CREDENTIAL_INVALID\",\"code\":\"NODE_CREDENTIAL_INVALID\",\"message\":\"This node does not accept this credential.\"}"},"open":{"status":401,"body":"{\"error\":\"NODE_CREDENTIAL_INVALID\",\"code\":\"NODE_CREDENTIAL_INVALID\",\"message\":\"This node does not accept this credential.\"}"}}
+22:36:37 --- study is paired again, as a teammate
+22:37:00 {"peers":["laptop:own","office:own"],"ownNodesTheExtensionSees":["laptop","office"],"ask":{"status":200,"body":"{\"accepted\":false,\"code\":\"NOT_AN_OWN_NODE\",\"message\":\"Only this person's own computers reach an extension here.\",}"},"open":{"status":403,"body":"{\"accepted\":false,\"code\":\"NOT_AN_OWN_NODE\",\"message\":\"Only this person's own computers reach an extension here.\",}"}}
+22:37:01 study’s list of shares: ["usbwork@here:ok","projects@office:ended","skillws@laptop:connected"] | office’s peers: ["laptop:own","mate:teammate"]
+22:37:01 office’s list of shares (study shares usbwork): ["projects@here:ok"]
+22:37:01 study’s log since names the share or a file of office? 0
+22:37:01 --- own again
+22:37:04 {"state":"paired","peer":{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","name":"office","address":"http://192.168.64.1:18800","paired":true,"relation":"own"}}
+22:37:07 study’s list of shares: ["usbwork@here:ok","projects@office:ended","skillws@laptop:connected"] | office’s peers: ["laptop:own","study:own"]
+22:37:32 --- study as a teammate the way a teammate is added: request, then the other owner accepts
+22:37:58 pair state at study: waiting | records: office ["laptop:own","mate:teammate"] | study ["laptop:own","office:teammate"]
+22:37:59 {"peers":["laptop:own","office:teammate"],"ownNodesTheExtensionSees":["laptop"],"ask":{"status":200,"body":"{\"accepted\":false,\"code\":\"NOT_AN_OWN_NODE\",\"message\":\"Only this person's own computers reach an extension here.\",}"},"open":{"status":403,"body":"{\"accepted\":false,\"code\":\"NOT_AN_OWN_NODE\",\"message\":\"Only this person's own computers reach an extension here.\",}"}}
+22:37:59 study’s list of shares: ["usbwork@here:ok","projects@office:ended","skillws@laptop:connected"]
+22:37:59 study’s mounts: /Volumes/autobyteus-files/skillws
+22:37:59 --- own again
+22:38:04 {"state":"paired","peer":{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","name":"office","address":"http://192.168.64.1:18800","paired":true,"relation":"own"}}
+22:38:07 study’s list of shares: ["usbwork@here:ok","projects@office:ended","skillws@laptop:connected"] | office’s peers: ["laptop:own","study:own"]
+22:38:38 page: Shared from other computers | skillwsConnected | /Volumes/autobyteus-files/skillws | laptop · 7 GB free | Copy path | Disconnect | projects | office · 8 GB free | Connect | Shared from this computer | Name | usbwork | Folder | /mnt/e834usb/work | Free space | 216 MB free of 235 MB on e834usb | Path on your computers | /Volumes/autobyteus-files/usbwork | Connected computers | laptop | Keep this computer on with AutoByteus running: while it is off, your other computers can’t reach this folder. | Stop sharing | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins.
+22:38:38 buttons: ["Copy path","Disconnect","Connect","Stop sharing"]
+22:38:41 after Connect: ["usbwork:ok","skillws:connected","projects:connected"] | reads: from-office-
+22:38:41 page errors: []

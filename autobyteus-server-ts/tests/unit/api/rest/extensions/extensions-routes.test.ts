@@ -54,7 +54,7 @@ describe("extension routes and GraphQL", () => {
         : { ok: false, refusal: { code: "NODE_CREDENTIAL_INVALID", message: "no" } as never } }],
     });
     await app.register(async (rest) => registerExtensionRoutes(rest, { extensions: manager }), { prefix: "/rest" });
-    await registerGraphql(app, { extensions: manager });
+    await registerGraphql(app, { extensions: manager, fileShares: { list: async () => [] } });
     await app.ready();
   });
 

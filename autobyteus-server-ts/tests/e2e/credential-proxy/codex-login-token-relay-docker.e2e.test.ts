@@ -79,6 +79,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 
 type Json = Record<string, any>;
 type Frame = { type: string; payload: Json };
+const promptTokensOf = (usage: Frame) => usage.payload.run_summary_after_event?.latest_prompt_tokens ?? null;
 type Relay = Awaited<ReturnType<typeof startBuiltTestServer>>;
 
 const execFileAsync = promisify(execFile);
@@ -410,7 +411,7 @@ describe.skipIf(!READY)("Codex on the relay node's ChatGPT login, on a relayed D
 
       const first = await turn(codexRunId, "Reply with exactly this text and nothing else: RELAY19-DOCKER-OK", "CRD-01 turn 1");
       summary.turn1 = turnSummary(first);
-      summary.turn1PromptTokens = first.frames.filter((f) => f.type === "TOKEN_USAGE_UPDATED").map((f) => f.payload.latest_prompt_tokens ?? null);
+      summary.turn1PromptTokens = first.frames.filter((f) => f.type === "TOKEN_USAGE_UPDATED").map(promptTokensOf);
       expectAnswered(first, "CRD-01 turn 1");
       expect(first.text).toContain("RELAY19-DOCKER-OK");
 
@@ -509,7 +510,7 @@ describe.skipIf(!READY)("Codex on the relay node's ChatGPT login, on a relayed D
       summary.compactionStatuses = compactions;
       summary.recalledShellOutput = after.text.includes(shellOutput);
       summary.promptTokens = [...long.frames, ...after.frames].filter((f) => f.type === "TOKEN_USAGE_UPDATED")
-        .map((f) => ({ call: f.payload.reports_model_call, prompt: f.payload.latest_prompt_tokens }));
+        .map((f) => ({ call: f.payload.reports_model_call, prompt: promptTokensOf(f) }));
       expect(compactions).toContain("compacted");
       expectAnswered(after, "CRD-02 after compaction");
       expect(after.text.trim().length).toBeGreaterThan(0);

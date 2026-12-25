@@ -98,5 +98,5 @@ const pairAgain = (key: string, address: string): void => {
 
 onMounted(() => { void store.open() })
 // Leaving the tab: answers on their way are ignored, a confirmation not running closes, and waiting requests stop being followed.
-onBeforeUnmount(() => { store.close(); dialog.cancel(); network.stopFollowing() })
+onBeforeUnmount(() => { store.close(); dialog.cancel(); dialog.cancelAllow(); network.stopFollowing() })
 </script>

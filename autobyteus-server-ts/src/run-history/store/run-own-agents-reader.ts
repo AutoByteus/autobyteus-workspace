@@ -33,7 +33,11 @@ const localDelegation = (from: DelegatedFrom | undefined): RunDelegatedFrom | nu
 export type OrgUnitAgent = Readonly<{ agentRunId: string; unitRoot: RootExecutionIdentity }>;
 type OrgOwnTree = Extract<RunOwnTree, { kind: "agent_org" }>;
 
-type MemberNode = Readonly<{ address?: string; agentRunId?: string; agentDefinitionId?: string; coordinatorAddress?: string; members?: readonly MemberNode[] }>;
+type MemberNode = Readonly<{ address?: string; agentRunId?: string; agentDefinitionId?: string; coordinatorAddress?: string; members?: readonly MemberNode[];
+  launchConfiguration?: Readonly<{ workspaceRootPath?: string | null }> }>;
+const foldersOfMembers = (members: readonly MemberNode[]): string[] => members.flatMap((member) => member.members
+  ? foldersOfMembers(member.members)
+  : member.launchConfiguration?.workspaceRootPath ? [member.launchConfiguration.workspaceRootPath] : []);
 const agentsOfMembers = (members: readonly MemberNode[]): RunAgent[] => members.flatMap((member) => member.agentRunId
   ? [{ agentRunId: member.agentRunId, address: member.address ?? null, agentDefinitionId: member.agentDefinitionId ?? null }]
   : agentsOfMembers(member.members ?? []));
@@ -87,6 +91,28 @@ export class RunOwnAgentsReader implements RunFilesReader {
         // An Org container hosts no agent: its units' agents are their own runs' (a unit run is never delegated).
         return await this.containerOf(run.rootRunId) ? { agents: [], formerAgents: [], coordinatorAddress: null, mountedTeams: [] } : null;
       }
+    }
+  }
+
+  /**
+   * The folders a run's agents work in, from its own files (autobyteus-834): an Agent's own, every member's of a Team, and
+   * those of an Org's units. A file that is absent or cannot be read gives none.
+   */
+  async foldersOf(run: RootExecutionIdentity): Promise<readonly string[]> {
+    try {
+      if (run.rootSubjectKind === "agent") {
+        const folder = (await this.stores.agents.readMetadata(run.rootRunId))?.workspaceRootPath;
+        return folder ? [folder] : [];
+      }
+      if (run.rootSubjectKind === "agent_team") {
+        const tree = await this.stores.team.read(this.layout.getTeamDirPath({ rootTeamRunId: run.rootRunId, ancestorTeamRunIds: [] }), run.rootRunId);
+        return tree ? foldersOfMembers(tree.rootTeam.members as readonly MemberNode[]) : [];
+      }
+      const units = (await this.containerOf(run.rootRunId))?.rootOrg.units ?? [];
+      return (await Promise.all(units.map((unit) => this.foldersOf({ rootSubjectKind: unit.kind, rootRunId: unit.runId })))).flat();
+    } catch (error) {
+      console.warn(`The folders of run '${run.rootSubjectKind}:${run.rootRunId}' cannot be read: ${error instanceof Error ? error.message : String(error)}`);
+      return [];
     }
   }
 

@@ -1,0 +1,23 @@
+# Other checks of round 3; fresh clone with the tests of 8e4290d804; 2026-12-24
+
+== pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 35.3s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+== pnpm check:test-catalog
+check:test-catalog: 3739 test files in 66 groups, 720 folder lines; OK
+
+== grok-build-real-versions' ungated neighbours, tests/unit/e2e-helpers, and every changed gated file loaded (skipped by its gate)
+Test Files  14 passed | 12 skipped (26); Tests  55 passed | 108 skipped (163)
+
+== autobyteus-native-long-turn-live-built-server, its case without a gate, on the built server
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts (4 tests | 3 skipped) 2990ms
+     ✓ LT90-E2E-003: the refusal ends the turn at once with the size message; nothing is resent; the next message is answered with the refused text kept  445ms
+      Tests  1 passed | 3 skipped (4)
+
+== Where a Team member's usage frame can be matched to its turn (temporary probe in run-usage-notice-and-keys, two messages to a member)
+PROBE_OWN ["turn_0002","turn_0003"] {"CONNECTED":1,"AGENT_STATUS":11,"AGENT_STREAM_SNAPSHOT":1,"AGENT_INPUT_STATE":8,"TURN_STARTED":2,"USER_MESSAGE":2,"SEGMENT_START":2,"SEGMENT_CONTENT":2,"SEGMENT_END":2,"TOKEN_USAGE_UPDATED":2,"ASSISTANT_COMPLETE":2,"TURN_COMPLETED":2} user text: true
+PROBE_TEAM {"CONNECTED":1,"TEAM_EXECUTION_VIEW_SNAPSHOT":1,"RUN_TREE_SNAPSHOT":1,"TEAM_RUN_LIFECYCLE":1,"AGENT_STATUS":30,"MEMBER_INPUT_MESSAGE":2,"TOKEN_USAGE_UPDATED":2} user text: true
+# The member's own stream has TURN_STARTED and usage; the Team's stream has no TURN_STARTED.

@@ -34,7 +34,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-sm font-medium text-slate-900">{{ device.displayName }}</span>
-          <span class="block truncate text-xs text-slate-500">{{ activeDetail(device) }}</span>
+          <span class="block text-xs leading-5 text-slate-500">{{ activeDetail(device) }}</span>
         </span>
         <button
           type="button"

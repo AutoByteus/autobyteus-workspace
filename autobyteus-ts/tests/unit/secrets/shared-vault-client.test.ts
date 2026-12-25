@@ -26,6 +26,22 @@ const fixture = () => {
 };
 
 describe('shared vault, C4 and C6', () => {
+  it('gives the list it holds without waiting: only the first attempt is waited for, a due renewal runs behind', async () => {
+    const { client, send, state } = fixture();
+    const labels = async () => (await client.heldList()).keyrings.flatMap(ring => ring.keys.map(key => key.label));
+    expect(await labels()).toEqual(['Work', 'Work']);
+    state.time += 61_000;
+    state.label = 'Office';
+    expect(await labels()).toEqual(['Work', 'Work']);
+    await vi.waitFor(async () => expect(await labels()).toEqual(['Office', 'Office']));
+    expect(send).toHaveBeenCalledTimes(2);
+    state.time += 61_000;
+    state.failure = 'UNREACHABLE';
+    await labels();
+    await vi.waitFor(async () => expect((await client.heldList()).state).toBe('NOT_REACHABLE'));
+    expect(await labels()).toEqual(['Office', 'Office']);
+  });
+
   it('refreshes after 60s or provider refusal; only a new value or endpoint rereads the pair', async () => {
     const { client, send, state } = fixture();
     await client.connect(true);

@@ -6,8 +6,8 @@
  * Purpose: `application-listing.e2e.test.ts` runs the journey; this file proves what the journey does not reach, each case
  * on its own built node (`dist/app.js`, a child process, own runtime root and database) with the loopback HTTPS
  * publisher of `helpers/listing-harness.ts`:
- * - API-46-10 a paired phone's credential and a made-up one are refused on every listing and package operation and on
- *   the upload route, nothing changes, and the owner's Update then works (AC-008, NAS-60/NAS-61);
+ * - API-46-10 a paired phone's credential and a made-up one are refused on every listing and package operation, a file
+ *   install by its path included, nothing changes, and the owner's Update then works (AC-008, NAS-60/NAS-61);
  * - API-46-11 an Update keeps the application's data, configuration value and secret; Remove clears the vault and keeps
  *   the data; Install again finds the data (AC-004, AC-005, REQ-007);
  * - API-46-12 a node restart keeps a list install and a file install, and Update and Remove work after it; the
@@ -20,7 +20,7 @@
  *   not an option of the API any more (AC-009, AC-005);
  * - API-46-16 a node that cannot reach the list, or whose list never answers, still shows and opens installed
  *   applications and installs from a folder and from a file (AC-006, QR-002, QR-003);
- * - API-46-17 an upload over 100 MiB is refused with 413 and the reason, installing nothing (QR-004);
+ * - API-46-17 a package file over 100 MiB at a path is refused with the reason, installing nothing (QR-004);
  * - API-46-18 the same application installed from the list and from a file are two installs (DEC-010);
  * - API-46-19 a registry as the released version wrote it: the folder install, its configuration, secret and data are
  *   used as they are; a GitHub-era row is not read, named in the log, and dropped by the next write (persisted data:
@@ -59,7 +59,7 @@ import {
 const SECRET = `dummy-lifecycle-${randomBytes(8).toString("hex")}-unique`;
 const MADE_UP_CREDENTIAL = "own_made_up_credential_for_api_46_not_issued_by_any_node";
 const OWNER_ONLY = "NODE_ROUTE_NOT_PERMITTED";
-const UPLOAD_LIMIT_BYTES = 100 * 1024 * 1024;
+const PACKAGE_LIMIT_BYTES = 100 * 1024 * 1024;
 
 afterAll(disposeHarness, 60_000);
 
@@ -104,7 +104,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
 
   afterAll(async () => { await publisher.stop(); }, 60_000);
 
-  it("API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)", async () => {
+  it("API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation, a file install by path included, and changes nothing (AC-008)", async () => {
     publisher.publishListing([publisher.publish(notes10, "1.0.0")]);
     const studio = await start("gate");
     expect((await studio.install()).errors).toBeUndefined();
@@ -112,6 +112,8 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     const folder = buildFixtureRoot(BASE_FIELDS, "folder-app", false);
     const before = { packages: await studio.packages(), registry: fs.readFileSync(studio.registryFile, "utf8"), left: fs.readdirSync(studio.packagesFolder, { recursive: true }).map(String).sort() };
     const phone = await studio.pairPhone();
+    const file = studio.saveFile(notes11, "phone.tar.gz");
+    const importPackage = "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }";
     const operations: Array<[string, string, Record<string, unknown>?]> = [
       ["applicationListing", "query { applicationListing(refresh: true) { status } }"],
       ["installListedApplication", "mutation { installListedApplication(listingId: \"acme/other\") { status } }"],
@@ -119,7 +121,9 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
       ["reinstallListedApplication", `mutation { reinstallListedApplication(listingId: "${LISTING_ID}") { status } }`],
       ["applicationPackages", "query { applicationPackages { packageId } }"],
       ["applicationPackageDetails", `query { applicationPackageDetails(packageId: "${LISTING_PACKAGE_ID}") { packageId } }`],
-      ["importApplicationPackage", "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }", { input: { sourceKind: "LOCAL_PATH", source: folder } }],
+      ["importApplicationPackage", importPackage, { input: { sourceKind: "LOCAL_PATH", source: folder } }],
+      ["importApplicationPackage", importPackage, { input: { sourceKind: "LOCAL_PATH", source: file, acceptUncheckedFile: true } }],
+      ["importApplicationPackage", importPackage, { input: { sourceKind: "LOCAL_PATH", source: file, acceptUncheckedFile: true, replace: true } }],
       ["reloadApplicationPackage", `mutation { reloadApplicationPackage(packageId: "${LISTING_PACKAGE_ID}") { packageId } }`],
       ["removeApplicationPackage", `mutation { removeApplicationPackage(packageId: "${LISTING_PACKAGE_ID}") { packageId } }`],
     ];
@@ -129,12 +133,6 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
         .toEqual({ name, status: 200, code: OWNER_ONLY, data: null });
       const stranger = await studio.graphqlRaw(query, variables, { authorization: `Bearer ${MADE_UP_CREDENTIAL}` });
       expect({ name, status: stranger.status, code: stranger.body.code }).toEqual({ name, status: 401, code: "NODE_CREDENTIAL_INVALID" });
-    }
-    for (const replace of [false, true]) {
-      const asPhone = await studio.uploadFile(notes11, "phone.tar.gz", replace, { authorization: `Bearer ${phone}` });
-      expect({ replace, status: asPhone.status, code: asPhone.body.code }).toEqual({ replace, status: 403, code: OWNER_ONLY });
-      const asStranger = await studio.uploadFile(notes11, "stranger.tar.gz", replace, { authorization: `Bearer ${MADE_UP_CREDENTIAL}` });
-      expect({ replace, status: asStranger.status, code: asStranger.body.code }).toEqual({ replace, status: 401, code: "NODE_CREDENTIAL_INVALID" });
     }
 
     expect(await studio.packages()).toEqual(before.packages);
@@ -195,7 +193,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     const studio = await start("restart");
     expect((await studio.install()).errors).toBeUndefined();
     const fileBytes = await packFixture(BASE_FIELDS, "file-app", true);
-    expect((await studio.uploadFile(fileBytes, "file-app-1.0.0.tar.gz")).status).toBe(200);
+    expect((await studio.installFile(fileBytes, "file-app-1.0.0.tar.gz")).body.errors).toBeUndefined();
     const listed = (await studio.applicationId())!;
     const filed = (await studio.applicationId("file-app"))!;
     expect((await studio.query(listed, "writeNote", { text: "listed note" })).status).toBe(200);
@@ -334,7 +332,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     const schema = await studio.graphql("{ source: __type(name: \"ApplicationPackageImportSourceKind\") { enumValues { name } } kinds: __type(name: \"ApplicationPackageSourceKind\") { enumValues { name } } input: __type(name: \"ImportApplicationPackageInput\") { inputFields { name } } }");
     expect(schema.data!.source.enumValues.map((value: Json) => value.name)).toEqual(["LOCAL_PATH"]);
     expect(schema.data!.kinds.enumValues.map((value: Json) => value.name).sort()).toEqual(["BUILT_IN", "FILE", "LISTING", "LOCAL_PATH"]);
-    expect(schema.data!.input.inputFields.map((field: Json) => field.name).sort()).toEqual(["source", "sourceKind"]);
+    expect(schema.data!.input.inputFields.map((field: Json) => field.name).sort()).toEqual(["acceptUncheckedFile", "replace", "source", "sourceKind"]);
     const github = await studio.graphql("mutation { importApplicationPackage(input: { sourceKind: GITHUB_REPOSITORY, source: \"https://github.com/acme/app\" }) { packageId } }");
     expect(github.errors?.[0]?.message).toMatch(/GITHUB_REPOSITORY/);
     expect(studio.output).not.toContain("github.com/acme/app");
@@ -365,8 +363,8 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     const folder = buildFixtureRoot(BASE_FIELDS, "folder-app", true);
     expect((await studio.graphql("mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }",
       { input: { sourceKind: "LOCAL_PATH", source: folder } })).errors).toBeUndefined();
-    const filed = await studio.uploadFile(await packFixture(BASE_FIELDS, "file-app", true), "file-app-1.0.0.tar.gz");
-    expect(filed.status).toBe(200);
+    const filed = await studio.installFile(await packFixture(BASE_FIELDS, "file-app", true), "file-app-1.0.0.tar.gz");
+    expect(filed.body.errors).toBeUndefined();
     for (const localId of [APP_ID, "folder-app", "file-app"]) {
       const applicationId = (await studio.applicationId(localId))!;
       expect({ localId, opens: (await studio.pagePath(applicationId)).startsWith("/") }).toEqual({ localId, opens: true });
@@ -378,23 +376,22 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     expect(await studio.applicationId()).toBeUndefined();
   }, 240_000);
 
-  it("API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)", async () => {
+  it("API-46-17 refuses a package file over 100 MiB at a path with its reason, installing nothing, and the node keeps answering (QR-004)", async () => {
     const studio = await start("limit");
-    const tooBig = await studio.uploadFile(Buffer.alloc(UPLOAD_LIMIT_BYTES + 1, 1), "huge.tar.gz");
-    expect(tooBig.status).toBe(413);
-    expect(tooBig.body).toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringMatching(/100 MiB|too large|limit/i) });
+    const tooBig = await studio.installFile(Buffer.alloc(PACKAGE_LIMIT_BYTES + 1, 1), "huge.tar.gz");
+    expect(tooBig.body.errors?.[0]).toMatchObject({ message: "huge.tar.gz is larger than 100 MiB.", extensions: { code: "APPLICATION_PACKAGE_REFUSED" } });
     expect((await studio.packages()).filter((item) => item.sourceKind === "FILE")).toEqual([]);
     expect(packagesLeft(studio)).toEqual([]);
     expect(stagingLeft(studio)).toEqual([]);
     expect((await studio.rest("GET", "/health")).status).toBe(200);
-    expect((await studio.uploadFile(await packFixture(BASE_FIELDS, APP_ID, true), "small.tar.gz")).status).toBe(200);
+    expect((await studio.installFile(await packFixture(BASE_FIELDS, APP_ID, true), "small.tar.gz")).body.errors).toBeUndefined();
   }, 180_000);
 
   it("API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)", async () => {
     publisher.publishListing([publisher.publish(notes10, "1.0.0")]);
     const studio = await start("twice");
     expect((await studio.install()).errors).toBeUndefined();
-    expect((await studio.uploadFile(notes10, "configuration-probe-1.0.0.tar.gz")).status).toBe(200);
+    expect((await studio.installFile(notes10, "configuration-probe-1.0.0.tar.gz")).body.errors).toBeUndefined();
     const installs = async () => ((await studio.graphql("{ listApplications { id localApplicationId packageId } }")).data!.listApplications as Json[]).filter((app) => app.localApplicationId === APP_ID);
     const apps = await installs();
     expect(apps.map((app) => app.packageId).sort()).toEqual([FILE_PACKAGE_ID, LISTING_PACKAGE_ID]);
@@ -450,7 +447,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     expect(fs.existsSync(path.join(githubRoot, "applications", "old-app", "application.json"))).toBe(true);
 
     // The next write drops what this version does not read and writes only its own fields; the folder install still works.
-    expect((await studio.uploadFile(await packFixture(BASE_FIELDS, "file-app", true), "file-app-1.0.0.tar.gz")).status).toBe(200);
+    expect((await studio.installFile(await packFixture(BASE_FIELDS, "file-app", true), "file-app-1.0.0.tar.gz")).body.errors).toBeUndefined();
     const rows = JSON.parse(fs.readFileSync(studio.registryFile, "utf8")) as Json[];
     expect(rows.map((row) => row.sourceKind).sort()).toEqual(["FILE", "LOCAL_PATH"]);
     for (const row of rows) for (const dropped of ["source", "normalizedSource", "managedInstallPath"]) expect(row).not.toHaveProperty(dropped);

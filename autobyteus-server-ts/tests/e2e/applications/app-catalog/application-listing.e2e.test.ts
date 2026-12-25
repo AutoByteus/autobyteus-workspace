@@ -15,11 +15,12 @@
  * - Remove takes the application and its vault entry away, and the installed folder with it;
  * - a listing signed with another key is `UNVERIFIED` and installs nothing; an unreachable listing is `UNREACHABLE`;
  *   an entry that `requires` an unknown contract is refused as needing a newer AutoByteus;
- * - Install from a file: the same package file installs; the same application's file is refused until `replace=true`;
- *   a replace keeps the configuration; a file holding two applications and a file with a link are refused, nothing
- *   installed; Remove clears the vault entry.
+ * - Install from a file by its path on the node: the node asks before it reads a file it has not checked, then installs
+ *   it and leaves the file; the same application's file is refused until `replace` is sent; a replace keeps the
+ *   configuration; a file holding two applications and a file with a link are refused, nothing installed; Remove clears
+ *   the vault entry.
  * The owner gate on a real node (a paired phone's credential, AC-008), data survival across Update and Remove, a node
- * restart, a busy application, first-install refusals, folder installs, a node without internet and the upload limit
+ * restart, a busy application, first-install refusals, folder installs, a node without internet and the size limit
  * are `application-listing-lifecycle.e2e.test.ts`; the harness both files use is `helpers/listing-harness.ts`.
  *
  * Boundary: the built server (`dist/app.js`, a child process) on a test-owned runtime root and its own database vault; no
@@ -181,22 +182,27 @@ describe("application listing and file install through the built Studio server",
   }, 120_000);
 
   it("API-46-08 installs from a file, asks for replace, keeps the configuration on replace, and Remove clears the vault (AC-015, AC-005)", async () => {
-    const installed = await studio.uploadFile(v10, "configuration-probe-1.0.0.tar.gz");
-    expect(installed.status).toBe(200);
-    expect(installed.body).toMatchObject({ packageId: `application-file:${APP_ID}`, replaced: false });
+    const file = studio.saveFile(v10, "configuration-probe-1.0.0.tar.gz");
+    const asked = await studio.installPath(file);
+    expect(asked.body.errors?.[0]?.extensions?.code).toBe("APPLICATION_FILE_NOT_CHECKED");
+    expect(await studio.applicationId()).toBeUndefined();
+    const installed = await studio.installPath(file, { acceptUncheckedFile: true });
+    expect(installed.body.errors).toBeUndefined();
+    expect(installed.body.data.importApplicationPackage).toContainEqual(expect.objectContaining({ packageId: `application-file:${APP_ID}`, sourceKind: "FILE" }));
+    expect(fs.existsSync(file)).toBe(true);
     const applicationId = (await studio.applicationId())!;
     expect(applicationId).toBeTruthy();
     expect((await studio.packages()).find((entry) => entry.sourceKind === "FILE")).toMatchObject({ fileName: "configuration-probe-1.0.0.tar.gz" });
     expect((await studio.save(applicationId, [{ key: "greeting", action: "SET_VALUE", value: "ciao" }, { key: "apiKey", action: "SET_SECRET", secret: SECRET }])).status).toBe(200);
 
-    const again = await studio.uploadFile(v11, "configuration-probe-1.1.0.tar.gz");
-    expect(again.status).toBe(409);
-    expect(again.body).toMatchObject({ code: "APPLICATION_ALREADY_INSTALLED", applicationName: expect.any(String) });
+    const again = await studio.installFile(v11, "configuration-probe-1.1.0.tar.gz");
+    expect(again.body.errors?.[0]?.extensions).toMatchObject({
+      code: "APPLICATION_ALREADY_INSTALLED", application: { packageId: `application-file:${APP_ID}`, name: expect.any(String) },
+    });
     expect((await studio.configuration(applicationId)).body.fields).toHaveLength(2);
 
-    const replaced = await studio.uploadFile(v11, "configuration-probe-1.1.0.tar.gz", true);
-    expect(replaced.status).toBe(200);
-    expect(replaced.body).toMatchObject({ replaced: true });
+    const replaced = await studio.installFile(v11, "configuration-probe-1.1.0.tar.gz", { replace: true });
+    expect(replaced.body.errors).toBeUndefined();
     expect(await studio.applicationId()).toBe(applicationId);
     const states = Object.fromEntries((await studio.configuration(applicationId)).body.fields.map((entry: Json) => [entry.field.key, entry.state]));
     expect(Object.keys(states)).toEqual(["greeting", "apiKey", "closing"]);
@@ -217,13 +223,12 @@ describe("application listing and file install through the built Studio server",
     fs.symlinkSync("/etc/passwd", path.join(source, "applications", APP_ID, "passwd"));
     const archive = path.join(root, "link.tar.gz");
     await create({ gzip: true, file: archive, cwd: source, portable: true }, ["applications"]);
-    const withLink = await studio.uploadFile(fs.readFileSync(archive), "link.tar.gz");
-    expect(withLink.status).toBe(400);
-    expect(withLink.body.code).toBe("APPLICATION_PACKAGE_REFUSED");
-    expect(withLink.body.message).toMatch(/may not have|link/i);
+    const withLink = await studio.installPath(archive, { acceptUncheckedFile: true });
+    expect(withLink.body.errors?.[0]?.extensions?.code).toBe("APPLICATION_PACKAGE_REFUSED");
+    expect(withLink.body.errors?.[0]?.message).toMatch(/may not have|link/i);
 
-    const notArchive = await studio.uploadFile(Buffer.from("not an archive"), "x.tar.gz");
-    expect(notArchive.status).toBe(400);
+    const notArchive = await studio.installFile(Buffer.from("not an archive"), "x.tar.gz");
+    expect(notArchive.body.errors?.[0]?.extensions?.code).toBe("APPLICATION_PACKAGE_REFUSED");
     expect(await studio.applicationId()).toBeUndefined();
     expect((await studio.packages()).filter((entry) => entry.sourceKind === "FILE")).toEqual([]);
     const staging = path.join(studio.packagesFolder, ".staging");

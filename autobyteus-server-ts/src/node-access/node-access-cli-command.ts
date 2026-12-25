@@ -38,7 +38,8 @@ export const runNodeAccessCli = async (args: readonly string[], out: CliOutput =
       out.error("This node has no address another computer can reach. Pass --address <host:port> (where the other computer reaches it).");
       return 1;
     }
-    const code = formatAccessCode({ nodeId: parts.nodeId, address, setupCode: parts.setupCode, expiresAt: parts.expiresAt });
+    // The node's other addresses go with whichever is the default; the one `--address` names is not repeated.
+    const code = formatAccessCode({ nodeId: parts.nodeId, address, otherAddresses: parts.otherAddresses, setupCode: parts.setupCode, expiresAt: parts.expiresAt });
     if (!readAccessCode(code)) {
       out.error(`--address must be <host>:<port>, not "${address}". ${NODE_ACCESS_CLI_USAGE}`);
       return 2;

@@ -1,0 +1,44 @@
+# Case: E06
+# Command: node tools/e06.mjs (storage clock behind)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:33:06 --- storage clock 20s behind
+21:33:06 laptop reads connected at 0.0s mounts 1
+21:33:07 study reads connected at 0.1s mounts 1
+21:33:07 office 21:32:47 here 21:33:07
+21:33:13 laptop reads unreachable at 6.5s mounts 1
+21:33:13 study reads unreachable at 6.7s mounts 1
+21:33:15 office up after 3s at 192.168.64.22
+21:33:18 laptop reads connected at 11.9s mounts 1
+21:33:18 study reads connected at 12.0s mounts 1
+21:34:08 end of the watch 53s after the office node was up
+21:34:08 laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] folder: 18 | exit 0 | drwx------ admin
+21:34:08 study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] folder: 18 | exit 0 | drwx------ admin
+21:34:14 office 21:34:14 here 21:34:14
+21:34:14 laptop connected 0.1s after the clock was right; step: null
+21:34:14 laptop 1 | started | after-office-restart
+21:34:14 study connected 0.2s after the clock was right; step: null
+21:34:14 study 1 | started | after-office-restart
+21:34:15 office state {"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":9002536960,"sizeBytes":18253459456,"computers":["study","laptop"]}
+21:34:15 --- storage clock 360s behind
+21:34:15 laptop reads connected at 0.0s mounts 1
+21:34:15 study reads connected at 0.1s mounts 1
+21:34:15 office 21:28:15 here 21:34:15
+21:34:21 laptop reads unreachable at 6.5s mounts 1
+21:34:21 study reads unreachable at 6.7s mounts 1
+21:34:23 office up after 3s at 192.168.64.22
+21:35:41 end of the watch 77s after the office node was up
+21:35:41 laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable"}] folder: 0 | exit 2
+21:35:41 study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable"}] folder: 0 | exit 2
+21:35:47 office 21:35:47 here 21:35:47
+21:35:47 laptop connected 0.1s after the clock was right; step: null
+21:35:47 laptop 1 | started | after-office-restart
+21:35:47 study connected 0.2s after the clock was right; step: null
+21:35:47 study 1 | started | after-office-restart
+21:35:47 office state {"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":8994967552,"sizeBytes":18253459456,"computers":["laptop","study"]}
+
+--- console output of 2026-12-23 21:36:02 for the 360 s run (a count over the office node log; copied here from this session transcript, it was not saved to a file then)
+office node pid 1820 refused 154 stream requests over 77.1 s; its clock 21:28:24 - 21:29:41
+      2 NODE_CREDENTIAL_INVALID

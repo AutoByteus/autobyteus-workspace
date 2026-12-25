@@ -1,0 +1,32 @@
+# API-06: update over a node made by the base launcher, Tailscale on (UC-003 / AC-004, preserved behaviour)
+# this Mac, bash 3.2; base 6a569d8bd7, new 1c3376d846; fake Docker, Tailscale CLI and ifconfig; script evidence/probes/api06.py; 2026-12-25 09:08
+# 100.88.1.2 is the tests' stand-in address. Look for: PASS / FAIL and RESULT.
+PASS  docker resolves to the tests' fake
+$ install the base launcher  -> exit 0, docker run x0, container-changing docker calls: none
+    | [AutoByteus Docker] Installed AutoByteus Docker launcher: <tmp>/install-bin/autobyteus-docker
+PASS  base launcher installed
+$ autobyteus-docker new-container   (base)  -> exit 0, docker run x1, container-changing docker calls: ['run']
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+PASS  the base makes a node on both addresses: ['127.0.0.1:8001:8000', '100.88.1.2:8001:8000']
+$ autobyteus-docker access-code --name autobyteus-server-0   (base launcher, the control)  -> exit 0, docker run x0, container-changing docker calls: none
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+$ autobyteus-docker upgrade --all   (base launcher, the control)  -> exit 0, docker run x0, container-changing docker calls: none
+$ autobyteus-docker workspace apply --name autobyteus-server-0   (base launcher, the control)  -> exit 0, docker run x0, container-changing docker calls: none
+$ install the ticket's launcher over it  -> exit 0, docker run x0, container-changing docker calls: none
+    | [AutoByteus Docker] Installed AutoByteus Docker launcher: <tmp>/install-bin/autobyteus-docker
+PASS  the installed modules are the ticket's
+$ autobyteus-docker access-code --name autobyteus-server-0   (ticket's launcher)  -> exit 0, docker run x0, container-changing docker calls: none
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+$ autobyteus-docker upgrade --all   (ticket's launcher)  -> exit 0, docker run x0, container-changing docker calls: none
+$ autobyteus-docker workspace apply --name autobyteus-server-0   (ticket's launcher)  -> exit 0, docker run x0, container-changing docker calls: none
+PASS  the three commands exit 0 on the ticket's launcher
+PASS  none of them runs a container: the update recreates nothing
+PASS  no run, rm, stop, start call, and no volume call but `volume inspect` (a read)
+PASS  the access code carries the Tailscale address
+PASS  exit codes and Docker changes are those of the base launcher
+PASS  the access code's address line is the base's
+PASS  the container is the same one
+PASS  the saved node state is unchanged (but for its UPDATED_AT time)
+RESULT all checks passed
+-> exit 0
+# A first run failed two of its own checks, both written too strictly: it counted `volume inspect` (a read) as a change and compared the state file with its UPDATED_AT time. The launcher was not changed between the runs.

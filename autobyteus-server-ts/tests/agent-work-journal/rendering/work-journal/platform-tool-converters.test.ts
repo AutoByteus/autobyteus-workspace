@@ -68,6 +68,25 @@ describe("computers (autobyteus-910)", () => {
   });
 });
 
+describe("desktop (autobyteus-60)", () => {
+  it("says what was done on the screen and where", () => {
+    expect(lines("view_desktop", {}, "{}")[0]).toBe("Look at desktop → ok");
+    expect(lines("click_on_desktop", { x: 12, y: 34 }, "{}")[0]).toBe("Click on desktop at 12,34 → ok");
+    expect(lines("click_on_desktop", { x: "12", y: "34", button: "right", count: 2 }, "{}")[0]).toBe("Click on desktop at 12,34 (right, double) → ok");
+    expect(lines("drag_on_desktop", { x: 1, y: 2, toX: 3, toY: 4 }, "{}")[0]).toBe("Drag on desktop from 1,2 to 3,4 → ok");
+    expect(lines("scroll_on_desktop", { x: 1, y: 2, direction: "down", steps: 5 }, "{}")[0]).toBe("Scroll desktop down 5 at 1,2 → ok");
+    expect(lines("press_keys_on_desktop", { keys: "ctrl+l" }, "{}")[0]).toBe("Press on desktop: ctrl+l → ok");
+  });
+
+  it("shows typed text only as a character count, also when the call failed", () => {
+    const refusal = JSON.stringify({ error: { code: "DESKTOP_CONTROL_REFUSED", reason: "locked", message: "The screen is locked." } });
+    for (const out of [lines("type_on_desktop", { text: "private words" }, "{}"), lines("type_on_desktop", { text: "private words" }, null, refusal)]) {
+      expect(out[0]).toContain("Type on desktop: 13 characters → ");
+      expect(out.join("\n")).not.toContain("private words");
+    }
+  });
+});
+
 describe("project board (AC-001, AC-005)", () => {
   it("current tools", () => {
     expect(lines("create_task", { project_id: "p", title: "T1", description: "Body\nmore" }, "{}")).toEqual(["Create project task: T1 → ok", `${I}Body`, `${I}more`]);

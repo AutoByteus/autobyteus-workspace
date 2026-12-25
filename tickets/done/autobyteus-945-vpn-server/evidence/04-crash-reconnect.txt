@@ -1,0 +1,10 @@
+hub-probe crashes, macOS arm64, loopback, 2026-12-24. The server is stopped without saving, then started again.
+Time until an idle device answers again. 'saved': the server contacts each device at its last address.
+'watch': the joined program pings every 3 s and starts a new session on failure. A phone or WireGuard file has no watch: 'saved only'.
+Compare evidence/02: plain WireGuard, neither, 132.0 to 132.6 s in 5 of 5.
+
+saved + watch          20 crashes: fastest 0.0 s, median 0.0 s, slowest 0.2 s, over 30 s: 0
+watch only             20 crashes: fastest 0.0 s, median 2.5 s, slowest 7.4 s, over 30 s: 0
+saved only             20 crashes: fastest 0.0 s, median 0.0 s, slowest 0.0 s, over 30 s: 0
+
+[exited with code 0]

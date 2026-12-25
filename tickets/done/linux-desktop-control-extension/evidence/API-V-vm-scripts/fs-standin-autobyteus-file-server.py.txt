@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+# API-V09's stand-in for the unreleased AutoByteus file server: it answers `check` and `share` as the part expects and
+# serves no files. The administrator step, the mount helper and the part itself are the real ones.
+import json, os, sys
+args = sys.argv[1:]
+if args[:1] == ['check']:
+    folder = os.path.expanduser(args[1] if len(args) > 1 else '')
+    print(json.dumps({'exists': os.path.isdir(folder), 'volume': 'test'}) if folder.startswith('/') else json.dumps({'refused': {'code': 'notAbsolute'}}))
+elif args[:1] == ['share']:
+    settings = json.loads(sys.stdin.readline())
+    if '--make' in args:
+        os.makedirs(os.path.expanduser(settings['folder']), exist_ok=True)
+    print(json.dumps({'state': 'ok', 'disk': 'test', 'mount': None, 'freeBytes': 10**10, 'sizeBytes': 4 * 10**10}), flush=True)
+    for _ in sys.stdin:
+        pass
+else:
+    sys.exit('stand-in: unknown command')

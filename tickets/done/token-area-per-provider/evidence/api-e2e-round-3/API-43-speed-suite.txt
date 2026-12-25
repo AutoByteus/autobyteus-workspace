@@ -1,0 +1,45 @@
+# API-43 token-meter-tps-live, its Antigravity cases with a scripted program; clone and environment as API-41; no account, no cost
+# RUN_TOKEN_TPS_LIVE_E2E=1 TPS_LIVE_RUNTIMES=antigravity_cli ANTIGRAVITY_CLI_COMMAND=<scratch>/scripts/agy-one-call.mjs TEST_TPS_LIVE_OUTPUT_DIR=<scratch> node_modules/.bin/vitest run tests/e2e/runtime/token-usage/token-meter-tps-live.e2e.test.ts --no-watch --maxWorkers=2
+
+== before the correction
+     × API-L05 AGY long answer: a reading per DONE step; generation when thinking is 0 3631ms
+     × API-L06 AGY thinking model: thinking > 0 gives end-to-end speed from AGY's step duration 3067ms
+AssertionError: expected [ 'duration_ms', 'method', …(2) ] to deeply equal [ 'duration_ms', 'method', …(1) ]
+AssertionError: expected [ 'duration_ms', 'method', …(2) ] to deeply equal [ 'duration_ms', 'method', …(1) ]
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 skipped (9)
+
+== after the correction
+ ✓ tests/e2e/runtime/token-usage/token-meter-tps-live.e2e.test.ts (9 tests | 7 skipped) 6555ms
+     ✓ API-L05 AGY long answer: a reading per DONE step; generation when thinking is 0  3164ms
+     ✓ API-L06 AGY thinking model: thinking > 0 gives end-to-end speed from AGY's step duration  2980ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 7 skipped (9)
+
+== the scripted program
+#!/usr/bin/env node
+// One scripted Antigravity answer per message: made up, no provider. "farmer" in the message: with thinking tokens.
+import { randomUUID } from 'node:crypto';
+import readline from 'node:readline';
+const arg = name => process.argv[process.argv.indexOf(name) + 1];
+if (process.argv[2] === '--version') console.log('agy version 1.2.16');
+else if (process.argv[2] === '--help') console.log('--agent --new-project --add-dir --conversation --input-format --output-format --dangerously-skip-permissions');
+else if (process.argv[2] === 'models') console.log('gemini-4-hydrogen-medium\tScripted model');
+else {
+  const conversation_id = randomUUID();
+  const emit = value => console.log(JSON.stringify(value));
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  emit({ event: 'init', conversation_id, init: { agent: arg('--agent'), model: arg('--model'), cwd: process.cwd(), permission_mode: 'always-proceed',
+    tools: ['view_file', 'write_to_file', 'replace_file_content', 'grep_search', 'list_dir', 'find_by_name', 'run_command', 'generate_image'] } });
+  let turn = 0;
+  for await (const line of readline.createInterface({ input: process.stdin })) {
+    if (!line.trim()) continue;
+    const thinking = JSON.stringify(JSON.parse(line)).includes('farmer') ? 40 : 0;
+    const step = (state, extra) => emit({ event: 'step_update', step_update: { conversation_id, step_index: turn * 100 + 1, step_type: 'agent_response', state, ...extra } });
+    turn++;
+    step('ACTIVE', { text_delta: 'Rivers shape ' });
+    await pause(1200);
+    step('DONE', { text_delta: 'valleys.', duration_seconds: 1.3, usage: { input_tokens: 1000, cache_read_tokens: 100, output_tokens: 240, thinking_tokens: thinking, total_tokens: 1240 } });
+    emit({ event: 'result', result: { conversation_id, status: 'SUCCESS', response: 'done' } });
+  }
+}

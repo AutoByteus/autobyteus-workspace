@@ -1,22 +1,35 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { hashFile } from "../../memory-sync/shared/memory-sync-file-hash.js";
 import { withFilePathLock } from "../../persistence/file/store-utils.js";
 import {
   SHA256_HEX_PATTERN,
+  isSharedFile,
+  type ReceivedFile,
   type ReceivedFilesPlacement,
   type ReceivedFilesPlan,
-  type TransferredFile,
-  type TransferredFileMissing,
+  type SentFile,
+  type SharedFileQuestion,
 } from "../../agent-collaboration/execution/remote/transferred-files.js";
-import { REMOTE_REFUSAL, readableSize } from "../../agent-collaboration/execution/remote/remote-refusal-codes.js";
+import { REFERENCE_FILE_REFUSAL_TEXT, REMOTE_REFUSAL, readableSize } from "../../agent-collaboration/execution/remote/remote-refusal-codes.js";
+import type { FileShares } from "../../file-shares/file-shares.js";
+import { isOwnUserNode, type PeerNode } from "../domain/peer-node.js";
 
 /** An entry no agent folder links to, and a `.partial` no upload touched, for this long is removed by the sweep (RF-10). */
 export const RECEIVED_FILE_GRACE_MS = 24 * 60 * 60 * 1000;
 const PARTIAL_SUFFIX = ".partial";
+/** How long a file in a shared folder is looked for (a file client keeps names for 3 s), and how often. */
+const SHARED_FILE_WAIT_MS = 5_000;
+const SHARED_FILE_LOOK_AGAIN_MS = 500;
 
 export type ReceivedFileStatus = Readonly<{ sha256: string; receivedBytes: number; complete: boolean }>;
-export type ReceivedFilesStatus = Readonly<{ maxFileBytes: number; files: readonly ReceivedFileStatus[] }>;
+export type ReceivedFilesStatus = Readonly<{
+  maxFileBytes: number;
+  files: readonly ReceivedFileStatus[];
+  /** For each shared file asked about, whether this node can use it where it is. */
+  sharedFiles: readonly boolean[];
+}>;
 export type ReceivedPiece = Readonly<{ receivedBytes: number; complete: boolean }>;
 export type ReceivedPieceRefusal = Readonly<{ accepted: false; code: string; message: string }>;
 
@@ -24,6 +37,7 @@ export type ReceivedPieceRefusal = Readonly<{ accepted: false; code: string; mes
 const NO_FILES: ReceivedFilesPlan = Object.freeze({ paths: Object.freeze([]), place: async () => Object.freeze({ ok: true as const }) });
 const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === "ENOENT";
 const refusal = (code: string, message: string): ReceivedPieceRefusal => Object.freeze({ accepted: false as const, code, message });
+const NOT_OWN = refusal(REMOTE_REFUSAL.NOT_AN_OWN_NODE, "Only this person's own computers can name a file in a shared folder.");
 
 /**
  * A received file's name in an agent's folder (RF-7): the original file name, made safe: only its last segment, without
@@ -50,8 +64,9 @@ const inside = (root: string, ...segments: string[]): string => {
  * - `status` and `appendPiece` serve the sending node (DS-003): pieces append at the bytes held; a piece at another
  *   offset writes nothing and answers the bytes held, so the sender resumes there (two uploads of one content); the last
  *   piece is checked (size and SHA-256) and the file moved into place. Each content's file is changed under its own lock.
- * - `verify` (no writes) and `planFor` serve the receiving root: the files are complete, then placed for the agent as
+ * - `accept` (no writes) and `planFor` serve the receiving root: the copies are complete, then placed for the agent as
  *   read-only hard links at `<agent folder>/received_files/<sender's run ID>/<name>` (a copy where a link cannot be made).
+ *   A file in a shared folder (autobyteus-834) is not copied: from this owner's own nodes only, it is found where it is.
  * - `sweep` (DS-004): an entry whose only name is its own and that nothing touched for 24 hours, and a `.partial` no
  *   upload touched for 24 hours, are removed. `status`, completion and placement touch an entry, so a file a call in
  *   flight uses (being deduplicated, or waiting for the call's other files) is never removed.
@@ -64,11 +79,21 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
     memoryDir: string;
     /** This node's per-file limit (`AUTOBYTEUS_RECEIVED_FILE_MAX_MB`), read at each request. */
     maxFileBytes(): number;
+    /** The host's file shares (autobyteus-834). */
+    fileShares(): Pick<FileShares, "sharedPathOf" | "availability" | "localPath">;
     now?(): number;
+    /** How long a file in a shared folder is looked for. */
+    sharedFileWaitMs?: number;
   }>) {}
 
-  /** What this node holds of each file, and its per-file limit (RF-4, RF-11). A complete file is touched. */
-  async status(files: readonly Readonly<{ sha256: string; size: number }>[]): Promise<ReceivedFilesStatus> {
+  /**
+   * What this node holds of each file, and its per-file limit (RF-4, RF-11); a complete file is touched. And for each
+   * shared file, whether it can be used where it is: asked by this owner's own nodes only.
+   */
+  async status(files: readonly Readonly<{ sha256: string; size: number }>[], sharedFiles: readonly SharedFileQuestion[],
+    from: PeerNode): Promise<ReceivedFilesStatus | ReceivedPieceRefusal> {
+    if (sharedFiles.length && !isOwnUserNode(from)) return NOT_OWN;
+    const usable = await Promise.all(sharedFiles.map((file) => this.canUse(file)));
     const answers = await Promise.all(files.map(async ({ sha256 }) => {
       const complete = await this.statOf(this.entryPath(sha256));
       if (complete) {
@@ -78,7 +103,7 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
       const partial = await this.statOf(this.partialPath(sha256));
       return Object.freeze({ sha256, receivedBytes: partial?.size ?? 0, complete: false });
     }));
-    return Object.freeze({ maxFileBytes: this.dependencies.maxFileBytes(), files: Object.freeze(answers) });
+    return Object.freeze({ maxFileBytes: this.dependencies.maxFileBytes(), files: Object.freeze(answers), sharedFiles: Object.freeze(usable) });
   }
 
   /**
@@ -124,27 +149,36 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
     });
   }
 
-  /** Every file is complete here with its size (a message or work packet that names one that is not is refused). No writes. */
-  async verify(files: readonly TransferredFile[]): Promise<Readonly<{ ok: true }> | TransferredFileMissing> {
+  /**
+   * The files of one message or work packet as the roots take them: every copy is complete here with its size, and every
+   * shared file is one of this owner's own nodes' and is there in the share. Anything else refuses the whole request, so
+   * nothing is delivered. No writes.
+   */
+  async accept(files: readonly SentFile[], from: PeerNode): Promise<Readonly<{ accepted: true; files: readonly ReceivedFile[] }> | ReceivedPieceRefusal> {
+    if (files.some(isSharedFile) && !isOwnUserNode(from)) return NOT_OWN;
+    const received: ReceivedFile[] = [];
     for (const file of files) {
-      const stat = SHA256_HEX_PATTERN.test(file.sha256) ? await this.statOf(this.entryPath(file.sha256)) : null;
-      if (stat?.size !== file.size) return Object.freeze({ ok: false as const, name: file.name });
+      const taken = await this.takenOf(file);
+      if (!taken) return refusal(REMOTE_REFUSAL.REFERENCE_FILE_CHECK_FAILED, REFERENCE_FILE_REFUSAL_TEXT.notReceived(file.name));
+      received.push(taken);
     }
-    return Object.freeze({ ok: true as const });
+    return Object.freeze({ accepted: true as const, files: Object.freeze(received) });
   }
 
-  planFor(input: Readonly<{ agentFolder: string; senderAgentRunId: string; files: readonly TransferredFile[] }>): ReceivedFilesPlan {
+  planFor(input: Readonly<{ agentFolder: string; senderAgentRunId: string; files: readonly ReceivedFile[] }>): ReceivedFilesPlan {
     if (!input.files.length) return NO_FILES;
     const agentFolder = inside(this.dependencies.memoryDir, path.relative(this.dependencies.memoryDir, input.agentFolder));
     const senderFolder = inside(agentFolder, "received_files", safeReceivedFileName(input.senderAgentRunId));
-    const targets = input.files.map((file) => Object.freeze({ file, target: inside(senderFolder, safeReceivedFileName(file.name)) }));
+    const targets = input.files.map((file) => Object.freeze("localPath" in file
+      ? { name: file.name, target: file.localPath, sha256: null }
+      : { name: file.name, target: inside(senderFolder, safeReceivedFileName(file.name)), sha256: file.sha256 }));
     return Object.freeze({
       paths: Object.freeze(targets.map(({ target }) => target)),
       place: async () => {
-        await fs.mkdir(senderFolder, { recursive: true });
-        for (const { file, target } of targets) {
-          const placed = await this.placeOne(file.sha256, target);
-          if (!placed) return Object.freeze({ ok: false as const, name: file.name });
+        for (const { name, target, sha256 } of targets) {
+          if (sha256 === null) continue;
+          await fs.mkdir(senderFolder, { recursive: true });
+          if (!await this.placeOne(sha256, target)) return Object.freeze({ ok: false as const, name });
         }
         return Object.freeze({ ok: true as const });
       },
@@ -168,6 +202,33 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
         const stat = await this.statOf(entryPath);
         if (stat && stat.mtimeMs < cutoff && (partial || stat.nlink === 1)) await fs.rm(entryPath, { force: true });
       });
+    }
+  }
+
+  /** One file of a request as a root takes it; null when it is not there. */
+  private async takenOf(file: SentFile): Promise<ReceivedFile | null> {
+    if (isSharedFile(file)) {
+      const localPath = await this.dependencies.fileShares().localPath(file.sharedFolder, file.path);
+      return localPath === null ? null : Object.freeze({ localPath, name: file.name });
+    }
+    const stat = SHA256_HEX_PATTERN.test(file.sha256) ? await this.statOf(this.entryPath(file.sha256)) : null;
+    return stat?.size === file.size ? file : null;
+  }
+
+  /**
+   * The share is one this computer has and can use now, and the file is there with that size. A file written on another
+   * computer a moment ago may not show yet, so it is looked for a few seconds.
+   */
+  private async canUse({ sharedFolder, path: inShare, size }: SharedFileQuestion): Promise<boolean> {
+    const shares = this.dependencies.fileShares();
+    const sharedPath = await shares.sharedPathOf(sharedFolder);
+    if (sharedPath === null || (await shares.availability(sharedPath)).state !== "usable") return false;
+    const until = Date.now() + (this.dependencies.sharedFileWaitMs ?? SHARED_FILE_WAIT_MS);
+    for (;;) {
+      const file = await shares.localPath(sharedFolder, inShare);
+      if (file !== null && await fs.stat(file).then((stat) => stat.size === size, () => false)) return true;
+      if (Date.now() >= until) return false;
+      await delay(SHARED_FILE_LOOK_AGAIN_MS);
     }
   }
 

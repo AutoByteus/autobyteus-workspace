@@ -3,7 +3,8 @@ import { ApplicationPackageError, errorMessage } from "../../application-package
 
 /**
  * Runs an application package operation and reports its refusal with the code the client acts on (design-spec C-4):
- * an `ApplicationPackageError` keeps its code, anything else is a refused package with its message as the reason.
+ * an `ApplicationPackageError` keeps its code and, when it names one, its `application`; anything else is a refused
+ * package with its message as the reason.
  */
 export const reportingRefusals = async <T>(operation: () => Promise<T>): Promise<T> => {
   try {
@@ -11,6 +12,7 @@ export const reportingRefusals = async <T>(operation: () => Promise<T>): Promise
   } catch (error) {
     if (error instanceof GraphQLError) throw error;
     const code = error instanceof ApplicationPackageError ? error.code : "APPLICATION_PACKAGE_REFUSED";
-    throw new GraphQLError(errorMessage(error), { extensions: { code } });
+    const application = error instanceof ApplicationPackageError ? error.application : null;
+    throw new GraphQLError(errorMessage(error), { extensions: { code, ...(application ? { application } : {}) } });
   }
 };

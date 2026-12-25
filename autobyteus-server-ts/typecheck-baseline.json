@@ -85,7 +85,6 @@
   "tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts": 2,
   "tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts": 6,
   "tests/integration/terminal/terminal-websocket.integration.test.ts": 7,
-  "tests/integration/token-usage/providers/statistics-provider.integration.test.ts": 1,
   "tests/integration/token-usage/providers/token-usage-display-field-capturer.integration.test.ts": 2,
   "tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts": 1,
   "tests/unit/agent-collaboration/collaboration/collaboration-launch-configuration-resolver.test.ts": 5,
@@ -255,13 +254,10 @@
   "tests/unit/token-usage/pricing/token-cost-calculator.test.ts": 1,
   "tests/unit/token-usage/projections/claude-sdk-model-usage-reconciler.test.ts": 1,
   "tests/unit/token-usage/projections/claude-sdk-usage-series-restart.test.ts": 1,
-  "tests/unit/token-usage/projections/token-usage-compaction-ingestion.test.ts": 6,
+  "tests/unit/token-usage/projections/token-usage-compaction-ingestion.test.ts": 1,
   "tests/unit/token-usage/projections/token-usage-model-call-fold.test.ts": 1,
-  "tests/unit/token-usage/projections/token-usage-model-display-projection.test.ts": 3,
-  "tests/unit/token-usage/projections/token-usage-pricing-summary.test.ts": 1,
-  "tests/unit/token-usage/projections/token-usage-run-fold.test.ts": 3,
+  "tests/unit/token-usage/projections/token-usage-run-fold.test.ts": 1,
   "tests/unit/token-usage/projections/token-usage-unit-price-summary.test.ts": 1,
-  "tests/unit/token-usage/services/token-usage-analytics-aggregation-policy.test.ts": 1,
   "tests/unit/token-usage/services/token-usage-run-accumulator.test.ts": 2,
   "tests/unit/workspaces/skill-workspace.test.ts": 4
 }

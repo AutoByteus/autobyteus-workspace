@@ -1,0 +1,55 @@
+Evidence 14: a save of a file that this computer looked for, did not find, and another computer then made
+Date: 2026-12-23. Throwaway clones of the test VMs: Ubuntu 24.04 arm64 with kernel 7.0.0-44 and 6.8.0-155, and macOS 26. Deleted afterwards.
+Program: autobyteus-file-server 917c3e1 with probes/look-again/prototype.patch (a prototype, not the product's code).
+Command: X834=<mode> probes/look-again/saves.sh <folder with the program and build-step-2/carrier-stand-in.mjs>
+  (saves.sh of fix-crr-001, plus 40 rounds in which 8 programs append to, and 8 save, the same file at once)
+
+Cause. The client believes the name is new and sends a create WITHOUT a size, and then does not empty the file. The same
+call comes from an append, so the server cannot simply empty it. On Linux 6.8 this is not limited to a few seconds (the
+case "4 s after" fails too; by reading the kernel, an old "not found" is taken without asking when a program creates).
+
+Idea. The server answers that create, for a file that is there and not empty, once with an error after which the client
+looks the name up again. It then knows the file and does the right thing: empties it to save, keeps it to append.
+A client that sends the same create again within 10 s gets the file, as today.
+
+Results, all cases of saves.sh ("failed") and, where run, the 640 opens at once:
+  answer                      Linux 7.0            Linux 6.8            macOS 26
+  none (as built today)       0 failed             2 failed (mixed)     1 LIMIT (mixed)
+  always "stale handle"       6 failed (errors)    0 failed             not run
+  always "exists"             3 failed (errors)    5 failed (errors)    0 failed
+  once "stale handle"         0 failed             0 failed             3 failed (errors), and LIMIT
+  once "exists"               not run              not run              0 failed
+So: once "stale handle" for Linux, once "exists" for macOS. The server must know which system calls.
+Linux 7.0 sends the create twice then, in the same millisecond, without a lookup between; 6.8 looks up instead.
+The first runs of "once" forgot the mark after its first use. The runs below keep it for 10 s, so that several programs
+that open the same file at once get no error.
+
+== Runs with the mark kept for 10 s
+Wed Dec 23 15:38:23 CET 2026
+##### sd-lc none
+Linux 7.0.0-44-generic
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+##### sd-ld none
+Linux 6.8.0-155-generic
+FAIL saved over right after the name was looked up and not found
+FAIL saved over 4 s after the name was looked up and not found
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 2
+##### sd-lc once
+Linux 7.0.0-44-generic
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+##### sd-ld once
+Linux 6.8.0-155-generic
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+##### sd-m none
+Darwin 25.6.0
+LIMIT saved over right after the name was looked up and not found (the macOS client names no size)
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+##### sd-m once-exist
+Darwin 25.6.0
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0

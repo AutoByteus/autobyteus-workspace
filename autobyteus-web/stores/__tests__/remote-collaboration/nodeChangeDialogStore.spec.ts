@@ -80,4 +80,32 @@ describe('nodeChangeDialogStore', () => {
     await store.pairDirect('srv_b')
     expect(h.list.askAgain).toHaveBeenCalledWith('srv_b')
   })
+
+  it('autobyteus-944 AC-011 a pair over a refused local network waits on its row: Allow repeats the control with a new plan, Cancel changes nothing', async () => {
+    const store = useNodeChangeDialogStore()
+    const held = () => ({ ...planOf('connect', [{ id: 'pair', status: 'todo' }]), allowLocalNetworkFirst: true })
+    h.connector.plan.mockResolvedValueOnce(held())
+    await store.pairDirect('srv_b')
+    expect(store.allowFirst).toEqual({ key: 'srv_b', then: 'pair' })
+    expect([store.pairing, store.plan]).toEqual([[], null])
+    store.cancelAllow()
+    expect(store.allowFirst).toBeNull()
+    expect(h.connector.run).not.toHaveBeenCalled()
+
+    // Allowed: the one-click Pair runs, with a plan made now.
+    h.connector.plan.mockResolvedValueOnce(held()).mockResolvedValueOnce(planOf('connect', [{ id: 'pair', status: 'todo' }]))
+    await store.pairDirect('srv_b')
+    await store.allowed()
+    expect(store.allowFirst).toBeNull()
+    expect(h.connector.run).toHaveBeenCalledOnce()
+
+    // A fixing button (Pair again, Try again): the confirmation opens only after Allow.
+    h.connector.plan.mockResolvedValueOnce({ ...held(), kind: 'finish' }).mockResolvedValueOnce(planOf('finish', [{ id: 'pair', status: 'todo' }]))
+    await store.request('finish', 'srv_b')
+    expect([store.allowFirst, store.plan]).toEqual([{ key: 'srv_b', then: 'finish' }, null])
+    await store.allowed()
+    expect(store.plan?.kind).toBe('finish')
+    expect(h.connector.plan).toHaveBeenLastCalledWith('finish', subject.target, subject.here)
+    expect(h.connector.run).toHaveBeenCalledOnce()
+  })
 })

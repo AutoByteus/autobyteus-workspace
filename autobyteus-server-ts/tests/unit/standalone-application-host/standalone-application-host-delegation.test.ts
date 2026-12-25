@@ -116,7 +116,7 @@ vi.mock("../../../src/compositions/collaboration-composition.js", async (importO
   composeCollaboration.spy = vi.fn(original.composeCollaboration);
   return { ...original, composeCollaboration: composeCollaboration.spy };
 });
-vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({ useApplicationRunVisibility: vi.fn() }) }));
+vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({ useApplicationRunVisibility: vi.fn(), useRunFolderCheck: vi.fn() }) }));
 vi.mock("../../../src/runtime-management/runtime-availability-service.js", () => ({ getRuntimeAvailabilityService: () => ({}) }));
 vi.mock("../../../src/llm-management/services/model-catalog-service.js", () => ({
   getModelCatalogService: () => ({

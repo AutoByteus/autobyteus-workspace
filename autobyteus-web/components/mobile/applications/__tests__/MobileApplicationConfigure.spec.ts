@@ -11,11 +11,17 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('~/composables/useApplicationLaunchSetup', () => ({ useApplicationLaunchSetup: () => mocks.setup }));
 vi.mock('~/composables/mobile/useMobileLaunchWorkspaces', () => ({ useMobileLaunchWorkspaces: () => mocks.workspaces }));
+// The required-extensions notice (autobyteus-72) has its own specs; here the application requires none.
+vi.mock('~/composables/useApplicationRequiredExtensions', () => ({
+  useApplicationRequiredExtensions: () => ({ extensions: [], checking: false, checkFailed: false, checkAgain: vi.fn() }),
+}))
+
 vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
+  useLocalization: () => ({ resolvedLocale: { value: 'en' }, t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
 }));
 
 import MobileApplicationConfigure from '../MobileApplicationConfigure.vue';
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
 
 const agentRef = { source: 'bundle', kind: 'AGENT', localId: 'writer' } as const;
@@ -209,5 +215,14 @@ describe('MobileApplicationConfigure', () => {
     await flushPromises();
     expect(wrapper.emitted('saved')).toHaveLength(1);
     expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
+  });
+
+  it('puts the required-extensions notice first, told the node\'s name and no link, whatever the setup\'s state (autobyteus-72)', () => {
+    mocks.setup.loading = true;
+    mocks.setup.configurationViews = [];
+    const wrapper = mountConfigure();
+    const notice = wrapper.getComponent(ApplicationRequiredExtensionsNotice);
+    expect(notice.props()).toMatchObject({ applicationId: 'week', appName: 'Week Planner', nodeName: 'Office Mac', linksToSettings: false });
+    expect(wrapper.get('[data-testid="mobile-application-configure-scroll"]').text()).toContain('Loading…');
   });
 });

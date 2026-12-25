@@ -4,7 +4,7 @@ import type { CollaborationMemberExecutionIdentity } from "../domain/root-execut
 import { unlinkedRunEndpoint, type RemoteEndpoint } from "./remote-endpoint.js";
 import { remoteDeliveredText } from "./remote-refusal-codes.js";
 import type { RemoteRunLinks } from "./remote-run-links.js";
-import type { TransferredFile } from "./transferred-files.js";
+import type { SentFile } from "./transferred-files.js";
 
 /** The engine steps of an outbound remote message (the engine owns message state; it never sends). */
 export type RemoteSendEngine = Pick<RootCommunicationEngine, "prepareRemoteSend" | "commitSentToRemote">;
@@ -18,8 +18,8 @@ export type PeerRunSendInput = Readonly<{
   messageType?: string | null;
   /** The sender's own paths, recorded in its log (RF-9). */
   referenceFiles?: readonly string[] | null;
-  /** Those files as the other node already holds them (uploaded by the caller first, autobyteus-587 SR-010 R1). */
-  files: readonly TransferredFile[];
+  /** Those files as the other node has them: uploaded by the caller first (autobyteus-587 SR-010 R1), or shared (834). */
+  files: readonly SentFile[];
 }>;
 
 /**

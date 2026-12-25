@@ -1,0 +1,24 @@
+# check: IMP-49
+# command: (cd <repository root>; bash -c npm test 2>&1 | grep -E '^(not ok|# (tests|pass|fail|skipped|cancelled|duration_ms))'; node scripts/pack.mjs shared-file-system --expect-version 1.0.0 && ls dist | grep shared)
+# commit: b56bb72bd2
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 20:07 CET, load 28.81 19.67 18.63
+# tests 166
+# pass 166
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 41976.312792
+dist/shared-file-system-1.0.0.tar.gz 46d42f4b2816aaf0551cc6a4ecd04d267d1a571305363efa32d30a384d832c2a
+shared-file-system-1.0.0.tar.gz
+shared-file-system-1.0.0.tar.gz.sha256
+exit 0
+
+== the unmount rules broken one part at a time: node --test tests/shared-file-system.test.mjs (same commit, restored after each)
+== 16: disk service takes a blocked folder; 17: order for refused and allowed; 18: both blocked; 20: left by a killed node
+no disk service: exit 1, # fail 3, failed tests: 16 18 20
+an error when umount alone fails: exit 1, # fail 4, failed tests: 16 17 18 20
+a refused folder: stream ended first: exit 1, # fail 3, failed tests: 16 17 18
+every folder unmounted first: exit 1, # fail 1, failed tests: 17
+a cut-off look counts as allowed: exit 1, # fail 1, failed tests: 18
+tree after: 0 changed files

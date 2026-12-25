@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ClaudeSessionEventName } from '../../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js';
-import { buildClaudeTokenUsageEvent } from '../../../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js';
+import { buildClaudeTokenUsageEvent, claudeBillingOf } from '../../../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js';
 
 const row = (extra: Record<string, unknown> = {}) => ({
   inputTokens: 10, outputTokens: 2, cacheReadInputTokens: 3, cacheCreationInputTokens: 4,
@@ -9,6 +9,15 @@ const row = (extra: Record<string, unknown> = {}) => ({
 const build = (chunk: unknown, queryKind: 'create' | 'resume' = 'create') => buildClaudeTokenUsageEvent({
   chunk, runId: 'run-1', turnId: 'turn-1', sessionId: 'session-1', model: 'opus[1m]', queryKind,
   selectedBinding: { selectedModelValue: 'opus[1m]', selectedResolvedRawModelId: 'claude-opus-5-5[1m]', resolution: 'resolved' },
+});
+
+describe('how a Claude process pays (C-4)', () => {
+  it.each([
+    ['none', 'subscription'], ['ANTHROPIC_API_KEY', 'per_token'], ['apiKeyHelper', 'per_token'], ['/login managed key', 'per_token'],
+    [undefined, 'unknown'],
+  ])('apiKeySource %s is %s', (apiKeySource, billing) => {
+    expect(claudeBillingOf({ type: 'system', subtype: 'init', apiKeySource })).toBe(billing);
+  });
 });
 
 describe('buildClaudeTokenUsageEvent', () => {

@@ -33,33 +33,31 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const state = { privateNetwork: false, localNetwork: false };
-    vi.spyOn(composed.visibility, "state").mockImplementation(() => ({ ...state }));
+    vi.spyOn(composed.visibility, "state").mockImplementation(async () => ({ ...state }));
     vi.spyOn(composed.visibility, "set").mockImplementation(async (change) => {
       if (change.localNetwork === true) throw new (await import("../../../src/private-network/node-visibility.js")).NodeVisibilityError("LOCAL_NETWORK_NOT_ALLOWED", "allow first");
       if (typeof change.privateNetwork === "boolean") state.privateNetwork = change.privateNetwork;
       return { ...state };
     });
     const resolver = new PrivateNetworkResolver();
-    expect(resolver.nodeVisibility()).toEqual({ privateNetwork: false, localNetwork: false });
+    await expect(resolver.nodeVisibility()).resolves.toEqual({ privateNetwork: false, localNetwork: false });
     await expect(resolver.setNodeVisibility(true, null)).resolves.toEqual({ privateNetwork: true, localNetwork: false });
     await expect(resolver.setNodeVisibility(null, true)).rejects.toMatchObject({ message: "allow first", extensions: { code: "LOCAL_NETWORK_NOT_ALLOWED" } });
   });
 
-  it("Found answers both lists", async () => {
+  it("Found answers each network's list by its own query", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const resolver = new PrivateNetworkResolver();
-    vi.spyOn(composed.found, "list").mockResolvedValue({
-      privateNetwork: { state: "joined", message: "Connected.", nodes: [{ nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
+    vi.spyOn(composed.found, "onPrivateNetwork").mockResolvedValue({ state: "joined", message: "Connected.", nodes: [
+      { nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
         machine: { id: "m", name: "linux", account: "ryan@example.com", sharedBy: null }, provider: "private-network-tailscale", mine: true },
-        { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] },
-      localNetwork: [{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }],
-    });
-    await expect(resolver.foundNodes()).resolves.toMatchObject({
-      privateNetwork: { state: "joined", nodes: [{ nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } },
-        { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] },
-      localNetwork: [{ nodeId: "srv_c", address: "http://192.168.2.40:29695" }] });
+      { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] });
+    vi.spyOn(composed.found, "onLocalNetwork").mockResolvedValue([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
+    await expect(resolver.foundOnPrivateNetwork()).resolves.toMatchObject({ state: "joined", nodes: [
+      { nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } }, { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] });
+    await expect(resolver.foundOnLocalNetwork()).resolves.toEqual([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
   });
 
   it("the private network's overview answers state and machines", async () => {
@@ -69,7 +67,7 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     const resolver = new PrivateNetworkResolver();
     // Not joined: no peer is read as possibly blocked (REQ-017).
     await expect(resolver.privateNetwork()).resolves.toEqual({ state: "notSetUp", message: "No private network is set up on this node.",
-      machine: null, machines: [], possiblyBlocked: [], vpn: NOT_ROUTED });
+      machine: null, machines: [], possiblyBlocked: [], vpn: NOT_ROUTED, range: null, server: null });
   });
 
   it("REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers", async () => {
@@ -77,7 +75,9 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const machine = { name: "this-mac", ip: "100.64.0.2", id: "m-a", account: "owner@example.com" };
-    vi.spyOn(composed.role, "overview").mockResolvedValue({ state: "joined", message: "Connected.", machine, machines: [] });
+    const server = { name: "Home Mac", here: false, port: 51820, devices: ["Phone"] };
+    vi.spyOn(composed.role, "overview").mockResolvedValue({ state: "joined", message: "Connected.", machine, machines: [],
+      range: "10.94.0.0/24", server });
     // Two peers did not answer while their machines were online; since then one was unpaired and one renamed.
     const reachability = new PrivateNetworkReachability(async () => true);
     await reachability.classify({ nodeId: "srv_b", name: "old name", machine: "m-b" }, "timeout");
@@ -90,7 +90,8 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     bindProcessRemoteCollaboration(services);
     try {
       await expect(new PrivateNetworkResolver().privateNetwork()).resolves.toEqual({ state: "joined", message: "Connected.",
-        machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", name: "linux-box" }], vpn: NOT_ROUTED });
+        machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", name: "linux-box" }], vpn: NOT_ROUTED,
+        range: "10.94.0.0/24", server });
     } finally {
       releaseProcessRemoteCollaboration(services);
     }
@@ -116,22 +117,28 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     expect(stopUsing).toHaveBeenCalledOnce();
   });
 
-  it("autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing", async () => {
+  it("autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; an owner-run one puts its own switch back; anything else changes nothing", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     const extensions = testExtensionManager();
     let removed: (entry: RemovedExtension) => void = () => undefined;
     vi.spyOn(extensions, "onRemoved").mockImplementation((listener) => { removed = listener; return () => undefined; });
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions,
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
-    const set = vi.spyOn(composed.visibility, "set").mockResolvedValue({ privateNetwork: false, localNetwork: false });
-    const description = (networkKind: "routed" | null, provides: "private-network" | null = "private-network") =>
-      ({ provides, networkKind }) as never;
+    const resetShared = vi.spyOn(composed.visibility, "resetShared").mockImplementation(() => undefined);
+    const resetOwn = vi.spyOn(composed.visibility, "resetOwn").mockImplementation(() => undefined);
+    const description = (networkKind: "routed" | null, provides: "private-network" | null = "private-network", ownerRun = false) =>
+      ({ provides, networkKind, ownerRun }) as never;
     removed({ id: "private-network-tailscale", description: description(null), wasOn: true });
     removed({ id: "private-network-own-vpn", description: description("routed"), wasOn: false });
     removed({ id: "hello", description: description(null, null), wasOn: true });
-    expect(set).not.toHaveBeenCalled();
+    expect(resetShared).not.toHaveBeenCalled();
+    expect(resetOwn).not.toHaveBeenCalled();
     removed({ id: "private-network-own-vpn", description: description("routed"), wasOn: true });
-    expect(set).toHaveBeenCalledExactlyOnceWith({ privateNetwork: false });
+    expect(resetShared).toHaveBeenCalledOnce();
+    expect(resetOwn).not.toHaveBeenCalled();
+    removed({ id: "private-network-autobyteus", description: description(null, "private-network", true), wasOn: false });
+    expect(resetOwn).toHaveBeenCalledOnce();
+    expect(resetShared).toHaveBeenCalledOnce();
   });
 });
 

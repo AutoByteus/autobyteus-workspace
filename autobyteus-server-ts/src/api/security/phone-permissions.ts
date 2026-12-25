@@ -38,6 +38,7 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
   "GET /rest/applications/:applicationId/backend/status",
   "POST /rest/applications/:applicationId/backend/ensure-ready",
   "GET /rest/applications/:applicationId/configuration",
+  "GET /rest/applications/:applicationId/required-extensions",
   "PUT /rest/applications/:applicationId/configuration",
   "GET /rest/applications/:applicationId/execution-resource-configurations",
   "PUT /rest/applications/:applicationId/execution-resource-configurations/:slotKey",
@@ -45,6 +46,7 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
 
   // An application's own page; never its computers (autobyteus-752).
   "GET /rest/application-pages/:applicationId/:pageToken/assets/*",
+  "GET /rest/application-pages/:applicationId/:pageToken/required-extensions",
   "POST /rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName",
   "POST /rest/application-pages/:applicationId/:pageToken/backend/commands/:commandName",
   "POST /rest/application-pages/:applicationId/:pageToken/backend/graphql",
@@ -102,6 +104,7 @@ export const PHONE_QUERIES: ReadonlySet<string> = new Set([
   "collaborationParticipantMessages",
   "collaboratorMentionCandidates",
   "fileContent",
+  "fileShares",
   "folderChildren",
   "getAgentOrgExecutionCheckpoint",
   "getAgentOrgMemberFileChanges",

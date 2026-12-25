@@ -1,0 +1,72 @@
+Check: IMP-05 — what Docker answers to a throwaway container asking for a UDP port (the launcher's port check)
+Command: probes/port-check/port-check.sh <docker command>   (DOCKER_HOST, DOCKER_CONFIG of the throwaway engine)
+Commit: workspace d7183b3af5 (engine only; no product code)
+Environment: throwaway test engine (Docker server 29.10.2 linux/arm64) on macOS arm64. Docker Desktop: not run
+Date: 2026-12-24 11:51 UTC
+
+engine 29.10.2 linux/arm64
+
+== port free: the throwaway check
+exit=0
+
+
+== containers left after it
+exit=0
+
+
+== a program on the computer holds the port (host network)
+exit=0
+held
+
+== port held by a program: the throwaway check
+exit=125
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint awesome_pascal (8f3b92ae9ee2901382bb9ab8f2a6d28e16727c7075182f1939f545964d5a3e02): failed to bind host port 0.0.0.0:51820/udp: address already in use
+
+Run 'docker run --help' for more information
+
+== containers left after it
+exit=0
+vpn945-holder Up 2 seconds
+
+== port held by a container: the throwaway check
+exit=125
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint silly_johnson (174b7eba02be54c624e1f09937508b7d5452bf5bdb64d4f3dc96865f630a96e7): Bind for 0.0.0.0:51820 failed: port is already allocated
+
+Run 'docker run --help' for more information
+
+== containers left after it
+exit=0
+vpn945-holder Up Less than a second
+
+== docker port of the running container that publishes it
+exit=0
+0.0.0.0:51820
+[::]:51820
+
+== docker port of a port it does not publish
+exit=1
+no public port '51999/udp' published for vpn945-holder
+
+== docker port of the stopped container
+exit=1
+no public port '51820/udp' published for vpn945-holder
+
+== port held only by a stopped container: the throwaway check
+exit=0
+
+
+== a node port (TCP) refused, for comparison
+exit=125
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint determined_rubin (34213cff75953e477dbb0ab9e048fa2ba33a41830245ca74b28833f5870fa906): Bind for 127.0.0.1:8001 failed: port is already allocated
+
+Run 'docker run --help' for more information
+
+== a node port (TCP) and a free VPN port, refused for the node port
+exit=125
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint pensive_archimedes (18cdc26c51699b935f5f922af42b144dd021fe7ff052fd885afab83d05a33cad): Bind for 127.0.0.1:8001 failed: port is already allocated
+
+Run 'docker run --help' for more information
+
+== containers left
+exit=0
+vpn945-holder Up Less than a second

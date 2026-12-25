@@ -1,0 +1,59 @@
+# API-20, API-24 update from the released app and new calls; commit 5233050c71 (code 200e79806a), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24; packaged app of API-40, isolated instance, own data folder
+# commands: isolated-app start --app /Applications/AutoByteus.app (1.5.21-beta.3) --data-root <mine>; make the runs; stop; the same with the new app; each call 250,000 in and 9,000 out, answered by the scripted Antigravity program
+## run records made by the released app
+run_id|i|o|c|s|n
+model_changer_3dbc9c86de454e41817346e19ffd8295|500000|18000|0.22125|mixed|2
+quick_helper_a5b85401b389428db7ee1dd1cb168f73|250000|9000||price_missing|1
+report_team_lead_ae37dc812c90415c97788fe7e445f61a|250000|9000||price_missing|1
+report_team_mate_96e4fb27e492449fb596d91a891f5d27|500000|18000||price_missing|2
+report_writer_5cb105e51b61478e964dff7b1f67d4af|750000|27000||price_missing|3
+study_team_buddy_241b86075d1340bd9a4b37683c2cab10|250000|9000|0.22125|estimated|1
+study_team_tutor_2656b0f8ff9a4ff2a99dde737d6202a8|500000|18000|0.22125|mixed|2
+trip_budget_5cae74cb048e4946bf0a80f69f6119ac|250000|9000|0.22125|estimated|1
+trip_planner_298ee27086904393a15ce3f4fb27aeda|250000|9000||price_missing|1
+year_budget_97a93e0334b342c39959cc096e2b3430|750000|27000|0.66375|estimated|3
+## the same table after the first start of the new build: diff
+no difference
+## the runs' rows after the first start
+run_id|model|billing|n|tokens|cost|without_price
+model_changer_3dbc9c86de454e41817346e19ffd8295||unknown|2|518000|0.22125|NOT KNOWN
+quick_helper_a5b85401b389428db7ee1dd1cb168f73|gemini-3.8-flash-low|unknown|1|259000||259000
+report_team_lead_ae37dc812c90415c97788fe7e445f61a|gemini-3.8-flash-low|unknown|1|259000||259000
+report_team_mate_96e4fb27e492449fb596d91a891f5d27|gemini-3.8-flash-low|unknown|2|518000||518000
+report_writer_5cb105e51b61478e964dff7b1f67d4af|gemini-3.8-flash-low|unknown|3|777000||777000
+study_team_buddy_241b86075d1340bd9a4b37683c2cab10|gemini-3.8-flash|unknown|1|259000|0.22125|0
+study_team_tutor_2656b0f8ff9a4ff2a99dde737d6202a8||unknown|2|518000|0.22125|NOT KNOWN
+trip_budget_5cae74cb048e4946bf0a80f69f6119ac|gemini-3.8-flash|unknown|1|259000|0.22125|0
+trip_planner_298ee27086904393a15ce3f4fb27aeda|claude-sonnet-4-6|unknown|1|259000||259000
+year_budget_97a93e0334b342c39959cc096e2b3430|gemini-3.8-flash|unknown|3|777000|0.66375|0
+## the runs' rows after all new calls
+run_id|model|billing|n|tokens|cost|without_price
+model_changer_3dbc9c86de454e41817346e19ffd8295||unknown|2|518000|0.22125|NOT KNOWN
+model_changer_3dbc9c86de454e41817346e19ffd8295|gemini-3.8-flash|unknown|1|259000|0.22125|0
+quick_helper_a5b85401b389428db7ee1dd1cb168f73|gemini-3.8-flash-low|unknown|1|259000||259000
+report_team_lead_ae37dc812c90415c97788fe7e445f61a|gemini-3.8-flash-low|unknown|2|518000|0.22125|259000
+report_team_mate_96e4fb27e492449fb596d91a891f5d27|gemini-3.8-flash-low|unknown|2|518000||518000
+report_writer_5cb105e51b61478e964dff7b1f67d4af|gemini-3.8-flash-low|unknown|3|777000||777000
+study_team_buddy_241b86075d1340bd9a4b37683c2cab10|gemini-3.8-flash|unknown|1|259000|0.22125|0
+study_team_tutor_2656b0f8ff9a4ff2a99dde737d6202a8||unknown|2|518000|0.22125|NOT KNOWN
+study_team_tutor_2656b0f8ff9a4ff2a99dde737d6202a8|gemini-3.8-flash|unknown|1|259000|0.22125|0
+trip_budget_5cae74cb048e4946bf0a80f69f6119ac|gemini-3.8-flash|unknown|1|259000|0.22125|0
+trip_budget_5cae74cb048e4946bf0a80f69f6119ac|claude-sonnet-4-6|unknown|1|259000|0.885|0
+trip_planner_298ee27086904393a15ce3f4fb27aeda|claude-sonnet-4-6|unknown|1|259000||259000
+year_budget_97a93e0334b342c39959cc096e2b3430|gemini-3.8-flash|unknown|3|777000|0.66375|0
+year_budget_97a93e0334b342c39959cc096e2b3430|gemini-9-made-up|unknown|1|259000||259000
+## daily records without a price: 2590000 after the update, 2849000 after all new calls (Analytics: 2.59M, 2.85M tokens have no price)
+## Token tab, as text
+REPORT TEAM, lead, before: Estimated cost No price · Input 250K · Output 9,000 ... Team Member Input Output Est. cost lead 250K 9,000 No price mate 500K 18K No price Team total 750K 27K No price
+REPORT TEAM, lead, after a new call: Estimated cost $0.22 Billing unknown 259K tokens have no price · Input 500K · Output 18K ... lead 500K 18K $0.22 Billing unknown 259K without a price mate 500K 18K No price Team total 1M 36K $0.22 Billing unknown 777K without a price
+REPORT TEAM, lead, after a restart: the same text
+MODEL CHANGER, before: Estimated cost $0.22 Billing unknown part has no price · Input 500K · Output 18K · Cache not reported Earlier usage · Not split by runtime and model · Billing unknown · 2 calls
+MODEL CHANGER, after a new call: Estimated cost $0.44 Billing unknown · Input 750K · Output 27K ... Earlier usage · Not split by runtime and model · Billing unknown Input: 500K Cache hit: Unknown Output: 18K Est. cost: $0.22 part has no price ... gemini-3.8-flash · Antigravity CLI · Billing unknown Input: 250K Cache hit: 0.0% Output: 9,000 Est. cost: $0.22
+STUDY TEAM, before: tutor 500K 18K $0.22 Billing unknown part has no price buddy 250K 9,000 $0.22 Billing unknown Team total 750K 27K $0.44 Billing unknown part has no price
+STUDY TEAM, after a new call: tutor 750K 27K $0.44 Billing unknown part has no price buddy 250K 9,000 $0.22 Billing unknown Team total 1M 36K $0.66 Billing unknown part has no price
+YEAR BUDGET, a second model that is not in the price list: Estimated cost $0.66 Billing unknown 259K tokens have no price · Input 1M · Output 36K ... gemini-3.8-flash ... Est. cost: $0.66 ... gemini-9-made-up ... Est. cost: No price
+## Detailed usage after all new calls
+gemini-3.8-flash-low Input: 2.5M Output: 90K Est. cost: $0.22 part has no price | gemini-3.8-flash Input: 2.25M Output: 81K Est. cost: $1.99 | claude-sonnet-4-6 Input: 500K Output: 18K Est. cost: $0.89 part has no price | gemini-9-made-up Input: 250K Output: 9,000 Est. cost: No price
+## Run details sorted by Est. cost
+descending: ["Trip Budget $1.11","Year Budget $0.66","Study Team $0.66","Model Changer $0.44","Report Team $0.22","Quick Helper No price","Report Writer No price","Trip Planner No price"]
+ascending: ["Quick Helper No price","Report Writer No price","Trip Planner No price","Report Team $0.22","Model Changer $0.44","Year Budget $0.66","Study Team $0.66","Trip Budget $1.11"]

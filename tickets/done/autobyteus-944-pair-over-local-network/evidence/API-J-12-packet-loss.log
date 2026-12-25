@@ -1,0 +1,20 @@
+Case: J-12 (UC-005; AC-013; QR-001)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM; netem on B's link; built server's LocalNetworkBrowser and the packaged app on computer-a  Date: 2026-12-24
+Steps: lab/j12a.sh, lab/j12b.sh, lab/j12c.sh
+
+B is at 10.77.0.42
+loss 0% each direction: trials 60: listed within look 1: 60, 2: 60, 3: 60, 4: 60, 5: 60; never: 0
+loss 20% each direction: trials 60: listed within look 1: 37, 2: 46, 3: 57, 4: 59, 5: 60; never: 0
+loss 40% each direction: trials 60: listed within look 1: 26, 2: 36, 3: 42, 4: 47, 5: 53; never: 7
+netem removed: qdisc noqueue 0: root refcnt 2 
+
+===== J-12b: the app; B receives none of A's questions for 2.5 s (lab/j12b.sh) =====
+B hears questions again 2.5 s after A opened the page
+a private list showed computer-b after 8 ms; local list showed it at 10.77.0.42 after 3982 ms (no click)
+shot J-12-a-lists.png
+A's mDNS packets, ms after the page opened (the page was left at 10479 ms; watched 30 s more):
+-86 918 1928 2933 3938 
+
+===== J-12c: the page is left while looking (lab/j12c.sh) =====
+page left 1906 ms after it was opened
+A's mDNS packets in the 15 s watched, ms after the page was opened:
+115 1119 

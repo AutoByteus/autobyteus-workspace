@@ -1,0 +1,25 @@
+Check: IMP-01
+Command: pnpm -C <each application SDK package> test; pnpm application-sdk:verify; pnpm application-sdk:verify-packed
+Commit: 3351f1485b (run before that commit; no file it exercises changed after the run)
+Environment: Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022
+Date: 2026-12-25
+
+## application-sdk-contracts test
+# tests 23
+# pass 23
+# fail 0
+## application-frontend-sdk test
+# tests 83
+# pass 83
+# fail 0
+## application-devkit test
+# tests 127
+# pass 127
+# fail 0
+## application-backend-sdk test
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+## application-sdk:verify
+Application SDK versions are consistent.
+## application-sdk:verify-packed (last line)
+[verify-packed] the packed packages at 0.6.1 install, create a starter, typecheck, test, pack, validate and release

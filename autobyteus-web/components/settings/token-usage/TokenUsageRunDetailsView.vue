@@ -2,64 +2,40 @@
   <div class="h-full min-h-0 overflow-auto">
     <div class="pb-6 pt-5 md:pb-8" :class="pageSides">
       <section :aria-label="t('settings.components.settings.TokenUsageAnalytics.runControls')">
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="flex flex-wrap items-end gap-2">
-            <label class="grid gap-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
-              {{ t('settings.components.settings.TokenUsageStatistics.runsCreated') }}
-              <input
-                id="token-usage-start-date"
-                v-model="startDate"
-                type="date"
-                class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
-                :aria-label="t('settings.components.settings.TokenUsageStatistics.startDateAriaLabel')"
-                :max="endDate"
-              >
-            </label>
-            <span class="pb-2 text-sm text-slate-400">{{ t('settings.components.settings.TokenUsageStatistics.rangeSeparator') }}</span>
-            <label class="grid gap-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
-              <span class="sr-only">{{ t('settings.components.settings.TokenUsageStatistics.endDateAriaLabel') }}</span>
-              <input
-                id="token-usage-end-date"
-                v-model="endDate"
-                type="date"
-                class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
-                :aria-label="t('settings.components.settings.TokenUsageStatistics.endDateAriaLabel')"
-                :min="startDate"
-              >
-            </label>
-          </div>
-
-          <div class="flex rounded-lg bg-slate-200/70 p-1 sm:ml-auto" role="radiogroup" :aria-label="t('settings.components.settings.TokenUsageStatistics.groupingSelectAriaLabel')">
-            <button
-              v-for="option in groupingOptions"
-              :key="option.value"
-              type="button"
-              role="radio"
-              :aria-checked="selectedGrouping === option.value"
-              class="rounded-md px-3 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              :class="selectedGrouping === option.value ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-              @click="selectedGrouping = option.value"
+        <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500" :title="runsBefore" data-testid="runs-with-usage">{{ t('usage.stats.runsWithUsage') }}</p>
+        <div class="mt-1 flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 max-sm:w-full">
+            <input
+              id="token-usage-start-date"
+              v-model="startDate"
+              type="date"
+              class="min-w-0 max-sm:flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-blue-500"
+              :aria-label="t('settings.components.settings.TokenUsageStatistics.startDateAriaLabel')"
+              :max="endDate"
             >
-              {{ option.label }}
-            </button>
+            <span class="text-sm text-slate-400">{{ t('settings.components.settings.TokenUsageStatistics.rangeSeparator') }}</span>
+            <input
+              id="token-usage-end-date"
+              v-model="endDate"
+              type="date"
+              class="min-w-0 max-sm:flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-blue-500"
+              :aria-label="t('settings.components.settings.TokenUsageStatistics.endDateAriaLabel')"
+              :min="startDate"
+            >
           </div>
-
           <button
             :class="primaryButton"
-            :disabled="store.isLoading"
+            :disabled="store.loading"
             @click="fetchStatistics"
           >
-            {{ store.isLoading ? t('settings.components.settings.TokenUsageStatistics.loadingStatistics') : t('settings.components.settings.TokenUsageStatistics.fetchStatistics') }}
+            {{ store.loading ? t('settings.components.settings.TokenUsageStatistics.loadingStatistics') : t('settings.components.settings.TokenUsageStatistics.fetchStatistics') }}
           </button>
         </div>
         <p v-if="dateError" class="mt-3 text-sm text-rose-700" role="alert">{{ dateError }}</p>
-        <p class="mt-3 flex items-start gap-2 text-sm text-slate-600">
-          <svg aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" d="M12 11v5m0-8h.01" /></svg>
-          {{ t('settings.components.settings.TokenUsageStatistics.rangeMeaning') }}
-        </p>
+        <p class="mt-3 text-sm text-slate-600" data-testid="run-details-meaning">{{ t('usage.stats.wholeLife') }}</p>
       </section>
 
-      <div v-if="store.isLoading" class="mt-4 flex flex-col items-center justify-center gap-3 py-20 text-slate-600" aria-busy="true">
+      <div v-if="store.loading" class="mt-4 flex flex-col items-center justify-center gap-3 py-20 text-slate-600" aria-busy="true">
         <div class="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-b-blue-600"></div>
         <div>{{ t('settings.components.settings.TokenUsageStatistics.loadingStatisticsLong') }}</div>
       </div>
@@ -68,44 +44,32 @@
         {{ displayError }}
       </div>
 
-      <div v-else-if="selectedGrouping === 'task' && store.getTaskRows.length === 0" class="mt-4 border-t border-gray-200 pt-6 text-slate-600">
-        <div class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageStatistics.noTaskUsage') }}</div>
-        <div class="mt-1 text-sm">{{ t('settings.components.settings.TokenUsageStatistics.tryWiderRangeOrModel') }}</div>
+      <div v-else-if="!store.taskRows.length" class="mt-4 border-t border-gray-200 pt-6 text-slate-600">
+        <div class="font-semibold text-slate-900">{{ t('usage.stats.noRuns') }}</div>
       </div>
 
-      <div v-else-if="selectedGrouping === 'model' && store.getModelRows.length === 0" class="mt-4 border-t border-gray-200 pt-6 text-slate-600">
-        <div class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageStatistics.noModelUsage') }}</div>
-      </div>
-
-      <div v-else class="mt-5">
-        <TokenUsageTaskStatisticsTable v-if="selectedGrouping === 'task'" :rows="store.getTaskRows" />
-        <TokenUsageModelStatisticsTable v-else :rows="store.getModelRows" />
-      </div>
+      <TokenUsageTaskStatisticsTable v-else class="mt-5" :rows="store.taskRows" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useLocalization } from '~/composables/useLocalization';
+import { useUsageFormat } from '~/components/usage/usageFormatting';
 import { useTokenUsageRunStatisticsStore } from '~/stores/tokenUsageRunStatistics';
-import TokenUsageModelStatisticsTable from './TokenUsageModelStatisticsTable.vue';
 import TokenUsageTaskStatisticsTable from './TokenUsageTaskStatisticsTable.vue';
 import { pageSides, primaryButton } from '~/components/settings/styles/settingsStyles';
 
 const store = useTokenUsageRunStatisticsStore();
-const { t } = useLocalization();
+const { t, day } = useUsageFormat();
+/** Until that day only a run's first and last use were recorded. */
+const runsBefore = computed(() => (store.countsFrom ? t('usage.stats.runsBefore', { date: day(store.countsFrom) }) : undefined));
 const startDate = ref('');
 const endDate = ref('');
-const selectedGrouping = ref<'task' | 'model'>('task');
 const dateError = ref('');
-const groupingOptions = computed<Array<{ value: 'task' | 'model'; label: string }>>(() => [
-  { value: 'task', label: t('settings.components.settings.TokenUsageStatistics.groupingTask') },
-  { value: 'model', label: t('settings.components.settings.TokenUsageStatistics.groupingModel') },
-]);
-const displayError = computed(() => store.getError?.includes('TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED')
+const displayError = computed(() => store.error?.includes('TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED')
   ? t('settings.components.settings.TokenUsageStatistics.historyMigrationRequired')
-  : store.getError);
+  : store.error ? t('usage.unavailable') : '');
 
 const fetchStatistics = async (): Promise<void> => {
   dateError.value = '';

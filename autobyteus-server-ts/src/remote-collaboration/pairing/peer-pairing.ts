@@ -198,8 +198,11 @@ export class PeerPairing {
     ownNodeId(): Promise<string>;
     /** This node's name, as another node labels it unless its owner gives one. */
     ownName(): Promise<string>;
-    /** Where another node may reach this node, in order of preference (the other node keeps the first that answers). */
-    ownAddresses(): readonly string[];
+    /**
+     * Where another node may reach this node, in order of preference (the other node keeps the first that answers);
+     * with `toward`, the address it is asked at, those on the same network come first (autobyteus-944).
+     */
+    ownAddresses(toward?: string): readonly string[];
     /** autobyteus-661 DS-3: pairing with a node found on the private network; absent: none here. */
     privateNetwork?: PairingPrivateNetwork;
     now?(): number;
@@ -249,7 +252,7 @@ export class PeerPairing {
         { address: candidates[0] });
     }
     const own = await this.ownIdentity();
-    const addresses = network ? [network.ownAddress] : addressesOf(this.dependencies.ownAddresses());
+    const addresses = network ? [network.ownAddress] : addressesOf(this.dependencies.ownAddresses(address));
     if (!addresses.length) throw new RemoteCollaborationSettingsError("PEER_URL_INVALID", "This node knows no address another node could reach it at.");
     const route = routeOf(address, on);
     if (!input.grant) {

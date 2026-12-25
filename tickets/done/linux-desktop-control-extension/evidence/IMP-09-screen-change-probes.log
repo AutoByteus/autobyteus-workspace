@@ -1,0 +1,141 @@
+Check: IMP-09
+Command: node API-P02-two-screens-probe.mjs <extensions> click held watch; node API-P01-display-change-probe.mjs <extensions> scale rotate; node code-review/CRR-002-other-actions-probe.mjs <extensions> click held watch; after the fix also node API-P01-display-change-probe.mjs <extensions> monitor-plugged monitor-unplugged
+Commit: extensions b1a03e4 (before) and 5d7fb8b (after)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, temporary HOME); the test desktop: Docker, GNOME Shell 50, headless
+Date: 2026-12-24
+
+Reading it: every "arrived on" / "reached the window" line is what the desktop really received. In P02 the Shift_L is the
+warm-up's, sent when the session opened with both screens connected (its time is before the screen was pulled out; FU-007).
+
+##### BEFORE the fix, extensions b1a03e4: P02
+13:29:30 test window is on screen number (0 = primary, not shared): (true, '0')
+13:29:37 1st call without the shared screen (click): {"outcome":"done"}
+13:29:38    pointer after it: [1279,540]
+13:29:38    arrived on the primary (not shared) screen: [{"t":1798118970.78,"event":"key","key":"Shift_L","mods":[]},{"t":1798118977.41,"event":"press","button":1,"count":1,"x":1279,"y":508},{"t":1798118977.41,"event":"vscroll","value":928.330383480826}]
+13:29:39 2nd call: view: {"threw":"no picture of the screen arrived: stream error: target not found"}
+
+##### BEFORE the fix, extensions b1a03e4: P01
+=== change: scale; the agent's first call after it: view
+13:30:08    reached the window: [{"t":1798119007.44,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:30:14 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:30:15    reached the window: []
+13:30:16 2nd call: view: {"picture":"1568x980"}
+13:30:17 3rd call: click: {"outcome":"done"}
+13:30:18    reached the window: [{"t":1798119017.09,"event":"press","button":1,"count":1,"x":640,"y":368}]
+=== change: scale; the agent's first call after it: click
+13:30:28    reached the window: [{"t":1798119026.61,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:30:34 1st call after the change (click): {"outcome":"done"}
+13:30:35    reached the window: [{"t":1798119033.78,"event":"press","button":1,"count":1,"x":1279,"y":767},{"t":1798119033.78,"event":"vscroll","value":3026}]
+13:30:35 2nd call: view: {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:30:36 3rd call: click: {"outcome":"done"}
+13:30:37    reached the window: [{"t":1798119035.82,"event":"key","key":"Shift_L","mods":[]},{"t":1798119036.53,"event":"press","button":1,"count":1,"x":640,"y":368}]
+=== change: rotate; the agent's first call after it: view
+13:30:47    reached the window: [{"t":1798119046.13,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:30:53 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:30:54    reached the window: []
+13:30:55 2nd call: view: {"picture":"980x1568"}
+13:30:56 3rd call: click: {"outcome":"done"}
+13:30:57    reached the window: [{"t":1798119055.87,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+=== change: rotate; the agent's first call after it: click
+13:31:06    reached the window: [{"t":1798119065.43,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:31:12 1st call after the change (click): {"outcome":"done"}
+13:31:13    reached the window: [{"t":1798119072.56,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:31:14 2nd call: view: {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:31:15 3rd call: click: {"outcome":"done"}
+13:31:16    reached the window: [{"t":1798119074.6,"event":"key","key":"Shift_L","mods":[]},{"t":1798119075.33,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+
+##### BEFORE the fix, extensions b1a03e4: others
+13:31:55 click at picture (784, 441), the middle: {"outcome":"done"}
+13:32:00 second screen pulled out; screens: [[0,0,1280,800]]
+13:32:01 keys a: {"outcome":"done"}
+13:32:02    arrived on the never shared screen: ["key a"]
+13:32:02 click : {"outcome":"done"}
+13:32:03    arrived on the never shared screen: ["press 1279,508","vscroll 928.330383480826"]
+13:32:06 type : {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+13:32:07    arrived on the never shared screen: ["key Control_L","key v"]
+13:32:07 keys enter: {"outcome":"done"}
+13:32:08    arrived on the never shared screen: ["key Return"]
+13:32:08 scroll : {"outcome":"done"}
+13:32:09    arrived on the never shared screen: ["vscroll 1278.430383480826","vscroll 1628.530383480826","vscroll 1978.630383480826"]
+13:32:10 drag : {"outcome":"done"}
+13:32:10    arrived on the never shared screen: ["press 1279,508","vscroll 928.330383480826"]
+
+##### AFTER the fix, extensions 5d7fb8b: P02
+13:59:24 test window is on screen number (0 = primary, not shared): (true, '0')
+13:59:31 1st call without the shared screen (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+13:59:32    pointer after it: [1279,540]
+13:59:33    arrived on the primary (not shared) screen: [{"t":1798120764.97,"event":"key","key":"Shift_L","mods":[]}]
+13:59:33 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+
+##### AFTER the fix, extensions 5d7fb8b: P01
+=== change: scale; the agent's first call after it: view
+14:00:02    reached the window: [{"t":1798120801.22,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:00:08 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+14:00:09    reached the window: []
+14:00:10 2nd call: view: {"picture":"1568x980"}
+14:00:11 3rd call: click: {"outcome":"done"}
+14:00:12    reached the window: [{"t":1798120810.95,"event":"press","button":1,"count":1,"x":640,"y":368}]
+=== change: scale; the agent's first call after it: click
+14:00:22    reached the window: [{"t":1798120820.68,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:00:28 1st call after the change (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:00:29    reached the window: []
+14:00:30 2nd call: view: {"picture":"1568x980"}
+14:00:30 3rd call: click: {"outcome":"done"}
+14:00:31    reached the window: [{"t":1798120830.37,"event":"press","button":1,"count":1,"x":640,"y":368}]
+=== change: rotate; the agent's first call after it: view
+14:00:41    reached the window: [{"t":1798120839.95,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:00:47 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+14:00:48    reached the window: []
+14:00:49 2nd call: view: {"picture":"980x1568"}
+14:00:50 3rd call: click: {"outcome":"done"}
+14:00:51    reached the window: [{"t":1798120849.67,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+=== change: rotate; the agent's first call after it: click
+14:01:00    reached the window: [{"t":1798120859.28,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:01:06 1st call after the change (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:01:07    reached the window: []
+14:01:08 2nd call: view: {"picture":"980x1568"}
+14:01:09 3rd call: click: {"outcome":"done"}
+14:01:10    reached the window: [{"t":1798120869.05,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+
+##### AFTER the fix, extensions 5d7fb8b: others
+14:01:49 click at picture (784, 441), the middle: {"outcome":"done"}
+14:01:54 second screen pulled out; screens: [[0,0,1280,800]]
+14:01:55 keys a: {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:01:56    arrived on the never shared screen: []
+14:01:56 click : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:01:57    arrived on the never shared screen: []
+14:01:57 type : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:01:57    arrived on the never shared screen: []
+14:01:58 keys enter: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:01:58    arrived on the never shared screen: []
+14:01:58 scroll : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:01:59    arrived on the never shared screen: []
+14:01:59 drag : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:02:00    arrived on the never shared screen: []
+
+##### AFTER the fix, extensions 5d7fb8b: P01-monitors
+=== change: monitor-plugged; the agent's first call after it: view
+14:02:29    reached the window: [{"t":1798120948.35,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:02:35 1st call after the change (view): {"picture":"1568x980"}
+14:02:36    reached the window: []
+14:02:37 3rd call: click: {"outcome":"done"}
+14:02:38    reached the window: [{"t":1798120957.07,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+=== change: monitor-plugged; the agent's first call after it: click
+14:02:48    reached the window: [{"t":1798120966.7,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:02:54 1st call after the change (click): {"outcome":"done"}
+14:02:55    reached the window: [{"t":1798120973.89,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:02:56 3rd call: click: {"outcome":"done"}
+14:02:57    reached the window: [{"t":1798120975.85,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+=== change: monitor-unplugged; the agent's first call after it: view
+14:03:11    reached the window: [{"t":1798120990.41,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:03:17 1st call after the change (view): {"picture":"1568x980"}
+14:03:18    reached the window: []
+14:03:19 3rd call: click: {"outcome":"done"}
+14:03:20    reached the window: [{"t":1798120999.18,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+=== change: monitor-unplugged; the agent's first call after it: click
+14:03:35    reached the window: [{"t":1798121013.83,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:03:41 1st call after the change (click): {"outcome":"done"}
+14:03:42    reached the window: [{"t":1798121020.93,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+14:03:43 3rd call: click: {"outcome":"done"}
+14:03:44    reached the window: [{"t":1798121022.86,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+

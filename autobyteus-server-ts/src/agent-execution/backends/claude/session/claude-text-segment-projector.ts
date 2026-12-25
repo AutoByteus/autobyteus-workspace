@@ -9,7 +9,6 @@ import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js
 
 type ClaudeTextSegmentSource =
   | "full_message"
-  | "partial_stream"
   | "generic_stream"
   | "result";
 
@@ -24,9 +23,6 @@ type ClaudeTextSegmentProjectorInput = {
   getSessionId: () => string;
   emitEvent: (event: ClaudeSessionEvent) => void;
 };
-
-const asFiniteIndex = (value: unknown): number | null =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
 
 const resolveChunkIdentity = (payload: Record<string, unknown>): string | null =>
   asString(payload.uuid) ??
@@ -78,8 +74,6 @@ export class ClaudeTextSegmentProjector {
   private anonymousSegmentSequence = 0;
   private resultSegmentSequence = 0;
   private activeGenericStreamSegmentId: string | null = null;
-  private activePartialMessageIdentity: string | null = null;
-  private readonly activePartialSegmentIdsByIndex = new Map<number, string>();
   private readonly segmentsById = new Map<string, ClaudeTextSegmentState>();
 
   constructor(private readonly input: ClaudeTextSegmentProjectorInput) {}
@@ -128,10 +122,6 @@ export class ClaudeTextSegmentProjector {
       return;
     }
 
-    if (this.processPartialStreamEvent(payload)) {
-      return;
-    }
-
     if (asString(payload.type)?.toLowerCase() === "result") {
       this.processResultPayload(payload);
       return;
@@ -149,116 +139,10 @@ export class ClaudeTextSegmentProjector {
   }
 
   finishTurn(): void {
-    for (const segmentId of [...this.activePartialSegmentIdsByIndex.values()]) {
-      this.completeSegment(segmentId);
-    }
-    this.activePartialSegmentIdsByIndex.clear();
-
     if (this.activeGenericStreamSegmentId) {
       this.completeSegment(this.activeGenericStreamSegmentId);
       this.activeGenericStreamSegmentId = null;
     }
-  }
-
-  private processPartialStreamEvent(payload: Record<string, unknown>): boolean {
-    if (asString(payload.type)?.toLowerCase() !== "stream_event") {
-      return false;
-    }
-
-    const event = asObject(payload.event);
-    const eventType = asString(event?.type);
-    if (!event || !eventType) {
-      return true;
-    }
-
-    switch (eventType) {
-      case "message_start": {
-        const message = asObject(event.message);
-        this.activePartialMessageIdentity =
-          asString(message?.id) ??
-          resolveChunkIdentity(payload) ??
-          this.activePartialMessageIdentity;
-        return true;
-      }
-      case "content_block_start":
-        this.processPartialContentBlockStart(payload, event);
-        return true;
-      case "content_block_delta":
-        this.processPartialContentBlockDelta(payload, event);
-        return true;
-      case "content_block_stop":
-        this.processPartialContentBlockStop(event);
-        return true;
-      case "message_stop":
-        this.finishPartialMessage();
-        return true;
-      default:
-        return true;
-    }
-  }
-
-  private processPartialContentBlockStart(
-    payload: Record<string, unknown>,
-    event: Record<string, unknown>,
-  ): void {
-    const index = asFiniteIndex(event.index);
-    if (index === null) {
-      return;
-    }
-
-    const contentBlock = asObject(event.content_block);
-    const blockType = asString(contentBlock?.type);
-    if (blockType && blockType !== "text") {
-      return;
-    }
-
-    const segmentId = this.getOrCreatePartialSegmentId(index, payload);
-    const initialText = asNonEmptyRawString(contentBlock?.text);
-    if (initialText) {
-      this.emitTextDelta(segmentId, initialText, "partial_stream");
-    }
-  }
-
-  private processPartialContentBlockDelta(
-    payload: Record<string, unknown>,
-    event: Record<string, unknown>,
-  ): void {
-    const index = asFiniteIndex(event.index);
-    const delta = asObject(event.delta);
-    if (index === null || asString(delta?.type) !== "text_delta") {
-      return;
-    }
-
-    const text = asNonEmptyRawString(delta?.text);
-    if (!text) {
-      return;
-    }
-
-    const segmentId = this.getOrCreatePartialSegmentId(index, payload);
-    this.emitTextDelta(segmentId, text, "partial_stream");
-  }
-
-  private processPartialContentBlockStop(event: Record<string, unknown>): void {
-    const index = asFiniteIndex(event.index);
-    if (index === null) {
-      return;
-    }
-
-    const segmentId = this.activePartialSegmentIdsByIndex.get(index);
-    if (!segmentId) {
-      return;
-    }
-
-    this.completeSegment(segmentId);
-    this.activePartialSegmentIdsByIndex.delete(index);
-  }
-
-  private finishPartialMessage(): void {
-    for (const segmentId of [...this.activePartialSegmentIdsByIndex.values()]) {
-      this.completeSegment(segmentId);
-    }
-    this.activePartialSegmentIdsByIndex.clear();
-    this.activePartialMessageIdentity = null;
   }
 
   private processResultPayload(payload: Record<string, unknown>): void {
@@ -280,7 +164,7 @@ export class ClaudeTextSegmentProjector {
       return;
     }
 
-    const activeSegmentId = this.resolveSingleOpenSegmentId();
+    const activeSegmentId = this.openGenericStreamSegmentId();
     if (activeSegmentId) {
       this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
       return;
@@ -297,23 +181,6 @@ export class ClaudeTextSegmentProjector {
       this.activeGenericStreamSegmentId = this.buildAnonymousSegmentId();
     }
     this.emitTextDelta(this.activeGenericStreamSegmentId, delta, "generic_stream");
-  }
-
-  private getOrCreatePartialSegmentId(
-    contentBlockIndex: number,
-    payload: Record<string, unknown>,
-  ): string {
-    const existing = this.activePartialSegmentIdsByIndex.get(contentBlockIndex);
-    if (existing) {
-      return existing;
-    }
-
-    const providerIdentity =
-      this.activePartialMessageIdentity ??
-      resolveChunkIdentity(payload);
-    const segmentId = this.buildProviderSegmentId(providerIdentity, contentBlockIndex);
-    this.activePartialSegmentIdsByIndex.set(contentBlockIndex, segmentId);
-    return segmentId;
   }
 
   private buildProviderSegmentId(
@@ -340,13 +207,9 @@ export class ClaudeTextSegmentProjector {
     return `${this.input.turnId}:claude-text:result:${this.resultSegmentSequence}`;
   }
 
-  private resolveSingleOpenSegmentId(): string | null {
-    const candidates = [
-      ...(this.activeGenericStreamSegmentId ? [this.activeGenericStreamSegmentId] : []),
-      ...this.activePartialSegmentIdsByIndex.values(),
-    ].filter((segmentId) => this.segmentsById.get(segmentId)?.completed === false);
-
-    return candidates.length === 1 ? candidates[0] ?? null : null;
+  private openGenericStreamSegmentId(): string | null {
+    const segmentId = this.activeGenericStreamSegmentId;
+    return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
   }
 
   private emitTextDelta(
@@ -388,7 +251,7 @@ export class ClaudeTextSegmentProjector {
 
     segment.text += incrementalDelta;
     this.assistantOutput += incrementalDelta;
-    if (source === "partial_stream" || source === "generic_stream") {
+    if (source === "generic_stream") {
       this.hasObservedStreamingDelta = true;
     }
     this.input.emitEvent({

@@ -4,7 +4,7 @@ import { ConfiguredAgentExecutionFactory } from "../../src/agent-collaboration/e
 import type { RemoteRunChannelAccess } from "../../src/agent-collaboration/execution/remote/remote-run-channel.js";
 import type { OutgoingFiles } from "../../src/agent-collaboration/execution/remote/outgoing-files.js";
 import type { ReceivedFiles } from "../../src/remote-collaboration/inbound/received-files.js";
-import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../../src/agent-collaboration/execution/remote/remote-refusal-codes.js";
+import { REFERENCE_FILE_REFUSAL_TEXT, REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../../src/agent-collaboration/execution/remote/remote-refusal-codes.js";
 import type { PeerDiscoveryAccess } from "../../src/agent-collaboration/execution/remote/peer-discovery-channel.js";
 import { runIdentityOf, type PeerRunStateNotice, type TaskExecutionReleaseRequest } from "../../src/agent-collaboration/execution/task/task-execution-resource-port.js";
 import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../../src/agent-tools/agent-discovery/agent-discovery-refusal.js";
@@ -39,7 +39,7 @@ export const NO_OUTGOING_FILES: Pick<OutgoingFiles, "send"> = Object.freeze({
  * message that names a file is refused as not received (as a node that holds none of it would), and a sweep (after a
  * history delete, or at startup) has nothing to remove.
  */
-export const NO_FILES_RECEIVED: Pick<ReceivedFiles, "status" | "appendPiece" | "verify" | "sweep" | "planFor"> = Object.freeze({
+export const NO_FILES_RECEIVED: Pick<ReceivedFiles, "status" | "appendPiece" | "accept" | "sweep" | "planFor"> = Object.freeze({
   sweep: async () => undefined,
   // A delivery without files names and places none; one with files never reaches a node that received none.
   planFor: ((input: Readonly<{ files: readonly unknown[] }>) => {
@@ -48,8 +48,9 @@ export const NO_FILES_RECEIVED: Pick<ReceivedFiles, "status" | "appendPiece" | "
   }) as ReceivedFiles["planFor"],
   status: async () => { throw new Error("This test sends this node no files."); },
   appendPiece: async () => { throw new Error("This test sends this node no files."); },
-  verify: async (files: readonly Readonly<{ name: string }>[]) => files.length
-    ? Object.freeze({ ok: false as const, name: files[0]!.name }) : Object.freeze({ ok: true as const }),
+  accept: async (files: readonly Readonly<{ name: string }>[]) => files.length
+    ? Object.freeze({ accepted: false as const, code: "REFERENCE_FILE_CHECK_FAILED", message: REFERENCE_FILE_REFUSAL_TEXT.notReceived(files[0]!.name) })
+    : Object.freeze({ accepted: true as const, files: Object.freeze([]) }),
 });
 
 /**

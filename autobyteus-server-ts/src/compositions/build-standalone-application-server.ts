@@ -33,6 +33,7 @@ export const buildStandaloneApplicationServer = async (input: {
       lifecycle: input.applicationRuntime.lifecycle,
       gateway: input.applicationRuntime.rest.backend,
       computers: input.applicationRuntime.rest.computers,
+      requiredExtensions: input.applicationRuntime.rest.requiredExtensions,
       agentConversations: input.applicationRuntime.rest.agentConversations,
     });
     await registerStandaloneApplicationWebSockets(app, {

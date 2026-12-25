@@ -140,8 +140,10 @@
       </div>
     </div>
 
-    <!-- private-network-661 (F-5): Pair again with someone else's node over the local network asks first -->
+    <!-- private-network-661 (F-5): Pair again with someone else's node over the local network asks first; so does a one-click
+         Pair over it (autobyteus-944), which the dialog store holds until the answer -->
     <LocalAllowPrompt v-if="askLocal" class="nr-indent-m mr-5 mb-3.5" @allowed="askLocal = false; pairAgainTeammate()" @cancel="askLocal = false" />
+    <LocalAllowPrompt v-if="dialog.allowFirst?.key === row.key" class="nr-indent-m mr-5 mb-3.5" @allowed="dialog.allowed()" @cancel="dialog.cancelAllow()" />
     <!-- extensions-ui-516: Unpair confirmation, below the row like its notices -->
     <div v-if="unpairAsk && paired" class="nr-indent-m mr-5 mb-3.5 -mt-0.5 flex max-w-2xl flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-700" role="alertdialog" :aria-label="t('nodes.privateNetwork.unpair')" :data-testid="`node-unpair-confirm-${row.key}`">
       <span class="min-w-0 flex-1 basis-56">{{ unpairText }}</span>
@@ -280,6 +282,8 @@ const providerName = computed(() => {
   return item ? extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name : (props.row.peer?.provider ?? '')
 })
 const providerOn = computed(() => peerProvider.value?.on ?? null)
+/** A teammate's Pair again waits for this node's answer about the address. */
+const checkingAllow = ref(false)
 /** private-network-661 (D-3, REQ-012): a pairing made before node keys, not paired again yet. */
 const legacy = computed(() => {
   const peer = props.row.peer
@@ -288,7 +292,7 @@ const legacy = computed(() => {
   const phase = network.phases[nodeId]
   return {
     role: props.row.entryIds.length ? 'own' as const : 'teammate' as const,
-    phase: dialog.pairing.includes(props.row.key) || phase === 'reaching' ? 'pairing' as const : phase === 'waiting' ? 'waiting' as const : null,
+    phase: dialog.pairing.includes(props.row.key) || checkingAllow.value || phase === 'reaching' ? 'pairing' as const : phase === 'waiting' ? 'waiting' as const : null,
   }
 })
 /** Someone else's node (paired, or paired before node keys). */
@@ -318,10 +322,17 @@ const pairAgainTeammate = (): void => {
     () => store.askAll()).catch(() => store.askAgain(props.row.key))
 }
 /** Pair again: own node one click (both sides); someone else's node through their Accept (asks first to allow the local network). */
-const pairAgainRow = (): void => {
+const pairAgainRow = async (): Promise<void> => {
   if (legacy.value?.role === 'own') { void dialog.pairDirect(props.row.key); return }
-  if (network.needsLocalAllow(shownUrl.value)) { askLocal.value = true; return }
-  pairAgainTeammate()
+  checkingAllow.value = true
+  try {
+    if (await network.needsLocalAllow(shownUrl.value)) askLocal.value = true
+    else pairAgainTeammate()
+  } catch {
+    store.askAgain(props.row.key)
+  } finally {
+    checkingAllow.value = false
+  }
 }
 const cancelPairAgain = (): void => { if (props.row.nodeId) void network.cancel(props.row.nodeId) }
 /** Pair (a node this AutoByteus controls): one click, no Accept, no confirmation (pairing-contract §3 case 1). */

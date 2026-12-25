@@ -1,0 +1,12 @@
+Check: IMP-21
+Command: node --experimental-strip-types probe.mjs desktop-control/extension.json shared-file-system/extension.json (as delivery's DR-001 probe: the parser of each tree, run on the manifest)
+Commit: core 6efea588d4 and tags v1.5.21-beta.4, v1.5.21-beta.5; extensions 72e6baf
+Environment: Ubuntu 26.04 x64, Node 22.23.2; pure function: no node, no extension code, no desktop
+Date: 2026-12-24
+
+desktop-control      beta4   contractVersion 6 | supported: false | provides: null
+desktop-control      beta5   contractVersion 6 | supported: false | provides: null
+desktop-control      merged  contractVersion 6 | supported: true | provides: desktop-control
+shared-file-system   beta4   contractVersion 5 | supported: true | provides: shared-file-system
+shared-file-system   beta5   contractVersion 5 | supported: true | provides: shared-file-system
+shared-file-system   merged  contractVersion 5 | supported: true | provides: shared-file-system

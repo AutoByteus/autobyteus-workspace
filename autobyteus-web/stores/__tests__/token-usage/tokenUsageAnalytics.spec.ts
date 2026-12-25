@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { getApolloClient } from '~/utils/apolloClient';
 import { analyticsResult } from '~/components/settings/token-usage/analytics/__tests__/tokenUsageAnalyticsTestFixtures';
+import { runSummaryAnswer, usageRowAnswer } from '~/test-support/usageFigures';
 import { rangeDatesForPreset, useTokenUsageAnalyticsStore } from '../../tokenUsageAnalytics';
 
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: vi.fn() }));
@@ -11,6 +12,15 @@ const deferred = <T>() => {
   let reject!: (reason: unknown) => void;
   const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
   return { promise, resolve, reject };
+};
+
+/** What the node answers for a period. */
+const answer = (overrides: Record<string, unknown> = {}) => {
+  const { inputTokens: _in, outputTokens: _out, ...period } = { inputTokens: 0, outputTokens: 0, ...analyticsResult() };
+  const { runId: _run, ...figures } = runSummaryAnswer({
+    unbilledApiPriceCost: 0.2, runtimeModels: [{ ...usageRowAnswer(), providerDisplayName: 'Anthropic', modelKey: 'sonnet-key' }] as never });
+  return { ...period, figures, trendBuckets: [{ bucketStart: '2026-08-01T00:00:00.000Z', bucketEndExclusive: '2026-08-02T00:00:00.000Z',
+    grossInputTokens: 400_000, outputTokens: 7_000, billedCost: 0.51, unbilledApiPriceCost: 0.2, otherCost: null, unpricedTokens: 0 }], ...overrides };
 };
 
 describe('tokenUsageAnalytics store', () => {
@@ -29,13 +39,14 @@ describe('tokenUsageAnalytics store', () => {
     expect(rangeDatesForPreset('LAST_3_MONTHS')).toEqual({ startDate: '2026-06-01', endDate: '2026-08-22' });
     expect(rangeDatesForPreset('LAST_12_MONTHS')).toEqual({ startDate: '2025-09-01', endDate: '2026-08-22' });
 
-    const result = analyticsResult({
+    const result = answer({
+      countsFrom: '2026-08-10T00:00:00.000Z',
       filterOptions: {
         runtimeKinds: ['codex_app_server'],
-        providers: [{ key: 'provider-key', modelProvider: 'OPENAI', providerName: 'OpenAI', displayName: 'OpenAI' }],
-        models: [{ key: 'model-key', modelIdentifier: 'gpt', modelValue: null, displayName: 'gpt' }],
+        providers: [{ key: 'provider-key', displayName: 'OpenAI' }],
+        models: [{ key: 'model-key', displayName: 'gpt' }],
       },
-    } as any);
+    });
     const query = vi.fn().mockResolvedValue({ data: { tokenUsageAnalytics: result } });
     vi.mocked(getApolloClient).mockReturnValue({ query } as any);
     const store = useTokenUsageAnalyticsStore();
@@ -56,8 +67,13 @@ describe('tokenUsageAnalytics store', () => {
         modelKey: 'model-key',
       } },
     }));
-    expect(store.result).toStrictEqual(result);
-    expect(store.filterOptions).toEqual(result.filterOptions);
+    expect(store.result).toMatchObject({
+      countsFrom: '2026-08-10T00:00:00.000Z', appliedRange: result.appliedRange, coverage: result.coverage,
+      figures: { inputTokens: 400_000, billedCost: 0.51, unbilledApiPriceCost: 0.2, runtimeModels: [{ provider: 'Anthropic', modelKey: 'sonnet-key', cost: 0.51 }] },
+      trendBuckets: [{ tokens: 407_000, billedCost: 0.51, unbilledApiPriceCost: 0.2, otherCost: null }],
+    });
+    expect(store.filterOptions).toEqual({ runtimeKinds: ['codex_app_server'],
+      providers: [{ key: 'provider-key', displayName: 'OpenAI' }], models: [{ key: 'model-key', displayName: 'gpt' }] });
     expect(store.loading).toBe(false);
     expect(store.error).toBeNull();
   });
@@ -70,7 +86,7 @@ describe('tokenUsageAnalytics store', () => {
       .mockReturnValueOnce(second.promise);
     vi.mocked(getApolloClient).mockReturnValue({ query } as any);
     const store = useTokenUsageAnalyticsStore();
-    store.result = analyticsResult({ appliedFilters: { runtimeKind: 'old', providerKey: null, modelKey: null } } as any);
+    store.result = analyticsResult({ appliedFilters: { runtimeKind: 'old', providerKey: null, modelKey: null } });
     store.selection.runtimeKind = 'codex_app_server';
 
     const olderFetch = store.fetch();
@@ -79,23 +95,23 @@ describe('tokenUsageAnalytics store', () => {
     store.selection.runtimeKind = 'claude_agent_sdk';
     const latestFetch = store.fetch();
 
-    const latestResult = analyticsResult({
+    const latestResult = answer({
       appliedFilters: { runtimeKind: 'claude_agent_sdk', providerKey: null, modelKey: null },
       filterOptions: { runtimeKinds: ['claude_agent_sdk'], providers: [], models: [] },
-    } as any);
+    });
     second.resolve({ data: { tokenUsageAnalytics: latestResult } });
     await latestFetch;
-    expect(store.result).toStrictEqual(latestResult);
+    expect(store.result?.appliedFilters.runtimeKind).toBe('claude_agent_sdk');
     expect(store.loading).toBe(false);
 
-    const staleResult = analyticsResult({
+    const staleResult = answer({
       appliedFilters: { runtimeKind: 'codex_app_server', providerKey: null, modelKey: null },
       filterOptions: { runtimeKinds: ['codex_app_server'], providers: [], models: [] },
-    } as any);
+    });
     first.resolve({ data: { tokenUsageAnalytics: staleResult } });
     await olderFetch;
 
-    expect(store.result).toStrictEqual(latestResult);
+    expect(store.result?.appliedFilters.runtimeKind).toBe('claude_agent_sdk');
     expect(store.filterOptions.runtimeKinds).toEqual(['claude_agent_sdk']);
     expect(store.error).toBeNull();
     expect(store.loading).toBe(false);

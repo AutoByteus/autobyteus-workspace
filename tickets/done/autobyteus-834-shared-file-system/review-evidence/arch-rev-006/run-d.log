@@ -1,0 +1,142 @@
+##### X834=none
+Linux 6.8.0-155-generic
+FAIL shell > (look, 0 s) exit 0/0:  | short/rst text of another computer the first text of another
+PASS shell >> (look, 0 s)
+FAIL node writeFile (look, 0 s) exit 0/0:  | shortirst text of another computer the first text of another
+FAIL python w (look, 0 s) exit 0/0:  | shortirst text of another computer the first text of another
+PASS python a (look, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 0 s)
+PASS O_RDWR|O_CREAT, read, add (look, 0 s)
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+FAIL tee (look, 0 s) exit 0/0:  | short/rst text of another computer the first text of another
+PASS dd notrunc (look, 0 s)
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+FAIL shell > (look, 5 s) exit 0/0:  | short/rst text of another computer the first text of another
+PASS shell >> (look, 5 s)
+FAIL node writeFile (look, 5 s) exit 0/0:  | shortirst text of another computer the first text of another
+FAIL python w (look, 5 s) exit 0/0:  | shortirst text of another computer the first text of another
+PASS python a (look, 5 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 5 s)
+PASS O_RDWR|O_CREAT, read, add (look, 5 s)
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+FAIL tee (look, 5 s) exit 0/0:  | short/rst text of another computer the first text of another
+PASS dd notrunc (look, 5 s)
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+FAIL a process that stays in the folder, w: 300 bytes, wanted 5
+PASS a process that stays in the folder, a
+NOTE deleted, made again and saved over within 10 s: second/st text of another computer the f
+failed: 9
+##### X834=once
+Linux 6.8.0-155-generic
+PASS shell > (look, 0 s)
+PASS shell >> (look, 0 s)
+PASS node writeFile (look, 0 s)
+PASS python w (look, 0 s)
+PASS python a (look, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 0 s)
+PASS O_RDWR|O_CREAT, read, add (look, 0 s)
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+PASS tee (look, 0 s)
+PASS dd notrunc (look, 0 s)
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+PASS shell > (look, 5 s)
+PASS shell >> (look, 5 s)
+PASS node writeFile (look, 5 s)
+PASS python w (look, 5 s)
+PASS python a (look, 5 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 5 s)
+PASS O_RDWR|O_CREAT, read, add (look, 5 s)
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+PASS tee (look, 5 s)
+PASS dd notrunc (look, 5 s)
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+PASS a process that stays in the folder, w
+PASS a process that stays in the folder, a
+NOTE deleted, made again and saved over within 10 s: second/st text of another computer the f
+failed: 0
+##### X834=once-exist
+Linux 6.8.0-155-generic
+FAIL shell > (look, 0 s) exit 0/1: bash: line 1: f1.txt: File exists | the first text of another computer the first text of another
+FAIL shell >> (look, 0 s) exit 0/1: bash: line 1: f2.txt: File exists | the first text of another computer the first text of another
+FAIL node writeFile (look, 0 s) exit 0/1: internal/main/eval_string:74:3 {   errno: -17,   code: 'EEXIST',   syscall: 'open',   path: 'f3.txt' }  Node.js v22.23.1 | the first text of another computer the first text of another
+FAIL python w (look, 0 s) exit 0/1: ceback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f4.txt' | the first text of another computer the first text of another
+FAIL python a (look, 0 s) exit 0/1: ceback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f5.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, then ftruncate (look, 0 s) exit 0/1: ceback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f6.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, read, add (look, 0 s) exit 0/1: ceback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f7.txt' | the first text of another computer the first text of another
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+FAIL tee (look, 0 s) exit 0/1: tee: f10.txt: File exists | the first text of another computer the first text of another
+FAIL dd notrunc (look, 0 s) exit 0/1:  | the first text of another computer the first text of another
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+FAIL shell > (look, 5 s) exit 0/1: bash: line 1: f14.txt: File exists | the first text of another computer the first text of another
+FAIL shell >> (look, 5 s) exit 0/1: bash: line 1: f15.txt: File exists | the first text of another computer the first text of another
+FAIL node writeFile (look, 5 s) exit 0/1: nternal/main/eval_string:74:3 {   errno: -17,   code: 'EEXIST',   syscall: 'open',   path: 'f16.txt' }  Node.js v22.23.1 | the first text of another computer the first text of another
+FAIL python w (look, 5 s) exit 0/1: eback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f17.txt' | the first text of another computer the first text of another
+FAIL python a (look, 5 s) exit 0/1: eback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f18.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, then ftruncate (look, 5 s) exit 0/1: eback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f19.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, read, add (look, 5 s) exit 0/1: eback (most recent call last):   File "<string>", line 1, in <module> FileExistsError: [Errno 17] File exists: 'f20.txt' | the first text of another computer the first text of another
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+FAIL tee (look, 5 s) exit 0/1: tee: f23.txt: File exists | the first text of another computer the first text of another
+FAIL dd notrunc (look, 5 s) exit 0/1:  | the first text of another computer the first text of another
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+FileExistsError: [Errno 17] File exists: 'stay-w'
+FAIL a process that stays in the folder, w: 300 bytes, wanted 5
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+FileExistsError: [Errno 17] File exists: 'stay-a'
+FAIL a process that stays in the folder, a: 300 bytes, wanted 305
+/home/admin/r6/agent-shapes.sh: line 71: again: File exists
+NOTE deleted, made again and saved over within 10 s: second/st text of another computer the f
+failed: 20

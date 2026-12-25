@@ -1,0 +1,61 @@
+# check: E37
+# command: fresh Don't Allow; card Remove, confirmed in its dialog (timed); install again from the card; Connect
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:34 CET
+
+22:34:38.263 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## Remove
+22:34:40.279 Remove Shared File System?
+This deletes Shared File System from Embedded Node. It stops sharing and disconnects first; agents working in those folders get errors. The files stay on the computer that shares them, and the one-time setup stays.
+Cancel
+Remove
+1798151672405 dont-allow-click
+## press the dialog's Remove
+22:34:53.336 pressed 1798151684302
+22:34:53.337 Shared File System
+1.0.0
+Not installed
+Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer.
+Instal
+-- mount watcher
+1798151689405 not-mounted folder mode 555 doors=1 24303
+1798151689484 not-mounted folder mode 555 doors=0 
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:25 projects
+ls: /Users/admin/.autobyteus/server-data/extensions/shared-file-system: No such file or directory
+no file server program left
+-- extension log
+tail: /Users/admin/.autobyteus/server-data/extensions/shared-file-system/extension.log: No such file or directory
+-- macOS log
+-- macOS log from 22:34:40 (the start time variable above was empty)
+2026-12-24 22:34:44.307 E  kernel[0:134f3] [com.apple.sandbox.reporting:violation] System Policy: umount(25253) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:34:44.343 E  kernel[0:134f6] [com.apple.sandbox.reporting:violation] System Policy: diskutil(25255) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:34:44.344 Df diskarbitrationd[118:12816] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [25255]:54147 queued solicitation, id = 0000000000000001:0000000000000001, kind =
+2026-12-24 22:34:49.342 Df diskarbitrationd[118:12816] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+## install again from the card
+On
+Not sharing or connected yet.
+drwxr-xr-x  4 root   wheel  128 Dec 24 22:16 ..
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+## Connect (macOS's answer is still Don't Allow)
+22:36:39.851 pressed 1798151799798 answered +114 ms
+22:36:39.852 ["Shared from other computers","projectsNot allowed by macOS","/Volumes/autobyteus-files/projects","Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.","Disconnect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files."]
+22:36:48.260 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+1798151703162 not-mounted no-folder doors=0 
+1798151799845 not-mounted folder mode 555 doors=1 28343
+1798151799924 mounted #15 folder doors=1 28343
+2026-12-24T22:35:03.085Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T22:35:03.131Z install: shared-file-system 1.0.0 installed and turned on
+2026-12-24T22:35:03.134Z start: starting
+2026-12-24T22:35:03.158Z start: started

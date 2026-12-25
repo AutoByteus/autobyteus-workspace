@@ -6,15 +6,21 @@ autobyteus-782: finalize into `personal`, then one beta release, `v1.5.21-beta.1
 
 ## Project Release Guide
 
-- Release guide path and revision: `RELEASE.md`, read on the merged state.
-- Deviations from the guide and why: none so far.
+- Release guide path and revision: `RELEASE.md` at `origin/personal`, read on the merged state `c1ff364228`.
+- Deviations from the guide and why: one. The "What you need to do" text was put above the beta's generated notes
+  after the Desktop, Android and Server Docker releases had succeeded and the 30 assets were complete, while the iOS
+  upload was still waiting for a runner. The guide says after all four. Desktops with beta updates on were already being
+  offered the version, so the instruction to update every node belonged there at once; no pending job writes release
+  notes.
+- Proposed guide fixes (not applied, not put to the user): in "Beta notes with a user action", step 3, add the section
+  once the desktop's updater files are published, without waiting for the iOS upload, which can wait long for a runner.
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-002`
+- Current delivery revision ID: `DR-003`
 
 ## Initial Delivery Integration Refresh
 
@@ -59,6 +65,8 @@ autobyteus-782: finalize into `personal`, then one beta release, `v1.5.21-beta.1
 - More evidence requested: none
 - User check needed: `No`
 - Accepted unverified risk: AC-011 and AC-012 on a running WSL node (DEC-008).
+- Re-verification after later re-integration: not needed; `origin/personal` did not move between the last integration
+  and the merge.
 
 ## Release Decision
 
@@ -79,18 +87,110 @@ autobyteus-782: finalize into `personal`, then one beta release, `v1.5.21-beta.1
 - Ticket moved to `tickets/done/<ticket-name>`: `Yes`
 - Archived ticket path: `tickets/done/autobyteus-782-phone-owner-boundary/`
 
+## Version / Tag / Release Commit
+
+- Version `1.5.21-beta.1`; release commit `9e4924fa17` (only `autobyteus-web/package.json`); annotated tag
+  `v1.5.21-beta.1` (`7a831b5dc5`).
+
 ## Repository Finalization
 
-- Ticket branch: `codex/autobyteus-782-phone-owner-boundary` (not pushed: nothing of it was to be public before the fix
-  is on `personal`)
-- Finalization target: `origin`, `personal`
-- Repository finalization status: pending at the time of this entry; results are recorded after the push.
+- Bootstrap context source: `investigation-notes.md`; finalization target per `RELEASE.md`.
+- Ticket branch: `codex/autobyteus-782-phone-owner-boundary`
+- Ticket branch commit result: `Completed` (`e74ece1b94`, ticket moved to `tickets/done`)
+- Ticket branch push result: not pushed, so that nothing of it was public before the fix was on `personal`
+- Finalization target remote and branch: `origin`, `personal`
+- Target advanced after verification: `No` (still `805db5c193` at the merge)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Secret Gate: passed on the ticket range (39 commits) and on the merged state (40 commits)
+- Merge into target result: `Completed`, `c1ff364228` (`--no-ff`, parents `805db5c193` and `e74ece1b94`; its tree is the
+  ticket tip's)
+- Push target branch result: `Completed` (`805db5c193..c1ff364228`; then the release commit, `..9e4924fa17`, and the tag)
+- User's checkout of the target branch: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`: `Updated to 989c02b4ef` from
+  `9705dc1c2d` by fast-forward, its 53 uncommitted entries unchanged; updated again after this record's push
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`
-- Method: `Project Release Guide`
-- Result: pending
+- Method: `Project Release Guide` (`scripts/desktop-release.sh beta --branch finalize/... --no-push`, then branch and tag
+  pushed)
+
+### Checks before tagging, on `c1ff364228`
+
+| Check | Result |
+| --- | --- |
+| Release login | `ryan-zheng-teki`, admin |
+| `check-release-trust.mjs` | Passed; witness `v1.5.20`, run 51281197928, signing code `2be8978256` |
+| Licensing and repository hygiene | Passed |
+| Secret Gate, `v1.5.20..HEAD` | Passed, 61 commits |
+| Extensions catalog | Built-in key matches; release holds the catalog and signature; lists `computer-engine`, `private-network-own-vpn`, `private-network-tailscale`, `voice-input` |
+| Applications listing | Built-in key matches; release holds the listing and signature; built node: `status: verified`, 2 entries |
+| Grok usage, before and after | Within the limit; reset time present, no partial failure; on-demand use did not increase |
+| `release_smoke.py` | Passed (below) |
+| Separate signed-in Grok 2.x turn | Passed, Grok 2.0.25: 1 test; instruction marker present, one `list_available_agents`, turn completed, recorded tokens equal the turn total; no model call count |
+
+```
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    c1ff364228edd5ad6e243e9f9523f98b69d1939f
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 122s, antigravity 22s, autobyteus 9s, grok-versions 351s
+result    PASS
+```
+
+### Pipelines of the tag (`9e4924fa17`)
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 51372088151 | success, first attempt |
+| Android APK Release | 51372088157 | success, first attempt |
+| Server Docker Release | 51372088176 | success, first attempt |
+| iOS App Store Connect Release | 51372088326 | success on attempt 4 (17:55 UTC); TestFlight 1.5.21, build 424, `UPLOAD SUCCEEDED with no errors` |
+
+| Failed Run And Job | Classification | Log Line That Shows The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| iOS, attempt 1, "Build And Test iOS App" (job 158721574419) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps ran | Rerun failed jobs | Passed in attempt 2 |
+| iOS, attempt 2, "Archive And Upload To App Store Connect" (job 158768311328) | `Platform` | the same; 0 steps ran | Rerun failed jobs | Not acquired again |
+| iOS, attempt 3, the same job (158782913968) | `Platform` | the same; 0 steps ran | Rerun failed jobs | Passed in attempt 4 |
+
+The guide names "The job was not acquired by Runner" as a platform fault. No step of ours ran in any of the three
+failed jobs, so they are not read as "a second identical failure is ours".
+
+- Published artifacts checked: 30 assets, the same set as `v1.5.20-beta.10`; marked pre-release, not draft; the four
+  `latest*.yml` (16:24:48 UTC) are newer than the six server package files (15:53) and name `1.5.21-beta.1`; the WSL
+  parts and the rejoined archive (2,807,777,947 bytes) match the sizes and SHA-256 in the `.json`; Docker
+  `1.5.21-beta.1` and `:beta` are one digest (`sha256:ede77da510c4…`, amd64 and arm64); `:latest` and GitHub "Latest"
+  stay on `v1.5.20`.
+- Release notes: the "Security" and "What you need to do" text is above the generated notes and was read back. Tickets
+  whose sections were used: autobyteus-782. The release's other ticket, autobyteus-153, has none.
+- Release/publication/deployment result: `Completed`
+- Release notes handoff result: `Used`
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-782-phone-owner-boundary`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (the `codex/` and `finalize/` branches, both contained in `origin/personal`); the
+  detached record worktree and the temporary folder are removed after this record is pushed
+- Remote branch cleanup result: `Not required`; the ticket branch was never pushed.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -102,3 +202,18 @@ autobyteus-782: finalize into `personal`, then one beta release, `v1.5.21-beta.1
 - Release notes artifact created before verification / acceptance: created before finalization
 - Release notes status: `Updated`, with a "What you need to do" section. As the release request asks, they say what
   users notice and what was not checked, and do not describe how the gaps could be used.
+
+## Rollback Criteria
+
+A phone screen that stops working because its request is refused. Fix forward: add the operation to the phone list and
+release the next beta. There is no data change, so reverting the merge and releasing again is also possible.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this record is pushed

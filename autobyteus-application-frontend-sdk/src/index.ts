@@ -59,6 +59,8 @@ export type {
   ApplicationAgentTargetAddress,
   ApplicationComputer,
   ApplicationComputersErrorCode,
+  ApplicationRequiredExtension,
+  ApplicationRequiredExtensionState,
   ApplicationAgentConversationEntry,
   ApplicationAgentConversationPage,
   ApplicationAgentConversationPageV2,

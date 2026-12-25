@@ -1,6 +1,6 @@
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { SwitchProposalPayload } from "../../../agent-execution/domain/switch-proposal-payload.js";
-import type { AgentInputStateDto, CompactionRecoveryEventDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
+import type { AgentInputStateDto, AgentTokenUsageUpdate, CompactionRecoveryEventDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { JsonValue } from "@autobyteus/agent-presentation-contracts";
 import type { AgentRunStatusHint } from "../../../agent-execution/domain/agent-run-event.js";
 import type { CollaborationMemberExecutionIdentity } from "../domain/root-execution-identity.js";
@@ -10,8 +10,6 @@ import type {
   AgentRunFileChangeSourceTool,
   AgentRunFileChangeStatus,
 } from "../../../agent-execution/domain/agent-run-file-change.js";
-import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domain/agent-run-token-usage.js";
-import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
 import type { AgentBackgroundTask } from "../../../agent-execution/domain/agent-background-task.js";
 
 type Correlated<T extends string, D> = Readonly<{
@@ -55,59 +53,6 @@ type AgentPresentationErrorDetails = Readonly<{
   providerRequestId?: string | null;
 }> & AgentPresentationErrorEvidence;
 
-export type AgentPresentationTokenUsageDetails = Readonly<{
-  usageEventId: string;
-  idempotencyKey: string;
-  observedAt: string;
-  turnId: string | null;
-  llmCallId: string | null;
-  modelProvider: string | null;
-  modelIdentifier: string | null;
-  modelValue: string | null;
-  usageScope: "per_call" | "per_turn" | "cumulative_snapshot";
-  inputTokenSemantic: "gross_includes_cache" | "base_excludes_cache" | "unknown";
-  standardInputTokens: number | null;
-  cacheMissInputTokens: number | null;
-  cacheReadInputTokens: number | null;
-  cacheCreationInputTokens: number | null;
-  cacheCreation5mInputTokens: number | null;
-  cacheCreation1hInputTokens: number | null;
-  cacheState: "positive" | "zero_reported" | "not_reported" | "unsupported_or_local" | "unknown";
-  reasoningOutputTokens: number | null;
-  billableOutputTokens: number | null;
-  meterDeltaInputTokens: number | null;
-  meterDeltaOutputTokens: number | null;
-  meterDeltaTotalTokens: number | null;
-  inputPricePerMillion: number | null;
-  outputPricePerMillion: number | null;
-  cachedInputReadPricePerMillion: number | null;
-  cachedInputWritePricePerMillion: number | null;
-  cachedInputWrite5mPricePerMillion: number | null;
-  cachedInputWrite1hPricePerMillion: number | null;
-  estimatedApiInputCost: number | null;
-  estimatedApiStandardInputCost: number | null;
-  estimatedApiCacheReadInputCost: number | null;
-  estimatedApiCacheCreationInputCost: number | null;
-  estimatedApiCacheCreation5mInputCost: number | null;
-  estimatedApiCacheCreation1hInputCost: number | null;
-  estimatedApiOutputCost: number | null;
-  estimatedApiReasoningOutputCost: number | null;
-  estimatedApiTotalCost: number | null;
-  currency: string | null;
-  apiCostStatus: "estimated" | "price_missing" | "partial_price_missing" | "mixed" | "local_no_api_bill";
-  missingPriceDimensions: readonly string[];
-  pricingPolicyKey: string | null;
-  selectedPricingTierId: string | null;
-  latestPromptTokens: number | null;
-  effectiveContextWindowTokens: number | null;
-  contextWindowUsagePercent: number | null;
-  contextCompactionThresholdTokens: number | null;
-  reportsModelCall: boolean;
-  outputThroughput: ModelCallThroughput | null;
-  runSummaryAfterEvent: Omit<TokenUsageRunSummaryPayload, "root_team_run_id"> | null;
-  qualityFlags: readonly string[];
-}>;
-
 export type AgentPresentationEvent =
   | Correlated<"SYSTEM_INSTRUCTIONS_SUPPLIED", { traceId: string; content: string; ts: number }>
   | Correlated<"TURN_STARTED", { turnId: string | null }>
@@ -132,7 +77,7 @@ export type AgentPresentationEvent =
       providerEventId: string | null; providerSessionId: string | null; providerThreadId: string | null;
       providerTimestamp: number | null; trigger: string | null; preTokens: number | null; rotationEligible: boolean | null;
     }>
-  | Correlated<"TOKEN_USAGE_UPDATED", AgentPresentationTokenUsageDetails>
+  | Correlated<"TOKEN_USAGE_UPDATED", AgentTokenUsageUpdate>
   | Correlated<"ASSISTANT_COMPLETE", { content: string | null; reasoning: string | null; usage: JsonValue | null; imageUrls: readonly string[]; audioUrls: readonly string[]; videoUrls: readonly string[] }>
   | Correlated<"TOOL_APPROVAL_REQUESTED", { invocationId: string; toolName: string; turnId: string | null; arguments: JsonValue }>
   | Correlated<"TOOL_APPROVED", { invocationId: string; toolName: string; turnId: string | null; reason: string | null }>

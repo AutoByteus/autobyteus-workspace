@@ -1,0 +1,22 @@
+# IMP-04 (N-5): two computers' skills in one shared workspace with real agent programs
+Step: probes/build-step-1/n5-computer.sh up on both, then ask on both at the same time
+Commit: 0b243f0d3e (no product code changed)
+Environment: Ubuntu 24.04.5 and macOS 26.6.2 arm64 VMs on this Mac, both mounting one folder served on the host (nothing mounted on the host); Claude Code 2.1.354 (deepseek-v4-flash), codex-cli 0.179.0 (gpt-6.1-terra)
+Date: 2026-12-23
+Shape: <workspace>/.claude/skills/codeword and .codex/skills/codeword -> /Volumes/autobyteus-files/.skills/<hash of the shared path> -> each computer's own skill folder
+
+== linux claude, 06:09:20
+skills listed: ["codeword"]
+tool Skill {"skill":"codeword"}
+result: PINEAPPLE-linux
+== linux codex, 06:09:23
+PINEAPPLE-linux
+== mac claude, 06:09:20
+skills listed: ["codeword"]
+tool Skill {"skill":"codeword"}
+result: PINEAPPLE-mac
+== mac codex, 06:09:23
+PINEAPPLE-mac
+== the entries on the storage computer afterwards
+codeword -> /Volumes/autobyteus-files/.skills/56c3924e54b4bc727e9c7a68
+codeword -> /Volumes/autobyteus-files/.skills/56c3924e54b4bc727e9c7a68

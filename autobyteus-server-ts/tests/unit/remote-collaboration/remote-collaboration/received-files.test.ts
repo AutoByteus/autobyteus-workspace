@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { RECEIVED_FILE_GRACE_MS, ReceivedFiles, safeReceivedFileName } from "../../../../src/remote-collaboration/inbound/received-files.js";
+import type { PeerNode } from "../../../../src/remote-collaboration/domain/peer-node.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 /**
  * autobyteus-587 (RFC-001 § 3, RF-4, RF-7, RF-10, RF-11; DS-003, DS-004): the node's received files. Pieces append at the
@@ -14,6 +16,8 @@ const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true }))); });
 
 const MiB = 1024 * 1024;
+const PEER: PeerNode = { nodeId: "srv_a", name: "studio", address: "http://peer:29700", machine: null, account: null, provider: null,
+  relation: "own", computer: false, addedAt: "2026-12-23T00:00:00.000Z", paired: true };
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 const setup = async (options: { maxFileBytes?: number } = {}) => {
@@ -21,7 +25,7 @@ const setup = async (options: { maxFileBytes?: number } = {}) => {
   roots.push(data);
   let now = Date.UTC(2026, 10, 21, 12);
   const received = new ReceivedFiles({ storeDir: path.join(data, "received_files"), memoryDir: path.join(data, "memory"),
-    maxFileBytes: () => options.maxFileBytes ?? 2048 * MiB, now: () => now });
+    maxFileBytes: () => options.maxFileBytes ?? 2048 * MiB, fileShares: processFileShares, now: () => now });
   const agentFolder = path.join(data, "memory", "agents", "video_editor_1");
   const upload = async (bytes: Buffer, pieceSize = bytes.byteLength || 1) => {
     let last;
@@ -39,13 +43,14 @@ describe("ReceivedFiles: pieces and status (DS-003, RF-11)", () => {
     const t = await setup();
     const bytes = Buffer.from("a".repeat(10) + "b".repeat(10));
     const digest = sha(bytes);
-    expect(await t.received.status([{ sha256: digest, size: 20 }])).toEqual({ maxFileBytes: 2048 * MiB, files: [{ sha256: digest, receivedBytes: 0, complete: false }] });
+    expect(await t.received.status([{ sha256: digest, size: 20 }], [], PEER))
+      .toEqual({ maxFileBytes: 2048 * MiB, files: [{ sha256: digest, receivedBytes: 0, complete: false }], sharedFiles: [] });
     expect(await t.received.appendPiece({ sha256: digest, offset: 0, size: 20, bytes: bytes.subarray(0, 10) })).toEqual({ receivedBytes: 10, complete: false });
-    expect((await t.received.status([{ sha256: digest, size: 20 }])).files).toEqual([{ sha256: digest, receivedBytes: 10, complete: false }]);
+    expect(await t.received.status([{ sha256: digest, size: 20 }], [], PEER)).toMatchObject({ files: [{ sha256: digest, receivedBytes: 10, complete: false }] });
     expect(await t.received.appendPiece({ sha256: digest, offset: 10, size: 20, bytes: bytes.subarray(10) })).toEqual({ receivedBytes: 20, complete: true });
     expect(await fs.readFile(path.join(t.data, "received_files", digest))).toEqual(bytes);
     await expect(fs.stat(path.join(t.data, "received_files", `${digest}.partial`))).rejects.toThrow();
-    expect((await t.received.status([{ sha256: digest, size: 20 }])).files).toEqual([{ sha256: digest, receivedBytes: 20, complete: true }]);
+    expect(await t.received.status([{ sha256: digest, size: 20 }], [], PEER)).toMatchObject({ files: [{ sha256: digest, receivedBytes: 20, complete: true }] });
     // A file it holds complete is not taken again.
     expect(await t.received.appendPiece({ sha256: digest, offset: 0, size: 20, bytes })).toEqual({ receivedBytes: 20, complete: true });
   });
@@ -100,14 +105,18 @@ describe("ReceivedFiles: pieces and status (DS-003, RF-11)", () => {
   });
 });
 
-describe("ReceivedFiles: verify and placement (RF-5, RF-7, RF-12)", () => {
-  it("verify: every file complete with its size, else the first that is not", async () => {
+describe("ReceivedFiles: accept and placement (RF-5, RF-7, RF-12)", () => {
+  it("accept: every file complete with its size, else refused naming the first that is not", async () => {
     const t = await setup();
     const bytes = Buffer.from("report");
     await t.upload(bytes);
-    expect(await t.received.verify([{ sha256: sha(bytes), size: 6, name: "report.pdf" }])).toEqual({ ok: true });
-    expect(await t.received.verify([{ sha256: sha(bytes), size: 7, name: "report.pdf" }])).toEqual({ ok: false, name: "report.pdf" });
-    expect(await t.received.verify([{ sha256: sha(Buffer.from("x")), size: 1, name: "x.png" }])).toEqual({ ok: false, name: "x.png" });
+    const complete = { sha256: sha(bytes), size: 6, name: "report.pdf" };
+    expect(await t.received.accept([complete], PEER)).toEqual({ accepted: true, files: [complete] });
+    const missing = (name: string) => ({ accepted: false, code: "REFERENCE_FILE_CHECK_FAILED",
+      message: `The file ${name} has not been received complete on this node, so the message was not delivered.` });
+    expect(await t.received.accept([{ sha256: sha(bytes), size: 7, name: "report.pdf" }], PEER)).toEqual(missing("report.pdf"));
+    // Two files of one name: the second is not there, and the request is refused all the same.
+    expect(await t.received.accept([complete, { sha256: sha(Buffer.from("x")), size: 1, name: "report.pdf" }], PEER)).toEqual(missing("report.pdf"));
   });
 
   it("names the files first, then places read-only hard links by sender; the same sender's same name is replaced, another sender's is not", async () => {
@@ -180,7 +189,7 @@ describe("ReceivedFiles: sweep (DS-004, RF-10)", () => {
     const bytes = Buffer.from("dedup");
     await t.upload(bytes);
     t.advance(RECEIVED_FILE_GRACE_MS + 1);
-    await t.received.status([{ sha256: sha(bytes), size: 5 }]);
+    await t.received.status([{ sha256: sha(bytes), size: 5 }], [], PEER);
     await t.received.sweep();
     expect(await fs.readdir(path.join(t.data, "received_files"))).toEqual([sha(bytes)]);
   });
@@ -196,7 +205,7 @@ describe("ReceivedFiles: sweep (DS-004, RF-10)", () => {
     await fs.rm(oldRun, { recursive: true, force: true });
     t.advance(7 * RECEIVED_FILE_GRACE_MS);
     // A new call: the status touches the report (held) and reports the video missing; the video arrives piece by piece.
-    expect((await t.received.status(files)).files.map((file) => file.complete)).toEqual([true, false]);
+    expect(await t.received.status(files, [], PEER)).toMatchObject({ files: [{ complete: true }, { complete: false }] });
     await t.received.appendPiece({ sha256: sha(video), offset: 0, size: video.byteLength, bytes: video.subarray(0, MiB) });
     // Another run's history is deleted now: its sweep runs between the call's pieces.
     t.advance(60 * 60 * 1000);
@@ -205,7 +214,7 @@ describe("ReceivedFiles: sweep (DS-004, RF-10)", () => {
     await t.received.appendPiece({ sha256: sha(video), offset: MiB, size: video.byteLength, bytes: video.subarray(MiB) });
     await t.received.sweep();
     // The message arrives: both files are complete and placed.
-    expect(await t.received.verify(files)).toEqual({ ok: true });
+    expect(await t.received.accept(files, PEER)).toEqual({ accepted: true, files });
     await expect(t.received.planFor({ agentFolder: t.agentFolder, senderAgentRunId: "pm", files }).place()).resolves.toEqual({ ok: true });
   });
 });

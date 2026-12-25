@@ -1,4 +1,4 @@
-/** What `importApplicationPackage` takes: a built application folder on the node. */
+/** What `importApplicationPackage` takes: a path on the node. */
 export const APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS = [
   "LOCAL_PATH",
 ] as const;
@@ -19,7 +19,12 @@ export type ApplicationPackageSourceKind =
 
 export type ApplicationPackageImportInput = {
   sourceKind: ApplicationPackageImportSourceKind;
+  /** One absolute path on the node: an application folder, or a `.tar.gz` / `.tgz` package file. */
   source: string;
+  /** The owner agreed to install a file AutoByteus has not checked. A folder ignores it. */
+  acceptUncheckedFile?: boolean;
+  /** The owner agreed to replace the application already installed from a file. A folder ignores it. */
+  replace?: boolean;
 };
 
 export type ApplicationPackageSummary = {

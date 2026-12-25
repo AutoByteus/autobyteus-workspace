@@ -2,18 +2,22 @@ import { createHash } from "node:crypto";
 import fs, { type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import type { AgentRunManager } from "../../../agent-execution/services/agent-run-manager.js";
+import type { FileShares } from "../../../file-shares/file-shares.js";
 import type { WorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { REFERENCE_FILE_REFUSAL_TEXT, REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "./remote-refusal-codes.js";
-import type { RemoteRunChannelAccess } from "./remote-run-channel.js";
-import { TRANSFERRED_FILE_PIECE_MAX_BYTES, TRANSFERRED_FILES_MAX_TOTAL_BYTES, type TransferredFile } from "./transferred-files.js";
+import type { RemoteRunChannel, RemoteRunChannelAccess } from "./remote-run-channel.js";
+import { TRANSFERRED_FILE_PIECE_MAX_BYTES, TRANSFERRED_FILES_MAX_TOTAL_BYTES, type SentFile, type SharedFile, type TransferredFile } from "./transferred-files.js";
 
 type Refusal = Readonly<{ accepted: false; code: string; message: string }>;
-export type OutgoingFilesResult = Readonly<{ ok: true; files: readonly TransferredFile[] }> | Readonly<{ ok: false; refusal: Refusal }>;
+type Refused = Readonly<{ ok: false; refusal: Refusal }>;
+export type OutgoingFilesResult = Readonly<{ ok: true; files: readonly SentFile[] }> | Refused;
 
-type OpenedFile = Readonly<{ handle: FileHandle; name: string; size: number }>;
+/** `resolved` is the file's path with links resolved. */
+type OpenedFile = Readonly<{ handle: FileHandle; name: string; size: number; resolved: string }>;
+type Destination = Readonly<{ nodeId: string; peerName: string }>;
 type FileCheck = Readonly<{ opened: OpenedFile }> | Readonly<{ refusal: Refusal }>;
 
-const refused = (code: string, message: string): OutgoingFilesResult =>
+const refused = (code: string, message: string): Refused =>
   Object.freeze({ ok: false as const, refusal: Object.freeze({ accepted: false as const, code, message }) });
 const check = (code: string, message: string): FileCheck => Object.freeze({ refusal: Object.freeze({ accepted: false as const, code, message }) });
 const isInside = (root: string, target: string): boolean => target === root || target.startsWith(`${root}${path.sep}`);
@@ -51,8 +55,10 @@ const hashOpened = async (file: OpenedFile): Promise<string> => {
  * 3. RF-11: a file the receiving node holds complete is not uploaded again; one it holds in part resumes there;
  * 4. every other file is uploaded in pieces of at most 8 MiB. The node answers the bytes it holds after each piece, and
  *    the upload goes on from there (another sender of the same content may be uploading it too).
+ * autobyteus-834: a file in a shared folder that one of this owner's own nodes can use where it is goes by reference, not
+ * as a copy: that node is asked first, and the limits above count copies only. Every other node gets copies and is not asked.
  * Any refusal comes before the message or work packet is sent, so nothing is delivered (RF-5). The result names each
- * file by its content, size and name, as the message or work packet does.
+ * file as the message or work packet does: a copy by its content, size and name; a shared file by its share and path.
  */
 export class OutgoingFiles {
   constructor(private readonly dependencies: Readonly<{
@@ -60,6 +66,8 @@ export class OutgoingFiles {
     runs: Pick<AgentRunManager, "getActiveRun">;
     workspaces: Pick<WorkspaceManager, "getWorkspaceRootPathForHistory">;
     channel: RemoteRunChannelAccess;
+    /** The host's file shares (autobyteus-834). */
+    fileShares(): Pick<FileShares, "shareOf" | "availability">;
   }>) {}
 
   async send(input: Readonly<{
@@ -93,20 +101,63 @@ export class OutgoingFiles {
     }
   }
 
-  private async transfer(opened: readonly OpenedFile[], input: Readonly<{ nodeId: string; peerName: string }>): Promise<OutgoingFilesResult> {
-    const repeated = opened.find((file, index) => opened.findIndex((other) => other.name === file.name) !== index);
+  private async transfer(opened: readonly OpenedFile[], input: Destination): Promise<OutgoingFilesResult> {
+    const channel = this.dependencies.channel();
+    const failed = (name: string, reason: string) =>
+      refused(REMOTE_REFUSAL.REFERENCE_FILE_TRANSFER_FAILED, REFERENCE_FILE_REFUSAL_TEXT.transferFailed(name, input.peerName, reason));
+    const usable = channel ? await this.usableThere(channel, opened, input) : null;
+    if (usable && !usable.accepted) return failed(opened[0]!.name, usable.message);
+    const references = usable?.files ?? new Map<OpenedFile, SharedFile>();
+    const copies = opened.filter((file) => !references.has(file));
+    const repeated = copies.find((file, index) => copies.findIndex((other) => other.name === file.name) !== index);
     if (repeated) return refused(REMOTE_REFUSAL.REFERENCE_FILE_NAME_REPEATED, REFERENCE_FILE_REFUSAL_TEXT.nameRepeated(repeated.name));
-    const total = opened.reduce((sum, file) => sum + file.size, 0);
+    const total = copies.reduce((sum, file) => sum + file.size, 0);
     if (total > TRANSFERRED_FILES_MAX_TOTAL_BYTES) {
       return refused(REMOTE_REFUSAL.REFERENCE_FILE_TOO_LARGE, REFERENCE_FILE_REFUSAL_TEXT.totalTooLarge(total, TRANSFERRED_FILES_MAX_TOTAL_BYTES));
     }
-    const channel = this.dependencies.channel();
     if (!channel) return refused(REMOTE_REFUSAL.OFF, REMOTE_ROOT_REFUSAL_TEXT.off);
+    const uploaded = await this.upload(channel, copies, input);
+    if (!uploaded.ok) return uploaded;
+    const copied = new Map(copies.map((file, index) => [file, uploaded.files[index]!]));
+    return Object.freeze({ ok: true as const, files: Object.freeze(opened.map((file) => references.get(file) ?? copied.get(file)!)) });
+  }
+
+  /**
+   * The files the receiving node can use where they are, as it names them (autobyteus-834, DS-009): that node is one of
+   * the owner's own, the file's resolved path is in a share that can be used here now, and that node says it can use it.
+   */
+  private async usableThere(channel: RemoteRunChannel, opened: readonly OpenedFile[], input: Destination):
+    Promise<Readonly<{ accepted: true; files: Map<OpenedFile, SharedFile> }> | Readonly<{ accepted: false; message: string }>> {
+    const none = () => Object.freeze({ accepted: true as const, files: new Map<OpenedFile, SharedFile>() });
+    const shares = this.dependencies.fileShares();
+    if (!await channel.isOwnUserNode(input.nodeId)) return none();
+    const candidates: { file: OpenedFile; shared: SharedFile }[] = [];
+    // Asked once per share: whether this computer can use it now.
+    const usableHere = new Map<string, boolean>();
+    for (const file of opened) {
+      const share = await shares.shareOf(file.resolved);
+      if (!share) continue;
+      const key = `${share.sharedFolder.nodeId}\n${share.sharedFolder.name}`;
+      if (!usableHere.has(key)) usableHere.set(key, (await shares.availability(share.sharedPath)).state === "usable");
+      if (usableHere.get(key)) candidates.push({ file, shared: Object.freeze({ sharedFolder: share.sharedFolder, path: share.inside, name: file.name }) });
+    }
+    if (!candidates.length) return none();
+    const status = await channel.receivedFilesStatus(input.nodeId, [],
+      candidates.map(({ file, shared }) => ({ sharedFolder: shared.sharedFolder, path: shared.path, size: file.size })));
+    if (!status.accepted) return status;
+    return Object.freeze({ accepted: true as const,
+      files: new Map(candidates.filter((_, index) => status.sharedFiles[index]).map(({ file, shared }) => [file, shared])) });
+  }
+
+  /** Puts a copy of each file on the receiving node, as far as it does not hold it yet (RF-4, RF-11). */
+  private async upload(channel: RemoteRunChannel, opened: readonly OpenedFile[], input: Destination):
+    Promise<Readonly<{ ok: true; files: readonly TransferredFile[] }> | Refused> {
+    if (!opened.length) return Object.freeze({ ok: true as const, files: Object.freeze([]) });
     const files: TransferredFile[] = [];
     for (const file of opened) files.push(Object.freeze({ sha256: await hashOpened(file), size: file.size, name: file.name }));
     const failed = (name: string, reason: string) =>
       refused(REMOTE_REFUSAL.REFERENCE_FILE_TRANSFER_FAILED, REFERENCE_FILE_REFUSAL_TEXT.transferFailed(name, input.peerName, reason));
-    const status = await channel.receivedFilesStatus(input.nodeId, files);
+    const status = await channel.receivedFilesStatus(input.nodeId, files, []);
     if (!status.accepted) return failed(files[0]!.name, status.message);
     const tooLarge = files.find((file) => file.size > status.maxFileBytes);
     if (tooLarge) {
@@ -160,7 +211,7 @@ export class OutgoingFiles {
     if (workspace !== null && !isInside(workspace, resolved)) {
       return refuse(check(REMOTE_REFUSAL.REFERENCE_FILE_OUTSIDE_WORKSPACE, REFERENCE_FILE_REFUSAL_TEXT.outsideWorkspace(filePath, workspace)));
     }
-    return Object.freeze({ opened: Object.freeze({ handle, name: path.basename(filePath), size: opened.size }) });
+    return Object.freeze({ opened: Object.freeze({ handle, name: path.basename(filePath), size: opened.size, resolved }) });
   }
 
   /** The sending agent's workspace folder, links resolved; undefined without one. */

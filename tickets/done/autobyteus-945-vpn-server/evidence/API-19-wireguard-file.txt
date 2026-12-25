@@ -1,0 +1,57 @@
+Case: API-19 — WireGuard file for a computer, real kernel WireGuard; unknown packets; removal (UC-006, UC-007; AC-004; REQ-004, 005, 006)
+Date: 2026-12-24 19:48 CET
+Commit: cc20fff3ef (code = 286e4de772); program 0c66797
+Environment: own Linux VM; server = node made by vpn; second computer = its own network namespace with a public-looking source address (198.51.100.2), outside Docker; kernel WireGuard via wg-quick; page actions called as the owner (no page)
+
+--- unknown packets (random bytes, fake handshakes, text) to UDP 51820 and to a closed port, replies captured with tcpdump
+datagrams sent: 50; replies received: 0
+datagrams sent: 50; replies received: 0
+--- packets seen from port 51820:
+0
+0 packets received by filter
+0 packets dropped by kernel
+
+--- wg-quick up with the file the page action makeFile gave (file name = server name; keys redacted), then requests
+[Interface]
+PrivateKey = <redacted>
+Address = 10.94.0.3/32
+
+[Peer]
+PublicKey = 5c9LP4YEVWaNsb8iTt6/0m2f/kuJ8pZoCqlqfsNEHg4=
+Endpoint = 203.0.113.10:51820
+AllowedIPs = 10.94.0.0/24
+PersistentKeepalive = 25
+[#] ip link add wg945 type wireguard
+[#] wg setconf wg945 /dev/fd/63
+[#] ip -4 address add 10.94.0.3/32 dev wg945
+[#] ip link set mtu 1420 up dev wg945
+[#] ip -4 route add 10.94.0.0/24 dev wg945
+--- handshake
+  endpoint: 203.0.113.10:51820
+  latest handshake: 2 seconds ago
+  transfer: 92 B received, 180 B sent
+--- node-0 over the VPN
+{"status":"ok","message":"Server is running"} [200]
+--- node B (joined computer) over the VPN
+{"status":"ok","message":"Server is running"} [200]
+--- other ports of the server container over the VPN
+5900: 000
+6080: 000
+9222: 000
+9223: 000
+8001: 000
+8002: 000
+22: 000
+--- without an access code: graphql
+{"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} [401]
+
+--- server's page answer with the file device connected (portProven)
+{"output":{"state":"server","address":"203.0.113.10","addressKind":"ip","port":51820,"domainUpdate":null,"localAddress":null,"placement":"container","portProven":true,"problem":null,"devices":[{"id":"dev_88282f75d1a31b30","kind":"computer","name":"7deeae4e7eb6","state":"connected","lastSeenAt":"2026-12-24T18:48:18Z"},{"id":"dev_88a339099dacfbe5","kind":"file","name":"laptop","state":"connected","lastSeenAt":"2026-12-24T18:48:05Z"}],"lastCode":{"id":"c_b18d48b14ee3f080","expiresAt":"2026-12-24T19:15:18Z","joined":null}}} [200]
+
+--- Remove, then the same requests from the removed computer
+19:48:19 remove
+{"output":{"state":"server","address":"203.0.113.10","addressKind":"ip","port":51820,"domainUpdate":null,"localAddress":null,"placement":"container","portProven":true,"problem":null,"devices":[{"id":"dev_88282f75d1a31b30","kind":"computer","name":"7deeae4e7eb6","state":"connected","lastSeenAt":"2026-12-24T18:48:18Z"}],"lastCode":{"id":"c_b18d48b14ee3f080","expiresAt":"2026-12-24T19:15:18Z","joined":null}}} [200]
+after remove, node-0: 000
+after remove, node B: 000
+  latest handshake: 27 seconds ago
+  transfer: 3.14 KiB received, 4.32 KiB sent

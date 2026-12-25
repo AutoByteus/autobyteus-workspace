@@ -1,0 +1,10 @@
+# IMP-29: the files git writes are still flushed with the refusal of CR-006
+Command: probes/fix-crr-001/git-flush.sh
+Commit: file server 7c37859
+Environment: throwaway Ubuntu 24.04 arm64 VM, kernel 7.0.0-44
+Date: 2026-12-23
+
+7.0.0-44-generic
+loose objects made: 202
+flushes of files under .git/objects: 202
+exit=0

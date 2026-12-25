@@ -1,0 +1,15 @@
+Check: IMP-26, the extension package: a program that cannot start.
+Command: node --test --test-name-pattern="cannot start" tests/private-network-autobyteus.test.mjs, before each of the
+two lines of the fix; then the file, then node --test --test-concurrency=1 "tests/*.test.mjs".
+Commit: autobyteus-extensions b878fef
+Environment: macOS arm64, Node v22; scripted programs, 127.0.0.1 only
+Date: 2026-12-24
+
+== before the fix
+needsSetup beside a start failure: actual [false, 'The network program stopped (exit 3).', true], expected false
+With only that line fixed, the retries: after four failed launches, 14.999 s later, launches actual 5, expected 4
+(an earlier launch's retry was still waiting)
+
+== with both lines
+the package test file: # tests 18 # pass 18 # fail 0 
+the whole suite:        # tests 181 # pass 181 # fail 0 

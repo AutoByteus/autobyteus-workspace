@@ -66,6 +66,14 @@ export const createCurrentTokenUsageTestHarness = (
   return { repository, accumulator, store };
 };
 
+/** Removes runs with all that is stored of their usage per run. */
+export const deleteTokenUsageRuns = async (prisma: PrismaClient, runIds: Iterable<string>): Promise<void> => {
+  const where = { runId: { in: [...runIds] } };
+  await prisma.tokenUsageRunRuntimeModel.deleteMany({ where });
+  await prisma.tokenUsageRunDay.deleteMany({ where });
+  await prisma.tokenUsageRunRecord.deleteMany({ where });
+};
+
 type PayloadInput = Readonly<{
   runId?: string;
   eventId?: string;
@@ -92,6 +100,7 @@ type PayloadInput = Readonly<{
   billableOutputTokens?: number;
   runtimeKind?: string;
   ingestionKind?: string;
+  billing?: TokenUsageUpdatedPayload["billing"];
   modelProvider?: string | null;
   providerName?: string | null;
   modelIdentifier?: string | null;
@@ -160,6 +169,7 @@ export const buildCurrentTokenUsagePayload = (input: PayloadInput = {}): TokenUs
       member_display_name: input.memberDisplayName,
       runtime_kind: input.runtimeKind ?? "autobyteus",
       ingestion_kind: input.ingestionKind ?? "autobyteus_llm_phase",
+      billing: input.billing,
       usage_scope: input.usageScope ?? "per_call",
       reports_model_call: input.reportsModelCall ?? true,
       snapshot_series_key: input.snapshotSeriesKey,

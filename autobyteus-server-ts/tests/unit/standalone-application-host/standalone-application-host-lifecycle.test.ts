@@ -59,7 +59,7 @@ const mocks = vi.hoisted(() => {
     agentDefinitionChanges: { subscribe: vi.fn(() => () => undefined) },
     close: vi.fn(),
   };
-  const workspaceManager = { useApplicationRunVisibility: vi.fn() };
+  const workspaceManager = { useApplicationRunVisibility: vi.fn(), useRunFolderCheck: vi.fn() };
   const runtimeAvailabilityService = {};
   const modelCatalogService = {
     resolveExactCurrentLlmModel: vi.fn(async () => null),

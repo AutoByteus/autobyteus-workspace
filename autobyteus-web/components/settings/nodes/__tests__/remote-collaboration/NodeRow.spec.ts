@@ -45,7 +45,8 @@ describe('NodeRow', () => {
       views: {} as Record<string, RowView>, facts: {}, expanded: {}, flashKey: null, thisName: 'Embedded Node', thisNodeId: 'srv_a',
       canOpen: vi.fn(() => true), openNode: vi.fn(), askAgain: vi.fn(), renameNode: vi.fn(), changeAddress: vi.fn(), unfinishedStepOf: vi.fn(() => null),
     })
-    h.dialog = reactive({ preparing: null, request: vi.fn(), pairing: [] as string[], pairDirect: vi.fn(), unpairDirect: vi.fn() })
+    h.dialog = reactive({ preparing: null, request: vi.fn(), pairing: [] as string[], pairDirect: vi.fn(), unpairDirect: vi.fn(),
+      allowFirst: null as { key: string; then: string } | null, allowed: vi.fn(), cancelAllow: vi.fn() })
   })
 
   it('working and paired: green dot, the Paired mark with Unpair, Open and Remove icons, the address without scheme, the offer summary', () => {
@@ -272,6 +273,50 @@ describe('NodeRow', () => {
     expect(wrapper.find(`[data-testid="node-line-${B}"]`).exists()).toBe(false)
     await get(wrapper, 'node-pair-again').trigger('click')
     expect(h.dialog.pairDirect).toHaveBeenCalledWith(B)
+  })
+
+  it('autobyteus-944 AC-011 a one-click pair held by the dialog asks on its own row: Allow goes on, Cancel changes nothing', async () => {
+    const wrapper = mountRow(row({ peer: null }), settled())
+    expect(wrapper.find('[data-testid="local-allow-prompt"]').exists()).toBe(false)
+    h.dialog.allowFirst = { key: 'another-row', then: 'pair' }
+    await flushPromises()
+    expect(wrapper.find('[data-testid="local-allow-prompt"]').exists()).toBe(false)
+    h.dialog.allowFirst = { key: B, then: 'pair' }
+    await flushPromises()
+    expect(wrapper.get('[data-testid="local-allow-prompt"]').text()).toContain('the other node connects back here')
+    await wrapper.get('[data-testid="local-allow-prompt"] button:last-of-type').trigger('click')
+    expect(h.dialog.cancelAllow).toHaveBeenCalledTimes(1)
+    expect(h.dialog.allowed).not.toHaveBeenCalled()
+    const allowLocal = vi.spyOn(usePrivateNetworkNodesStore(), 'allowLocal').mockResolvedValue()
+    await wrapper.get('[data-testid="local-allow-pair"]').trigger('click')
+    await flushPromises()
+    expect(allowLocal).toHaveBeenCalled()
+    expect(h.dialog.allowed).toHaveBeenCalledTimes(1)
+  })
+
+  it('autobyteus-944 AC-011 a teammate\'s Pair again waits for this node\'s answer about the address, then asks to allow or pairs', async () => {
+    const network = usePrivateNetworkNodesStore()
+    let answer!: (needs: boolean) => void
+    const needs = vi.spyOn(network, 'needsLocalAllow').mockReturnValueOnce(new Promise((resolve) => { answer = resolve }))
+    const requestPair = vi.spyOn(network, 'requestPair').mockResolvedValue('waiting')
+    const wrapper = mountRow(row({ peer: { ...peer, paired: false }, entryIds: [] }), settled())
+    await get(wrapper, 'node-pair-again').trigger('click')
+    expect(needs).toHaveBeenCalledWith('192.168.2.31:29695')
+    expect(get(wrapper, 'node-pairing').text()).toContain('Pairing')
+    expect(requestPair).not.toHaveBeenCalled()
+    answer(true)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="local-allow-prompt"]').exists()).toBe(true)
+    expect(requestPair).not.toHaveBeenCalled()
+    needs.mockResolvedValueOnce(false)
+    await get(wrapper, 'node-pair-again').trigger('click')
+    await flushPromises()
+    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: B, nodeId: B }), expect.any(Function))
+    needs.mockRejectedValueOnce(new Error('no answer'))
+    requestPair.mockClear()
+    await get(wrapper, 'node-pair-again').trigger('click')
+    await flushPromises()
+    expect([requestPair.mock.calls.length, h.list.askAgain.mock.calls.length]).toEqual([0, 1])
   })
 
   it('363 TR-902: the offer toggle opens one framed panel with the list and the connection details; the names are its tooltip', async () => {

@@ -6,7 +6,7 @@ import type { RootContextRebuild } from '~/services/collaborationMessages/collab
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress';
-import type { TeamTokenUsageDetails } from '~/types/tokenUsageMeter';
+import type { TokenUsageUpdatedPayload } from '~/types/tokenUsageMeter';
 
 /** A Team view's own rows: the Team and its members (the runs it delegated are its tree's rows, SR-084). */
 export type TeamExecutionRowKind = 'configured_team' | 'configured_agent';
@@ -49,7 +49,7 @@ export type TeamAgentStreamMessage = Extract<TeamStreamServerMessage, { type: 'A
 
 export type TeamExecutionEffect =
   | Readonly<{ kind: 'dispatch_agent'; agentRunId: string; message: TeamAgentStreamMessage }>
-  | Readonly<{ kind: 'record_team_token_usage'; agentRunId: string; details: TeamTokenUsageDetails }>
+  | Readonly<{ kind: 'record_token_usage'; update: TokenUsageUpdatedPayload }>
   | Readonly<{ kind: 'reconcile_team_navigation' }>
   /** A rebuilt view: its focused member is shown again, from its own stream on the rebuilt context (C-6). */
   | Readonly<{ kind: 'show_focused_team_member' }>

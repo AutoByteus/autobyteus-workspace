@@ -1,0 +1,55 @@
+Check API-29 (AC-012, AC-011, round 2): vpn on a node it has to start
+Result: PASS. After a port change on the page: exit 0, port published, codes printed. On a stopped node: 10 of 10 exit 0
+(round 1: failed 8 of 9 with "AutoByteus VPN is turned off on this node.").
+Commits: workspace 9040f2c0ea, program 316b242, extension 209cd1f. Environment: own Lima VM, real Docker, real launcher.
+
+== after the port was changed on the page (51820 -> 51830)
+$ autobyteus-docker.sh vpn --name autobyteus-server-0 at 23:22:42Z
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+945-api: Pulling from autobyteus-server
+Digest: sha256:cb2d4a8328b4ed5d7a15bc209ddee9cca413e29a3eeaf2efd8db490174206e7d
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api
+localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+[AutoByteus Docker] The VPN of autobyteus-server-0 uses UDP port 51830; publishing that one.
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+945-api: Pulling from autobyteus-server
+Digest: sha256:cb2d4a8328b4ed5d7a15bc209ddee9cca413e29a3eeaf2efd8db490174206e7d
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api
+localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] Recreating the container of autobyteus-server-0: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<join code redacted>
+Valid once, until 2026-12-24T23:52:48Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<access code redacted>
+Valid once, until 2026-12-24T23:52:48.728Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51830 in your provider's firewall.
+[exit 0]
+10f013ffe287
+studio-server
+8000/tcp -> 127.0.0.1:8001
+51830/udp -> 0.0.0.0:51830
+51830/udp -> [::]:51830
+
+== docker stop, then vpn, ten times
+run 1: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 2: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 3: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 4: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 5: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 6: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 7: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 8: exit 0 after 6 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 9: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+run 10: exit 0 after 5 s; join code printed: 1; port line: Allow UDP port 51830; turned off: 0; waited: 1
+
+== what the node answers the launcher's client while it starts (asked about 5 times a second)
+.049 s after docker start: connect ENOENT /home/autobyteus/data/node-access/local-control.sock
+3.40 s after docker start: wait starting
+3.67 s after docker start: running 51830 <code not shown>

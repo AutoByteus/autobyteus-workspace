@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_public_docker_launcher_revision import current_revision  # noqa: E402
 from test_public_docker_launcher_shared_workspace import (  # noqa: E402
     fake_docker_environment, run_launcher, run_launcher_unchecked, state_path, write_fake_container, write_node_state,
 )
@@ -78,10 +79,11 @@ class LauncherUpdateTest(unittest.TestCase):
             ])
             # autobyteus-344 FU-009: a newer published launcher is named once, after the update.
             published = Path(env["AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE"].removeprefix("file://"))
-            (published / "launcher-revision.json").write_text('{"revision": 2, "filesSha256": ""}\n', encoding="utf-8")
+            installed, newer = current_revision(), current_revision() + 1
+            (published / "launcher-revision.json").write_text(f'{{"revision": {newer}, "filesSha256": ""}}\n', encoding="utf-8")
             result = run_launcher(env, "update", "--version", "1.5.12")
             self.assertTrue(result.stdout.splitlines()[-1].startswith(
-                "[AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 2; this one is 1)."), result.stdout)
+                f"[AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision {newer}; this one is {installed})."), result.stdout)
             self.assertEqual([["update", "--version", "1.5.12"], ["status"], ["status"], ["status"]], self.calls(scenario))
             lines = [line for line in result.stdout.splitlines() if "autobyteus-server-0:" in line]
             self.assertEqual([

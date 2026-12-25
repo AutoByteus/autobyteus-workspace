@@ -1,0 +1,13 @@
+# API-10: the installed launcher of the previous revision gets the notice; the printed command installs the fix
+# this Mac (macOS 26.7.5), bash 3.2; new launcher e9879720c5, base 6a569d8bd7; fake Docker; script evidence/probes/mac_journey.py; 2026-12-25 08:39
+# real addresses are replaced by <...>
+$ autobyteus-docker status   (installed launcher, revision 2)  -> exit 0, docker run x0
+    | [AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 3; this one is 2). Reinstall it: curl -fsSL file://<tmp>/autobyteus-launcher-test-j8779p17/download-branch/autobyteus-docker.sh | bash -s -- install
+PASS  the notice names revision 3 and the install command
+PASS  the printed command is the install line
+$ the printed command  -> exit 0, docker run x0
+    | [AutoByteus Docker] Installed AutoByteus Docker launcher: <tmp>/autobyteus-launcher-test-j8779p17/install-bin/autobyteus-docker
+PASS  the installed modules are now the ticket's, file for file
+$ autobyteus-docker status   (reinstalled)  -> exit 0, docker run x0
+PASS  no notice any more
+RESULT API-10: all checks passed

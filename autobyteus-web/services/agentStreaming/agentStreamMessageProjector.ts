@@ -175,7 +175,7 @@ export const foldAgentFrame = (
       };
     }
     case 'TOKEN_USAGE_UPDATED':
-      return handleTokenUsageUpdated(message.payload, context)
+      return handleTokenUsageUpdated(message.payload)
         ? { ...NO_AGENT_STREAM_MUTATION, eventMonitor: 'PRESENTATION' }
         : NO_AGENT_STREAM_MUTATION;
     case 'TURN_COMPLETED': {

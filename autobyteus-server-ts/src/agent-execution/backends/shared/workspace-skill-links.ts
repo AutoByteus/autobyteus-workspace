@@ -8,7 +8,7 @@ export type WorkspaceSkillFileSystem = Pick<typeof fs,
   "lstat" | "readlink" | "stat" | "realpath" | "mkdir" | "symlink" | "unlink">;
 
 export type WorkspaceSkillSyncFileSystem = Pick<typeof syncFs,
-  "lstatSync" | "readlinkSync" | "realpathSync" | "statSync" | "symlinkSync" | "renameSync" | "unlinkSync">;
+  "lstatSync" | "readlinkSync" | "realpathSync" | "statSync" | "mkdirSync" | "symlinkSync" | "renameSync" | "unlinkSync">;
 
 export type BrokenSymlinkState = { kind: "broken-symlink"; rawTargetPath: string; resolvedTargetPath: string; device: number; inode: number };
 

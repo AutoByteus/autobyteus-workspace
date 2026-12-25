@@ -1,0 +1,211 @@
+# IMP-30: the real-mount suite (N-4) and the Go tests on Linux with the refusal of CR-006
+Step: probes/build-step-2/n4-all.sh, then the cross-compiled Go tests of every package (go test -c)
+Commit: autobyteus file server 7c37859
+Environment: Ubuntu 24.04 arm64 VM, kernel 7.0.0-44, system NFS client, design's Linux mount options, two mounts in the one VM, carrier stand-in; disk = scsi_debug and exFAT on a loop image
+Program: go build -trimpath -ldflags '-s -w -X main.version=0.3.0-dev+7c37859', CGO_ENABLED=0, sha256 e0965ba206c6ea57361c1b43b7ab2b3238db7c3024d1d8eb82d330be542fa20f
+Date: 2026-12-23
+
+
+######## system
+Linux 7.0.0-44-generic
+Ubuntu 24.04.5 LTS
+0.3.0-dev+7c37859
+
+######## which folders may be shared (check)
+check / -> {"refused":{"code":"systemDisk"}}
+check /etc -> {"refused":{"code":"system","path":"/etc"}}
+check /home/admin -> {"refused":{"code":"containsKeys","path":"/home/admin","found":".ssh"}}
+check /home/admin/.ssh -> {"refused":{"code":"keys","path":"/home/admin/.ssh"}}
+check /mnt/x/y -> {"refused":{"code":"noDisk","mount":"/mnt/x"}}
+check relative -> {"refused":{"code":"notFull"}}
+check /Volumes/autobyteus-files/x -> {"refused":{"code":"sharedLocation"}}
+check /home/admin/n4/new-folder -> {"exists":false,"disk":"cloudimg-rootfs","freeBytes":8847659008,"sizeBytes":18253459456,"volume":"60322c3c-151a-47ca-8f89-0d7ebf943c55"}
+
+######## ordinary file work, local disk and through the door (n4-work.sh)
+mounted: 1 1
+drwx------
+== local disk (Linux)
+ 500 small files:
+   [0.02 s, exit 0]
+ git init, add, commit:
+   [0.03 s, exit 0]
+ git status (lines):
+0
+   [0.00 s, exit 0]
+ big file, 200 MB, written and synced:
+   [0.57 s, exit 0]
+ read back:
+same
+   [0.13 s, exit 0]
+ rename folder, delete all:
+501
+   [0.01 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== through the door
+ 500 small files:
+   [0.36 s, exit 0]
+ git init, add, commit:
+   [1.68 s, exit 0]
+ git status (lines):
+0
+   [0.02 s, exit 0]
+ big file, 200 MB, written and synced:
+   [1.06 s, exit 0]
+ read back:
+same
+   [0.12 s, exit 0]
+ rename folder, delete all:
+501
+   [0.19 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== the same bytes on the storage computer
+same
+506
+== second mount without the token, and with the used one
+mount: /tmp/n4-m2: cannot mount 127.0.0.1:/<test token> read-only.
+       dmesg(1) may have more information after failed mount system call.
+   [0.02 s, exit 32]
+mount: /tmp/n4-m2: cannot mount 127.0.0.1:/<test token> read-only.
+       dmesg(1) may have more information after failed mount system call.
+   [0.02 s, exit 32]
+   mounted there: 0
+== still working: v20
+
+######## storage away and back while a program writes (n4-away.sh)
+== A. away 3 s (a new stream after 3 s)
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write ok, took 3.9 s
+   17 writes said ok, 0 of them missing or wrong; longest call 3.9 s
+== B. away 14 s
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write open: Input/output error, took 4.9 s
+   at  16.2 s: write ok, took 0.0 s
+   27 writes said ok, 0 of them missing or wrong; longest call 4.9 s
+== C. silent 20 s (frozen): ended after 6 s without a byte
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write open: Input/output error, took 11.1 s
+   at  22.4 s: write ok, took 0.0 s
+   39 writes said ok, 0 of them missing or wrong; longest call 11.1 s
+== still mounted: 1, the other computer all along: hi
+
+######## two connected computers, program restart, large folder (n4-two.sh)
+== two computers add to the same new file
+round 1: first computer;second computer;
+round 2: first computer;second computer;
+round 3: first computer;second computer;
+== lock file made by both at once (O_EXCL), 200 names, 3 rounds
+   round 1: 102 + 98 = 200
+   round 2: 81 + 119 = 200
+   round 3: 112 + 88 = 200
+== seen by the other computer after
+   new file: 0.0 s
+   changed text: 0.0 s
+== a folder renamed by one computer while the other works in it
+hi
+   open file: hi
+   new name: hi
+   old name: ls: cannot access '/Volumes/autobyteus-files/second/r1': No such file or directory
+== the program on the storage computer restarts while a file is open and a folder is worked in
+   write to the open file: exit 0
+   read: start after 
+   folder: open.txt
+   on the disk: start after 
+== 3000 files made on the storage computer, listed and deleted from a connected one
+   listed: 3000 of 3000
+   [1.62 s, exit 0]
+   left on the disk: 0
+== links on the storage computer that lead outside
+   through the link: /Volumes/autobyteus-files/projects/w/out/hosts (followed by this computer itself)
+/etc
+
+######## disk pulled, another in its place, put back; exFAT
+== disks: [{"name":"stick","path":"/mnt/stick","freeBytes":164888576,"sizeBytes":179601408}]
+== whole disk: {"refused":{"code":"wholeDisk","path":"/mnt/stick","example":"/mnt/stick/shared"}}
+== folder on it: {"exists":true,"disk":"stick","freeBytes":164888576,"sizeBytes":179601408,"volume":"fdf3c052-7b74-4395-b632-d8d00c7de6be"}
+   program: {"state":"ok","disk":"stick","mount":"/mnt/stick"
+   read through the door: one
+== the device is pulled; it stays mounted
+   program: {"state":"diskAway","disk":"stick","mount":"/mnt/stick"
+ls: cannot open directory '/Volumes/autobyteus-files/projects': Stale file handle
+   [0.01 s, exit 2]
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.01 s, exit 1]
+sh: 1: cannot create /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 2]
+== and unmounted; nothing may be made on the disk underneath
+   program: {"state":"diskAway","disk":"stick","mount":"/mnt/stick"
+ls: cannot access '/Volumes/autobyteus-files/projects': Input/output error
+   [0.01 s, exit 2]
+sh: 1: cannot create /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 2]
+   in the folder underneath: 0 entries
+== another disk is mounted at the same place, with a folder of the same name
+   program: {"state":"diskAway","disk":"stick","mount":"/mnt/stick"
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.01 s, exit 1]
+sh: 1: cannot create /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 2]
+   on the other disk: f 
+== the disk is put back
+   program: {"state":"ok","disk":"stick","mount":"/mnt/stick"
+   read: one two
+   write through the file held open all along: exit 0
+   two three 
+== exFAT: no lasting file numbers, no links, no modes
+   program: {"state":"ok","disk":"stick","mount":"/mnt/stick"
+status lines 0, commits 2, fsck errors 0
+   [0.86 s, exit 0]
+30 new repositories, 0 failed
+   [1.30 s, exit 0]
+ln: failed to create symbolic link 'l': Operation not permitted
+   chmod exit 0
+== the program restarts (exFAT: our own numbers); the file stays open
+   write to the open file: exit 0
+   read: c again 
+   status lines 0, user p
+   a file renamed before the restart and held open across it: 
+== pulled and put back under the same program
+   program: {"state":"diskAway","disk":"stick","mount":"/mnt/stick"
+ls: cannot access '/Volumes/autobyteus-files/projects': Input/output error
+   [0.00 s, exit 2]
+   program: {"state":"ok","disk":"stick","mount":"/mnt/stick"
+   write to the open file: exit 0
+   on the disk: c again third 
+== done
+
+######## left running
+program processes: 0
+
+######## Go tests, run in the VM
+== autobyteus-file-server.test
+PASS
+== door.test
+PASS
+== folder.test
+PASS
+== nfs.test
+PASS
+== share.test
+PASS
+== xdr.test
+PASS

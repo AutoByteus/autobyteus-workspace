@@ -1,0 +1,24 @@
+Check: IMP-05
+Command: headless Google Chrome + playwright-core against a harness answering the page bridge: shoot.mjs, interact.mjs (scratch)
+Commit: extensions a4fd5bb (ui/ unchanged since)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+Renders: IMP-05-card-states-en.png, -zh-CN.png (17 states each), -300px.png (6 states).
+Every frame: page height equals its resize message, no horizontal overflow (17 en, 17 zh-CN, 6 at 300 px).
+The permission-window words in the renders are fixtures of the harness, not a desktop.
+
+ok Allow → waiting
+ok the poll shows the answer given outside the page
+ok Stop → stopped
+ok Resume → allowed
+ok Forget → not allowed
+ok a button's error stays over two polls, as text
+ok the next button clears it and is disabled while it runs
+ok a second click while it runs sends nothing
+ok keyboard focus is visible and survives the polls
+ok turned off is said
+ok and on again
+ok a hidden page does not poll
+ok an unreachable node is said
+ok and replaced by the next answer

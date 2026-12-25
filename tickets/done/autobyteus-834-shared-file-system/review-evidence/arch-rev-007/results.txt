@@ -1,0 +1,39 @@
+ARCH-REV-007, 2026-12-24. Does "nothing is lost" hold on a connected Mac (SR-009, DEC-834-21)?
+Throwaway clones of mac-c (macOS 26.6.2) and linux-c (kernel 7.0.0-44), deleted. Program built from file server d2b23db, 1 ms delay each
+way, the design's mount options. Storage and mount in one VM; the other computer's work is done in the real folder.
+Nothing was mounted on the founder's computer.
+
+1. Git (git-shapes.py): five usual ways to add, commit and try again, 10 rounds each, the Mac looked just before.
+   Local folder: 0 of 25 refused. Mac: 50 of 50 refused, 0 refused again, and the other's file taken out of HEAD: 0 (first try and retry).
+   So for git "nothing is lost, try again" holds. (Printed to the terminal only.)
+
+2. An edit as an editing tool makes it: read the whole file, change a line, save the whole file (edit-existing.py). The file has
+   been there for a while. This computer reads it, <a> s later the other computer changes ANOTHER line, <b> s later this one edits.
+                                     the other's change lost, of 15       save refused ("Stale NFS file handle"), of 15
+                                     (the other writes over the file)     (the other replaces the file by rename)
+     a 0.2, b 0                      15                                   14 (4 of them again at once)
+     a 0.2, b 1                      15                                   14 (1 again)
+     a 1,   b 1                       9                                   12
+     a 0.2, b 2                      10                                   10
+     a 2,   b 2                       0                                    0
+     a 4,   b 0                       0                                    0
+   All together: 49 of 90 lost, and no program is told. Linux 7.0: 0 of 180, nothing refused. Local folder: 0 of 60 on both.
+   Cause: the Mac takes the text and size it remembers for up to 3 s, also when a program opens the file again. Linux asks at each open.
+
+3. A test with a new file in each round (edit-shapes.py) shows it seldom (edits-mac-1 to 3): the new name makes the Mac look again.
+   edits-mac-3: with "folders not remembered" (evidence 15) 76 of 90 edits still lose the other's change; with noac none.
+
+4. The option evidence 15 did not test: folders remembered 3 s, FILES NOT (files-not-remembered.sh / .log):
+     acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3
+                                       the design     files not remembered     noac (evidence 15)
+     edits that lose the other's text  49 of 90       0 of 90                  0 of 90 (edits-mac-3)
+     saves refused after a rename      50 of 90       0 of 90                  0 of 90 (edits-mac-3)
+     commits refused                   20 of 20       0 of 20                  0 of 40
+     change seen after                 up to 2.8 s    0.03 s                   0.05 s
+     500 small files written           10.9 s         16.4 s   (1.5 x)         29.8 s
+     git init, add, commit of them     42.5 s         63.3 s   (1.5 x)         161 s
+     git status, once                  0.5 s          2.2 s    (4.3 x)         5.6 s
+     2000 files unpacked               16.8 s         16.1 s                   16.2 s
+     ls -lR, grep -r of them, five x   0.04, 0.03 s   0.03, 0.02 s             0.41, 0.15 s
+   Not tested with it: a real network, storage lost or frozen (AC-010), the node's own calls (AC-021), a name that this Mac did not
+   find before (folders are still remembered), QR-002.

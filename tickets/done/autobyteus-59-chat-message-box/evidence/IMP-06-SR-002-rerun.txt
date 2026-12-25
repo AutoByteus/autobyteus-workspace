@@ -1,0 +1,11 @@
+# IMP-06 (SR-002): the tests of the `others` group that this change reaches
+Commands: node --test scripts/test-catalog/catalog.test.mjs; pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-framework-boundaries.test.ts --no-watch
+Commit: fe159a9ddb (fresh clone)
+Environment: Linux x64, Node v22.23.2, under env -i with a scratch HOME
+Date: 2026-12-24
+
+catalog.test.mjs:          # tests 17, # pass 17, # fail 0
+the two architecture tests: Test Files 2 passed (2), Tests 32 passed (32)
+
+These are the files of the group that name the SDK chat or the probe (application-frontend-sdk, agent-chat, message-box-probe).
+The rest of the group reads nothing this round changed; its run at 6cbd4cec65 stands (IMP-06-others.txt), with its two red suites.

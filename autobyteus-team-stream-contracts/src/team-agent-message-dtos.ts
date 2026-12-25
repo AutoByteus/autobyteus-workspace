@@ -4,7 +4,6 @@ import {
   agentPresentationPayloadSchemas,
   nonEmptyStringSchema,
 } from "@autobyteus/agent-presentation-contracts";
-import { tokenUsageRunSummaryDtoSchema } from "./token-usage-run-summary-dto.js";
 
 const execution = {
   change_sequence: z.number().int().positive(),
@@ -18,9 +17,7 @@ const withExecution = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) => schem
  */
 export const teamAgentPayloadSchemas = {
   AGENT_STATUS: withExecution(agentPresentationPayloadSchemas.AGENT_STATUS),
-  TOKEN_USAGE_UPDATED: withExecution(agentPresentationPayloadSchemas.TOKEN_USAGE_UPDATED.extend({
-    run_summary_after_event: tokenUsageRunSummaryDtoSchema.nullable(),
-  }).strict()),
+  TOKEN_USAGE_UPDATED: withExecution(agentPresentationPayloadSchemas.TOKEN_USAGE_UPDATED),
 } as const;
 
 const errorExecution = {

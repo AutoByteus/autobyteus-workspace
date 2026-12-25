@@ -1,0 +1,12 @@
+# case: API-R05
+# command: corepack pnpm typecheck (autobyteus-server-ts)
+# commit: bc42063a00 (the test fix; product code 833b79e6de)
+# environment: this host, Node v22.23.2, env -i
+# date: 2026-12-24 13:55
+# what to look for: 'production errors: 0', 'test-file errors: 773 ... (baseline 773 ...)', 'PASS', exit=0
+# note: the first run found one type error in the new integration test (line 87); fixed, this is the rerun.
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.2s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 59.0s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit=0

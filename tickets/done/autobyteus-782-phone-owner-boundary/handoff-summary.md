@@ -27,8 +27,15 @@ Verified from the evidence; no user check needed. The per-criterion record is in
 
 ## Release
 
-Beta, by Ryan's word (DEC-006, 2026-12-23): "So just release the beta." A stable release is not approved. Release notes:
-`release-notes.md`, with a "What you need to do" section (update every node).
+Beta, by Ryan's word (DEC-006, 2026-12-23): "So just release the beta." A stable release is not approved.
+
+- Merged into `personal` as `c1ff364228`; released as `v1.5.21-beta.1` (release commit `9e4924fa17`).
+- All four pipelines succeeded. The iOS upload needed four attempts, because GitHub three times assigned no runner to
+  a job (none of its steps ran). TestFlight 1.5.21, build 424.
+- The beta's notes carry the "Security" and "What you need to do" text: update the computer and every node; if a phone
+  that is no longer trusted was ever paired, remove it and replace the saved keys.
+- Until a stable release, installs on stable `v1.5.20` do not have this change.
+- Release checks and pipeline results: `release-deployment-report.md`.
 
 ## What stays reachable with a phone
 

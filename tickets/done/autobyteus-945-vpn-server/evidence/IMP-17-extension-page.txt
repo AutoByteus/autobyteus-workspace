@@ -1,0 +1,64 @@
+Check: the AutoByteus VPN page in a sandboxed frame with the node's CSP, its actions scripted: every state (en and
+zh-CN, 1440 and 390 wide) and every control; compared by eye with visual references VIS-002 to VIS-023.
+Command: node IMP-17-page-harness.mjs <autobyteus-extensions> <autobyteus-web> <screenshot folder>
+Commit: autobyteus-extensions 1944a77
+Environment: macOS, Node v22.21.1, headless Google Chrome through playwright-core; 127.0.0.1 only
+Date: 2026-12-24
+
+PASS 1440 command is shown
+PASS 1440 the whole command is visible
+PASS 1440 empty code
+PASS 1440 empty code keeps focus in the field — code
+PASS 1440 wrong code, typed code stays
+PASS 1440 no answer names server and port
+PASS 1440 code for another device
+PASS 1440 Start leads to the server
+PASS 390 command is shown
+PASS 390 the whole command is visible
+PASS 390 empty code
+PASS 390 empty code keeps focus in the field — code
+PASS 390 wrong code, typed code stays
+PASS 390 no answer names server and port
+PASS 390 code for another device
+PASS 390 Start leads to the server
+PASS 1440 code panel
+PASS 1440 copy has focus — copy
+PASS 1440 joined
+PASS 1440 name first
+PASS 1440 file saved
+PASS 1440 removing a phone says access ends
+PASS 1440 Escape closes the question
+PASS 1440 a file device gets a new file
+PASS 1440 address form takes focus — address
+PASS 1440 bare address note
+PASS 1440 save sends address, port number and the domain update — {"address":"vpn.example.com","port":51820,"domainUpdate":{"provider":"other","updateAddress":"https://update.example.com","user":"alex","password":"made-up"}}
+PASS 1440 Escape closes the form, focus returns — changeAddress
+PASS 1440 port out of range
+PASS 1440 Add a phone opens Phone Setup
+PASS 1440 nothing told while nothing changed
+PASS 1440 removed, and the app is told to read the list
+PASS 390 code panel
+PASS 390 copy has focus — copy
+PASS 390 joined
+PASS 390 name first
+PASS 390 file saved
+PASS 390 removing a phone says access ends
+PASS 390 Escape closes the question
+PASS 390 a file device gets a new file
+PASS 390 address form takes focus — address
+PASS 390 bare address note
+PASS 390 save sends address, port number and the domain update — {"address":"vpn.example.com","port":51820,"domainUpdate":{"provider":"other","updateAddress":"https://update.example.com","user":"alex","password":"made-up"}}
+PASS 390 Escape closes the form, focus returns — changeAddress
+PASS 390 port out of range
+PASS 390 Add a phone opens Phone Setup
+PASS 390 nothing told while nothing changed
+PASS 390 removed, and the app is told to read the list
+PASS an expired code offers a new one
+PASS a phone’s new code opens Phone Setup for it
+PASS the port form takes focus — port
+PASS the port alone is saved with the address — {"address":"203.0.113.24","port":51000,"domainUpdate":null}
+PASS the note names the new port
+PASS without an address, Change the port opens the address form — address
+PASS leaving shows the not set up page
+PASS Show the nodes opens Nodes
+No console errors, no sideways scroll.

@@ -1,0 +1,158 @@
+# E26 linux x86-64: the file server's Go tests built for linux/amd64, run in a Linux VM through Rosetta for Linux (the kernel is arm64)
+# Command: GOOS=linux GOARCH=amd64 go test -c ./... on the Mac, then each binary in its package folder: rosetta <pkg>.test -test.v -test.count=1
+# Commit: file server d2b23db   VM: e834-a Ubuntu 24.04   Date: 2026-12-24T04:21:57Z
+7.0.0-44-generic aarch64
+=== cmd/autobyteus-file-server
+=== RUN   TestASharedFolderIsUsedThroughTheDoor
+--- PASS: TestASharedFolderIsUsedThroughTheDoor (0.16s)
+=== RUN   TestCheckLookAndDisksAnswerOnce
+--- PASS: TestCheckLookAndDisksAnswerOnce (0.00s)
+=== RUN   TestErrorsNameNoFiles
+--- PASS: TestErrorsNameNoFiles (0.00s)
+PASS
+exit 0 cmd/autobyteus-file-server
+=== internal/door
+=== RUN   TestAMountNeedsTheTokenAndTakesItOnce
+--- PASS: TestAMountNeedsTheTokenAndTakesItOnce (0.23s)
+=== RUN   TestOnlyTheLoopbackAddressListens
+--- PASS: TestOnlyTheLoopbackAddressListens (0.00s)
+=== RUN   TestCallsAreHeldAndSentAgainOverTheNewStream
+--- PASS: TestCallsAreHeldAndSentAgainOverTheNewStream (0.11s)
+=== RUN   TestCallsFailOnceThereWasNoStreamForTooLong
+--- PASS: TestCallsFailOnceThereWasNoStreamForTooLong (0.46s)
+=== RUN   TestAStreamThatComesAndGoesDoesNotHoldCallsForEver
+--- PASS: TestAStreamThatComesAndGoesDoesNotHoldCallsForEver (1.00s)
+=== RUN   TestACallTheSystemSendsAgainGoesOnce
+--- PASS: TestACallTheSystemSendsAgainGoesOnce (0.21s)
+=== RUN   TestOnlySoMuchIsOnTheWayAtOnce
+--- PASS: TestOnlySoMuchIsOnTheWayAtOnce (0.61s)
+PASS
+exit 0 internal/door
+=== internal/folder
+=== RUN   TestAnOrdinaryFolderMayBeShared
+--- PASS: TestAnOrdinaryFolderMayBeShared (0.01s)
+=== RUN   TestPathsThatAreNeverShared
+--- PASS: TestPathsThatAreNeverShared (0.01s)
+=== RUN   TestPlacesOfKeysAreNeverShared
+--- PASS: TestPlacesOfKeysAreNeverShared (0.00s)
+=== RUN   TestAWholeDiskAndAMissingDisk
+--- PASS: TestAWholeDiskAndAMissingDisk (0.00s)
+=== RUN   TestAFolderThatCannotBeWritten
+--- PASS: TestAFolderThatCannotBeWritten (0.00s)
+=== RUN   TestTheDisksAreTheExternalOnesThatCanBeWritten
+--- PASS: TestTheDisksAreTheExternalOnesThatCanBeWritten (0.00s)
+=== RUN   TestMountListsAreRead
+--- PASS: TestMountListsAreRead (0.00s)
+=== RUN   TestADiskIsKnownByWhatDiskutilSays
+--- PASS: TestADiskIsKnownByWhatDiskutilSays (0.00s)
+PASS
+exit 0 internal/folder
+=== internal/nfs
+=== RUN   TestFilesAreMadeWrittenAndReadBack
+--- PASS: TestFilesAreMadeWrittenAndReadBack (0.03s)
+=== RUN   TestOnlyTheTokenOfTheStreamMounts
+--- PASS: TestOnlyTheTokenOfTheStreamMounts (0.00s)
+=== RUN   TestOnlyTheOpeningsAccountAndRootMayCall
+--- PASS: TestOnlyTheOpeningsAccountAndRootMayCall (0.01s)
+=== RUN   TestACreateWithoutASizeKeepsWhatIsInTheFile
+=== RUN   TestACreateWithoutASizeKeepsWhatIsInTheFile/linux
+=== RUN   TestACreateWithoutASizeKeepsWhatIsInTheFile/darwin
+--- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/linux (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/darwin (0.00s)
+=== RUN   TestACreateWithoutASizeOfANewOrEmptyFileGetsItAtOnce
+--- PASS: TestACreateWithoutASizeOfANewOrEmptyFileGetsItAtOnce (0.00s)
+=== RUN   TestTheMarkToLookAgainIsOfOneMountAndOneFile
+=== RUN   TestTheMarkToLookAgainIsOfOneMountAndOneFile/apfs
+=== RUN   TestTheMarkToLookAgainIsOfOneMountAndOneFile/exfat
+--- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile (0.05s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/apfs (0.02s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/exfat (0.03s)
+=== RUN   TestTheMarkToLookAgainIsForgotten
+--- PASS: TestTheMarkToLookAgainIsForgotten (1.00s)
+=== RUN   TestAnOpeningNamesItsSystem
+--- PASS: TestAnOpeningNamesItsSystem (0.00s)
+=== RUN   TestACreateThatNamesASizeSetsItAndNothingElse
+--- PASS: TestACreateThatNamesASizeSetsItAndNothingElse (0.01s)
+=== RUN   TestACreateThatNamesASizeIsRefusedForAReadOnlyFile
+--- PASS: TestACreateThatNamesASizeIsRefusedForAReadOnlyFile (0.00s)
+=== RUN   TestAnExclusiveCreateIsReallyExclusive
+--- PASS: TestAnExclusiveCreateIsReallyExclusive (0.00s)
+=== RUN   TestACallSentAgainOverANewStreamGetsItsFirstAnswer
+--- PASS: TestACallSentAgainOverANewStreamGetsItsFirstAnswer (0.03s)
+=== RUN   TestAHandleStaysGoodAfterTheProgramStartsAgain
+=== RUN   TestAHandleStaysGoodAfterTheProgramStartsAgain/apfs
+=== RUN   TestAHandleStaysGoodAfterTheProgramStartsAgain/exfat
+--- PASS: TestAHandleStaysGoodAfterTheProgramStartsAgain (0.03s)
+    --- PASS: TestAHandleStaysGoodAfterTheProgramStartsAgain/apfs (0.01s)
+    --- PASS: TestAHandleStaysGoodAfterTheProgramStartsAgain/exfat (0.01s)
+=== RUN   TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain
+=== RUN   TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain/apfs
+=== RUN   TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain/exfat
+--- PASS: TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain (0.01s)
+    --- PASS: TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain/apfs (0.00s)
+    --- PASS: TestARenamedFileThatWasLookedUpStaysGoodAfterTheProgramStartsAgain/exfat (0.01s)
+=== RUN   TestOnADiskWithLastingNumbersARenamedFolderKeepsItsFilesHandles
+--- PASS: TestOnADiskWithLastingNumbersARenamedFolderKeepsItsFilesHandles (0.01s)
+=== RUN   TestForgedAndStaleHandlesNameNothing
+=== RUN   TestForgedAndStaleHandlesNameNothing/apfs
+=== RUN   TestForgedAndStaleHandlesNameNothing/ext4
+=== RUN   TestForgedAndStaleHandlesNameNothing/exfat
+--- PASS: TestForgedAndStaleHandlesNameNothing (0.07s)
+    --- PASS: TestForgedAndStaleHandlesNameNothing/apfs (0.02s)
+    --- PASS: TestForgedAndStaleHandlesNameNothing/ext4 (0.02s)
+    --- PASS: TestForgedAndStaleHandlesNameNothing/exfat (0.02s)
+=== RUN   TestNothingLeadsOutOfTheSharedFolder
+--- PASS: TestNothingLeadsOutOfTheSharedFolder (0.00s)
+=== RUN   TestAFileItsOwnerMadeReadOnlyCanStillBeWritten
+--- PASS: TestAFileItsOwnerMadeReadOnlyCanStillBeWritten (0.01s)
+=== RUN   TestAFolderThatIsGoneGivesErrorsAndComesBack
+--- PASS: TestAFolderThatIsGoneGivesErrorsAndComesBack (0.00s)
+=== RUN   TestANewFolderIsMadeOnlyWhenItIsShared
+--- PASS: TestANewFolderIsMadeOnlyWhenItIsShared (0.00s)
+=== RUN   TestAnotherDiskIsNeverServedInItsPlace
+=== RUN   TestAnotherDiskIsNeverServedInItsPlace/ext4
+=== RUN   TestAnotherDiskIsNeverServedInItsPlace/exfat
+--- PASS: TestAnotherDiskIsNeverServedInItsPlace (0.00s)
+    --- PASS: TestAnotherDiskIsNeverServedInItsPlace/ext4 (0.00s)
+    --- PASS: TestAnotherDiskIsNeverServedInItsPlace/exfat (0.00s)
+=== RUN   TestAFolderTheProgramMayNotListIsNotAllowed
+--- PASS: TestAFolderTheProgramMayNotListIsNotAllowed (0.00s)
+=== RUN   TestAFolderCanBeEmptiedWhileItIsListed
+--- PASS: TestAFolderCanBeEmptiedWhileItIsListed (0.06s)
+=== RUN   TestRenameAndLinksWorkAsOnADisk
+--- PASS: TestRenameAndLinksWorkAsOnADisk (0.01s)
+PASS
+exit 0 internal/nfs
+=== internal/share
+=== RUN   TestARenamedFileKeepsANumberThatNoOtherFileGets
+--- PASS: TestARenamedFileKeepsANumberThatNoOtherFileGets (0.02s)
+=== RUN   TestTheNumberOfARemovedFileIsNotGivenAgain
+--- PASS: TestTheNumberOfARemovedFileIsNotGivenAgain (0.00s)
+=== RUN   TestAFileReplacedOnTheStorageComputerIsTheOneReadAndWritten
+--- PASS: TestAFileReplacedOnTheStorageComputerIsTheOneReadAndWritten (0.01s)
+=== RUN   TestAFileThatLosesOneOfItsNamesStillReachesTheDisk
+=== RUN   TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_last
+=== RUN   TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_follow_names
+--- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk (0.02s)
+    --- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_last (0.01s)
+    --- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_follow_names (0.01s)
+=== RUN   TestAFileRenamedOverThatHasAnotherNameStillReachesTheDisk
+--- PASS: TestAFileRenamedOverThatHasAnotherNameStillReachesTheDisk (0.01s)
+=== RUN   TestARemovedFileWaitsForNothing
+--- PASS: TestARemovedFileWaitsForNothing (0.00s)
+PASS
+exit 0 internal/share
+=== internal/xdr
+=== RUN   TestARecordIsReadWhole
+--- PASS: TestARecordIsReadWhole (0.00s)
+=== RUN   TestARecordThatIsTooLargeIsNotRead
+--- PASS: TestARecordThatIsTooLargeIsNotRead (0.00s)
+=== RUN   TestAValueThatIsNotThereFailsTheRead
+--- PASS: TestAValueThatIsNotThereFailsTheRead (0.00s)
+=== RUN   TestAFailedReplyHasTheShapeOfItsCall
+--- PASS: TestAFailedReplyHasTheShapeOfItsCall (0.00s)
+PASS
+exit 0 internal/xdr
+=== the program itself
+autobyteus-file-server: usage: autobyteus-file-server check <folder> | disks | share --socket <path> [--make] | door --socket <path> | look <path> | version

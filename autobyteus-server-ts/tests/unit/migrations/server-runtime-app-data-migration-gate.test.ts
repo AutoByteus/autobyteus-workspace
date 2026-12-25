@@ -36,8 +36,10 @@ const mocks = vi.hoisted(() => {
     // autobyteus-638: the running runs are taken after the busy record, recorded, and restored after the wake.
     runningRuns: {
       recorder: { startSession: vi.fn(), record: vi.fn(async () => undefined) },
-      restorer: { take: vi.fn(async () => undefined), restore: vi.fn(async () => ({ restored: 0, skipped: 0, failed: 0 })) },
+      restorer: { take: vi.fn(async () => undefined) },
     },
+    // autobyteus-834: decides when the woken and the running runs come back; its waits end at shutdown.
+    runsBack: { run: vi.fn(async () => undefined), stop: vi.fn() },
   };
   // autobyteus-524 FU-007: the shutdown cleanup ends the studio's file watches for the exit before the close.
   const stopFileWatchesForProcessExit = vi.fn();
@@ -249,20 +251,18 @@ describe("Studio app-data migration startup", () => {
       expect(mocks.buildStudioServer.mock.invocationCallOrder[0]).toBeLessThan(resumer.takePreviousSession.mock.invocationCallOrder[0]!);
       expect(resumer.takePreviousSession.mock.invocationCallOrder[0]).toBeLessThan(recorder.startSession.mock.invocationCallOrder[0]!);
       expect(recorder.startSession.mock.invocationCallOrder[0]).toBeLessThan(mocks.removeEmptyNeverStartedRuns.mock.invocationCallOrder[0]!);
-      expect(resumer.resumeAfterRestart).toHaveBeenCalledExactlyOnceWith(await resumer.takePreviousSession.mock.results[0]!.value);
+      const { runsBack } = mocks.restartResume;
+      expect(runsBack.run).toHaveBeenCalledExactlyOnceWith(await resumer.takePreviousSession.mock.results[0]!.value);
       expect(mocks.lifecycle.recoverAfterListen.mock.invocationCallOrder[0])
-        .toBeLessThan(resumer.resumeAfterRestart.mock.invocationCallOrder[0]!);
-      expect(resumer.resumeAfterRestart.mock.invocationCallOrder[0])
+        .toBeLessThan(runsBack.run.mock.invocationCallOrder[0]!);
+      expect(runsBack.run.mock.invocationCallOrder[0])
         .toBeLessThan(mocks.scheduleStudioBackgroundTasks.mock.invocationCallOrder[0]!);
       expect(mocks.restartResume.recorder.record).not.toHaveBeenCalled();
-      // autobyteus-638: the running runs are taken after the busy record and before either recorder starts; they are
-      // restored after the wake has finished.
+      // autobyteus-638: the running runs are taken after the busy record and before either recorder starts.
       const { recorder: runningRecorder, restorer } = mocks.restartResume.runningRuns;
       expect(resumer.takePreviousSession.mock.invocationCallOrder[0]).toBeLessThan(restorer.take.mock.invocationCallOrder[0]!);
       expect(restorer.take.mock.invocationCallOrder[0]).toBeLessThan(recorder.startSession.mock.invocationCallOrder[0]!);
       expect(restorer.take.mock.invocationCallOrder[0]).toBeLessThan(runningRecorder.startSession.mock.invocationCallOrder[0]!);
-      await vi.waitFor(() => expect(restorer.restore).toHaveBeenCalledOnce());
-      expect(resumer.resumeAfterRestart.mock.invocationCallOrder[0]).toBeLessThan(restorer.restore.mock.invocationCallOrder[0]!);
       expect(runningRecorder.record).not.toHaveBeenCalled();
       expect(mocks.scheduleStudioBackgroundTasks).toHaveBeenCalledTimes(1);
       expect(mocks.closeSecretVault).not.toHaveBeenCalled();
@@ -372,6 +372,8 @@ describe("Studio app-data migration startup", () => {
         expect(mocks.buildStudioServer).not.toHaveBeenCalled(); expect(mocks.shutdownPrisma).toHaveBeenCalledOnce();
       } else {
         expect(mocks.app.close).toHaveBeenCalledOnce(); expect(mocks.shutdownPrisma).not.toHaveBeenCalled();
+        // autobyteus-834: the waits for shared folders end with the node.
+        expect(mocks.restartResume.runsBack.stop).toHaveBeenCalledOnce();
         // autobyteus-285: the busy runs are recorded before the close interrupts anything.
         expect(mocks.restartResume.recorder.record).toHaveBeenCalledOnce();
         expect(mocks.restartResume.recorder.record.mock.invocationCallOrder[0])
@@ -389,7 +391,7 @@ describe("Studio app-data migration startup", () => {
         expect(mocks.stopFileWatchesForProcessExit.mock.invocationCallOrder[0])
           .toBeLessThan(mocks.app.close.mock.invocationCallOrder[0]!);
       }
-      if (phase !== 'background') expect(mocks.restartResume.resumer.resumeAfterRestart).not.toHaveBeenCalled();
+      if (phase !== 'background') expect(mocks.restartResume.runsBack.run).not.toHaveBeenCalled();
       expect(process.exit).toHaveBeenCalledWith(0);
       expect(mocks.terminateServerProcessTree).toHaveBeenCalledOnce();
       if (phase !== 'background') expect(mocks.scheduleStudioBackgroundTasks).not.toHaveBeenCalled();

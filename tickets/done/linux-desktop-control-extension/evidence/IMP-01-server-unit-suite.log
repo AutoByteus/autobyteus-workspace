@@ -1,0 +1,84 @@
+Check: IMP-01
+Command: pnpm -C autobyteus-server-ts test:unit; then the failed files alone, and on the base
+Commit: core 833b79e6de (run on its staged tree; base 3060fe3960)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+--- whole suite on the branch (full log: <scratch>/logs/server-unit.log, not committed) ---
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains referrer markers when a cross-candidate token dependency fails, including cycles
+ FAIL  tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts > 20261018_append_only_message_logs_v1 > with task-agent-own-run in real runner order > own-run fails in start 1 after ours converted its waiting run's log, and its retry in start 2 reads the converted log; every task agent's log is complete (F-PENDING-OWN-RUN)
+ FAIL  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > moves encoded and hashed folders to short names, keeps runtime/ in place, adds workspace/, and records each once
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > normalizes direct-upgrade rows before validation, current persistence, and atomic cleanup
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > consolidates released Claude SDK ledger readings as unavailable and keeps other runtimes' readings (DEC-005)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > rolls back an injected cleanup failure and succeeds through the same ordinary retry
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > returns deleted source pages to SQLite's freelist without shrinking or vacuuming the file
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > imports later JSON integers after four leading NULLs in the same real Prisma batch
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > rejects 'JSON real' and rolls the real migration transaction back
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > rejects 'JSON text' and rolls the real migration transaction back
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > rejects 'JSON object' and rolls the real migration transaction back
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > rejects 'negative JSON integer' and rolls the real migration transaction back
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+ FAIL  tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > projects old binding and producer supersets, then dispatches and acknowledges them
+ FAIL  tests/unit/application-orchestration/application-run-control-service.test.ts > ApplicationRunControlService (autobyteus-732, Stop and Enter) > dispatch holds a stopped app's events without counting an attempt, and sends them after Enter
+ FAIL  tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts > Step 1 order gate on each runtime's real backend (autobyteus-688 C-3) > Claude (its fake SDK session): a person's message at its turn's start, a teammate's message appended to the running turn
+ FAIL  tests/unit/file-explorer/watcher/chokidar-watcher-runtime-links.test.ts > ChokidarWatcherRuntime with followSymbolicLinks: false > reports a change in the folder and never one inside a linked folder's target
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > drains a short command and a long last write before ended; retains at most 64 KiB
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > lets another window finish a command after the first detaches
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on timeout
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on closed
+ FAIL  tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts > token meter context readings migration (D-7, DEC-005) > adds the threshold column and clears only pre-fix Claude SDK readings, leaving totals untouched
+ Test Files  12 failed | 1287 passed | 5 skipped (1304)
+      Tests  22 failed | 11633 passed | 10 skipped (11665)
+   Duration  2507.64s (transform 47.77s, setup 107.09s, import 777.36s, tests 1385.08s, environment 169ms)
+
+--- the 12 failed files alone, --no-file-parallelism, branch ---
+ FAIL  tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts > 20261018_append_only_message_logs_v1 > converts every log kind, keeps every message once with the same values, and the composed views stay equal (AC-004, AC-006)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > normalizes direct-upgrade rows before validation, current persistence, and atomic cleanup
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > consolidates released Claude SDK ledger readings as unavailable and keeps other runtimes' readings (DEC-005)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > rolls back an injected cleanup failure and succeeds through the same ordinary retry
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > returns deleted source pages to SQLite's freelist without shrinking or vacuuming the file
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > imports later JSON integers after four leading NULLs in the same real Prisma batch
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > rejects 'negative JSON integer' and rolls the real migration transaction back
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > drains a short command and a long last write before ended; retains at most 64 KiB
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > lets another window finish a command after the first detaches
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on timeout
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on closed
+ FAIL  tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts > token meter context readings migration (D-7, DEC-005) > adds the threshold column and clears only pre-fix Claude SDK readings, leaving totals untouched
+ Test Files  6 failed | 6 passed (12)
+      Tests  13 failed | 66 passed (79)
+
+--- the 6 still-failing files on the base 3060fe3960, same command ---
+ FAIL  tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts > 20261018_append_only_message_logs_v1 > converts every log kind, keeps every message once with the same values, and the composed views stay equal (AC-004, AC-006)
+ FAIL  tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts > 20261018_append_only_message_logs_v1 > with task-agent-own-run in real runner order > own-run fails in start 1 after ours converted its waiting run's log, and its retry in start 2 reads the converted log; every task agent's log is complete (F-PENDING-OWN-RUN)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > normalizes direct-upgrade rows before validation, current persistence, and atomic cleanup
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > consolidates released Claude SDK ledger readings as unavailable and keeps other runtimes' readings (DEC-005)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > rolls back an injected cleanup failure and succeeds through the same ordinary retry
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > returns deleted source pages to SQLite's freelist without shrinking or vacuuming the file
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > drains a short command and a long last write before ended; retains at most 64 KiB
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > lets another window finish a command after the first detaches
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on timeout
+ FAIL  tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts > waits for the command group on closed
+ FAIL  tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts > token meter context readings migration (D-7, DEC-005) > adds the threshold column and clears only pre-fix Claude SDK readings, leaving totals untouched
+ Test Files  5 failed | 1 passed (6)
+      Tests  12 failed | 22 passed (34)
+
+--- the one file that passed on the base and timed out twice on the branch, alone ---
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts (8 tests) 34219ms
+     ✓ imports later JSON integers after four leading NULLs in the same real Prisma batch  4382ms
+     ✓ rejects 'JSON real' and rolls the real migration transaction back  4174ms
+     ✓ rejects 'JSON text' and rolls the real migration transaction back  4319ms
+     ✓ rejects 'JSON true' and rolls the real migration transaction back  4277ms
+     ✓ rejects 'JSON array' and rolls the real migration transaction back  4278ms
+     ✓ rejects 'JSON object' and rolls the real migration transaction back  4144ms
+     ✓ rejects 'negative JSON integer' and rolls the real migration transaction back  4236ms
+     ✓ rejects 'integer above SafeInt' and rolls the real migration transaction back  4405ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+--- cause check ---
+Sign-in terminal (4 tests): node-pty is not compiled here because this host has no make/g++ (install log: "gyp ERR! stack Error: not found: make"). Environment, not a test defect.
+The other 5 files that failed alone, --testTimeout=60000 (branch):
+ Test Files  5 passed (5)
+      Tests  30 passed (30)

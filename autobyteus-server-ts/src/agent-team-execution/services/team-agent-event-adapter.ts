@@ -27,18 +27,6 @@ export const toTeamAgentEvent = (
   if (execution.root.rootSubjectKind !== "agent_team") {
     throw new Error("A Team presentation event requires an AgentTeam root identity.");
   }
-  if (event.eventType === "TOKEN_USAGE_UPDATED") {
-    const summary = event.details.runSummaryAfterEvent;
-    return Object.freeze({
-      ...event,
-      details: Object.freeze({
-        ...event.details,
-        runSummaryAfterEvent: summary
-          ? Object.freeze({ ...summary, root_team_run_id: execution.root.rootRunId })
-          : null,
-      }),
-    });
-  }
   return event as TeamAgentEvent;
 };
 

@@ -22,7 +22,10 @@
  * NATIVE_COMPACTION_METER_E2E_STEP_TIMEOUT_MS (default 900000), NATIVE_COMPACTION_METER_E2E_EVIDENCE_DIR.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
 import { NativeRuntimeLiveHarness, type WsMessage } from "../../helpers/native-runtime-live-harness.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 
 const PROVIDER = process.env.NATIVE_COMPACTION_METER_E2E_PROVIDER?.trim().toUpperCase() || "DEEPSEEK";
@@ -35,18 +38,20 @@ const describeLive = ENABLED ? describe : describe.skip;
 const dataTurn = (label: string) => `Data dump ${label}. Do not analyze it. Reply with exactly: OK ${label}\n` +
   Array.from({ length: 320 }, (_, i) =>
     `Record ${label}-${i}: the quick brown fox ${i * 7} jumps over lazy dog ${i * 13}; checksum ${(i * 2654435761) % 1000003}.`).join("\n");
-const usageFrames = (frames: WsMessage[]) => frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED");
-const summaryOf = (frame: WsMessage) => frame.payload.run_summary_after_event as Record<string, any>;
-const num = (value: unknown): number | null => typeof value === "number" && Number.isFinite(value) ? value : null;
+type Usage = { frame: WsMessage; usage: TokenUsageUpdatedPayload };
+const isAgentCall = ({ usage }: Usage) => usage.ingestion_kind === "autobyteus_llm_phase";
+const summaryOf = ({ usage }: Usage) => usage.run_summary_after_event!;
 
 describeLive(`Native compaction keeps the Token Meter reading until the next call (live, ${PROVIDER})`, () => {
   const harness = new NativeRuntimeLiveHarness({ evidenceDir: process.env.NATIVE_COMPACTION_METER_E2E_EVIDENCE_DIR?.trim() || null,
     stepTimeoutMs: STEP_TIMEOUT_MS, tempPrefix: "native-compaction-meter" });
   const changed = new Set<string>();
+  const recordedUsage = watchRecordedUsage();
   const setSetting = async (key: string, value: string) => { changed.add(key); await harness.updateServerSetting(key, value); };
 
   beforeAll(async () => { await harness.start(); }, 180_000);
   afterAll(async () => {
+    recordedUsage.stop();
     for (const key of changed) await harness.deleteServerSetting(key);
     await harness.stop();
   }, 180_000);
@@ -61,12 +66,15 @@ describeLive(`Native compaction keeps the Token Meter reading until the next cal
       "You are a terse assistant. Follow the user's reply instructions exactly. Do not use tools.", []);
     const session = await harness.startRun(definitionId, model.modelIdentifier, null);
 
+    /** The run's usage reports whose live event lies in this part of the stream. */
+    const usageIn = (from: number, to = Infinity): Usage[] => recordedUsage.withFrames(session.runId, session.frames)
+      .filter(({ frame }) => { const index = session.frames.indexOf(frame); return index >= from && index < to; });
+
     for (const label of ["ONE", "TWO"]) {
       const turn = await harness.runTurn(session, `T-${label}`, dataTurn(label));
       expect(turn.error, JSON.stringify(turn.error?.payload ?? null)).toBeNull();
     }
-    const lastAgentCall = usageFrames(session.frames).filter((frame) => frame.payload.ingestion_kind === "autobyteus_llm_phase").at(-1)!;
-    const observedPrompt = num(lastAgentCall.payload.latest_prompt_tokens)!;
+    const observedPrompt = usageIn(0).filter(isAgentCall).at(-1)!.usage.latest_prompt_tokens!;
     expect(observedPrompt).toBeGreaterThan(0);
     await setSetting("AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE", String(maxOutput + 256 + 4 * observedPrompt));
     await setSetting("AUTOBYTEUS_COMPACTION_TRIGGER_RATIO", "0.2125");
@@ -79,55 +87,54 @@ describeLive(`Native compaction keeps the Token Meter reading until the next cal
       const turn = await harness.runTurn(session, `T-${label}`, `Reply with exactly: OK ${label}`);
       expect(turn.error, JSON.stringify(turn.error?.payload ?? null)).toBeNull();
       const done = completedIndex();
-      if (done >= 0 && usageFrames(session.frames.slice(done)).some((frame) => frame.payload.ingestion_kind === "autobyteus_llm_phase")) break;
+      if (done >= 0 && usageIn(done).some(isAgentCall)) break;
     }
 
     const frames = session.frames.slice(from);
     const timeline = frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" || frame.type.startsWith("COMPACTION_"))
-      .map((frame) => frame.type === "TOKEN_USAGE_UPDATED"
-        ? { usage: frame.payload.ingestion_kind, call: frame.payload.reports_model_call, prompt: frame.payload.latest_prompt_tokens,
-          tokens: frame.payload.accounting_total_tokens, count: summaryOf(frame)?.usage_report_count,
-          revision: summaryOf(frame)?.revision, summaryPrompt: summaryOf(frame)?.latest_prompt_tokens, total: summaryOf(frame)?.total_tokens }
-        : { [frame.type]: frame.payload.phase ?? frame.payload.status ?? null });
+      .map((frame) => {
+        const report = usageIn(from).find((candidate) => candidate.frame === frame);
+        if (!report) return { [frame.type]: frame.payload.phase ?? frame.payload.status ?? null };
+        const { usage } = report, after = summaryOf(report);
+        return { usage: usage.ingestion_kind, call: usage.reports_model_call, prompt: usage.latest_prompt_tokens,
+          tokens: usage.accounting_total_tokens, count: after.model_call_count, revision: after.revision,
+          summaryPrompt: after.latest_prompt_tokens, input: after.gross_input_tokens, output: after.output_tokens };
+      });
     console.info("[native compaction meter]", JSON.stringify({ model: model.modelIdentifier, maxOutput, observedPrompt, timeline }));
 
     const done = completedIndex();
     expect(done, "a native compaction completed").toBeGreaterThanOrEqual(0);
     const all = session.frames;
-    const compactionCalls = usageFrames(all.slice(from)).filter((frame) => frame.payload.ingestion_kind === "autobyteus_compaction");
+    const compactionCalls = usageIn(from).filter(({ usage }) => usage.ingestion_kind === "autobyteus_compaction");
     expect(compactionCalls.length, "the compaction summary call reaches the meter").toBeGreaterThanOrEqual(1);
     const summaryCall = compactionCalls.at(-1)!;
-    const summaryCallIndex = all.indexOf(summaryCall);
+    const summaryCallIndex = all.indexOf(summaryCall.frame);
     // D-13 relies on this order: the summary call's save precedes the completed status.
     expect(summaryCallIndex, "compaction usage precedes COMPACTION_STATUS completed").toBeLessThan(done);
-    const before = usageFrames(all.slice(0, summaryCallIndex)).at(-1)!;
-    const beforeSummary = summaryOf(before);
+    const beforeSummary = summaryOf(usageIn(0, summaryCallIndex).at(-1)!);
     const afterSummary = summaryOf(summaryCall);
     // AC-011: one more model call with its tokens; the reading is kept (D-12).
-    expect(summaryCall.payload.reports_model_call).toBe(true);
-    expect(summaryCall.payload.latest_prompt_tokens).toBeNull();
-    expect(num(summaryCall.payload.accounting_total_tokens)).toBeGreaterThan(0);
+    expect(summaryCall.usage).toMatchObject({ reports_model_call: true, latest_prompt_tokens: null });
+    expect(summaryCall.usage.accounting_total_tokens).toBeGreaterThan(0);
     expect(afterSummary).toMatchObject({
-      usage_report_count: beforeSummary.usage_report_count + 1,
+      model_call_count: beforeSummary.model_call_count + 1,
       revision: beforeSummary.revision + 1,
-      total_tokens: beforeSummary.total_tokens + summaryCall.payload.accounting_total_tokens,
+      gross_input_tokens: beforeSummary.gross_input_tokens + summaryCall.usage.accounting_input_tokens!,
+      output_tokens: beforeSummary.output_tokens + summaryCall.usage.accounting_output_tokens!,
       latest_prompt_tokens: beforeSummary.latest_prompt_tokens,
       effective_context_window_tokens: beforeSummary.effective_context_window_tokens,
     });
     // No meter save lands between the summary call and the completed status, so the mark follows the summary call.
-    const between = usageFrames(all.slice(summaryCallIndex + 1, done));
-    expect(between, "no other meter save between the summary call and completed").toEqual([]);
+    expect(usageIn(summaryCallIndex + 1, done), "no other meter save between the summary call and completed").toEqual([]);
     // The agent's next call is the run's next live model call (it clears the note) and reports a smaller reading.
-    const next = usageFrames(all.slice(done)).find((frame) => frame.payload.ingestion_kind === "autobyteus_llm_phase");
+    const next = usageIn(done).find(isAgentCall);
     expect(next, "an agent call after the completed compaction").toBeTruthy();
-    expect(num(next!.payload.latest_prompt_tokens)!).toBeLessThan(num(beforeSummary.latest_prompt_tokens)!);
+    expect(next!.usage.latest_prompt_tokens!).toBeLessThan(beforeSummary.latest_prompt_tokens!);
     expect(summaryOf(next!).revision).toBeGreaterThan(afterSummary.revision);
     // The persisted summary is what the live stream ended with.
-    const last = summaryOf(usageFrames(all).at(-1)!);
-    const persisted = (await harness.gql<{ getAgentRunTokenUsageSummary: Record<string, unknown> }>(
-      "query($id: String!) { getAgentRunTokenUsageSummary(runId: $id) { usageReportCount revision totalTokens latestPromptTokens } }",
-      { id: session.runId })).getAgentRunTokenUsageSummary;
-    expect(persisted).toMatchObject({ usageReportCount: last.usage_report_count, revision: last.revision,
-      totalTokens: last.total_tokens, latestPromptTokens: last.latest_prompt_tokens });
+    const last = usageIn(0).at(-1)!.frame.payload.run_summary_after_event as Record<string, number>;
+    expect(await tokenUsageQueries((source, variables) => harness.gql(source, variables)).summaryOf(session.runId)).toMatchObject({
+      modelCallCount: last.model_call_count, revision: last.revision, grossInputTokens: last.gross_input_tokens,
+      outputTokens: last.output_tokens, latestPromptTokens: last.latest_prompt_tokens });
   }, STEP_TIMEOUT_MS * 6);
 });

@@ -1,0 +1,26 @@
+# Case: E06b
+# Command: node tools/e06.mjs (storage clock ahead)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:36:23 --- storage clock +25s from the others
+21:36:23 laptop reads connected at 0.0s mounts 1
+21:36:24 study reads connected at 0.1s mounts 1
+21:36:24 office 21:36:49 here 21:36:24
+21:36:30 laptop reads unreachable at 6.5s mounts 1
+21:36:30 study reads unreachable at 6.7s mounts 1
+21:36:32 office up after 3s at 192.168.64.22
+21:36:57 study reads connected at 33.6s mounts 1
+21:37:00 laptop reads connected at 36.7s mounts 1
+21:37:28 end of the watch 56s after the office node was up
+21:37:28 laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] folder: 18 | exit 0 | drwx------ admin
+21:37:28 study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] folder: 18 | exit 0 | drwx------ admin
+21:37:34 office 21:37:34 here 21:37:34
+21:37:34 laptop connected 0.1s after the clock was right; step: null
+21:37:34 laptop 1 | started | after-office-restart
+21:37:35 study connected 0.2s after the clock was right; step: null
+21:37:35 study 1 | started | after-office-restart
+21:37:35 office state {"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":8994709504,"sizeBytes":18253459456,"computers":["study","laptop"]}
+refused by this start: 48
+21:37:35

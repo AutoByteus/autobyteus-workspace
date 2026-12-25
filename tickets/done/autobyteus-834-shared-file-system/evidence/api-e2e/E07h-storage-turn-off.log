@@ -1,0 +1,15 @@
+# Case: E07h
+# Command: node tools/e01e.mjs (second part) and node tools/e01f.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs e834-a (office, the storage computer, kernel 7.0), e834-b (laptop, 6.8, not connected to the share at that moment); built server in each
+# Date (UTC): 2026-12-24 (04:32)
+
+04:32:08 Turn off on office: own path gone 0.0 s after Turn off was asked | ls: cannot access '/Volumes/autobyteus-files/projects': No such file or directory | programs: 0
+04:32:08 laptop row while off: available
+04:32:09 Turn on: office share ok | lrwxrwxrwx 1 root root 27 Dec 24 04:32 /Volumes/autobyteus-files/projects -> /home/admin/j/real-projects
+
+--- the offer on the other computer
+04:32:22 laptop row before: available
+04:32:28 laptop row 5.4 s after Turn off: ended
+04:32:28 laptop row at the end of the watch (5.4 s): ended
+04:32:33 Turn on: laptop lists it again as available

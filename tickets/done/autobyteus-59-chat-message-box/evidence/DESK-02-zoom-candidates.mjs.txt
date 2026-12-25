@@ -1,0 +1,51 @@
+// Temporary: in the real page, at each zoom step, set the box's height by other sums and see whether a scrollbar remains.
+// Nothing in the repository changes; the page's own grow() is overridden after it has run.
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { openChat, reloadPage } from './lib.mjs';
+export default async ({ page }) => {
+  const x = (...args) => execFileSync('xdotool', args, { env: { DISPLAY: ':64' } }).toString().trim();
+  const win = x('search', '--onlyvisible', '--name', 'AutoByteus').split('\n').at(-1);
+  const key = async (k) => { x('windowfocus', win); x('key', k); await page.waitForTimeout(900); };
+  await key('ctrl+0');
+  await page.getByText('Box fixed', { exact: true }).first().click();
+  await page.waitForTimeout(1500);
+  const tried = {};
+  for (const [name, k, n] of [['100', '', 0], ['out1', 'ctrl+minus', 1], ['out2', 'ctrl+minus', 2], ['out3', 'ctrl+minus', 3], ['out4', 'ctrl+minus', 4], ['in1', 'ctrl+plus', 1], ['in2', 'ctrl+plus', 2], ['in3', 'ctrl+plus', 3], ['in4', 'ctrl+plus', 4], ['in5', 'ctrl+plus', 5]]) {
+    await key('ctrl+0'); for (let i = 0; i < n; i += 1) await key(k);
+    await reloadPage(page);
+    const frame = await openChat(page);
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    await input.click();
+    const zoom = await page.evaluate(() => +devicePixelRatio.toFixed(3));
+    for (let lines = 0; lines <= 6; lines += 1) {
+      if (lines > 1) await page.keyboard.press('Shift+Enter');
+      if (lines > 0) await page.keyboard.type(`line ${lines}`);
+      await page.waitForTimeout(100);
+      const result = await input.evaluate((box) => {
+        const s = getComputedStyle(box);
+        const bt = parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
+        const bl = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+        const measureNow = () => ({ h: +box.getBoundingClientRect().height.toFixed(2), bar: +(box.offsetWidth - box.clientWidth - bl).toFixed(2) });
+        const was = box.style.height;
+        const auto = () => { box.style.height = 'auto'; return { scroll: box.scrollHeight, offset: box.offsetHeight, client: box.clientHeight }; };
+        const set = (px) => { box.style.height = `${Math.min(px, 168)}px`; return measureNow(); };
+        const out = { current: measureNow() };
+        let a = auto(); out.ceilComputedBorder = set(Math.ceil(a.scroll + bt));
+        a = auto(); out.currentPlus1 = set(a.scroll + a.offset - a.client + 1);
+        a = auto(); set(a.scroll + a.offset - a.client); box.style.overflowY = 'hidden'; out.hiddenBelowLimit = measureNow(); box.style.overflowY = '';
+        box.style.height = was;
+        return out;
+      });
+      for (const [how, m] of Object.entries(result)) {
+        const t = (tried[how] ??= { bars: [], heights: {} });
+        if (m.bar >= 2) t.bars.push(`${zoom}/${lines}L`);
+        t.heights[`${zoom}/${lines}L`] = m.h;
+      }
+    }
+    await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace');
+  }
+  await key('ctrl+0');
+  for (const [how, t] of Object.entries(tried)) console.log(`${how.padEnd(20)} scrollbar in ${t.bars.length} of 70: ${t.bars.join(' ')} | at 100 %: ${[0, 1, 2, 3].map((l) => t.heights[`1/${l}L`]).join(',')}`);
+  fs.writeFileSync('/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e/logs/desk-zoom-candidates.json', JSON.stringify(tried, null, 1));
+};

@@ -1,0 +1,237 @@
+diff --git a/cmd/autobyteus-file-server/main.go b/cmd/autobyteus-file-server/main.go
+index 8753b3a..4a29b15 100644
+--- a/cmd/autobyteus-file-server/main.go
++++ b/cmd/autobyteus-file-server/main.go
+@@ -18,6 +18,7 @@ import (
+ 	"net"
+ 	"os"
+ 	"os/signal"
++	"runtime"
+ 	"syscall"
+ 	"time"
+ 
+@@ -209,7 +210,7 @@ func serveDoor(socket string, in io.Reader, out io.Writer) error {
+ 		return err
+ 	}
+ 	defer cancel()
+-	local, err := door.New(settings.Token)
++	local, err := door.New(settings.Token, keepAnswers())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -227,3 +228,14 @@ func serveDoor(socket string, in io.Reader, out io.Writer) error {
+ 	<-ctx.Done()
+ 	return nil
+ }
++
++// keepAnswers: only macOS asks again at every read.
++func keepAnswers() time.Duration {
++	if keep, err := time.ParseDuration(os.Getenv("PROBE_KEEP")); err == nil {
++		return keep
++	}
++	if runtime.GOOS == "darwin" {
++		return 50 * time.Millisecond
++	}
++	return 0
++}
+diff --git a/internal/door/door.go b/internal/door/door.go
+index 4e31b05..ce4fd71 100644
+--- a/internal/door/door.go
++++ b/internal/door/door.go
+@@ -34,16 +34,17 @@ type Door struct {
+ 	listener net.Listener
+ 	stop     chan struct{}
+ 
+-	mu      sync.Mutex
+-	room    *sync.Cond // signalled when less is on its way
+-	stream  *link      // nil while there is none
+-	lostAt  time.Time  // since when calls have had no answer; zero while they have
+-	pending map[uint32]*call
+-	numbers map[clientCall]uint32
+-	next    uint32
+-	waiting int // bytes on their way
+-	mounted bool
+-	closed  bool
++	mu       sync.Mutex
++	room     *sync.Cond // signalled when less is on its way
++	stream   *link      // nil while there is none
++	lostAt   time.Time  // since when calls have had no answer; zero while they have
++	pending  map[uint32]*call
++	numbers  map[clientCall]uint32
++	next     uint32
++	waiting  int // bytes on their way
++	mounted  bool
++	repeated repeated
++	closed   bool
+ }
+ 
+ // client is one connection of the operating system.
+@@ -63,14 +64,16 @@ func (c *client) send(record []byte) {
+ type clientCall struct{ program, xid uint32 }
+ 
+ type call struct {
+-	from   *client
+-	header xdr.Call // for the answer of a failure
+-	record []byte   // with the door's number, to be sent again
+-	weight int
++	from     *client
++	header   xdr.Call // for the answer of a failure
++	record   []byte   // with the door's number, to be sent again
++	weight   int
++	question []byte // what was asked, for a call that may be asked again at once
++	changes  uint64 // how many changes had been sent before it
+ }
+ 
+ // New opens a door on the loopback address. The operating system mounts it with the token, once.
+-func New(token string) (*Door, error) {
++func New(token string, keep time.Duration) (*Door, error) {
+ 	if len(token) < 16 {
+ 		return nil, errors.New("the token is too short")
+ 	}
+@@ -81,6 +84,7 @@ func New(token string) (*Door, error) {
+ 	d := &Door{
+ 		token: token, hold: holdFor, listener: listener, stop: make(chan struct{}),
+ 		lostAt: time.Now(), pending: map[uint32]*call{}, numbers: map[clientCall]uint32{},
++		repeated: repeated{keep: keep, answers: map[string]answer{}},
+ 	}
+ 	d.room = sync.NewCond(&d.mu)
+ 	return d, nil
+@@ -166,6 +170,9 @@ func (d *Door) answers(stream *link) {
+ 		d.mu.Lock()
+ 		c := d.take(number)
+ 		d.lostAt = time.Time{}
++		if c != nil {
++			d.repeated.answered(c, record)
++		}
+ 		d.mu.Unlock()
+ 		if c != nil {
+ 			xdr.SetXID(record, c.header.XID)
+@@ -246,15 +253,23 @@ func (d *Door) forward(from *client, header xdr.Call, record []byte) []byte {
+ 		d.pending[number].from = from // sent again by the operating system: the first one is on its way
+ 		return nil
+ 	}
++	if reply := d.repeated.find(header, record); reply != nil {
++		return reply
++	}
+ 	if d.stream == nil && time.Since(d.lostAt) > d.hold {
+ 		return xdr.Failure(header, xdr.StatusIO)
+ 	}
+ 	d.next++
+ 	number := d.next
+ 	weight := len(record) + answerSize(header)
++	var question []byte
++	if d.repeated.keep > 0 && isQuestion(header) {
++		question = append(question, record[4:]...)
++	}
++	d.repeated.sent(header)
+ 	header.Args, header.Credential = nil, nil
+ 	xdr.SetXID(record, number)
+-	d.pending[number] = &call{from: from, header: header, record: record, weight: weight}
++	d.pending[number] = &call{from: from, header: header, record: record, weight: weight, question: question, changes: d.repeated.changes}
+ 	d.numbers[key] = number
+ 	d.waiting += weight
+ 	if d.stream != nil {
+@@ -303,7 +318,11 @@ func (d *Door) sweep() {
+ 			}
+ 			slices.Sort(numbers)
+ 			for _, number := range numbers {
+-				failed = append(failed, d.take(number))
++				c := d.take(number)
++				if isChange(c.header) {
++					d.repeated.changing--
++				}
++				failed = append(failed, c)
+ 			}
+ 		}
+ 		d.mu.Unlock()
+diff --git a/internal/door/repeated.go b/internal/door/repeated.go
+new file mode 100644
+index 0000000..f84ee47
+--- /dev/null
++++ b/internal/door/repeated.go
+@@ -0,0 +1,85 @@
++package door
++
++import (
++	"time"
++
++	"github.com/AutoByteus/autobyteus-file-server/internal/xdr"
++)
++
++// repeated answers a question about one file that the operating system asked a moment ago. macOS, told to remember no
++// files, asks it at every single read of a program: without this a large file read in small pieces takes a journey to
++// the storage computer per piece. The time is far shorter than anything a person or an agent does between two looks.
++//
++// Nothing is answered from here once this computer has sent a change: the system would take back its own work.
++type repeated struct {
++	keep     time.Duration // 0: nothing is remembered
++	answers  map[string]answer
++	changes  uint64 // how many changes have been sent
++	changing int    // changes without an answer yet
++}
++
++type answer struct {
++	record []byte
++	until  time.Time
++}
++
++const procedureGetAttributes = 1
++
++// asksOnly names the calls that change nothing: all others count as changes.
++var asksOnly = map[uint32]bool{0: true, 1: true, 3: true, 4: true, 5: true, 6: true, 16: true, 17: true, 18: true, 19: true, 20: true}
++
++func isQuestion(header xdr.Call) bool {
++	return header.Program == xdr.ProgramNFS && header.Procedure == procedureGetAttributes
++}
++
++func isChange(header xdr.Call) bool {
++	return header.Program == xdr.ProgramNFS && !asksOnly[header.Procedure]
++}
++
++// find gives the answer to a call, with that call's number, if the same call by the same account was answered just now.
++func (r *repeated) find(header xdr.Call, record []byte) []byte {
++	if r.keep == 0 || !isQuestion(header) {
++		return nil
++	}
++	a, ok := r.answers[string(record[4:])]
++	if !ok || time.Now().After(a.until) {
++		return nil
++	}
++	reply := append([]byte(nil), a.record...)
++	xdr.SetXID(reply, header.XID)
++	return reply
++}
++
++// sent notes a call that goes to the storage computer.
++func (r *repeated) sent(header xdr.Call) {
++	if isChange(header) {
++		r.changes++
++		r.changing++
++		clear(r.answers)
++	}
++}
++
++// answered notes the answer of a call that was sent when there had been `changes` changes.
++func (r *repeated) answered(c *call, reply []byte) {
++	if isChange(c.header) {
++		r.changing--
++		return
++	}
++	if r.keep == 0 || !isQuestion(c.header) || r.changing > 0 || r.changes != c.changes || !succeeded(reply) {
++		return
++	}
++	now := time.Now()
++	if len(r.answers) > 1024 {
++		clear(r.answers)
++	}
++	r.answers[string(c.question)] = answer{append([]byte(nil), reply...), now.Add(r.keep)}
++}
++
++// succeeded: the status follows the six words of an accepted reply.
++func succeeded(reply []byte) bool {
++	r := xdr.NewReader(reply)
++	for range 5 {
++		r.Uint32()
++	}
++	return r.Uint32() == 0 && r.Uint32() == 0 && r.OK()
++}

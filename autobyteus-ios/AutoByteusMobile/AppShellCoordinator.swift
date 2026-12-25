@@ -18,6 +18,8 @@ final class AppShellCoordinator: NodeConnectionScreens {
     }()
 
     private weak var currentStart: StartViewController?
+    private let addedNodes = AddedNodeOffer(source: AppShellCoordinator.makeAddedNodeFinder())
+    private var wasInBackground = false
 
     init(window: UIWindow) {
         self.window = window
@@ -44,6 +46,18 @@ final class AppShellCoordinator: NodeConnectionScreens {
         return ConnectionValidator()
     }
 
+    /// The finder asks the computer at its fixed address on the VPN. Debug builds, which the simulator UI tests run, may
+    /// name a stand-in with `AUTOBYTEUS_UI_TEST_VPN_NODE`: a simulator has the Mac's interfaces, so it can't have the
+    /// VPN's address without changing the Mac's network.
+    nonisolated private static func makeAddedNodeFinder() -> AddedNodeFinder {
+        #if DEBUG
+        if let origin = ProcessInfo.processInfo.environment["AUTOBYTEUS_UI_TEST_VPN_NODE"], !origin.isEmpty {
+            return AddedNodeFinder(addresses: { ["10.94.0.2"] }, origin: origin)
+        }
+        #endif
+        return AddedNodeFinder()
+    }
+
     /// Opening the app opens the last used node (as Android, REQ-013); otherwise the start screen. The demo is never
     /// reopened: a cold launch after it starts here (REQ-006).
     func start() {
@@ -61,6 +75,21 @@ final class AppShellCoordinator: NodeConnectionScreens {
             flow.open(saved)
         } else {
             showStart()
+        }
+    }
+
+    func didEnterBackground() {
+        wasInBackground = true
+    }
+
+    /// Back from another app, such as WireGuard, where the VPN was just switched on (autobyteus-945). Not the launch,
+    /// which also enters the foreground: the list it shows has looked already.
+    func willEnterForeground() {
+        guard wasInBackground else { return }
+        wasInBackground = false
+        let root = window.rootViewController
+        if let list = root as? StartViewController ?? root?.presentedViewController as? StartViewController {
+            lookForAddedNode(on: list)
         }
     }
 
@@ -99,6 +128,7 @@ final class AppShellCoordinator: NodeConnectionScreens {
         let start = makeStart(switchMode: false)
         setRoot(start)
         checkReachability(of: start)
+        lookForAddedNode(on: start)
     }
 
     /// The Switch node list over the open page (the page's node sheet, bridge `showNodeList`): back returns to the page.
@@ -107,6 +137,19 @@ final class AppShellCoordinator: NodeConnectionScreens {
         list.modalPresentationStyle = .fullScreen
         shell.present(list, animated: true)
         checkReachability(of: list)
+        lookForAddedNode(on: list)
+    }
+
+    private func lookForAddedNode(on list: StartViewController) {
+        addedNodes.look { [weak list] state in list?.showAddedNode(state) }
+    }
+
+    /// The tap on the computer found on the VPN: its pairing link, then what a scanned code does.
+    private func connectAddedNode(_ name: String) {
+        showConnecting(nodeName: name)
+        addedNodes.connect { [weak self] link in
+            if let link { self?.flow.connect(link, form: .scan) } else { self?.showStart() }
+        }
     }
 
     private func makeStart(switchMode: Bool, current: SavedNodeEntry? = nil) -> StartViewController {
@@ -125,7 +168,8 @@ final class AppShellCoordinator: NodeConnectionScreens {
                 onTypeAddress: { [weak self] in if let presented { self?.presentTypeAddress(prefill: "", from: presented) } },
                 onPasteLink: { [weak self] in self?.flow.connect(UIPasteboard.general.string ?? "", form: .paste) },
                 onTryDemo: { [weak self] in self?.openDemo() },
-                onBack: { presented?.dismiss(animated: true) }
+                onBack: { presented?.dismiss(animated: true) },
+                onConnectAdded: { [weak self] name in self?.connectAddedNode(name) }
             )
         )
         presented = start
@@ -200,6 +244,7 @@ final class AppShellCoordinator: NodeConnectionScreens {
     func showConnecting(nodeName: String) {
         setRoot(ConnectingViewController(nodeName: nodeName) { [weak self] in
             self?.flow.cancel()
+            self?.addedNodes.cancel()
             self?.showStart()
         })
     }

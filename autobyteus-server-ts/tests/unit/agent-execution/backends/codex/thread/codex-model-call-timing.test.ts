@@ -40,10 +40,7 @@ const createThread = (autoExecuteTools = true) => {
   });
   const updates: CodexReadyTokenUsageUpdate[] = [];
   const drain = () => {
-    for (const update of thread.getReadyTokenUsageUpdates()) {
-      updates.push(update);
-      thread.markTokenUsageUpdatePersisted(update.idempotency_key);
-    }
+    updates.push(...thread.takeReadyTokenUsageUpdates());
   };
   const notify = (atMs: number, method: string, params: Record<string, unknown>) => {
     clock = atMs;

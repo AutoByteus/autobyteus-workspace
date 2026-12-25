@@ -1,0 +1,20 @@
+# R2 E09: AC-011 with a Mac connected; 2026-12-24T14:09:47Z; script tools/e09-mac.mjs + probe8.py; the shared disk is a scsi_debug disk on the Linux 7.0 storage computer
+14:09:48 office stops sharing projects: {}
+14:09:48 the disk: /dev/sda f48f6084-e168-4651-9f8e-edf588ff107f
+14:09:48 office shares it: {}
+14:09:48 mac connects: {}
+14:09:49 before | mac state connected | on the Mac: ls: ['mine.txt'] (0.00s) | read mine.txt: on the shared disk (0.01s) | write: written (0.01s)
+14:09:58 PULL: e09 | mine.txt
+14:10:11 12 s after the pull | mac state diskAway | on the Mac: ls: EIO (0.00s) | read mine.txt: EIO (0.00s) | write: EIO (0.00s)
+14:10:11 office state: diskAway
+14:10:15 dead disk unmounted: nothing mounted | entries left under the mount point on the system disk: 0
+14:10:15 unmounted | mac state diskAway | on the Mac: ls: EIO (0.00s) | read mine.txt: EIO (0.00s) | write: EIO (0.00s)
+14:10:15 another disk at the same place: /dev/loop0
+14:10:31 15 s with the other disk | mac state diskAway | on the Mac: ls: EIO (0.00s) | read mine.txt: EIO (0.01s) | write: EIO (0.01s)
+14:10:31 on the other disk: ./work/other.txt
+14:10:34 first disk back: /dev/sda
+14:10:39 mac says connected 8.5 s after the disk was put back (includes the 3 s rescan); no click
+14:10:45 back | mac state connected | on the Mac: ls: ['e09', 'mine.txt', 'tried'] (0.00s) | read mine.txt: on the shared disk (0.00s) | write: written (0.01s)
+14:10:47 save calls after the pull 179 | errors 141 ok,EIO | first error 0.31 s after the pull | longest call 0.03 s | last call ok
+14:10:47 look calls after the pull 180 | errors 141 ok,EIO | first error 0.51 s after the pull | longest call 0.05 s | last call ok
+14:10:47 saves reported done more than 1 s before the pull: 27 | missing or wrong on the first disk: 0 []

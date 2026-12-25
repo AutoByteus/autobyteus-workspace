@@ -7,7 +7,6 @@ import { getStudioAgentOrgRunService } from "../studio-application-api-services.
 import { RunFileChangeEntryObject } from "./run-file-changes.js";
 import { getAgentOrgMemberRunViewProjectionService } from "../../../run-history/services/agent-org-member-run-view-projection-service.js";
 import { AgentOrgRunManager } from "../../../agent-org-execution/services/agent-org-run-manager.js";
-import { TokenUsageRunSummaryGraphql, toTokenUsageRunSummaryGraphql } from "./token-usage-stats.js";
 
 @InputType()
 export class AgentOrgRootLaunchConfigurationInput {
@@ -158,19 +157,6 @@ export class AgentOrgRunResolver {
     // A stopped run's open view streams too (SR-045): its view's sequence, and no open work of its own (SR-062).
     const stream = getStudioRunViewStreams().streamOf(createAgentOrgRootExecutionIdentity(orgRunId.trim()));
     return { orgRunId: orgRunId.trim(), changeSequence: stream.getCurrentChangeSequence(), hasOpenExecutionWork: false };
-  }
-
-  @Query(() => TokenUsageRunSummaryGraphql)
-  async getAgentOrgMemberTokenUsageSummary(
-    @Arg("orgRunId", () => String) orgRunId: string,
-    @Arg("memberAddress", () => String) memberAddress: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-  ): Promise<TokenUsageRunSummaryGraphql> {
-    return toTokenUsageRunSummaryGraphql(await this.memberViews.getTokenUsageSummary(
-      orgRunId,
-      memberAddress,
-      agentRunId,
-    ));
   }
 
   @Mutation(() => AgentOrgRunMutationResult)

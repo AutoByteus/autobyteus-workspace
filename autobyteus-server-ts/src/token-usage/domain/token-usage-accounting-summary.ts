@@ -1,20 +1,16 @@
-import type { CacheState } from "./token-usage-component-basis.js";
 import type { DistinctValueSummary } from "./token-usage-distinct-value-summary.js";
 import type { TokenUsageUnitPrices } from "./token-usage-unit-price-summary.js";
 
+/** The stored token figures. The total, cache misses and billable tokens follow from them. */
 export const TOKEN_USAGE_TOKEN_FIELDS = [
   "accounting_input_tokens",
-  "accounting_output_tokens",
-  "accounting_total_tokens",
   "standard_input_tokens",
-  "cache_miss_input_tokens",
   "cache_read_input_tokens",
   "cache_creation_input_tokens",
   "cache_creation_5m_input_tokens",
   "cache_creation_1h_input_tokens",
+  "accounting_output_tokens",
   "reasoning_output_tokens",
-  "billable_input_tokens",
-  "billable_output_tokens",
 ] as const;
 
 export type TokenUsageTokenField = typeof TOKEN_USAGE_TOKEN_FIELDS[number];
@@ -53,17 +49,4 @@ export interface TokenUsagePricingSummary {
   selectedPricingTierIds: DistinctValueSummary<string>;
   missingPriceDimensions: string[];
   unitPrices: TokenUsageUnitPrices;
-}
-
-/** The tight common source accepted by the one token/cost aggregate authority. */
-export interface TokenUsageAccountingSummarySource {
-  tokenTotals: TokenUsageTokenTotals;
-  costTotals: TokenUsageCostTotals;
-  cacheState: CacheState;
-  pricingSummary: TokenUsagePricingSummary;
-  usageReportCount: bigint;
-  latestObservedAt: Date;
-  observedRuntimeKinds: string[];
-  observedModelProviders: string[];
-  observedModelIdentifiers: string[];
 }

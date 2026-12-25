@@ -40,16 +40,27 @@ const world = async () => {
   tasks.addTask("T1");
   await tasks.linkNewTaskExecution({ role: "assigned", taskId: "T1", recipientAddress: "/eng", delegatedFrom: { delegatingRun: M, delegatorAgentRunId: "manager" }, execution: { teamRunId: "eng" }, teamCoordinatorAgentRunId: "designer" });
   await tasks.linkNewTaskExecution({ role: "subWork", recipientAddress: "/image_maker", delegatedFrom: { delegatingRun: E, delegatorAgentRunId: "designer" }, execution: { agentRunId: "image" } });
-  return { reader: new DelegatedRunAgentsReader(tree), tasks };
+  return { reader: new DelegatedRunAgentsReader(tree), tasks, tree };
 };
 
 describe("DelegatedRunAgentsReader (runs delegated from a run)", () => {
-  it("token totals: every agent of every run delegated from it, recursively, open or closed", async () => {
+  it("token figures: the agents of each run an agent delegated, at every depth, open or closed: one list per run", async () => {
     const w = await world();
-    expect((await w.reader.agentRunIds(M)).sort()).toEqual(["coder", "designer", "image"]);
+    const listsOf = async (agentRunId: string) => (await w.reader.agentRunIdsDelegatedBy(agentRunId)).map((ids) => [...ids].sort());
+    expect(await listsOf("manager")).toEqual([["coder", "designer"], ["image"]]);
     w.tasks.close("T1");
-    expect((await w.reader.agentRunIds(M)).sort()).toEqual(["coder", "designer", "image"]);
-    expect(await w.reader.agentRunIds(E)).toEqual(["image"]);
+    expect(await listsOf("manager")).toEqual([["coder", "designer"], ["image"]]);
+    expect(await listsOf("designer")).toEqual([["image"]]);
+    expect(await listsOf("coder")).toEqual([]);
+  });
+
+  it("token figures: a Team's own agents, and an Org's over its units, one that was removed included", async () => {
+    const w = await world();
+    expect(await w.reader.ownAgentsOf(E)).toEqual({ agentRunIds: ["designer", "coder"], teamRunIds: ["eng"] });
+    const org = new DelegatedRunAgentsReader(w.tree, { unitRunsOf: () => [E], loadContainer: async () => undefined },
+      async () => [E, { rootSubjectKind: "agent", rootRunId: "image" }]);
+    expect(await org.ownAgentsOf({ rootSubjectKind: "agent_org", rootRunId: "org" }))
+      .toEqual({ agentRunIds: ["designer", "coder", "image"], teamRunIds: ["eng"] });
   });
 
   it("past participants: the asked agents of the runs below it, at every depth (SR-072), at their own addresses", async () => {

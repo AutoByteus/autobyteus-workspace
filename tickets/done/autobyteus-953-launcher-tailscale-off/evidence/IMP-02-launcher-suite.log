@@ -1,0 +1,23 @@
+Check: IMP-02
+Command or step: python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py' (110 tests)
+Commit: 35b4cc69a1
+Environment: macOS 26.7.5, bash 3.2.57, Python 3.9.6, pwsh 7.7.1; fake Docker, unreachable DOCKER_HOST
+Date: 2026-12-25
+
+.................................................................................F............................
+======================================================================
+FAIL: test_update_follows_the_steps_to_the_result (test_public_docker_launcher_update.LauncherUpdateTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/scripts/tests/test_public_docker_launcher_update.py", line 83, in test_update_follows_the_steps_to_the_result
+    self.assertTrue(result.stdout.splitlines()[-1].startswith(
+AssertionError: False is not true : [AutoByteus Docker] autobyteus-server-0: updating to 1.5.12
+[AutoByteus Docker] autobyteus-server-0: downloading
+[AutoByteus Docker] autobyteus-server-0: restarting
+[AutoByteus Docker] autobyteus-server-0: Updated to 1.5.12.
+
+
+----------------------------------------------------------------------
+Ran 110 tests in 231.023s
+
+FAILED (failures=1)

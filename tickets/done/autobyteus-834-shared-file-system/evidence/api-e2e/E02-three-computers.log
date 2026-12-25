@@ -1,0 +1,35 @@
+# E02
+# Command: tart exec in all three VMs at once: python3 ~/j/e02.py <office|laptop|study> <run>, runs r2 r3 r4 (tools/e02.py, steps met through a barrier on the Mac)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T17:11Z
+
+## r2
+locks won: office 100, laptop 49, study 51
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 100, laptop 49, study 51
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 100, laptop 49, study 51
+study: kernel 7.0.0-44-generic: checks 555, failures 0
+## r3
+locks won: office 100, laptop 45, study 55
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 100, laptop 45, study 55
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 100, laptop 45, study 55
+study: kernel 7.0.0-44-generic: checks 555, failures 0
+## r4
+locks won: office 100, laptop 59, study 41
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 100, laptop 59, study 41
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 100, laptop 59, study 41
+study: kernel 7.0.0-44-generic: checks 555, failures 0
+
+## r1 (office won every lock before the others arrived; lock step redone from r2)
+locks won by laptop: 0
+laptop: kernel 6.8.0-155-generic: checks 155, failures 0
+locks won by office: 200
+office: kernel 7.0.0-44-generic: checks 355, failures 0
+locks won by study: 0
+study: kernel 7.0.0-44-generic: checks 155, failures 0

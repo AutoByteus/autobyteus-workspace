@@ -1,0 +1,4 @@
+API-04 | commit 9327c18eec | env -i | pnpm -C autobyteus-web test:nuxt localization --run --maxWorkers=2 | look for: 'Test Files … passed', 'Tests … passed'
+ Test Files  20 passed (20)
+      Tests  59 passed (59)
+exit 0

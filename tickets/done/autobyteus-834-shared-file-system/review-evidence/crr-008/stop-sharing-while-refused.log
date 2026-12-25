@@ -1,0 +1,115 @@
+# CRR-008: how long a refused Mac keeps the folder when the stream is already gone (AC-013)
+# built: file server 3842a84 (darwin/arm64), extensions b56bb72 (server/index.mjs). 2026-12-24
+# where: a throwaway clone of the test machine mac-c, macOS 26.6.2, deleted after; real NFS mount, real diskutil.
+# macOS's protection is off there, so the refusal is stood in as in IMP-50 (look says no, umount refuses).
+# probes: stop-sharing.mjs (run 1), stop-rounds.mjs (run 2; run 3 = the same after 'allowed', 3 rounds, after each of 3 fresh starts);
+# both are probes/build-sr013/join-mac.mjs with other cases. Times: from the press until the mount is gone on the connected Mac.
+
+== RUN 1
+macOS 26.6.2, node v24.21.0, System Integrity Protection status: disabled.
+== sharing a folder of this computer, and connecting
+== allowed, connected for 4000 ms more: Stop sharing on the storing computer
+  row: connected
+  stop sharing: mount gone after 1070 ms, returned after 31 ms
+  row: ended
+== refused, connected for 4000 ms more: Stop sharing on the storing computer
+  row: notAllowedHere
+  stop sharing: mount gone after > 15000 ms, returned after 17 ms
+  row: ended
+== refused, connected for 4000 ms more: Stop sharing on the storing computer
+  row: notAllowedHere
+  stop sharing: mount gone after 5256 ms, returned after 27 ms
+  row: ended
+== refused, connected for 6500 ms more: Stop sharing on the storing computer
+  row: notAllowedHere
+  stop sharing: mount gone after 5221 ms, returned after 12 ms
+  row: ended
+== refused, connected for 500 ms more: Stop sharing on the storing computer
+  row: notAllowedHere
+  stop sharing: mount gone after 5240 ms, returned after 24 ms
+  row: ended
+== refused, the storing computer away for 0 ms: Disconnect
+  disconnect: mount gone after 5210 ms, returned after 5322 ms
+== refused, the storing computer away for 500 ms: Disconnect
+  disconnect: mount gone after 4743 ms, returned after 4869 ms
+== refused, the storing computer away for 2000 ms: Disconnect
+  disconnect: mount gone after 3224 ms, returned after 3309 ms
+== done
+exit 0
+left mounted: 0
+
+== RUN 2
+macOS 26.6.2, node v24.21.0, System Integrity Protection status: disabled.
+== sharing a folder of this computer, and connecting
+  round 1, refused: stop sharing: mount gone after 5249 ms, returned after 24 ms
+    diskutil: exit 0 after 4.22 s
+  round 2, refused: stop sharing: mount gone after 5252 ms, returned after 13 ms
+    diskutil: exit 0 after 4.31 s
+  round 3, refused: stop sharing: mount gone after 5239 ms, returned after 19 ms
+    diskutil: exit 0 after 4.29 s
+  round 4, refused: stop sharing: mount gone after 5230 ms, returned after 24 ms
+    diskutil: exit 0 after 4.15 s
+  round 5, refused: stop sharing: mount gone after 5254 ms, returned after 15 ms
+    diskutil: exit 0 after 4.30 s
+  round 6, refused: stop sharing: mount gone after 5271 ms, returned after 17 ms
+    diskutil: exit 0 after 4.28 s
+  round 7, refused: stop sharing: mount gone after 5203 ms, returned after 14 ms
+    diskutil: exit 0 after 4.16 s
+  round 8, refused: stop sharing: mount gone after 5259 ms, returned after 13 ms
+    diskutil: exit 0 after 4.42 s
+  round 9, refused: stop sharing: mount gone after 5258 ms, returned after 18 ms
+    diskutil: exit 0 after 4.34 s
+  round 10, refused: stop sharing: mount gone after 5205 ms, returned after 25 ms
+    diskutil: exit 0 after 4.36 s
+  round 11, refused: stop sharing: mount gone after 5235 ms, returned after 16 ms
+    diskutil: exit 0 after 4.37 s
+  round 12, refused: stop sharing: mount gone after 5215 ms, returned after 28 ms
+    diskutil: exit 0 after 4.39 s
+  round 13, refused: stop sharing: mount gone after 5239 ms, returned after 30 ms
+    diskutil: exit 0 after 4.37 s
+  round 14, refused: stop sharing: mount gone after 5269 ms, returned after 32 ms
+    diskutil: exit 0 after 4.35 s
+== done
+exit 0
+left mounted: 0
+
+== RUN 3
+=== start 1
+macOS 26.6.2, node v24.21.0, System Integrity Protection status: disabled.
+== sharing a folder of this computer, and connecting
+  allowed: stop sharing: mount gone after 1081 ms, returned after 15 ms
+  round 1, refused: stop sharing: mount gone after 5245 ms, returned after 22 ms
+    diskutil: exit 0 after 4.15 s
+  round 2, refused: stop sharing: mount gone after 5244 ms, returned after 14 ms
+    diskutil: exit 0 after 4.26 s
+  round 3, refused: stop sharing: mount gone after 5255 ms, returned after 14 ms
+    diskutil: exit 0 after 4.28 s
+== done
+exit 0
+left mounted: 0
+=== start 2
+macOS 26.6.2, node v24.21.0, System Integrity Protection status: disabled.
+== sharing a folder of this computer, and connecting
+  allowed: stop sharing: mount gone after 1050 ms, returned after 16 ms
+  round 1, refused: stop sharing: mount gone after 5209 ms, returned after 12 ms
+    diskutil: exit 0 after 4.19 s
+  round 2, refused: stop sharing: mount gone after 5194 ms, returned after 13 ms
+    diskutil: exit 0 after 4.30 s
+  round 3, refused: stop sharing: mount gone after 5211 ms, returned after 12 ms
+    diskutil: exit 0 after 4.33 s
+== done
+exit 0
+left mounted: 0
+=== start 3
+macOS 26.6.2, node v24.21.0, System Integrity Protection status: disabled.
+== sharing a folder of this computer, and connecting
+  allowed: stop sharing: mount gone after 1091 ms, returned after 15 ms
+  round 1, refused: stop sharing: mount gone after 5210 ms, returned after 13 ms
+    diskutil: exit 0 after 4.23 s
+  round 2, refused: stop sharing: mount gone after 5241 ms, returned after 15 ms
+    diskutil: exit 0 after 4.28 s
+  round 3, refused: stop sharing: mount gone after 5246 ms, returned after 27 ms
+    diskutil: exit 0 after 4.28 s
+== done
+exit 0
+left mounted: 0

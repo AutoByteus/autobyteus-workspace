@@ -1,0 +1,87 @@
+Case DESK-01: the desktop journey with real keys, both page kinds: empty, lines, a sentence word by word, Chinese and emoji, delete, 12 pasted lines, a long draft, send, close and reopen
+Command: APP=fixed|before node d.mjs r2-desk.mjs (beside: DESK-01-R2-journey.mjs.txt; lib is DESK-01-lib.mjs.txt; fixtures DESK-01-R2-build-apps.mjs.txt)
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: AutoByteus 1.5.21-beta.2 AppImage (sha512 checked), isolated instance on private Xvnc, window 1280x850, application page 957x822, 100 % zoom
+Date: 2026-12-24 11:07
+
+h = box height px, client/scroll = clientHeight/scrollHeight, bar = width a scrollbar takes
+
+== fix
+Box fixed 957x822@1
+border-box  empty                          h=44 client=42 scroll=42 bar=0
+border-box  1 typed lines                  h=44 client=42 scroll=42 bar=0
+border-box  2 typed lines                  h=65.5 client=64 scroll=64 bar=0
+border-box  3 typed lines                  h=87.25 client=85 scroll=85 bar=0
+border-box  5 typed lines                  h=130.75 client=129 scroll=129 bar=0
+border-box  sentence typed word by word    h=109 client=107 scroll=107 bar=0
+    heights on the way 44 65.5 87.25 109; words with a scrollbar while fitting: 0
+border-box  Chinese and emoji, 1 line      h=44 client=42 scroll=42 bar=0
+border-box  then Shift+Enter               h=65.5 client=64 scroll=64 bar=0
+border-box  and a Chinese paragraph        h=109 client=107 scroll=107 bar=0
+border-box  after deleting                 h=44 client=42 scroll=42 bar=0
+border-box  pasted to 12 lines             h=168 client=166 scroll=281 bar=15
+    12 lines: value lines=12, last line reachable=true
+    end: top 115 of 115; middle: scrolled 58, after click 58 (caret 183/327), after typing 58
+border-box  after sending 3 lines          h=44 client=42 scroll=42 bar=0
+    Sent: "line 1 of an invented note\nline 2 of an invented note\nline 3 of an invented note"
+    chat closed, box visible: false
+border-box  reopened with a 3-line draft   h=87.25 client=85 scroll=85 bar=0
+content-box empty                          h=44 client=42 scroll=42 bar=0
+content-box 1 typed lines                  h=44 client=42 scroll=42 bar=0
+content-box 2 typed lines                  h=65.5 client=64 scroll=64 bar=0
+content-box 3 typed lines                  h=87.25 client=85 scroll=85 bar=0
+content-box 5 typed lines                  h=130.75 client=129 scroll=129 bar=0
+content-box sentence typed word by word    h=109 client=107 scroll=107 bar=0
+    heights on the way 44 65.5 87.25 109; words with a scrollbar while fitting: 0
+content-box Chinese and emoji, 1 line      h=44 client=42 scroll=42 bar=0
+content-box then Shift+Enter               h=65.5 client=64 scroll=64 bar=0
+content-box and a Chinese paragraph        h=109 client=107 scroll=107 bar=0
+content-box after deleting                 h=44 client=42 scroll=42 bar=0
+content-box pasted to 12 lines             h=168 client=166 scroll=281 bar=15
+    12 lines: value lines=12, last line reachable=true
+    end: top 115 of 115; middle: scrolled 58, after click 58 (caret 183/327), after typing 58
+content-box after sending 3 lines          h=44 client=42 scroll=42 bar=0
+    Sent: "line 1 of an invented note\nline 2 of an invented note\nline 3 of an invented note"
+    chat closed, box visible: false
+content-box reopened with a 3-line draft   h=87.25 client=85 scroll=85 bar=0
+
+== base (control)
+Box before 957x822@1
+border-box  empty                          h=44 client=42 scroll=44 bar=15
+border-box  1 typed lines                  h=44 client=42 scroll=44 bar=15
+border-box  2 typed lines                  h=66 client=64 scroll=66 bar=15
+border-box  3 typed lines                  h=87 client=85 scroll=87 bar=15
+border-box  5 typed lines                  h=131 client=129 scroll=131 bar=15
+border-box  sentence typed word by word    h=109 client=107 scroll=109 bar=15
+    heights on the way 44 66 87 109; words with a scrollbar while fitting: 29
+border-box  Chinese and emoji, 1 line      h=44 client=42 scroll=44 bar=15
+border-box  then Shift+Enter               h=66 client=64 scroll=66 bar=15
+border-box  and a Chinese paragraph        h=109 client=107 scroll=109 bar=15
+border-box  after deleting                 h=44 client=42 scroll=44 bar=15
+border-box  pasted to 12 lines             h=168 client=166 scroll=283 bar=15
+    12 lines: value lines=12, last line reachable=true
+    end: top 117 of 117; middle: scrolled 59, after click 59 (caret 183/327), after typing 59
+border-box  after sending 3 lines          h=44 client=42 scroll=44 bar=15
+    Sent: "line 1 of an invented note\nline 2 of an invented note\nline 3 of an invented note"
+    chat closed, box visible: false
+border-box  reopened with a 3-line draft   h=87 client=85 scroll=87 bar=15
+content-box empty                          h=90 client=88 scroll=88 bar=0
+content-box 1 typed lines                  h=90 client=88 scroll=88 bar=0
+content-box 2 typed lines                  h=90 client=88 scroll=88 bar=0
+content-box 3 typed lines                  h=111 client=109 scroll=109 bar=0
+content-box 5 typed lines                  h=155 client=153 scroll=153 bar=0
+content-box sentence typed word by word    h=133 client=131 scroll=131 bar=0
+    heights on the way 90 111 133; words with a scrollbar while fitting: 0
+content-box Chinese and emoji, 1 line      h=90 client=88 scroll=88 bar=0
+content-box then Shift+Enter               h=90 client=88 scroll=88 bar=0
+content-box and a Chinese paragraph        h=133 client=131 scroll=131 bar=0
+content-box after deleting                 h=90 client=88 scroll=88 bar=0
+content-box pasted to 12 lines             h=192 client=190 scroll=283 bar=15
+    12 lines: value lines=12, last line reachable=true
+    end: top 93 of 93; middle: scrolled 47, after click 47 (caret 183/327), after typing 47
+content-box after sending 3 lines          h=90 client=88 scroll=88 bar=0
+    Sent: "line 1 of an invented note\nline 2 of an invented note\nline 3 of an invented note"
+    chat closed, box visible: false
+content-box reopened with a 3-line draft   h=111 client=109 scroll=109 bar=0
+
+AC-003, border-box page, 13 states, fix against base: Send differs in 0, the microphone (not offered by this fixture: none) in 0, the box's x or width in 0; the box's height by at most 0.50 px

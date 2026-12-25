@@ -5,7 +5,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../../helpers/os-latency-under-load.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
@@ -19,6 +19,8 @@ import {
   type GrokScriptRow,
 } from "../../helpers/grok-fake-cli.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { onlyRuntimeModel, tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
 // Zero-cost Grok Build coverage through the real Studio server (GraphQL, agent WebSocket,
@@ -42,6 +44,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
   let definitionId = "";
   const runIds: string[] = [];
   const sockets: WebSocket[] = [];
+  const recordedUsage = watchRecordedUsage();
 
   const graphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
     const response = await fetch(new URL("/graphql", url), {
@@ -80,6 +83,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
   }, 60_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
     if (app) {
       for (const runId of runIds) {
@@ -197,34 +201,31 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
       expect(text).not.toMatch(/supergrok|Grok 4\.7 is here|privacy_notice|show_resolved_model/i);
       expect(messages.some((message) => message.type === "ERROR")).toBe(false);
 
-      const usage = messages.filter((message) => message.type === "TOKEN_USAGE_UPDATED");
-      expect(usage).toHaveLength(2);
-      for (const [index, message] of usage.entries()) {
-        expect(message.payload).toMatchObject({
+      expect(messages.filter((message) => message.type === "TOKEN_USAGE_UPDATED")).toHaveLength(2);
+      const calls = recordedUsage.of(run.runId);
+      expect(calls).toHaveLength(2);
+      for (const [index, call] of calls.entries()) {
+        expect(call).toMatchObject({
           run_id: run.runId, runtime_kind: "grok_build", ingestion_kind: "grok_acp_call", usage_scope: "per_call",
           model_identifier: "grok-4.7", input_token_semantic: "base_excludes_cache",
         });
-        expect(String(message.payload.idempotency_key)).toMatch(new RegExp(`^grok_build:[^:]+:[^:]+:${index + 1}$`));
+        expect(String(call.idempotency_key)).toMatch(new RegExp(`^grok_build:[^:]+:[^:]+:${index + 1}$`));
       }
 
-      let summary: Record<string, unknown> | null = null;
-      for (let attempt = 0; attempt < 60 && !summary; attempt++) {
-        const result = await graphql<{ getAgentRunTokenUsageSummary: Record<string, unknown> }>(`query($runId: String!) {
-          getAgentRunTokenUsageSummary(runId: $runId) {
-            usageReportCount grossInputTokens cacheReadInputTokens outputTokens reasoningOutputTokens
-            latestRuntimeKind latestModelIdentifier apiCostStatus estimatedApiTotalCost
-          }
-        }`, { runId: run.runId });
-        if (result.getAgentRunTokenUsageSummary.usageReportCount === 2) summary = result.getAgentRunTokenUsageSummary;
-        else await wait(250);
-      }
+      const usage = tokenUsageQueries(graphql);
+      const summary = await vi.waitFor(async () => {
+        const read = await usage.summaryOf(run.runId);
+        expect(read.modelCallCount).toBe(2);
+        return read;
+      }, { interval: 250, timeout: 15_000 });
       // Sums of the two recorded `response_completed` calls equal Grok's reported turn usage.
       expect(summary).toMatchObject({
-        usageReportCount: 2, grossInputTokens: 34_019, cacheReadInputTokens: 18_048, outputTokens: 146,
+        grossInputTokens: 34_019, cacheReadInputTokens: 18_048, outputTokens: 146,
         reasoningOutputTokens: 109, latestRuntimeKind: "grok_build", latestModelIdentifier: "grok-4.7",
-        apiCostStatus: "estimated",
       });
-      expect(Number(summary?.estimatedApiTotalCost)).toBeGreaterThan(0);
+      const model = onlyRuntimeModel(summary);
+      expect(model.priceStatus).toBe("priced");
+      expect(model.estimatedApiTotalCost).toBeGreaterThan(0);
 
       const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
         "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId: run.runId });
@@ -447,7 +448,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
         expect(messages.indexOf(notice!)).toBeGreaterThan(messages.indexOf(turnStarts(messages)[1]!));
         expect(textOf(messages, turnId)).toContain("FINISHED");
         expect(messages.some((message) => message.type === "TOOL_EXECUTION_SUCCEEDED" && message.payload.turn_id === turnId)).toBe(true);
-        expect(messages.some((message) => message.type === "TOKEN_USAGE_UPDATED" && message.payload.turn_id === turnId)).toBe(true);
+        expect(recordedUsage.of(run.runId).some((call) => call.turn_id === turnId)).toBe(true);
         expect(endsOf(messages, turnId)).toEqual([expect.objectContaining({ type: "TURN_COMPLETED" })]);
         // The run reads busy from Grok's own turn's start to its end (the status goes out just before TURN_STARTED, as
         // for an input turn), and idle after it.

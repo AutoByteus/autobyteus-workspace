@@ -72,6 +72,7 @@ import {
   type RunSession,
   type WsMessage,
 } from "../../helpers/native-runtime-live-harness.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 import { localImportSecretIdForAlias } from "../../../../src/secret-management/provisioning/local-import-credential-alias-registry.js";
 import { requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 
@@ -118,13 +119,14 @@ const userMessages = (call: CapturedCall) => requestMessages(call.body).filter((
 const noteMessages = (call: CapturedCall) => requestMessages(call.body).filter((message) => message.text.includes("System note:"));
 const assistantToolUses = (call: CapturedCall) => requestMessages(call.body)
   .filter((message) => message.role === "assistant").reduce((sum, message) => sum + message.toolUses, 0);
-/** The Token Meter feed: one TOKEN_USAGE_UPDATED per LLM call, each with its `llm_call_id`. */
-const usageCallIds = (frames: WsMessage[]) => frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED")
-  .map((frame) => String(frame.payload.llm_call_id ?? ""));
 const projectionText = (conversation: unknown[]) => JSON.stringify(conversation);
 
 describeLive("AutoByteus native runtime output-limit recovery (live)", () => {
   const harness = new NativeRuntimeLiveHarness({ evidenceDir: EVIDENCE_DIR, stepTimeoutMs: STEP_TIMEOUT_MS, tempPrefix: "output-limit-recovery-e2e" });
+  const recordedUsage = watchRecordedUsage();
+  /** The `llm_call_id` of each TOKEN_USAGE_UPDATED in the run's first turn: one per LLM call. */
+  const usageCallIds = (runId: string, frames: WsMessage[]) =>
+    recordedUsage.withFrames(runId, frames).map(({ usage }) => usage.llm_call_id ?? "");
   let chatDefinitionId = "";
   let writerDefinitionId = "";
   let readerWriterDefinitionId = "";
@@ -142,7 +144,7 @@ describeLive("AutoByteus native runtime output-limit recovery (live)", () => {
   }, 300_000);
 
   afterEach(async (context) => { await harness.finishCase(context); });
-  afterAll(async () => { await harness.stop(); }, 180_000);
+  afterAll(async () => { recordedUsage.stop(); await harness.stop(); }, 180_000);
 
   const anthropicModel = () => harness.catalogModel("ANTHROPIC", ANTHROPIC_MODEL);
   const fileLines = async (session: RunSession, name: string) => {
@@ -190,7 +192,7 @@ describeLive("AutoByteus native runtime output-limit recovery (live)", () => {
     const note = recovery ? noteMessages(recovery) : [];
     const lines = await fileLines(session, LINES_FILE);
     const projection = await harness.projection(session.runId);
-    const callIds = usageCallIds(frames);
+    const callIds = usageCallIds(session.runId, frames);
     harness.recordCase("OLR-E2E-001", {
       error: error?.payload ?? null, calls: phaseCalls.map((call) => harness.summarize(call)), frames: frameDigest(frames),
       recoveryUserMessages: recovery ? userMessages(recovery).map((message) => message.text.slice(0, 1200)) : null,
@@ -329,7 +331,7 @@ describeLive("AutoByteus native runtime output-limit recovery (live)", () => {
     const session = await harness.startRun(chatDefinitionId, model.modelIdentifier, { max_tokens: 20 });
     const { error, frames } = await harness.runTurn(session, "OLR-004", "Write a 300-word paragraph about the history of lighthouses.");
     const phaseCalls = harness.callsOf("OLR-004");
-    const callIds = usageCallIds(frames);
+    const callIds = usageCallIds(session.runId, frames);
     const followUp = await harness.runTurn(session, "OLR-004-next", "Reply with only the word ok.");
     const followUpCalls = harness.callsOf("OLR-004-next");
     harness.recordCase("OLR-E2E-004", {

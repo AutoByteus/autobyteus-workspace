@@ -1,0 +1,5 @@
+# Throwaway image of API/E2E round API-REV-001 (autobyteus-60): the test desktop plus what the journeys need.
+FROM desktop-control-live
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates xwayland x11-apps ptyxis procps curl && rm -rf /var/lib/apt/lists/*
+COPY systemd-run /usr/bin/systemd-run
+RUN chmod 755 /usr/bin/systemd-run

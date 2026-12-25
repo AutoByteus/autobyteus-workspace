@@ -1,0 +1,85 @@
+# DLV-02: the published launcher after the push to personal (merge 9629361781), 2026-12-25 about 09:25 CET
+# 1) every file at raw.githubusercontent.com/.../personal/scripts/public/docker against the merge (/tmp/dlv953/published.py)
+same  scripts/public/docker/autobyteus-docker.d/bash/commands.sh e186ef09b8d8
+same  scripts/public/docker/autobyteus-docker.d/bash/container-config.sh 42581e16836b
+same  scripts/public/docker/autobyteus-docker.d/bash/core.sh 4d40d72d33a4
+same  scripts/public/docker/autobyteus-docker.d/bash/docker-runtime.sh a6cbba0c1a2b
+same  scripts/public/docker/autobyteus-docker.d/bash/node-update.sh 22d716cbe695
+same  scripts/public/docker/autobyteus-docker.d/bash/state-ownership.sh 76f61dc8b77a
+same  scripts/public/docker/autobyteus-docker.d/bash/vpn.sh d6792dd7e61b
+same  scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1 a9d95bdb6a2d
+same  scripts/public/docker/autobyteus-docker.d/powershell/ContainerConfig.ps1 9d90d8540532
+same  scripts/public/docker/autobyteus-docker.d/powershell/Core.ps1 6de92280a8ce
+same  scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1 e2c04b6effb7
+same  scripts/public/docker/autobyteus-docker.d/powershell/NodeUpdate.ps1 bf14a4d3fe3a
+same  scripts/public/docker/autobyteus-docker.d/powershell/StateOwnership.ps1 64fe87d6245a
+same  scripts/public/docker/autobyteus-docker.d/powershell/Vpn.ps1 a6f8972a0763
+same  scripts/public/docker/autobyteus-docker.ps1 7de35d4e9118
+same  scripts/public/docker/autobyteus-docker.sh 55039e6213e0
+same  scripts/public/docker/launcher-revision.json 10bc646c24da
+{
+  "revision": 3,
+  "filesSha256": "53524125648c6adac310bc7366463f8996d6192d643651a23ed76f816bf059ae"
+}
+files: 17 different: 0
+exit 0
+
+# 2) the public macOS/Linux install command, env -i, scratch HOME, recording fake docker, DOCKER_HOST a socket that does not exist
+docker calls during install: 0
+installed files: 8 different from the merge: 0 | ['AUTOBYTEUS_DOCKER_LAUNCHER_REVISION=3']
+exit 0
+
+# 3) Windows workflow on the merge commit: run 51754599354, conclusion success; PASS 52, FAIL 0, SKIP 0
+PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+PASS  tailscale resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\tailscale.ps1)
+PASS  new-container exits 0
+PASS  new-container prints the access code
+PASS  the code carries 127.0.0.1:<backend port>
+PASS  the "this computer only" note
+PASS  FU-004: a new node gets no workspace volume
+PASS  FU-004: its storage text lists no workspace volume
+PASS  new-container with 1 existing node(s) creates autobyteus-server-seb1a6fc8a6-1
+PASS  new-container with 2 existing node(s) creates autobyteus-server-seb1a6fc8a6-2
+PASS  three nodes, three different backend ports (62468, 62469, 62471)
+PASS  access-code prints a new code
+PASS  access-code prints its validity
+PASS  the line before the code says where to paste it
+PASS  setup-code points to access-code
+PASS  an older node is asked to update it
+PASS  no wait for an older node (1 s)
+PASS  new-container --allow-local-network exits 0
+PASS  the runner has a default-route IPv4 address
+PASS  the code carries the local-network address <runner-address>
+PASS  no "this computer only" note
+PASS  Tailscale off with --allow-local-network: the code carries the local-network address
+PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+PASS  new-container in a temporary state creates autobyteus-server-seb1a6fc8a6-0 and its volumes
+PASS  the new container carries the state label
+PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+PASS  upgrade recreates the node without DB_TYPE or DATABASE_URL
+PASS  FU-004: a node that has the workspace volume keeps its mount
+PASS  FU-004: and its storage line
+PASS  destroy removes that node
+PASS  vpn prints the join code, the access code and the port to allow
+PASS  vpn publishes the VPN's UDP port
+PASS  the node is asked with the address given and no port
+PASS  a taken port is refused and no container is run
+PASS  Tailscale off: new-container runs the node once
+PASS  Tailscale off: the node is published on this computer only
+PASS  Tailscale off: the code connects to 127.0.0.1 and says so
+PASS  Tailscale on: the node is published on 100.88.1.2 too
+PASS  Tailscale on: the code carries the Tailscale address
+PASS  switched off: access-code recreates the node on this computer only, same port
+PASS  a missing address Docker refuses gets one run
+PASS  its error holds Docker's text, the cause and the kept volumes
+PASS  the same command then starts the node
+PASS  a taken port is retried five times, then the error says the volumes are kept
+All launcher access-code checks passed.

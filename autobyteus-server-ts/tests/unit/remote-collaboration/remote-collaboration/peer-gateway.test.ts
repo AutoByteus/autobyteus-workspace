@@ -30,7 +30,8 @@ const gateway = (input: { registered?: boolean } = {}) => {
   const availableAgentRuntimes = { list: vi.fn(async () => ({ accepted: true as const, report: { checkedAt: "2026-12-15T10:00:00.000Z", agentRuntimes: [] } })) };
   // autobyteus-587: the node's received files (DS-003).
   const receivedFiles = {
-    status: vi.fn(async (files: readonly { sha256: string }[]) => ({ maxFileBytes: 1024, files: files.map((file) => ({ sha256: file.sha256, receivedBytes: 0, complete: false })) })),
+    status: vi.fn(async (files: readonly { sha256: string }[], shared: readonly unknown[]) => ({ maxFileBytes: 1024,
+      files: files.map((file) => ({ sha256: file.sha256, receivedBytes: 0, complete: false })), sharedFiles: shared.map(() => true) })),
     appendPiece: vi.fn(async (piece: { offset: number; bytes: Buffer; size: number }) => ({ receivedBytes: piece.offset + piece.bytes.byteLength,
       complete: piece.offset + piece.bytes.byteLength === piece.size })),
   };
@@ -251,8 +252,16 @@ describe("PeerGateway", () => {
 
     it("status and pieces pass the same admission first, then reach the node's received files", async () => {
       const f = gateway();
-      await expect(f.gate.receivedFilesStatus({ fromNodeId: PEER.nodeId, toNodeId: SELF, files: [{ sha256: SHA, size: 4 }] }, PEER_CALLER)).resolves.toEqual({
-        status: 200, answer: { accepted: true, nodeId: SELF, maxFileBytes: 1024, files: [{ sha256: SHA, receivedBytes: 0, complete: false }] } });
+      const shared = { sharedFolder: { nodeId: "srv_store", name: "projects" }, path: "brief.pdf", size: 4 };
+      await expect(f.gate.receivedFilesStatus({ fromNodeId: PEER.nodeId, toNodeId: SELF, files: [{ sha256: SHA, size: 4 }], sharedFiles: [shared] }, PEER_CALLER))
+        .resolves.toEqual({ status: 200, answer: { accepted: true, nodeId: SELF, maxFileBytes: 1024,
+          files: [{ sha256: SHA, receivedBytes: 0, complete: false }], sharedFiles: [true] } });
+      expect(f.receivedFiles.status).toHaveBeenCalledWith([{ sha256: SHA, size: 4 }], [shared], PEER);
+      // The list of shared files is required, and each names a share and a path in it.
+      for (const sharedFiles of [undefined, [{ path: "a", size: 1 }], [{ ...shared, path: "" }]]) {
+        await expect(f.gate.receivedFilesStatus({ fromNodeId: PEER.nodeId, toNodeId: SELF, files: [], sharedFiles }, PEER_CALLER))
+          .resolves.toMatchObject({ status: 400 });
+      }
       await expect(f.gate.receivedFilePiece(piece(), PEER_CALLER)).resolves.toEqual({ status: 200, answer: { accepted: true, nodeId: SELF, receivedBytes: 4, complete: true } });
       expect(f.receivedFiles.appendPiece).toHaveBeenCalledWith({ fromNodeId: PEER.nodeId, toNodeId: SELF, sha256: SHA, offset: 0, size: 4, bytes: Buffer.from("abcd") });
       await expect(f.gate.receivedFilePiece(piece(), null)).resolves.toMatchObject({ status: 200, answer: { accepted: false, code: "PEER_IDENTITY_MISMATCH" } });

@@ -1,0 +1,18 @@
+Cases: J-02, J-09, J-10 (screenshot reruns)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged Linux arm64 apps on computer-a and computer-b and computer-e  Date: 2026-12-24
+Steps: lab/shots2.sh, then lab/formshot.mjs. Screenshots in evidence/screenshots/.
+
+--- the allow prompt (A switched off accepting its local network)
+a local network switched off: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":false}
+a prompt: Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel
+a after Cancel: prompt 0 | outstanding=[] | localAllowed=false
+pair requests sent over the home LAN:
+none
+a local network switched on: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":true}
+--- the refusal (B's code, then B's address changes)
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.42:29695"],"expiresAt":"2026-12-24T09:38:36.284Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+a 8 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.42:29695"]
+a 24 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.52:29695"]
+a refusal: This access code doesn’t include 10.77.0.52:29695. Create a new one on computer-b while it is on this local network.
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.52:29695"],"expiresAt":"2026-12-24T09:39:27.367Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+e J-09-form-default-join-first.png: address="100.64.0.2:8000" | join first 1 | error: (absent) | Add enabled false
+e J-09-form-error-left-after-clearing.png: address="" | join first 1 | error: This access code is for the node at 100.64.0.2:8000, 10.77.0.52:29695. Clear the address, or use one of those. | Add enabled false

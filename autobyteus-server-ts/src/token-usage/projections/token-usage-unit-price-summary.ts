@@ -38,11 +38,9 @@ export const buildTokenUsageUnitPriceSummary = (
   events: TokenUsageUpdatedPayload[],
   selectTokens: TokenSelector,
   selectPrice: PriceSelector,
-  options: { forceMixed?: boolean } = {},
 ): TokenUsageUnitPriceSummary => {
   const relevantEvents = events.filter((event) => isPositiveTokenEvent(event, selectTokens));
   if (relevantEvents.length === 0) return notApplicableUnitPriceSummary();
-  if (options.forceMixed) return { status: "mixed", price_per_million: null };
 
   const localEvents = relevantEvents.filter(isLocalNoApiBill);
   if (localEvents.length === relevantEvents.length) {
@@ -78,19 +76,16 @@ export const buildTokenUsageUnitPriceSummary = (
 
 export const buildTokenUsageUnitPrices = (
   events: TokenUsageUpdatedPayload[],
-  options: { forceMixed?: boolean } = {},
 ): TokenUsageUnitPrices => ({
   standard_input: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.standard_input_tokens,
     (event) => event.input_price_per_million,
-    options,
   ),
   cache_read_input: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.cache_read_input_tokens,
     (event) => event.cached_input_read_price_per_million,
-    options,
   ),
   cache_creation_input: buildTokenUsageUnitPriceSummary(
     events,
@@ -103,30 +98,25 @@ export const buildTokenUsageUnitPrices = (
       );
     },
     (event) => event.cached_input_write_price_per_million,
-    options,
   ),
   cache_creation_5m_input: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.cache_creation_5m_input_tokens,
     (event) => event.cached_input_write_5m_price_per_million,
-    options,
   ),
   cache_creation_1h_input: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.cache_creation_1h_input_tokens,
     (event) => event.cached_input_write_1h_price_per_million,
-    options,
   ),
   output: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.billable_output_tokens ?? event.accounting_output_tokens,
     (event) => event.output_price_per_million,
-    options,
   ),
   reasoning_output: buildTokenUsageUnitPriceSummary(
     events,
     (event) => event.reasoning_output_tokens,
     (event) => event.output_price_per_million,
-    options,
   ),
 });

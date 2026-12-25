@@ -59,7 +59,7 @@ describe("application page agent conversation routes (autobyteus-789 DS-F3)", ()
         await registerStandaloneApplicationRest(app, {
           selection: { applicationId: "app-a" } as never,
           lifecycle: { getState: () => "ready", getFailure: () => null, awaitReady: async () => undefined } as never,
-          gateway: {} as never, computers: {} as never, agentConversations: service as never,
+          gateway: {} as never, computers: {} as never, requiredExtensions: {} as never, agentConversations: service as never,
         });
         await app.ready();
         server = app;
@@ -115,6 +115,7 @@ describe("application page agent conversation routes (autobyteus-789 DS-F3)", ()
       lifecycle: { getState: () => "ready", getFailure: () => null, awaitReady: async () => undefined } as never,
       gateway: {} as never,
       computers: {} as never,
+      requiredExtensions: {} as never,
       agentConversations: service as never,
     });
     await app.ready();

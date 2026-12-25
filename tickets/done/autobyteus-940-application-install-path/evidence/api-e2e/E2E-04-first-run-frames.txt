@@ -1,0 +1,5 @@
+diagnostic | 2026-12-24 00:21:44 | which page frames hold a marker in the node window after the first E2E-04 run
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1; node: Linux arm64 container from the server image of the same commit (runs as root, no host folder mounted), added by access code as 'Linux box'
+frame marker: Folder build one | on screen: true
+frame marker: Build one | on screen: false
+exit 0

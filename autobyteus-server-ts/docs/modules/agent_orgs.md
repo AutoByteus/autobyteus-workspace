@@ -684,7 +684,7 @@ Run GraphQL operations:
 - an agent's stored history: `agentRunHistoryPage(agentRunId, root: { kind: "agent_org", runId })` (autobyteus-688
   C-4); its live view is its own stream, `/ws/agent/:agentRunId` with its Org as root (C-6)
 - `getAgentOrgExecutionCheckpoint`
-- `getAgentOrgMemberTokenUsageSummary`
+- `getAgentOrgRunTokenUsage` (the Org's usage and that of each of its own agents, each with what it delegated)
 - `listCollaborationRootHistory`
 
 A message's reference file opens through the one route

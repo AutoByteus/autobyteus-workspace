@@ -1,0 +1,33 @@
+Case API-06: cheap gates on the committed state
+Command: pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket; bash scripts/check_secrets.sh
+Commit: 2b5068aad7
+Environment: Linux x64, Node v22.23.2
+Date: 2026-12-24 11:08
+
+HEAD 2b5068aad7
+== pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-59-chat-message-box
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3719 test files in 65 groups, 717 folder lines; OK
+exit 0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10250
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129771
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+== pnpm check:module-cycles --ticket
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+== bash scripts/check_secrets.sh
+secret gate: scanning 19 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

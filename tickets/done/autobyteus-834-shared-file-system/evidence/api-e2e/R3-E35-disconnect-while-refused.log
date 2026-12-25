@@ -1,0 +1,33 @@
+# E35 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# VM clock. macOS 26.6.2, System Integrity Protection status: enabled. App 1.5.21-beta.5, source=Notarized Developer ID
+# watcher: ms, mounted?, folder listed?
+1798141893007 not-mounted no-parent
+1798142000452 not-mounted no-folder
+1798142000652 not-mounted folder
+1798142000703 mounted folder
+1798142068564 not-mounted folder
+# extension.log
+2026-12-24T19:47:50.870Z install: shared-file-system 1.0.0 from http://127.0.0.1:8911/shared-file-system-1.0.0.tar.gz
+2026-12-24T19:47:50.884Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T19:47:50.960Z install: shared-file-system 1.0.0 installed and turned on
+2026-12-24T19:47:50.962Z start: starting
+2026-12-24T19:47:50.978Z start: started
+2026-12-24T19:50:29.550Z start: starting
+2026-12-24T19:50:29.566Z start: started
+2026-12-24T19:54:28.619Z disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'
+# macOS log, 19:54:20-19:54:40
+Timestamp               Ty Process[PID:TID]
+2026-12-24 19:54:23.617 E  kernel[0:518f] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(4959) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.461 E  kernel[0:526f] [com.apple.sandbox.reporting:violation] System Policy: umount(5051) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.497 E  kernel[0:5272] [com.apple.sandbox.reporting:violation] System Policy: diskutil(5053) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.499 Df diskarbitrationd[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [5053]:71351 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/autobyteus-files/projects?owner=501, options = 0x00
+2026-12-24 19:54:28.507 Df diskarbitrationd[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 19:54:28.511 Df diskarbitrationd[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 19:54:28.511 Df diskarbitrationd[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:54:28.618 E  kernel[0:2f45] [com.apple.sandbox.reporting:violation] 1 duplicate report for System Policy: diskutil(5053) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.618 E  kernel[0:2f45] [com.apple.sandbox.reporting:violation] System Policy: AutoByteus(1450) deny(1) file-write-unlink /Volumes/autobyteus-files/projects
+# folder afterwards
+dr-xr-xr-x  4 admin  staff  - 128 Dec 24 19:53 /Volumes/autobyteus-files
+dr-xr-xr-x  2 admin  staff  -  64 Dec 24 19:53 /Volumes/autobyteus-files/projects
+       0
+# press (VM clock ms): 1798142068445  -> unmounted at 1798142068564 (+119 ms) -> disconnect failed 19:54:28.619

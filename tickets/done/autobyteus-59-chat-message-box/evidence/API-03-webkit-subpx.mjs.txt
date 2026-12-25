@@ -1,0 +1,26 @@
+// Temporary: at the factors where WebKit reports scrollHeight > clientHeight, can the box scroll, and by how much?
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, W } from './panel.mjs';
+const { webkit, firefox } = createRequire('/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e/pw/package.json')('playwright-core');
+const engine = process.argv[2] || 'webkit';
+const browser = await ({ webkit, firefox })[engine].launch({ headless: true });
+const script = await panelScript(W);
+for (const [w, h, z] of [[1280, 850, 0.75], [1280, 850, 0.833], [1280, 850, 0.85], [1280, 850, 0.67], [1280, 850, 1], [1280, 850, 1.15], [1280, 850, 1.25], [1280, 850, 2], [390, 720, 2], [390, 720, 3]]) {
+  const context = await browser.newContext({ viewport: { width: Math.round(w >= 900 ? w / z : w), height: Math.round(w >= 900 ? h / z : h) }, deviceScaleFactor: z });
+  const page = await context.newPage();
+  await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><style>*{box-sizing:border-box} body{margin:0;font-family:system-ui}</style><body></body>');
+  await page.addScriptTag({ content: script });
+  const input = page.locator('[data-testid="agent-chat-input"]');
+  await input.waitFor();
+  const row = [];
+  for (const [label, text] of [['empty', ''], ['1L', 'Hello'], ['3L', 'a\nb\nc'], ['6L', 'a\nb\nc\nd\ne\nf']]) {
+    await input.fill(text);
+    const m = await input.evaluate((box) => { box.scrollTop = 0; box.scrollTop = 1000; const top = box.scrollTop; box.scrollTop = 0;
+      return `h=${box.getBoundingClientRect().height} client=${box.clientHeight} scroll=${box.scrollHeight} maxScrollTop=${top} border=${parseFloat(getComputedStyle(box).borderTopWidth)}`; });
+    row.push(`${label}: ${m}`);
+  }
+  console.log(`${engine} ${w}x${h}@${z} dpr=${await page.evaluate(() => devicePixelRatio)}\n  ${row.join('\n  ')}`);
+  await context.close();
+}
+await browser.close();

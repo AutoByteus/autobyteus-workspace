@@ -1,18 +1,18 @@
 import 'reflect-metadata';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { graphql as graphqlFn, GraphQLSchema } from 'graphql';
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from 'repository_prisma';
-import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
 import { appConfigProvider } from '../../../src/config/app-config-provider.js';
+import { configureE2eStudioApplicationApiServices } from '../helpers/studio-application-api-services.js';
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from '../helpers/token-usage-graphql.js';
 import { createTokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
-import { createCurrentTokenUsageTestHarness } from '../../helpers/token-usage-run-record-fixtures.js';
+import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from '../../helpers/token-usage-run-record-fixtures.js';
 import { configureTokenUsageCapability } from '../../../src/token-usage/providers/token-usage-capability.js';
 import { TokenUsageRunRecordsV1AppDataMigration } from '../../../src/app-data-migrations/migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.js';
+import { TokenUsageEarlierUsageRowsMigration } from '../../../src/app-data-migrations/migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.js';
 import { LegacyTokenUsageConsolidationRepository } from '../../../src/app-data-migrations/migrations/token-usage-run-records-v1/legacy-token-usage-consolidation-repository.js';
 import type { TokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
 
@@ -50,7 +50,6 @@ const buildEvent = (input: {
   runtimeKind?: string;
   ingestionKind?: string;
   missingPriceDimensions?: string[];
-  pricingPolicyKey?: string | null;
 }) => {
   createdRunIds.add(input.runId);
   createdModelIdentifiers.add(input.model ?? 'gpt-5.4-mini');
@@ -68,6 +67,7 @@ const buildEvent = (input: {
       observed_at: input.observedAt,
       runtime_kind: input.runtimeKind ?? 'codex_app_server',
       ingestion_kind: input.ingestionKind ?? 'codex_thread_token_usage',
+      billing: input.status === 'local_no_api_bill' ? 'local' : 'per_token',
       usage_scope: 'per_turn',
       reports_model_call: true,
       model_provider: input.modelProvider ?? 'OPENAI',
@@ -98,14 +98,13 @@ const buildEvent = (input: {
       estimated_api_output_cost: input.outputCost ?? null,
       estimated_api_total_cost: input.totalCost,
       missing_price_dimensions: input.missingPriceDimensions ?? [],
-      pricing_policy_key: input.pricingPolicyKey ?? null,
     },
   });
 };
 
 describe('token usage ledger GraphQL provider semantics', () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
   let appDataDir: string;
 
   beforeAll(async () => {
@@ -124,19 +123,13 @@ describe('token usage ledger GraphQL provider semantics', () => {
     appConfigProvider.resetForTests();
     const config = appConfigProvider.initialize({ appDataDir });
     config.initialize();
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve('type-graphql'));
-    const graphqlPath = require.resolve('graphql', { paths: [typeGraphqlRoot] });
-    const graphqlModule = await import(graphqlPath);
-    graphql = graphqlModule.graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
-    }
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
     await rootPrismaClient.tokenUsageAnalyticsDailyFacet.deleteMany({
       where: { modelIdentifier: { in: Array.from(createdModelIdentifiers) } },
@@ -146,14 +139,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
     fs.rmSync(appDataDir, { recursive: true, force: true });
     await shutdownPrisma();
   });
-
-  const execGraphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
-    const result = await graphql({ schema, source: query, variableValues: variables });
-    if (result.errors?.length) {
-      throw result.errors[0];
-    }
-    return result.data as T;
-  };
 
   it('surfaces current provider/local semantics and a historical unknown row after real consolidation', async () => {
     const suffix = randomUUID();
@@ -180,7 +165,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
       status: 'estimated',
       modelProvider: 'ANTHROPIC',
       model: 'claude-sonnet-5',
-      pricingPolicyKey: 'catalog:anthropic:claude-sonnet-5',
     }));
     await store.recordObservation(buildEvent({
       runId: anthropicRunId,
@@ -202,7 +186,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
       status: 'estimated',
       modelProvider: 'ANTHROPIC',
       model: 'claude-sonnet-5',
-      pricingPolicyKey: 'catalog:anthropic:claude-sonnet-5',
     }));
     await store.recordObservation(buildEvent({
       runId: customRunId,
@@ -216,7 +199,7 @@ describe('token usage ledger GraphQL provider semantics', () => {
       model: 'custom-paid-model',
       runtimeKind: 'autobyteus',
       ingestionKind: 'autobyteus_llm_phase',
-      missingPriceDimensions: ['custom_endpoint_pricing'],
+      missingPriceDimensions: ['model_not_found'],
     }));
     await store.recordObservation(buildEvent({
       runId: localRunId,
@@ -329,133 +312,62 @@ describe('token usage ledger GraphQL provider semantics', () => {
     });
     await expect(rootPrismaClient.tokenUsageLedgerEvent.count()).resolves.toBe(0);
 
-    const query = `
-      query ProviderSemantics($anthropicRunId: String!, $customRunId: String!, $localRunId: String!, $unknownRunId: String!, $claudeLedgerRunId: String!) {
-        anthropic: getAgentRunTokenUsageSummary(runId: $anthropicRunId) {
-          grossInputTokens
-          standardInputTokens
-          cacheReadInputTokens
-          cacheCreationInputTokens
-          cacheCreation5mInputTokens
-          cacheCreation1hInputTokens
-          cacheReadInputTokenRate
-          cacheCreationInputTokenRate
-          estimatedApiCacheCreation5mInputCost
-          estimatedApiTotalCost
-          apiCostStatus
-          latestModelProvider
-          usageReportCount
-        }
-        custom: getAgentRunTokenUsageSummary(runId: $customRunId) {
-          grossInputTokens
-          estimatedApiTotalCost
-          currency
-          apiCostStatus
-          missingPriceDimensions
-          latestModelProvider
-        }
-        local: getAgentRunTokenUsageSummary(runId: $localRunId) {
-          grossInputTokens
-          estimatedApiTotalCost
-          currency
-          apiCostStatus
-          cacheState
-          latestModelProvider
-        }
-        unknown: getAgentRunTokenUsageSummary(runId: $unknownRunId) {
-          grossInputTokens
-          standardInputTokens
-          cacheReadInputTokens
-          cacheState
-          estimatedApiInputCost
-          estimatedApiOutputCost
-          estimatedApiTotalCost
-          apiCostStatus
-          missingPriceDimensions
-          latestPromptTokens
-          effectiveContextWindowTokens
-          contextWindowUsagePercent
-        }
-        claudeLedger: getAgentRunTokenUsageSummary(runId: $claudeLedgerRunId) {
-          grossInputTokens
-          cacheReadInputTokens
-          cacheCreationInputTokens
-          outputTokens
-          totalTokens
-          usageReportCount
-          latestRuntimeKind
-          latestModelIdentifier
-          latestPromptTokens
-          effectiveContextWindowTokens
-          contextWindowUsagePercent
-          contextCompactionThresholdTokens
-        }
-      }
-    `;
+    await expect(new TokenUsageEarlierUsageRowsMigration(rootPrismaClient).execute())
+      .resolves.toMatchObject({ status: 'SUCCEEDED', errorMessage: null });
 
-    const result = await execGraphql<{
-      anthropic: Record<string, unknown>;
-      custom: Record<string, unknown>;
-      local: Record<string, unknown>;
-      unknown: Record<string, unknown>;
-      claudeLedger: Record<string, unknown>;
-    }>(query, { anthropicRunId, customRunId, localRunId, unknownRunId, claudeLedgerRunId });
-
-    expect(result.anthropic).toMatchObject({
+    const anthropic = await api.summaryOf(anthropicRunId);
+    expect(anthropic).toMatchObject({
       grossInputTokens: 20_894,
       standardInputTokens: 22,
       cacheReadInputTokens: 10_436,
       cacheCreationInputTokens: 10_436,
       cacheCreation5mInputTokens: 10_436,
       cacheCreation1hInputTokens: 0,
-      estimatedApiCacheCreation5mInputCost: 0.039135,
-      apiCostStatus: 'estimated',
       latestModelProvider: 'ANTHROPIC',
-      usageReportCount: 2,
+      modelCallCount: 2,
     });
-    expect(result.anthropic.cacheReadInputTokenRate).toBeCloseTo(10_436 / 20_894, 8);
-    expect(result.anthropic.cacheCreationInputTokenRate).toBeCloseTo(10_436 / 20_894, 8);
-    expect(result.anthropic.estimatedApiTotalCost).toBeCloseTo(0.0424818, 10);
+    expect(anthropic.cacheReadInputTokenRate).toBeCloseTo(10_436 / 20_894, 8);
+    expect(anthropic.billedCost).toBeCloseTo(0.0424818, 10);
+    expect(onlyRuntimeModel(anthropic)).toMatchObject({ estimatedApiCacheCreation5mInputCost: 0.039135, priceStatus: 'priced' });
 
-    expect(result.custom).toMatchObject({
-      grossInputTokens: 80,
-      estimatedApiTotalCost: null,
-      currency: null,
-      apiCostStatus: 'price_missing',
-      missingPriceDimensions: ['custom_endpoint_pricing'],
-      latestModelProvider: 'OPENAI_COMPATIBLE',
+    const custom = await api.summaryOf(customRunId);
+    expect(custom).toMatchObject({ grossInputTokens: 80, billedCost: null, unpricedTokens: 100, latestModelProvider: 'OPENAI_COMPATIBLE' });
+    expect(onlyRuntimeModel(custom)).toMatchObject({
+      estimatedApiTotalCost: null, priceStatus: 'no_price', missingPriceReasons: ['model_not_found'],
     });
-    expect(result.local).toMatchObject({
-      grossInputTokens: 40,
-      estimatedApiTotalCost: 0,
-      currency: null,
-      apiCostStatus: 'local_no_api_bill',
-      cacheState: 'unsupported_or_local',
-      latestModelProvider: 'OLLAMA',
+
+    // A local model has no cost at all, not a cost of zero, and does not count as usage without a price.
+    const local = await api.summaryOf(localRunId);
+    expect(local).toMatchObject({
+      grossInputTokens: 40, billedCost: null, unpricedTokens: 0, cacheState: 'unsupported_or_local', latestModelProvider: 'OLLAMA',
     });
-    expect(result.unknown).toMatchObject({
+    expect(onlyRuntimeModel(local)).toMatchObject({ billing: 'local', priceStatus: 'local', estimatedApiTotalCost: null });
+
+    const unknown = await api.summaryOf(unknownRunId);
+    expect(unknown).toMatchObject({
       grossInputTokens: 1_000,
       standardInputTokens: 0,
       cacheReadInputTokens: 0,
       cacheState: 'unknown',
-      estimatedApiInputCost: null,
-      estimatedApiOutputCost: 0.004,
-      estimatedApiTotalCost: 0.004,
-      apiCostStatus: 'partial_price_missing',
-      missingPriceDimensions: ['input_token_semantic', 'standard_input_tokens'],
+      billedCost: null,
+      unbilledApiPriceCost: null,
+      otherCost: 0.004,
       // A non-Claude ledger reading is consolidated unchanged.
       latestPromptTokens: 1_000,
       effectiveContextWindowTokens: 258_400,
       contextWindowUsagePercent: 0.387,
     });
+    expect(onlyRuntimeModel(unknown)).toMatchObject({
+      billing: 'unknown', priceStatus: 'partly_priced',
+      estimatedApiInputCost: null, estimatedApiOutputCost: 0.004, estimatedApiTotalCost: 0.004,
+    });
     // DEC-005 (a) at the ledger boundary: totals and the report survive, the turn-sum reading does not.
-    expect(result.claudeLedger).toEqual({
+    expect(await api.summaryOf(claudeLedgerRunId)).toMatchObject({
       grossInputTokens: 25_027,
       cacheReadInputTokens: 13_656,
       cacheCreationInputTokens: 11_303,
       outputTokens: 443,
-      totalTokens: 25_470,
-      usageReportCount: 1,
+      modelCallCount: 1,
       latestRuntimeKind: 'claude_agent_sdk',
       latestModelIdentifier: 'claude-opus-5-5',
       latestPromptTokens: null,
@@ -468,13 +380,10 @@ describe('token usage ledger GraphQL provider semantics', () => {
   it('serializes safe-integer token aggregates above the GraphQL Int range', async () => {
     const suffix = randomUUID();
     const runId = `graphql-safe-int-${suffix}`;
-    const start = '2026-06-25T11:00:00.000Z';
-    const end = '2026-06-25T11:10:00.000Z';
     const firstEventInputTokens = 1_500_000_000;
     const secondEventInputTokens = 1_636_827_911;
     const expectedInputTokens = firstEventInputTokens + secondEventInputTokens;
     const expectedOutputTokens = 30;
-    const expectedTotalTokens = expectedInputTokens + expectedOutputTokens;
 
     await store.recordObservation(buildEvent({
       runId,
@@ -497,91 +406,17 @@ describe('token usage ledger GraphQL provider semantics', () => {
       runtimeKind: 'safe-int-runtime',
     }));
 
-    const query = `
-      query SafeIntegerTokenUsage($runId: String!, $start: DateTime!, $end: DateTime!) {
-        tokenUsageTaskStatisticsInPeriod(startTime: $start, endTime: $end) {
-          rows {
-            rowId
-            rowKind
-            aggregate {
-              grossInputTokens
-              standardInputTokens
-              outputTokens
-              totalTokens
-              usageReportCount
-            }
-          }
-        }
-        usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-          runtimeKind
-          llmModel
-          inputTokens
-          promptTokens
-          outputTokens
-          aggregate {
-            grossInputTokens
-            standardInputTokens
-            outputTokens
-            totalTokens
-            usageReportCount
-          }
-        }
-        getAgentRunTokenUsageSummary(runId: $runId) {
-          grossInputTokens
-          standardInputTokens
-          outputTokens
-          totalTokens
-          usageReportCount
-        }
-      }
-    `;
-
-    const result = await execGraphql<{
-      tokenUsageTaskStatisticsInPeriod: { rows: Array<Record<string, unknown>> };
-      usageStatisticsInPeriod: Array<Record<string, unknown>>;
-      getAgentRunTokenUsageSummary: Record<string, unknown>;
-    }>(query, {
-      runId,
-      start: new Date(start),
-      end: new Date(end),
-    });
-
-    expect(result.tokenUsageTaskStatisticsInPeriod.rows).toEqual([
-      expect.objectContaining({
-        rowId: `agent:${runId}`,
-        rowKind: 'AGENT_RUN',
-        aggregate: expect.objectContaining({
-          grossInputTokens: expectedInputTokens,
-          standardInputTokens: expectedInputTokens,
-          outputTokens: expectedOutputTokens,
-          totalTokens: expectedTotalTokens,
-          usageReportCount: 2,
-        }),
-      }),
-    ]);
-    expect(result.usageStatisticsInPeriod).toEqual([
-      expect.objectContaining({
-        runtimeKind: 'safe-int-runtime',
-        llmModel: `safe-int-${suffix}`,
-        inputTokens: expectedInputTokens,
-        promptTokens: expectedInputTokens,
-        outputTokens: expectedOutputTokens,
-        aggregate: expect.objectContaining({
-          grossInputTokens: expectedInputTokens,
-          standardInputTokens: expectedInputTokens,
-          outputTokens: expectedOutputTokens,
-          totalTokens: expectedTotalTokens,
-          usageReportCount: 2,
-        }),
-      }),
-    ]);
-    expect(result.getAgentRunTokenUsageSummary).toMatchObject({
+    const figures = {
       grossInputTokens: expectedInputTokens,
       standardInputTokens: expectedInputTokens,
       outputTokens: expectedOutputTokens,
-      totalTokens: expectedTotalTokens,
-      usageReportCount: 2,
-    });
+      unpricedTokens: expectedInputTokens + expectedOutputTokens,
+      modelCallCount: 2,
+    };
+    expect(await api.summaryOf(runId)).toMatchObject(figures);
+    expect((await api.runsInPeriod('2026-06-25', '2026-06-25')).rows).toEqual([
+      expect.objectContaining({ rowId: `agent:${runId}`, rowKind: 'AGENT_RUN', figures: expect.objectContaining(figures) }),
+    ]);
   });
 
   it('commits an unsafe aggregate exactly and rejects the live GraphQL projection without rounding', async () => {
@@ -613,22 +448,10 @@ describe('token usage ledger GraphQL provider semantics', () => {
       field: 'accounting_input_tokens',
     });
 
-    const committed = await rootPrismaClient.tokenUsageRunRecord.findUnique({ where: { runId } });
-    expect(committed).toMatchObject({
-      accountingInputTokens: 9_007_199_254_740_992n,
-      revision: 2n,
-      usageReportCount: 2n,
-    });
-
-    const result = await graphql({
-      schema,
-      source: `query UnsafeIntegerTokenUsage($runId: String!) {
-        getAgentRunTokenUsageSummary(runId: $runId) { grossInputTokens usageReportCount }
-      }`,
-      variableValues: { runId },
-    });
-    expect(result.data).toBeNull();
-    expect(result.errors?.[0]?.message).toBe('TOKEN_USAGE_SAFE_INTEGER_EXCEEDED:accounting_input_tokens');
+    expect(await rootPrismaClient.tokenUsageRunRecord.findUnique({ where: { runId } })).toMatchObject({ revision: 2n });
+    expect(await rootPrismaClient.tokenUsageRunRuntimeModel.findMany({ where: { runId } })).toMatchObject([
+      { accountingInputTokens: 9_007_199_254_740_992n, modelCallCount: 2n },
+    ]);
+    await expect(api.summaryOf(runId)).rejects.toThrow('TOKEN_USAGE_SAFE_INTEGER_EXCEEDED:accounting_input_tokens');
   });
-
 });

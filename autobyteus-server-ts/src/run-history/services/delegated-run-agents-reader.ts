@@ -8,7 +8,7 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
 export type DelegatedRunAgent = Readonly<{ agentRunId: string; address: AgentTeamAddress }>;
 
 /** The runs delegated from a run on this node, open or closed, and each run's agents: the `DelegationIndex` (contract §4). */
-type DelegatedRuns = Pick<DelegationIndex, "subtreeOf" | "agentsOf" | "collaborationTreeOf">;
+type DelegatedRuns = Pick<DelegationIndex, "subtreeOf" | "subtreeOfAgent" | "agentsOf" | "collaborationTreeOf">;
 
 /** An Org container's unit runs (org-teams-follow-definition): the runs that delegate on its behalf. */
 type ContainerUnits = Readonly<{
@@ -16,14 +16,22 @@ type ContainerUnits = Readonly<{
   loadContainer(orgRunId: string): Promise<unknown>;
 }>;
 
+/** The agents of a Team or Org run itself, former ones included, and the Team runs they are in. */
+export type OwnAgents = Readonly<{ agentRunIds: readonly string[]; teamRunIds: readonly string[] }>;
+
 /**
- * The agents of the runs delegated from a run, open and closed (REQ-009's token roll-up of every run kind; the Team tab's
+ * The agents of the runs delegated from a run, open and closed (the token figures of an agent, a Team and an Org; the Team tab's
  * past participants): the runs come from the Task entries; each run's agents from the tree, their one owner (read once
  * per run; a run that cannot be read is left out, with the tree's warning). Reads only what is asked.
  */
 export class DelegatedRunAgentsReader {
   /** `delegatedRuns`: the tree, created by the composition root (SR-047). */
-  constructor(private readonly delegatedRuns: DelegatedRuns, private readonly containers: ContainerUnits | null = null) {}
+  constructor(
+    private readonly delegatedRuns: DelegatedRuns,
+    private readonly containers: ContainerUnits | null = null,
+    /** An Org's stored unit runs, former ones included (`ContainerUnits` knows the current ones). */
+    private readonly storedUnitRunsOf: (orgRunId: string) => Promise<readonly RootExecutionIdentity[]> = async () => [],
+  ) {}
 
   /** Reads a stored Org container once, so its units answer synchronously (`openRunsBelow`). */
   async prepare(root: RootExecutionIdentity): Promise<void> {
@@ -62,10 +70,22 @@ export class DelegatedRunAgentsReader {
     return this.holders(root).flatMap((holder) => this.delegatedRuns.collaborationTreeOf(holder).rows().flatMap((row) => row.nodeId === undefined ? [row.run] : []));
   }
 
-  /** Every agent run ID of every run delegated from this run, one hop at a time and recursively (token totals). */
-  async agentRunIds(root: RootExecutionIdentity): Promise<string[]> {
-    const runs = await this.subtreeOf(root);
-    return (await Promise.all(runs.map((run) => this.agentsOf(run)))).flat().map((agent) => agent.agentRunId);
+  /** Every agent of a Team run, or of each unit of an Org run, that is or was one of its own (token figures). */
+  async ownAgentsOf(root: RootExecutionIdentity): Promise<OwnAgents> {
+    const runs = root.rootSubjectKind === "agent_org" ? await this.storedUnitRunsOf(root.rootRunId) : [root];
+    return {
+      agentRunIds: (await Promise.all(runs.map((run) => this.agentIdsOf(run)))).flat(),
+      teamRunIds: runs.flatMap((run) => run.rootSubjectKind === "agent_team" ? [run.rootRunId] : []),
+    };
+  }
+
+  /** The agents of each run this agent delegated, at every depth, open or closed: one list per run (token figures). */
+  async agentRunIdsDelegatedBy(agentRunId: string): Promise<string[][]> {
+    return Promise.all(this.delegatedRuns.subtreeOfAgent(agentRunId).map((run) => this.agentIdsOf(runIdentityOf(run))));
+  }
+
+  private async agentIdsOf(run: RootExecutionIdentity): Promise<string[]> {
+    return (await this.delegatedRuns.agentsOf(run)).map((agent) => agent.agentRunId);
   }
 
   /** A delegated run's agents; each has an address (a delegated agent run's is the one it was delegated to until stored). */

@@ -1,0 +1,58 @@
+# IMP-08 (step 3): the extension channel and contract 5 on the server
+Step: typecheck, unit suites of the touched areas, the two-server channel E2E, the related E2E groups, module cycles
+Commit: d1e348f7ce (superrepo, codex/autobyteus-834-shared-file-system)
+Environment: macOS 26.5.2 arm64, Node v22.23.1; E2E under env -i with a temporary HOME; two built servers on loopback
+Date: 2026-12-23
+Result: PASS. typecheck: 0 production errors, test-file errors at the baseline; unit 134 files / 1039 tests; channel E2E 9 of 9; E2E groups 32 passed, 80 skipped (live-gated); module cycles: no new reciprocal pair, 5 review findings (predicted edges)
+
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.0s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 36.6s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## unit (tests/unit/{extensions,computers,private-network,remote-collaboration,api,shutdown})
+ Test Files  134 passed (134)
+      Tests  1039 passed (1039)
+
+## two-server channel E2E (tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts)
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-01 two own nodes paired through the relays: each lists and asks the other; an unknown node is refused; the status fields reach the card 108ms
+EC-02: 64 MB each way through the relay in 1202 ms while both nodes were busy
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-02 a stream through the relay carries 64 MB each way while both nodes' main threads are blocked 8170ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-03 closing one local socket ends the stream on both nodes 314ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-04 a refusal gives the other part's answer and joins nothing; end() ends both sides 847ms
+EC-05: the stream to a silent node ended after 6058 ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-05 a silent node: the stream ends within the liveness limit; once it answers again a new one opens 6448ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-06 Off on the other node ends its streams and answers off; removed there, notInstalled 400ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-07 the other node stopped with a stream open: it stops in time, the stream ends, and ask and open answer unreachable 1922ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-08 Unpair ends the streams, and both nodes answer notOwnNode 132ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-09 paired by plain address: a stream goes directly, and the node stops in time with it open 10439ms
+ Test Files  1 passed (1)
+   Duration  34.57s (transform 168ms, setup 173ms, import 51ms, tests 33.85s, environment 0ms)
+
+## E2E groups (tests/e2e/{private-network,extensions,shutdown,remote-collaboration}), same source and tests as the commit
+ Test Files  6 passed | 6 skipped (12)
+      Tests  32 passed | 80 skipped (112)
+
+## pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 79 members; prior groups [79]; members that were in no cyclic group: none
+    new edge inside the group: remote-collaboration -> node-https  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts:18 -> autobyteus-server-ts/src/node-https/self-signed-certificate.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 246 members; prior groups [246]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> remote-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/remote.ts:11 -> autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts (V)
+    new edge inside the group: remote-collaboration -> remote-collaboration/inbound  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:7 -> autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts (V)
+    new edge inside the group: remote-collaboration/channel -> node-https  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts:18 -> autobyteus-server-ts/src/node-https/self-signed-certificate.ts (V)
+    new edge inside the group: remote-collaboration/inbound -> remote-collaboration/pairing  T/V/D 1/0/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:12 -> autobyteus-server-ts/src/remote-collaboration/pairing/node-key.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 280 members; prior groups [280]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> remote-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/remote.ts:11 -> autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts (V)
+    new edge inside the group: remote-collaboration -> remote-collaboration/inbound  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:7 -> autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts (V)
+    new edge inside the group: remote-collaboration/inbound -> remote-collaboration/pairing  T/V/D 1/0/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:12 -> autobyteus-server-ts/src/remote-collaboration/pairing/node-key.ts (T)
+review: a type-only direction of a retained pair now carries value or dynamic imports (2)
+  autobyteus-server-ts/src depth 2: remote-collaboration/inbound -> remote-collaboration/channel  T/V/D 10/2/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:6 -> autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts (V)
+  autobyteus-server-ts/src depth 3: remote-collaboration/inbound -> remote-collaboration/channel  T/V/D 9/1/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:6 -> autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status

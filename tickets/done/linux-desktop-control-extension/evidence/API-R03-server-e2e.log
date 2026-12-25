@@ -1,0 +1,919 @@
+case: API-R03
+command: env -i PATH HOME=<temp> TMPDIR [gates] pnpm exec vitest run <file> --no-watch (one run per file)
+commit: 1cf608e1f4 (code 833b79e6de; dist built 2026-12-24 12:17)
+environment: this host, Node v22.23.2
+date: 2026-12-24 12:55
+
+=== tests/e2e/startup/data-folder-state-locations.e2e.test.ts gates=[] started 2026-12-24 12:55:45
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:2720773) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/startup/data-folder-state-locations.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 4896[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env [33m 4894[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 12:55:46
+[2m   Duration [22m 46.39s[2m (transform 228ms, setup 280ms, import 32ms, tests 4.90s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/startup/data-folder-state-locations.e2e.test.ts ended 2026-12-24 12:56:32
+
+=== tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts gates=[] started 2026-12-24 12:56:32
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5851[2mms[22m[39m
+     [33m[2m✓[22m[39m EIS-1 announces readiness, starts and listens, and a shell stop request ends it with complete and exit 0 [33m 3413[2mms[22m[39m
+     [33m[2m✓[22m[39m EIS-2 a channel the shell closes during start-up ends the server with exit 1 and one readiness failure line [33m 2431[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 12:56:33
+[2m   Duration [22m 50.91s[2m (transform 231ms, setup 268ms, import 47ms, tests 5.85s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts ended 2026-12-24 12:57:24
+
+=== tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts gates=[RUN_BUSY_STOP_NOW_E2E=1] started 2026-12-24 12:57:24
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts[2m > [22m[2mstop now with a busy run[2m > [22m[2mserver: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+[22m[39m{"result":"Pass","error":null,"terminate":{"runId":"busy_stop_bq284_2726153_1798113482976_78d74f305e2a4bfa9dc212284ad59910","result":{"success":true,"message":"Agent run terminated successfully."},"elapsedMs":79,"foregroundGone":true},"shutdown":{"exit":{"code":0,"signal":null,"at":1798113488830},"elapsedMs":709,"survivors":[],"markedLeft":[]},"history":{"terminatedRun":{"runId":"busy_stop_bq284_2726153_1798113482976_78d74f305e2a4bfa9dc212284ad59910","terminatedAt":"2026-12-24T11:58:07.435Z","isActive":false},"shutdownRun":{"runId":"busy_stop_bq284_2726153_1798113482976_29ddd1f65f6b4d59a70cb7f45194fc70","terminatedAt":null,"isActive":false}},"rootRemoved":true}
+
+[90mstdout[2m | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts[2m > [22m[2mstop now with a busy run[2m > [22m[2mapplication: an application terminating its busy run interrupts the turn
+[22m[39m{"result":"Pass","error":null,"applicationTerminate":{"bindingId":"cab2369e-1031-4004-8dd3-a0f40ac708d6","result":{"binding":{"bindingId":"cab2369e-1031-4004-8dd3-a0f40ac708d6","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"busy-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:58:15.183Z","updatedAt":"2026-12-24T11:58:15.735Z","terminatedAt":"2026-12-24T11:58:15.735Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_fd02db99a9094490850ce464fe0b324b","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"elapsedMs":48},"roundTripMs":61,"foregroundGone":true},"close":{"exitCode":0,"closed":true,"elapsedMs":601},"rootRemoved":true}
+
+ [32m✓[39m tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 13542[2mms[22m[39m
+     [33m[2m✓[22m[39m server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind [33m 9139[2mms[22m[39m
+     [33m[2m✓[22m[39m application: an application terminating its busy run interrupts the turn [33m 4400[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 12:57:25
+[2m   Duration [22m 51.23s[2m (transform 247ms, setup 327ms, import 7ms, tests 13.54s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts ended 2026-12-24 12:58:16
+
+=== tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts gates=[RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1] started 2026-12-24 12:58:16
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts[2m > [22m[2mfull standalone native command ownership[2m > [22m[2mstops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+[22m[39m{"case":"native-standalone-host-shutdown","date":"2026-12-24T11:58:58.866Z","own":"/tmp/native-standalone-shutdown-PtftHf","steps":[{"step":"host IPC","value":{"kind":"ready","url":"http://127.0.0.1:44575","model":"shutdown-fixture:lmstudio@127.0.0.1:45199"},"at":"2026-12-24T11:59:01.841Z"},{"step":"model","value":{"calls":1,"turn":1,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-24T11:59:02.088Z"},{"step":"application start","value":{"result":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:59:02.033Z","updatedAt":"2026-12-24T11:59:02.033Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_811746882f844a5596ed78f4705ab168","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-24T11:59:02.115Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-24T11:59:02.071Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-24T11:59:02.110Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-24T11:59:02.172Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace"}}}]},"at":"2026-12-24T11:59:02.289Z"},{"step":"model","value":{"calls":2,"turn":1,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-24T11:59:02.292Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-24T11:59:02.071Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-24T11:59:02.110Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-24T11:59:02.172Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace"}}},{"sequence":4,"observedAt":"2026-12-24T11:59:02.286Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-24T11:59:02.287Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-24T11:59:02.301Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-24T11:59:02.302Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-24T11:59:02.370Z"},{"step":"application end","value":{"result":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:59:02.033Z","updatedAt":"2026-12-24T11:59:03.078Z","terminatedAt":"2026-12-24T11:59:03.078Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_811746882f844a5596ed78f4705ab168","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-24T11:59:03.088Z"},{"step":"run end stopped its commands","value":{"elapsedMs":676},"at":"2026-12-24T11:59:03.092Z"},{"step":"live work","value":{"turn":1,"binding":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:59:02.033Z","updatedAt":"2026-12-24T11:59:02.033Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_811746882f844a5596ed78f4705ab168","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":2731474,"port":41487,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json","anchor":2731460},{"pid":2731493,"port":35869,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json","anchor":2731483}]},"at":"2026-12-24T11:59:03.092Z"},{"step":"model","value":{"calls":3,"turn":2,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-24T11:59:03.139Z"},{"step":"application start","value":{"result":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:59:03.116Z","updatedAt":"2026-12-24T11:59:03.116Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-24T11:59:03.151Z"},{"step":"model","value":{"calls":4,"turn":2,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-24T11:59:03.333Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-24T11:59:02.071Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-24T11:59:02.110Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-24T11:59:02.172Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace"}}},{"sequence":4,"observedAt":"2026-12-24T11:59:02.286Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-24T11:59:02.287Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-24T11:59:02.301Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-24T11:59:02.302Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"4ab8468a-6b93-454f-8931-8945c7348458","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_811746882f844a5596ed78f4705ab168","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-24T11:59:03.135Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-24T11:59:03.149Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-24T11:59:03.212Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-PtftHf/workspace"}}},{"sequence":4,"observedAt":"2026-12-24T11:59:03.330Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-24T11:59:03.330Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-24T11:59:03.341Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-24T11:59:03.341Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-24T11:59:03.383Z"},{"step":"live work","value":{"turn":2,"binding":{"bindingId":"03db5915-376f-43ad-a705-9c5880c091fc","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-24T11:59:03.116Z","updatedAt":"2026-12-24T11:59:03.116Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_686ffd6f22ab485c9a0dc68bed3c8229","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":2731602,"port":44783,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-0.json","anchor":2731584},{"pid":2731653,"port":44647,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json","anchor":2731608}]},"at":"2026-12-24T11:59:03.433Z"},{"step":"host IPC","value":{"kind":"closed"},"at":"2026-12-24T11:59:04.102Z"},{"step":"post close","value":[{"pid":2731474,"port":41487,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json","anchor":2731460,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":2731493,"port":35869,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json","anchor":2731483,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":2731602,"port":44783,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-0.json","anchor":2731584,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":2731653,"port":44647,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json","anchor":2731608,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"at":"2026-12-24T11:59:04.188Z"}],"hostPid":2731249,"elapsedMs":752,"observations":[{"pid":2731474,"port":41487,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-0.json","anchor":2731460,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":2731493,"port":35869,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-1-1.json","anchor":2731483,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":2731602,"port":44783,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-0.json","anchor":2731584,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":2731653,"port":44647,"receipt":"/tmp/native-standalone-shutdown-PtftHf/workspace/listener-2-1.json","anchor":2731608,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"sentinel":200,"data":"preserve owned data","result":"Pass","childrenAbsent":true,"rootRemoved":true}
+
+ [32m✓[39m tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5392[2mms[22m[39m
+     [33m[2m✓[22m[39m stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources [33m 5390[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 12:58:17
+[2m   Duration [22m 46.98s[2m (transform 213ms, setup 285ms, import 6ms, tests 5.39s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts ended 2026-12-24 12:59:04
+
+=== tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts gates=[] started 2026-12-24 12:59:04
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:2733834) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 40653[2mms[22m[39m
+     [33m[2m✓[22m[39m E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does not rerun on restart [33m 9572[2mms[22m[39m
+     [33m[2m✓[22m[39m E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued [33m 10500[2mms[22m[39m
+     [33m[2m✓[22m[39m E-003 Studio fresh install: creates no installed copy and records nothing to remove [33m 9294[2mms[22m[39m
+     [33m[2m✓[22m[39m E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record [33m 11284[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 12:59:04
+[2m   Duration [22m 76.85s[2m (transform 394ms, setup 309ms, import 288ms, tests 40.65s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts ended 2026-12-24 13:00:21
+
+=== tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts gates=[RUN_AGY_FAILURE_E2E=1] started 2026-12-24 13:00:21
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [31m❯[39m tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts[2m [ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts ][22m
+[31m[1mTypeError[22m: The argument 'file' cannot be empty. Received ''[39m
+[36m [2m❯[22m tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts:[2m37:6[22m[39m
+    [90m 35|[39m [35mconst[39m cli [33m=[39m process[33m.[39menv[33m.[39m[33mANTIGRAVITY_CLI_COMMAND[39m [33m??[39m [32m""[39m[33m;[39m
+    [90m 36|[39m const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && fs.existsSy…
+    [90m 37|[39m   [33m&&[39m [34mspawnSync[39m(cli[33m,[39m [[32m"--version"[39m][33m,[39m { stdio[33m:[39m [32m"ignore"[39m })[33m.[39mstatus [33m===[39m [34m0[39m[33m;[39m
+    [90m   |[39m      [31m^[39m
+    [90m 38|[39m [35mconst[39m suite [33m=[39m enabled [33m?[39m describe [33m:[39m describe[33m.[39mskip[33m;[39m
+    [90m 39|[39m [35mconst[39m [33mAGY_MODEL[39m [33m=[39m [32m"gemini-3.8-flash-low"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 13:00:22
+[2m   Duration [22m 36.29s[2m (transform 473ms, setup 303ms, import 0ms, tests 0ms, environment 0ms)[22m
+
+=== exit=1 tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts ended 2026-12-24 13:00:58
+
+=== tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts gates=[RUN_AGY_FAILURE_E2E=1] started 2026-12-24 13:00:58
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:2740645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts[2m [ tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts ][22m
+[31m[1mTypeError[22m: The argument 'file' cannot be empty. Received ''[39m
+[36m [2m❯[22m tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts:[2m28:6[22m[39m
+    [90m 26|[39m [35mconst[39m cli [33m=[39m process[33m.[39menv[33m.[39m[33mANTIGRAVITY_CLI_COMMAND[39m [33m??[39m [32m""[39m[33m;[39m
+    [90m 27|[39m [35mconst[39m enabled [33m=[39m process[33m.[39menv[33m.[39m[33mRUN_AGY_FAILURE_E2E[39m [33m===[39m [32m"1"[39m
+    [90m 28|[39m   [33m&&[39m [34mspawnSync[39m(cli[33m,[39m [[32m"--version"[39m][33m,[39m { stdio[33m:[39m [32m"ignore"[39m })[33m.[39mstatus [33m===[39m [34m0[39m[33m;[39m
+    [90m   |[39m      [31m^[39m
+    [90m 29|[39m [35mconst[39m suite [33m=[39m enabled [33m?[39m describe [33m:[39m describe[33m.[39mskip[33m;[39m
+    [90m 30|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 13:00:59
+[2m   Duration [22m 59.39s[2m (transform 17.93s, setup 288ms, import 0ms, tests 0ms, environment 0ms)[22m
+
+=== exit=1 tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts ended 2026-12-24 13:01:58
+
+=== tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts gates=[] started 2026-12-24 13:01:58
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:2742256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts[2m > [22m[2mAn application's agent conversation on a built node (autobyteus-789)[2m > [22m[2mCONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory
+[22m[39mCONV-05 journal: [{"family":"RUN_STARTED","reason":null},{"family":"RUN_TERMINATED","reason":"idle_shutdown"}]
+
+[90mstdout[2m | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts[2m > [22m[2mAn application's agent conversation on a built node (autobyteus-789)[2m > [22m[2mCONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+[22m[39mCONV-06 expiries: []
+
+[90mstdout[2m | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts[2m > [22m[2mAn application's agent conversation on a built node (autobyteus-789)[2m > [22m[2mCONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+[22m[39mCONV-06 pages: [ [33m53[39m, [33m100[39m ]
+
+[90mstdout[2m | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts[2m > [22m[2mAn application's agent conversation on a built node (autobyteus-789)[2m > [22m[2mCONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it
+[22m[39mCONV-08 turn events after the call: ["TURN_STARTED","TURN_COMPLETED"] | model requests after the call: [33m2[39m
+
+[90mstdout[2m | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts[2m > [22m[2mAn application's agent conversation on a built node (autobyteus-789)[2m > [22m[2mCONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run
+[22m[39mCONV-03 events: ["TURN_STARTED","ERROR","TURN_STARTED","ERROR","TURN_STARTED","ERROR"] reads at the ERROR: [{"turn":"c03a","failuresInRead":1,"expected":1},{"turn":"c03b","failuresInRead":2,"expected":2},{"turn":"c03c","failuresInRead":3,"expected":3}]
+
+ [32m✓[39m tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 216376[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error [33m 10044[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED [33m 3947[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory [33m 6516[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused [33m 50717[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory [33m 9210[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it [33m 15836[2mms[22m[39m
+     [33m[2m✓[22m[39m CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run [33m 8377[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 13:01:59
+[2m   Duration [22m 255.82s[2m (transform 249ms, setup 280ms, import 59ms, tests 216.38s, environment 0ms)[22m
+
+=== exit=0 tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts ended 2026-12-24 13:06:15

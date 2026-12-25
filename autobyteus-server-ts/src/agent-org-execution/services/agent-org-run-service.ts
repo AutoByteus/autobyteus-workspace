@@ -24,7 +24,7 @@ import { AgentOrgRunPlanner, type ResolvedAgentOrgLaunchPlan } from "./agent-org
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentOrgRunHistoryCatalogService } from "../../run-history/services/agent-org-run-history-catalog-service.js";
-import { createRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+import { createRootExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
 
 type AgentOrgLaunchConfigurationInput = Readonly<{
@@ -271,6 +271,11 @@ export class AgentOrgRunService {
   /** N-303 / N-304: the stored-link check before a peer's message restores an Org run. */
   storedRemoteLinkCheck(agentOrgRunId: string, query: RemoteInboundQuery): Promise<StoredRemoteLinkCheck> {
     return this.dependencies.manager.storedRemoteLinkCheck(required(agentOrgRunId, "agentOrgRunId"), query);
+  }
+
+  /** The Org's stored unit runs, former ones included. */
+  unitRunsOf(agentOrgRunId: string): Promise<readonly RootExecutionIdentity[]> {
+    return this.dependencies.manager.unitRunsOf(required(agentOrgRunId, "agentOrgRunId"));
   }
 
   getActive(agentOrgRunId: string): LiveAgentOrg | null {

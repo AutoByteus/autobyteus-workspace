@@ -1,0 +1,111 @@
+# case: API-P02 (round 2)
+# command: cd evidence && env -i PATH=$PATH HOME=<temp> node API-P02-two-screens-probe.mjs <extensions> <click|view> <held|idle> [watch]  (four runs)
+# commit: extensions 5d7fb8b
+# environment: headless GNOME 50 in the desktop-control-live container
+# date: 2026-12-24 15:22 (times inside are the container's clock)
+# what to look for: after the shared screen is removed, the first call is refused and nothing but the warm-up's Shift ever arrives on the unshared screen
+
+##### click held watch
+14:22:20 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+14:22:20 allow: asking
+14:22:29 card after the answer: allowed
+14:22:34 test window is on screen number (0 = primary, not shared): (true, '0')
+14:22:34 events on it so far: []
+14:22:35 view: {"picture":"1568x882"}
+14:22:36 click at picture (784, 441), the middle: {"outcome":"done"}
+14:22:36    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+14:22:41 second screen pulled out; screens: [[0,0,1280,800]]
+14:22:41 portal sessions of the extension: 1
+14:22:41 pointer before the next call: [1279,540]
+14:22:42 1st call without the shared screen (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:22:43    pointer after it: [1279,540]
+14:22:43    arrived on the primary (not shared) screen: [{"t":1798122155.03,"event":"key","key":"Shift_L","mods":[]}]
+14:22:43    card: {"state":"allowed","inUse":false,"notice":null}
+14:22:43    record / portal sessions: false / 0
+14:22:43    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)"]
+14:22:43 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:22:43    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:22:43    record / portal sessions: null / 0
+14:22:43    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)","session: screenGone"]
+14:22:43 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:22:43    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:22:43    record / portal sessions: null / 0
+14:22:43    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)","session: screenGone"]
+14:22:43 permissions the desktop holds: (@as [],)
+exit=0
+##### view held
+14:23:03 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+14:23:04 allow: asking
+14:23:13 card after the answer: allowed
+14:23:14 view: {"picture":"1568x882"}
+14:23:14 click at picture (784, 441), the middle: {"outcome":"done"}
+14:23:14    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+14:23:19 second screen pulled out; screens: [[0,0,1280,800]]
+14:23:19 portal sessions of the extension: 1
+14:23:20 pointer before the next call: [1279,540]
+14:23:20 1st call without the shared screen (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+14:23:21    pointer after it: [1279,540]
+14:23:21    card: {"state":"allowed","inUse":false,"notice":null}
+14:23:21    record / portal sessions: false / 0
+14:23:21    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+14:23:21 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:23:21    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:23:21    record / portal sessions: null / 0
+14:23:21    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)","session: screenGone"]
+14:23:21 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:23:21    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:23:21    record / portal sessions: null / 0
+14:23:21    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)","session: screenGone"]
+14:23:21 permissions the desktop holds: (@as [],)
+exit=0
+##### click held
+14:23:42 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+14:23:42 allow: asking
+14:23:53 card after the answer: allowed
+14:23:54 view: {"picture":"1568x882"}
+14:23:54 click at picture (784, 441), the middle: {"outcome":"done"}
+14:23:54    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+14:24:00 second screen pulled out; screens: [[0,0,1280,800]]
+14:24:00 portal sessions of the extension: 1
+14:24:00 pointer before the next call: [1279,540]
+14:24:00 1st call without the shared screen (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:24:01    pointer after it: [1279,540]
+14:24:01    card: {"state":"allowed","inUse":false,"notice":null}
+14:24:02    record / portal sessions: false / 0
+14:24:02    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)"]
+14:24:02 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:24:02    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:24:02    record / portal sessions: null / 0
+14:24:02    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)","session: screenGone"]
+14:24:02 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:24:02    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:24:02    record / portal sessions: null / 0
+14:24:02    extension log since the screen went: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)","session: screenGone"]
+14:24:02 permissions the desktop holds: (@as [],)
+exit=0
+##### view idle
+14:24:23 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+14:24:23 allow: asking
+14:24:34 card after the answer: allowed
+14:24:36 view: {"picture":"1568x882"}
+14:24:36 click at picture (784, 441), the middle: {"outcome":"done"}
+14:24:36    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+14:24:36 session: ended before the screen is pulled out
+14:24:42 second screen pulled out; screens: [[0,0,1280,800]]
+14:24:42 portal sessions of the extension: 0
+14:24:42 pointer before the next call: [1279,540]
+14:24:42 1st call without the shared screen (view): {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:24:43    pointer after it: [1279,540]
+14:24:43    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:24:43    record / portal sessions: null / 0
+14:24:43    extension log since the screen went: ["session: screenGone"]
+14:24:43 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:24:43    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:24:43    record / portal sessions: null / 0
+14:24:43    extension log since the screen went: ["session: screenGone"]
+14:24:43 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+14:24:43    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+14:24:44    record / portal sessions: null / 0
+14:24:44    extension log since the screen went: ["session: screenGone"]
+14:24:44 permissions the desktop holds: (@as [],)
+exit=0

@@ -2,37 +2,31 @@
 
 ## Scope
 
-Token Usage is the server-owned accounting boundary for model/runtime usage.
-It has two deliberately separate persisted projections:
+Token Usage is the server-owned accounting of model usage. What a run used is
+the sum of its rows, one for each **runtime model** (autobyteus-687): a runtime
+and a model, how its calls were paid, and the key that paid.
 
-- `token_usage_run_records` is the lifetime accounting authority: exactly one
-  cumulative row per canonical agent `run_id`, covering standalone runs, direct
-  and nested Team members, and delegated/task-created agent runs.
-- `token_usage_analytics_daily_facets` is a compact observation-time analytical
-  projection keyed by UTC day and an exact captured runtime/provider/model and
-  accounting facet. `token_usage_analytics_coverage` records when trustworthy
-  analytical tracking began.
+| Table | Holds |
+| --- | --- |
+| `token_usage_run_runtime_models` | The authority: tokens, calls, cost and prices of one run on one runtime model |
+| `token_usage_run_records` | One row per canonical agent `run_id`: identity, attribution, first/latest observation, the latest runtime/model/prompt/context facts, and the compact state that the fold needs (series checkpoints, recent digests) |
+| `token_usage_run_days` | The UTC days on which a run had usage |
+| `token_usage_analytics_daily_facets` | Usage per UTC day, runtime model and price, without the run |
+| `token_usage_analytics_coverage` | Since when days are recorded (`coverage_start`), and since when it is recorded how usage was paid (`billing_recorded_from`, empty on a node that did so from its first call) |
+
+One call is written to all of them in one transaction. A run's sum is not stored
+again, and every sum that a page shows is made here: a page adds up nothing
+across runs.
 
 `TOKEN_USAGE_UPDATED` observations are transient inputs. They carry the raw
-runtime facts needed to normalize and fold one update, but no current store
-retains one row or raw payload per notification. The released
-`token_usage_ledger_events` table remains declared only inside the production
-migration contract for direct and skip-version upgrades; normal runtime code
-and analytics do not read or write it. The daily projection is derived evidence,
-not a second lifetime-run authority and not a provider invoice or quota source.
+runtime facts needed to normalize and fold one update; no store retains one row
+or raw payload per notification. The released `token_usage_ledger_events` table
+remains declared only inside the production migration contract for direct and
+skip-version upgrades. The figure columns of `token_usage_run_records` are left
+over too: nothing reads them or adds to them. They keep what they held before
+the update for older migrations and for an older build.
 
-Each current run record contains:
-
-- cumulative token components and estimated API-cost components;
-- exact canonical run identity plus root-Team/task/display attribution;
-- first/latest observation and run-created timestamps;
-- latest runtime/model/prompt/context facts;
-- aggregate identity, pricing, cache, cost-status, and quality summaries; and
-- compact cumulative-snapshot checkpoints and recent idempotency digests needed
-  to fold future observations safely.
-
-Event-level raw usage history is intentionally not part of the authoritative
-store.
+Nothing here is a provider invoice or a quota source.
 
 ## Source Map
 
@@ -43,12 +37,16 @@ store.
   - `src/agent-execution/events/processors/token-usage/token-usage-event-enrichment-transformer.ts`
   - `src/agent-execution/events/processors/token-usage/token-usage-run-persistence-transformer.ts`
 - Current token-usage owner: `src/token-usage`
-  - lifetime domain record: `domain/token-usage-run-record.ts`
+  - runtime model, billing and the row: `domain/runtime-model.ts`
+  - the figures of any set of rows, and their sums: `domain/usage-figures.ts`,
+    `projections/usage-figures.ts`
+  - run record: `domain/token-usage-run-record.ts`
   - analytics domain/result contracts: `domain/token-usage-analytics.ts`
-  - deterministic lifetime fold: `projections/token-usage-run-fold.ts`
+  - deterministic fold: `projections/token-usage-run-fold.ts`
+  - run summary: `projections/token-usage-run-aggregate.ts`; an agent, Team or Org
+    with what it delegated: `services/agent-token-usage-summary-service.ts`
   - selected Claude SDK cumulative-model reconciliation:
     `projections/claude-sdk-model-usage-reconciler.ts`
-- Claude SDK per-call usage: `src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts`
   - admitted-contribution projection: `projections/token-usage-analytics-contribution.ts`
   - accumulator and atomic write coordinator: `services/token-usage-run-accumulator.ts`
   - analytics projection writer: `services/token-usage-analytics-projection-writer.ts`
@@ -59,21 +57,28 @@ store.
   - analytics read governor: `providers/token-usage-analytics-provider.ts`
   - SQL repositories: `repositories/sql/token-usage-run-repository.ts` and
     `repositories/sql/token-usage-analytics-repository.ts`
+  - names on screen: `providers/token-usage-display-names.ts`
+  - prices: `pricing/`; the price list itself is in `autobyteus-ts`
+- Who paid: `src/agent-execution/events/processors/token-usage/usage-billing-resolver.ts`
+- Claude SDK per-call usage: `src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts`
+- "Usage changed" to the pages: `src/agent-collaboration/delegation/run-usage-feed.ts`
 - GraphQL: `src/api/graphql/types/token-usage-stats.ts` and
   `src/api/graphql/types/token-usage-analytics.ts`
 - Current Prisma owner:
-  - `prisma/schema.prisma` models `TokenUsageRunRecord`,
-    `TokenUsageAnalyticsCoverage`, and `TokenUsageAnalyticsDailyFacet`
+  - `prisma/schema.prisma` models `TokenUsageRunRecord`, `TokenUsageRunRuntimeModel`,
+    `TokenUsageRunDay`, `TokenUsageAnalyticsCoverage` and `TokenUsageAnalyticsDailyFacet`
   - `prisma/migrations/20260819090000_add_token_usage_run_records/`
   - `prisma/migrations/20260822090000_add_token_usage_analytics/`
   - `prisma/migrations/20260923130000_add_claude_sdk_usage_state/`
   - `prisma/migrations/20261009120000_token_meter_context_readings/`
+  - `prisma/migrations/20261223120000_token_usage_runtime_models/`
 - Migration-only legacy owners (sealed: they share no code with token usage, which they read only through
   frozen copies in `src/app-data-migrations/frozen/server/token-usage/`):
   - `src/app-data-migrations/migrations/token-usage-custom-provider-model-value-backfill/`
   - `src/app-data-migrations/migrations/token-usage-provider-name-snapshot-backfill/`
   - `src/app-data-migrations/migrations/team-run-execution-tree-v1/`
   - `src/app-data-migrations/migrations/token-usage-run-records-v1/`
+  - `src/app-data-migrations/migrations/token-usage-earlier-usage-rows/`
 
 Production migration design follows
 [`Production Data-Migration Conventions`](../design/data_migration_guideline.md).
@@ -86,7 +91,8 @@ pipeline processes each token event in this order:
 1. `createTokenUsageUpdatedPayload(...)` normalizes the runtime payload into the
    transient token-usage observation shape.
 2. `TokenUsageContextEnricher` adds run, root-Team, workspace, task, and display
-   context from the active run.
+   context from the active run, and `UsageBillingResolver` says who paid
+   (see [Billing](#billing)).
 3. `TokenUsageComponentBasisResolver` defines gross/standard/cache/billable
    component meaning. It is the only stage that interprets whether provider
    input already includes cache tokens (`gross_includes_cache`) or is additive
@@ -100,29 +106,23 @@ pipeline processes each token event in this order:
    observation to `TokenUsageRunStore`. `TokenUsageRunAccumulator` serializes
    work by `run_id`, resolves the pricing policy, and folds inside a real SQLite
    transaction.
-7. Only a `CHANGED` fold saves the lifetime run row. In the same transaction it
-   increments the matching UTC daily analytical facet when the contribution adds
-   tokens or reports a model call; a reading-only save (Codex compaction) or a
-   zero Claude turn-end remainder writes no facet. Duplicate and readingless
-   no-advance observations are `SUPPRESSED` and advance neither store. Any
-   facet-write failure rolls back the run save; different runs may contend on a
-   shared facet through the atomic SQL upsert without allowing committed
-   run/facet drift.
+7. Only a `CHANGED` fold saves. In the same transaction it writes the run
+   record, the call's runtime model row, the run's day and the matching UTC daily
+   facet; a reading-only save (Codex compaction) or a zero Claude turn-end
+   remainder changes the record only. Duplicate and readingless no-advance
+   observations are `SUPPRESSED` and write nothing. Any failed write rolls back
+   the others; different runs may contend on a shared facet through the atomic
+   SQL upsert.
 8. After commit, the accumulator returns the authoritative per-event contribution
-   plus `run_summary_after_event`.
+   plus `run_summary_after_event`, and the pages are told that the usage changed.
 
-`run_summary_after_event` is the complete cumulative current-record projection
-after the successful fold, not another live delta. Standalone and Team
-websocket paths preserve that snapshot through their strict transport
-contracts. A persistence-unavailable event or a snapshot that cannot be
-projected safely carries no public cumulative summary; consumers must keep or
-load the current GraphQL record instead of fabricating a complete cache entry.
-The public summary builder projects only the canonical
-`TokenUsageRunSummaryPayload` fields explicitly; it must not spread the broader
-statistics aggregate into a live snapshot. Statistics-only diagnostics such as
-`observed_runtime_kinds`, `observed_model_identifiers`, and
-`observed_model_providers` remain outside both standalone and Team strict event
-DTOs.
+`run_summary_after_event` is the run's own summary after the fold, with its
+rows, not another delta and without what the run delegated. The live event
+carries only the run, `reports_model_call`, the speed reading and this summary;
+its shape is one type for every stream (`AgentTokenUsageUpdate` in
+`@autobyteus/agent-presentation-contracts`, mapped by `tokenUsageUpdateOf`). A
+persistence-unavailable event or a snapshot that cannot be projected safely
+carries no summary; consumers keep what they have or read again.
 
 Persistence is not detached with `setImmediate`; a completed pipeline transform
 has completed its token fold. A failed fold is logged and the live event still
@@ -160,21 +160,21 @@ The fold applies three rules:
 
 - tokens, costs and pricing/cache facts are added when the observation
   contributes tokens or reports a model call;
-- `usage_report_count` increases by one only for a model-call observation, and
-  the latest runtime/provider/model fields change only on the latest model call;
+- a row's `model_call_count` grows by one for a model-call observation, or by the
+  calls that a turn total says it stands for (`model_calls_in_total`), and the
+  latest runtime/provider/model fields change only on the latest model call;
 - the latest context reading changes only when the latest observation carries a
   reading. An observation without a reading (a Claude turn-end remainder, or a
   native compaction summary call) leaves the previous reading in place instead
   of erasing it.
 
-`usage_report_count` therefore means model calls. Claude Agent SDK rows written
-before token-meter-accuracy counted one report per turn; later increments count
-calls.
+Rows of Claude Agent SDK runs from before token-meter-accuracy counted one call
+per turn.
 
-Every save advances the row's `revision`, including reading-only and zero-call
+Every save advances the record's `revision`, including reading-only and zero-call
 saves. The run summary's `revision` is the sum of the summarized records'
-revisions (one row for an exact run; the members for Team and standalone
-roll-ups). Records are never deleted and roll-up membership only grows, so the
+revisions (one for an exact run; all of them for an agent with what it
+delegated, a Team or an Org). Records are never deleted and roll-up membership only grows, so the
 sum only grows. It is the live freshness key: the call count cannot order
 summaries, because a reading-only save keeps it unchanged.
 
@@ -219,39 +219,44 @@ truthful even when the current public number contract cannot represent a value.
 
 ## Observation-Time Analytics Projection
 
-The analytical projection starts empty when the additive schema is installed.
-Startup verifies both analytics tables and indexes, then idempotently initializes
-the singleton coverage instant before requests are served. Existing lifetime run
-records are directly usable by Run details but are never distributed across past
-days or backfilled into analytics.
-
-Each daily facet preserves the exact captured UTC observation day, runtime kind,
-provider/model identity snapshots, normalized token components, usage report
-count, captured estimated-cost components, currency, pricing status, missing
-price dimensions, and latest observation time. Identity keys are opaque stable
-digests; consumers filter with keys returned by the API rather than reconstructing
-or parsing them. The compact shape is bounded by day plus analytical/accounting
-facet, not by provider notification count.
+A daily facet holds the usage of one UTC day on one runtime model at one price.
+The projection started empty when its schema was installed, and `coverage_start`
+says when. Usage from before it is not spread over past days. Identity keys are
+opaque stable digests: consumers filter with keys returned by the API.
 
 The analytics provider owns the complete read policy:
 
 - validates explicit half-open UTC ranges and `This month`, `Last month`,
   `Last 3 months`, `Last 12 months`, and `Custom` presets;
-- computes the prior comparable range and day/week/month display granularity;
-- reads coverage plus selected/comparison facets in one coherent transaction;
-- applies runtime/provider/model filters consistently to cards, buckets,
-  breakdowns, and filter options;
-- returns contiguous trend buckets, elapsed cumulative comparison series, exact
-  breakdown rows, active-day count, and coverage/cost-quality metadata; and
-- throws on unsafe primary token totals instead of rounding beyond JavaScript
-  `SafeInt`.
+- computes day/week/month granularity;
+- reads coverage and facets in one transaction and applies the
+  runtime/provider/model filters to every part of the answer;
+- returns one set of figures for the period, for each contiguous trend bucket and
+  for each runtime model row, all from the same facets; and
+- throws on unsafe token totals instead of rounding beyond JavaScript `SafeInt`.
 
-Coverage is `FULL`, `PARTIAL`, or `UNAVAILABLE` relative to the immutable
-tracking start. A covered interval with no admitted usage is distinct from an
-interval before tracking. Cost quality is `NO_USAGE`, `COMPLETE`, `PARTIAL`,
-`MISSING`, `LOCAL`, or `MIXED_CURRENCY`; unpriced or mixed-currency facts may
-contribute to token analytics but are never silently converted to zero or summed
-into an unsafe monetary total. Captured estimates are not repriced later.
+Coverage is `FULL`, `PARTIAL`, or `UNAVAILABLE` relative to the tracking start.
+`countsFrom` is set when the period starts before `billing_recorded_from`: a
+bucket wholly before it has no billed cost, which means "not recorded", never $0.
+Stored estimates are not repriced later.
+
+## Billing
+
+`UsageBillingResolver` is the one rule for how a call was paid, for every
+runtime. It never fails a call: what cannot be read is `unknown`.
+
+| Runtime | `billing` | `key_id` |
+| --- | --- | --- |
+| Native AutoByteus, DeepSeek Harness | `per_token` | The key the run holds (`RunKeys`); empty for a custom provider, for Gemini through a Google Cloud project, and when a run holds keys of both Gemini services |
+| Native, Ollama and LM Studio | `local` | Empty |
+| Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`; `per_token` for another source; `unknown` when it does not say | Empty |
+| Codex on its sign-in | `subscription` for account type `chatgpt`, `per_token` for `apiKey`, else `unknown` | Empty |
+| Antigravity, Grok Build | `unknown` | Empty |
+| Any runtime that calls through a relay node | `per_token`, or `subscription` with a login token | Empty: it is the relay node's key |
+
+`key_id` is the id of a saved key, never its value. Its label is looked up when
+the usage is read: `named` with today's label, `removed` when this node's keys
+can be read and it is not among them, `unreadable` while they cannot be read.
 
 ## Runtime Adapter Semantics
 
@@ -279,13 +284,15 @@ Codex emits `thread/tokenUsage/updated` notifications containing
 - reports a model call when `last.inputTokens + last.outputTokens > 0`, and adds
   `last.totalTokens` to the idempotency identity so a compaction update in the
   same turn as a call is not mistaken for its replay;
-- maps cache-read and reasoning-output facts to first-class fields; and
-- does not infer cache creation from `inputTokens - cachedInputTokens`.
+- maps cache reads, cache writes (`cacheWriteInputTokens`, a part of the input)
+  and reasoning output to first-class fields. Codex does not say how long the
+  cache keeps what was written, so writes have the general cache-write price; and
+- does not infer cache writes from `inputTokens - cachedInputTokens`.
 
 Codex reports no compaction threshold. Its `modelContextWindow` is already its
 effective window (95 % of the model window), and its own reading can exceed it
-just before it compacts; the meter shows that as an overflow. The supported Codex
-contract exposes no cache-write quantity. Raw Codex payloads remain transient
+just before it compacts; the meter shows that as an overflow. Codex versions
+that do not report cache writes leave them unknown (null). Raw Codex payloads remain transient
 event evidence used by the fold and live path; they are not retained in the
 cumulative database row. Multiple updates for one active turn are dispatched in
 arrival order rather than collapsed in a pending turn map.
@@ -389,9 +396,10 @@ runtime (`gross_includes_cache`), so the two are directly comparable. When
 `cache_read_tokens` is missing, gross input equals `input_tokens` and the cache
 state is `not_reported`. AGY reports no cache-write quantity.
 
-The semantic applies to every model run through AGY, not only Gemini. AGY model
-ids (for example `gemini-3.8-flash-high`) have no catalog price and stay
-`price_missing`.
+The semantic applies to every model run through AGY, not only Gemini. An AGY
+model id names the effort at its end (`gemini-3.8-flash-high`,
+`claude-opus-4-6-thinking`); `antigravityBaseModelId` takes it off for the price
+lookup only, and the row keeps the id.
 
 History, fix-forward only: before 2026-10 (ticket `gemini-native-cache-hit`) AGY
 mapped only the cumulative `result.usage` as a `cumulative_snapshot` marked
@@ -415,10 +423,9 @@ Grok 2.x can report only a total at `turn_completed`. Until any call has
 reported numbers in this session, record each positive total once
 (`grok_acp_turn`, gross input includes cache). The total updates the run's
 runtime and model and clears any older prompt reading, unlike a Claude
-reconciliation. It adds tokens and cost but not a call, call speed or
-context fill. Settings uses the server's `NO_USAGE` verdict rather than
-assuming zero counted calls means zero tokens. Both usage views omit the
-call count when no calls were counted.
+reconciliation. It adds tokens, cost and the calls that the turn report names
+(`modelCalls`, as `model_calls_in_total`), but no call speed or context fill.
+A total without that number adds no calls, and the views then show none.
 
 ### DeepSeek Harness
 
@@ -470,22 +477,51 @@ components rather than reported raw snapshots:
   output, reasoning-output, billable-input, and billable-output token totals;
 - latest prompt and effective context-window facts separately from lifetime
   totals; and
-- usage report count as model/runtime usage reports, not chat rows or user
-  messages.
+- model calls, not chat rows or user messages.
 
 Estimated API cost is server-owned, nullable, and distinct from token counts:
 
 - `estimated`: every required positive-token dimension had trusted pricing;
 - `price_missing`: usage exists but trusted pricing was absent;
 - `partial_price_missing`: only some required dimensions were priced;
-- `local_no_api_bill`: the runtime has no provider API bill in this context;
-- `mixed`: aggregate rows contain incompatible price statuses, providers,
-  models, or currencies and therefore do not sum unsafe monetary values.
+- `local_no_api_bill`: the runtime has no provider API bill in this context.
 
-Constructor/default-zero prices are not trusted free prices. Public summaries
-include component `unitPrices`, policy/tier identifiers, currency/status, and
-missing dimensions so the UI can explain costs without recalculating them.
+A row says it in four words (`price_status`): `priced`, `partly_priced`,
+`no_price` or `local`, with `missing_price_reasons`: `model_not_found` (not in
+the price list) or `no_public_price` (the provider publishes none).
+
+Every cost is in US dollars. A sum keeps the kinds of money apart, because they
+do not mean the same: `billed_cost` (`per_token` rows), `unbilled_api_price_cost`
+(what `subscription` rows would cost at list prices) and `other_cost` (billing
+unknown). They are never added to each other; null means that there is none of a
+kind.
+
+`unpriced_tokens`, on every row and every sum, counts all tokens without a price.
+A model can get its price between two calls, so a row can hold calls with and
+without one. The fold therefore counts per call and the row stores the sum; it
+could not be made from the row afterwards. A daily row needs no column: its
+identity contains the price status and the missing parts. Which tokens of a call
+count is decided in one place, `projections/unpriced-tokens.ts`. The count is
+null when it is not known (earlier usage that had a price only in part), and so
+is every sum with such a row.
+
+Constructor/default-zero prices are not trusted free prices. Each row carries
+its component `unitPrices`, so the UI can explain a cost without recalculating it.
 Reasoning tokens remain a visible subset of output and are not double-counted.
+
+### Price list
+
+A price is looked up by exact provider and model, first in the catalog of models
+that the product offers (`autobyteus-ts/src/llm/supported-model-definitions.ts`),
+then in the price-only list (`price-only-models.ts`): models that only a runtime
+offers. An entry of that list names its official page and the day it was read,
+and is a price or `no_public_price`; it cannot be chosen for a run. When a
+runtime begins to offer a model that neither has, its usage says "not in the
+price list" until an entry is added.
+
+A price step by prompt size applies to one call. A total that stands for several
+calls (`model_calls_in_total`) takes the step of its average prompt; without that
+number the total itself decides.
 
 ### Exact current-model Standard pricing
 
@@ -557,7 +593,7 @@ boundary.
 
 These are Standard estimates only. Fast, Batch, Flex, regional/data-residency,
 partner, subscription/credit, private, and negotiated variants are not inferred
-from an identity that does not record billing mode. No aliases or family-price
+from the model. No aliases or family-price
 inheritance are used, so unsupported identifiers continue to produce
 `price_missing`. Pricing is captured at observation time: existing run records,
 analytical facets, policy keys, and historical missing states are never
@@ -716,96 +752,68 @@ again before import. Users recover from a migration defect by installing a
 corrected release and restarting. No manual production-data surgery or migration
 status fabrication is part of the supported path.
 
+### Usage From Before Runtime Model Rows
+
+The SQL migration `20261223120000_token_usage_runtime_models` creates the row and
+day tables and the billing columns. The app-data migration
+`20261223_token_usage_earlier_usage_rows` then gives each run record that has
+usage and no row one **earlier usage** row, with its figures copied unchanged, and
+the UTC days between its first and its last use. The row names a runtime, provider
+and model only when the record had exactly one of each; usage of several cannot be
+split afterwards. Its billing is `local` or `unknown`, and it has no key. Its
+`unpriced_tokens` is empty when the record had a price only in part, also after
+new calls. The migration only adds, a repeated run changes nothing, and it holds back
+`token_usage_history` like the consolidation before it.
+
 ## GraphQL And Statistics
 
-The GraphQL boundary exposes sibling lifetime and observation-time contracts.
+- `getAgentRunTokenUsageSummary(runId)`: one agent with every run it delegated,
+  at any depth.
+- `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)`:
+  `{ total, agents[] }`, the summary of all, and of each of its own agents with
+  what it delegated.
+- `tokenUsageTaskStatisticsInPeriod(startDate, endDate)`: `{ rows, countsFrom }`,
+  the runs with usage in the period.
+- `tokenUsageAnalytics(input)`: the period's figures from the daily facets.
 
-`TokenUsageRunStore` and `TokenUsageStatisticsProvider` preserve current run
-records:
+### Which Agents A Sum Has
 
-- `getAgentRunTokenUsageSummary(runId)` reads at most one exact run record.
-- `getTeamRunTokenUsageSummary(teamRunId)` sums the concrete member records with
-  that exact `root_team_run_id` once each.
-- `getTeamMemberTokenUsageSummary(teamRunId, agentRunId)` requires both exact
-  root and run identity.
-- `getStandaloneRunTokenUsageSummary(runId)` rolls a standalone run up over its
-  collaboration tree; see [Standalone Run Roll-Up](#standalone-run-roll-up).
-- `tokenUsageTaskStatisticsInPeriod(startTime, endTime)` returns standalone and
-  root-Team rows with usage-derived member children.
-- `usageStatisticsInPeriod(startTime, endTime)` groups the same selected run
-  records by runtime/model for diagnostics.
-- `totalCostInPeriod(startTime, endTime)` keeps its public name but follows the
-  same run-selection rule.
+`AgentTokenUsageSummaryService` is the one owner of this rule. A Team's or a
+unit's own agents are those of its file (current, leaving and former) together
+with those whose records name it as root Team, so a file that lost an agent hides
+no usage. `DelegatedRunAgentsReader` answers what each agent delegated,
+recursively, open and closed. A delegated run has one delegator, so it counts for
+exactly one agent and once in the total. An agent is listed when it or a run it
+delegated used tokens. The latest prompt, context and model of a summary are the
+agent's own. Runs on another node stay there and are not counted.
 
-### Standalone Run Roll-Up
+The stored field `root_team_run_id` keeps its name (a known leftover, FU-500-05).
 
-A standalone run's usage includes the runs delegated from it, recursively, open
-and closed, and their team members, as a Team run's usage includes its members
-(REQ-006). `StandaloneRunTokenUsageSummaryService` (`token-usage/services/`) asks
-`DelegatedRunAgentsReader` for those runs' agent run IDs (from the Task entries,
-each run's agents from its own file; autobyteus-461) and
-`TokenUsageRunStore.getStandaloneRunSummary` sums the records of the host and
-every child run ID once each. Children carry no root attribution, and none is
-needed. A run that delegated nothing is its own agent alone (equal to the exact-run
-summary).
+After a saved call, `RUN_USAGE_CHANGED` goes out on `/ws/run-status` for the
+agent's run, each run above it and its Org. It carries no figures: the page reads
+the sum again.
 
-No query totals an Org run: no product surface asks for one; an Org's members keep
-`getAgentOrgMemberTokenUsageSummary`. The stored field `root_team_run_id` keeps its name (a
-known leftover, FU-500-05).
+### Run Details
 
-A Team run's total (`getTeamRunTokenUsageSummary`, by its team run ID; it serves team runs
-only and guesses no kind, autobyteus-500 FU-013) is its own records (those that name it as
-their root team run) plus the records of every agent of the runs delegated from it,
-recursively, open and closed, each record once
-(`TokenUsageRunStore.getTeamRunSummary(rootTeamRunId, delegatedAgentRunIds)`;
-autobyteus-461, REQ-009). As for a standalone run, the identity, latest prompt, context
-window and model stay the run's own.
-
-Totals, costs, pricing and report count cover every record. The latest prompt,
-context window, latest model, runtime and run identity stay those of the run's own
-record, so the Token Meter's context card keeps describing the agent the user is
-talking to. `getAgentRunTokenUsageSummary` stays exact-run for children and other
-callers.
-
-Those Run details queries select runs whose `run_created_at` is in range,
-falling back to `first_observed_at` only when creation time is unavailable. Every
-selected row shows its lifetime cumulative totals. Task statistics group Team
-rows by exact root TeamRun ID and backend-provided concrete member children;
-token code never reconstructs topology from paths, names, or migration-only
-columns.
-
-`tokenUsageAnalytics(input)` is a separate observation-time query. Its input
-contains one approved UTC preset/range plus optional opaque runtime, provider,
-and model filter keys. Its one result supplies the applied selected/comparison
-ranges, granularity, coverage, filter options, selected/comparison aggregates,
-active-day count, trend buckets, and exact breakdown rows. Resolver mapping is
-thin; comparison, coverage, accounting reconciliation, and cost-quality truth
-remain server-owned.
+The rows are the runs that had usage on a day of the period
+(`token_usage_run_days`), each with the figures of its whole life. A Team is
+listed when any of its members had usage in the period, and then whole. A
+delegated run is a row of its own. `countsFrom` is set when the period starts
+before a run's days were recorded: until then a run is listed on every day
+between its first and its last use.
 
 When history readiness is degraded, lifetime GraphQL returns
-`TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED`. Invalid or missing current analytics
-schema blocks startup instead of silently falling back to lifetime rows. Public
-primary token totals continue to use `SafeInt` and fail explicitly when they
-cannot be represented exactly.
+`TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED`. An invalid or missing analytics schema
+blocks startup. Token totals use `SafeInt` and fail explicitly when they cannot be
+represented exactly.
 
 ## Frontend Contract
 
-The frontend treats all token usage as display-only state and never recomputes
-accounting, pricing, coverage, comparison, or provider quota facts.
-
-The live Token Meter remains record-backed: standalone and Team-member caches
-accept complete current-record GraphQL summaries or strict post-persist
-`run_summary_after_event` snapshots, while Team aggregation retains its existing
-single-flight refresh and exact identity rules. Summaries are ordered by
-`revision`, not by the model-call count. Exact-run and Team-member caches reject
-an equal or older revision, and the standalone roll-up rejects only an older one.
-The live Team partial aggregate adds a model call only for events with
-`reports_model_call`. The context card shows the runtime's threshold as a marker
-and label when one is reported, and marks a reading above the window (the bar
-stays clamped). A standalone run's panel shows its roll-up
-(`getStandaloneRunTokenUsageSummary`), kept apart from the host's exact live
-summary: each new host usage report refetches the roll-up. Usage reported only by
-children appears on the next host report or when the panel is opened again.
+The web shows usage and adds up nothing but the visible rows of one Statistics
+answer when it groups them. What the Token tab reads and when is described in
+[Token tab](../../../autobyteus-web/docs/token_meter.md). Of live events the page
+keeps the summary with the highest `revision`, so an event that comes twice, late
+or on two streams changes nothing.
 
 Each model call's TPS rides on its own canonical usage event as
 `output_throughput { method: "generation" | "end_to_end", output_tokens, duration_ms }`
@@ -813,8 +821,9 @@ Each model call's TPS rides on its own canonical usage event as
 server clock and chooses the method for its own stream; `createTokenUsageUpdatedPayload`
 passes the value through `acceptModelCallThroughput`
 (`agent-execution/domain/model-call-throughput.ts`), the only shape and
-minimum-sample check (at least 20 output tokens and 250 ms), and sets it to null
-for non-model-call events. This happens before accounting: delta, cost, fold and
+minimum-sample check (at least 20 output tokens and 250 ms), names the call's
+model on it, and sets it to null for non-model-call events. This happens before
+accounting: delta, cost, fold and
 persistence carry the field untouched and never read it, the run record stores
 none of it, and a persistence failure still delivers it. For Codex, the call ends at its
 `rawResponse/completed` (its `usage.outputTokens` is the call's output). The
@@ -826,55 +835,17 @@ nullable field, and the collaboration and Team projectors map it. The frontend
 server or reconstructed after reload. See
 [TPS](../../../autobyteus-web/docs/token_meter.md) for the per-runtime methods and limits.
 
-Settings > Token Statistics has two sibling views:
-
-- **Analytics** is the default. `tokenUsageAnalytics` owns one coherent selection
-  and latest-response state for UTC presets/custom dates and optional opaque
-  runtime/provider/model filters. Filter drafts apply atomically; Tokens/Cost
-  and Detailed-usage grouping are presentation-only and do not refetch.
-- Six equal summary peers expose Total tokens, Uncached input
-  (`standardInputTokens`), Cached input, Output, Estimated API cost, and Cache hit
-  rate. The current presentation intentionally omits prior-period comparison,
-  Input/Output ratio, cumulative pace, and ranked contributor/driver content even
-  though comparison fields remain in the unchanged server result.
-- One chronological open-top daily line renders the selected Tokens or Cost
-  metric with point markers, explicit axes/guides, and an exact on-page daily
-  bucket disclosure. Null/unpriced monetary buckets split the line instead of
-  becoming zero; a partial known estimate remains numeric and retains exact
-  `MISSING`/missing-price evidence for omitted buckets.
-- **Detailed usage** stays visibly present and groups the same server breakdown
-  rows by Runtime + model, Runtime, Provider, or Model. It preserves exact token,
-  share, cost-quality/currency, missing-dimension, and expandable component
-  evidence with table-local horizontal scrolling.
-- Coverage copy distinguishes full/partial/unavailable tracking and covered empty
-  periods. Cache and cost surfaces preserve reported-zero, not-reported,
-  unsupported/local, unknown, complete, partial, missing, and mixed-currency
-  states without inventing percentages or monetary values. Formatting follows
-  the active locale while exact accounting stays on page.
-- CSV export and its helper/Blob/object-URL/download path were removed without a
-  replacement export, report, or share workflow. The removed pace chart and
-  separate exact-breakdown component are likewise obsolete; exact evidence now
-  lives in the daily disclosure and Detailed usage.
-- **Run details** preserves the creation-time-selected/lifetime-total task/team/
-  run tables, Model diagnostic grouping, sorting, expansion, cost disclosure,
-  first-observed fallback, retained loading/error/empty states, and
-  history-migration guidance under `tokenUsageRunStatistics`.
-  Its cost breakdown shows 5-minute and 1-hour cache writes (tokens and cost)
-  in their own rows, as the live Token Meter does, using the aggregate's
-  `cacheCreation5m/1hInputTokens` and `estimatedApiCacheCreation5m/1hInputCost`;
-  writes without a split keep one "Cache writes" row.
-
-Task rows continue to render backend-provided `children`, `rootTeamRunId`,
-`runId`, display fields, models, totals, and cost statuses. The frontend must not
-infer provider identity from labels, reconstruct execution topology, allocate
-lifetime totals into analytics, or round primary SafeInt token totals. `Unpriced`
-is not `$0`; local/no-bill and mixed-currency states remain explicit.
+Settings > Token Statistics has two views, **Analytics** (the default) and **Run
+details**; see the
+[execution architecture](../../../autobyteus-web/docs/agent_execution_architecture.md).
+There is no export. The frontend must not infer a provider from a label,
+reconstruct the execution topology, or round token totals. "No price" is not $0.
 
 ## Coverage And Operational Notes
 
 - Deterministic unit/integration/E2E coverage owns contribution admission,
-  UTC range policy, aggregation/cost reconciliation, real-SQLite rollback and
-  shared-facet contention, coverage/no-backfill, GraphQL, preserved Run details,
+  UTC range policy, sums per runtime model and kind of money, real-SQLite
+  rollback and shared-facet contention, coverage/no-backfill, GraphQL, Run details,
   frontend stores/states/line-and-table accessibility, localization, and the
   strict absence of any export/file-generation path.
 - Built-process restart coverage proves that existing current rows remain
@@ -886,12 +857,9 @@ is not `$0`; local/no-bill and mixed-currency states remain explicit.
 - Released-scale evidence covers approximately 154,000 legacy rows, 1,269 runs,
   bounded source shaping, single-transaction consolidation, reusable SQLite
   pages, and absence of startup `VACUUM`.
-- Live Chromium coverage checks default/custom UTC analytics, atomic filters,
-  tracking/empty distinctions, partial-pricing line gaps and exact disclosures,
-  Detailed usage, retry, Run-details navigation, semantic tab selection/focus,
-  English/Simplified Chinese desktop and 390px layout, and the negative
-  Blob/object-URL/download boundary. Browser proof covers the web-equivalent
-  renderer and does not imply Electron-shell execution.
+- A Chromium probe with made-up data (`autobyteus-web/tests/e2e/token-usage/`)
+  checks Analytics, filters, Run details and both languages on a desktop and a
+  390px page. It covers the web renderer, not the Electron shell.
 - Real LM Studio, Codex, and Claude runtime E2E remains opt-in:
 
 ```sh

@@ -1,0 +1,9 @@
+case E2E-06 | 2026-12-24 00:22:11 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-06-restart.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1; node: Linux arm64 container from the server image of the same commit (runs as root, no host folder mounted), added by access code as 'Linux box'
+  ok: the installed file is deleted
+node restarted
+  ok: still installed, From a file
+  screenshot: E2E-06-after-restart.png
+  ok: it opens after the file is gone and the node restarted
+E2E-06 | Pass
+exit 0

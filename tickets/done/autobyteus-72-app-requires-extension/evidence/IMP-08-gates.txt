@@ -1,0 +1,31 @@
+Check: IMP-08
+Command: the repository gates and the web guards named below
+Commit: fa83edf982
+Environment: Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022
+Date: 2026-12-25
+
+## Repository gates
+$ python3 scripts/check_repository_artifact_hygiene.py
+Tracked files scanned: 131348
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10369
+exit 0
+$ corepack pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3763 test files in 67 groups, 723 folder lines; OK
+exit 0
+$ corepack pnpm check:contract-dist
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+
+## Web gates, each exit 0
+pnpm -C autobyteus-web guard:web-boundary
+pnpm -C autobyteus-web guard:localization-boundary
+pnpm -C autobyteus-web audit:localization-literals

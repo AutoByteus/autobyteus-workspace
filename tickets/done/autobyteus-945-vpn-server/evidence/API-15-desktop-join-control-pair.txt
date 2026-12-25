@@ -1,0 +1,29 @@
+Case: API-15 — the desktop app joins by code, controls the server with its access code over the VPN, and pairs (UC-004; AC-002, AC-012; REQ-004, 005, 010)
+Date: 2026-12-24 20:11 CET
+Commit: cc20fff3ef (code = 286e4de772); desktop app = my fresh build (API-11); program 0c66797
+Environment: isolated desktop instance on macOS (own data folder), only joining (Start never pressed); server = Docker node made by vpn in my Linux VM, address set with vpn --address to the VM's address; node B = second Docker node, already joined
+Steps: Settings > Extensions > Install; paste join code > Join; Show the nodes on this VPN; Add node with the access code; Open the node's window > Extensions; Pair on the controlled server; Pair on node B in Found on your VPN, accepted on node B
+
+--- vpn --address without --name while two nodes exist (exit 1)
+error: More than one node is here. Choose one with vpn --name <node>:
+  autobyteus-server-0
+  autobyteus-server-1
+
+--- vpn --address 192.168.64.35 --name autobyteus-server-0 (exit 0)
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<join code redacted>
+Valid once, until 2026-12-24T19:37:35Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<access code redacted>
+Valid once, until 2026-12-24T19:37:36.025Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51820 in your provider's firewall.
+
+--- the Add node form filled in the address from the access code: 10.94.0.1:8000
+--- node B's incoming pair request, then accepted
+{"data":{"pendingPairRequests":[{"id":"a719d1c84f8ad646","name":"<test Mac>","address":"http://10.94.0.4:8000","machine":"dev_c4cc8b416c06e127","account":null}]}}
+
+--- screenshots (the Mac's own name is masked as Test Mac; the local-network card is hidden)
+API-15-joined.png, API-15-found-on-vpn.png, API-15-server-window.png, API-15-paired-server.png, API-15-paired-node-b.png

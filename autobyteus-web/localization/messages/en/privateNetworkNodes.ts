@@ -86,7 +86,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.fieldPlaceholder': "Access code (abps_…)",
   'nodes.nodeCode.namePlaceholderWithCode': "Name (optional)",
   'nodes.nodeCode.readOk': "Access code for the node at {{address}}: this AutoByteus will control it.",
-  'nodes.nodeCode.errorAddress': "This access code is for the node at {{address}}. Clear the address, or use that one.",
+  'nodes.nodeCode.errorAddress': "This access code is for the node at {{addresses}}. Clear the address, or use one of those.",
   'nodes.nodeCode.formHint': "Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one.",
   'nodes.nodeCode.errorNotCode': "This is not an access code. Copy the whole code from the node, starting with abps_.",
   'nodes.nodeCode.errorExpired': "This access code expired before it was used. Create a new one on the node.",
@@ -146,10 +146,11 @@ const privateNetworkNodesMessages = {
   'nodes.localNetwork.allowBody': "To be visible, this node must accept connections from this local network. Fine for home and office networks, not for public Wi-Fi.",
   'nodes.localNetwork.allowYes': "Allow and make visible",
   'nodes.localNetwork.foundTitle': "Found on your local network",
-  'nodes.localNetwork.foundLead': "AutoByteus nodes visible on this local network that are in neither list above. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code.",
+  'nodes.localNetwork.foundLead': "AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code.",
+  'nodes.localNetwork.codeLacksAddress': "This access code doesn’t include {{address}}. Create a new one on {{name}} while it is on this local network.",
   'nodes.localNetwork.at': "at",
   'nodes.localNetwork.empty': "No AutoByteus nodes visible on this network. A colleague’s node appears here when they turn on Visible on my local network. Some office Wi-Fi blocks this: then type its address under Pair with someone else’s node.",
-  'nodes.localNetwork.allowPairBody': "To pair, this node must accept connections from this local network: the other owner’s answer comes back here. Fine for home and office networks, not for public Wi-Fi.",
+  'nodes.localNetwork.allowPairBody': "To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi.",
   'nodes.localNetwork.allowPair': "Allow and pair",
 } satisfies TranslationCatalog;
 

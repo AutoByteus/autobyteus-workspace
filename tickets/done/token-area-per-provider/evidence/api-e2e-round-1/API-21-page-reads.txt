@@ -1,0 +1,67 @@
+# API-21 when the page reads its Team's usage; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24
+# times in seconds; 'read' is the page's request of the Team's usage. The last lines ('FAIL Error: done') are the script's own deliberate end, not a failed check
+  ws open 0.25 /_nuxt/
+  ws open 2.33 /ws/agent-package-definitions
+  ws open 2.33 /ws/update-notifications
+  ws open 3.56 /ws/applications/running
+  ws open 3.64 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  snapshot 3.70 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f {"type":"AGENT_STREAM_SNAPSHOT","payload":{"frames
+  ws open 3.70 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  snapshot 3.71 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2 {"type":"TEAM_EXECUTION_VIEW_SNAPSHOT","payload":{
+  snapshot 3.71 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2 {"type":"RUN_TREE_SNAPSHOT","payload":{"base_chang
+  ws open 8.69 /ws/run-status
+  snapshot 8.70 /ws/run-status {"type":"RUN_STATUS_SNAPSHOT","payload":{"runs":[{
+  read 12.09
+OPENED {"rows":[["lead","1,234,567","23,456","$1.01 Billing unknown"],["mate","No usage yet"]],"total":["Team total","1,234,567","23,456","$1.01 Billing unknown"]}
+PASS the table equals the server's sums when it opens
+IDLE 1 13.65
+  notice 26.73
+  read 26.73
+  usage event 26.73 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+IDLE 2 27.97
+CUT 39.98
+  ws close 39.98 /ws/agent-package-definitions
+  ws close 39.98 /ws/update-notifications
+  ws close 39.98 /ws/applications/running
+  ws close 39.98 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  ws close 39.98 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  ws close 39.98 /ws/run-status
+  ws open 40.98 /ws/agent-package-definitions
+  ws close 40.98 /ws/agent-package-definitions
+  ws open 40.99 /ws/update-notifications
+  ws close 40.99 /ws/update-notifications
+  ws open 41.00 /ws/applications/running
+  ws close 41.00 /ws/applications/running
+  ws open 41.01 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  ws close 41.01 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  ws open 41.02 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  ws close 41.02 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  ws open 41.04 /ws/run-status
+  ws close 41.04 /ws/run-status
+  ws open 42.98 /ws/agent-package-definitions
+  ws close 42.98 /ws/agent-package-definitions
+  ws open 42.99 /ws/update-notifications
+  ws close 42.99 /ws/update-notifications
+  ws open 43.00 /ws/applications/running
+  ws close 43.00 /ws/applications/running
+  ws open 43.01 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  ws close 43.02 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  ws open 43.03 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  ws close 43.03 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  ws open 43.04 /ws/run-status
+  ws close 43.04 /ws/run-status
+BACK 45.98
+  ws open 46.07 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2
+  snapshot 46.08 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2 {"type":"TEAM_EXECUTION_VIEW_SNAPSHOT","payload":{
+  snapshot 46.08 /ws/agent-team/report_team_2779802b2c9b4473bb75f7bd83d3dfd2 {"type":"RUN_TREE_SNAPSHOT","payload":{"base_chang
+  ws open 46.09 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f
+  snapshot 46.10 /ws/agent/team_lead_26cc6cf958244b5593361159b954797f {"type":"AGENT_STREAM_SNAPSHOT","payload":{"frames
+  read 46.10
+  ws open 46.98 /ws/agent-package-definitions
+  ws open 46.99 /ws/update-notifications
+  ws open 47.01 /ws/applications/running
+  ws open 47.04 /ws/run-status
+  read 47.04
+  snapshot 47.05 /ws/run-status {"type":"RUN_STATUS_SNAPSHOT","payload":{"runs":[{
+END 75.98
+FAIL Error: done

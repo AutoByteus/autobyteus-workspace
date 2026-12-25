@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceSkillMaterializer } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import { Skill } from "../../../../../../src/skills/domain/models.js";
 import type { WorkspaceCollisionPolicy } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-collision-policy.js";
+import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
 
 const tempRoots: string[] = [];
 const profile = { runtimeLabel: "Test", workspaceSkillsRootSegments: [".test", "skills"] };
@@ -54,7 +55,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const source = await tempDir("workspace-skill-source-");
     const workspace = await tempDir("workspace-skill-workspace-");
     const skill = await skillFixture(source, "Example Skill");
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
 
     const descriptor = (await run(materializer, workspace, [expose(skill)]))[0]!;
     expect(descriptor.materializedRootPath).toBe(materializedPath(workspace, "example-skill"));
@@ -71,7 +72,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const source = await tempDir("workspace-skill-source-");
     const workspace = await tempDir("workspace-skill-workspace-");
     const skill = await skillFixture(source, "shared");
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
     const first = await run(materializer, workspace, [expose(skill), expose(skill)]);
     const second = await run(materializer, workspace, [expose(skill)]);
 
@@ -90,7 +91,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const skill = await skillFixture(source, "concurrent");
     const gate = deferred();
     const symlinkEntered = deferred();
-    const materializer = new WorkspaceSkillMaterializer(profile, { fileSystem: {
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, fileSystem: {
       symlink: async (...args: Parameters<typeof fs.symlink>) => {
         symlinkEntered.resolve();
         await gate.promise;
@@ -123,7 +124,7 @@ describe("WorkspaceSkillMaterializer", () => {
     await fs.mkdir(path.dirname(link), { recursive: true });
     await fs.symlink(missingTarget, link, "dir");
     const warn = vi.fn();
-    const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn } });
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn } });
 
     const descriptor = (await run(materializer, workspace, [discoverable(skill)]))[0]!;
     expect(path.resolve(path.dirname(link), await fs.readlink(link))).toBe(path.resolve(skill.rootPath));
@@ -141,7 +142,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const linkedPath = materializedPath(workspace, linkedSkill.name);
     await fs.mkdir(path.dirname(linkedPath), { recursive: true });
     await fs.symlink(linkedSkill.rootPath, linkedPath, "dir");
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
 
     expect(await run(materializer, workspace, [discoverable(missingSkill), discoverable(linkedSkill)])).toEqual([]);
     expect(await isAbsent(materializedPath(workspace, missingSkill.name))).toBe(true);
@@ -156,7 +157,7 @@ describe("WorkspaceSkillMaterializer", () => {
     await fs.mkdir(path.dirname(brokenPath), { recursive: true });
     await fs.symlink(brokenTarget, brokenPath, "dir");
     const warn = vi.fn();
-    const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn } });
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn } });
 
     expect(await run(materializer, workspace, [
       { kind: "reconcile-unresolved", name: "missing-unresolved" },
@@ -180,7 +181,7 @@ describe("WorkspaceSkillMaterializer", () => {
     await fs.symlink(linkedSkill.rootPath, linkedPath, "dir");
     await fs.symlink(path.join(source, "gone-source"), brokenPath, "dir");
     const warn = vi.fn();
-    const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn } });
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn } });
 
     expect(await run(materializer, workspace, [
       expose(missingSkill), expose(linkedSkill), expose(brokenSkill),
@@ -203,7 +204,7 @@ describe("WorkspaceSkillMaterializer", () => {
       const other = await skillFixture(source, "other");
       await fs.symlink(other.rootPath, collisionPath, "dir");
     }
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
 
     await expect(run(materializer, workspace, [discoverable(skill)])).rejects.toThrow(/Workspace skill path collision/);
     expect(await isAbsent(collisionPath)).toBe(false);
@@ -219,7 +220,7 @@ describe("WorkspaceSkillMaterializer", () => {
     await fs.mkdir(path.dirname(link), { recursive: true });
     await fs.symlink(path.join(source, "gone"), link, "dir");
     let linkLstatCalls = 0;
-    const materializer = new WorkspaceSkillMaterializer(profile, { fileSystem: {
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, fileSystem: {
       lstat: (async (target: Parameters<typeof fs.lstat>[0]) => {
         if (path.resolve(String(target)) === path.resolve(link) && ++linkLstatCalls === 2) {
           await fs.unlink(link);
@@ -240,7 +241,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const gate = deferred();
     const unlinkEntered = deferred();
     const link = materializedPath(workspace, skill.name);
-    const materializer = new WorkspaceSkillMaterializer(profile, { fileSystem: {
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, fileSystem: {
       unlink: async (target) => {
         if (path.resolve(String(target)) === path.resolve(link)) {
           unlinkEntered.resolve();
@@ -276,7 +277,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const collisionPath = materializedPath(workspace, colliding.name);
     await fs.mkdir(path.dirname(collisionPath), { recursive: true });
     await fs.symlink(liveOwner.rootPath, collisionPath, "dir");
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
 
     await expect(run(materializer, workspace, [expose(created), expose(colliding)]))
       .rejects.toThrow(/Workspace skill path collision/);
@@ -293,7 +294,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const exactError = Object.assign(new Error("injected lstat failure"), { code: "EIO" });
     let fail = true; const owned: any[] = [];
     const failingPath = materializedPath(workspace, failing.name);
-    const materializer = new WorkspaceSkillMaterializer(profile, { fileSystem: {
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, fileSystem: {
       lstat: (async (target: Parameters<typeof fs.lstat>[0]) => {
         if (fail && path.resolve(String(target)) === path.resolve(failingPath)) throw exactError;
         return fs.lstat(target);
@@ -328,7 +329,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const firstPath = materializedPath(workspace, first.name);
     const cleanupFailurePath = materializedPath(workspace, cleanupFailure.name);
     const acquisitionFailurePath = materializedPath(workspace, acquisitionFailure.name);
-    const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn }, fileSystem: {
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn }, fileSystem: {
       lstat: (async (target: Parameters<typeof fs.lstat>[0]) => {
         if (fail && path.resolve(String(target)) === path.resolve(acquisitionFailurePath)) throw exactError;
         return fs.lstat(target);
@@ -352,7 +353,7 @@ describe("WorkspaceSkillMaterializer", () => {
     const source = await tempDir("workspace-skill-source-");
     const workspace = await tempDir("workspace-skill-workspace-");
     const skill = await skillFixture(source, "cleanup-guard");
-    const materializer = new WorkspaceSkillMaterializer(profile);
+    const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares });
     const descriptor = (await run(materializer, workspace, [expose(skill)]))[0]!;
     await fs.unlink(descriptor.materializedRootPath);
     await fs.mkdir(descriptor.materializedRootPath);

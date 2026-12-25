@@ -176,8 +176,8 @@ message ID (CM-9); the run's view shows the messages of its own log.
   `collaboratorMentionCandidates(rootSubjectKind: "agent", rootRunId, focusedAgentRunId)` lists
   the `@` options for one focused agent (the run's own agent or a child). `focusedAgentRunId` is required
   for Agent roots.
-  `getStandaloneRunTokenUsageSummary(runId)` rolls the run's token usage up over the runs it
-  delegated to (see [Token Usage](./token_usage.md#standalone-run-roll-up)).
+  `getAgentRunTokenUsageSummary(runId)` rolls the run's token usage up over the runs it
+  delegated to (see [Token Usage](./token_usage.md#which-agents-a-sum-has)).
 - **Context files.** A delegated run's files are its own: an agent run's under `agent_draft` /
   `agent_final` (`/rest/runs/:runId/context-files/:file`), a delegated team's members' under the
   team-member owners (`/rest/team-runs/:teamRunId/agent-runs/:agentRunId/context-files/:file`), never

@@ -1,0 +1,13 @@
+# case: API-E08
+# command: scratch journey/e08.mjs (Allow control on the card; the test desktop's window answered Cancel, Share with interaction off, then properly)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node in the GNOME test desktop
+# date: 2026-12-24 14:09
+# what to look for: 1 'You did not allow it', 2 'Not everything was turned on', both with no record and no session; 3 'Allowed'
+1 after Cancel: PAGE: You did not allow it You pressed “Cancel”. No agent can use the screen. Not allowed yet | record none | sessions 0 | window false
+2 after Share with interaction off: PAGE: Not everything was turned on Agents cannot work without “Allow Remote Interaction”. Press Allow control and turn it on. Not allowed yet | record none | sessions 0 | window false
+3 after Allow with interaction on: PAGE: Allowed No agent is using the screen now. Forget permission  | record permission.json | sessions 0
+2026-12-24T13:08:33.196Z allow: not allowed (cancelled)
+2026-12-24T13:08:42.548Z allow: not allowed (incomplete)
+2026-12-24T13:08:53.336Z allow: allowed
+

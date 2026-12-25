@@ -53,8 +53,7 @@ import {
   resultFrame,
 } from "../../../../../fixtures/claude-sdk-usage/claude-sdk-probe-frames.js";
 import { createTokenUsageUpdatedPayload } from "../../../../../../src/agent-execution/domain/agent-run-token-usage.js";
-import { foldTokenUsageObservation } from "../../../../../../src/token-usage/projections/token-usage-run-fold.js";
-import type { TokenUsageRunRecord } from "../../../../../../src/token-usage/domain/token-usage-run-record.js";
+import { foldInto, type FoldedUsageRun } from "../../../../../helpers/folded-token-usage-run.js";
 import { emptyTrustedDimensions, type ResolvedTokenPricingPolicy } from "../../../../../../src/token-usage/pricing/token-pricing-policy.js";
 import { conversationAccountIn, ownRuntimeAccounts } from "../../../../../helpers/runtime-account-fixtures.js";
 import { createTestRunWorkspaceSkills } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
@@ -1206,19 +1205,19 @@ describe("ClaudeSession per-call usage (D-1, D-2, D-10)", () => {
     expect(usage.map((event) => event.params?.ingestion_kind)).toEqual([
       "claude_sdk_call", "claude_sdk_call", "claude_sdk_call", "claude_sdk_call", "claude_sdk_result",
     ]);
-    let record: TokenUsageRunRecord | null = null;
+    let run: FoldedUsageRun | null = null;
     for (const [index, event] of usage.entries()) {
       const payload = createTokenUsageUpdatedPayload({ runId: "run-1",
         payload: { ...event.params, observed_at: new Date(Date.UTC(2026, 9, 9, 12, 0, index)).toISOString() } });
-      record = foldTokenUsageObservation({ current: record, payload, pricingPolicy: CLAUDE_TEST_PRICE }).record;
+      run = foldInto(run, payload, CLAUDE_TEST_PRICE);
     }
     const selected = P4_HAIKU_MIDTURN.turns[0]!.selected;
-    expect(record!.tokenTotals.standard_input_tokens).toBe(BigInt(selected.inputTokens));
-    expect(record!.tokenTotals.cache_read_input_tokens).toBe(BigInt(selected.cacheReadInputTokens));
-    expect(record!.tokenTotals.cache_creation_input_tokens).toBe(BigInt(selected.cacheCreationInputTokens));
-    expect(record!.tokenTotals.billable_output_tokens).toBe(BigInt(selected.outputTokens));
-    expect(record!.usageReportCount).toBe(4n);
-    expect(record!.qualityFlags).not.toContain("claude_sdk_live_exceeds_cumulative");
+    expect(run!.tokens.standard_input_tokens).toBe(BigInt(selected.inputTokens));
+    expect(run!.tokens.cache_read_input_tokens).toBe(BigInt(selected.cacheReadInputTokens));
+    expect(run!.tokens.cache_creation_input_tokens).toBe(BigInt(selected.cacheCreationInputTokens));
+    expect(run!.tokens.accounting_output_tokens).toBe(BigInt(selected.outputTokens));
+    expect(run!.calls).toBe(4n);
+    expect(run!.record!.qualityFlags).not.toContain("claude_sdk_live_exceeds_cumulative");
   });
 
   it("emits a call without a reading when the SDK context read is unavailable", async () => {

@@ -715,6 +715,7 @@ describe("AppDataMigrationRunner", () => {
       ["20261024_node_identity_file_name", ["node_identity"]],
       ["20261024_memory_sync_source_id_names", ["memory_sync"]],
       ["20261204_application_short_folders", ["application_storage"]],
+      ["20261223_token_usage_earlier_usage_rows", ["token_usage_history"]],
     ]);
   });
 

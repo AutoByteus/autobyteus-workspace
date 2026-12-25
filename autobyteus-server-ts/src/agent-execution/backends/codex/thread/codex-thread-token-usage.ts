@@ -17,6 +17,8 @@ export type CodexReadyTokenUsageUpdate = {
   reported_output_tokens: number | null;
   reported_total_tokens: number | null;
   cache_read_input_tokens: number | null;
+  /** Part of the input. Codex does not say how long the cache keeps it. */
+  cache_creation_input_tokens: number | null;
   reasoning_output_tokens: number | null;
   input_token_semantic: "gross_includes_cache";
   cache_state: "positive" | "zero_reported" | "not_reported";
@@ -50,12 +52,14 @@ const resolveUsageTokens = (record: Record<string, unknown> | null): Pick<
   | "reported_output_tokens"
   | "reported_total_tokens"
   | "cache_read_input_tokens"
+  | "cache_creation_input_tokens"
   | "reasoning_output_tokens"
 > => {
   const inputTokens = asNonNegativeInt(record?.inputTokens ?? record?.input_tokens);
   const outputTokens = asNonNegativeInt(record?.outputTokens ?? record?.output_tokens);
   const explicitTotalTokens = asNonNegativeInt(record?.totalTokens ?? record?.total_tokens);
   const cacheReadTokens = asNonNegativeInt(record?.cachedInputTokens ?? record?.cached_input_tokens);
+  const cacheWriteTokens = asNonNegativeInt(record?.cacheWriteInputTokens ?? record?.cache_write_input_tokens);
   const reasoningTokens = asNonNegativeInt(record?.reasoningOutputTokens ?? record?.reasoning_output_tokens);
   const totalTokens = explicitTotalTokens ?? (
     inputTokens !== null && outputTokens !== null ? inputTokens + outputTokens : null
@@ -65,6 +69,7 @@ const resolveUsageTokens = (record: Record<string, unknown> | null): Pick<
     reported_output_tokens: outputTokens,
     reported_total_tokens: totalTokens,
     cache_read_input_tokens: cacheReadTokens,
+    cache_creation_input_tokens: cacheWriteTokens,
     reasoning_output_tokens: reasoningTokens,
   };
 };
@@ -93,7 +98,7 @@ const buildProviderDeltaTokens = (
     standard_input_tokens: null,
     cache_miss_input_tokens: null,
     cache_read_input_tokens: tokens.cache_read_input_tokens,
-    cache_creation_input_tokens: null,
+    cache_creation_input_tokens: tokens.cache_creation_input_tokens,
     cache_creation_5m_input_tokens: null,
     cache_creation_1h_input_tokens: null,
     reasoning_output_tokens: tokens.reasoning_output_tokens,
@@ -190,6 +195,7 @@ export const resolveCodexThreadTokenUsage = (input: {
     reported_output_tokens: selectedTokens.reported_output_tokens,
     reported_total_tokens: selectedTokens.reported_total_tokens,
     cache_read_input_tokens: selectedTokens.cache_read_input_tokens,
+    cache_creation_input_tokens: selectedTokens.cache_creation_input_tokens,
     reasoning_output_tokens: selectedTokens.reasoning_output_tokens,
     input_token_semantic: "gross_includes_cache",
     cache_state: selectedTokens.cache_read_input_tokens === null

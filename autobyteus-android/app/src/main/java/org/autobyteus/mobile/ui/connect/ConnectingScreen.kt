@@ -17,15 +17,7 @@ class ConnectingScreen(private val ui: ShellUi) {
     fun connecting(nodeName: String, onCancel: () -> Unit): View = centered { column ->
         column.addView(ui.spinner(48))
         column.addView(title("Connecting to $nodeName"), LinearLayout.LayoutParams(wrap(), wrap()).withTopMargin(ui.dp(24)))
-        val cancel = ui.horizontal().apply {
-            gravity = Gravity.CENTER
-            setPadding(ui.dp(24), 0, ui.dp(24), 0)
-            ui.pressable(this, ui.rounded(ShellColors.white, 12f), ShellColors.blue50)
-            addView(ui.text("Cancel", 15f, ShellColors.blue700, bold = true))
-            contentDescription = "Cancel"
-            setOnClickListener { onCancel() }
-        }
-        column.addView(cancel, LinearLayout.LayoutParams(wrap(), ui.dp(48)).withTopMargin(ui.dp(24)))
+        column.addView(ui.textButton("Cancel", 15f, onCancel), LinearLayout.LayoutParams(wrap(), ui.dp(48)).withTopMargin(ui.dp(24)))
     }
 
     fun connected(nodeName: String): View = centered { column ->

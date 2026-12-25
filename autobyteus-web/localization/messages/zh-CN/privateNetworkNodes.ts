@@ -86,7 +86,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.fieldPlaceholder': "访问码（abps_…）",
   'nodes.nodeCode.namePlaceholderWithCode': "名称（可选）",
   'nodes.nodeCode.readOk': "{{address}} 上节点的访问码：此 AutoByteus 将控制它。",
-  'nodes.nodeCode.errorAddress': "此访问码属于 {{address}} 上的节点。请清空地址，或使用该地址。",
+  'nodes.nodeCode.errorAddress': "此访问码属于 {{addresses}} 上的节点。请清空地址，或使用其中一个地址。",
   'nodes.nodeCode.formHint': "粘贴节点的访问码即可控制它：在 Docker 节点所在电脑上运行 autobyteus-docker access-code <node-name> 会打印一个。它会自动填入地址。没有访问码时，节点会被列出并请求访问码。",
   'nodes.nodeCode.errorNotCode': "这不是访问码。请从节点上复制以 abps_ 开头的完整访问码。",
   'nodes.nodeCode.errorExpired': "此访问码在使用前已过期。请在节点上重新创建。",
@@ -146,10 +146,11 @@ const privateNetworkNodesMessages = {
   'nodes.localNetwork.allowBody': "要变为可见，此节点必须接受来自此局域网的连接。适用于家庭和办公网络，不适用于公共 Wi-Fi。",
   'nodes.localNetwork.allowYes': "允许并设为可见",
   'nodes.localNetwork.foundTitle': "在你的局域网中发现",
-  'nodes.localNetwork.foundLead': "此局域网上可见、且不在上方任何列表中的 AutoByteus 节点。这里无法得知账号：同事的节点在其所有者接受后配对，你自己的节点用访问码控制。",
+  'nodes.localNetwork.foundLead': "此局域网上可见、且你未控制也未与之配对的 AutoByteus 节点。同时在你的私有网络中的节点会出现在两个列表中：想用哪个网络，就用哪个列表中的那一行。这里无法得知账号：同事的节点在其所有者接受后配对，你自己的节点用访问码控制。",
+  'nodes.localNetwork.codeLacksAddress': "此访问码不包含 {{address}}。请在 {{name}} 连接到此局域网时，在其上新建一个访问码。",
   'nodes.localNetwork.at': "位于",
   'nodes.localNetwork.empty': "此网络上没有可见的 AutoByteus 节点。同事打开“在我的局域网中可见”后，其节点会出现在这里。有些办公室 Wi-Fi 会阻止此功能：这时请在“与别人的节点配对”中输入其地址。",
-  'nodes.localNetwork.allowPairBody': "要配对，此节点必须接受来自此局域网的连接：对方所有者的答复会发回这里。适用于家庭和办公网络，不适用于公共 Wi-Fi。",
+  'nodes.localNetwork.allowPairBody': "要配对，此节点必须接受来自此局域网的连接：对方节点会连回这里。适用于家庭和办公网络，不适用于公共 Wi-Fi。",
   'nodes.localNetwork.allowPair': "允许并配对",
 } satisfies TranslationCatalog;
 

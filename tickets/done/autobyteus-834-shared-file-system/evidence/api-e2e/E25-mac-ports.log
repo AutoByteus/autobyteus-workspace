@@ -1,0 +1,16 @@
+# Case: E25
+# Command: sudo lsof -nP -iTCP -sTCP:LISTEN and ps in the macOS VM
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+mac shares: "macwork"
+
+127.0.0.1:/<token> on /Volumes/autobyteus-files/projects (nfs, nodev, nosuid, mounted by admin)
+node 11408 127.0.0.1:49484
+node 11408 127.0.0.1:49485
+node 11408 *:8000
+autobyteu 11633 127.0.0.1:49488
+11408 /Users/admin/n/bin/node dist/app.js --host 0.0.0.0 --port 8000 --data-dir /Users/admin/j/data
+11632 /Users/admin/j/data/extensions/shared-file-system/data/program/0.3.0/autobyteus-file-server share --socket /Users/
+11633 /Users/admin/j/data/extensions/shared-file-system/data/program/0.3.0/autobyteus-file-server door --socket /Users/a

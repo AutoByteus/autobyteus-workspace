@@ -1,0 +1,8 @@
+Check API-30 (round 2): Phone Setup while the VPN is not ready, then ready
+Result: PASS. It says why; after the program was restored it became usable by itself in 4 s; no code was requested.
+Commits: workspace 9040f2c0ea, program 316b242, extension 209cd1f. Set-up as API-31.
+Scripted: the server's program file was renamed and the process stopped, then renamed back; nothing else.
+
+Not ready (VPN tab): "The network program is missing. Remove AutoByteus VPN and install it again." + "Open AutoByteus VPN"
+Restored at 23:45:48Z; at 23:45:52Z the tab shows the steps and "Show QR code" again, the page untouched.
+Requests recorded since the last press (23:43:39): none.

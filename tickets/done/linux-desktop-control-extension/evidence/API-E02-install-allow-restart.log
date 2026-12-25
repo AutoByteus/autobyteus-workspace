@@ -1,0 +1,26 @@
+# case: API-E02
+# command: scratch journey/e02a..e02d.mjs (card in headless Chrome; the test desktop's prompt answered inside the container)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4 packed from a fresh clone, sha256 d3379f8a99cbd29803ef4769e87639d90d121526d470e0aec0e6c11ebc5684cf
+# environment: built node inside the GNOME 50 test desktop, /.dockerenv removed, catalog signed with a throwaway key
+# date: 2026-12-24 13:59
+# what to look for: install from the catalog, one real GNOME prompt, card 'Allowed', permission.json mode 600, no open session, card still 'Allowed' with no prompt after a node restart
+2026-12-24T12:58:34.767Z install: desktop-control 1.0.0 from http://127.0.0.1:8781/desktop-control-1.0.0.tar.gz
+2026-12-24T12:58:34.795Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T12:58:34.798Z install: nothing to download; Desktop Control uses what this computer has
+2026-12-24T12:58:34.800Z install: desktop-control 1.0.0 installed and turned on
+2026-12-24T12:58:34.802Z start: starting
+2026-12-24T12:58:34.893Z start: notAllowed
+2026-12-24T12:58:34.894Z start: started
+2026-12-24T12:59:02.160Z allow: allowed
+2026-12-24T12:59:20.656Z start: starting
+2026-12-24T12:59:20.771Z start: allowed
+2026-12-24T12:59:20.772Z start: started
+600 /home/tester/node-data/extensions/desktop-control/data/permission.json
+--- after restart
+portal windows after restart: (true, '0') sessions: 0
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Allowed. Hide settings View log Remove
+PAGE: Allowed No agent is using the screen now. Forget permission 
+2026-12-24T12:59:20.656Z start: starting
+2026-12-24T12:59:20.771Z start: allowed
+2026-12-24T12:59:20.772Z start: started
+

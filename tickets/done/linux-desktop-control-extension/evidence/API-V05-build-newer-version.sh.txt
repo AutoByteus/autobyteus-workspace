@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# The release workflow's build-linux-x64 steps with build-only trust, twice (two version numbers), for a test release
+# on a loopback origin. Source changes are build-only: see build-only.diff beside this file.
+set -euo pipefail
+cd /work/src
+corepack prepare pnpm@10.28.2 --activate
+pnpm config set store-dir /work/pnpm-store
+export AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE=/work/trust/desktop-public.pem AUTOBYTEUS_DESKTOP_TEST_KEY_FILE=/work/trust/desktop-test-private.pem
+export AB60_TEST_ORIGIN=http://127.0.0.1:18889
+for VERSION in 1.5.21-beta.98; do
+  sed -i "0,/\"version\": \"[^\"]*\"/s//\"version\": \"$VERSION\"/" autobyteus-web/package.json
+  rm -rf autobyteus-web/electron-dist
+  (cd autobyteus-web && AUTOBYTEUS_BUILD_FLAVOR=personal pnpm build:electron:linux:x64)
+  IMAGE="autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-$VERSION.AppImage"
+  node scripts/desktop-package/sign-release.mjs "$IMAGE" "$VERSION" x64 "$AUTOBYTEUS_DESKTOP_TEST_KEY_FILE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+  node scripts/desktop-package/verify-release.mjs "$IMAGE" "$VERSION" x64 "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+  node scripts/desktop-package/verify-layout.mjs "$IMAGE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+  mkdir -p "/work/out/$VERSION"
+  cp "$IMAGE" "$IMAGE.release.json" "$IMAGE.release.json.sig" autobyteus-web/electron-dist/*-linux.yml "/work/out/$VERSION/"
+  cp autobyteus-web/electron-dist/linux-unpacked/resources/app-update.yml "/work/out/$VERSION/"
+  echo "BUILD DONE $VERSION $(date '+%F %H:%M')"
+done

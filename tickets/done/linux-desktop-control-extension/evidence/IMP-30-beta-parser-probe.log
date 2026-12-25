@@ -1,0 +1,15 @@
+Check: IMP-30
+Command: node --experimental-strip-types probe.mjs <extension.json of desktop-control, private-network-autobyteus, shared-file-system> (the description parser of each tree, run on the manifest; as IMP-21)
+Commit: core 118d3ddc72 ("merged") and tags v1.5.21-beta.5, v1.5.21-beta.7 (7a89634bf0); extensions 426a2e4
+Environment: Ubuntu 26.04 x64, Node 22.23.2; pure function: no node, no extension code, no desktop
+Date: 2026-12-25
+
+desktop-control            beta5   contractVersion 7 | supported: false | provides: null
+desktop-control            beta7   contractVersion 7 | supported: false | provides: null
+desktop-control            merged  contractVersion 7 | supported: true | provides: desktop-control
+private-network-autobyteus beta5   contractVersion 6 | supported: false | provides: private-network
+private-network-autobyteus beta7   contractVersion 6 | supported: true | provides: private-network
+private-network-autobyteus merged  contractVersion 6 | supported: true | provides: private-network
+shared-file-system         beta5   contractVersion 5 | supported: true | provides: shared-file-system
+shared-file-system         beta7   contractVersion 5 | supported: true | provides: shared-file-system
+shared-file-system         merged  contractVersion 5 | supported: true | provides: shared-file-system

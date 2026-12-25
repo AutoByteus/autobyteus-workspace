@@ -12,6 +12,7 @@ const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
+  messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null,
   update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
@@ -131,6 +132,45 @@ describe('ExtensionCard', () => {
     expect(text(wrapper, 'extension-state-voice-input')).toBe('Removing')
     expect(text(wrapper, 'extension-progress-voice-input')).toBe('Removing')
     expect(wrapper.find('[data-testid="extension-log-voice-input"]').exists()).toBe(false)
+  })
+
+  it('autobyteus-834: the status line is shown in the app\'s language when the extension has it, else in English', () => {
+    const shared = (message: string, messageTranslations: Record<string, string> | null) =>
+      render(installed({ id: 'shared-file-system', name: 'Shared File System', provides: 'shared-file-system', message, messageTranslations }))
+        .get('[data-testid="extension-message-shared-file-system"] span')
+    const german = shared('Sharing projects with your other computers.', { 'zh-CN': '正在与你的其他电脑共享 projects。' })
+    expect(german.text()).toBe('Sharing projects with your other computers.')
+    expect(german.attributes('lang')).toBe('en')
+    const translated = shared('Sharing projects with your other computers.', { en: 'Sharing projects (translated).' })
+    expect(translated.text()).toBe('Sharing projects (translated).')
+  })
+
+  it('autobyteus-834: the switch asks first only when the extension says what stops; turning on never asks', async () => {
+    const store = useExtensionsStore()
+    const setEnabled = vi.spyOn(store, 'setEnabled').mockResolvedValue()
+    const warning = { text: '{node} stops sharing projects.', translations: null }
+    const busy = render(installed({ id: 'shared-file-system', provides: 'shared-file-system', turnOffWarning: warning }))
+    await busy.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).not.toHaveBeenCalled()
+    expect(store.turnOffFor).toBe('shared-file-system')
+    const off = render(installed({ id: 'shared-file-system', provides: 'shared-file-system', enabled: false, turnOffWarning: warning }))
+    await off.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).toHaveBeenCalledWith('shared-file-system', true)
+    const idle = render(installed({ id: 'shared-file-system', provides: 'shared-file-system' }))
+    await idle.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).toHaveBeenLastCalledWith('shared-file-system', false)
+  })
+
+  it('autobyteus-945: a network still to be set up is "Not set up", grey without a dot, its line not amber', () => {
+    const vpn = installed({ id: 'private-network-autobyteus', name: 'AutoByteus VPN', provides: 'private-network', ownerRun: true, ready: false, needsSetup: true, message: 'Start a VPN here, or join one.' })
+    const wrapper = render(vpn)
+    const pill = wrapper.get('[data-testid="extension-state-private-network-autobyteus"]')
+    expect(pill.text()).toBe('Not set up')
+    expect(pill.classes()).toContain('bg-gray-100')
+    expect(pill.findAll('span')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="extension-message-private-network-autobyteus"]').classes()).not.toContain('text-amber-800')
+    const notReady = render(installed({ ...vpn, needsSetup: false, message: 'Home Mac does not answer.' }))
+    expect(notReady.get('[data-testid="extension-state-private-network-autobyteus"]').text()).toBe('Not ready')
   })
 
   it('opens the extension\'s own page in place under the footer', async () => {

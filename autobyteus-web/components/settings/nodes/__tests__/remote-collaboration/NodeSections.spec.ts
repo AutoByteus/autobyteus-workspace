@@ -66,7 +66,7 @@ describe('Manage Nodes sections', () => {
 
   it('D-5 Pair by address: format, this node, a controlled node and a paired node are named; another address is asked', async () => {
     const pairByAddress = vi.spyOn(network, 'pairByAddress').mockResolvedValue({ ok: true })
-    vi.spyOn(network, 'needsLocalAllow').mockReturnValue(false)
+    vi.spyOn(network, 'needsLocalAllow').mockResolvedValue(false)
     const wrapper = mount(PairByAddressPanel)
     const tryAddress = async (text: string) => {
       await wrapper.get('[data-testid="pair-by-address-input"]').setValue(text)
@@ -85,14 +85,27 @@ describe('Manage Nodes sections', () => {
   })
 
   it('D-5 Pair by address asks to allow this local network first when the node does not accept it', async () => {
-    vi.spyOn(network, 'needsLocalAllow').mockReturnValue(true)
+    let answer!: (needs: boolean) => void
+    const needsLocalAllow = vi.spyOn(network, 'needsLocalAllow').mockReturnValue(new Promise((resolve) => { answer = resolve }))
     const pairByAddress = vi.spyOn(network, 'pairByAddress').mockResolvedValue({ ok: true })
     const wrapper = mount(PairByAddressPanel)
-    await wrapper.get('[data-testid="pair-by-address-input"]').setValue('192.168.2.77:29695')
-    await wrapper.get('[data-testid="pair-by-address"]').trigger('submit')
+    const submit = async (text: string) => {
+      await wrapper.get('[data-testid="pair-by-address-input"]').setValue(text)
+      await wrapper.get('[data-testid="pair-by-address"]').trigger('submit')
+      await flushPromises()
+    }
+    await submit('192.168.2.77:29695')
+    // autobyteus-944: the node's answer can take a moment; the button is busy until it comes.
+    expect(wrapper.get('[data-testid="pair-by-address-submit"]').attributes('disabled')).toBeDefined()
+    answer(true)
     await flushPromises()
     expect(pairByAddress).not.toHaveBeenCalled()
     expect(wrapper.findComponent({ name: 'LocalAllowPrompt' }).exists()).toBe(true)
+    needsLocalAllow.mockRejectedValueOnce(new Error('This node did not answer.'))
+    await submit('192.168.2.78:29695')
+    expect(wrapper.get('[data-testid="pair-by-address-error"]').text()).toBe('This node did not answer.')
+    expect(wrapper.findComponent({ name: 'LocalAllowPrompt' }).exists()).toBe(false)
+    expect(pairByAddress).not.toHaveBeenCalled()
   })
 
   it('D-6 Found on your local network: not the listed nodes; Pair asks its owner; Control takes its access code', async () => {
@@ -100,18 +113,56 @@ describe('Manage Nodes sections', () => {
       { nodeId: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', name: 'lab-pc', address: 'http://192.168.2.70:29695' },
       { nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', name: 'studio', address: 'http://192.168.2.31:8001' },
     ]
-    vi.spyOn(network, 'needsLocalAllow').mockReturnValue(false)
+    vi.spyOn(network, 'needsLocalAllow').mockResolvedValue(false)
     const requestPair = vi.spyOn(network, 'requestPair').mockResolvedValue('waiting')
+    const look = vi.spyOn(network, 'lookOnLocalNetwork').mockResolvedValue()
+    const stop = vi.spyOn(network, 'stopLookingOnLocalNetwork')
     const wrapper = mount(LocalNetworkFoundCard)
+    expect(look).toHaveBeenCalledTimes(1)
+    await wrapper.get('[data-testid="local-network-look-again"]').trigger('click')
+    expect(look).toHaveBeenCalledTimes(2)
+    expect(wrapper.text()).toContain('A node that is also on your private network is in both lists: use the one on the network you want.')
     expect(wrapper.find('[data-testid="local-network-found-studio"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="local-network-found-lab-pc"]').text()).toContain('lab-pc at 192.168.2.70:29695')
     await wrapper.get('[data-testid="local-network-pair-lab-pc"]').trigger('click')
     await flushPromises()
-    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', nodeId: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL' }), expect.any(Function))
+    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: 'local:srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', address: 'http://192.168.2.70:29695',
+      nodeId: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL' }), expect.any(Function))
     await wrapper.get('[data-testid="local-network-control-lab-pc"]').trigger('click')
     await wrapper.get('[data-testid="local-network-control-code-lab-pc"]').setValue('abps_made-up')
     await wrapper.get('[data-testid="local-network-control-form-lab-pc"]').trigger('submit')
     await flushPromises()
-    expect(h.add).toHaveBeenCalledWith('abps_made-up', expect.objectContaining({ expectNodeId: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', expectName: 'lab-pc' }))
+    // autobyteus-944 AC-006: at this row's address.
+    expect(h.add).toHaveBeenCalledWith('abps_made-up', expect.objectContaining({ address: 'http://192.168.2.70:29695',
+      expectNodeId: 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', expectName: 'lab-pc' }))
+    // AC-007: a code that does not name it is refused in words about this row.
+    h.add.mockResolvedValueOnce({ ok: false, field: 'address', message: 'about the typed address' })
+    await wrapper.get('[data-testid="local-network-control-lab-pc"]').trigger('click')
+    await wrapper.get('[data-testid="local-network-control-code-lab-pc"]').setValue('abps_made-up')
+    await wrapper.get('[data-testid="local-network-control-form-lab-pc"]').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="local-network-control-error-lab-pc"]').text())
+      .toBe('This access code doesn’t include 192.168.2.70:29695. Create a new one on lab-pc while it is on this local network.')
+    wrapper.unmount()
+    expect(stop).toHaveBeenCalled()
+  })
+
+  it('autobyteus-944 AC-012 a waiting request shows only in the row that asked; a row is not clickable while the node\'s other row is asking', async () => {
+    const LAB = 'srv_lanLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL'
+    network.foundOnLocal = [{ nodeId: LAB, name: 'lab-pc', address: 'http://192.168.2.70:29695' }]
+    vi.spyOn(network, 'lookOnLocalNetwork').mockResolvedValue()
+    const wrapper = mount(LocalNetworkFoundCard)
+    const pairButton = () => wrapper.find('[data-testid="local-network-pair-lab-pc"]')
+    network.phases = { [`private:${LAB}`]: 'waiting' }
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Waiting')
+    expect(pairButton().attributes('disabled')).toBeUndefined()
+    network.phases = { [`private:${LAB}`]: 'reaching' }
+    await flushPromises()
+    expect(pairButton().attributes('disabled')).toBeDefined()
+    network.phases = { [`local:${LAB}`]: 'waiting' }
+    await flushPromises()
+    expect(wrapper.find('[data-testid="local-network-cancel-lab-pc"]').exists()).toBe(true)
+    expect(pairButton().exists()).toBe(false)
   })
 })

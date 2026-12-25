@@ -1,0 +1,16 @@
+Case: API-10 — fresh-start server image build (release job's Dockerfile)
+Date: 2026-12-24 19:43 CET
+Commit: cc20fff3ef (code = 286e4de772; later commits change tickets/ only), exported with: git archive HEAD -- . ':(exclude)tickets'
+Environment: own Linux VM (Ubuntu 24.04 arm64, Docker 29.1.3, BuildKit), empty build cache
+Command: docker build -f autobyteus-server-ts/docker/Dockerfile.monorepo -t autobyteus-server:945-head .   (build-args at their defaults)
+
+--- last build steps
+#53 DONE 0.0s
+#54 DONE 0.0s
+#55 DONE 0.0s
+#56 DONE 0.1s
+#57 naming to docker.io/library/autobyteus-server:945-head done
+--- errors in the build log: 0
+--- image
+linux/arm64 size=2626871782
+{"version":"1.5.21-beta.5","arch":"arm64","nodeModuleVersion":"127","systemLevel":4,"dataMigrations":["app-data/agent-org-flat-team-families-v1","app-data/agent-org-history-first-message-summary-v1","app-data/agent-org-units-own-runs-v1","app-data/append-only-message-logs-v1","app-data/application-s

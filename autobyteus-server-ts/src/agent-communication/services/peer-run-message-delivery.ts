@@ -2,7 +2,7 @@ import { ROOT_NOT_ACTIVE_MESSAGE } from "../../agent-collaboration/execution/tas
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { ActiveCollaborationRootDirectory } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import type { TransferredFile } from "../../agent-collaboration/execution/remote/transferred-files.js";
+import type { SentFile } from "../../agent-collaboration/execution/remote/transferred-files.js";
 
 /** One agent's message to an agent of a run on a peer node, by that node's ID. */
 export type PeerRunMessage = Readonly<{
@@ -13,8 +13,8 @@ export type PeerRunMessage = Readonly<{
   content: string;
   messageType: string;
   referenceFiles: readonly string[];
-  /** autobyteus-587: the files already on that node (uploaded by the caller first, SR-010 R1). */
-  files: readonly TransferredFile[];
+  /** autobyteus-587: the files as that node has them: uploaded by the caller first (SR-010 R1), or shared (834). */
+  files: readonly SentFile[];
 }>;
 export type PeerRunMessageDeliveryDependencies = Readonly<{
   activeRoots: Pick<ActiveCollaborationRootDirectory, "resolve">;

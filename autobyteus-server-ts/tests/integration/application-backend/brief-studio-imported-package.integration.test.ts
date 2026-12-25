@@ -875,6 +875,7 @@ describe("Brief Studio imported package integration", () => {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
         computers: {} as never,
+        requiredExtensions: {} as never,
         agentConversations: {} as never,
       });
     }, { prefix: "/rest" });

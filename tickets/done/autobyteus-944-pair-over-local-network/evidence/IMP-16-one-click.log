@@ -1,0 +1,11 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-16-one-click.log
+# check: IMP-16
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.fYzMfa COREPACK_HOME=<home>/.cache/node/corepack RUN_PRIVATE_NETWORK_E2E=1 pnpm exec vitest run tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts --maxWorkers=2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:22 CET, load 10.97 8.21 7.95
+ ✓ tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts (3 tests) 4763ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  5.93s (transform 523ms, setup 101ms, collect 871ms, tests 4.76s, environment 0ms, prepare 44ms)
+exit 0

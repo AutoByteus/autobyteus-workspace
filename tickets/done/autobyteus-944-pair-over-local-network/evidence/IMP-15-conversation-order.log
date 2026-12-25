@@ -1,0 +1,10 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-15-conversation-order.log
+# check: IMP-15
+# command: (cd <repository root>; HOME=/private/tmp/ab944.yXGTEf/home.YA3Dxu COREPACK_HOME=<home>/.cache/node/corepack pnpm test:conversation-order)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:20 CET, load 7.42 6.92 7.57
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  145.07s (transform 7.74s, setup 20.88s, collect 10.84s, tests 144.06s, environment 643ms, prepare 395ms)
+exit 0

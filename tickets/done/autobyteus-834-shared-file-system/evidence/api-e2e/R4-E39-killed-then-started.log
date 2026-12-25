@@ -1,0 +1,56 @@
+# check: E39
+# command: fresh Don't Allow (mounted, refused); kill -9 of every AutoByteus process and file server program; start as before; watch; Disconnect
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:36 CET
+
+22:37:26.799 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+1798151821485 mounted #16 folder doors=1 29010
+1798151840958 dont-allow-click
+## kill -9
+1
+## start
+1798151858482 projects | office | Connecting… | Disconnect
+1798151862634 projectsNot allowed by macOS | /Volumes/autobyteus-files/projects | (sentence) | Disconnect
+## mount watcher
+1798151849972 start
+1798151860194 not-mounted folder mode 555 doors=0 
+1798151861694 not-mounted folder mode 555 doors=1 30395
+1798151861840 not-mounted folder mode 555 doors=0 
+1798151876973 mounted #17 folder doors=1 30804
+## extension log
+2026-12-24T22:37:32.452Z start: starting
+2026-12-24T22:37:41.674Z start: started
+2026-12-24T22:37:41.801Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+22:38:03.933 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## Disconnect
+22:38:10.250 pressed 1798151890196 answered +117 ms
+22:38:10.251 ["Shared from other computers","projects","office · 9 GB free","Connect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder"]
+## mount watcher
+1798151890237 mounted #17 folder doors=0 
+1798151890320 not-mounted no-folder doors=0 
+drwxr-xr-x  4 root   wheel  128 Dec 24 22:16 ..
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+## macOS log for the whole case
+2026-12-24 22:37:32.486 E  kernel[0:16963] [com.apple.sandbox.reporting:violation] System Policy: umount(30036) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:37:41.533 Df diskarbitrationd[118:15a7c] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:37:41.784 E  kernel[0:16cdd] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(30401) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:37:46.818 E  kernel[0:16e53] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(30537) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:37:51.873 E  kernel[0:16fc9] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(30674) deny(1) file-mount /Volumes/autobyteus-files/projects
+## why the start's unmount took 9 s
+2026-12-24 22:37:32.486 E  kernel[0:16963] [com.apple.sandbox.reporting:violation] System Policy: umount(30036) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:37:40.080 E  kernel[0:16968] [com.apple.sandbox.reporting:violation] System Policy: diskutil(30038) deny(60) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:37:40.082 Df diskarbitrationd[118:15a7c] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [30038]:52803 queued solicitation, id = 0000000000000001:0000000000000001, kind =
+2026-12-24 22:37:40.089 Df diskarbitrationd[118:15a7c] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 22:37:41.533 Df diskarbitrationd[118:15a7c] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:37:41.784 E  kernel[0:16cdd] [com.apple.sandbox.reporting:violation] 1 duplicate report for System Policy: diskutil(30038) deny(60) file-read-data /Volumes/autobyteus-files/projects

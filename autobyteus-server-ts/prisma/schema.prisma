@@ -151,7 +151,7 @@ model TokenUsageRunRecord {
   contextWindowUsagePercent            Float?    @map("context_window_usage_percent")
   contextCompactionThresholdTokens     BigInt?   @map("context_compaction_threshold_tokens")
   snapshotSeriesStateJson              String    @map("snapshot_series_state_json")
-  claudeSdkUsageStateJson               String?   @map("claude_sdk_usage_state_json")
+  claudeSdkUsageStateJson              String?   @map("claude_sdk_usage_state_json")
   recentIdempotencyDigestsJson         String    @map("recent_idempotency_digests_json")
 
   @@index([rootTeamRunId])
@@ -160,8 +160,9 @@ model TokenUsageRunRecord {
 }
 
 model TokenUsageAnalyticsCoverage {
-  id            Int      @id
-  coverageStart DateTime @map("coverage_start")
+  id                  Int       @id
+  coverageStart       DateTime  @map("coverage_start")
+  billingRecordedFrom DateTime? @map("billing_recorded_from")
 
   @@map("token_usage_analytics_coverage")
 }
@@ -203,6 +204,8 @@ model TokenUsageAnalyticsDailyFacet {
   estimatedApiTotalCost                Float?   @map("estimated_api_total_cost")
   usageReportCount                     BigInt   @default(0) @map("usage_report_count")
   latestObservedAt                     DateTime @map("latest_observed_at")
+  billing                              String   @default("unknown")
+  keyId                                String?  @map("key_id")
 
   @@unique([bucketStart, facetKey])
   @@index([bucketStart, runtimeKind])
@@ -261,4 +264,52 @@ model SecretEncryptionMetadata {
   verifierAuthenticationTag Bytes @map("verifier_authentication_tag")
 
   @@map("secret_encryption_metadata")
+}
+
+model TokenUsageRunRuntimeModel {
+  id                                   Int      @id @default(autoincrement())
+  runId                                String   @map("run_id")
+  runtimeModelKey                      String   @map("runtime_model_key")
+  runtimeKind                          String?  @map("runtime_kind")
+  modelProvider                        String?  @map("model_provider")
+  providerName                         String?  @map("provider_name")
+  modelIdentifier                      String?  @map("model_identifier")
+  modelValue                           String?  @map("model_value")
+  billing                              String
+  keyId                                String?  @map("key_id")
+  firstObservedAt                      DateTime @map("first_observed_at")
+  modelCallCount                       BigInt   @default(0) @map("model_call_count")
+  accountingInputTokens                BigInt   @default(0) @map("accounting_input_tokens")
+  standardInputTokens                  BigInt   @default(0) @map("standard_input_tokens")
+  cacheReadInputTokens                 BigInt   @default(0) @map("cache_read_input_tokens")
+  cacheCreationInputTokens             BigInt   @default(0) @map("cache_creation_input_tokens")
+  cacheCreation5mInputTokens           BigInt   @default(0) @map("cache_creation_5m_input_tokens")
+  cacheCreation1hInputTokens           BigInt   @default(0) @map("cache_creation_1h_input_tokens")
+  accountingOutputTokens               BigInt   @default(0) @map("accounting_output_tokens")
+  reasoningOutputTokens                BigInt   @default(0) @map("reasoning_output_tokens")
+  estimatedApiInputCost                Float?   @map("estimated_api_input_cost")
+  estimatedApiStandardInputCost        Float?   @map("estimated_api_standard_input_cost")
+  estimatedApiCacheReadInputCost       Float?   @map("estimated_api_cache_read_input_cost")
+  estimatedApiCacheCreationInputCost   Float?   @map("estimated_api_cache_creation_input_cost")
+  estimatedApiCacheCreation5mInputCost Float?   @map("estimated_api_cache_creation_5m_input_cost")
+  estimatedApiCacheCreation1hInputCost Float?   @map("estimated_api_cache_creation_1h_input_cost")
+  estimatedApiOutputCost               Float?   @map("estimated_api_output_cost")
+  estimatedApiReasoningOutputCost      Float?   @map("estimated_api_reasoning_output_cost")
+  estimatedApiTotalCost                Float?   @map("estimated_api_total_cost")
+  unpricedTokens                       BigInt?  @map("unpriced_tokens")
+  cacheState                           String   @map("cache_state")
+  pricingSummaryJson                   String   @map("pricing_summary_json")
+
+  @@unique([runId, runtimeModelKey])
+  @@map("token_usage_run_runtime_models")
+}
+
+model TokenUsageRunDay {
+  id    Int      @id @default(autoincrement())
+  runId String   @map("run_id")
+  day   DateTime
+
+  @@unique([runId, day])
+  @@index([day])
+  @@map("token_usage_run_days")
 }

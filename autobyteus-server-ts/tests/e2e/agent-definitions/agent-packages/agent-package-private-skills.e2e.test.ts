@@ -29,6 +29,7 @@ import { SkillService } from "../../../../src/skills/services/skill-service.js";
 import type { AgentToolMcpRunSessionActivator } from "../../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testPreparationGuard } from "../../../fixtures/run-workspace-skills-fixtures.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 const createAgentMd = (name: string, description: string, instructions: string): string =>
   ["---", `name: ${name}`, `description: ${description}`, "---", "", instructions].join("\n");
@@ -274,7 +275,7 @@ const createCodexBootstrapper = (workingDirectory: string): CodexThreadBootstrap
   const agentToolMcpRunSessions: AgentToolMcpRunSessionActivator = createAgentToolMcpRunSessionsStub();
   return new CodexThreadBootstrapper(
     agentToolMcpRunSessions,
-    new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE),
+    new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares }),
     workspaceResolver,
     AgentDefinitionService.getInstance(),
     SkillService.getInstance(),
@@ -561,7 +562,7 @@ describe("Agent package private skills GraphQL e2e", () => {
       SkillService.resetInstance();
       vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-      const claudeMaterializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+      const claudeMaterializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
       const claude = new ClaudeSessionBootstrapper({ resolveWorkingDirectory: vi.fn(async () => workspaceRoot) } as never,
         claudeMaterializer, AgentDefinitionService.getInstance(), SkillService.getInstance());
       const codex = createCodexBootstrapper(workspaceRoot);

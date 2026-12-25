@@ -1,0 +1,65 @@
+Case: J-06 (UC-003, UC-004, UC-006; AC-006, AC-008, AC-010, AC-011)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged apps; computer-a fresh (never ran AutoByteus, local network not accepted), computer-b visible on both networks; same account; tunnels carrying traffic (lab/wg.sh)  Date: 2026-12-24
+Steps: lab/j06.sh. Setup codes and node keys are not written.
+
+--- setup: A has never run AutoByteus; same account on both computers
+a installed: {"id":"pn-standin","state":"installing"}
+a network: {"computerName":"computer-a","runsInContainer":false,"wslNetworking":null,"configuredBaseUrl":null,"tailscale":{"address":"100.64.0.1","dnsName":null},"vpnAddresses":[],"localNetwork":{"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":false}}
+b after unpair: peers=[]
+
+--- 1. B's owner creates an access code
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.12:29695"],"expiresAt":"2026-12-24T08:43:14.818Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+
+--- 2. A: Control on the local-network row, paste the code
+a control error: (absent)
+a controlled nodes: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | computer-b | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+a local list: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair
+a private list: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.
+a peers=[] localAllowed=false
+shot J-06-a-controlled.png
+
+--- 3. A presses Pair on B under Controlled nodes
+a row computer-b: computer-b | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel | Agents here can't work with computer-b yet.
+a allow prompt: Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel
+a change dialog: (absent)
+a peers=[] localAllowed=false
+shot J-06-a-allow-prompt.png
+
+--- 4. A cancels the prompt
+a row computer-b: computer-b | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+a allow prompt: (absent)
+a change dialog: (absent)
+a peers=[] localAllowed=false
+
+--- 5. A presses Pair again and allows
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | 1 Agent
+a allow prompt: (absent)
+a change dialog: (absent)
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=true
+shot J-06-a-paired.png
+
+--- B's records
+b after: peers=[{"nodeId":"srv_U0YZJgiV20heX4JWg6D2Hzd8GK0na1Av","name":"Embedded Node","address":"http://10.77.0.11:29695","machine":null,"account":null,"relation":"own","paired":true}]
+b after: localAllowed=true
+b paired-list-card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | Embedded Node | 10.77.0.11:29695 | Paired | Unpair | Agents on both nodes can work together. | 1 Agent
+shot J-06-b-paired.png
+
+--- HTTP request lines between the two computers on the home LAN (br-home), in order
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/node-access/setup-exchanges
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/node-update?target=1.5.21-beta.2
+      5 10.77.0.11 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/pair
+      1 10.77.0.12 -> 10.77.0.11.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/available-agents
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/node-update?target=1.5.21-beta.2
+      2 10.77.0.11 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /rest/remote/availability
+      1 10.77.0.12 -> 10.77.0.11.29695  GET /rest/remote-access/status
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /rest/remote/available-agents
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /graphql
+
+--- addresses A offered in its one-click pair request
+      1 "addresses":["http://10.77.0.11:29695","http://127.0.0.1:29695","http://host.docker.internal:29695","http://100.64.0.1:29695"]

@@ -1,0 +1,17 @@
+# IMP-04 (SR-002): the steps of the SDK release workflow's verify job, from a fresh clone
+Command: the steps of .github/workflows/release-application-sdk.yml, job verify, in order
+Commit: fe159a9ddb
+Environment: Linux x64, Node v22.23.2, under env -i with a scratch HOME
+Date: 2026-12-24
+Full logs were in the run's scratch folder and are not committed. Every step ended with exit 0.
+
+publish step, runner npm:            Ran 11 tests, OK
+publish step, npm 11.21.3:           Ran 11 tests, OK
+application-sdk-contracts test:      # tests 17, # pass 17, # fail 0
+application-frontend-sdk test:       # tests 78, # pass 78, # fail 0
+application-backend-sdk test:        Test Files 3 passed (3), Tests 14 passed (14)
+application-devkit test:             # tests 126, # pass 126, # fail 0
+release test:                        # tests 13, # pass 13, # fail 0
+application-sdk:verify:              Application SDK versions are consistent.
+application-sdk:verify-packed:       the packed packages at 0.6.0 install, create a starter, typecheck, test, pack, validate and release
+publish --dry-run:                   + @autobyteus/application-{sdk-contracts,frontend-sdk,backend-sdk,devkit}@0.6.0 (nothing published)

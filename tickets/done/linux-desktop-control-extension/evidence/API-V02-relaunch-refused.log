@@ -1,0 +1,26 @@
+case: API-V02 (restart by the app itself)
+command: relaunch.sh, open-run.sh, act.sh, grants.sh (scratch-60-api-e2e/vm)
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, managed install. Emulated: the app's own restart, by starting the installed AppImage with systemd-run in a scope named app-autobyteus-managed-777, where a child of the running app is
+what to look for: grant stored as 'autobyteus-managed' is refused and removed from the scope app-autobyteus-managed-*; allowed again there it is stored under ''
+date: 2026-12-24 17:55
+
+=== before: grant {'autobyteus-managed': ['yes']}, server scope app-gnome-autobyteus\x2dmanaged-4947.scope
+=== after the restart from the app scope, the Operator acts
+presses in TEST WINDOW before: 1, after: 1; grants: none; permission.json: absent; node server scope: app-autobyteus-managed-777.scope
+2026-12-24T16:08:16.301Z session: noAnswer
+2026-12-24T16:52:57.391Z session: noAnswer
+Dec 24 16:52:56 ab60-desktop xdg-desktop-portal-gnome[3551]: Failed to associate portal window with parent window 
+Dec 24 16:52:57 ab60-desktop xdg-desktop-portal-gnome[3551]: Failed to stop screen cast session: GDBus.Error:org.freedesktop.DBus.Error.Failed: Session not started
+=== Allow control in that instance
+grant for app id: {'': ['yes']}
+node server scope: app-autobyteus-managed-777.scope
+permission.json: present
+=== portal
+xdg-desktop-portal 1.21.1+ds-1ubuntu3.2
+xdg-desktop-portal-gnome 50.0-0ubuntu1
+  interface org.freedesktop.host.portal.Registry {
+    methods:
+      @org.qtproject.QtDBus.QtTypeName.In1("QVariantMap")
+      Register(in  s app_id,
+               in  a{sv} options);

@@ -86,8 +86,18 @@ const createDefinitions = async (s: Server): Promise<Defs> => {
       { memberName: "squad", ref: squad, refType: "AGENT_TEAM", refScope: "SHARED" }] } })).createAgentOrgDefinition.id as string;
   return { manager, worker, helper, researcher, team: teamId, org, names };
 };
-const runTokens = async (s: Server, runId: string) => (await s.gql(`query($r:String!){getAgentRunTokenUsageSummary(runId:$r){totalTokens}}`, { r: runId })).getAgentRunTokenUsageSummary.totalTokens as number;
-const standaloneTokens = async (s: Server, runId: string) => (await s.gql(`query($r:String!){getStandaloneRunTokenUsageSummary(runId:$r){totalTokens}}`, { r: runId })).getStandaloneRunTokenUsageSummary.totalTokens as number;
+type RunTokens = { grossInputTokens: number; outputTokens: number };
+const sumOf = (figures: RunTokens): number => figures.grossInputTokens + figures.outputTokens;
+/** What the agent and every run it delegated used, as its page shows it. */
+const runTokens = async (s: Server, runId: string): Promise<number> => sumOf((await s.gql(
+  `query($r:String!){getAgentRunTokenUsageSummary(runId:$r){grossInputTokens outputTokens}}`, { r: runId })).getAgentRunTokenUsageSummary);
+/** What the run itself used, as the run list shows it. */
+const ownTokens = async (s: Server, runId: string): Promise<number> => {
+  const { rows } = (await s.gql(`query($from:String!,$to:String!){tokenUsageTaskStatisticsInPeriod(startDate:$from,endDate:$to){
+    rows{runId figures{grossInputTokens outputTokens}}}}`, { from: "2026-01-01", to: "2099-12-31" })).tokenUsageTaskStatisticsInPeriod;
+  const row = (rows as { runId: string | null; figures: RunTokens }[]).find((candidate) => candidate.runId === runId);
+  return row ? sumOf(row.figures) : 0;
+};
 const memoryRunsOf = async (s: Server, agentDefinitionId: string) => ((await s.gql(`query($selector:AgentWithMemorySelectorInput!){listAgentEpisodes(selector:$selector,page:1,pageSize:100){entries{runId}}}`,
   { selector: { attribution: "DEFINITION", agentDefinitionId } })).listAgentEpisodes.entries as Rec[]).map((entry) => entry.runId as string);
 
@@ -173,11 +183,11 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     const agentRoot = roots[0]!;
     const agentRuns = runs.get("agent")!;
     // Each delegated run answered its Task message: its own usage is recorded (AGY_FAKE_REPLY_USAGE).
-    for (const id of [agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]) await until(async () => (await runTokens(s, id)) > 0, `usage of ${id}`);
-    const perRun = async (ids: string[]) => (await Promise.all(ids.map((id) => runTokens(s, id)))).reduce((a, b) => a + b, 0);
-    await until(async () => (await standaloneTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
+    for (const id of [agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]) await until(async () => (await ownTokens(s, id)) > 0, `usage of ${id}`);
+    const perRun = async (ids: string[]) => (await Promise.all(ids.map((id) => ownTokens(s, id)))).reduce((a, b) => a + b, 0);
+    await until(async () => (await runTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
       "standalone total over the Manager and its three runs");
-    tokensBeforeClosure = await standaloneTokens(s, agentRoot.rootId);
+    tokensBeforeClosure = await runTokens(s, agentRoot.rootId);
 
     // AC-001: the Manager closes Task A; its run leaves the tree of each kind of top run.
     for (const r of roots) {
@@ -208,12 +218,12 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     }
     // AC-006: after the closure the standalone run's total still counts the closed run: it is the sum over the Manager and all
     // three runs (the Manager's own closing turn adds its usage; the closed run's usage stays in).
-    expect(await runTokens(s, agentRuns.rc)).toBeGreaterThan(0);
-    await until(async () => (await standaloneTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
+    expect(await ownTokens(s, agentRuns.rc)).toBeGreaterThan(0);
+    await until(async () => (await runTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
       "standalone total after the closure over the Manager and its three runs");
-    expect(await standaloneTokens(s, agentRoot.rootId), "token total after the closure").toBeGreaterThan(tokensBeforeClosure);
-    expect(await standaloneTokens(s, agentRoot.rootId) - await perRun([agentRoot.managerRunId, agentRuns.ro, agentRuns.rg]), "the closed run's usage is counted")
-      .toBe(await runTokens(s, agentRuns.rc));
+    expect(await runTokens(s, agentRoot.rootId), "token total after the closure").toBeGreaterThan(tokensBeforeClosure);
+    expect(await runTokens(s, agentRoot.rootId) - await perRun([agentRoot.managerRunId, agentRuns.ro, agentRuns.rg]), "the closed run's usage is counted")
+      .toBe(await ownTokens(s, agentRuns.rc));
     // AC-012: the Memory page keeps listing the closed runs. An agent's episodes come from the episodic catalog, which takes a
     // run in 5 s after its journal's last change (autobyteus-554), so wait for the three runs (up to 60 s, as IA-03 does).
     const closedRuns = KINDS.map((kind) => runs.get(kind)!.rc);
@@ -314,10 +324,10 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     // AC-006 after a restart: the closed run still counts; the run without a Task record no longer does (DEC-008).
     const agentRoot = roots[0]!;
     const agentRuns = runs.get("agent")!;
-    await until(async () => (await runTokens(s, agentRuns.rn!)) > 0, "usage of the new run");
-    const expected = (await Promise.all([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rn!].map((id) => runTokens(s, id)))).reduce((a, b) => a + b, 0);
-    expect(await standaloneTokens(s, agentRoot.rootId), "token total after the restart").toBe(expected);
-    expect(await runTokens(s, agentRuns.rc), "the closed run's usage is part of it").toBeGreaterThan(0);
+    await until(async () => (await ownTokens(s, agentRuns.rn!)) > 0, "usage of the new run");
+    const expected = (await Promise.all([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rn!].map((id) => ownTokens(s, id)))).reduce((a, b) => a + b, 0);
+    expect(await runTokens(s, agentRoot.rootId), "token total after the restart").toBe(expected);
+    expect(await ownTokens(s, agentRuns.rc), "the closed run's usage is part of it").toBeGreaterThan(0);
     for (const r of roots) await terminate(s, r);
     await server.stop();
     server = null;

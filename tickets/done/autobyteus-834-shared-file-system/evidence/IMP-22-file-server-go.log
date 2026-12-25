@@ -1,0 +1,32 @@
+# IMP-22: file server vet, format and race tests with the review fixes
+Commands: go vet ./...; gofmt -l cmd internal; go test -race -count=1 ./...
+Commit: autobyteus file server 917c3e1 (uncommitted changes: 0)
+Environment: macOS 26.5.2 arm64, go1.27.4
+Date: 2026-12-23
+
+$ go vet ./...
+exit=0
+$ gofmt -l cmd internal
+exit=0
+$ go test -race -count=1 ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.635s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	4.449s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	1.460s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.164s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	2.023s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	2.224s
+exit=0
+
+$ go test -count=1 -run "Linked|ACreate|RemovedFileWaits|AnotherName|OneOfItsNames" -v ./internal/share ./internal/nfs
+--- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk (0.03s)
+    --- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_last (0.02s)
+    --- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk/numbers_that_follow_names (0.01s)
+--- PASS: TestAFileRenamedOverThatHasAnotherNameStillReachesTheDisk (0.02s)
+--- PASS: TestARemovedFileWaitsForNothing (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	0.386s
+--- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile (0.00s)
+--- PASS: TestACreateThatNamesASizeSetsItAndNothingElse (0.01s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	0.637s

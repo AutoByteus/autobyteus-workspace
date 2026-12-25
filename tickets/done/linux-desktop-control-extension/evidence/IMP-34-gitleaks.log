@@ -1,0 +1,14 @@
+Check: IMP-34
+Command: gitleaks git --log-opts="<base>..HEAD" --no-banner . in each repository
+Commit: core c8b79d1f09, extensions 426a2e4
+Environment: Ubuntu 26.04 x64
+Date: 2026-12-25
+
+## core: origin/personal..c8b79d1f09 (52 commits)
+5:35AM INF 49 commits scanned.
+5:35AM INF scanned ~1553820 bytes (1.55 MB) in 385ms
+5:35AM INF no leaks found
+## extensions: origin/main..426a2e4 (8 commits)
+5:36AM INF 5 commits scanned.
+5:36AM INF scanned ~164577 bytes (164.58 KB) in 213ms
+5:36AM INF no leaks found

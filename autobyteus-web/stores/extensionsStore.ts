@@ -33,6 +33,8 @@ interface ExtensionsStoreState {
   logFor: string | null;
   logLines: string[];
   removeFor: string | null;
+  /** The extension whose switch asks before it turns off (autobyteus-834). */
+  turnOffFor: string | null;
   pageOpen: boolean;
   bindingRevision: number;
 }
@@ -61,6 +63,7 @@ export const useExtensionsStore = defineStore('extensions', {
     logFor: null,
     logLines: [],
     removeFor: null,
+    turnOffFor: null,
     pageOpen: false,
     bindingRevision: -1,
   }),
@@ -132,6 +135,8 @@ export const useExtensionsStore = defineStore('extensions', {
         this.error = null;
         for (const id of Object.keys(this.justInstalled)) {
           const item = this.itemOf(id);
+          // autobyteus-945: a network its owner still has to set up opens its settings once installed (Start or Join).
+          if (item?.ownerRun && item.needsSetup && item.enabled && item.state === 'installed' && !item.starting) this.openPages[id] = true;
           if (!item || item.state === 'failed' || (item.state === 'installed' && !item.starting)) delete this.justInstalled[id];
         }
       } catch (error) {
@@ -157,6 +162,7 @@ export const useExtensionsStore = defineStore('extensions', {
       await this.lifecycle(id, 'update', UpdateExtension, 'updateExtension');
     },
     async setEnabled(id: string, enabled: boolean): Promise<void> {
+      this.turnOffFor = null;
       delete this.justInstalled[id];
       await this.lifecycle(id, 'switch', SetExtensionEnabled, 'setExtensionEnabled', { enabled });
     },

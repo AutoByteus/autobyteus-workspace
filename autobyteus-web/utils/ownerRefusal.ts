@@ -3,11 +3,10 @@ const graphqlCode = (error: unknown): string | undefined =>
 
 /**
  * The node refused the request because this window holds no owner credential for it: a GraphQL answer with
- * `NODE_ROUTE_NOT_PERMITTED`, or a 401 or 403 (a GraphQL `networkError.statusCode`, or the `status` of an error from a REST client).
+ * `NODE_ROUTE_NOT_PERMITTED`, or a 401 or 403.
  */
 export const isOwnerRefusal = (error: unknown): boolean => {
-  const shape = error as { networkError?: { statusCode?: number }; status?: number | null } | null
-  const status = shape?.networkError?.statusCode ?? shape?.status
+  const status = (error as { networkError?: { statusCode?: number } } | null)?.networkError?.statusCode
   return graphqlCode(error) === 'NODE_ROUTE_NOT_PERMITTED' || status === 401 || status === 403
 }
 

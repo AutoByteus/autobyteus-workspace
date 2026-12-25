@@ -7,6 +7,14 @@
     :data-presentation="presentation"
     :class="isPanel ? 'space-y-6' : 'space-y-5'"
   >
+    <!-- autobyteus-72: first, and apart from the setup's own loading: what the application needs of the node's extensions. -->
+    <ApplicationRequiredExtensionsNotice
+      :application-id="applicationId"
+      :app-name="applicationName"
+      :node-name="otherNodeName"
+      links-to-settings
+    />
+
     <div v-if="loading" class="flex items-center gap-3 px-1 py-6 text-sm text-slate-500">
       <span class="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" aria-hidden="true"></span>
       {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
@@ -129,9 +137,12 @@ import ApplicationConfigurationSection from '~/components/applications/setup/App
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import ApplicationLaunchReadinessNotice from '~/components/applications/setup/ApplicationLaunchReadinessNotice.vue'
 import ApplicationLinksSection from '~/components/applications/setup/ApplicationLinksSection.vue'
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationStore } from '~/stores/applicationStore'
+import { useNodeStore } from '~/stores/nodeStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationLaunchSetup } from '~/composables/useApplicationLaunchSetup'
 import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
@@ -153,6 +164,12 @@ const applicationCatalog = useApplicationStore()
  * so changes saved while it runs apply to its new work; agents already working keep theirs. Shown by Save, only then.
  */
 const applicationName = computed(() => applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? '')
+const nodes = useNodeStore()
+const windowNode = useWindowNodeContextStore()
+/** Another node's window names that node (`null` would mean this computer, so an unknown name is still a name). */
+const otherNodeName = computed(() => (windowNode.isEmbeddedWindow
+  ? null
+  : nodes.getEntryById(windowNode.entryId)?.name ?? $t('applicationsPage.thisNode')))
 const runningNote = computed(() => (
   runningApplications.isRunning(props.applicationId) ? $t('applications.fullMode.changesApplyNote', { name: applicationName.value }) : ''
 ))

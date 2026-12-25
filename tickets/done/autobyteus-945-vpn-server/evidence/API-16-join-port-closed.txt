@@ -1,0 +1,19 @@
+Case: API-16 — join while the server's UDP port is closed, then open it (UC-004; REQ-005)
+Date: 2026-12-24 19:47 CET
+Commit: cc20fff3ef (code = 286e4de772); program 0c66797; extensions b878fef
+Environment: own Linux VM; server = node made by vpn (API-12); joiner = second node from the same image on its own Docker network (cannot reach the server's local address); port closed with an iptables DROP on UDP 51820
+Driven with the page's own action calls (POST /rest/extensions/private-network-autobyteus/actions/join) by node B's owner; no page
+
+--- port closed
+19:46:37 join sent
+{"output":{"refused":"NO_ANSWER","server":"1e09d39d66fa","port":51820}} [200]
+19:46:45 answered
+{"output":{"state":"new"}} [200]
+    2   352 DROP       17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:51820
+
+--- port opened, same code
+19:47:20 join sent
+{"output":{"state":"member","server":"1e09d39d66fa","port":51820,"ip":"10.94.0.2","answers":true}} [200]
+19:47:21 answered
+{"output":{"state":"member","server":"1e09d39d66fa","port":51820,"ip":"10.94.0.2","answers":true}} [200]
+--- node B reaches node-0 over the VPN (from node B's container through its relay is the node's job; here: the server's page)

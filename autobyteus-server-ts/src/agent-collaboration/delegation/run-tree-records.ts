@@ -7,7 +7,8 @@ import { TeamRunExecutionTreeStore } from "../../run-history/store/team-run-exec
 import { peerRunIdOf, peerRunLinksOf } from "../execution/remote/peer-run-link.js";
 import type { RemoteRunChannel } from "../execution/remote/remote-run-channel.js";
 import { describeRemoteTaskExecutions, type RemoteRunSummaryEvent, type RemoteTaskExecutionView } from "../execution/remote/remote-run-observation.js";
-import type { DelegatedChild, DelegationIndex } from "./delegation-index.js";
+import type { DelegatedChild } from "./delegated-child.js";
+import type { DelegationIndex } from "./delegation-index.js";
 import type { SubtreeRow } from "./collaboration-tree.js";
 import type { RootExecutionIdentity } from "../execution/domain/root-execution-identity.js";
 import type { RunOwnMember, RunOwnTree } from "./run-tree-view.js";

@@ -1,0 +1,106 @@
+# IMP-47: the built program on a real mount (Linux), whose options SR-010 does not change
+# Command: probes/build-sr010/linux.sh <folder>
+# Commit: file server b8a0b9b (linux/arm64)
+# Environment: one Linux VM (linux-c, 7.0.0-44): storage program, carrier stand-in, two real mounts
+# Date: 2026-12-24
+# The shell's "Terminated" lines of the probe's clean-up are left out.
+
+7.0.0-44-generic
+development
+
+== ordinary work (AC-008)
+mounted: 1
+== local disk (Linux)
+ 500 small files:
+   [0.02 s, exit 0]
+ git init, add, commit:
+   [0.04 s, exit 0]
+ git status (lines):
+0
+   [0.01 s, exit 0]
+ big file, 200 MB, written and synced:
+   [0.53 s, exit 0]
+ read back:
+same
+   [0.12 s, exit 0]
+ rename folder, delete all:
+501
+   [0.01 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== through the door
+ 500 small files:
+   [0.31 s, exit 0]
+ git init, add, commit:
+   [1.52 s, exit 0]
+ git status (lines):
+0
+   [0.02 s, exit 0]
+ big file, 200 MB, written and synced:
+   [0.89 s, exit 0]
+ read back:
+same
+   [0.13 s, exit 0]
+ rename folder, delete all:
+501
+   [0.24 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== the same bytes on the storage computer
+same
+506
+== second mount without the token, and with the used one
+mount: /tmp/n4-m2: cannot mount 127.0.0.1:/<one-time test token> read-only.
+       dmesg(1) may have more information after failed mount system call.
+   [0.02 s, exit 32]
+mount: /tmp/n4-m2: cannot mount 127.0.0.1:/<one-time test token> read-only.
+       dmesg(1) may have more information after failed mount system call.
+   [0.02 s, exit 32]
+   mounted there: 0
+== still working: v20
+
+== storage away and frozen (AC-010)
+== A. away 3 s (a new stream after 3 s)
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write ok, took 2.9 s
+   21 writes said ok, 0 of them missing or wrong; longest call 2.9 s
+== B. away 14 s
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write open: Input/output error, took 5.0 s
+   at  16.4 s: write ok, took 0.1 s
+   26 writes said ok, 0 of them missing or wrong; longest call 5.0 s
+== C. silent 20 s (frozen): ended after 6 s without a byte
+   at   0.0 s: write ok, took 0.0 s
+   at   2.2 s: write open: Input/output error, took 11.1 s
+   at  22.4 s: write ok, took 0.0 s
+   38 writes said ok, 0 of them missing or wrong; longest call 11.1 s
+== still mounted: 1, the other computer all along: hi
+
+== saves.sh
+Linux 7.0.0-44-generic
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+
+== agent-shapes.sh
+Linux 7.0.0-44-generic
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 0
+== linux.sh done

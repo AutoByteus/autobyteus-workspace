@@ -1,0 +1,19 @@
+Check: IMP-20, the web specs that reach the change, and the web typecheck.
+Command: NUXT_TEST=true vitest run components/settings services/extensions stores utils/phoneAccess localization;
+pnpm -C autobyteus-web typecheck.
+Commit: da27226b86
+Environment: macOS arm64, Node v22.21.1.
+Date: 2026-12-24
+
+== specs
+ Test Files  228 passed (228)
+      Tests  2068 passed (2068)
+   Duration  90.28s (transform 12.18s, setup 621.25s, collect 47.64s, tests 27.65s, environment 43.22s, prepare 26.54s)
+
+== typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

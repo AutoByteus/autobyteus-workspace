@@ -1,0 +1,36 @@
+// ARCH-REV-008 probe for internal/door with probes/mac-cache-options/door-answers.patch: a question asked while this computer's own
+// save is under way, whose old answer comes back after the save's. (The storage side works on 64 calls at once.)
+package door
+
+import (
+	"testing"
+	"time"
+
+	"github.com/AutoByteus/autobyteus-file-server/internal/nfstest"
+	"github.com/AutoByteus/autobyteus-file-server/internal/xdr"
+)
+
+func TestAnAnswerOvertakenByAChangeIsNotRepeated(t *testing.T) {
+	d, err := New(token, 2*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	go d.Serve()
+	t.Cleanup(d.Close)
+	stream, c := attach(t, d), system(t, d)
+	write := func(c *nfstest.Client, xid uint32) []byte {
+		return c.Record(xid, xdr.ProgramNFS, 7, func(w *xdr.Writer) { w.Opaque([]byte("handle")) })
+	}
+	c.Send(write(c, 1))
+	save := stream.call(t)
+	c.Send(attributesOf(2, c))
+	question := stream.call(t)
+	stream.answer(t, save.XID, 0)
+	reply(t, c, time.Second)
+	stream.answer(t, question.XID, 0) // looked at before the save was done
+	reply(t, c, time.Second)
+	c.Send(attributesOf(3, c))
+	if _, asked := stream.receive(300 * time.Millisecond); !asked {
+		t.Fatal("the door repeats what was true before this computer's own save")
+	}
+}

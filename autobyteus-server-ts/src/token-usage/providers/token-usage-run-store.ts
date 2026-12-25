@@ -1,14 +1,6 @@
 import { isAgentOrgTokenAttributionReady } from "../domain/agent-org-token-attribution.js";
-import type {
-  TokenUsageRunSummaryPayload,
-  TokenUsageUpdatedPayload,
-} from "../../agent-execution/domain/agent-run-token-usage.js";
-import type { TokenUsageRunRecord } from "../domain/token-usage-run-record.js";
-import {
-  buildStandaloneRunTokenUsageSummaryFromRecords,
-  buildTeamRunTokenUsageSummaryFromRecords,
-  buildTokenUsageRunSummaryFromRecords,
-} from "../projections/token-usage-run-aggregate.js";
+import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
+import type { TokenUsageRun } from "../projections/token-usage-run-aggregate.js";
 import { SqlTokenUsageRunRepository } from "../repositories/sql/token-usage-run-repository.js";
 import { TokenUsageRunAccumulator } from "../services/token-usage-run-accumulator.js";
 import { TokenUsageDisplayFieldCapturer } from "./token-usage-display-field-capturer.js";
@@ -42,46 +34,24 @@ export class TokenUsageRunStore {
     return this.accumulator.recordObservation(captured);
   }
 
-  async getAgentRunSummary(runId: string): Promise<TokenUsageRunSummaryPayload> {
+  /** Exactly these agents' runs; one without a record is left out. */
+  async listRuns(runIds: readonly string[]): Promise<TokenUsageRun[]> {
     await this.readiness.assertHistoricalReadReady();
-    const record = await this.repository.getByRunId(runId);
-    return buildTokenUsageRunSummaryFromRecords({ runId, records: record ? [record] : [] });
+    return this.repository.listByRunIds(runIds);
   }
 
-  /** A team or org run's roll-up over its own records and the given agent runs delegated from it (each record once). */
-  async getTeamRunSummary(rootTeamRunId: string, delegatedAgentRunIds: readonly string[] = []): Promise<TokenUsageRunSummaryPayload> {
+  /** Every agent of these Teams that has a record. */
+  async listTeamRuns(rootTeamRunIds: readonly string[]): Promise<TokenUsageRun[]> {
     await this.readiness.assertHistoricalReadReady();
-    const own = await this.repository.listByRootTeamRunId(rootTeamRunId);
-    const ownIds = new Set(own.map((record) => record.runId));
-    const delegated = delegatedAgentRunIds.length ? await this.repository.listByRunIds(delegatedAgentRunIds.filter((id) => !ownIds.has(id))) : [];
-    return buildTeamRunTokenUsageSummaryFromRecords({ rootTeamRunId, records: [...own, ...delegated] });
+    return this.repository.listByRootTeamRunIds(rootTeamRunIds);
   }
 
-  /** A standalone run's roll-up over its own agent and the given child runs (each record once). */
-  async getStandaloneRunSummary(input: {
-    agentRunId: string;
-    childAgentRunIds: readonly string[];
-  }): Promise<TokenUsageRunSummaryPayload> {
+  /** The agents that had usage on a day of the period (whole UTC days, the end day excluded). */
+  async listRunIdsWithUsage(period: Readonly<{ startDay: Date; endDayExclusive: Date }>): Promise<string[]> {
     await this.readiness.assertHistoricalReadReady();
-    const records = await this.repository.listByRunIds([input.agentRunId, ...input.childAgentRunIds]);
-    return buildStandaloneRunTokenUsageSummaryFromRecords({ agentRunId: input.agentRunId, records });
+    return this.repository.listRunIdsWithUsage(period);
   }
 
-  async getTeamMemberSummary(input: {
-    rootTeamRunId: string;
-    agentRunId: string;
-  }): Promise<TokenUsageRunSummaryPayload> {
-    await this.readiness.assertHistoricalReadReady();
-    const record = await this.repository.getByRunId(input.agentRunId);
-    const exact = record?.rootTeamRunId === input.rootTeamRunId ? record : null;
-    return buildTokenUsageRunSummaryFromRecords({
-      runId: input.agentRunId,
-      records: exact ? [exact] : [],
-    });
-  }
-
-  async listRunsCreatedInRange(startDate: Date, endDate: Date): Promise<TokenUsageRunRecord[]> {
-    await this.readiness.assertHistoricalReadReady();
-    return this.repository.listRunsCreatedInRange({ startDate, endDate });
-  }
+  /** Since when this node records how usage is paid; null when it did from its first call. */
+  billingRecordedFrom(): Promise<Date | null> { return this.repository.billingRecordedFrom(); }
 }

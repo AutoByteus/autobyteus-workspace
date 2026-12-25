@@ -109,6 +109,12 @@ export class ImportApplicationPackageInput {
 
   @Field(() => String)
   source!: string;
+
+  @Field(() => Boolean, { nullable: true })
+  acceptUncheckedFile?: boolean | null;
+
+  @Field(() => Boolean, { nullable: true })
+  replace?: boolean | null;
 }
 
 const mapApplicationPackage = (pkg: ApplicationPackageListItemModel): ApplicationPackage => ({
@@ -143,6 +149,8 @@ const mapImportInput = (
 ): ApplicationPackageImportInputModel => ({
   sourceKind: input.sourceKind,
   source: input.source,
+  acceptUncheckedFile: input.acceptUncheckedFile === true,
+  replace: input.replace === true,
 });
 
 /** Installing, reloading and removing applications runs code on the node: every operation here is an owner action (REQ-010). */

@@ -1,3 +1,4 @@
+import { reportedBilling } from '../../../../helpers/reported-usage-billing.js';
 import { describe, expect, it } from 'vitest';
 import { AgentRunConfig } from '../../../../../src/agent-execution/domain/agent-run-config.js';
 import { AgentRunContext } from '../../../../../src/agent-execution/domain/agent-run-context.js';
@@ -82,7 +83,7 @@ const trustedPriceProvider = {
 
 describe('TokenUsageEventEnrichmentTransformer', () => {
   it('preserves SDK single/multiple/unknown identity through parser and actual context enrichment', async () => {
-    const transformer = new TokenUsageEventEnrichmentTransformer();
+    const transformer = new TokenUsageEventEnrichmentTransformer(reportedBilling);
     const row = (canonicalModel?: string) => ({ inputTokens: 10, outputTokens: 2,
       cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0.01, costBasis: 'list',
       ...(canonicalModel ? { canonicalModel } : {}) });
@@ -109,6 +110,7 @@ describe('TokenUsageEventEnrichmentTransformer', () => {
   });
   it('replaces a raw token usage event with one enriched event carrying canonical team identity, deltas, and cost', async () => {
     const transformer = new TokenUsageEventEnrichmentTransformer(
+      reportedBilling,
       new TokenUsageContextEnricher(),
       new TokenUsageComponentBasisResolver(),
       new TokenUsageSnapshotDeltaNormalizer({
@@ -164,6 +166,7 @@ describe('TokenUsageEventEnrichmentTransformer', () => {
 
   it('preserves cumulative source counters and defers missing provider deltas to the durable fold', async () => {
     const transformer = new TokenUsageEventEnrichmentTransformer(
+      reportedBilling,
       new TokenUsageContextEnricher(),
       new TokenUsageComponentBasisResolver(),
       new TokenUsageSnapshotDeltaNormalizer(),

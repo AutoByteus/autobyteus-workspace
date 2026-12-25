@@ -72,8 +72,10 @@ The first node uses `autobyteus-server-0` as its friendly name and prefers Backe
 Each node publishes one host port, its Backend port, on this computer
 (`127.0.0.1`) and, when Tailscale runs here, on this computer's Tailscale
 address: a container cannot tell this computer from the local network, so the
-published addresses decide who reaches it. `new-container --allow-local-network`
-publishes the node on every address of this computer, your local network too
+published addresses decide who reaches it. After you switch Tailscale on or off,
+`autobyteus-docker access-code --name <node>` publishes the node anew and keeps
+its port and data. `new-container --allow-local-network` publishes the node on
+every address of this computer, your local network too
 (kept in the node's launcher state). The desktop app's Computers tab
 shows the node's desktop through that same Backend address
 (`/ws/node-desktop`), so it works for a node on this computer, another machine
@@ -447,8 +449,9 @@ survive container recreation.
 Public launcher commands for no-clone users:
 
 - `autobyteus-docker install`: Install or replace the local launcher without touching Docker containers, volumes, or state.
-- `autobyteus-docker new-container [--allow-local-network]`: Check/pull the configured image, create the next indexed managed Docker node (`autobyteus-server-0`, `autobyteus-server-1`, ...) published on this computer and its Tailscale address (every address with `--allow-local-network`), and print its access code.
+- `autobyteus-docker new-container [--allow-local-network]`: Check/pull the configured image, create the next indexed managed Docker node (`autobyteus-server-0`, `autobyteus-server-1`, ...) published on this computer and, while Tailscale runs here, its Tailscale address (every address with `--allow-local-network`), and print its access code.
 - `autobyteus-docker access-code [--name <node>]`: Print a one-time access code (30 minutes) for the desktop app to add and connect a node (formerly `setup-code`). It first checks the node's image (Docker shows the download progress when a newer image is pulled) and brings the container up to date: it starts a stopped node, and it recreates the container, keeping its volumes and port, when the image or the launcher configuration changed (a node made by an older launcher included). Each step is announced on standard error, and while the node is still starting it says so, then repeats with the elapsed time every 10 seconds, for up to 90 seconds. Standard output holds only the code lines. A node whose server predates access codes is not waited for: update it first. One request to the node's control socket gives up after 5 seconds, and the wait goes on with the next one. `new-container` shows the same waiting message before its code.
+- `autobyteus-docker vpn [--name <node>] [--port <port>] [--address <address>]`: Start the AutoByteus VPN on a node of a computer without a window. It uses the named node, else your only node, else it makes one. It publishes the VPN's UDP port (51820, `--port`, or the node's saved one), after Docker has confirmed that the port is free, waits up to 180 seconds until the node runs the VPN, and prints a join code for your own computer (valid once, until the printed time), the node's access code and the UDP port to allow in your provider's firewall. `--address` gives the server's public address or domain name when the node cannot find it. The node's container takes this computer's name (`--hostname`; the node's name when it can't be read), which members and phones then show for the server; a renamed computer does not recreate it. A node older than the VPN is not waited for: update it first. `--tag` or `--image` retargets this one node. The owner's guide is [`docs/private_vpn.md`](../../docs/private_vpn.md).
 - `autobyteus-docker upgrade --all`: Recreate all managed containers with each node's saved image ref while keeping named volumes; pass `--tag` or `--image` only when intentionally retargeting every node.
 - `autobyteus-docker destroy --all`: Remove all managed containers and unused old images while keeping named volumes.
 - `autobyteus-docker destroy --name <node>`: Remove one uniquely proven managed server container and its launcher state while keeping named volumes and host workspaces; stale state is explicitly forgotten.

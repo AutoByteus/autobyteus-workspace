@@ -1,0 +1,23 @@
+# R2 E20: the storage computer (Linux 7.0), a connected Linux 6.8 computer and a connected Mac at once; 2026-12-24T13:56:28Z; script E20-three-computers-mac-round2-script.py (tools/e20-r2.py)
+# 200 lock files with a random 0-20 ms start per contender, one file made by two, save-over/append by 10 ways after a look or none, shorter saves, git in turns and at once.
+## round 1
+locks won: office 57, laptop 98, mac 45
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 57, laptop 98, mac 45
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 57, laptop 98, mac 45
+mac: kernel 25.6.0: checks 555, failures 0
+## round 2
+locks won: office 51, laptop 109, mac 40
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 51, laptop 109, mac 40
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 51, laptop 109, mac 40
+mac: kernel 25.6.0: checks 555, failures 0
+## round 3
+locks won: office 55, laptop 104, mac 41
+office: kernel 7.0.0-44-generic: checks 555, failures 0
+locks won: office 55, laptop 104, mac 41
+laptop: kernel 6.8.0-155-generic: checks 555, failures 0
+locks won: office 55, laptop 104, mac 41
+mac: kernel 25.6.0: checks 555, failures 0

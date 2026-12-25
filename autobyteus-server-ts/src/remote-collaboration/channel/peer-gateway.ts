@@ -1,14 +1,5 @@
-import type { ChosenLaunchRequest, RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
-import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadata-types.js";
 import { NodeIdentityNotMigratedError } from "../../remote-access/services/node-identity-service.js";
-import { parseDelegatingRunRef } from "../../run-history/store/delegated-from-schema.js";
-import {
-  isoTimestamp,
-  nullableString,
-  objectRecord,
-  requiredString,
-} from "../../run-history/store/run-execution-tree-shared-record-schemas.js";
 import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
 import type { PeerNode } from "../domain/peer-node.js";
 import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
@@ -29,9 +20,7 @@ import type {
   PeerRunMembersAnswer,
   PeerRunMembersRequest,
   ReceivedFilePieceAnswer,
-  ReceivedFilePieceRequest,
   ReceivedFilesStatusAnswer,
-  ReceivedFilesStatusRequest,
   RemoteEnvelope,
   RemoteModelRoutingState,
   RemoteRefusalTarget,
@@ -44,15 +33,26 @@ import type {
 } from "../domain/remote-requests.js";
 import type { AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
-import type { RemoteAgentLaunch, RemoteOwnerCommand, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+import type { RemoteAgentLaunch, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
 import type { RunObservationSink } from "../inbound/remote-run-view-provider.js";
 import type { ReceivedFiles } from "../inbound/received-files.js";
 import {
-  SHA256_HEX_PATTERN,
-  TRANSFERRED_FILE_PIECE_MAX_BYTES,
-  type TransferredFile,
-} from "../../agent-collaboration/execution/remote/transferred-files.js";
+  MalformedRequestError,
+  parseEnvelopeRequest,
+  parseReceivedFilesStatusRequest,
+  parseReceivedFilePieceRequest,
+  parseStartRequest,
+  parseAvailableAgentRuntimesRequest,
+  parseMessageRequest,
+  parseRunMessageRequest,
+  parseRunSummariesRequest,
+  parseAgentProjectionRequest,
+  parseOwnerCommandRequest,
+  parsePeerRunMembersRequest,
+  parseDelegatedRunStateRequest,
+  parseObservationOpening,
+} from "./peer-request-parsers.js";
 
 /** The answer of one inbound request: HTTP 200 with an accepted or refused answer, or 400 for a malformed body. */
 export type PeerGatewayResponse<TAnswer> =
@@ -130,226 +130,6 @@ export type DelegatedRunStatesHandler = Readonly<{
   apply(request: DelegatedRunStateRequest, from: PeerNode): Promise<Readonly<{ accepted: true; open: boolean }> | PeerHandlerRefusal>;
 }>;
 
-class MalformedRequestError extends Error {}
-
-const field = <T>(read: () => T): T => {
-  try { return read(); } catch (error) { throw new MalformedRequestError(error instanceof Error ? error.message : String(error)); }
-};
-const runRefOf = (value: unknown, label: string): DelegatingRunRef => field(() => parseDelegatingRunRef(value, label));
-const runRef = (value: unknown, label: string) => ({ agentRunId: field(() => requiredString(objectRecord(value, label).agentRunId, `${label}.agentRunId`)) });
-/** A message's sender: its run ID, and its address in its own run, a string or null (autobyteus-565). */
-const senderRef = (value: unknown) => {
-  const sender = field(() => objectRecord(value, "sender"));
-  return { ...runRef(sender, "sender"), address: field(() => nullableString(sender.address, "sender.address")) };
-};
-
-const parseEnvelope = (body: Record<string, unknown>): RemoteEnvelope => ({
-  fromNodeId: field(() => requiredString(body.fromNodeId, "fromNodeId")),
-  toNodeId: field(() => requiredString(body.toNodeId, "toNodeId")),
-});
-
-const parseEnvelopeRequest = (value: unknown): RemoteEnvelope => parseEnvelope(field(() => objectRecord(value, "request")));
-
-const sha256Of = (value: unknown, label: string): string => {
-  if (typeof value !== "string" || !SHA256_HEX_PATTERN.test(value)) throw new MalformedRequestError(`${label} must be 64 lowercase hex characters.`);
-  return value;
-};
-const sizeOf = (value: unknown, label: string): number => {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new MalformedRequestError(`${label} must be a non-negative integer.`);
-  return value;
-};
-/** autobyteus-587: the reference files a message or work packet names, each `{sha256, size, name}`. */
-const filesOf = (value: unknown): readonly TransferredFile[] => {
-  if (!Array.isArray(value)) throw new MalformedRequestError("files must be an array.");
-  return value.map((entry, index) => {
-    const file = field(() => objectRecord(entry, `files[${index}]`));
-    return { sha256: sha256Of(file.sha256, `files[${index}].sha256`), size: sizeOf(file.size, `files[${index}].size`),
-      name: field(() => requiredString(file.name, `files[${index}].name`)) };
-  });
-};
-
-const parseReceivedFilesStatusRequest = (value: unknown): ReceivedFilesStatusRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (!Array.isArray(body.files)) throw new MalformedRequestError("files must be an array.");
-  return { ...parseEnvelope(body), files: body.files.map((entry, index) => {
-    const file = field(() => objectRecord(entry, `files[${index}]`));
-    return { sha256: sha256Of(file.sha256, `files[${index}].sha256`), size: sizeOf(file.size, `files[${index}].size`) };
-  }) };
-};
-
-/** A piece as the route hands it over: the envelope, the file and the offset from the signed query, the bytes from the body. */
-const parseReceivedFilePieceRequest = (value: unknown): ReceivedFilePieceRequest => {
-  const piece = field(() => objectRecord(value, "request"));
-  const number = (raw: unknown, label: string) => sizeOf(typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : raw, label);
-  if (!Buffer.isBuffer(piece.bytes)) throw new MalformedRequestError("A piece must be sent as application/octet-stream.");
-  if (piece.bytes.byteLength > TRANSFERRED_FILE_PIECE_MAX_BYTES) throw new MalformedRequestError("A piece is at most 8 MiB.");
-  return { ...parseEnvelope(piece), sha256: sha256Of(piece.sha256, "sha256"), offset: number(piece.offset, "offset"),
-    size: number(piece.size, "size"), bytes: piece.bytes };
-};
-
-const parseStartRequest = (value: unknown): StartDelegatedRunRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  return {
-    ...parseEnvelope(body),
-    address: field(() => requiredString(body.address, "address")),
-    delegator: runRef(body.delegator, "delegator"),
-    delegatingRun: runRefOf(body.delegatingRun, "delegatingRun"),
-    task: parseStartTask(body.task),
-    ...(body.answerWithinMs === undefined ? {} : { answerWithinMs: sizeOf(body.answerWithinMs, "answerWithinMs") }),
-    ...(body.launches === undefined || body.launches === null ? {} : { launches: parseLaunches(body.launches) }),
-  };
-};
-
-/** autobyteus-771 DEC-017: the envelope and an optional runtime ID. */
-const parseAvailableAgentRuntimesRequest = (value: unknown): AvailableAgentRuntimesRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (body.runtime !== undefined && (typeof body.runtime !== "string" || !body.runtime.trim())) throw new MalformedRequestError("runtime must be a runtime ID.");
-  return { ...parseEnvelope(body), ...(typeof body.runtime === "string" ? { runtime: body.runtime.trim() } : {}) };
-};
-
-/** autobyteus-771: the explicit launches of a start, in the delegator's choice shape (`RuntimeChoice`). */
-const parseLaunches = (value: unknown): RuntimeChoice => {
-  const launches = field(() => objectRecord(value, "launches"));
-  const request = (item: unknown, label: string): ChosenLaunchRequest => {
-    const entry = field(() => objectRecord(item, label));
-    const settings = entry.settings;
-    if (settings !== undefined && settings !== null && (typeof settings !== "object" || Array.isArray(settings))) {
-      throw new MalformedRequestError(`${label}.settings must be an object.`);
-    }
-    return { runtime: field(() => requiredString(entry.runtime, `${label}.runtime`)), model: field(() => requiredString(entry.model, `${label}.model`)),
-      ...(settings ? { settings: settings as Record<string, unknown> } : {}) };
-  };
-  if (!Array.isArray(launches.members)) throw new MalformedRequestError("launches.members must be a list.");
-  return {
-    chooser: field(() => requiredString(launches.chooser, "launches.chooser")),
-    whole: launches.whole === null || launches.whole === undefined ? null : request(launches.whole, "launches.whole"),
-    members: launches.members.map((member, index) => {
-      const entry = field(() => objectRecord(member, `launches.members[${index}]`));
-      return { name: field(() => requiredString(entry.name, `launches.members[${index}].name`)), request: request(entry.request, `launches.members[${index}].request`) };
-    }),
-  };
-};
-
-/** The delegated work and its Task (autobyteus-32): the text and title are required, the Task's identity may be null. */
-const parseStartTask = (value: unknown): StartDelegatedRunRequest["task"] => {
-  const task = field(() => objectRecord(value, "task"));
-  if (typeof task.text !== "string") throw new MalformedRequestError("task.text must be a string.");
-  if (typeof task.title !== "string") throw new MalformedRequestError("task.title must be a string.");
-  return {
-    text: task.text,
-    title: task.title,
-    taskKey: field(() => nullableString(task.taskKey, "task.taskKey")),
-    projectId: field(() => nullableString(task.projectId, "task.projectId")),
-    taskId: field(() => nullableString(task.taskId, "task.taskId")),
-  };
-};
-
-const parseMessageRequest = (value: unknown): DeliverRemoteMessageRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (body.kind !== "work_packet" && body.kind !== "message") throw new MalformedRequestError("kind must be 'work_packet' or 'message'.");
-  if (typeof body.content !== "string") throw new MalformedRequestError("content must be a string.");
-  return {
-    ...parseEnvelope(body),
-    kind: body.kind,
-    ...(body.kind === "message" ? { messageId: field(() => requiredString(body.messageId, "messageId")) } : {}),
-    sender: senderRef(body.sender),
-    targetRoot: runRefOf(body.targetRoot, "targetRoot"),
-    target: runRef(body.target, "target"),
-    content: body.content,
-    messageType: field(() => requiredString(body.messageType, "messageType")),
-    createdAt: field(() => isoTimestamp(body.createdAt, "createdAt")),
-    files: filesOf(body.files),
-  };
-};
-
-/** autobyteus-492: a message by run IDs only; no `targetRoot`, no `kind`. */
-const parseRunMessageRequest = (value: unknown): DeliverRunMessageRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (typeof body.content !== "string") throw new MalformedRequestError("content must be a string.");
-  return {
-    ...parseEnvelope(body),
-    messageId: field(() => requiredString(body.messageId, "messageId")),
-    sender: senderRef(body.sender),
-    target: runRef(body.target, "target"),
-    content: body.content,
-    messageType: field(() => requiredString(body.messageType, "messageType")),
-    createdAt: field(() => isoTimestamp(body.createdAt, "createdAt")),
-    files: filesOf(body.files),
-  };
-};
-
-const startedRunRef = (value: unknown, label: string) => {
-  const entry = field(() => objectRecord(value, label));
-  if (entry.kind !== "agent" && entry.kind !== "agent_team") throw new MalformedRequestError(`${label}.kind must be 'agent' or 'agent_team'.`);
-  return { kind: entry.kind, runId: field(() => requiredString(entry.runId, `${label}.runId`)) } as const;
-};
-
-const parseRunSummariesRequest = (value: unknown): RunSummariesRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (!Array.isArray(body.runs)) throw new MalformedRequestError("runs must be an array.");
-  return { ...parseEnvelope(body), runs: body.runs.map((run, index) => startedRunRef(run, `runs[${index}]`)) };
-};
-
-const parseAgentProjectionRequest = (value: unknown): AgentProjectionRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  return {
-    ...parseEnvelope(body),
-    targetRoot: runRefOf(body.targetRoot, "targetRoot"),
-    agentRunId: field(() => requiredString(body.agentRunId, "agentRunId")),
-  };
-};
-
-const ownerCommandOf = (value: unknown): RemoteOwnerCommand => {
-  const command = field(() => objectRecord(value, "command"));
-  if (command.kind === "interrupt" || command.kind === "terminate") return { kind: command.kind };
-  if (command.kind !== "post_message") throw new MalformedRequestError("command.kind must be 'post_message', 'interrupt' or 'terminate'.");
-  if (typeof command.content !== "string") throw new MalformedRequestError("command.content must be a string.");
-  return {
-    kind: "post_message",
-    content: command.content,
-    messageId: field(() => requiredString(command.messageId, "command.messageId")),
-    dedupeKey: field(() => requiredString(command.dedupeKey, "command.dedupeKey")),
-  };
-};
-
-const parseOwnerCommandRequest = (value: unknown): OwnerCommandRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  return {
-    ...parseEnvelope(body),
-    targetRoot: runRefOf(body.targetRoot, "targetRoot"),
-    agentRunId: field(() => requiredString(body.agentRunId, "agentRunId")),
-    command: ownerCommandOf(body.command),
-  };
-};
-
-/** FU-003: a Team run's members (each address and run ID) and its coordinator's address. */
-const parsePeerRunMembersRequest = (value: unknown): PeerRunMembersRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (!Array.isArray(body.members)) throw new MalformedRequestError("members must be an array.");
-  return {
-    ...parseEnvelope(body),
-    run: startedRunRef(body.run, "run"),
-    coordinatorAddress: field(() => requiredString(body.coordinatorAddress, "coordinatorAddress")),
-    members: body.members.map((member: unknown, index: number) => {
-      const entry = field(() => objectRecord(member, `members[${index}]`));
-      return { address: field(() => requiredString(entry.address, `members[${index}].address`)), agentRunId: field(() => requiredString(entry.agentRunId, `members[${index}].agentRunId`)) };
-    }),
-  };
-};
-
-const parseDelegatedRunStateRequest = (value: unknown): DelegatedRunStateRequest => {
-  const body = field(() => objectRecord(value, "request"));
-  if (typeof body.open !== "boolean") throw new MalformedRequestError("open must be a boolean.");
-  return { ...parseEnvelope(body), run: startedRunRef(body.run, "run"), open: body.open };
-};
-
-/** An observation's opening: a run's (statuses and summaries), or one agent's own stream when it names the agent (SR-088). */
-const parseObservationOpening = (value: unknown): RunObservationOpening & Readonly<{ agentRunId?: string }> => {
-  const body = field(() => objectRecord(value, "request"));
-  const opening = { ...parseEnvelope(body), targetRoot: runRefOf(body.targetRoot, "targetRoot") };
-  return body.agentRunId === undefined ? opening : { ...opening, agentRunId: field(() => requiredString(body.agentRunId, "agentRunId")) };
-};
-
 /**
  * The single entry point of every inbound request kind from peer nodes (REQ-114). Before any dispatch, in this order:
  * 1. the node access gate already authenticated the caller as a paired peer by its request signature, and checked
@@ -406,10 +186,15 @@ export class PeerGateway {
     return this.admit(body, caller, parseRunMessageRequest, (request, peer) => this.dependencies.messages.acceptRunMessage(request, peer));
   }
 
-  /** autobyteus-587: what this node holds of a peer's files, and its per-file limit (DS-003, RF-11). */
+  /**
+   * autobyteus-587: what this node holds of a peer's files, and its per-file limit (DS-003, RF-11); autobyteus-834: and
+   * whether it can use the shared ones where they are (one of this owner's own nodes may ask).
+   */
   receivedFilesStatus(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<ReceivedFilesStatusAnswer>> {
-    return this.admit(body, caller, parseReceivedFilesStatusRequest, async (request) =>
-      ({ accepted: true as const, ...await this.dependencies.receivedFiles.status(request.files) }));
+    return this.admit(body, caller, parseReceivedFilesStatusRequest, async (request, peer) => {
+      const status = await this.dependencies.receivedFiles.status(request.files, request.sharedFiles, peer);
+      return "code" in status ? status : { accepted: true as const, ...status };
+    });
   }
 
   /** autobyteus-587: one piece of a peer's file, into this node's received files only (RF-12). */
@@ -460,7 +245,8 @@ export class PeerGateway {
     return this.admit(body, caller, parseAgentProjectionRequest, (request, peer) => this.dependencies.runViews.agentStreamSnapshot(request, peer));
   }
 
-  private async admit<TRequest extends RemoteEnvelope, TAccepted extends object>(
+  /** The admission of one request, then its handler; the extension channel's receiver uses it too (autobyteus-834). */
+  async admit<TRequest extends RemoteEnvelope, TAccepted extends object>(
     body: unknown,
     caller: ClientIdentity | null,
     parse: (value: unknown) => TRequest,

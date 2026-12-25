@@ -1,0 +1,56 @@
+Case CRR-001: failure-origin check of API-04 and DESK-02
+Command: node origin.mjs (CRR-001-origin.mjs.txt; its panel.mjs is API-03-panel.mjs.txt)
+Commit: product source of e6b6ee805c (as 6cbd4cec65), unchanged
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless with scrollbars
+"needed" = the smallest height at which no scrollbar shows, found by halving; "bar" = width of the scrollbar
+
+== 1280 wide, 0..6 lines
+1.1 emulated 0L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 1.100000023841858
+1.1 emulated 1L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 1.100000023841858
+1.1 emulated 2L {"written":"66px","bar":0,"client":64,"scroll":64,"lineHeight":"21.75px","needed":65.5} ratio 1.100000023841858
+1.1 emulated 3L {"written":"87px","bar":0,"client":85,"scroll":85,"lineHeight":"21.75px","needed":86.5} ratio 1.100000023841858
+1.1 emulated 4L {"written":"109px","bar":0,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.5} ratio 1.100000023841858
+1.1 emulated 5L {"written":"131px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":130.5} ratio 1.100000023841858
+1.1 emulated 6L {"written":"153px","bar":0,"client":151,"scroll":151,"lineHeight":"21.75px","needed":152.5} ratio 1.100000023841858
+1.1 real     0L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.18} ratio 1.100000023841858
+1.1 real     1L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.18} ratio 1.100000023841858
+1.1 real     2L {"written":"65px","bar":0,"client":63,"scroll":63,"lineHeight":"21.75px","needed":65} ratio 1.100000023841858
+1.1 real     3L {"written":"87px","bar":0,"client":85,"scroll":85,"lineHeight":"21.75px","needed":86.82} ratio 1.100000023841858
+1.1 real     4L {"written":"109px","bar":0,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.64} ratio 1.100000023841858
+1.1 real     5L {"written":"131px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":130.46} ratio 1.100000023841858
+1.1 real     6L {"written":"152px","bar":15,"client":150,"scroll":150,"lineHeight":"21.75px","needed":152.27} ratio 1.100000023841858
+1.5 emulated 0L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 1.5
+1.5 emulated 1L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 1.5
+1.5 emulated 2L {"written":"66px","bar":0,"client":64,"scroll":64,"lineHeight":"21.75px","needed":65.5} ratio 1.5
+1.5 emulated 3L {"written":"87px","bar":0,"client":85,"scroll":85,"lineHeight":"21.75px","needed":86.5} ratio 1.5
+1.5 emulated 4L {"written":"109px","bar":0,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.5} ratio 1.5
+1.5 emulated 5L {"written":"131px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":130.5} ratio 1.5
+1.5 emulated 6L {"written":"153px","bar":0,"client":151,"scroll":151,"lineHeight":"21.75px","needed":152.5} ratio 1.5
+1.5 real     0L {"written":"44px","bar":0,"client":43,"scroll":43,"lineHeight":"21.75px","needed":43} ratio 1.5
+1.5 real     1L {"written":"44px","bar":0,"client":43,"scroll":43,"lineHeight":"21.75px","needed":43} ratio 1.5
+1.5 real     2L {"written":"65px","bar":0,"client":64,"scroll":64,"lineHeight":"21.75px","needed":64.33} ratio 1.5
+1.5 real     3L {"written":"86px","bar":15,"client":85,"scroll":85,"lineHeight":"21.75px","needed":86.33} ratio 1.5
+1.5 real     4L {"written":"108px","bar":15,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.33} ratio 1.5
+1.5 real     5L {"written":"130px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":129.67} ratio 1.5
+1.5 real     6L {"written":"152px","bar":0,"client":151,"scroll":151,"lineHeight":"21.75px","needed":151.67} ratio 1.5
+2 emulated 0L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 2
+2 emulated 1L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.5} ratio 2
+2 emulated 2L {"written":"66px","bar":0,"client":64,"scroll":64,"lineHeight":"21.75px","needed":65.5} ratio 2
+2 emulated 3L {"written":"87px","bar":0,"client":85,"scroll":85,"lineHeight":"21.75px","needed":86.5} ratio 2
+2 emulated 4L {"written":"109px","bar":0,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.5} ratio 2
+2 emulated 5L {"written":"131px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":130.5} ratio 2
+2 emulated 6L {"written":"153px","bar":0,"client":151,"scroll":151,"lineHeight":"21.75px","needed":152.5} ratio 2
+2 real     0L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.75} ratio 2
+2 real     1L {"written":"44px","bar":0,"client":42,"scroll":42,"lineHeight":"21.75px","needed":43.75} ratio 2
+2 real     2L {"written":"66px","bar":0,"client":64,"scroll":64,"lineHeight":"21.75px","needed":65.25} ratio 2
+2 real     3L {"written":"87px","bar":15,"client":85,"scroll":85,"lineHeight":"21.75px","needed":87.25} ratio 2
+2 real     4L {"written":"109px","bar":0,"client":107,"scroll":107,"lineHeight":"21.75px","needed":108.75} ratio 2
+2 real     5L {"written":"131px","bar":0,"client":129,"scroll":129,"lineHeight":"21.75px","needed":130.75} ratio 2
+2 real     6L {"written":"153px","bar":0,"client":151,"scroll":151,"lineHeight":"21.75px","needed":152.25} ratio 2
+== scale 1, a draft, the page gets narrower; the box is not measured again
+as the fix is  1280->390 {"width":267,"h":131,"client":129,"scroll":129,"bar":0} -> {"width":258,"h":131,"client":129,"scroll":136,"bar":15}
+as the fix is  720->390 {"width":588,"h":68,"client":66,"scroll":66,"bar":0} -> {"width":258,"h":68,"client":66,"scroll":136,"bar":15}
+as the fix is  1280->1000 {"width":267,"h":131,"client":129,"scroll":129,"bar":0} -> {"width":267,"h":131,"client":129,"scroll":129,"bar":0}
+overflow hidden 1280->390 {"width":267,"h":131,"client":129,"scroll":129,"bar":0} -> {"width":258,"h":131,"client":129,"scroll":136,"bar":0}
+overflow hidden 720->390 {"width":588,"h":68,"client":66,"scroll":66,"bar":0} -> {"width":258,"h":68,"client":66,"scroll":136,"bar":0}
+overflow hidden 1280->1000 {"width":267,"h":131,"client":129,"scroll":129,"bar":0} -> {"width":267,"h":131,"client":129,"scroll":129,"bar":0}

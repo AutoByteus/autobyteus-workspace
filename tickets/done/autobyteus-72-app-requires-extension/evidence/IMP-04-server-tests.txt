@@ -1,0 +1,27 @@
+Check: IMP-04
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/compositions tests/unit/standalone-application-host tests/unit/application-platform tests/unit/api tests/unit/application-bundles tests/unit/node-access tests/unit/extensions tests/unit/application-packages tests/unit/migrations/server-runtime-app-data-migration-gate tests/architecture tests/integration/application-backend --no-watch
+Commit: 3351f1485b (run before that commit; no file it exercises changed after the run)
+Environment: Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022
+Date: 2026-12-25
+
+## First run
+ Test Files  8 failed | 160 passed (168)
+      Tests  23 failed | 1053 passed (1076)
+Files that failed:
+tests/architecture/others/application-framework-boundaries.test.ts
+tests/architecture/others/tracked-imports.test.ts
+tests/integration/application-backend/brief-package-team-prompt.integration.test.ts
+tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+tests/integration/application-backend/brief-studio-team-config.integration.test.ts
+tests/integration/application-backend/standalone-application-server.integration.test.ts
+tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts
+
+Causes, each fixed before the rerun:
+- application-framework-boundaries: the number of .vue files under the application feature went from 34 to 35 (the new notice).
+- tracked-imports: the new files were not yet staged.
+- the six application-backend files: the Brief Studio sample was not built in this fresh worktree (pnpm -C applications/brief-studio build).
+
+## Rerun: vitest run tests/integration/application-backend tests/architecture --no-watch
+ Test Files  37 passed (37)
+      Tests  136 passed (136)

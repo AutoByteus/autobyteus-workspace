@@ -11,10 +11,7 @@ import {
 import {
   TokenUsageRunRecordsV1AppDataMigration,
 } from "../../../src/app-data-migrations/migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.js";
-import {
-  buildTokenUsageRunSummaryFromRecords,
-} from "../../../src/token-usage/projections/token-usage-run-aggregate.js";
-import { SqlTokenUsageRunRepository } from "../../../src/token-usage/repositories/sql/token-usage-run-repository.js";
+import type { TokenUsagePricingSummary } from "../../../src/token-usage/domain/token-usage-accounting-summary.js";
 
 const schemaMigrations = [
   "20260624090000_add_token_usage_ledger_events",
@@ -166,6 +163,12 @@ const storageFacts = (databasePath: string): { pageCount: number; freelistCount:
   }
 };
 
+/** The run as this migration writes it: in the released columns, which the next migration moves (autobyteus-687). */
+const released = async (prisma: PrismaClient, runId: string) => {
+  const { pricingSummaryJson, ...record } = await prisma.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId } });
+  return { ...record, pricingSummary: JSON.parse(pricingSummaryJson) as TokenUsagePricingSummary };
+};
+
 describe("TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics", () => {
   it("normalizes direct-upgrade rows before validation, current persistence, and atomic cleanup", async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "token-usage-run-records-v1-"));
@@ -185,70 +188,51 @@ describe("TokenUsageRunRecordsV1AppDataMigration released unknown-input semantic
       });
       await expect(prisma.tokenUsageLedgerEvent.count()).resolves.toBe(0);
 
-      const repository = new SqlTokenUsageRunRepository(prisma);
-      const unknownRecord = await repository.getByRunId("unknown-input-run");
-      expect(unknownRecord).not.toBeNull();
-      expect(unknownRecord!.tokenTotals).toMatchObject({
-        accounting_input_tokens: 150n,
-        accounting_output_tokens: 25n,
-        accounting_total_tokens: 175n,
-        standard_input_tokens: 0n,
-        cache_miss_input_tokens: 0n,
-        cache_read_input_tokens: 0n,
-        cache_creation_input_tokens: 0n,
-        cache_creation_5m_input_tokens: 0n,
-        cache_creation_1h_input_tokens: 0n,
+      const unknownRecord = await released(prisma, "unknown-input-run");
+      expect(unknownRecord).toMatchObject({
+        accountingInputTokens: 150n,
+        accountingOutputTokens: 25n,
+        accountingTotalTokens: 175n,
+        standardInputTokens: 0n,
+        cacheMissInputTokens: 0n,
+        cacheReadInputTokens: 0n,
+        cacheCreationInputTokens: 0n,
+        cacheCreation5mInputTokens: 0n,
+        cacheCreation1hInputTokens: 0n,
       });
-      expect(unknownRecord!.costTotals).toMatchObject({
-        estimated_api_input_cost: null,
-        estimated_api_standard_input_cost: null,
-        estimated_api_cache_read_input_cost: null,
-        estimated_api_cache_creation_input_cost: null,
-        estimated_api_cache_creation_5m_input_cost: null,
-        estimated_api_cache_creation_1h_input_cost: null,
+      expect(unknownRecord).toMatchObject({
+        estimatedApiInputCost: null,
+        estimatedApiStandardInputCost: null,
+        estimatedApiCacheReadInputCost: null,
+        estimatedApiCacheCreationInputCost: null,
+        estimatedApiCacheCreation5mInputCost: null,
+        estimatedApiCacheCreation1hInputCost: null,
       });
-      expect(unknownRecord!.costTotals.estimated_api_output_cost).toBeCloseTo(0.0006, 12);
-      expect(unknownRecord!.costTotals.estimated_api_total_cost).toBeCloseTo(0.0006, 12);
+      expect(unknownRecord.estimatedApiOutputCost).toBeCloseTo(0.0006, 12);
+      expect(unknownRecord.estimatedApiTotalCost).toBeCloseTo(0.0006, 12);
       expect(unknownRecord).toMatchObject({
         usageReportCount: 2n,
         cacheState: "unknown",
         apiCostStatus: "partial_price_missing",
       });
-      expect(unknownRecord!.pricingSummary.missingPriceDimensions).toEqual([
+      expect(unknownRecord.pricingSummary.missingPriceDimensions).toEqual([
         "input_token_semantic",
         "provider_price",
         "standard_input_tokens",
       ]);
 
-      const unknownSummary = buildTokenUsageRunSummaryFromRecords({
-        runId: unknownRecord!.runId,
-        records: [unknownRecord!],
-      });
-      expect(unknownSummary).toMatchObject({
-        standard_input_tokens: 0,
-        cache_read_input_tokens: 0,
-        cache_creation_input_tokens: 0,
-        cache_state: "unknown",
-        estimated_api_input_cost: null,
-        api_cost_status: "partial_price_missing",
-      });
-      expect(unknownSummary.estimated_api_total_cost).toBeCloseTo(0.0006, 12);
-      expect(unknownSummary.unit_prices.standard_input.status).toBe("not_applicable");
-      expect(unknownSummary.unit_prices.output).toEqual({
-        status: "single",
-        price_per_million: 20,
-      });
+      expect(unknownRecord.pricingSummary.unitPrices.standard_input.status).toBe("not_applicable");
+      expect(unknownRecord.pricingSummary.unitPrices.output).toEqual({ status: "single", price_per_million: 20 });
 
-      const localRecord = await repository.getByRunId("local-unknown-input-run");
-      expect(localRecord).not.toBeNull();
+      const localRecord = await released(prisma, "local-unknown-input-run");
       expect(localRecord).toMatchObject({
         usageReportCount: 1n,
         cacheState: "unsupported_or_local",
         apiCostStatus: "local_no_api_bill",
       });
-      expect(localRecord!.tokenTotals.standard_input_tokens).toBe(30n);
-      expect(localRecord!.costTotals.estimated_api_input_cost).toBe(0);
-      expect(localRecord!.pricingSummary.missingPriceDimensions).toEqual(["local_existing"]);
+      expect(localRecord.standardInputTokens).toBe(30n);
+      expect(localRecord.estimatedApiInputCost).toBe(0);
+      expect(localRecord.pricingSummary.missingPriceDimensions).toEqual(["local_existing"]);
 
       const relaunched = await migration.execute();
       expect(relaunched).toMatchObject({
@@ -297,8 +281,7 @@ describe("TokenUsageRunRecordsV1AppDataMigration released unknown-input semantic
         new LegacyTokenUsageConsolidationRepository(prisma),
       ).execute();
       expect(result).toMatchObject({ status: "SUCCEEDED", summary: { scannedCount: 2, migratedCount: 2, failedCount: 0 } });
-      const repository = new SqlTokenUsageRunRepository(prisma);
-      const claude = await repository.getByRunId("claude-ledger-run");
+      const claude = await released(prisma, "claude-ledger-run");
       expect(claude).toMatchObject({
         latestPromptTokens: null,
         effectiveContextWindowTokens: null,
@@ -306,21 +289,21 @@ describe("TokenUsageRunRecordsV1AppDataMigration released unknown-input semantic
         usageReportCount: 1n,
         latestRuntimeKind: "claude_agent_sdk",
       });
-      expect(claude!.tokenTotals).toMatchObject({
-        accounting_input_tokens: 25_027n,
-        accounting_output_tokens: 443n,
-        accounting_total_tokens: 25_470n,
-        cache_read_input_tokens: 13_656n,
-        cache_creation_input_tokens: 11_303n,
+      expect(claude).toMatchObject({
+        accountingInputTokens: 25_027n,
+        accountingOutputTokens: 443n,
+        accountingTotalTokens: 25_470n,
+        cacheReadInputTokens: 13_656n,
+        cacheCreationInputTokens: 11_303n,
       });
-      const codex = await repository.getByRunId("codex-ledger-run");
+      const codex = await released(prisma, "codex-ledger-run");
       expect(codex).toMatchObject({
         latestPromptTokens: 92_942n,
         effectiveContextWindowTokens: 258_400n,
         contextWindowUsagePercent: 35.97,
         usageReportCount: 1n,
       });
-      expect(codex!.tokenTotals.accounting_total_tokens).toBe(92_942n);
+      expect(codex.accountingTotalTokens).toBe(92_942n);
     } finally {
       await prisma.$disconnect();
       await fs.rm(directory, { recursive: true, force: true });

@@ -45,6 +45,12 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   invalid declaration quarantines the application with a diagnostic naming the
   field. The parsed list is `ApplicationBundle.configurationFields`; the
   catalog entry and GraphQL `Application` type do not carry it.
+- `requiredExtensions[]` is optional and names the extensions the application
+  needs, by id, each once (`parseApplicationRequiredExtensions` in the contracts
+  package, used here and by the devkit validator). An invalid list quarantines
+  the application. The parsed list is `ApplicationBundle.requiredExtensions`;
+  like `configurationFields` it is not on the catalog entry or the GraphQL type.
+  See [Required Extensions](#required-extensions).
 
 There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and surfaced to callers as `bundleResources[]`. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
 
@@ -226,6 +232,26 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Discovery now produces a diagnostic-aware catalog snapshot: valid bundles remain visible while invalid bundles are quarantined with per-application diagnostics instead of aborting the whole catalog refresh.
 - App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A slot that cannot run for a host reason (the runtime is not signed in, its key is missing, the runtime or model is not available, a saved run setting no longer works) does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until the slot can run. Each such issue carries an optional `cause` (`ApplicationLaunchIssue.cause`: what is missing for which runtime or provider) so a client can explain it and offer the fix. The standalone host keeps failing at startup on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
 - When a package is removed or temporarily undiscoverable but platform state still exists, persisted-known reconciliation keeps the real canonical `applicationId` under `QUARANTINED` ownership instead of dropping admission ownership or falling back to the hashed storage-key identity.
+
+## Required Extensions
+
+`src/application-platform/required-extensions/` owns what an application's `requiredExtensions` are on this host
+(autobyteus-72). `ApplicationRequiredExtensionService.list(applicationId)` answers in declared order, `[]` without
+asking anything when none is declared. Studio's composition gives it the node's `ExtensionManager`: it reads the list in
+memory and fetches the catalog once more only when a declared id is not in it. A standalone host has no extensions, so
+every one is `notAvailable`. The state rule is one function there; what "ready" means is `isExtensionReady`
+(`src/extensions/domain/extension-item.ts`).
+
+It only informs. No launch, run, readiness or configuration view asks it
+(`tests/architecture/others/application-required-extensions-dependency-rules.test.ts`).
+
+| Route | For |
+| --- | --- |
+| `GET /rest/applications/:applicationId/required-extensions` | Studio's screens (owner and phone) |
+| `GET /rest/application-pages/:applicationId/:pageToken/required-extensions` | the application's page (owner page token or a phone's page pass) |
+| `GET /_autobyteus/required-extensions` | the page on a standalone host |
+
+Each answers `200 { requiredExtensions }`, or the application routes' error.
 
 ## Application Configuration
 

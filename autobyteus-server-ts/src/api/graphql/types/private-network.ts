@@ -1,4 +1,4 @@
-import { Arg, Field, Mutation, ObjectType, Query, Resolver } from "type-graphql";
+import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver } from "type-graphql";
 import { GraphQLError } from "graphql";
 import { getProcessPrivateNetwork } from "../../../compositions/private-network-composition.js";
 import { getProcessRemoteCollaboration } from "../../../remote-collaboration/remote-collaboration-services.js";
@@ -55,13 +55,6 @@ export class FoundOnPrivateNetworkListGql {
   @Field(() => String) state!: string;
   @Field(() => String) message!: string;
   @Field(() => [FoundOnPrivateNetworkGql]) nodes!: FoundOnPrivateNetworkGql[];
-}
-
-/** The Nodes tab's Found lists (autobyteus-661 contract §4, §4b); the app also leaves out the nodes it controls. */
-@ObjectType()
-export class FoundNodesGql {
-  @Field(() => FoundOnPrivateNetworkListGql) privateNetwork!: FoundOnPrivateNetworkListGql;
-  @Field(() => [FoundOnLocalNetworkGql]) localNetwork!: FoundOnLocalNetworkGql[];
 }
 
 /** This machine on the private network. */
@@ -141,6 +134,17 @@ const refusedVpn = async <T>(operation: () => Promise<T>): Promise<T> => {
   }
 };
 
+/** The server of a network the owner runs (autobyteus-945). */
+@ObjectType()
+export class PrivateNetworkServerGql {
+  @Field(() => String) name!: string;
+  /** This computer is the server. */
+  @Field(() => Boolean) here!: boolean;
+  @Field(() => Int) port!: number;
+  /** The names of the devices that have connected; only on the server. */
+  @Field(() => [String]) devices!: string[];
+}
+
 /** The private network now: its state (`notSetUp` without the extension), this machine and the network's machines. */
 @ObjectType()
 export class PrivateNetworkGql {
@@ -152,14 +156,18 @@ export class PrivateNetworkGql {
   @Field(() => [PossiblyBlockedNodeGql]) possiblyBlocked!: PossiblyBlockedNodeGql[];
   /** autobyteus-736: the VPN part of a routed provider (`notRouted` otherwise). */
   @Field(() => PrivateNetworkVpnGql) vpn!: PrivateNetworkVpnGql;
+  /** autobyteus-945: the network's address range, when the provider says it. */
+  @Field(() => String, { nullable: true }) range!: string | null;
+  /** autobyteus-945: the server of a network the owner runs; `null` otherwise. */
+  @Field(() => PrivateNetworkServerGql, { nullable: true }) server!: PrivateNetworkServerGql | null;
 }
 
 /** The private network on the Nodes tab (autobyteus-661): this node's two visibility switches and the Found lists, owner only. */
 @Resolver()
 export class PrivateNetworkResolver {
   @Query(() => NodeVisibilityGql)
-  nodeVisibility(): NodeVisibilityGql {
-    return { ...getProcessPrivateNetwork().visibility.state() };
+  async nodeVisibility(): Promise<NodeVisibilityGql> {
+    return { ...await getProcessPrivateNetwork().visibility.state() };
   }
 
   /** The private network now: This node's line; the desktop's proxy reads the machine list from it. */
@@ -172,19 +180,24 @@ export class PrivateNetworkResolver {
       state: overview.state, message: overview.message,
       machine: overview.machine ? { ...overview.machine } : null,
       machines: overview.machines.map((machine) => ({ ...machine })),
+      range: overview.range,
+      server: overview.server ? { ...overview.server, devices: [...overview.server.devices] } : null,
       possiblyBlocked: overview.state === "joined"
         ? getProcessRemoteCollaboration().reachability.possiblyBlocked(await getProcessRemoteCollaboration().peers.list()).map((node) => ({ ...node })) : [],
     };
   }
 
-  /** What the Nodes tab finds now; asked when the tab opens and when the machine list changes. */
-  @Query(() => FoundNodesGql)
-  async foundNodes(): Promise<FoundNodesGql> {
-    const found = await getProcessPrivateNetwork().found.list();
-    return {
-      privateNetwork: { ...found.privateNetwork, nodes: found.privateNetwork.nodes.map((node) => ({ ...node, machine: node.machine ? { ...node.machine } : null })) },
-      localNetwork: found.localNetwork.map((node) => ({ ...node })),
-    };
+  /** What the Nodes tab finds on the private network now (autobyteus-661 contract §4); the app leaves out the nodes it controls. */
+  @Query(() => FoundOnPrivateNetworkListGql)
+  async foundOnPrivateNetwork(): Promise<FoundOnPrivateNetworkListGql> {
+    const found = await getProcessPrivateNetwork().found.onPrivateNetwork();
+    return { ...found, nodes: found.nodes.map((node) => ({ ...node, machine: node.machine ? { ...node.machine } : null })) };
+  }
+
+  /** One look at the local network (contract §4b); the app asks again while it wants to see more. */
+  @Query(() => [FoundOnLocalNetworkGql])
+  async foundOnLocalNetwork(): Promise<FoundOnLocalNetworkGql[]> {
+    return (await getProcessPrivateNetwork().found.onLocalNetwork()).map((node) => ({ ...node }));
   }
 
   /** "Use this network" (autobyteus-736 C-5): the routed provider in use uses the VPN at `address`; the card's VPN part after it. */

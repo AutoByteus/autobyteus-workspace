@@ -1,12 +1,13 @@
+import type { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import type { AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
 
-/** One event of an agent run on this node, at the time the run stamped on it. */
-export type AgentRunActivityListener = (agentRunId: string, occurredAt: number) => void;
+/** One event of an agent run on this node: the time the run stamped on it, and what it is. */
+export type AgentRunActivityListener = (agentRunId: string, occurredAt: number, eventType: AgentRunEventType) => void;
 
 /**
- * Every agent run's activity on this node (autobyteus-688 C-8): the time `AgentRun` stamps on each of its events, for
- * `RunStatusService`, which tells each held run's last activity. It follows runs from their publication to their
+ * Every agent run's activity on this node (autobyteus-688 C-8): each of its events, with the time `AgentRun` stamps on
+ * it, for `RunStatusService`, which tells each held run's last activity, and `RunUsageFeed`. It follows runs from their publication to their
  * release, as a run-lifecycle observer in the node's notice slot; it hands over no notice.
  */
 export class AgentRunActivity implements AgentRunPlatformNoticeSource {
@@ -22,7 +23,7 @@ export class AgentRunActivity implements AgentRunPlatformNoticeSource {
     this.runs.set(run.runId, { run, off: run.subscribeToEvents((event) => {
       if (event.occurredAt === undefined) return;
       for (const listener of [...this.listeners]) {
-        try { listener(run.runId, event.occurredAt); }
+        try { listener(run.runId, event.occurredAt, event.eventType); }
         catch (error) { console.warn(`Agent run '${run.runId}': its activity was not told: ${String(error)}`); }
       }
     }) });

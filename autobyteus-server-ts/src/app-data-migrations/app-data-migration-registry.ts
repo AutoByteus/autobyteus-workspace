@@ -32,6 +32,7 @@ import { MigrateNativeWorkingContextSnapshotsV5Migration } from "./migrations/mi
 import { CustomProviderReadableIdAppDataMigration } from "./migrations/custom-provider-readable-id/custom-provider-readable-id-app-data-migration.js";
 import { TeamRunExecutionTreeV1AppDataMigration } from "./migrations/team-run-execution-tree-v1/team-run-execution-tree-v1-app-data-migration.js";
 import { TokenUsageRunRecordsV1AppDataMigration } from "./migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.js";
+import { TokenUsageEarlierUsageRowsMigration } from "./migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.js";
 import { TeamAgentMemoryLayoutAppDataMigration } from "./migrations/team-agent-memory-layout/team-agent-memory-layout-app-data-migration.js";
 import { TeamRunExecutionTreeV2AppDataMigration } from "./migrations/team-run-execution-tree-v2/team-run-execution-tree-v2-app-data-migration.js";
 import { AgentOrgFlatTeamFamiliesV1AppDataMigration } from "./migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.js";
@@ -248,6 +249,9 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
       read: (setting) => config.get(setting),
       remove: (setting) => config.deleteDurably(setting),
     }),
+    // autobyteus-687 (M-1): each run record with usage gets the row that token usage is read from now. Every earlier
+    // migration is classified in its class. Appended after every released migration.
+    new TokenUsageEarlierUsageRowsMigration(),
   ];
 };
 

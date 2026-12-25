@@ -1,4 +1,5 @@
 import type { ConnectionWay, NodeNetwork } from '~/types/remoteAccess';
+import { parseIpv4 } from '~/utils/privateNetwork/ipv4';
 
 /** The order in which a ready way is recommended (REQ-002). */
 export const CONNECTION_WAY_PRIORITY: readonly ConnectionWay[] = ['company_address', 'tailscale', 'vpn', 'local_network'];
@@ -25,6 +26,8 @@ export type ComposedWays = {
   tailscaleHttpsUrl: string | null;
   /** The PC cannot reach its own mirrored node through its Wi-Fi or Tailscale IP. */
   mirroredEmbedded?: true;
+  /** autobyteus-945: the node's address on a VPN its owner runs: the VPN way, ready without a probe. */
+  ownNetworkAddress?: string;
   localNetwork: { networkId: string; allowed: boolean; keeper: AllowAnswerKeeper };
 };
 
@@ -34,14 +37,6 @@ export type BlockedReason = 'no_network' | 'docker_unpublished';
 
 const THIS_COMPUTER_NETWORK_ID = 'this-computer';
 const TAILSCALE_DNS_SUFFIX = '.ts.net';
-
-/** Exported for `phoneNodeName.ts` (D-5: an address-like registry name may be a bare IPv4 address). */
-export const parseIpv4 = (host: string): number[] | null => {
-  const parts = host.split('.');
-  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null;
-  const octets = parts.map(Number);
-  return octets.every((octet) => octet <= 255) ? octets : null;
-};
 
 const isPrivateIpv4 = (octets: number[]): boolean =>
   octets[0] === 10
@@ -123,6 +118,8 @@ export const composeConnectionWays = (input: {
    * `local_container`; `443` for `remote` (that computer's default Serve name, as today; no `null` branch remains).
    */
   tailscaleHttpsPort: number;
+  /** autobyteus-945: where the node is on a VPN its owner runs (`utils/phoneAccess/ownNetworkAddress`). */
+  ownNetworkAddress?: string | null;
 }): ComposedWays => {
   const port = portOfBaseUrl(input.targetBaseUrl);
   const facts = input.kind === 'local_container' ? input.hostNetwork ?? null : input.targetNetwork;
@@ -154,9 +151,12 @@ export const composeConnectionWays = (input: {
     candidates.local_network.push(httpUrl(address, port));
   }
 
+  if (input.ownNetworkAddress) candidates.vpn = [input.ownNetworkAddress];
+
   if (input.kind === 'remote') {
     const way = wayOfDesktopAddress(input.targetBaseUrl, input.targetNetwork);
-    if (way) {
+    // A window that reaches the node over the owner's VPN adds no second way for that address.
+    if (way && !(input.ownNetworkAddress && hostOfBaseUrl(input.targetBaseUrl) === hostOfBaseUrl(input.ownNetworkAddress))) {
       candidates[way].push(input.targetBaseUrl.replace(/\/+$/, ''));
     }
   }
@@ -170,6 +170,7 @@ export const composeConnectionWays = (input: {
       local_network: unique(candidates.local_network),
     },
     tailscaleHttpsUrl,
+    ...(input.ownNetworkAddress && { ownNetworkAddress: input.ownNetworkAddress }),
     ...(input.kind === 'embedded' && input.targetNetwork.wslNetworking === 'mirrored' && { mirroredEmbedded: true as const }),
     localNetwork: {
       networkId: localFacts?.networkId ?? THIS_COMPUTER_NETWORK_ID,
@@ -184,6 +185,7 @@ const skipsIpProbe = (way: ConnectionWay, ways: ComposedWays): boolean =>
 
 export const addressesToProbe = (ways: ComposedWays) => unique(
   CONNECTION_WAY_PRIORITY.flatMap((way) => {
+    if (way === 'vpn' && ways.ownNetworkAddress) return [];
     if (!skipsIpProbe(way, ways)) return ways.candidates[way];
     // Serve runs on Windows and forwards to loopback, so its HTTPS name can still reach the node.
     return way === 'tailscale' && ways.tailscaleHttpsUrl ? [ways.tailscaleHttpsUrl] : [];
@@ -197,6 +199,7 @@ export const readinessFromChecks = (
   ways?: ComposedWays,
 ): WayReadiness => {
   const readyAddress = (way: ConnectionWay): string | null => {
+    if (way === 'vpn' && ways?.ownNetworkAddress) return ways.ownNetworkAddress;
     if (ways && skipsIpProbe(way, ways)) {
       if (way === 'local_network') return ways.localNetwork.allowed ? candidates.local_network[0] ?? null : null;
       const https = ways.tailscaleHttpsUrl;

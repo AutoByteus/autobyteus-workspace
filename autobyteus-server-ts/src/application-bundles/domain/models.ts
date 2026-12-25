@@ -44,6 +44,8 @@ export type ApplicationCatalogEntry = {
 
 export type ApplicationBundle = ApplicationCatalogEntry & {
   configurationFields: readonly ApplicationConfigurationFieldDeclaration[];
+  /** Extension ids of the manifest's `requiredExtensions` (autobyteus-72). */
+  requiredExtensions: readonly string[];
   applicationRootPath: string;
   packageRootPath: string;
   localAgentIds: string[];
@@ -75,6 +77,7 @@ export type ValidatedApplicationBundle = {
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];
   agentTools: readonly ApplicationAgentToolDeclaration[];
   configurationFields: readonly ApplicationConfigurationFieldDeclaration[];
+  requiredExtensions: readonly string[];
   localAgentIds: string[];
   localTeamIds: string[];
   writable: boolean;

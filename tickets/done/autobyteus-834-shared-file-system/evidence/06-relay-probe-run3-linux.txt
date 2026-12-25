@@ -1,0 +1,28 @@
+######## probe (macos-15) cancelled
+######## probe (ubuntu-24.04) success
+== A through the relay, no delay
+   mounted
+   100 small files: 0.08s rc=0
+   git init+commit: 0.56s rc=1
+   git errors: fatal: your current branch 'master' does not have any commits yet 
+   git status:      0.02s rc=0
+   read 5 MB:       0.07s rc=0
+== B through the relay, 50 ms each way (~100 ms round trip)
+   mounted
+   100 small files: 30.52s rc=0
+   git init+commit: 33.52s rc=1
+   git errors: fatal: your current branch 'master' does not have any commits yet 
+   git status:      2.84s rc=0
+   read 5 MB:       0.57s rc=0
+== C the connection drops for 10 s (relay killed), then comes back
+   read while down: 3.02s rc=1
+   read after it is back (same mount, no remount): 0.41s rc=0
+   write after it is back: 0.21s rc=0 content_on_storage=after
+   read 30 s later, same mount: 0.21s rc=0
+sed: couldn't flush stdout: Broken pipe
+   the extension's reattach (force unmount + mount again, as the user): 0.03s rc=0 ; mounted=0 read: 0.41s rc=0
+== D the file server restarts (the storage node restarts), the mount stays
+   read after server restart: 0.11s rc=0 err=
+   ls after server restart: A-big A-f$i 
+   git status in the old repo: A  f 
+== server log (errors):

@@ -1,0 +1,30 @@
+case: API-P03, API-P04
+command: env -i PATH HOME=<temp> node API-P03-P04-probe.mjs <extensions> <scratch>
+commit: extensions b1a03e4
+environment: headless GNOME 50 in ab60-e2e:run (desktop-control-live plus XWayland, Ptyxis), screen 1280x800; systemd-run is a pass-through (the container has no user systemd, and Ptyxis asks it for a scope)
+date: 2026-12-24 13:20
+
+
+=== API-P03: a window of an X11 application
+12:20:40 windows [title, protocol]: (true, '"[[\\"TEST WINDOW\\",\\"x11\\"]]"')
+12:20:41 view: {"picture":"1280x800"}
+12:20:41 click the text field: {"outcome":"done"}
+12:20:42 type: {"outcome":"done"}
+12:20:44 the X11 field holds: Grüße: äöü ÄÖÜ ß € 你好，世界 — 🙂
+12:20:44 exact: true
+12:20:44 keys ctrl+a: {"outcome":"done"}
+12:20:45 type 10890 characters: {"outcome":"done"}
+12:20:50 the X11 field holds (length, exact): [10890,true]
+
+=== API-P04: Ptyxis, a real terminal
+12:20:55 windows [title, protocol]: (true, '"[[\\"sh\\",\\"wayland\\"]]"')
+12:20:55 view: {"picture":"1280x800"}
+12:20:56 type with terminal: true: {"outcome":"done"}
+12:21:01 type with terminal: false (Ctrl+V is not paste in a terminal): {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+12:21:02 keys Return: {"outcome":"done"}
+12:21:03 keys ctrl+u: {"outcome":"done"}
+12:21:03 keys ctrl+d: {"outcome":"done"}
+12:21:03 the program ended on ctrl+d: true
+12:21:03 the terminal program received: "echo \"äöü ß € 你好\" && ls -l\nsecond line, with $HOME and `ticks`\n"
+12:21:03 exactly the two typed lines, nothing from the refused paste: true
+exit=0

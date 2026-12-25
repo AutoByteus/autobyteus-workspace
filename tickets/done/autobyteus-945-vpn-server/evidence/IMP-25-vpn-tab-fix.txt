@@ -1,0 +1,49 @@
+Check: IMP-25, the fix of CR-945-05 (Phone Setup's VPN tab) and the checks it reaches.
+Command: NUXT_TEST=true vitest run components/settings/phone/__tests__/VpnPhoneSetup.spec.ts, with and without the
+two changed source files; vitest run components/settings/phone utils/phoneAccess stores; pnpm -C autobyteus-web
+typecheck; guard:web-boundary, guard:localization-boundary, audit:localization-literals;
+node scripts/module-cycles/check.mjs --ticket.
+Commit: workspace 57bf4ae5e5 (the specs and guards ran on the tree that was then committed as it is)
+Environment: macOS arm64, Node v22.
+Date: 2026-12-24
+
+== the spec, without the fix (store and component put back)
+   × Phone Setup on a VPN the owner runs > the VPN's program does not run: says why, asks again, and can add a phone once the VPN is back 14ms
+   × Phone Setup on a VPN the owner runs > only the list of phones fails while the extension reports no problem: the node's answer, then the tab as usual 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 9 passed (11)
+
+== the spec, with the fix
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+== phone, phone-access and store specs
+ Test Files  3 failed | 139 passed (142)
+      Tests  1448 passed (1448)
+Three of the files could not load there, for want of the application SDK's build in this worktree
+(applicationHostStore, agentOrgRetainedRecovery, workspaceSelectionComposition). With it built (and removed after):
+ Test Files  3 passed (3)
+      Tests  37 passed (37)
+
+== typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+== guards
+[guard:web-boundary] Passed.  [guard:localization-boundary] Passed.  localization literals: exit 0
+
+== module cycles (exit 0)
+target:    origin/personal = 674938a23c25e0b6626e4deb4d975a2faedd3b2d
+candidate: 57bf4ae5e5a0f2b71300995d1c3ecf0d4e2cd8ee (HEAD)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+The two entries are the one edge accepted in IMP-21; this fix adds none.

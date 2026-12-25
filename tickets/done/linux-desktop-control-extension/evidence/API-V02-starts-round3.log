@@ -1,0 +1,61 @@
+case: API-V02 (the case that failed in round 2)
+command: Allow once (API-V01), then start AutoByteus in different ways; after each start the Computer Use Operator types a line into TEST WINDOW and presses BUTTON; vm/act.sh samples the screen for GNOME's permission window while it works
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 1b917e5, agents f0de009
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, managed install made by the app's installer, Codex App Server, GPT-6.1 Terra
+what to look for: a different node server scope at each start, the same stored app id, the line in TEST WINDOW, permission window in 0 pictures
+date: 2026-12-24 21:32 (times below are the VM's clock, UTC)
+
+start                                  | node server scope                                     | line typed (exact)            | permission window | stored grant
+1 by the installer (first start)       | dbus.service                                          | Grüße vom Operator, 42 €      | 0 of 1080 pictures | com.autobyteus.DesktopControl
+2 app grid, after quit                 | app-gnome-autobyteus\x2dmanaged-9594.scope            | Grüße nach Start 1, 1 €       | 0 of 894          | com.autobyteus.DesktopControl
+3 app grid, after quit                 | app-gnome-autobyteus\x2dmanaged-12495.scope           | Grüße nach Start 2, 2 €       | 0 of 855          | com.autobyteus.DesktopControl
+4 from a terminal (Ptyxis)             | ptyxis-spawn-7b47d028-aa7f-4e61-acc0-a38edd94586b.scope | Grüße aus dem Terminal, 3 €   | 0 of 854          | com.autobyteus.DesktopControl
+5 app grid, after log out and log in   | app-gnome-autobyteus\x2dmanaged-20790.scope           | Grüße nach dem Abmelden, 4 €  | 0 of 856          | com.autobyteus.DesktopControl
+6 app grid, after reboot               | app-gnome-autobyteus\x2dmanaged-4888.scope            | Grüße nach dem Neustart, 5 €  | 0 of 1068         | com.autobyteus.DesktopControl
+
+reboot proof: boot id 3a3524e9-e76c-42dd-9619-7de0bb4a37b8 before, c45cb781-ba54-4a2d-913b-ddbcb2a236da after
+app grid search "AutoByteus" shows one application, AutoByteus: API-V02-app-grid-one-entry-round3.png
+app file after all starts: mode 644, unchanged since 19:50:11 (written only when missing or different); no journal line of either boot names it
+
+== the Operator's typing and answers (node's records)
+[19:57:18] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße vom Operator, 42 €"}
+[19:57:28] run d1ab19d7 assistant : I entered **“Grüße vom Operator, 42 €”** and pressed **BUTTON** once. The text remains visible in the field; I don’t see any other change.
+[20:03:36] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße nach Start 1, 1 €"}
+[20:03:46] run d1ab19d7 assistant : Done. I replaced the text with **“Grüße nach Start 1, 1 €”** and pressed **BUTTON** once.
+[20:10:29] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße nach Start 2, 2 €"}
+[20:10:37] run d1ab19d7 assistant : Done. I entered **“Grüße nach Start 2, 2 €”** and pressed **BUTTON** once.
+[20:15:48] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße aus dem Terminal, 3 €"}
+[20:15:57] run d1ab19d7 assistant : Done. I entered **“Grüße aus dem Terminal, 3 €”** and pressed **BUTTON** once.
+[20:24:54] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße nach dem Abmelden, 4 €"}
+[20:25:03] run d1ab19d7 assistant : Done. I entered **“Grüße nach dem Abmelden, 4 €”** and pressed **BUTTON** once.
+[20:32:15] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße nach dem Neustart, 5 €"}
+[20:32:24] run d1ab19d7 assistant : Done. I entered **“Grüße nach dem Neustart, 5 €”** and pressed **BUTTON** once.
+
+== last lines of TEST WINDOW's log (after the reboot)
+{"t": 1798144334.88, "event": "key", "key": "Control_L", "mods": []}
+{"t": 1798144334.88, "event": "key", "key": "a", "mods": ["ctrl"]}
+{"t": 1798144335.72, "event": "key", "key": "Control_L", "mods": []}
+{"t": 1798144335.73, "event": "key", "key": "v", "mods": ["ctrl"]}
+{"t": 1798144335.74, "event": "text", "value": "Grüße nach dem Neustart, 5 €"}
+{"t": 1798144336.69, "event": "press", "button": 1, "count": 1, "x": 606.0, "y": 77.0}
+
+== extension log
+2026-12-24T19:49:50.332Z start: starting
+2026-12-24T19:49:50.477Z start: notAllowed
+2026-12-24T19:49:50.478Z start: started
+2026-12-24T19:50:29.149Z allow: allowed
+2026-12-24T19:58:26.233Z start: starting
+2026-12-24T19:58:26.365Z start: allowed
+2026-12-24T19:58:26.365Z start: started
+2026-12-24T20:05:48.928Z start: starting
+2026-12-24T20:05:49.092Z start: allowed
+2026-12-24T20:05:49.092Z start: started
+2026-12-24T20:11:23.756Z start: starting
+2026-12-24T20:11:23.945Z start: allowed
+2026-12-24T20:11:23.945Z start: started
+2026-12-24T20:20:54.497Z start: starting
+2026-12-24T20:20:54.700Z start: allowed
+2026-12-24T20:20:54.700Z start: started
+2026-12-24T20:27:41.625Z start: starting
+2026-12-24T20:27:41.794Z start: allowed
+2026-12-24T20:27:41.794Z start: started

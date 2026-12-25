@@ -4,8 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { SUPPORTED_CONTRACT_VERSIONS } from "../../../src/extensions/domain/extension-description.js";
 import type { ExtensionItem } from "../../../src/extensions/domain/extension-item.js";
 import type { ExtensionManager } from "../../../src/extensions/services/extension-manager.js";
+import { ExtensionStateStore } from "../../../src/extensions/storage/extension-state-store.js";
 import {
   CATALOG_URL,
   describeTestExtension,
@@ -14,11 +16,13 @@ import {
   TestWeb,
 } from "../../fixtures/extension-packages.js";
 
-type Steer = { calls: string[]; stoppedShortDir?: string; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string; stopError?: string };
+type Steer = { calls: string[]; stoppedShortDir?: string; stopOptions?: unknown[]; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string; stopError?: string };
 const steer = (id: string): Steer => {
   const all = ((globalThis as { __extensionTest?: Record<string, Steer> }).__extensionTest ??= {});
   return (all[id] ??= { calls: [] });
 };
+
+const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 
 const until = async (check: () => Promise<boolean>, what: string): Promise<void> => {
   const deadline = Date.now() + 5_000;
@@ -94,7 +98,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 5 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: NEWER_CONTRACT_VERSION })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -361,7 +365,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 5 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: NEWER_CONTRACT_VERSION }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -504,6 +508,46 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await manager.stopAll();
     off();
     expect(told).toHaveLength(3);
+  });
+
+  /** Two providers of one role: the second is left off at its install and never started. */
+  const installTwoProviders = async () => {
+    const provider = (id: string) => describeTestExtension({ id, name: id, provides: "private-network" });
+    publisher.publishCatalog([await publisher.publishPackage(provider("first")), await publisher.publishPackage(provider("second"))]);
+    await manager.list({ refreshCatalog: true });
+    await installed("first");
+    await until(async () => steer("first").calls.includes("start 1.0.0"), "first started");
+    await installed("second");
+  };
+
+  it("autobyteus-60: Remove loads an extension that is off to stop it with removing: true; Off says removing: false", async () => {
+    await installTwoProviders();
+    await manager.stopAll();
+    manager = newManager(); // as after a restart: nothing is loaded
+    steer("second").calls = ["install 1.0.0"];
+    delete steer("second").stopOptions;
+    delete steer("first").stopOptions;
+
+    await manager.remove("second");
+    expect(steer("second").calls).toEqual(["install 1.0.0", "stop 1.0.0"]);
+    expect(steer("second").stopOptions).toEqual([{ removing: true }]);
+
+    await manager.setEnabled("first", false);
+    expect(steer("first").stopOptions).toEqual([{ removing: false }]);
+    await manager.remove("first");
+    expect(steer("first").stopOptions).toEqual([{ removing: false }, { removing: true }]);
+  });
+
+  it("autobyteus-60: an extension whose server part cannot be loaded is still removed", async () => {
+    await installTwoProviders();
+    await manager.stopAll();
+    await fs.writeFile(path.join(extensionsDir(), "second", "package", "server", "index.mjs"), "throw new Error('broken');\n");
+    manager = newManager(); // as after a restart: nothing is loaded
+    delete steer("second").stopOptions;
+
+    await manager.remove("second");
+    await expect(fs.access(path.join(extensionsDir(), "second"))).rejects.toThrow();
+    expect(steer("second").stopOptions).toBeUndefined(); // no stop of an earlier import: the part did not load
   });
 
   it("autobyteus-770 DS-004 step 5: a part that does not stop: Remove deletes nothing (EXTENSION_STOP_FAILED), Update keeps the installed version and does not start it again", async () => {
@@ -692,12 +736,67 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     });
   });
 
+  describe("autobyteus-945: until the node has tried to start it, an extension that is on counts as starting", () => {
+    /** A node with `hello` on and `other` off, restarted: nothing has been started by the new one yet. */
+    const restartedNode = async () => {
+      publisher.publishCatalog([
+        await publisher.publishPackage(describeTestExtension()),
+        await publisher.publishPackage(describeTestExtension({ id: "other", name: "Other" })),
+      ]);
+      await manager.list({ refreshCatalog: true });
+      await installed("hello");
+      await installed("other");
+      await manager.setEnabled("other", false);
+      await manager.stopAll();
+      steer("hello").calls.length = 0;
+      steer("other").calls.length = 0;
+      manager = newManager();
+    };
+    const starting = async (id: string) => (await itemOf(id))?.starting;
+
+    it("before startEnabled(), the one that is on; not the one that is off; no longer once it has started", async () => {
+      await restartedNode();
+      expect([await starting("hello"), await starting("other")]).toEqual([true, false]);
+      expect(steer("hello").calls).toEqual([]);
+      await manager.startEnabled();
+      await until(async () => (await starting("hello")) === false, "hello started");
+      expect(steer("hello").calls).toEqual(["start 1.0.0"]);
+    });
+
+    it("one turned on before startEnabled() is started once", async () => {
+      await restartedNode();
+      await manager.setEnabled("other", true);
+      await until(async () => steer("other").calls.includes("start 1.0.0") && (await starting("other")) === false, "other started");
+      await manager.startEnabled();
+      await until(async () => (await starting("hello")) === false && (await starting("other")) === false, "both started");
+      expect(steer("other").calls).toEqual(["start 1.0.0"]);
+    });
+
+    it("a startEnabled() that fails leaves nothing starting", async () => {
+      await restartedNode();
+      vi.spyOn(ExtensionStateStore.prototype, "packagedIds").mockRejectedValueOnce(new Error("the disk does not answer"));
+      await expect(manager.startEnabled()).rejects.toThrow("the disk does not answer");
+      expect(await starting("hello")).toBe(false);
+    });
+  });
+
   it("serves the page's files from package/ui only", async () => {
     await installed();
     expect(await manager.pageFile("hello", "index.html")).toBe(path.join(extensionsDir(), "hello", "package", "ui", "index.html"));
     expect(await manager.pageFile("hello", "../server/index.mjs")).toBeNull();
     expect(await manager.pageFile("hello", "missing.js")).toBeNull();
     expect(await manager.pageFile("nothing", "index.html")).toBeNull();
+  });
+
+  it("autobyteus-945: the list says which network the owner makes, whether it is set up, and what Remove stops", async () => {
+    const serverSource = "export default { install() {}, stop() {}, actions: {}, async status() { return { ready: false, message: 'Not set up.',"
+      + " needsSetup: true, removeWarning: { text: 'The VPN ends.', translations: { 'zh-CN': '结束。' } } }; } };";
+    publisher.publishCatalog([await publisher.publishPackage(
+      describeTestExtension({ id: "network-own", provides: "private-network", contractVersion: 6, ownerRun: true }), { serverSource })]);
+    expect(await itemOf("network-own", true)).toMatchObject({ ownerRun: true, needsSetup: false, removeWarning: null });
+    await installed("network-own");
+    expect(await itemOf("network-own")).toMatchObject({ ownerRun: true, needsSetup: true,
+      removeWarning: { text: "The VPN ends.", translations: { "zh-CN": "结束。" } } });
   });
 
   it("autobyteus-661: one extension that is on per role; only it gets ctx.privateNetwork, and it is the role's provider", async () => {
@@ -709,14 +808,14 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     manager = composeExtensions({
       dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
-      privateNetwork: () => ({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695 }),
+      privateNetwork: () => ({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695, host: async () => null as never, deviceRemoved: async () => undefined }),
     });
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await installed("network-a");
     await installed("hello");
     await expect(manager.enabledProvider("private-network")).resolves.toBe("network-a");
     await expect(manager.callAction("network-a", "privateNetwork", { json: null, bytes: null }))
-      .resolves.toEqual({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695 });
+      .resolves.toMatchObject({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695 });
     await expect(manager.callAction("hello", "privateNetwork", { json: null, bytes: null })).resolves.toBeNull();
     // A second provider installs but stays off, and cannot be turned on while the first is on.
     await installed("network-b");
@@ -726,6 +825,10 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await expect(manager.setEnabled("network-b", true)).resolves.toMatchObject({ enabled: true });
     await expect(manager.enabledProvider("private-network")).resolves.toBe("network-b");
+    // autobyteus-834: off is still installed, unlike absent.
+    await manager.setEnabled("network-b", false);
+    await expect(manager.installedProvider("private-network")).resolves.not.toBeNull();
+    await expect(manager.installedProvider("shared-file-system")).resolves.toBeNull();
   });
 
   it("autobyteus-737: each item names the role it provides, from the catalog entry before install and the package after", async () => {

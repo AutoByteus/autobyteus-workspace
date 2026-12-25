@@ -1,0 +1,14 @@
+# IMP-40: extensions repository, all tests
+# Command: npm test
+# Commit: extensions 445864b (run on that tree just before the commit)
+# Environment: macOS 26 arm64
+# Date: 2026-12-24
+
+# tests 163
+# suites 0
+# pass 163
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42259.507542

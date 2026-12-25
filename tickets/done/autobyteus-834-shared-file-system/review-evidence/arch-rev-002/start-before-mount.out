@@ -1,0 +1,4 @@
+write in the locked folder: mkdir: cannot create directory ‘/Volumes/autobyteus-files/review/x’: Permission denied
+started, exit 0, pwd /Volumes/autobyteus-files/review, files: []
+same program, 1 s after the mount: relative [], by full path [project.txt]; write ./new: touch: cannot touch 'new': Permission denied
+a program started after the mount: [project.txt]

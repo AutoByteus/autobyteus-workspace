@@ -1,0 +1,60 @@
+API-34 (round 2) - does macOS ask again after an update of the program? (design "Risks"; REQ-018)
+Date: 2026-12-25. Same server VM as API-24, firewall on, "autobyteus-vpn" allowed there. Times ending in Z are UTC.
+The "next version" is the same source (program 316b242) built again as 0.1.1, in extension 1.0.1, listed in the lab
+catalog. Both builds are darwin/arm64 with Go's ad-hoc linker signature (identifier "a.out").
+
+Before the update (program 0.1.0)
+  Identifier=a.out
+  CodeDirectory v=20400 size=82174 flags=0x20002(adhoc,linker-signed) hashes=2565+0 location=embedded
+  CDHash=65697affe3e254f243d12c43662d272f891a21ed
+  Signature=adhoc
+  439d73db90c5b667
+  running pid 1650
+  autobyteu 1650 UDP *:51820
+  autobyteu 1650 UDP *:51820
+  1 : /Users/admin/.autobyteus/server-data/extensions/private-network-autobyteus/data/program/autobyteus-vpn 
+               (Allow incoming connections)
+
+Update
+  00:00:53Z  "Update to 1.0.1" pressed on the server's Extensions page; program 0.1.1 started 00:00:53.320Z
+  00:01Z-00:03Z  no dialog on the server; second computer "On" throughout (read every 12 s); server shows it
+             "Connected", lastSeenAt 00:02:41Z; the second computer lists the server's node at 10.94.0.1:8000
+
+After the update (program 0.1.1: another CDHash, another sha256, the same path)
+  Identifier=a.out
+  CodeDirectory v=20400 size=82174 flags=0x20002(adhoc,linker-signed) hashes=2565+0 location=embedded
+  CDHash=a7e5b19c553f093f7e16d29c4d783f1f64f32cc2
+  Signature=adhoc
+  f22ae1e3fdfc5803
+  running pid 2003
+  autobyteu 2003 UDP *:51820
+  autobyteu 2003 UDP *:51820
+  1 : /Users/admin/.autobyteus/server-data/extensions/private-network-autobyteus/data/program/autobyteus-vpn 
+               (Allow incoming connections)
+
+A call the server did not start
+  After its restart the server calls the computers it knows, so their replies need not be judged by the firewall
+  (none of the firewall's decisions until 00:03:52Z concerns the new program). So the second computer's app was restarted:
+  00:03:52Z  second computer's app restarted; the server hears it from a new source port (55201 before, 63181 after)
+  00:03:56Z  the firewall judges that flow and lets it in without asking (its own lines below)
+  after      second computer "On the VPN of <server>"; no dialog on the server   (API-34-r2-no-question.png)
+
+The firewall's own log (socketfilterfw), shortened to the lines about the program
+  23:52:44.032 Df doask: sending prompt for a filtering decision on: autobyteus-vpn
+  23:53:04.101 Df DoAnswer: received filtering decision with filterflag: 2
+  23:53:04.101 Df DoAnswer: name: autobyteus-vpn with NULL cfurl
+  23:53:04.102 Df Dropping app autobyteus-vpn
+  23:56:19.029 Df FilterMessageHandler update app: <program dir>/autobyteus-vpn state: 1
+  23:56:40.197 Df KNOWN APP FLOW: <program dir>/autobyteus-vpn, return known verdict: 1
+  23:56:40.237 Df KNOWN APP FLOW: <program dir>/autobyteus-vpn, return known verdict: 1
+  00:03:56.216 Df Found known filter app by signing identifier: pid: 0, processName: autobyteus-vpn, path: <program dir>/autobyteus-vpn, designatedRequirement: cdhash H"65697affe3e254f243d12c43662d272f891a21ed", bundle id: a.out, filterAction: 1, flow: (null) providerAdded: 1
+  00:03:56.216 Df KNOWN APP FLOW: <program dir>/autobyteus-vpn, return known verdict: 1
+
+Reading of it: the stored rule still carries the old program's cdhash, and macOS matched the new program to it "by
+signing identifier" (a.out), filterAction 1 (allowed). So with these arm64 builds macOS did not ask again and no
+device stayed away.
+
+Result: macOS did not ask again after the update of the arm64 program. Nothing to send to the Solution Designer for
+Apple Silicon Macs. The Intel build carries no signature at all and is a separate case (API-36).
+Not covered: a release build's own bytes (same toolchain and recipe, built here), a restart of the server Mac, "Deny"
+left in place across an update.

@@ -1,0 +1,270 @@
+{
+  "startedAt": "2026-12-25T10:47:33.722Z",
+  "result": "completed",
+  "states": [
+    {
+      "afterSeconds": 0,
+      "route": "notInstalled",
+      "extension": "notInstalled",
+      "enabled": null,
+      "ready": null,
+      "text": null
+    },
+    {
+      "afterSeconds": 1,
+      "route": "notReady",
+      "extension": "installing",
+      "enabled": null,
+      "ready": null,
+      "text": "Downloading Lima 2.3.1 (1 of 3)"
+    },
+    {
+      "afterSeconds": 12,
+      "route": "notReady",
+      "extension": "installing",
+      "enabled": null,
+      "ready": null,
+      "text": "Downloading Ubuntu 26.04 (2 of 3)"
+    },
+    {
+      "afterSeconds": 230,
+      "route": "notReady",
+      "extension": "installing",
+      "enabled": null,
+      "ready": null,
+      "text": "Downloading Docker 29.10.2 (3 of 3)"
+    },
+    {
+      "afterSeconds": 252,
+      "route": "notReady",
+      "extension": "installing",
+      "enabled": null,
+      "ready": null,
+      "text": "Creating the virtual machine"
+    },
+    {
+      "afterSeconds": 274,
+      "route": "notReady",
+      "extension": "installing",
+      "enabled": null,
+      "ready": null,
+      "text": "Installing Docker in the virtual machine"
+    },
+    {
+      "afterSeconds": 280,
+      "route": "ready",
+      "extension": "installed",
+      "enabled": true,
+      "ready": true,
+      "text": "Stopped: starts when a computer starts"
+    }
+  ],
+  "cases": {
+    "notInstalled": {
+      "at": "2026-12-25T10:48:39.865Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "notInstalled"
+        }
+      ],
+      "notice": {
+        "title": "Computer Desk needs Computer Engine",
+        "lines": [
+          "Computer Engine isn't installed on this computer. Install it in Settings → Extensions"
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ]
+      },
+      "send": "Computer Engine is not installed (AutoByteus Settings → Extensions)."
+    },
+    "installing": {
+      "at": "2026-12-25T10:48:53.169Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "notReady"
+        }
+      ],
+      "extensionState": "installing",
+      "notice": {
+        "title": "Computer Desk needs Computer Engine",
+        "lines": [
+          "Computer Engine isn't ready yet. See it in Settings → Extensions"
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ]
+      },
+      "send": "Computer Engine is not ready (AutoByteus Settings → Extensions).",
+      "cardBefore": {
+        "card": 0,
+        "sharedFolders": null,
+        "viewport": 800
+      }
+    },
+    "ready": {
+      "at": "2026-12-25T10:53:33.681Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "ready"
+        }
+      ],
+      "extension": {
+        "catalog": "verified",
+        "platform": "linux-x64",
+        "id": "computer-engine",
+        "name": "Computer Engine",
+        "state": "installed",
+        "catalogVersion": "1.0.0",
+        "installedVersion": "1.0.0",
+        "enabled": true,
+        "ready": true,
+        "message": "Stopped: starts when a computer starts",
+        "failureMessage": null,
+        "progress": null
+      },
+      "send": "Sent."
+    },
+    "off": {
+      "at": "2026-12-25T10:53:40.941Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "off"
+        }
+      ],
+      "installedPlaces": {
+        "card": -329,
+        "sharedFolders": 24,
+        "viewport": 800
+      },
+      "notice": {
+        "title": "Computer Desk needs Computer Engine",
+        "lines": [
+          "Computer Engine is turned off. Turn it on in Settings → Extensions"
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ]
+      },
+      "send": "Computer Engine is turned off (AutoByteus Settings → Extensions)."
+    },
+    "onAgain": {
+      "at": "2026-12-25T10:53:45.047Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "ready"
+        }
+      ],
+      "extension": {
+        "catalog": "verified",
+        "platform": "linux-x64",
+        "id": "computer-engine",
+        "name": "Computer Engine",
+        "state": "installed",
+        "catalogVersion": "1.0.0",
+        "installedVersion": "1.0.0",
+        "enabled": true,
+        "ready": true,
+        "message": "Stopped: starts when a computer starts",
+        "failureMessage": null,
+        "progress": null
+      }
+    },
+    "removed": {
+      "at": "2026-12-25T10:53:51.531Z",
+      "route": [
+        {
+          "id": "computer-engine",
+          "name": "Computer Engine",
+          "nameTranslations": {
+            "zh-CN": "计算机引擎"
+          },
+          "state": "notInstalled"
+        }
+      ],
+      "notice": {
+        "title": "Computer Desk needs Computer Engine",
+        "lines": [
+          "Computer Engine isn't installed on this computer. Install it in Settings → Extensions"
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ]
+      },
+      "extension": {
+        "catalog": "verified",
+        "platform": "linux-x64",
+        "id": "computer-engine",
+        "name": "Computer Engine",
+        "state": "notInstalled",
+        "catalogVersion": "1.0.0",
+        "installedVersion": null,
+        "enabled": null,
+        "ready": null,
+        "message": null,
+        "failureMessage": null,
+        "progress": null
+      }
+    }
+  },
+  "browserErrors": [],
+  "dataRootBytes": 18,
+  "catalogOverride": [],
+  "first": {
+    "route": [
+      {
+        "id": "computer-engine",
+        "name": "Computer Engine",
+        "nameTranslations": {
+          "zh-CN": "计算机引擎"
+        },
+        "state": "notInstalled"
+      }
+    ],
+    "extension": {
+      "catalog": "verified",
+      "platform": "linux-x64",
+      "id": "computer-engine",
+      "name": "Computer Engine",
+      "state": "notInstalled",
+      "catalogVersion": "1.0.0",
+      "installedVersion": null,
+      "enabled": null,
+      "ready": null,
+      "message": null,
+      "failureMessage": null,
+      "progress": null
+    }
+  },
+  "browserErrorsWhileWarming": 0,
+  "installSeconds": 280,
+  "leftProcesses": 1,
+  "processesAfterCleanup": 0,
+  "finishedAt": "2026-12-25T10:54:03.748Z",
+  "leftProcessesNote": "the one match was my own monitoring shell, whose command line named the node root; no virtual machine or node process was left"
+}

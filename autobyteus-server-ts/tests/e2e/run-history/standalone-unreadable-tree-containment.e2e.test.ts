@@ -79,7 +79,7 @@ suite("An unreadable delegated run's own file is contained to that run (rule 7; 
   };
   /** A delegated run read by its own path (rule 2): its history read (autobyteus-688 DEC-014, `agentRunHistoryPage`). */
   const ownRead = (runId: string) => query(`query($r:String!){getRunProjection: agentRunHistoryPage(agentRunId:$r){frames}}`, { r: runId });
-  const tokenSummary = (runId: string) => query(`query($r:String!){getStandaloneRunTokenUsageSummary(runId:$r){runId}}`, { r: runId });
+  const tokenSummary = (runId: string) => query(`query($r:String!){getAgentRunTokenUsageSummary(runId:$r){runId}}`, { r: runId });
   // A delegator's view and its tree (autobyteus-461 SR-084: its delegated rows are the tree's; the view carries its own parts).
   const collaboration = (runId: string) => query(`query($r:String!){agentRunCollaboration(runId:$r) runTree(kind:"agent",runId:$r)}`, { r: runId });
 

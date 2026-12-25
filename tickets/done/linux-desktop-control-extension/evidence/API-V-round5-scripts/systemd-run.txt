@@ -1,0 +1,12 @@
+#!/bin/sh
+# Throwaway test image only: there is no user systemd here, so run the command without the scope Ptyxis asks for.
+echo "$@" >> /tmp/systemd-run.args
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --) shift; break ;;
+    -p|--property|-u|--unit|-E|--setenv|--description|--slice|--working-directory) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+exec "$@"

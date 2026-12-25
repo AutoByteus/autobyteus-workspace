@@ -1,0 +1,56 @@
+# Case: E07d
+# Command: node tools/e07c.mjs (agents while off)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:55:42 claude first turn took 2.014 s
+21:55:52 codex first turn took 3.022 s
+21:56:01 turned off; laptop fileShares [] mounts 0
+21:56:06 claude while turned off, turn took 4.527 s; status Idle
+21:56:06 claude page: these in your current folder, in this order, without retrying any of them, and report each result or error exactly: (1) run: ls -A | head -3 (2) run: cat before.txt (3) write the text two into e07-claude.txt
+DA
+Daily Assistant
+Bash
+· ls -A | head -3
+Bash
+· cat before.txt
+Write
+· projects/e07-claude.txt
+Here are the three results, in order, with no retries:
+ls -A | head -3 — succeeded with no output (the directory is empty).
+cat before.txt — failed: Exit code 1 / cat: before.txt: No such file or directory
+Write "two" into e07-claude.txt — failed: EACCES: permission denied, open '/Volumes/autobyteus-files/projects/e07-claude.txt.tmp.4337.e4d8f2dc5bea'
+Context Files (0)
+(drag, paste, or upload)
+21:56:13 codex while turned off, turn took 7.042 s; status Idle
+21:56:13 codex page: f)
+DA
+Daily Assistant
+run_bash
+· /bin/bash -lc pwd
+/Volumes/autobyteus-files/projects
+You
+Do all of these in your current folder, in this order, without retrying any of them, and report each result or error exactly: (1) run: ls -A | head -3 (2) run: cat before.txt (3) write the text two into e07-codex.txt
+DA
+Daily Assistant
+Thinking
+run_bash
+· /bin/bash -lc 'ls -A | head -3'
+run_bash
+· /bin/bash -lc 'cat before.txt'
+run_bash
+· /bin/bash -lc "printf '%s' two > e07-codex.txt"
+Thinking
+ls -A | head -3
+(no output)
+cat before.txt
+cat: before.txt: No such file or directory
+printf '%s' two > e07-codex.txt
+/bin/bash: line 1: e07-codex.txt: Permission denied
+Context Files (0)
+(drag, paste, or upload)
+21:56:13 on the office: e07-open-study.txt
+21:56:13 in the locked folder on laptop: dr-xr-xr-x root
+21:56:15 turned on again; connected
+21:56:15 page errors: []

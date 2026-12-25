@@ -1,0 +1,12 @@
+case ENV-3 | 2026-12-24 00:29 | commit 9327c18eec | git archive of the commit (without tickets/) | docker build -f autobyteus-server-ts/docker/Dockerfile.monorepo, on the test engine's own daemon
+== engine before the build (no containers, volumes or images)
+commit 9327c18eec
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+DRIVER    VOLUME NAME
+IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
+== end of the build log
+#56 naming to docker.io/library/ab940-node:branch done
+#56 unpacking to docker.io/library/ab940-node:branch
+#56 unpacking to docker.io/library/ab940-node:branch 17.0s done
+#56 DONE 54.1s
+exit 0

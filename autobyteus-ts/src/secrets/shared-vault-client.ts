@@ -31,6 +31,8 @@ export class SharedVaultClient {
   private refreshAt = 0;
   private refreshing?: Promise<void>;
   private revision = 0;
+  /** The vault was asked at least once since the start, whether it answered or not. */
+  private asked = false;
   private readonly held = new Map<string, Held>();
 
   constructor(
@@ -53,6 +55,16 @@ export class SharedVaultClient {
 
   async list(force = false): Promise<SharedVaultView> {
     if (force || this.now() >= this.refreshAt) await this.refresh();
+    return this.snapshot();
+  }
+
+  /**
+   * The list held now, for names on a page. Only the first attempt since the start is waited for; later a due renewal
+   * runs behind, so a vault that cannot be reached holds up no page and no model call.
+   */
+  async heldList(): Promise<SharedVaultView> {
+    if (!this.asked) await this.refresh();
+    else if (this.now() >= this.refreshAt) void this.refresh();
     return this.snapshot();
   }
 
@@ -88,6 +100,8 @@ export class SharedVaultClient {
     } catch (error) {
       if (connecting) throw error instanceof VaultRequestError ? error : new VaultRequestError('UNREACHABLE');
       if (revision === this.revision) this.failed(error);
+    } finally {
+      this.asked = true;
     }
   }
 

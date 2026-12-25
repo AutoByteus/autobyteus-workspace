@@ -1,0 +1,20 @@
+# API-04: python3 -m unittest scripts/tests/test_public_docker_launcher_published_address.py -v
+# commit e9879720c5 + this round's edit of that test file (diff stat above the run); macOS 26.7.5, Python 3.9.6, bash 3.2.57(1)-release; fake Docker; 2026-12-25 08:35; load 30.34 29.76 32.42
+ ...est_public_docker_launcher_published_address.py | 45 ++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_a_node_left_without_a_container_starts_again_on_its_saved_port_with_its_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_a_refused_docker_start_for_a_missing_address_keeps_the_container_and_tries_no_other_port (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_allow_local_network_with_tailscale_off_puts_the_local_network_address_in_the_code (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_an_address_that_only_begins_like_one_the_computer_has_is_not_published (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_tailscale_off_publishes_on_this_computer_only_in_one_run (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+test_the_tailscale_address_is_published_when_ip_or_ifconfig_shows_it_on_an_interface (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 42.625s
+
+OK
+exit 0

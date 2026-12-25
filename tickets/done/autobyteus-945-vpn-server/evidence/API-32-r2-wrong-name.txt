@@ -1,0 +1,166 @@
+Check API-32 (AC-016, round 2): a wrong server name no longer cuts a joined computer off
+Result: PASS in all three variants (stays or comes back over the old address; after a restart; with a new port in the same Save),
+        and the corrected name is taken without any step on the joined computer.
+Commits: workspace 9040f2c0ea, program 316b242, extension 209cd1f
+Environment: own Lima VM, real Docker. Server: the launcher's vpn node, published on 203.0.113.10. Joined computer: a second
+  launcher node moved to its own network home-lan (172.30.0.0/24) behind MASQUERADE: it passes nothing from an address and
+  port the node has not sent to (API-35, which also shows round 1's program cut off for good in this same set-up).
+How: the address was changed on the server's real settings page (desktop app window of the node, reached through an SSH
+  tunnel; the node was added with its access code re-encoded to the tunnel address). wrong name vpm.lab.test (unknown to the
+  lab name server), right name vpn.lab.test. One watch line every 5 s; "answers" is the joined node's own page.
+Not a product step: between the wrong-name-and-port Save and the vpn command I first ran vpn without --name (two launcher
+  nodes are on the VM; it asked to choose), so that gap is longer than the command itself needs.
+
+== 1. wrong name saved while connected (port 51820)
+Save pressed with vpm.lab.test at 23:15:17Z
+page after Save: Devices | 9d647111eb93 Reconnecting… | Remove | Add a computer | Add a phone | Address | vpm.lab.test, UDP port 51820 | Change | 
+23:15:19Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:15:17Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:24Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:23Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:29Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:26Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:34Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:32Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:39Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:38Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:44Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:41Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:49Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:47Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:54Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:53Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:15:59Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:15:56Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:04Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:02Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:09Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:08Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:15Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:14Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:20Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:17Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:25Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:23Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:30Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:29Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:35Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:32Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:40Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:38Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:45Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:44Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:50Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:48Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:16:55Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:53Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:00Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:16:59Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:05Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:02Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:10Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:08Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:15Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:14Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:21Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:17Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:26Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:23Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:31Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:29Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:36Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:35Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:41Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:38Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:17:46Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:17:44Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+
+== 2. the joined node restarted while the wrong name is saved
+$ docker restart autobyteus-server-1 (the member) at 23:17:56Z, the wrong name still saved
+restart returned 23:17:59Z
+23:17:59Z member=? | server says vpm.lab.test:51820, member away, last seen 2026-12-24T23:17:56Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:04Z member={"state":"starting","answers":null} | server says vpm.lab.test:51820, member away, last seen 2026-12-24T23:17:56Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:09Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:08Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:14Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:11Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:19Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:17Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:24Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:23Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:29Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:29Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:34Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:32Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:39Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:38Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:44Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:44Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:49Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:47Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:18:55Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:53Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:00Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:18:59Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:05Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:02Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:10Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:08Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:15Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:14Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:20Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:17Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:25Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:23Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:30Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:29Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+23:19:35Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member connected, last seen 2026-12-24T23:19:35Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":{"address":"203.0.113.10","port":51820}}
+
+== 3. the name corrected
+Save pressed with vpn.lab.test at 23:19:51Z (update box shown: 1)
+page after Save: Devices | 9d647111eb93 Connected | Remove | Add a computer | Add a phone | Address | vpn.lab.test, UDP port 51820 | Change | 
+23:19:53Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:19:52Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:19:58Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:19:58Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:03Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:01Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:08Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:07Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:13Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:13Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:18Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:16Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:23Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:22Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:28Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:28Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:33Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:31Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:38Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:37Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:43Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:43Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:20:49Z member={"state":"member","answers":true} | server says vpn.lab.test:51820, member connected, last seen 2026-12-24T23:20:46Z | member file={"address":"vpn.lab.test","port":51820,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+page 60 s later: Devices | 9d647111eb93 Connected | Remove | Add a computer | Add a phone | Address | vpn.lab.test, UDP port 51820 | Change | 
+
+== 4. wrong name and port 51830 in one Save (Docker still publishes 51820)
+Save pressed with vpm.lab.test and UDP port 51830 at 23:21:05Z
+page after Save: Open UDP port 51830 | In Docker: publish it from the container, as 51830:51830/udp. | At home: in your router, forward it to the computer that runs Docker. | On a cloud server: allow it in your provider’s firewall. | Already used on your router? Change the port | The first device that connects shows that it works. | A device doesn’t connect? | Devices | 9d647111eb93 Reconnecting… | Remove | Add a computer | Add a phone | Address | vpm.lab.test, UDP port 51830 | Change | 
+51820/udp -> 0.0.0.0:51820
+23:21:07Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:12Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:17Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:22Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:27Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:32Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:37Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+23:21:42Z member={"state":"member","answers":false} | server says vpm.lab.test:51830, member moving, last seen 2026-12-24T23:21:05Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51820}}
+
+== 5. vpn on the server publishes the new port (first without --name: asked to choose)
+$ autobyteus-docker.sh vpn   (on the server, after the page's port change) at 23:21:52Z
+8ed22464c4f7
+error: More than one node is here. Choose one with vpn --name <node>:
+  autobyteus-server-0
+  autobyteus-server-1
+[exit 1]
+8ed22464c4f7
+studio-server
+8000/tcp -> 127.0.0.1:8001
+51820/udp -> 0.0.0.0:51820
+51820/udp -> [::]:51820
+$ autobyteus-docker.sh vpn --name autobyteus-server-0 at 23:22:42Z
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+945-api: Pulling from autobyteus-server
+Digest: sha256:cb2d4a8328b4ed5d7a15bc209ddee9cca413e29a3eeaf2efd8db490174206e7d
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api
+localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+[AutoByteus Docker] The VPN of autobyteus-server-0 uses UDP port 51830; publishing that one.
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+945-api: Pulling from autobyteus-server
+Digest: sha256:cb2d4a8328b4ed5d7a15bc209ddee9cca413e29a3eeaf2efd8db490174206e7d
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api
+localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] Recreating the container of autobyteus-server-0: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<join code redacted>
+Valid once, until 2026-12-24T23:52:48Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<access code redacted>
+Valid once, until 2026-12-24T23:52:48.728Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51830 in your provider's firewall.
+[exit 0]
+10f013ffe287
+studio-server
+8000/tcp -> 127.0.0.1:8001
+51830/udp -> 0.0.0.0:51830
+51830/udp -> [::]:51830
+23:22:48Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:22:48Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:22:53Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:22:51Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:22:58Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:22:57Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:04Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:03Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:09Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:06Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:14Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:12Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:19Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:18Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:24Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:24Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:23:29Z member={"state":"member","answers":true} | server says vpm.lab.test:51830, member connected, last seen 2026-12-24T23:23:27Z | member file={"address":"vpm.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+
+== 6. the name corrected, port 51830 kept
+Save pressed with vpn.lab.test, port field 51830, at 23:25:01Z
+page after Save: Devices | 9d647111eb93 Reconnecting… | Remove | Add a computer | Add a phone | Address | vpn.lab.test, UDP port 51830 | Change | 
+23:25:03Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:02Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:08Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:08Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:13Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:11Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:18Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:17Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:23Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:23Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:28Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:26Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:33Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:32Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
+23:25:38Z member={"state":"member","answers":true} | server says vpn.lab.test:51830, member connected, last seen 2026-12-24T23:25:38Z | member file={"address":"vpn.lab.test","port":51830,"lastAnswered":{"address":"vpn.lab.test","port":51830}}
