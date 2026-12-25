@@ -103,6 +103,7 @@ class PublicDockerLauncherPublishedAddressTest(unittest.TestCase):
             ("upgrade", "--all"),
             ("workspace", "apply", "--name", NODE),
             ("vpn", "--name", NODE, "--address", "vpn.example.com"),
+            ("reset",),
         )
         for command in commands:
             with self.subTest(command=command[0]), fake_docker_environment(controlled_busy_ports=()) as env:
@@ -204,6 +205,41 @@ class PublicDockerLauncherPublishedAddressTest(unittest.TestCase):
                 self.assertEqual(WITH_TAILSCALE, published_ports(read_run_arg_records(env)[-1]))
                 self.assertTrue(container_path(env).exists())
 
+    def test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again(self) -> None:
+        # REQ-004: the error says "run the same command again". Every command that recreates an existing node can print
+        # it (the first new-container is covered above): run again, the node starts with its named volumes.
+        commands = (
+            ACCESS_CODE,
+            ("upgrade", "--all"),
+            ("workspace", "apply", "--name", NODE),
+            ("vpn", "--name", NODE, "--address", "vpn.example.com"),
+            ("reset",),
+        )
+        for command in commands:
+            with self.subTest(command=command[0]), fake_docker_environment(controlled_busy_ports=()) as env:
+                tailscale_off(env)
+                run_launcher(env, *NEW_CONTAINER)
+                created = read_run_arg_records(env)[-1]
+                # The computer has the address again, so the node is recreated for it, and Docker refuses it.
+                set_tailscale(env, on=True)
+
+                refused = run_launcher_unchecked(env, *command)
+
+                self.assertNotEqual(0, refused.returncode, refused.stdout + refused.stderr)
+                self.assertTrue(refused.stderr.endswith(f"\n{MISSING_ADDRESS_HINT}\n{KEPT_VOLUMES}\n"), refused.stderr)
+                self.assertEqual(2, len(read_run_arg_records(env)))
+                self.assertFalse(container_path(env).exists())
+
+                env.pop("FAKE_DOCKER_MISSING_ADDRESS")
+                run_launcher(env, *command)
+
+                records = read_run_arg_records(env)
+                self.assertEqual(3, len(records))
+                self.assertEqual(WITH_TAILSCALE, node_ports(records[-1]))
+                self.assertEqual(volume_arguments(created), volume_arguments(records[-1]))
+                self.assertTrue(container_path(env).exists())
+                assert_no_volume_or_prune_calls(self, env)
+
     def test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept(self) -> None:
         # AC-007: an existing node, recreated while every port is refused; its saved state stays for the next run.
         with fake_docker_environment(controlled_busy_ports=()) as env:
@@ -220,6 +256,15 @@ class PublicDockerLauncherPublishedAddressTest(unittest.TestCase):
             self.assertEqual(KEPT_VOLUMES, result.stderr.splitlines()[-1], result.stderr)
             self.assertNotIn("does not have the address", result.stderr)
             self.assertEqual(saved, state_path(env, NODE).read_text(encoding="utf-8"))
+
+            # And the same command starts the node on its saved port once a port can be published again.
+            created = read_run_arg_records(env)[0]
+            env.pop("FAKE_DOCKER_FAIL_EVERY_RUN_BIND")
+            run_launcher(env, "upgrade", "--all", "--image", "autobyteus/test", "--tag", "v2")
+            last = read_run_arg_records(env)[-1]
+            self.assertEqual(LOCAL_ONLY, published_ports(last))
+            self.assertEqual(volume_arguments(created), volume_arguments(last))
+            self.assertTrue(container_path(env).exists())
 
     def test_a_refused_docker_start_for_a_missing_address_keeps_the_container_and_tries_no_other_port(self) -> None:
         # REQ-003 on `docker start`: Tailscale goes off between the interface check and the start of a stopped node.
