@@ -1,0 +1,230 @@
+# command: env -i PATH HOME=<real, signed-in CLI> TMPDIR RUN_CLAUDE_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=2
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 (worktree may hold this round's uncommitted test file and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 29.11 27.58 29.51 }
+# date: 2026-12-25T19:18:42Z
+# case: L6-CL
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:90081) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mAgent websocket attached for run claude-runtime-error-API-CL01
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mCreated agent session f2e30531-357c-4fb3-b061-5f56042dacea for run claude-runtime-error-API-CL01
+Agent WebSocket connected: session=f2e30531-357c-4fb3-b061-5f56042dacea, run=claude-runtime-error-API-CL01
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mClosed agent session f2e30531-357c-4fb3-b061-5f56042dacea
+Agent WebSocket disconnected: f2e30531-357c-4fb3-b061-5f56042dacea
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mAPI-CL01 preserves supplied SDK failure text over public WebSocket and the next same-session turn[33m 315[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL02 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mAgent websocket attached for run claude-runtime-error-API-CL02
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL02 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mCreated agent session 5ffa1a23-96df-47af-89bf-52fce1d59209 for run claude-runtime-error-API-CL02
+Agent WebSocket connected: session=5ffa1a23-96df-47af-89bf-52fce1d59209, run=claude-runtime-error-API-CL02
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL02 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mClosed agent session 5ffa1a23-96df-47af-89bf-52fce1d59209
+Agent WebSocket disconnected: 5ffa1a23-96df-47af-89bf-52fce1d59209
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL03 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mAgent websocket attached for run claude-runtime-error-API-CL03
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL03 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mCreated agent session 672a989f-89f7-4bb0-9435-bb2503fa3c66 for run claude-runtime-error-API-CL03
+Agent WebSocket connected: session=672a989f-89f7-4bb0-9435-bb2503fa3c66, run=claude-runtime-error-API-CL03
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL03 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mClosed agent session 672a989f-89f7-4bb0-9435-bb2503fa3c66
+Agent WebSocket disconnected: 672a989f-89f7-4bb0-9435-bb2503fa3c66
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mAPI-CL02 preserves supplied SDK failure text over public WebSocket and the next same-session turn[32m 85[2mms[22m[39m
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mAPI-CL03 preserves supplied SDK failure text over public WebSocket and the next same-session turn[32m 86[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL04 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mAgent websocket attached for run claude-runtime-error-API-CL04
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL04 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mCreated agent session 55a03f73-163c-47db-b5c0-6a0f625b9e82 for run claude-runtime-error-API-CL04
+Agent WebSocket connected: session=55a03f73-163c-47db-b5c0-6a0f625b9e82, run=claude-runtime-error-API-CL04
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mAPI-CL04 preserves supplied SDK failure text over public WebSocket and the next same-session turn
+[22m[39mClosed agent session 55a03f73-163c-47db-b5c0-6a0f625b9e82
+Agent WebSocket disconnected: 55a03f73-163c-47db-b5c0-6a0f625b9e82
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2minterrupts only the turn and answers the follow-up from the same Claude process and conversation (AC-005)
+[22m[39mAgent websocket attached for run claude-ws-interrupt-same-process
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2minterrupts only the turn and answers the follow-up from the same Claude process and conversation (AC-005)
+[22m[39mCreated agent session 8deec28d-b28d-45a8-8308-02b33beda467 for run claude-ws-interrupt-same-process
+Agent WebSocket connected: session=8deec28d-b28d-45a8-8308-02b33beda467, run=claude-ws-interrupt-same-process
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mAPI-CL04 preserves supplied SDK failure text over public WebSocket and the next same-session turn[32m 82[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2minterrupts only the turn and answers the follow-up from the same Claude process and conversation (AC-005)
+[22m[39mClosed agent session 8deec28d-b28d-45a8-8308-02b33beda467
+Agent WebSocket disconnected: 8deec28d-b28d-45a8-8308-02b33beda467
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mdelivers a message sent to a busy agent into the running turn (AC-003)
+[22m[39mAgent websocket attached for run claude-ws-busy-append
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mdelivers a message sent to a busy agent into the running turn (AC-003)
+[22m[39mCreated agent session d67d639c-9518-4b3c-a905-2dd955e1458c for run claude-ws-busy-append
+Agent WebSocket connected: session=d67d639c-9518-4b3c-a905-2dd955e1458c, run=claude-ws-busy-append
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mdelivers a message sent to a busy agent into the running turn (AC-003)
+[22m[39mClosed agent session d67d639c-9518-4b3c-a905-2dd955e1458c
+Agent WebSocket disconnected: d67d639c-9518-4b3c-a905-2dd955e1458c
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22minterrupts only the turn and answers the follow-up from the same Claude process and conversation (AC-005)[32m 85[2mms[22m[39m
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mdelivers a message sent to a busy agent into the running turn (AC-003)[32m 78[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mrequeues an append that reaches Claude after its turn settled and starts it as the next turn (AC-016)
+[22m[39mAgent websocket attached for run claude-ws-append-after-settle
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mrequeues an append that reaches Claude after its turn settled and starts it as the next turn (AC-016)
+[22m[39mCreated agent session 916157f0-c549-4177-99f6-ef3330247cbe for run claude-ws-append-after-settle
+Agent WebSocket connected: session=916157f0-c549-4177-99f6-ef3330247cbe, run=claude-ws-append-after-settle
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mrequeues an append that reaches Claude after its turn settled and starts it as the next turn (AC-016)
+[22m[39mClosed agent session 916157f0-c549-4177-99f6-ef3330247cbe
+Agent WebSocket disconnected: 916157f0-c549-4177-99f6-ef3330247cbe
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mrequeues an append that reaches Claude after its turn settled and starts it as the next turn (AC-016)[32m 98[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mannounces a background completion and streams the turn Claude starts on its own (AC-002)
+[22m[39mAgent websocket attached for run claude-ws-background-notice
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mannounces a background completion and streams the turn Claude starts on its own (AC-002)
+[22m[39mCreated agent session db6f363a-2e98-46c8-96b7-bc0533deb1bf for run claude-ws-background-notice
+Agent WebSocket connected: session=db6f363a-2e98-46c8-96b7-bc0533deb1bf, run=claude-ws-background-notice
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22m[2mannounces a background completion and streams the turn Claude starts on its own (AC-002)
+[22m[39mClosed agent session db6f363a-2e98-46c8-96b7-bc0533deb1bf
+Agent WebSocket disconnected: db6f363a-2e98-46c8-96b7-bc0533deb1bf
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket streaming session (fake CLI)[2m > [22mannounces a background completion and streams the turn Claude starts on its own (AC-002)[32m 111[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket interrupt/resume live E2E[2m > [22m[2muses the real Claude SDK to preserve context after INTERRUPT_GENERATION interrupts an incomplete turn
+[22m[39mAgent websocket attached for run claude-live-ws-77ac16db-3f5f-44db-815d-89ea55c4df2a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket interrupt/resume live E2E[2m > [22m[2muses the real Claude SDK to preserve context after INTERRUPT_GENERATION interrupts an incomplete turn
+[22m[39mCreated agent session 4dfcd5c1-44db-4653-8a6c-3a9c8fc8eea6 for run claude-live-ws-77ac16db-3f5f-44db-815d-89ea55c4df2a
+Agent WebSocket connected: session=4dfcd5c1-44db-4653-8a6c-3a9c8fc8eea6, run=claude-live-ws-77ac16db-3f5f-44db-815d-89ea55c4df2a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22m[2mClaude Agent SDK websocket interrupt/resume live E2E[2m > [22m[2muses the real Claude SDK to preserve context after INTERRUPT_GENERATION interrupts an incomplete turn
+[22m[39mClosed agent session 4dfcd5c1-44db-4653-8a6c-3a9c8fc8eea6
+Agent WebSocket disconnected: 4dfcd5c1-44db-4653-8a6c-3a9c8fc8eea6
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts[2m > [22mClaude Agent SDK websocket interrupt/resume live E2E[2m > [22muses the real Claude SDK to preserve context after INTERRUPT_GENERATION interrupts an incomplete turn[33m 3899[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 20:18:42
+[2m   Duration [22m 12.49s[2m (transform 5.13s, setup 207ms, import 6.95s, tests 4.84s, environment 0ms)[22m
+
+===== exit 0

@@ -1,0 +1,11 @@
+Check: code review round 3 (CRR-003): the end of a stopped moved command, by the form of the stop call
+Command: node probes/review-stop-forms.mjs <worktree>/autobyteus-ts (built package at 4617f48d45, clean HOME)
+Environment: macOS (Darwin 25.6.0), load 16.92 16.71 17.75. Date: 2026-12-24
+"late" = ends still unreported 300 ms after the last call, which a notice would tell.
+{"name":"note's command","count":{"{\"signal\":\"SIGTERM\"} late=0":20},"firstCallMs":[132,162]}
+{"name":"quiet + verify","count":{"{\"signal\":\"SIGTERM\"} late=0":5},"firstCallMs":[595,616]}
+{"name":"stop and rerun in one call","count":{"{\"signal\":\"SIGTERM\"} late=0":5},"firstCallMs":[135,143]}
+{"name":"kill -TERM -pid","count":{"{\"signal\":\"SIGTERM\"} late=0":5},"firstCallMs":[137,180]}
+{"name":"quoted","count":{"{\"signal\":\"SIGTERM\"} late=0":5},"firstCallMs":[134,157]}
+{"name":"TERM ignored, then kill -9","count":{"first call: ,{\"error\":\"Anchor exited or control disconnected before command result\"} late=0":5},"firstCallMs":[1083,1101]}
+{"name":"pkill -f (not named)","count":{" late=1":4,"{\"signal\":\"SIGTERM\"} late=0":1},"firstCallMs":[113,199]}

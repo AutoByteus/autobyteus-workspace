@@ -1,0 +1,140 @@
+/**
+ * Probe, ticket autobyteus-925 (SR-015, AC-017). Not part of the suite.
+ * Copy to autobyteus-server-ts/tests/e2e/runtime/grok-runtime/zz-impl-grok-price-step.e2e.test.ts, run it there, remove it:
+ *   dir=$(mktemp -d); env -i PATH="$PATH" HOME="$dir" TMPDIR="$dir" RUN_GROK_PRICE_PROBE=1 \
+ *     pnpm exec vitest run tests/e2e/runtime/grok-runtime/zz-impl-grok-price-step.e2e.test.ts --no-watch; rm -r "$dir"
+ * Real Grok 2 (installed into a temporary home), the real server, a scripted local model that reports 120,000 input tokens
+ * for each call. The user's message is sent while the agent's first answer is still on its way, so Grok takes it into the
+ * turn and makes a second call. AC-017: the turn shows 2 model calls and all their tokens, priced at the step for 120,000.
+ * No account. Set MESSAGE=0 to run the turn without the message (one call, the same step).
+ */
+import "reflect-metadata";
+import { execFile } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf, contentTextOf, waitConnected, type AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+import { startGrokLocalModel } from "../../../support/grok-local-model.js";
+
+const exec = promisify(execFile);
+const enabled = process.env.RUN_GROK_PRICE_PROBE === "1";
+const withMessage = process.env.MESSAGE !== "0";
+
+let root: string;
+let model: Awaited<ReturnType<typeof startGrokLocalModel>>;
+let server: Awaited<ReturnType<typeof startStudioE2eRuntimeServer>>;
+let closeFixture: (() => Promise<void>) | undefined;
+
+async function graphql<T>(query: string, variables: object): Promise<T> {
+  const response = await fetch(new URL("/graphql", server.mainUrl), {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }),
+  });
+  const result = await response.json() as { data?: T; errors?: Array<{ message: string }> };
+  if (!response.ok || result.errors?.length || !result.data) throw new Error(JSON.stringify(result.errors));
+  return result.data;
+}
+
+describe.runIf(enabled)("probe: the price of a Grok 2 turn that took a message", () => {
+  beforeAll(async () => {
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-price-")));
+    const home = path.join(root, "2.x");
+    await fs.mkdir(home);
+    const options = { cwd: home, timeout: 150_000, env: {
+      HOME: home, TMPDIR: root, PATH: "/usr/bin:/bin:/usr/sbin:/sbin", SHELL: "/bin/bash", TERM: "dumb", GROK_DISABLE_AUTOUPDATER: "1",
+    } };
+    await exec("curl", ["-fsSL", "https://x.ai/cli/unified/install.sh", "-o", "install.sh"], options);
+    await exec("bash", ["install.sh"], options);
+    const executable = path.join(home, ".grok/bin/grok");
+    console.info("PROBE_GROK " + (await exec(executable, ["--version"], options)).stdout.trim());
+    model = await startGrokLocalModel("invented-local-model-only");
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("XAI_API_KEY", "invented-local-model-only");
+    vi.stubEnv("GROK_XAI_API_BASE_URL", model.url);
+    vi.stubEnv("GROK_DISABLE_AUTOUPDATER", "1");
+    vi.stubEnv("GROK_BUILD_COMMAND", executable);
+    await fs.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    appConfigProvider.config.setCustomAppDataDir(root);
+    closeFixture = await openFixtureKeyrings();
+    server = await startStudioE2eRuntimeServer();
+  }, 330_000);
+
+  afterAll(async () => {
+    await server?.fastify.close();
+    await closeFixture?.();
+    vi.unstubAllEnvs();
+    await model?.close();
+    if (root) await fs.rm(root, { recursive: true, force: true });
+  });
+
+  it("shows the true number of calls and the step for one call's input", async () => {
+    const recorded = watchRecordedUsage();
+    const definition = await graphql<{ createAgentDefinition: { id: string } }>(
+      "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+      { input: { name: "Price-probe", instructions: "Answer.", category: "runtime-e2e", role: "assistant",
+        description: "Local Grok fixture", toolNames: [] } });
+    const workspaceRootPath = await fs.mkdtemp(path.join(root, "workspace-"));
+    const created = await graphql<{ createAgentRun: { runId: string | null; message: string } }>(
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId: definition.createAgentDefinition.id, workspaceRootPath, llmModelIdentifier: "grok-4.7",
+        autoExecuteTools: true, runtimeKind: "grok_build" } });
+    const runId = created.createAgentRun.runId;
+    if (!runId) throw new Error(created.createAgentRun.message);
+
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const big = (text: string) => () => { model.options.nextInputTokens = 120_000; return text; };
+    model.steps.push(async () => { await held; return big("FIRST ANSWER")(); }, big("ANSWER TO MESSAGE"));
+
+    const socket = new WebSocket("ws://" + server.mainUrl.host + "/ws/agent/" + runId);
+    const frames: AgentStreamFrame[] = [];
+    socket.on("message", raw => frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))));
+    const until = async (label: string, ready: () => boolean) => {
+      const deadline = Date.now() + 20_000;
+      while (!ready()) {
+        if (Date.now() > deadline) throw new Error(label + ": " + frames.slice(-20).map(f => f.type).join(","));
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+    };
+    try {
+      await waitConnected(frames);
+      sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "go" });
+      await until("first model call", () => model.requests.length === 1);
+      if (withMessage) {
+        sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "FOLLOW" });
+        await until("the message is in the turn", () => frames.some(f => f.type === "USER_MESSAGE"));
+      }
+      release();
+      await until("the turn ends", () => frames.some(f => f.type === "TURN_COMPLETED"));
+      await until("usage recorded", () => recorded.of(runId).length === 1);
+      const [usage] = recorded.of(runId);
+      const { getAgentRunTokenUsageSummary: shown } = await graphql<{ getAgentRunTokenUsageSummary: Record<string, unknown> }>(
+        "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ grossInputTokens outputTokens modelCallCount billedCost unbilledApiPriceCost otherCost } }",
+        { id: runId });
+      console.info("PRICE_PROBE " + JSON.stringify({
+        withMessage, modelRequests: model.requests.length, said: contentTextOf(frames),
+        recorded: { input: usage!.reported_input_tokens, calls: usage!.model_calls_in_total,
+          grokNamed: (usage!.raw_usage_json as { modelCalls?: number }).modelCalls,
+          step: usage!.selected_pricing_tier_id, cost: usage!.estimated_api_total_cost },
+        summary: shown,
+      }));
+      const calls = withMessage ? 2 : 1;
+      expect(model.requests).toHaveLength(calls);
+      expect(usage).toMatchObject({ reported_input_tokens: calls * 120_000, model_calls_in_total: calls,
+        selected_pricing_tier_id: "standard_le_200k" });
+      expect(shown).toMatchObject({ grossInputTokens: calls * 120_000, modelCallCount: calls });
+    } finally {
+      release();
+      recorded.stop();
+      socket.close();
+      await graphql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId });
+    }
+  }, 60_000);
+});

@@ -1,0 +1,9 @@
+Check: IMP-19b
+Command: node tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-stop-end-after-fix.mjs "$PWD/autobyteus-ts"
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  29.95 34.49 29.97 
+Date: 2026-12-24
+----
+{"collectAfterMs":0,"runs":30,"shellAliveAtCollect":24,"endInStopCall":30,"takeEndsSinceMs":{"median":53,"max":68}}
+{"collectAfterMs":10,"runs":30,"shellAliveAtCollect":0,"endInStopCall":30,"takeEndsSinceMs":{"median":40,"max":254}}
+---- exit 0 after 38 s

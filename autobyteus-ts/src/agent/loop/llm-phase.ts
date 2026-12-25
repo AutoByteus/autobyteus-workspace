@@ -234,6 +234,7 @@ export class LlmPhase {
   private async takeInputsAndAssemble(call: LlmCall, input: AgentInputPipelineResult): Promise<RequestPackage> {
     const { turn } = call;
     const claimed = turn.inputIntake.take();
+    turn.foregroundCommands.messagesTaken();
     try {
       const inputs: AcceptedRequestInput[] = input.llmUserMessage
         ? [{ message: input.llmUserMessage, rawTraceIds: input.inputRawTraceIds }]

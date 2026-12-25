@@ -1,0 +1,59 @@
+# R5-SDD: send-delivery probe SDD-18, SDD-19, SDD-20
+- Command: pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20 --output-dir <fresh dir>
+- Source: e6a4fb3c0e plus this round's test changes; server dist built 15:22 from it
+- Look for: 'result Pass'
+
+> autobyteus@1.5.21-beta.2 test:e2e:send-delivery /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node tests/e2e/composer/send-delivery-probe.mjs --cases SDD-18,SDD-19,SDD-20 --output-dir /private/tmp/api925r5/sdd/out
+[send-delivery] SDD-18 …
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 …
+[send-delivery] SDD-20 Pass
+[send-delivery] SDD-19 …
+[send-delivery] SDD-19 Pass
+[send-delivery] result Pass; evidence /private/tmp/api925r5/sdd/out
+
+## SDD-20 (from evidence.json)
+{
+ "result": "Pass",
+ "after": {
+  "label": "Send message",
+  "status": "Idle",
+  "draft": "",
+  "notice": null,
+  "sends": 2,
+  "stops": 1,
+  "shown": [
+   {
+    "sent": [
+     14
+    ],
+    "replies": [
+     15
+    ],
+    "waiting": false
+   },
+   {
+    "sent": [
+     16
+    ],
+    "replies": [
+     17
+    ],
+    "waiting": false
+   }
+  ]
+ },
+ "errors": [],
+ "conversation": [
+  "user: You PLAIN wake SDD-20",
+  "agent: SC Sender c9d7 OK",
+  "user: You HOLD_TURN work-SDD-20",
+  "agent: SC Sender c9d7 run_command \u00b7 sleep 600 # HOLD_TURN",
+  "user: You PLAIN ECHO_INPUT first-SDD-20-c9d7",
+  "agent: SC Sender c9d7 ECHO:\"PLAIN ECHO_INPUT first-SDD-20-c9d7\"",
+  "user: You PLAIN ECHO_INPUT second-SDD-20-c9d7",
+  "agent: SC Sender c9d7 ECHO:\"PLAIN ECHO_INPUT second-SDD-20-c9d7\""
+ ],
+ "seconds": 11
+}

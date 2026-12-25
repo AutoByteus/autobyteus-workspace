@@ -1,4 +1,4 @@
-import type { McpServer, SessionConfigOption, SessionNotification } from "@agentclientprotocol/sdk";
+import type { ContentBlock, InitializeResponse, McpServer, SessionConfigOption, SessionNotification } from "@agentclientprotocol/sdk";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type { ProviderCallObservation } from "../../../credential-proxy/provider-relays/provider-call-observation.js";
 import type { AgentSegmentType } from "../../domain/agent-segment.js";
@@ -37,6 +37,20 @@ export type AcpCompactionPhase = "started" | "completed" | "failed" | "cancelled
 /** The system notice that says what woke the agent for a prompt it started itself (`SYSTEM_TASK_NOTIFICATION`). */
 export type AcpPromptNotice = Readonly<{ content: string; senderId: string }>;
 
+export type AcpExtensionRequest = Readonly<{ method: string; params: Record<string, unknown> }>;
+
+/**
+ * How an agent takes a message into a turn it is running (autobyteus-925). The agent later says what became of the
+ * message (`message_settled`).
+ */
+export interface AcpRunningTurnMessages {
+  /** The request that sends `prompt` into the running turn, under the session's own id for the message. */
+  deliver(sessionId: string, messageId: string, prompt: readonly ContentBlock[]): AcpExtensionRequest;
+  /** The request that moves this tool call's running command to the background. */
+  moveToBackground(sessionId: string, toolCallId: string): AcpExtensionRequest;
+  isShellCommand(call: AcpToolCallSnapshot): boolean;
+}
+
 /**
  * Typed outcome of a session update, extension notification or provider call observation.
  * `activity` is turn activity the agent sends no ACP frame for (its model is still streaming).
@@ -52,7 +66,13 @@ export type AcpSessionEffect =
   /** The prompt notice can travel with the running signal or follow it separately. */
   | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
   | Readonly<{ kind: "prompt_notice"; promptId: string; notice: AcpPromptNotice }>
-  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null }>;
+  /**
+   * `mayBeResentMessage`: the prompt ended without a name that says what started it, so it can be a message that missed
+   * its turn. Also true for a wake of the agent's own that did nothing.
+   */
+  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null; mayBeResentMessage: boolean }>
+  /** A message sent into the running turn: the turn took it, or the agent runs it next as a prompt of its own. */
+  | Readonly<{ kind: "message_settled"; messageId: string; outcome: "taken" | "runs_next" }>;
 
 /**
  * One COMPACTION_STATUS to build. `operationId` identifies the compaction across its events;
@@ -69,6 +89,12 @@ export type AcpCompactionStatusInput = Readonly<{
   reason: string | null;
 }>;
 
+/**
+ * The model calls that messages taken into a prompt brought after a finished answer, each once, and whether the prompt
+ * has called a tool. An agent's own turn total can leave such calls out (autobyteus-925).
+ */
+export type AcpCallsAfterAnswer = Readonly<{ count: number; toolCalled: boolean }>;
+
 export type AcpSessionEffectContext = Readonly<{
   sessionId: string;
   turnId: string | null;
@@ -77,6 +103,8 @@ export type AcpSessionEffectContext = Readonly<{
   /** This session has already reported per-call token counts. */
   hasCallUsage: boolean;
   model: string;
+  /** Of the running prompt; none once it has ended. */
+  callsAfterAnswer: AcpCallsAfterAnswer;
 }>;
 
 /** Only the profile reads agent-specific fields from a new, loaded or resumed session. */
@@ -103,6 +131,11 @@ export interface AcpAgentSessionProfile {
   readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
   isCompactCommand?(text: string): boolean;
+  /**
+   * How the agent takes a message into a running turn, decided by its `initialize` answer; null or absent: such a
+   * message waits for the turn's end.
+   */
+  runningTurnMessages?(initialized: InitializeResponse): AcpRunningTurnMessages | null;
   interpretSessionUpdate?(notification: SessionNotification): AcpSessionEffect[];
   interpretExtNotification(
     method: string,

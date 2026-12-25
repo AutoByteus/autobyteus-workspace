@@ -170,6 +170,10 @@ by this composer, the New chat surface, the run-view composer
 (`AgentUserInputTextArea.vue`) and `activeContextStore`. It matches the
 server, which rejects run input with empty text.
 
+While a run works, the run-view composer's button is Stop when there is nothing to send and Send otherwise, so a message
+reaches the running turn; Enter only sends (autobyteus-925; see
+[Agent Execution Architecture](./agent_execution_architecture.md)).
+
 - `/` opens the skill menu. For an `ALL_INSTALLED` agent it lists enabled
   installed skills; otherwise the agent's configured `skillNames`. Chosen
   skills become removable chips on `AgentContext.requestedSkillNames` and are

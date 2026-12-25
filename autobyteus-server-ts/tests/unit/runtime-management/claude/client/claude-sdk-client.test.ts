@@ -135,6 +135,17 @@ describe("ClaudeSdkClient", () => {
     });
   });
 
+  it("gives the CLI the session's tool hooks", async () => {
+    const queryFn = vi.fn((_input: { options: { hooks?: unknown } }) => createMockQuery());
+    const client = new ClaudeSdkClient();
+    client.setCachedModuleForTesting({ query: queryFn });
+    const hooks = { PreToolUse: [{ matcher: "Bash", hooks: [async () => ({})] }] };
+
+    await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions(), hooks }) }).open();
+
+    expect(queryFn.mock.calls[0]?.[0].options.hooks).toBe(hooks);
+  });
+
   it("keeps a shell time limit the server's environment sets (autobyteus-483, AC-003)", async () => {
     vi.stubEnv("BASH_DEFAULT_TIMEOUT_MS", undefined);
     const queryFn = vi.fn((_input: { options: { env: Record<string, string> } }) => createMockQuery());

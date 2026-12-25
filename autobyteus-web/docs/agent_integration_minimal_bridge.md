@@ -97,12 +97,14 @@ These handlers update the agent context and mark messages complete. In the curre
 - `AGENT_COMMAND_ACK` confirms standalone command state. Same-`message_id`
   retries are idempotent duplicates. Distinct commands may be admitted together
   and are ordered by the server-owned AgentRun FIFO; bridges must not add a
-  client-side busy policy or infer provider start/append/wait selection. Rejected
-  or failed acknowledgements should route through the normal error UI.
+  client-side busy policy or infer provider start/append/wait selection. A rejected
+  or failed acknowledgement shows the message and its error as rows of their own; it never ends or marks anything of
+  a running turn.
 - Startup tokens such as `bootstrapping`, `starting`, `startup`,
   `initializing`, and active `uninitialized` should be treated as
   non-interruptible `initializing`, not as `running` or `offline`.
-- The interrupt/stop affordance follows the status word: Stop only for `running`
+- The interrupt/stop affordance follows the status word: Stop only for `running`, and only while the composer holds
+  nothing to send; with a draft the button is Send, into the running turn, and Enter never stops
   (`resolveAgentPrimaryAction`). `isSending` is only local submit-flight state and
   must not grant interrupt authority by itself; a running background task does not
   either. After a press the run's `interruptPending` flag turns the control into
@@ -286,7 +288,7 @@ export const useMyFeatureStore = defineStore('myFeature', {
 ## Troubleshooting
 
 - Stuck in loading state
-  - Ensure the streaming service sets `isSending = false` only after backend lifecycle/status/error handling indicates the active turn has settled. Use `TURN_COMPLETED` for exact turn completion; a terminal `AGENT_STATUS` payload such as `{ status: "idle" }`, `ASSISTANT_COMPLETE`, or `ERROR` can also settle run-level UI state as appropriate.
+  - `isSending` (`submissionPending`) is the send in flight, not the turn. It ends at the next `AGENT_STATUS`, at the standalone `AGENT_COMMAND_ACK`, when a Team or Org root accepts a message for a working agent, or when the send fails. Whether a turn runs is the status word.
   - Do not clear `isSending` merely because a stop/interrupt command was sent; wait for the backend lifecycle/status/error stream event so provider runtimes can finish cancellation cleanup first.
   - If the red stop/interrupt button appears incorrectly, verify the UI reads the selected run's or team member's status (`running`) rather than deriving it from `isSending`.
 - "agentDefinitionId and llmModelIdentifier are required"

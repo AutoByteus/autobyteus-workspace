@@ -221,30 +221,33 @@ goal. No client request opens that turn. A goal can produce many such turns.
 
 - **Identity.** The Grok profile reads `runningPromptId` from
   `_x.ai/queue/changed` and `prompt_id` from the `turn_completed` update.
-  A client prompt has a bare UUID. Anything else is Grok's own. On 2.x the
-  running name can be `remote-turn-<uuid>` and the end
-  `task-completed-<call>#<uuid>` or `notifications-goal-<uuid>`. Match all
-  signals by the trailing UUID, or by the entire name if it has none. A
-  different end cannot close the running prompt.
+  A client prompt has a bare UUID. Anything else is Grok's own. On 2.x Grok
+  announces every prompt it starts as `remote-turn-<uuid>`; a wake gets its
+  real name later (`task-completed-<call>#<uuid>`, `notifications-goal-<uuid>`),
+  while a message that missed its turn keeps the announced one, and so does a
+  wake that did nothing. Match all signals by the trailing UUID, or by the
+  entire name if it has none. A different end cannot close the running prompt.
 - **Notice.** An idle session opens a provider turn on Grok's own running
   signal (`TURN_STARTED`, `origin: "provider"`). On 1.x the signal includes
   `runningText`. On 2.x a text `user_message_chunk` follows, identified by
   `params._meta.promptId`. Only a matching agent prompt gets a notice, once:
   the reminder without its wrapper, “Continuing the goal: <objective>”,
   “Background task: <title>” for a watched task, or otherwise the text as sent.
-  No text means no note. A client echo is never a note. Memory records this
+  No text means no note. A client echo is never a note, and neither is the text
+  of a `remote-turn-` announcement, which can be the user's own message. Memory records this
   `SYSTEM_TASK_NOTIFICATION` from `system.grok_provider_turn` for history.
   Replayed history during `session/load` neither opens a turn nor adds a note.
-- **Joining.** While a provider turn runs, a new message is forwarded
-  immediately as another `session/prompt` in that turn. Grok answers it before
-  continuing a goal in a new turn. While an input turn runs, new messages wait
-  for its end; they can then join a provider turn or start their own. See
-  [input admission](agent_execution.md). Changed tools and their notice still
-  wait for a new input turn, when the session reopens.
+- **Joining.** Grok 2 or later takes a new message into any running turn
+  ([below](#messages-into-a-running-turn)). Grok 1 takes one only while a
+  provider turn runs, as another `session/prompt` in that turn, which Grok
+  answers before continuing a goal in a new turn; while an input turn runs, its
+  new messages wait for the end. See [input admission](agent_execution.md).
+  Changed tools and their notice still wait for a new input turn, when the
+  session reopens.
 - **One end rule.** `AcpTurnPrompts` tracks unanswered messages and those
   still waiting to run. The turn holds any Grok prompt that runs ahead of one
-  of these messages. It ends when all messages have answers and no Grok
-  prompt of that turn is running. An error answer counts as answered, not as
+  of these messages. It ends when all messages have answers, no interjected
+  message is waiting and no Grok prompt of that turn is running. An error answer counts as answered, not as
   a message still waiting to run. If the running prompt is Grok's own and
   its matching end reports an error, the turn fails with Grok's reason
   (`ACP_PROMPT_FAILED`) after any joined messages have answers. A successful
@@ -260,6 +263,37 @@ goal. No client request opens that turn. A goal can produce many such turns.
 - **Not covered.** Provider output for the next turn before the outstanding
   response has not been observed. On SDK upgrade, rerun the wire-order cases
   and ACP suites: the inbound stage replaces the SDK's own notification path.
+
+### Messages into a running turn
+
+Grok 2 or later (`_meta.agentVersion` of `initialize`; a missing or unreadable
+version counts as older) takes a message into the turn it is running. These are
+extensions of Grok, not a public contract: rerun the Grok suites and a real
+turn after a Grok update.
+
+| Frame | Direction | Use |
+| --- | --- | --- |
+| `_x.ai/interject` `{sessionId, interjectionId, text, content?}` | request | Sends the message. `content` carries all blocks when there is more than the text |
+| `_x.ai/terminal/background` `{sessionId, toolCallId, terminalId}` | request | Moves a running `run_terminal_command` call to the background |
+| `_x.ai/session/steer_settled` `{interjectionId, state}` | notification | `delivered`: the turn took the message. `queued_for_next_turn`: Grok runs it next, as a prompt of its own |
+
+- **Waiting.** The turn stays open until every interjected message is settled.
+  While one is unsettled for three seconds, the running shell commands are moved
+  to the background, so Grok can read it; see
+  [When A Busy Agent Reads A Message](agent_execution.md#when-a-busy-agent-reads-a-message).
+- **A missed message.** A message settled as `queued_for_next_turn` runs in the
+  same turn. Its prompt looks like a wake when it starts, so every prompt Grok
+  starts while the turn expects a message runs in that turn, and its end
+  decides: an end still named `remote-turn-` uses up one message settled to run
+  next. A wake's end has its real name and uses up none, and so does an empty
+  wake while no message is settled that way. A failed resent message fails the
+  turn once.
+- **Stop.** A turn being stopped also cancels each prompt Grok starts for it,
+  so a message Grok had not read is not run.
+- **One known limit.** A goal's empty wake that Grok runs between settling a
+  message as queued and running it is taken for the message. The turn then ends
+  early and the message is answered in the turn Grok opens next.
+- **`/compact`** is not interjected; it waits for a turn of its own.
 
 ## Turns, events, approvals, and interrupt
 
@@ -359,6 +393,26 @@ speed or context reading is inferred. The report names its number of model
 calls (`modelCalls`, recorded as `model_calls_in_total`): these calls are
 counted, and the average call chooses the price tier. When Grok names no
 number, no call is counted and the turn total chooses the tier.
+
+Grok's number can leave calls out (seen on Grok 2.0.25). It is the prompt's
+tool rounds, plus one for the final answer. When a
+[message into the running turn](#messages-into-a-running-turn) is taken after
+an answer was written, that answer is no longer the final one: its tokens are
+in the total, but the number has one call less than the model got. The session
+adds it, from Grok's own order of frames: answer text, then a message settled
+as `delivered`, with no new tool call in between. Messages taken together bring
+one call.
+
+A prompt that was stopped or failed has no final answer, and its last call has
+no tokens in the total. Grok's number is then the tool rounds only, at least 1.
+So the session adds every answer that a message followed, and one less in a
+prompt that called no tool, where Grok's 1 stands for the first of them.
+
+A message that missed the turn (`queued_for_next_turn`) runs as a prompt for
+which Grok reports no usage, so nothing is recorded for it. Two rare orders are
+counted one call too high and are left so: a reply with its tool call before
+its text, and a Stop between two tool calls of one unfinished reply right after
+a message, in a prompt with no earlier tool call.
 
 - The prompt result is not recorded. Once call usage has been seen,
   turn totals are ignored for the rest of that session.

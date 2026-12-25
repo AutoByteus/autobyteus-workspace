@@ -66,10 +66,13 @@ export const runDesktopOrgComposerCases = async ({ runCase, stack, alpha, browse
       const endedAt = Date.now() - started;
       await waitFor('the held turn\'s reply', () => shows('CALLED_ALL'), 60_000).catch(() => undefined);
       const after = `AFTER-684-${tag}`;
+      // The empty box shows Stop until the turn ends; a typed draft shows Send while it still runs (autobyteus-925).
+      const idle = await waitFor('Stop gone after the turn ended', async () => (await state()).join() === `${SEND},false`, 30_000)
+        .then(() => true).catch(() => false);
       // The second turn lasts about 2 s (a delayed tool call), so the 250 ms samples see its Stop.
       await textarea().fill(`${after} CALL_TOOLS:${JSON.stringify([{ name: 'send_message_to', arguments: { recipient_address: '/msp-684-nobody', content: 'MSP-684-1 second turn' }, delayMs: 2_000 }])}`);
       let sendBackAt = null;
-      await waitFor('Send enabled after the turn ended', async () => (await state()).join() === `${SEND},true`, 30_000)
+      if (idle) await waitFor('Send enabled after the turn ended', async () => (await state()).join() === `${SEND},true`, 30_000)
         .then(() => { sendBackAt = Date.now() - started; }).catch(() => undefined);
       await shot(desk, 'MSP-684-1-desktop-send-back');
       // 3. A second message is sent and answered.

@@ -2,6 +2,8 @@ import os from "node:os";
 import { agyBrainRootOf } from "../stream/agy-brain-file.js";
 import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
 import { accountForRead } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
+import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+import type { ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
 import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
@@ -14,7 +16,7 @@ import type { AgentRunBackendFactory } from "../../agent-run-backend-factory.js"
 import type { AgentRunConfig } from "../../../domain/agent-run-config.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../../../domain/agent-run-context.js";
 import { AgyAgentRunContext } from "./agy-agent-run-context.js";
-import { AgyAgentRunBackend } from "./agy-agent-run-backend.js";
+import { AgyAgentRunBackend, type AgyProgramOpener } from "./agy-agent-run-backend.js";
 import { AgyStreamProcess } from "../stream/agy-stream-process.js";
 import { AgyStartupRefusedError } from "../stream/agy-startup-refused-error.js";
 import { createAgyRunCapsule, restoreAgyRunCapsule, type AgyRunCapsule } from "../capsule/agy-run-capsule.js";
@@ -133,50 +135,74 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     return this.launch(config, context.runId, capsule, conversationId, signIn, assertAccepting, ownProcess);
   }
 
-  /** What the run works on: a relayed node's key, or the account in use. Asked before any `agy` program starts. */
-  private async signInOf(config: AgentRunConfig, runId: string, conversationId: string | null) {
+  /**
+   * What a program works on: a relayed node's key, else an account. A start or restore takes the one in use; a program
+   * opened inside the living run stays on `runsAccount`. Asked before any `agy` program starts.
+   */
+  private async signInOf(config: AgentRunConfig, runId: string, conversationId: string | null, runsAccount: ProcessAccount | null = null) {
     const relay = await prepareRunProviderRelay(this.providerRelayAccess, "antigravity_cli", { runId, agentDefinitionId: config.agentDefinitionId });
-    return { relay, account: relay ? null : accountForConversation(config.runtimeKind, config.memoryDir, conversationId) };
+    if (relay) return { relay, account: null };
+    return { relay, account: runsAccount ? getRuntimeAccounts().launchFor(config.runtimeKind, runsAccount.accountId)
+      : accountForConversation(config.runtimeKind, config.memoryDir, conversationId) };
   }
 
   private async launch(config: AgentRunConfig, runId: string, capsule: AgyRunCapsule, expectedId: string | null,
-    { relay, account }: Awaited<ReturnType<AgyAgentRunBackendFactory["signInOf"]>>,
+    signIn: Awaited<ReturnType<AgyAgentRunBackendFactory["signInOf"]>>,
     assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
     const compactionDetection = await this.resolveCompactionDetection(runId);
+    let started!: AgyStreamProcess;
+    const conversationId = await this.openProgram(config, runId, capsule, expectedId, signIn, assertAccepting,
+      (process) => { started = process; ownProcess(process); });
+    recordConversationAccount(config.runtimeKind, config.memoryDir, conversationId, signIn.account);
+    // A Stop ends the program, not the run: its next turn opens the same conversation again, with this capsule.
+    const reopen: AgyProgramOpener = async (stillAccepting, own) => {
+      const again = await this.signInOf(config, runId, conversationId, signIn.account);
+      await this.openProgram(config, runId, capsule, conversationId, again, stillAccepting,
+        (process) => own(process, again.account));
+    };
+    return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
+      runtimeContext: new AgyAgentRunContext(conversationId) }), started, reopen, { compactionDetection },
+      { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, signIn.account,
+      agyBrainRootOf(signIn.account?.build(globalThis.process.env).HOME ?? os.homedir()));
+  }
+
+  /**
+   * Starts a program on the run's capsule, handed to `ownProcess` before it starts, and proves it is the run's own
+   * (conversation, agent, model, project, permission mode). Answers its conversation's ID.
+   */
+  private async openProgram(config: AgentRunConfig, runId: string, capsule: AgyRunCapsule, expectedId: string | null,
+    { relay, account }: Awaited<ReturnType<AgyAgentRunBackendFactory["signInOf"]>>,
+    assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<string> {
     const run = { runId, agentDefinitionId: config.agentDefinitionId };
     const process = new AgyStreamProcess();
     ownProcess(process);
     const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, globalThis.process.env)) ?? {};
     const relayLaunch = relay ? agyRelayLaunch(globalThis.process.env, relay) : null;
     assertAccepting();
-      const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
-        workspacePath: capsule.manifest.workspacePath, model: config.llmModelIdentifier,
-        conversationId: expectedId,
-        ...(relayLaunch ? { launchArgs: relayLaunch.args } : {}),
-        env: { ...(relayLaunch?.env ?? account!.build(globalThis.process.env)), ...integrationVariables } })
-        .catch((error: unknown) => { throw startRefusal(error, expectedId); });
-      if (expectedId && init.conversation_id !== expectedId) {
-        // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new
-        // one. The preparation's release stops that process. Any other mismatch is still a conflict.
-        if (await process.stderrShows(`conversation "${expectedId}" not found`, AGY_NOT_FOUND_WARNING_WAIT_MS))
-          throw new SavedRuntimeSessionMissingError(RuntimeKind.ANTIGRAVITY_CLI, expectedId);
-        throw new Error("AGY_CONVERSATION_ID_CONFLICT: exact restore returned a different conversation.");
-      }
-      if (init.init.agent !== capsule.manifest.agentName) throw new Error("AGY_AGENT_NOT_LOADED: CLI did not select the generated main agent.");
-      if (init.init.model !== config.llmModelIdentifier) throw new Error("AGY_MODEL_MISMATCH: CLI selected another model.");
-      const cwd = await fs.realpath(String(init.init.cwd));
-      if (cwd !== await fs.realpath(capsule.path)) throw new Error("AGY_PROJECT_MISMATCH: CLI did not use the run capsule.");
-      // AGY always runs with auto-approve (skip-permissions), whatever the stored or submitted setting.
-      if (init.init.permission_mode !== "always-proceed") throw new Error("AGY_PERMISSION_MODE_MISMATCH");
-      // A newer CLI that renamed a tool of the allowlist would drop it silently: say so once, never fail the start.
-      const unregistered = agyNativeToolsMissingFromRegistry(init.init.tools);
-      if (unregistered.length > 0) console.warn(`AGY_CAPSULE_TOOL_NOT_IN_REGISTRY run=${runId} names=${unregistered.join(",")}`);
-      assertAccepting();
-      recordConversationAccount(config.runtimeKind, config.memoryDir, init.conversation_id, account);
-      return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
-        runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
-        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account,
-        agyBrainRootOf(account?.build(globalThis.process.env).HOME ?? os.homedir()));
+    const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
+      workspacePath: capsule.manifest.workspacePath, model: config.llmModelIdentifier,
+      conversationId: expectedId,
+      ...(relayLaunch ? { launchArgs: relayLaunch.args } : {}),
+      env: { ...(relayLaunch?.env ?? account!.build(globalThis.process.env)), ...integrationVariables } })
+      .catch((error: unknown) => { throw startRefusal(error, expectedId); });
+    if (expectedId && init.conversation_id !== expectedId) {
+      // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new
+      // one. Whoever asked for it stops that process (the preparation, or the backend that reopens). Any other mismatch is still a conflict.
+      if (await process.stderrShows(`conversation "${expectedId}" not found`, AGY_NOT_FOUND_WARNING_WAIT_MS))
+        throw new SavedRuntimeSessionMissingError(RuntimeKind.ANTIGRAVITY_CLI, expectedId);
+      throw new Error("AGY_CONVERSATION_ID_CONFLICT: exact restore returned a different conversation.");
+    }
+    if (init.init.agent !== capsule.manifest.agentName) throw new Error("AGY_AGENT_NOT_LOADED: CLI did not select the generated main agent.");
+    if (init.init.model !== config.llmModelIdentifier) throw new Error("AGY_MODEL_MISMATCH: CLI selected another model.");
+    const cwd = await fs.realpath(String(init.init.cwd));
+    if (cwd !== await fs.realpath(capsule.path)) throw new Error("AGY_PROJECT_MISMATCH: CLI did not use the run capsule.");
+    // AGY always runs with auto-approve (skip-permissions), whatever the stored or submitted setting.
+    if (init.init.permission_mode !== "always-proceed") throw new Error("AGY_PERMISSION_MODE_MISMATCH");
+    // A newer CLI that renamed a tool of the allowlist would drop it silently: say so once, never fail the start.
+    const unregistered = agyNativeToolsMissingFromRegistry(init.init.tools);
+    if (unregistered.length > 0) console.warn(`AGY_CAPSULE_TOOL_NOT_IN_REGISTRY run=${runId} names=${unregistered.join(",")}`);
+    assertAccepting();
+    return init.conversation_id;
   }
 
   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */

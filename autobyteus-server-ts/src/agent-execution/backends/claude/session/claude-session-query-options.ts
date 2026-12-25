@@ -5,7 +5,7 @@ import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import type { ClaudeAgentToolsMcpSessionState } from "../agent-tools-mcp/claude-agent-tools-mcp-session-state.js";
 import type { ClaudeSdkSessionBinding } from "../../../../runtime-management/claude/client/claude-sdk-session-binding.js";
-import type { ClaudeSdkStreamingSessionOptions } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
+import type { ClaudeSdkHooks, ClaudeSdkStreamingSessionOptions } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
 import { claudeSessionReasoningOptions } from "./claude-session-config.js";
 import type { ClaudeProcessDiagnostics } from "./claude-process-diagnostics.js";
 import { buildClaudeSessionMcpServerConfig } from "./claude-session-mcp-server-config.js";
@@ -19,6 +19,8 @@ export const resolveClaudeSessionQueryOptions = async (input: {
   diagnostics: ClaudeProcessDiagnostics;
   agentToolsMcpSessionState: ClaudeAgentToolsMcpSessionState;
   toolingCoordinator: ClaudeSessionToolUseCoordinator;
+  /** The session's own tool hooks. */
+  hooks: ClaudeSdkHooks;
   integrationRunAccess: IntegrationRunAccess | null;
   /** The account this process starts on; the session holds it from this call on. Not asked for a relayed run. */
   takeAccount(): RuntimeAccountEnvironment;
@@ -66,6 +68,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
     ...(Object.keys(extraEnvironment).length > 0 ? { extraEnvironment } : {}),
     ...(providerRelay ? { providerRelay } : {}),
     stderr: (data: string) => input.diagnostics.append(data),
+    hooks: input.hooks,
     canUseTool: (toolName, toolInput, toolOptions) =>
       input.toolingCoordinator.handleToolPermissionCheck(runContext, toolName, toolInput, toolOptions, {
         autoApproveReason: autoApproveReason(toolName),

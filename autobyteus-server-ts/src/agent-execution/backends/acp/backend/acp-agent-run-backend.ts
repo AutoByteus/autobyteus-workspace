@@ -67,9 +67,9 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   readonly backgroundTaskInspection = { kind: 'unsupported' } as const;
   readonly backgroundTaskNotices = { kind: "unsupported" } as const;
   readonly compactionRecovery = { kind: "unsupported" } as const;
-  /** The agent takes a message into a turn it started itself; a message's own turn ends before the next one starts. */
+  /** The session knows whether the running turn takes another message. */
   get inputCapabilities() {
-    return { activeTurnAppend: this.input.owner.session?.activeTurnOrigin === "provider" ? "supported" : "unsupported" } as const;
+    return { activeTurnAppend: this.input.owner.session?.acceptsJoin ? "supported" : "unsupported" } as const;
   }
   private readonly listeners = new Set<AgentRunSourceEventBatchListener>();
   private readonly pendingSystemInstruction: PendingSystemInstructionEvent;
@@ -140,7 +140,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   async dispatchUserInput(dispatch: AgentRunBackendInputDispatch): Promise<AgentRunBackendInputDispatchResult> {
     if (dispatch.kind === "append_to_active_turn") {
       try {
-        return this.joinAgentTurn(dispatch);
+        return await this.joinRunningTurn(dispatch);
       } catch (error) {
         return this.dispatchFailed(error);
       }
@@ -189,8 +189,8 @@ export class AcpAgentRunBackend implements AgentRunBackend {
     return { forwarded: false, code: "RUNTIME_COMMAND_FAILED", message: `${this.input.launcher.agentLabel} could not accept this message: ${String(error)}`, turnId: null };
   }
 
-  private joinAgentTurn(dispatch: Extract<AgentRunBackendInputDispatch, { kind: "append_to_active_turn" }>): AgentRunBackendInputDispatchResult {
-    if (!this.active || !this.input.owner.session?.joinTurn(dispatch.turnId, buildAcpPromptBlocks(dispatch.message))) {
+  private async joinRunningTurn(dispatch: Extract<AgentRunBackendInputDispatch, { kind: "append_to_active_turn" }>): Promise<AgentRunBackendInputDispatchResult> {
+    if (!this.active || !(await this.input.owner.session?.joinTurn(dispatch.turnId, buildAcpPromptBlocks(dispatch.message)))) {
       return { forwarded: false, code: "ACP_TURN_NOT_ACCEPTING_INPUT", message: "The turn ended before it took this message.",
         turnId: null, undeliveredRetryAsStart: true };
     }

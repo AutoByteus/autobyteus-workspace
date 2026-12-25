@@ -1,0 +1,11 @@
+# command: pnpm -C autobyteus-web guard:localization-boundary
+# directory: 
+# commit: b308d48bb1
+# date: 2026-12-25T21:08:40Z
+# load: 12.17 10.57 11.07
+
+> autobyteus@1.5.21-beta.10 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+===== exit 0

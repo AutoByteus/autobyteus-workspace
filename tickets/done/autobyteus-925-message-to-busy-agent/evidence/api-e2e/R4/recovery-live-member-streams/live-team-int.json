@@ -1,0 +1,22 @@
+{
+  "case": "LIVE-TEAM-INT",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_60e37e02_92d6_48a8_a715_6bc2e5_e7c15e0cc73344dd8f3cdba3e73f8973",
+  "alpha": "agy_recovery_alpha_60e37e02_92d6_48a8_a715_6bc2e_17bda0f1a3d74934868680552d5023bb",
+  "previousAliveAtImmediateSend": true,
+  "previous": [
+    {
+      "pid": 53547,
+      "command": "agy --new-project --agent autobyteus-f4ee7868feb9a6a1 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "resumed": [
+    {
+      "pid": 53639,
+      "command": "agy --conversation 061dd0f8-eb04-4541-b9a4-5d3c5adaead3 --agent autobyteus-f4ee7868feb9a6a1 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "failures": [],
+  "recallText": "CODE-TI-5f6fe741\n",
+  "result": "Pass"
+}

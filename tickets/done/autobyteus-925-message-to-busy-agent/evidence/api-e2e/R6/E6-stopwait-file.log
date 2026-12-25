@@ -1,0 +1,506 @@
+# command: env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=2
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 (worktree may hold this round's uncommitted test file and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 26.83 23.13 17.78 }
+# date: 2026-12-25T18:42:37Z
+# case: E6-STOPWAIT
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:61847) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV
+Updated config file path to /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/.env
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mLoading environment from: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/.env
+◇ injected env (2) from ../../../../../../private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV
+DB DIRECTORY: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/db
+LOGS DIRECTORY: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/logs
+DOWNLOAD DIRECTORY: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/download
+MEMORY DIRECTORY: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mCreating temp workspace at: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/temp_workspace.
+Initialized TempWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'view_desktop'
+Successfully registered tool definition: 'click_on_desktop'
+Successfully registered tool definition: 'drag_on_desktop'
+Successfully registered tool definition: 'scroll_on_desktop'
+Successfully registered tool definition: 'type_on_desktop'
+Successfully registered tool definition: 'press_keys_on_desktop'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Desktop Control Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mAgent Definition created successfully with ID: stopwaitingmanager
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mAgent Definition created successfully with ID: stopwaitingmate
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mAgent Team Definition created successfully with ID: stopwaitingteam
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mCreated and registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mAGY compaction detection off for run stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mAgent websocket attached for run stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mCreated agent session ae100810-5f7f-4ff6-81e8-4edd1278ac91 for run stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+Agent WebSocket connected: session=ae100810-5f7f-4ff6-81e8-4edd1278ac91, run=stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mAgent websocket attached for run stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mCreated agent session 5d2f2e84-6563-4ac9-a85e-7c9415079262 for run stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+Agent WebSocket connected: session=5d2f2e84-6563-4ac9-a85e-7c9415079262, run=stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_72a4c449c2b74e17a052d1a5129920d3/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22mAGY Stop keeps the run and what waits for it[2m > [22mstarts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works[33m 4968[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAgent team websocket attached for team run stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mCreated agent session 9b82f625-fbb3-46a4-8246-10904266fb5d for run stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAgent Team WebSocket connected: session=9b82f625-fbb3-46a4-8246-10904266fb5d, run=stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAgent team websocket attached for team run stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mCreated agent session 8c4625af-d0dd-4e1f-bdc1-f8c8c8bd0fa0 for run stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAgent Team WebSocket connected: session=8c4625af-d0dd-4e1f-bdc1-f8c8c8bd0fa0, run=stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAGY compaction detection off for run stopwaitingmanager_6452dc0765224efbb7ac975c4f904347: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agent_teams/stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29/stopwaitingmanager_6452dc0765224efbb7ac975c4f904347/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agent_teams/stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29/stopwaitingmate_46d9a32210464114906dbb19bd21092c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mAGY compaction detection off for run stopwaitingmate_46d9a32210464114906dbb19bd21092c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agent_teams/stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29/stopwaitingmate_46d9a32210464114906dbb19bd21092c/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mkeeps a Team member's waiting messages, the user's and a teammate's
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agent_teams/stopwaitingteam_64f7bb4b149947aba36a5b8e5449bf29/stopwaitingmate_46d9a32210464114906dbb19bd21092c/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22mAGY Stop keeps the run and what waits for it[2m > [22mkeeps a Team member's waiting messages, the user's and a teammate's[33m 5811[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mAGY compaction detection off for run stopwaitingmanager_278947b752a44360a8044e768e5ee4f5: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_278947b752a44360a8044e768e5ee4f5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mAgent websocket attached for run stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mCreated agent session cba0a841-d31e-431a-80a8-771c847ad179 for run stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+Agent WebSocket connected: session=cba0a841-d31e-431a-80a8-771c847ad179, run=stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_278947b752a44360a8044e768e5ee4f5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mAgent websocket attached for run stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mCreated agent session 1320c0c1-1e85-4bb8-8fed-12499d8c2588 for run stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+Agent WebSocket connected: session=1320c0c1-1e85-4bb8-8fed-12499d8c2588, run=stopwaitingmanager_278947b752a44360a8044e768e5ee4f5
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2mleaves no program, and starts nothing, when the agent is ended right after a Stop
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_278947b752a44360a8044e768e5ee4f5/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22mAGY Stop keeps the run and what waits for it[2m > [22mleaves no program, and starts nothing, when the agent is ended right after a Stop[33m 5666[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mAGY compaction detection off for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mAgent websocket attached for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mCreated agent session ef3d5f8d-f794-4bad-8717-fe3775454aab for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+Agent WebSocket connected: session=ef3d5f8d-f794-4bad-8717-fe3775454aab, run=stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mAgent websocket attached for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mCreated agent session 18af5df8-5d01-413e-bd7f-8eee214650ff for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+Agent WebSocket connected: session=18af5df8-5d01-413e-bd7f-8eee214650ff, run=stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mAGY_PROGRAM_REOPEN_FAILED run=stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498: RuntimeNotSignedInStartError: Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mReusing registered workspace ID: agent_ws_9c9e2ec575b934086afc452b37124ae7843203b45bf6506f76d9c73e98240625
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mAGY compaction detection off for run stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it[2m > [22m[2msays why when the conversation cannot be opened again after a Stop, and works once that is put right
+[22m[39mMemory file missing: /private/tmp/api925r6/h.Zjy8jH/agy-stop-waiting-GsIMfV/memory/agents/stopwaitingmanager_1b254e8fbe9e4450814f26daa7dba498/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22mAGY Stop keeps the run and what waits for it[2m > [22msays why when the conversation cannot be opened again after a Stop, and works once that is put right[33m 2747[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session ef3d5f8d-f794-4bad-8717-fe3775454aab
+Agent WebSocket disconnected: ef3d5f8d-f794-4bad-8717-fe3775454aab
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session cba0a841-d31e-431a-80a8-771c847ad179
+Agent WebSocket disconnected: cba0a841-d31e-431a-80a8-771c847ad179
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session 9b82f625-fbb3-46a4-8246-10904266fb5d
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session ae100810-5f7f-4ff6-81e8-4edd1278ac91
+Agent WebSocket disconnected: ae100810-5f7f-4ff6-81e8-4edd1278ac91
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session 18af5df8-5d01-413e-bd7f-8eee214650ff
+Agent WebSocket disconnected: 18af5df8-5d01-413e-bd7f-8eee214650ff
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session 1320c0c1-1e85-4bb8-8fed-12499d8c2588
+Agent WebSocket disconnected: 1320c0c1-1e85-4bb8-8fed-12499d8c2588
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session 8c4625af-d0dd-4e1f-bdc1-f8c8c8bd0fa0
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts[2m > [22m[2mAGY Stop keeps the run and what waits for it
+[22m[39mClosed agent session 5d2f2e84-6563-4ac9-a85e-7c9415079262
+Agent WebSocket disconnected: 5d2f2e84-6563-4ac9-a85e-7c9415079262
+
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 19:42:38
+[2m   Duration [22m 31.68s[2m (transform 8.89s, setup 170ms, import 11.49s, tests 19.56s, environment 0ms)[22m
+
+===== exit 0

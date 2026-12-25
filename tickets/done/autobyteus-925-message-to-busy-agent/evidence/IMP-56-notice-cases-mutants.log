@@ -1,0 +1,26 @@
+# IMP-56: the notice cases, with the fix and with parts of it removed
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm exec vitest run agy-stop-keeps-the-run.test.ts
+#          skill-update-notice-service.integration.test.ts tool-list-update-service.integration.test.ts --maxWorkers=2
+# Sources: as committed in c03c382bc2; each variant puts one file back as in a9ce06a6b6, then it was restored (cmp)
+# macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-56
+
+## with-fix: the fix
+      Tests  75 passed (75)
+ Test Files  3 passed (3)
+
+## no-skill-service: the skill notice service
+      Tests  1 failed | 74 passed (75)
+ Test Files  1 failed | 2 passed (3)
+integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)
+
+## no-tool-list-service: the tool list service
+      Tests  1 failed | 74 passed (75)
+ Test Files  1 failed | 2 passed (3)
+integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)
+
+## no-flag-on-the-fact: the input admission state (no flag on the fact)
+      Tests  3 failed | 72 passed (75)
+ Test Files  3 failed (3)
+integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)
+integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)
+unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts > AGY Stop keeps the run > ends a message as interrupted, without an error, when the Stop comes before its text is written; the next follows

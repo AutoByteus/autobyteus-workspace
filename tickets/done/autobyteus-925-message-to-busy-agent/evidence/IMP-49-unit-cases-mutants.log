@@ -1,0 +1,26 @@
+# IMP-49: the unit cases of agy-stop-keeps-the-run.test.ts, with the fix and with parts of it removed
+# Command: env -i PATH HOME=<temp> pnpm exec vitest run tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts --maxWorkers=2
+# Sources: as committed in 277699671a; each variant puts one part back, then the files were restored (cmp)
+# Environment: macOS arm64, Node v22.23.1; Date: 2026-12-25; Check ID: IMP-49
+
+## With the fix
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts (21 tests) 647ms
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+
+## Variant no-fix: backend and agent-run.ts as in 73534c596d
+      Tests  5 failed | 16 passed (21)
+AGY Stop keeps the run > ends a message as interrupted, without an error, when the Stop comes before its text is written; the next follows
+AGY Terminate after a Stop: accepted only when no program is left > waits for the start's answer when asked after it is spawned
+AGY Terminate after a Stop: accepted only when no program is left > waits for the start's answer when asked before the new program is spawned
+AGY ending the agent while its conversation reopens > ends the message whose turn was starting as interrupted, without an error, when asked after it is spawned
+AGY ending the agent while its conversation reopens > ends the message whose turn was starting as interrupted, without an error, when asked before the new program is spawned
+
+## Variant no-agentrun-line: only the agent-run.ts line as before
+      Tests  1 failed | 20 passed (21)
+AGY Stop keeps the run > ends a message as interrupted, without an error, when the Stop comes before its text is written; the next follows
+
+## Variant no-cancelled-start: a release during the reopening answered as a failure
+      Tests  2 failed | 19 passed (21)
+AGY Terminate after a Stop: accepted only when no program is left > waits for the start's answer when asked after it is spawned
+AGY Terminate after a Stop: accepted only when no program is left > waits for the start's answer when asked before the new program is spawned

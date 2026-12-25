@@ -8,6 +8,7 @@ import { AutoByteusAgentRunBackend } from "../../../../../src/agent-execution/ba
 import { ClaudeAgentRunBackend } from "../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-backend.js";
 import { createAgentToolMcpRunSessionsStub, stubAgyAgentTools } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { stubAgyCapsuleSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../../helpers/agy-program-opener-stub.js";
 
 // The runtimes that take a new tool list from their next model call (REQ-002): AGY and Claude
 // re-list over the Agent Tools GET stream once the session is replaced; native swaps its tools.
@@ -29,7 +30,7 @@ describe("AGY applyDefinitionTools", () => {
     const process = { subscribe: () => () => undefined, onClose: () => () => undefined, stop: async () => undefined };
     const backend = new AgyAgentRunBackend({ runId: "run-agy", config: {
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini",
-    }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, { compactionDetection: false }, agentTools,
+    }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, noAgyReopen, { compactionDetection: false }, agentTools,
       stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     return { backend, runSessions: agentTools.runSessions };
   };
@@ -60,7 +61,7 @@ describe("AGY applyDefinitionTools", () => {
     const process = { subscribe: () => () => undefined, onClose: () => () => undefined, stop: async () => undefined };
     const backend = new AgyAgentRunBackend({ runId: "run-agy", config: {
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini",
-    }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, { compactionDetection: false }, agentTools,
+    }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, noAgyReopen, { compactionDetection: false }, agentTools,
       stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     expect(backend.getToolNames()).toEqual(["alpha", "search_memory"]);
 

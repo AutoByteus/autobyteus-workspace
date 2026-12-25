@@ -1,0 +1,9 @@
+# Reviewer probe, CRR-007 (TR-001): the waiting message when the user ends the agent while its conversation reopens
+# Probe: probes/review-agy-terminate-message.spec.ts, copied into autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/ for the run, then removed
+# Command: env -i PATH HOME TMPDIR pnpm exec vitest run <the copy> --maxWorkers=2; real AgentRun and backend, fake agy program and opener
+# Commit: 01f3dca144; macOS arm64, Node v22.23.1; 2026-12-25
+# Look for: the REVIEW line: the end is accepted and nothing is left, but the message fails with the internal protocol text
+REVIEW {"end":{"accepted":true},"failures":[{"text":"waits","kind":"failed","message":"Provider rejected input after publishing a canonical turn start."}],"sent":["long job"],"nothingLeft":true}
+ ✓ tests/unit/agent-execution/backends/antigravity/zz-review-crr007.test.ts (1 test) 107ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
