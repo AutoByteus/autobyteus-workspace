@@ -16,7 +16,7 @@
         data-testid="application-required-extensions-check-again"
         class="inline-flex items-center rounded-md border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 [@media(pointer:coarse)]:h-11"
         :disabled="required.checking"
-        @click="required.checkAgain()"
+        @click="checkAgain"
       >
         {{ required.checking ? $t(`${KEY}.checking`) : $t(`${KEY}.checkAgain`) }}
       </button>
@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, nextTick, toRef } from 'vue'
 import { useApplicationRequiredExtensions } from '~/composables/useApplicationRequiredExtensions'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -61,4 +61,18 @@ const notice = computed(() => buildRequiredExtensionsNotice({
   locale: String(resolvedLocale.value ?? 'en'),
   t: $t,
 }))
+
+/**
+ * "Check again" is disabled while it reads and can remove the whole notice; either way the browser drops the focus. It
+ * is put back, so a keyboard user stays where they were and Esc still closes the panel around the notice.
+ */
+const checkAgain = async (event: Event): Promise<void> => {
+  const button = event.currentTarget as HTMLButtonElement
+  const panel = button.closest<HTMLElement>('[role="dialog"]')
+  await required.checkAgain()
+  await nextTick()
+  if (document.activeElement && document.activeElement !== document.body) return
+  if (button.isConnected) button.focus()
+  else panel?.focus()
+}
 </script>

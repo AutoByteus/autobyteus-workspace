@@ -67,6 +67,37 @@ describe('ApplicationRequiredExtensionsNotice', () => {
     expect(wrapper.find('a').exists()).toBe(false)
   })
 
+  it('keeps the keyboard where it was on Check again, so Esc still closes the panel around it', async () => {
+    const panel = document.createElement('div')
+    panel.setAttribute('role', 'dialog')
+    panel.tabIndex = -1
+    document.body.appendChild(panel)
+    fetchMock.mockResolvedValueOnce(answer('off'))
+    const wrapper = mount(ApplicationRequiredExtensionsNotice, {
+      attachTo: panel.appendChild(document.createElement('div')),
+      props: { applicationId: 'computer-desk', appName: 'Computer Desk', nodeName: null, linksToSettings: true },
+      global: { stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } },
+    })
+    await flushPromises()
+    const press = async (response: Response): Promise<void> => {
+      const button = wrapper.get(checkAgain).element as HTMLButtonElement
+      button.focus()
+      fetchMock.mockResolvedValueOnce(response)
+      button.click()
+      button.blur() // as a browser does when the focused button is disabled
+      await flushPromises()
+    }
+
+    await press(answer('off'))
+    expect(document.activeElement).toBe(wrapper.get(checkAgain).element)
+
+    await press(answer('ready'))
+    expect(wrapper.find(notice).exists()).toBe(false)
+    expect(document.activeElement).toBe(panel)
+    wrapper.unmount()
+    panel.remove()
+  })
+
   it('reads again on Check again: busy meanwhile, a failure keeps the notice and says so, ready removes it', async () => {
     fetchMock.mockResolvedValueOnce(answer('off'))
     const wrapper = await render()
