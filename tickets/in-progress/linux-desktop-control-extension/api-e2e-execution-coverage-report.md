@@ -3,20 +3,14 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-004`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-005`
 - Test progress log (when used): `api-e2e-test-progress.md`
-- Round and trigger: round 4, `/code_reviewer` source review CRR-007 Pass of IR-004 (Desktop Control is contract version
-  6, design SR-006; delivery had blocked on DR-001 because autobyteus-834 released version 5)
-- Prior round reviewed: round 3, `API-REV-003` (`Pass`, 95%)
-- Base merged since the prior round: `Yes`, core `6efea588d4` (`origin/personal` `674938a23c`); extensions `72e6baf`
-  (`origin/main` `b3ec7c6`, then the card's status line in Chinese)
-- Deviations from the investigation's plan, and why:
-  - API-V08 planned "try to install": the card of an unsupported version has no Install button, which is the only way a
-    user installs, so there is nothing to try.
-  - API-V13 (the card in Chinese) was added during the run, with its reality check: that line is the one extension
-    behavior that changed since round 3.
-  - API-V09: the merged build was put in place of the installed beta.5 AppImage by hand. The released app's updater
-    takes only release-signed builds, and this build is not released. Round 3's API-V05 ran the updater itself.
+- Round and trigger: round 5, `/code_reviewer` source review CRR-009 Pass of IR-005 (Desktop Control is contract version 7
+  after autobyteus-945 released 6). The release waits for this round, which covers the delta only (DEC-013)
+- Prior round reviewed: round 4, `API-REV-004` (`Pass`, 95%)
+- Base merged since the prior round: `Yes`, core `118d3ddc72` (`origin/personal` `19397e0ec8`); extensions `426a2e4`
+  (`origin/main` `3dc7559`)
+- Deviations from the investigation's plan, and why: none. API-V15's `Started` row was not written before the run.
 - Evidence folder (absolute path; the handoff message gives the commit that holds it):
   `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/evidence`
 
@@ -26,38 +20,39 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: `Not needed for this round`: API/E2E changed no durable test. Since the test
-  review of round 3 (`b01742bebb`) one line of API-D01 changed (contract version 5 to 6), implementation's, inside source
-  review CRR-007.
+- Proportional test-code review decision: `Not needed for this round`: API/E2E changed no durable test. The test lines
+  the merge changed are implementation's, inside source review CRR-009.
 
 ## Tested Builds And Environments
 
-Product code is core `6efea588d4` (built at `02394a435c`; only ticket documents differ), extensions `72e6baf`, agents
-`f0de009`. Later core commits hold ticket documents and evidence only. Nothing ran on the user's desktop, against his
-running application, or against his Docker nodes, and no app file was written into his applications folder.
+Product code is core `118d3ddc72` (the server rebuilt at HEAD `fbea09a997`, which adds ticket documents only), extensions
+`426a2e4`, agents `f0de009`. Nothing ran on the user's desktop, against his running application, or against his Docker
+nodes, and no app file was written into his applications folder.
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
-| ENV-7 | all three (round 4) | QEMU/KVM virtual machine: Ubuntu 26.04.1, GDM, GNOME Shell 50.1 on Wayland, xdg-desktop-portal-gnome 50.0, one virtual screen 1280x800 | The **published** `1.5.21-beta.5` AppImage, installed by its own installer (sha256 `89db8beb…`, equals its release record); then the merged build as `1.5.21-beta.99` (sha256 `88126511…`) in its place, over the same data | Catalog signed with a throwaway key: four published packages byte for byte, Shared File System 1.0.0 (`22ccff7a…`) and Desktop Control 1.0.0 (`3e6a5b3f…`) packed from a fresh clone of `72e6baf`; Computer Use Operator on Codex App Server, GPT-6.1 Terra |
-| ENV-8 | core `02394a435c` | This computer, `env -i`, temporary `HOME` | Vitest | For API-R07 only |
-| ENV-3, ENV-5, ENV-6 | round 3 (`62359603f4`, `1b917e5`) | Headless GNOME in Docker; the virtual machine; Ubuntu 24.04 | As recorded in round 3 | For the reused rows |
+| ENV-9 | core `118d3ddc72`, extensions `426a2e4` | GNOME on Wayland test desktop in a Docker container, one screen 1280x800, real desktop portal | The merged built server on Node 22.23.2; web client in headless Chrome; Computer Use Operator in a team on the AutoByteus runtime with a scripted stand-in model | Signed throwaway catalog (today's published entries plus Desktop Control at 7, packed from a fresh clone); `/.dockerenv` removed |
+| ENV-10 | released `v1.5.21-beta.7` | The same container desktop | The **published** x64 AppImage (sha256 `83da6698…`, equals its release record), unpacked and run with `--no-sandbox`, its own server and home | The same catalog |
+| ENV-7, ENV-8, ENV-3, ENV-5, ENV-6 | rounds 3 and 4 | Virtual machine, headless GNOME in Docker, Ubuntu 24.04 | As recorded in those rounds | For the reused rows |
 
 ## Cases
 
-Round 4's cases come first. The rows after them ran in earlier rounds and stand on their recorded results: the session
-program, the extension's page, the live suite and the desktop app's code are unchanged, and the ticket's core change is
-the same outside the version number and the places both sides changed.
+Round 5's cases come first. The rows after them stand on their recorded results: the session program, the extension's
+page, the live suite and the desktop app's own code are unchanged, and the released apps of round 4 do not change.
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-R06 | all | Recorded results on `6efea588d4` / `72e6baf` | Implementation's merge rerun plan: IMP-19 gates, IMP-20 server, web, e2e (with D01, D02, R02, R03), IMP-23 extensions, IMP-21, IMP-25, IMP-26 | — | Pass | `IMP-19-merge-gates.log`, `IMP-20-rerun-after-merge.log`, `IMP-23-extensions-merge-tests-pack.log`, `IMP-21-*.log`, `IMP-25-*.log`, `IMP-26-*` | 211 of 211; D01 6 of 6; every step of IMP-20 passed | Reused: no file outside the ticket folder changed since. Setup failures on first tries are listed in IMP-20 |
+| API-R08 | all | Implementation's merge rerun plan, on the commit under test | IMP-27 gates; IMP-28 unit and architecture 109, API-D01 6, signed catalog 7, `CEL-01`; IMP-29 extensions 242 and packs; IMP-30 parsers; IMP-31, IMP-32 Remove while Off; IMP-33 card | — | Pass | `IMP-27-*` to `IMP-33-*` | `production errors: 0`; `Tests  109 passed`; `# fail 0`; `page errors: 0` | Reused: each log names `118d3ddc72` / `426a2e4`. `CEL-01` passed twice after one failed server start, cause unknown |
+| API-V14 | UC-001; AC-011 (older node), DEC-012 | The released beta.7 app | Run the published AppImage; open Settings → Extensions on a catalog that offers version 7; ask its server to install | ENV-10 | Pass | `API-V14-beta7-refuses-version7.log`, `API-V14-beta7-card.png` | `Needs a newer AutoByteus`, no button, `EXTENSION_NOT_AVAILABLE`; six other cards keep Install; nothing written | Most users will be on beta.7 when the entry goes out |
+| API-V15 | UC-002, 003, 006; AC-001, 002; AC-005 passing through | Merged server, real package, real portal, real agent run | Install; Allow in GNOME's window; the Operator looks, clicks, types; node restart; again; Off and restart; On; Off, restart, Remove before anything listed the extension | ENV-9 | Pass | `API-V15-merged-node-journey.log`, `API-V15-*.png` | After the restart `start: starting / allowed / started`, no permission window, `AFTER-RESTART` typed; Off: no start, agent told it is not on; after Remove app file absent, grants `[]`, folder gone | Stand-in model: the model choosing what to do is not under test |
+| API-R06 | all | Recorded results on `6efea588d4` / `72e6baf` | Implementation's merge rerun plan: IMP-19 gates, IMP-20 server, web, e2e (with D01, D02, R02, R03), IMP-23 extensions, IMP-21, IMP-25, IMP-26 | — | Pass | `IMP-19-merge-gates.log`, `IMP-20-rerun-after-merge.log`, `IMP-23-extensions-merge-tests-pack.log`, `IMP-21-*.log`, `IMP-25-*.log`, `IMP-26-*` | 211 of 211; D01 6 of 6; every step of IMP-20 passed | Round 4, on `6efea588d4`. For what the merge touched, R08 replaces it |
 | API-R07 | REQ-001 | The other incoming tests on changed code | The six base test files that build an Extension Manager or mock the composition | ENV-8 | Pass | `API-R07-incoming-tests-round4.log` | `Tests  45 passed (45)` | |
-| API-V08 | UC-001; AC-011 (older node), DEC-012 | The released beta.5 app | Install the published AppImage; open Settings → Extensions on a catalog that offers version 6 | ENV-7 | Pass | `API-V08-beta5-older-node-round4.log`, `API-V08-beta5-desktop-control-card-round4.png`, `API-V08-beta5-version-round4.png` | `Needs a newer AutoByteus`, no Install; the other five installable; no extension folder | Closes "a running beta was not tried" |
-| API-V09 | UC-006 (Shared File System, passing through) | Merged installed app, the real mount helper | On beta.5: install, share a folder with the page's own `sudo` command. Merged build: Turn off, quit, start, Remove | ENV-7 | Pass | `API-V09-sfs-remove-off-round4.log`, `API-V09-*.png` | `unlink photos` at 23:26:33 during Remove; `extensions/: state.json`; `keep.txt` unchanged | File server stood in for (0.3.0 is unreleased). The one-time setup stays, as the dialog says |
-| API-V10 | UC-001 to 003, UC-006; AC-001, 002, 003, 008 | Merged installed app, the whole journey | Install from the card; Allow in GNOME's window; the Operator presses and types; quit and start; it presses again; Off; Remove | ENV-7 | Pass | `API-V10-merged-journey-round4.log`, `API-V10-*.png` | Permission window in 0 of 1049 and 0 of 838 screen samples; after Remove no grant, record, app file or folder | Reruns V01, V03 and V07 on the merged build |
-| API-V11 | UC-006 (other extensions, passing through) | Merged installed app, the published packages | Voice Input, Computer Engine (real download and VM), Tailscale, Your VPN: install, Off, restart, Remove | ENV-7 | Pass | `API-V11-published-extensions-remove-round4.log`, `API-V11-*.png` | `state.json {}`, no extension folder, 0 qemu processes | Not signed in, no VPN, no voice model, no computer started |
-| API-V12 | UC-006; REQ-008 | Quit while a session is held | The Operator acts; Ctrl+Q 19 s later | ENV-7 | Pass | `API-V12-quit-while-held-round4.log`, `API-V12-*.png` | 1 s after quit: app 0, session programs 0, sharing sign gone | |
-| API-V13 | UC-001, 002; AC-001, 003; extensions `72e6baf` | The card's status line in Chinese | Language set to Simplified Chinese; install, Allow, one look by the Operator, Stop, Off, Remove | ENV-7 | Pass | `API-V13-card-in-chinese-round4.log`, `API-V13-zh-*.png` | Six states read in Chinese; no line while Off | The two "unavailable" lines cannot be produced on this desktop (IMP-25 read one) |
+| API-V08 | UC-001; AC-011 (older node), DEC-012 | The released beta.5 app | Install the published AppImage; open Settings → Extensions on a catalog that offers version 6 | ENV-7 | Pass | `API-V08-beta5-older-node-round4.log`, `API-V08-beta5-desktop-control-card-round4.png`, `API-V08-beta5-version-round4.png` | `Needs a newer AutoByteus`, no Install; the other five installable; no extension folder | Round 4. A released app does not change |
+| API-V09 | UC-006 (Shared File System, passing through) | Merged installed app, the real mount helper | On beta.5: install, share a folder with the page's own `sudo` command. Merged build: Turn off, quit, start, Remove | ENV-7 | Pass | `API-V09-sfs-remove-off-round4.log`, `API-V09-*.png` | `unlink photos` at 23:26:33 during Remove; `extensions/: state.json`; `keep.txt` unchanged | Round 4. Remove of an Off Shared File System over the merged code: IMP-32 |
+| API-V10 | UC-001 to 003, UC-006; AC-001, 002, 003, 008 | Merged installed app, the whole journey | Install from the card; Allow in GNOME's window; the Operator presses and types; quit and start; it presses again; Off; Remove | ENV-7 | Pass | `API-V10-merged-journey-round4.log`, `API-V10-*.png` | Permission window in 0 of 1049 and 0 of 838 screen samples; after Remove no grant, record, app file or folder | Round 4. The start pass changed since: V15 reruns restart and Remove; the desktop app is unchanged |
+| API-V11 | UC-006 (other extensions, passing through) | Merged installed app, the published packages | Voice Input, Computer Engine (real download and VM), Tailscale, Your VPN: install, Off, restart, Remove | ENV-7 | Pass | `API-V11-published-extensions-remove-round4.log`, `API-V11-*.png` | `state.json {}`, no extension folder, 0 qemu processes | Round 4. The merge changed starts, not what Remove does to these packages |
+| API-V12 | UC-006; REQ-008 | Quit while a session is held | The Operator acts; Ctrl+Q 19 s later | ENV-7 | Pass | `API-V12-quit-while-held-round4.log`, `API-V12-*.png` | 1 s after quit: app 0, session programs 0, sharing sign gone | Round 4. Desktop app unchanged |
+| API-V13 | UC-001, 002; AC-001, 003; extensions `72e6baf` | The card's status line in Chinese | Language set to Simplified Chinese; install, Allow, one look by the Operator, Stop, Off, Remove | ENV-7 | Pass | `API-V13-card-in-chinese-round4.log`, `API-V13-zh-*.png` | Six states read in Chinese; no line while Off | Round 4. The base changed the card component; IMP-33 rendered this card again in both languages |
 | API-R01 | all | Recorded results | IMP-14 to IMP-18 | — | Pass | `IMP-16-live-suite.log`, `IMP-18-*.log`, `IMP-14-app-id-live-before.log` | 22 of 22 live cases | Round 3; the live suite is unchanged. IMP-18 is replaced by IMP-23 |
 | API-R02 | REQ-001, 005 | Server integration | Round 1 run | — | Pass | `API-R02-integration.log` | `22 passed` | Rerun after the merge in IMP-20 |
 | API-R03 | REQ-001 | Server e2e | Round 1 run | — | Pass | `API-R03-*.log` | `exit=0` | Rerun after the merge in IMP-20 |
@@ -96,69 +91,66 @@ the same outside the version number and the places both sides changed.
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | V10, V13, V01, E01, E09, P08 | Proven | |
-| AC-002 | Yes | V02, V05, V10, E02, IMP-16 | Proven, but for its last part | **Only the user:** "once on the user's desktop". Tried: every other part on a real login session in a virtual machine |
-| AC-003 | Yes | E03, V03, V10, P03, P04, IMP-16 | Proven | |
+| AC-001 | Yes | V15, V10, V13, V01, E01, E09, P08 | Proven | |
+| AC-002 | Yes | V15 (on the merged start pass), V02, V05, V10, E02, IMP-16 | Proven, but for its last part | **Only the user:** once on his desktop, after the release (DEC-013). Every other part passed on a test desktop or a real login session in a virtual machine |
+| AC-003 | Yes | V15, E03, V03, V10, P03, P04, IMP-16 | Proven | |
 | AC-004 | Yes | E08, IMP-16 | Proven | |
-| AC-005 | Yes | D01, D02, R02 (rerun in IMP-20) | Proven | |
+| AC-005 | Yes | D01 (rerun in IMP-28), D02, R02, V15 (Off) | Proven | |
 | AC-006 | Yes | V04, E04, E07, IMP-16 | Proven | |
-| AC-007 | Yes | (V04) | Only The User Can Check | A real lock with a password on a virtual desktop passed, held and mid-turn. The approved verification names his desktop, with him |
-| AC-008 | Yes | E05, V07, V10, IMP-16 | Proven | |
+| AC-007 | Yes | (V04) | Only The User Can Check | A real lock with a password on a virtual desktop passed, held and mid-turn. His check comes after the release (DEC-013) |
+| AC-008 | Yes | V15 (Remove while never loaded), E05, V07, V10, IMP-16 | Proven | |
 | AC-009 | Yes | E05, V01, D01, IMP-16 | Proven | |
-| AC-010 | Yes | (V03, V10) | Only The User Can Check | The Operator completed click-and-type tasks in the installed app on a virtual desktop. The approved verification names his desktop, with him |
-| AC-011 | Yes | V08 (its older-node sentence) | Not Proven | **Delivery-owned** (REQ-013): after the releases, on isolated nodes. V08 shows the sentence "a node on an older version shows Needs a newer AutoByteus" on the released beta.5 with a test catalog. Not part of this score |
+| AC-010 | Yes | (V03, V10) | Only The User Can Check | The Operator completed click-and-type tasks in the installed app on a virtual desktop. His check comes after the release (DEC-013) |
+| AC-011 | Yes | V14, V08 (its older-node sentence) | Not Proven | **Delivery-owned** (REQ-013): after the releases, on isolated nodes. V14 and V08 show "a node on an older version shows Needs a newer AutoByteus" on the released beta.7 and beta.5 with a test catalog. Not part of this score |
 
 ## Validation Confidence Scorecard (Mandatory)
 
-Post-repository means after the reused results (R06) and R07, before the installed-app cases of this round.
+Post-repository means after the reused results (R08), before this round's two journeys.
 
 | Confidence Category | Post-Repository | Final | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 80% | 95% | Every criterion that can be proven here is, the older-node refusal included | AC-002's last part, AC-007 and AC-010 are the user's; AC-011 is delivery's | The user's check |
-| Changed-boundary execution directness | 75% | 95% | Released beta.5 and the merged build as installed apps, real portal, real mount helper | Virtual hardware | His computer |
-| Cross-boundary integration realism and mock gap | 75% | 95% | The whole chain with a real model on the merged build; five published or new packages through the real node | Claude, Grok and AGY models did not open a picture (round 3) | A test vault |
-| Environment, configuration, identity, and fixture fidelity | 75% | 95% | Published app, real installer, login, app grid, restarts | Test catalog and key; the merged build put in place by hand; a stand-in file server | The published beta (delivery) |
-| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | Refusal by an older node, quit while held, Off, Remove of Off parts, restarts; lock, stop, update and screen changes from round 3 | FU-011; FU-012 | — |
-| User-surface, browser, and desktop-shell confidence | 75% | 95% | Cards, dialogs and GNOME's window in the installed app, in English and Chinese | Physical screens | His computer |
-| Durable regression coverage quality and relevance | 95% | 95% | The merge's behavior is in the existing tests (version 6, Remove of an Off part); D01, D02 | Restarts, reboot, a real update and the installed-app journeys are manual (`TESTING.md`) | — |
+| Requirement and acceptance-criteria proof | 85% | 95% | AC-002's restart shown again over the new start code; the older-node sentence on beta.7 | AC-002's last part, AC-007 and AC-010 are the user's; AC-011 is delivery's | The user's check |
+| Changed-boundary execution directness | 75% | 95% | Real package on the merged server with a real portal; the running beta.7 | The server was started directly, not by the packaged app | The published beta (delivery) |
+| Cross-boundary integration realism and mock gap | 80% | 95% | Agent run → tool → node → part → session program → portal | The model is scripted; real models ran in rounds 3 and 4 on the same tool path | — |
+| Environment, configuration, identity, and fixture fidelity | 80% | 95% | Published AppImage, real GNOME portal, today's published catalog entries | Test catalog and key; container desktop (a virtual machine in round 4, the desktop app unchanged since) | The published beta (delivery) |
+| Failure, edge-case, lifecycle, and recovery evidence | 85% | 95% | Restart, Off across a restart, On again, Remove of a part never loaded, older-app refusal | FU-011; FU-012; one unexplained `CEL-01` server start | — |
+| User-surface, browser, and desktop-shell confidence | 85% | 95% | The card at version 7, on beta.7, and GNOME's window | Physical screens | His computer |
+| Durable regression coverage quality and relevance | 95% | 95% | The version boundary, Remove of an Off part and the start pass have durable tests | No durable test joins a real restart with this part (manual, `TESTING.md`) | — |
 
-- Overall post-repository confidence: 81%
+- Overall post-repository confidence: 84%
 - Overall final confidence: 95%
 - Calculation method: simple average of the seven categories
 - Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes` (AC-011 is delivery's)
 - Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `Yes`
-- Confidence-limiting residual risks: the user's own computer (physical screens and GPU); FU-011; the base has moved again
-  and is not merged here (Notes)
+- Confidence-limiting residual risks: the user's own computer (physical screens and GPU); FU-011; the packaged build of
+  the merged code is first produced by the release
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (executed)
-- Execution mode: `Project Desktop Validation` + `Lifecycle`, on a virtual desktop
-- Confidence gap or residual risk it addresses, and the expected gain: what the reused repository results cannot show: a
-  running older app refusing version 6, the merged installed app, Remove with the mount helper installed, other
-  published extensions on the merged node
-- Browser validation needed, and why or why not: no; the web card was checked in Chrome by IMP-26 and here in the app
+- Execution mode: `Project Desktop Validation` + `Lifecycle`, on a test desktop in a container
+- Confidence gap or residual risk it addresses, and the expected gain: the rewritten start pass with the real part
+  across a restart (no test on this commit joins them), and a running beta.7 refusing the package
+- Browser validation needed, and why or why not: only as the node's web client inside the journey
 - If `Not Required`: —
 - If `Blocked`: —
 
 ## Desktop Application Validation (When Applicable)
 
-- Approach executed, and any deviation from the investigation's plan: the published beta.5 installed by its own
-  installer on the virtual desktop, then the merged build in its place; driven through the machine's screen, keyboard
-  and mouse
-- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: V08, V11, V13 (pages);
-  V09, V10, V12 (node, helper, portal and lifecycle)
+- Approach executed, and any deviation from the investigation's plan: as planned; the desktop app's code is unchanged,
+  so the merged build was not packaged again
+- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: V14 (released app);
+  V15 (server, portal and lifecycle)
 - Effect on any already-running desktop application: `None`
 - Behavior not directly proven and its confidence consequence: physical hardware; the published release of this change
 
 ## Persisted-Data Transition Checks (When Applicable)
 
 - Approved persisted-data decision: `Not Affected`
-- Representative existing data used: beta.5's data folder with Shared File System installed and sharing
+- Representative existing data used: the permission and app file written before the node restart
 - Approved transition followed without an unnecessary migration: `Yes`
-- Cases proving the direct-use, discard/rebuild, or migration outcome: V09 (the merged build reads it and serves the
-  share again with no step)
+- Cases proving the direct-use, discard/rebuild, or migration outcome: V15 (the restarted node reads them)
 - Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
 - Residual untested persisted-data risk: none for this change
 
@@ -184,20 +176,19 @@ The ticket's durable coverage (`autobyteus-server-ts/tests/e2e/desktop-control/d
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
-| The user's desktop | QEMU/KVM virtual desktop | Only he may be asked or operated on | Physical GPU and screens, his settings |
-| Extension catalog | Served in the machine, signed with a throwaway key, through the release's own developer override | Version 6 is not published | None for this behavior |
-| The release of this change | Merged build with build-only trust, put in place of the installed AppImage | Not released; the released updater takes only release-signed builds | The real beta-to-beta update of this build (delivery) |
-| The file server 0.3.0 | A stand-in program named by `AUTOBYTEUS_FILE_SERVER_PROGRAM_URL` | autobyteus-834's program is not released; a real install downloads nothing | Serving files is not exercised; the helper, sudo rule and part are real |
+| The user's desktop | A GNOME test desktop in a container | Only he may be asked or operated on | Physical GPU and screens, his settings |
+| Extension catalog | Served in the container, signed with a throwaway key, through the release's own developer override | Version 7 is not published | None for this behavior |
+| The model | A scripted LM Studio stand-in | No login or key needed for this delta | The model's own choices are not tested |
+| A computer, for the node | The container's `/.dockerenv` removed | The extension is rightly not offered in Docker | None |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| Virtual machine (`/var/tmp/ab60-vm-round2`, 11 GB) | Yes | Powered off; its sudo file restored; the pre-round disk snapshot deleted; folder `0700`, image `0600`; kept for a further round, to delete when the ticket is done | No QEMU process |
-| Codex's log database inside the machine | Yes | Shredded. It held 31 token-like (JWT) strings from the agent runs there, in an image other accounts on this computer could read. **This corrects round 3's note** that the machine held no copy of the login: it held no `auth.json`, but did hold these | No token-like string left in the guest's files; freed blocks may remain in the now owner-only image until it is deleted |
-| Codex login link in the machine's read-only share | Yes | Link removed | The user's `auth.json` has one link |
-| Build folder with disposable keys (16 GB), image `ab60-r4-builder:run`, temporary folders in scratch and `/tmp` | Yes | Removed | Gone; only the user's two containers run, untouched. `ab60-gnome-lab` predates my work and was left |
-| Machine scripts | Yes | Kept in `evidence/API-V-vm-scripts/`, the build script in `evidence/API-V-round4-build.sh.txt` | — |
+| Container `ab60-journey`, image `ab60-e2e:run`, web client on 3650 | Yes | Removed, removed, stopped | Only the user's two containers run; ports free |
+| Downloaded beta.7 AppImage, fresh extensions clone, published catalog copy | Yes | Removed | Gone |
+| Round 5 scripts | Yes | Kept in `evidence/API-V-round5-scripts/` | — |
+| Virtual machine of rounds 2 to 4 (`/var/tmp/ab60-vm-round2`, 11 GB, powered off, owner-only) | Yes | Not used in this round; kept in case a fix is needed after the user's check | **To delete when the ticket closes** |
 
 ## Preliminary Classification (On `Fail`)
 
@@ -207,21 +198,15 @@ Not applicable.
 
 - Result: `Pass`
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: not proven: AC-011
-  (delivery-owned). User only: the last part of AC-002, AC-007, AC-010
+  (delivery-owned). User only, after the release (DEC-013): the last part of AC-002, AC-007, AC-010
 - Evidence decisions requested: `None`
 - Preliminary classification and recommended owner: —
-- Next recipient from `get_handoff_rules`: `/code_reviewer`
+- Next recipient from `get_handoff_rules`: no rule fits a Large/High Pass without a test change; the result goes back
+  to the caller, `/code_reviewer`
 - Notes:
-  - For delivery: `origin/personal` was at `427c1c59b9` on 2026-12-25 and is not merged here. It merges without a
-    conflict and supports contract versions 1 to 5, so 6 is free on it. Both sides changed only `GLOSSARY.md` and
-    `autobyteus-server-ts/docs/modules/README.md`; it changes nothing under the server's `src/extensions`. The unmerged
-    autobyteus-945 also uses 6: check the number again before the merge.
-  - For delivery: released betas refuse version 6 (seen on beta.5), so the catalog entry goes out only after the beta
-    that has it. AC-011 and REQ-013 are delivery's; the user-only parts above go to the user.
-  - Shared File System's Remove (the review's second item): listing the Extensions page loads every installed part, Off
-    ones too, on the base code as well. So in the app, Remove already stopped that part before this ticket; its
-    load-before-stop matters only when nothing has listed the extensions since the node started. The helper's `unlink`
-    of a missing link succeeds.
-  - Not run: Remove of an Off Shared File System that is connected to another computer's folder. Read in the code: a part
-    that never started holds no live connection, so nothing is unmounted.
-  - FU-009 (extended): seen again on the merged base. FU-011 and FU-012 are unchanged; no look failed this round.
+  - For delivery: released betas up to beta.7 refuse version 7 (seen on beta.7 and beta.5), so the catalog entry goes
+    out only after the beta that has it. AC-011 and REQ-013 are delivery's.
+  - For delivery: CR-005 (two document lines still say 6) is delivery's to correct; check the number 7 is still free
+    right before the merge.
+  - For delivery: the virtual machine folder above can be deleted when the ticket closes.
+  - FU-009, FU-011, FU-012 unchanged; no look failed in this round.

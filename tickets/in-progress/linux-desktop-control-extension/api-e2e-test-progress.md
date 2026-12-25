@@ -119,3 +119,9 @@
 | 2026-12-25 01:01 | API-V13 | Started | | Chinese card on the merged installed app |
 | 2026-12-25 01:05 | API-V13 | Completed | Pass | six card states in Chinese on the installed app; removed afterwards; codex link removed |
 | 2026-12-25 01:10 | report | Checkpoint | | report, revision record, investigation note written; next commit, reflection, handoff |
+| 2026-12-25 05:47 | API-R08 | Started | | implementation IMP-27..33, checking headers and lines |
+| 2026-12-25 05:47 | API-R08 | Completed | Pass | IMP-27 to IMP-33 logs name 118d3ddc72 / 426a2e4 and show their pass lines |
+| 2026-12-25 05:50 | API-V15 | Completed | Pass | install, Allow, agent acts, restart, acts with no prompt, Off+restart, On, Remove while never loaded (Started row not written before the run) |
+| 2026-12-25 05:50 | API-V14 | Started | | published beta.7 AppImage in the test desktop |
+| 2026-12-25 05:52 | API-V14 | Completed | Pass | beta.7 running app: Needs a newer AutoByteus, no Install, server refuses; six published cards unchanged |
+| 2026-12-25 05:53 | report | Checkpoint | | report, revision record, investigation header written; next commit, secret gate, handoff |

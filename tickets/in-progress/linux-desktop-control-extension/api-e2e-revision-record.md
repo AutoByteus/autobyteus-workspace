@@ -130,3 +130,30 @@ None open from round 3.
   AC-011 is delivery's (its older-node sentence is now shown on beta.5); `origin/personal` `427c1c59b9` is not merged
   here; autobyteus-945 also uses contract version 6; an Off Shared File System with a connection was read, not run;
   FU-011, FU-012
+
+### API-REV-005 — Contract version 7 on the merged base
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md`, round 7
+- Triggering finding or case IDs: none failing; autobyteus-945 released contract version 6 in beta.7
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-006
+  (DEC-012, DEC-013), ARCH-REV-004, IR-005, CRR-009, DR-002
+- Why this revision was recorded: completed round 5 (delta only; the release waits)
+- Coverage decisions or durable test paths changed: none
+- Cases added, changed, removed, or rechecked: new R08, V14, V15; one case dropped at its reality check (a call before
+  `start()`); earlier cases stand
+- Commands, environment, fixture, or broader-validation delta: the merged built server in the container test desktop
+  with a real portal; the published beta.7 AppImage in the same desktop; today's published catalog plus version 7
+
+#### Prior Failure Resolution
+
+None open from round 4.
+
+- Canonical artifacts and sections updated: investigation (round 5 delta, group pick, planned cases, reality checks),
+  execution report (rewritten for round 5), progress log, this record
+- Prior result and confidence: `Pass`, 95%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: —
+- Remaining risks, blocked evidence, or untested scope: AC-007, AC-010 and the last part of AC-002 are the user's, after
+  the release; AC-011 is delivery's (its older-node sentence is now shown on beta.7); the packaged build of the merged
+  code is first produced by the release; FU-011, FU-012
