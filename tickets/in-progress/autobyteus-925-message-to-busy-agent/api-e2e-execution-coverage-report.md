@@ -3,15 +3,23 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-005`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-006`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 5; source review round 8 passes (`CRR-009`) on `IR-007`. It carries `IR-006` (`TR-001`: ending
-  the agent while its conversation reopens shows no error) and `IR-007` (`CR-005`: a skill or tool list notice cut off
-  that way is still told). The test-code review (`CRR-007`) left `TR-002` and `TR-003` to me and asked for a
-  "no `ERROR` frame" check and a repeat of `J4-TERM`
-- Prior round reviewed: 4 (`API-REV-004`, `Pass`; its test-code review returned `TR-001` to `TR-003`)
-- Base merged since the prior round: `No`
+- Round and trigger: 6; source review round 10 passes (`CRR-012`) on `IR-009` and `IR-010` (`REQ-012`, `AC-017`,
+  SR-015, SR-016), after the base merge `IR-008`. It asks for `AC-017` in the app with a real account, a run on the
+  merged tree, and the unsteady first case of my `agy-stop-waiting-messages` suite (`IMP-69`, `FU-021`)
+- Prior round reviewed: 5 (`API-REV-005`, `Pass`; its test-code review passed, `CRR-010`)
+- Base merged since the prior round: `Yes`: `569d39421b` merges `origin/personal` `5e77d09f71` (378 commits)
 - Deviations from the investigation's plan, and why:
+  - Round 6: the group pick was not independent (the handoff was read first). The app build was started while the plan
+    was written. `G6-FAILED` was added during the run; its row and reality check were written before it ran.
+  - Round 6: two first attempts of `J6-GK-PRICE` did not count, on mistakes of my driver, and are kept as
+    `R6/J6-GK-PRICE-try1.md` and `-try2.md`: the first pasted one 440,000 character document, which Grok put aside (the
+    model got 36,000 tokens), and clicked the wrong control for the Token tab; the second read the first attempt's Grok
+    session. No product change between the attempts. `L6-TPS` ran on its third start, after two setup errors of mine
+    (an output folder made beforehand; no browser path).
+  - Round 6: `L6-CL` ran three of the five planned Claude suites; the other two are `L6-CL-TEAMBG` and
+    `L6-CL-LIFECYCLE`, `Not Tested`.
   - Round 5: two first attempts did not count, on mistakes of my driver, and are kept in
     `evidence/api-e2e/R5/superseded/`: `J5-NOTICE-TOOLS` (my wait for "continue" was shorter than the job the agent
     took up again) and `J3-STOPQ-AGY` (it counted the programs the two notice runs still had open; 14 of its 17 checks
@@ -37,7 +45,7 @@
   - Round 1: `G-05` added; `J-CL-01` could not be done then; `J-GK-C` added; `J-CX-03` repeats `J-CX-02` at `medium`;
     `J-AB-04` repeats `J-AB-03` with a second model; `L-02`, `L-04` split by outcome; `L-03` is the run of `G-01`.
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/api-e2e/`
-  (round 2 files start with `R2-`, round 3 files are in `R3/`, round 4 files in `R4/`, round 5 files in `R5/`)
+  (round 2 files start with `R2-`, round 3 files are in `R3/`, round 4 in `R4/`, round 5 in `R5/`, round 6 in `R6/`)
 
 ## Routing Classification
 
@@ -45,7 +53,7 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: `Required`; requested with this result
+- Proportional test-code review decision: `Required`; requested with this result (one test file changed in round 6)
 
 ## Tested Builds And Environments
 
@@ -55,7 +63,8 @@ during either round. Round 3 tested `d1b4e0f508` (last product commit `e9437ab05
 file of `autobyteus-server-ts` or `autobyteus-ts` changed since `c59a10fcf9`, so their runtime results stand).
 Round 4 tested `59bd4576c7` and `d58becc94b` (last product commit `3c7e207605`: three Antigravity backend files and two
 server docs; the two commits differ in ticket documents only). Round 5 tested `e6a4fb3c0e` (last product commit
-`c03c382bc2`; the commits after it are ticket documents). No base merge since round 3.
+`c03c382bc2`; the commits after it are ticket documents). No base merge between rounds 3 and 5. Round 6 tested
+`8b03949c9d` (last product commit `7039a7c840`), which contains base `5e77d09f71`.
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
@@ -77,6 +86,12 @@ server docs; the two commits differ in ticket documents only). Round 5 tested `e
 | ENV-16 | same | same | Isolated desktop app built from the worktree (instance `iso-54723-8add`): real `agy` 1.6.4, `gemini-4-carbon-high` (the saved settings switch to `gemini-4-hydrogen-low`) | Own data and ports; typed and clicked through the window; skill and agent definitions changed over the app's own API |
 | ENV-17 | same | same | In-process server, real `agy` 1.6.4, `gemini-4-hydrogen-medium` | Real HOME; live gates. While signed out the CLI gets an empty HOME with only its conversation's files |
 | ENV-18 | same | same | In-process server and built processes, scripted model | Gate `RUN_NATIVE_BUSY_MESSAGE_E2E=1`; no account |
+| ENV-19 | `8b03949c9d` plus this round's test file | macOS 25.6.0, arm64 | In-process server, scripted Antigravity CLI; Node v22.23.1; load average about 25 | `env -i`, empty HOME; gate `RUN_AGY_FAILURE_E2E=1` |
+| ENV-20 | `8b03949c9d` | same | Isolated desktop app built from the worktree (instance `iso-58318-8ef8`): Grok 2.0.25 `grok-4.7`; Claude Code 2.1.357 `sonnet` (`claude-sonnet-5-6`) | Own data and ports; the signed-in CLIs; typed and clicked through the window |
+| ENV-21 | same | same | In-process server and real signed-in CLIs: Claude Code 2.1.357, codex-cli 0.180.0 `gpt-6.1-terra`, Grok 2.0.25 | Real HOME; each suite's live gate |
+| ENV-22 | same | same | Server built from the worktree; AutoByteus with a scripted model (`L6-BAM`); `L6-LT90` with a temporary stand-in for api.anthropic.com | `env -i`; `L6-LT90` asks the test vault's sharing node, which I started |
+| ENV-23 | same | same | `send-delivery-probe.mjs` and `token-meter-tps-transport`: built node, `nuxt dev`, installed Chrome, scripted Antigravity CLI | No model, no keys |
+| ENV-24 | same | same | In-process server, real Grok 2.0.25 installed in a temporary HOME, scripted local model | `env -i`; no account |
 
 ## Cases
 
@@ -202,6 +217,26 @@ Evidence paths are inside the evidence folder.
 | J5-NOTICE | Skill update notices (a delivery that fails stays pending); AC-016 | App, real Antigravity: a command runs, the agent's skill is edited, Stop, Terminate 0.9 s later, "continue" | `API_ROUND=R5 node probes/api-stop-journeys.mjs notice` | ENV-16 | **Pass** | `R5/R5-J5-NOTICE.md`, `-1-ended.png` to `-4-after-reload.png` | 12 of 12; `agy`'s own conversation holds the notice header 0 times before "continue" (the first prompt 24 times) and 9 times after; the agent quotes it; no error | `CR-005` on the real program. The notice row shows twice, as the handoff says |
 | J5-NOTICE-TOOLS | Tool list notices, same rule; AC-016 | Same, a tool added to the working agent | `API_ROUND=R5 node probes/api-stop-journeys.mjs notice-tools` | ENV-16 | **Pass** | `R5/R5-J5-NOTICE-TOOLS.md`, `-1-ended.png` to `-4-after-reload.png` | 12 of 12; header 0 times before "continue", present after; the agent quotes it; no error | Second attempt; see Deviations |
 | R5-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `git diff --check` | ENV-14 | Pass | `R5/R5-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | Secret scan: `R5/R5-secrets.log`. Module cycles lists the same `review` line from earlier rounds' files |
+| E6-STOPWAIT | AC-016; `IMP-69` | Real server and WebSocket, scripted AGY | `env -i … RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs vitest run …/agy-stop-waiting-messages.e2e.test.ts`; then `-t 'starts the waiting messages'` ten times | ENV-19 | **Pass** | `R6/E6-stopwait-file.log`, `R6/E6-stopwait-ten.log` | "Tests  4 passed (4)"; ten lines "exit 0 Tests  1 passed" | `sendWaiting` now waits for each acknowledgment before the next send |
+| E6-STOPWAIT-CTL | - | Same; the first send held 200 ms before admission (temporary copy of the file) | the first case with the new helper, then with the old one | ENV-19 | **Pass** (old helper fails there, new one passes) | `R6/E6-stopwait-ctl-held.log`, `R6/E6-stopwait-ctl-old-helper.log` | new: "1 passed"; old: "expected [ 'third waits ECHO_INPUT', …(1) ] to deeply equal [ 'second waits ECHO_INPUT', …(1) ]" | The hold reproduces the reversed order of `FU-021`; the fix keeps the order under it |
+| R6-R-01 | All | Typecheck, build, web specs, merge tree, server unit and integration, loopback, billing, `grok-build-real-versions`, stop and notice E2E | `IMP-62` to `67`, `71`, `75`, `78` to `81` | - | Pass | the logs those checks name in `../` | see `implementation-handoff.md` | Reused under the post-merge rerun plan (investigation, Round 6) |
+| R6-R-02 | AC-001 to AC-016 on Codex, AutoByteus, Antigravity, DeepSeek; the message box | App and live `agy` journeys of rounds 1 to 5 | - | ENV-1 to 18 | Pass | the rows above | | Reused: no file of theirs changed in behavior. `claude-prompt-cache-ttl-live` was not rerun: the ticket does not touch the cache lifetime |
+| J6-GK-PRICE | **AC-017**, REQ-012; UC-001 | App, real Grok account: six long messages to about 122,800 tokens a call, a story, a second message with Enter while it is written | `node probes/api-r6-journeys.mjs price` | ENV-20 | **Pass** | `R6/J6-GK-PRICE.md`, `R6/J6-GK-PRICE-token-tab.png` | 19 of 19; same turn, answer 42; Grok's own `usage.json` says 1 call with 249,525 input; the app counts 2 (124,763 a call), $0.1841 (the long-context step would be $0.3681), $2 / $0.50 / $6; the Token tab and a reload say 8 calls, $0.60 | Third attempt; see Deviations |
+| J6-GK-STOP | **AC-017** (a turn with a tool call, stopped); UC-012 | Same conversation: a command, a report, a message while it is written, Stop while its answer is written | `... stop` | ENV-20 | **Pass** | `R6/J6-GK-STOP.md`, `R6/J6-GK-STOP-token-tab.png` | 9 of 9; `TURN_INTERRUPTED`; Grok counted 1 call (the tool round), input 264,648; the app counts 2 (132,324 a call), $0.1497 (long-context: $0.2994); 10 calls; no error | Grok's file also holds a zero entry for the interrupted turn |
+| J6-CL | AC-001, on the hand-merged `claude-session.ts` | App, real Claude: `./job.sh 90` runs, a message with Enter | `... claude` | ENV-20 | **Pass** | `R6/J6-CL.md`, `R6/J6-CL-token-tab.png` | 5 of 5; answered 4.9 s after Enter in the running turn while the command ran; the command ended and its last line was told; 4 calls, $0.128, "subscription"; no error | |
+| L6-CL | UC-001 to 004; AC-003 | Real Claude CLI and model, live suites on the merged tree | `RUN_CLAUDE_E2E=1 vitest run` `claude-self-turn-input`, `claude-agent-websocket-interrupt-resume`, `claude-agent-background-task` | ENV-21 | **Pass** | `R6/L6-CL-claude-self-turn-input.log`, `…-websocket-interrupt-resume.log`, `…-background-task.log` | "9 passed (9)", "9 passed (9)", "12 passed (12)", none skipped | |
+| L6-CL-TEAMBG | Preserved | `claude-team-member-background-task.e2e.test.ts` | not run | - | Not Tested | - | - | Out of scope: broken on the base, `FU-007` (run in round 1, `L-04b`) |
+| L6-CL-LIFECYCLE | Preserved | `claude-agent-streaming-session-lifecycle.e2e.test.ts` | not run | - | Not Tested | - | - | Needs the vault's Anthropic key, over its limit until 2027-01-01. Stop and a follow-up are covered by the interrupt-resume suite |
+| L6-TEAM | UC-002; AC-002 | Real Claude and Codex, a teammate message to a busy member | `RUN_CLAUDE_E2E=1 RUN_CODEX_E2E=1 vitest run …/teams/team-busy-member-mid-turn-delivery.e2e.test.ts`; the Codex case twice more | ENV-21 | **Pass** (one known failure) | `R6/L6-TEAM.log`, `R6/L6-TEAM-codex-2.log`, `-3.log` | Claude passes; Codex run 1 fails "the command ran to its end" with `CODEX_SEGMENT_TURN_INACTIVE`, runs 2 and 3 pass | The failure is `FU-011`: Codex ended its turn 4.5 s after the command started; out of scope |
+| L6-GK | UC-001, 012; AC-017 boundary | Real Grok 2.0.25, `grok-build-live-runtime`, whole file, then the release-turn case | `RUN_GROK_E2E=1 vitest run …/grok-build-live-runtime.e2e.test.ts`; `RUN_GROK_RELEASE_TURN=1 … -t 'turn total'` | ENV-21 | **Pass** for the ticket's cases; three known failures | `R6/L6-GK.log`, `R6/L6-GK-release-turn.log` | "3 failed \| 3 passed \| 1 skipped (7)"; the skipped one then "1 passed"; `AC-022`, the provider turn and the race claim pass | Out of scope: standalone case expects `list_dir` (line 208, `FU-008`); Team and Org wait for member frames on the root stream (`FU-007`) |
+| L6-BAM | UC-001 to 013 | AutoByteus, real server and processes, scripted model | `RUN_NATIVE_BUSY_MESSAGE_E2E=1 vitest run …/autobyteus-busy-agent-message.e2e.test.ts` | ENV-22 | **Pass** | `R6/L6-BAM.log` | "Tests  11 passed (11)" | |
+| L6-LT90 | UC-013; AC-008 | Built server, temporary stand-in for api.anthropic.com | `RUN_NATIVE_LONG_TURN_LIVE_E2E=1 … -t 'LT90-E2E-002\|LT90-E2E-004'` | ENV-22 | **Pass** | `R6/L6-LT90.log` | "Tests  2 passed \| 2 skipped (4)" | A live model was not possible (the key's limit) |
+| L6-TPS | Preserved: the Antigravity backend's per-call TPS | Real server, browser, scripted AGY | `RUN_TOKEN_TPS_E2E=1 … vitest run …/token-meter-tps-transport.e2e.test.ts` | ENV-23 | **Pass** | `R6/L6-TPS.log` | "Tests  1 passed (1)" | |
+| SDD6 | UC-016; AC-015, AC-016; autobyteus-540, 541 | Built node, desktop renderer, scripted AGY | `pnpm -C autobyteus-web test:e2e:send-delivery --output-dir <fresh>` | ENV-23 | **Pass** | `R6/SDD6.log` | 20 `Pass` lines, "result Pass" | On the merged web files |
+| G6-FAILED | **AC-017** (a call that failed is not counted); UC-012 | Real server, real Grok 2.0.25, scripted model: a command, a report, a message while it is written, the model refuses the message's call | `probes/api-r6-grok-failed-call.e2e.test.ts.txt` as a test file, then removed | ENV-24 | **Pass** | `R6/G6-FAILED.log` | `TURN_FAILED`; Grok named 1, the server recorded 2 calls (the two that answered), 240,000 input, `standard_le_200k`; the run's summary `modelCallCount` 2 | |
+| R6-TYPECHECK | - | My changed test file | `tsc -p` on a temporary config holding that file (removed) | - | Pass | `R6/R6-TYPECHECK.log` | "tsc exit: 0" | |
+| R6-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `git diff --cached --check` | - | Pass | `R6/R6-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | Module cycles lists the `review` line of `IMP-63`, unchanged; `git diff --cached --check` names only trailing blanks in captured output (`J6-GK-PRICE-try1.md`, `L6-BAM.log`, `L6-TPS.log`). The secret gate is `R6-SECRETS` |
+| R6-SECRETS | - | Publication gate over the branch | `bash scripts/check_secrets.sh origin/personal..HEAD` (87 commits) | - | **Fail** (false positive, not from my commit) | `R6/R6-secrets.log` | "leaks found: 1": `generic-api-key`, `evidence/IMP-70-grok-model-calls.log` line 9, commit `a8fddf6ca3`; my commit alone: PASS; with the entry in the log: "no leaks found" | **Blocks a push.** The value is the tail of a record's UUID. I did not change the gate's configuration |
 
 ## Acceptance-Criteria Proof
 
@@ -209,8 +244,8 @@ Evidence paths are inside the evidence folder.
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | J3-CL-A, J3-CX-A, J3-GK-A, J3-AB-A; BAM-01, BCM-01, G-01, J-CL-02, J-CX-01, J-GK-01, J-AB-01 | Proven | On Grok the answer came 16.6 s after Enter ("about 15 s"): the command was moved after 3.1 s and the model made its own tool calls first. On Codex the card of the command stays `executing` (`FU-011`) |
-| AC-002 | Yes | BAM-02, L-01, J-CL-03, J-CX-03, J-GK-02, J-AB-02 | Proven | Codex at `low` effort once did not answer (`J-CX-02`, `FU-009`) |
+| AC-001 | Yes | J3-CL-A, J3-CX-A, J3-GK-A, J3-AB-A; BAM-01, BCM-01, G-01, J-CL-02, J-CX-01, J-GK-01, J-AB-01; merged tree: J6-CL, J6-GK-PRICE, L6-CL | Proven | On Grok the answer came 16.6 s after Enter ("about 15 s"): the command was moved after 3.1 s and the model made its own tool calls first. On Codex the card of the command stays `executing` (`FU-011`) |
+| AC-002 | Yes | BAM-02, L-01, J-CL-03, J-CX-03, J-GK-02, J-AB-02; merged tree: L6-TEAM | Proven | Codex at `low` effort once did not answer (`J-CX-02`, `FU-009`) |
 | AC-003 | Yes | J3-CL-B, J3-CX-B, J3-GK-B, J3-AB-B; BCM-03, BAM-03, J-CL-04, J-CX-04, J-GK-03, J-AB-04 | Proven | `gpt-5.4-mini` did not stop the old command in round 1 (`J-AB-03`) |
 | AC-004 | Yes | J3-CL-A, J3-GK-A, J3-AB-A; BAM-01, BCM-01, G-01, J-CL-02, J-GK-01, J-AB-01 | Proven | |
 | AC-005 | Yes | BAM-04, BCM-04, G-05; R-02 | Proven | |
@@ -224,40 +259,41 @@ Evidence paths are inside the evidence folder.
 | AC-013 | Yes | BAM-08, BCM-06, G-02 | Proven | |
 | AC-014 | No | D-01 | Proven | |
 | AC-015 | Yes | J3-*-A, J3-*-C, J3-TEAM, J3-ORG, J3-PHONE, J3-LOSS, J3-REFUSE; SDD-18, SDD-19 | Proven | The refusal used is the mention limit; a refusal because a Task is closing cannot be sent by hand |
-| AC-016 (with REQ-008, REQ-010 "never lost" at Stop) | Yes | J3-STOPQ-AGY, J4-TEAM-STOPQ (real program, standalone and Team member, teammate); E4-STOP-A, -T, SDD-20 (with SDD-20-CTL), J3-STOPQ-NODE; boundaries: J4-TERM, J4-QUIT, J4-SETTINGS-MEMBER, -TEAM, E4-STOP-TERM (with its control); a notice cut off by ending the run: J5-NOTICE, J5-NOTICE-TOOLS; refused reopening: L5-SIGNOUT, E4-STOP-SIGNOUT; DeepSeek: J3-STOPQ-DS | Proven | I read "never lost, also at Stop" as the Stop button (`UC-009`). Ending the run or stopping a member abandons what waits, as before this ticket; a stopped member says nothing about it (`FU-020`) |
+| AC-016 (with REQ-008, REQ-010 "never lost" at Stop) | Yes | J3-STOPQ-AGY, J4-TEAM-STOPQ (real program, standalone and Team member, teammate); E4-STOP-A, -T, SDD-20 (with SDD-20-CTL), J3-STOPQ-NODE; boundaries: J4-TERM, J4-QUIT, J4-SETTINGS-MEMBER, -TEAM, E4-STOP-TERM (with its control); a notice cut off by ending the run: J5-NOTICE, J5-NOTICE-TOOLS; refused reopening: L5-SIGNOUT, E4-STOP-SIGNOUT; DeepSeek: J3-STOPQ-DS; merged tree: E6-STOPWAIT, SDD6 | Proven | I read "never lost, also at Stop" as the Stop button (`UC-009`). Ending the run or stopping a member abandons what waits, as before this ticket; a stopped member says nothing about it (`FU-020`) |
+| AC-017 (REQ-012) | Yes | In the app on a real account: J6-GK-PRICE (standard step at 124,763 tokens a call), J6-GK-STOP (stopped turn); a turn without a message counts as before: parts 1 to 6 of J6-GK-PRICE; failed turn: G6-FAILED; messages answered together add none, during a command add none, several answers add one each: `IMP-78`, `IMP-79` (reused, R6-R-01) | Proven | The three counting rules in the last group rest on the implementer's unit cases and real-Grok cases with a scripted model: a real model's answers cannot be steered into them. The two rare one-too-high counts and the missing usage of a message that just misses the turn are accepted (`DEC-017`) |
 
 ## Validation Confidence Scorecard (Mandatory)
 
-Round 5.
+Round 6.
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 90% | 95% | AC proof above | One reading of mine: "never lost" does not cover ending the agent or stopping a member | The reviewer's or Solution Designer's view of `FU-020` |
-| Changed-boundary execution directness | 90% | 95% | E4-STOP-* with its control; J4-TERM, J5-* on the real program | The "cancelled" answer for a member released while it reopens was seen only through its outcome (J4-SETTINGS-MEMBER) | - |
-| Cross-boundary integration realism and mock gap | 75% | 95% | Real `agy`, real model, real app, real WebSocket | One run per journey | More runs |
-| Environment, configuration, identity, and fixture fidelity | 85% | 90% | Source build of the app; the signed-in CLI; a signed-out HOME | macOS only: WSL, Linux and Windows end a program differently and were run by no one; not a packaged release | Those systems |
-| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | Terminate, quit, settings save, notices cut off, refused reopening, crash recovery, background tasks | The committed recovery suite stays red (`FU-018`); the quota exit is `FU-017` | - |
-| User-surface, browser, and desktop-shell confidence | 75% | 95% | J3, J4, J5 with screenshots; no web product file changed | The phone page was not run on a real Antigravity | - |
-| Durable regression coverage quality and relevance | 95% | 95% | The four-case suite with its new check and control; `SDD-20` rewritten, with control; the implementer's notice cases, which fail with the fix removed (`IMP-56`) | The live recovery suite (`FU-018`) | That Task |
+| Requirement and acceptance-criteria proof | 90% | 95% | AC proof above; J6-GK-PRICE, J6-GK-STOP, G6-FAILED | Some counting rules of `AC-017` are proven with a scripted model only | - |
+| Changed-boundary execution directness | 90% | 95% | Real Grok, real app, the price and calls read from the app and set against Grok's own file | The failed turn ran on real Grok with a scripted model, not on the account | A provider error cannot be produced on the account |
+| Cross-boundary integration realism and mock gap | 90% | 95% | Claude, Codex, Grok live on the merged tree; browser probes | One real run per journey; `LT90` on a stand-in | A live Anthropic key after 2027-01-01 |
+| Environment, configuration, identity, and fixture fidelity | 85% | 90% | Source build of the app; signed-in CLIs; Grok 2.0.25 | macOS only: WSL, Linux and Windows were run by no one; not a packaged release; one Grok 2 version | Those systems |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | J6-GK-STOP, G6-FAILED, E6 with its control, L6-CL (crash, Stop, resume) | Rounds 1 to 5's limits stand (`FU-017`, `FU-018`) | Those Tasks |
+| User-surface, browser, and desktop-shell confidence | 85% | 95% | J6 in the window with screenshots; SDD6 20 of 20; L6-TPS | The phone page was not run again (no change of the send path there) | - |
+| Durable regression coverage quality and relevance | 95% | 95% | The steadied case, ten of ten, with its control; the implementer's `AC-017` cases | The live suites of `FU-007`, `FU-008`, `FU-018` stay red | Those Tasks |
 
-- Overall post-repository confidence: 86%
+- Overall post-repository confidence: 89%
 - Overall final confidence: 94%
 - Calculation method: simple average of the seven categories
 - Every critical acceptance criterion directly proven: `Yes`
 - Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `No`, by one point: the gap is the other operating systems, which this
-  computer cannot run and no acceptance criterion names. Rounds 1 to 4 had the same limit.
+  computer cannot run and no acceptance criterion names. Every round had the same limit.
 - Confidence-limiting residual risks: WSL, Linux, Windows.
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (done)
-- Execution mode: `Project Desktop Validation` (isolated app), the two gated live suites, one real-`agy` probe
-- Confidence gap or residual risk it addresses, and the expected gain: the repository evidence uses a scripted CLI. What
-  the user sees when he ends a run while the real program reopens, and whether the real program ever got a cut-off
-  notice, needed real runs.
-- Browser validation needed, and why or why not: the desktop renderer through `SDD-18` to `20`; no web product file
-  changed, so the phone page was not repeated.
+- Execution mode: `Project Desktop Validation` (isolated app), live Claude, Codex and Grok suites, the two browser
+  probes, one real-Grok probe with a scripted model
+- Confidence gap or residual risk it addresses, and the expected gain: nobody had run the merged tree in the app, in a
+  browser or with a real model, and `AC-017` had been shown with a scripted model only.
+- Browser validation needed, and why or why not: yes, two web files changed on both sides of the merge (`SDD6`,
+  `L6-TPS`).
 - If `Not Required`: `N/A`
 - If `Blocked`: `N/A`
 
@@ -265,16 +301,19 @@ Round 5.
 
 - Approach executed, and any deviation from the investigation's plan: isolated instances built from the worktree, driven
   over their own CDP port with typed keys and clicks. Round 3: `iso-49185-ae6f` and `iso-54823-953d`. Round 4:
-  `iso-62460-d22e`; `J4-QUIT` quits it, a shell and lifecycle check. Round 5: `iso-54723-8add`, the same.
-- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: `J-*`, `J3-*`; no shell
-  behavior changed.
+  `iso-62460-d22e`; `J4-QUIT` quits it, a shell and lifecycle check. Round 5: `iso-54723-8add`, the same. Round 6:
+  `iso-58318-8ef8`, built from the merged tree.
+- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: `J-*`, `J3-*`, `J6-*`;
+  no shell behavior changed by the ticket.
 - Effect on any already-running desktop application: `None`. I used my own instances only.
 - Behavior not directly proven and its confidence consequence: a send from the box to a run on another node; an Org
   member's Stop in the app (the live Org Stop case ran in `L4-RECOVERY-M`).
 
 ## Persisted-Data Transition Checks
 
-`N/A`: the design changes no stored shape.
+The ticket changes no stored shape. The base merge brings its own database migration; the implementer checked it
+(`IMP-67`, reused), and every round 6 run started on a new data root, so I did not test the upgrade of existing data:
+that migration is the base's, not this ticket's.
 
 ## Compatibility / Legacy Scope Check
 
@@ -290,7 +329,7 @@ Round 5.
 - Repository-resident durable coverage added, updated, or removed this round: `Yes`
 - Commits: round 1 `8b759795cb`, `53ca4096da`; round 2 `fb3e8c34fd` (paths under `autobyteus-server-ts/tests/`);
   round 3: `09214c25d9` (`autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs`); round 4: `01f3dca144`; round 5:
-  the commit that holds this report.
+  `2a2dad910c`; round 6: the commit that holds this report.
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
@@ -313,8 +352,9 @@ Round 5.
 | `e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (round 5) | Updated: ending the agent right after a Stop shows no `ERROR` frame and no `error` status; header line (`TR-001`) | E4-STOP-TERM | |
 | `autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs` (round 5) | Updated: `SDD-20` accepts only each waiting message shown once and answered in order, Idle, no error (`TR-002`) | SDD-20 | |
 | `e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts` (round 5) | Header comment only: a literal `\n *` made a line break (`TR-003`) | R5-BAM | |
+| `e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (round 6) | Updated: a stream that acknowledges sends waits for each acknowledgment before the next one (`IMP-69`) | E6-STOPWAIT, E6-STOPWAIT-CTL | |
 
-- Added or updated paths attached for proportional test-code review: `Yes`, those above
+- Added or updated paths attached for proportional test-code review: `Yes`; new in round 6: the last row only
 - Diff or repository evidence supplied for removed paths: `N/A`, none removed
 
 ## Dependencies Mocked Or Emulated
@@ -328,6 +368,8 @@ Round 5.
 | The phone's network and link loss (J3-PHONE, J3-LOSS) | The browser forwards a private origin to the node; the forwarder is stopped to cut the link | No phone | Not a real device |
 | Antigravity CLI in E4-STOP-* and R4-NEIGHBOURS | Scripted CLI | Held turns and a refused start on demand | The real program: J3, J4, L4, L5 |
 | The end of the Antigravity sign-in (L5-SIGNOUT) | A wrapper gives `agy` an empty HOME with only its conversation's files | Signing the user out is theirs to do | The keychain and the account page were not exercised |
+| api.anthropic.com in L6-LT90 | Temporary stand-in in the Team cases' server | The vault's key is over its limit until 2027-01-01 | A real model's choices in those two cases |
+| Grok's model in G6-FAILED | Local scripted model that refuses the third request with HTTP 400 | A provider error at that moment cannot be asked of the account | Grok's handling of other error kinds was not run |
 
 ## Temporary Methods And Cleanup
 
@@ -362,26 +404,35 @@ Round 5.
 | Round 5: `/private/tmp/api925r5` (logs, workspaces, the signed-out HOME) | Yes | Deleted | Gone |
 | Round 5: built app in `autobyteus-web/electron-dist` and the five `dist/` folders | Yes | Left in the worktree, not committed | Removed with the worktree |
 | Round 5: conversations the real `agy` wrote in the user's home; the driver read only the files of its own two notice conversations | Yes | Left, as after any use; no CLI configuration edited, sign-in unchanged | - |
+| Round 6: isolated app `iso-58318-8ef8`, its data root, agents and chats | Yes | `isolated-app stop` | Data root removed; ports released. Other instances on this computer were not touched |
+| Round 6: temporary order-probe and failed-call test files, temporary `tsconfig`, one-line edit of the long-turn test | Yes | Removed or restored | Not committed; the failed-call probe is kept as a `.txt` record in `probes/` |
+| Round 6: test sharing node on port 29780 | Yes (I started it) | Killed its process | Port free |
+| Round 6: `/private/tmp/api925r6` (workspaces, logs, the stand-in) | Yes | Deleted | Gone |
+| Round 6: built app in `autobyteus-web/electron-dist` and the five `dist/` folders | Yes | Left in the worktree, not committed | Removed with the worktree |
+| Round 6: sessions the real CLIs wrote in their own homes. I read only Grok's usage files of my own runs, after one first listing that printed turn counts of a few other sessions | Yes (mine) | Left, as after any use; no CLI configuration edited, sign-ins unchanged | - |
 
 ## Preliminary Classification (On `Fail`)
 
-`N/A`: round 5 passes. The findings of round 4's test-code review are answered: `TR-001` (`FU-019`, overruled) by
-`IR-006`, shown gone by `E4-STOP-TERM`, `J4-TERM` and `J5-*`; `TR-002` and `TR-003` by my changes in this round.
+`N/A`: round 6 passes. One repository gate is not green, outside the behavior validated: `R6-SECRETS`, preliminary
+`Local Fix` (an allowlist entry in `.gitleaks.toml`, proposed and tried in `R6/R6-secrets.log`); the flagged line is the
+implementation engineer's evidence.
 
-Kept as out of scope: `L4-RECOVERY` (`FU-018`), round 1's and 2's `J-CX-02` (`FU-009`), `L-02b`, `L-02c`, `L-04b`
-(`FU-007`, `FU-008`). `FU-020` (stopping a member discards its waiting message and says nothing) stays a follow-up,
-as the reviewer judged it.
+Kept as out of scope: `L6-GK`'s three cases (`FU-007`, `FU-008`), `L6-TEAM`'s first Codex run (`FU-011`),
+`L4-RECOVERY` (`FU-018`), `J-CX-02` (`FU-009`). `FU-020` (stopping a member discards its waiting message and says
+nothing) stays a follow-up, as the reviewer judged it. The server's admit order of two sends without an
+acknowledgment between them is `FU-021`.
 
 ## Latest Authoritative Result
 
-- Result: **`Pass`** (round 5). `AC-001` to `AC-016` are proven.
+- Result: **`Pass`** (round 6). `AC-001` to `AC-017` are proven.
 - Confidence: 94% (no category below 90%; the point below 95% is other operating systems).
 - Criteria not proven (IDs, with `DEC-*`): none
-- Parts only the user can check: none required. Signing out of the real account was emulated (`L5-SIGNOUT`).
+- Parts only the user can check: none required.
 - Evidence decisions requested: none
-- Follow-ups added: none this round
-- Next recipient: `/code_reviewer`, for the proportional test-code review.
-- Notes: WSL, Linux and Windows were not run by anyone. An Org member's Stop was not run in the app. After a notice is
-  cut off, the chat shows its row twice (the stopped turn and the turn that tells it), as the handoff says.
-  `design-spec.md` lines 353 and 733 still say the message "fails with an error"; the Solution Designer corrects them.
-  Nothing is pushed, merged or released; there is no release without Ryan's word.
+- Follow-ups added: none this round (`FU-011` got the round 6 sighting)
+- **Open before any push:** the secret gate blocks the branch on a false positive (`R6-SECRETS`).
+- Next recipient: `/code_reviewer`, for the proportional test-code review of the one changed test file.
+- Notes: WSL, Linux and Windows were not run by anyone. Nothing is pushed, merged into `personal` or released;
+  `DEC-015` allows a beta release after the merge, which is delivery's step. `origin/personal` has moved on to
+  `8fe116875f` (42 commits after the merged `5e77d09f71`; three documents are changed on both sides); I did not validate
+  those commits.

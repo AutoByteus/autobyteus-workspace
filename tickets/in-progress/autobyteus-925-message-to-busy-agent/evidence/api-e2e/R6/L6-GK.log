@@ -1,0 +1,589 @@
+# command: env -i PATH HOME=<real, signed-in CLI> TMPDIR RUN_GROK_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=2
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 (worktree may hold this round's uncommitted test file and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 16.17 63.65 49.22 }
+# date: 2026-12-25T18:59:52Z
+# case: L6-GK
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:34954) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'view_desktop'
+Successfully registered tool definition: 'click_on_desktop'
+Successfully registered tool definition: 'drag_on_desktop'
+Successfully registered tool definition: 'scroll_on_desktop'
+Successfully registered tool definition: 'type_on_desktop'
+Successfully registered tool definition: 'press_keys_on_desktop'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Desktop Control Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mAgent Definition created successfully with ID: grok-live-standalone-a3facac2-b7c7-48d4-84c2-c7435c00b680
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/standalone-ws-03kZdQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/standalone-ws-03kZdQ.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mCreated and registered workspace ID: agent_ws_0a0aaf8da1663aed931f6dc999ffbccf332eefe67e661c6ab7387b62aba502f2
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/standalone-ws-03kZdQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/standalone-ws-03kZdQ.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mReusing registered workspace ID: agent_ws_0a0aaf8da1663aed931f6dc999ffbccf332eefe67e661c6ab7387b62aba502f2
+
+ [2m[90m↓[39m[22m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mchecks one signed-in Grok 2.x instruction and turn total
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_standalone_a3facac2_b7c7_48d4_84c2_c74_aedad798bd664a58b65ab87c9b4544db/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mAgent websocket attached for run grok_live_standalone_a3facac2_b7c7_48d4_84c2_c74_aedad798bd664a58b65ab87c9b4544db
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mCreated agent session 4522ac47-7f66-4629-839b-14f11f626fd4 for run grok_live_standalone_a3facac2_b7c7_48d4_84c2_c74_aedad798bd664a58b65ab87c9b4544db
+Agent WebSocket connected: session=4522ac47-7f66-4629-839b-14f11f626fd4, run=grok_live_standalone_a3facac2_b7c7_48d4_84c2_c74_aedad798bd664a58b65ab87c9b4544db
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_standalone_a3facac2_b7c7_48d4_84c2_c74_aedad798bd664a58b65ab87c9b4544db/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mAgent Definition created successfully with ID: grok-live-provider-turn-ad27d918-31c9-49fc-b282-6785796e3d8f
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-ws-7NZ9Np
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-ws-7NZ9Np.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mCreated and registered workspace ID: agent_ws_35fb38f98c103023b97c13f45abf225c5e39a79c42a42501f6d8f10dd85dee04
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-ws-7NZ9Np
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-ws-7NZ9Np.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mReusing registered workspace ID: agent_ws_35fb38f98c103023b97c13f45abf225c5e39a79c42a42501f6d8f10dd85dee04
+
+ [31m×[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)[33m 14926[2mms[22m[39m
+[31m   → expected undefined to be defined[39m
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mAgent websocket attached for run grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mCreated agent session 5c825d33-e9f1-4f9e-acc1-dcb0c26e6731 for run grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee
+Agent WebSocket connected: session=5c825d33-e9f1-4f9e-acc1-dcb0c26e6731, run=grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mGROK_LIVE_PROVIDER_TURN {"runId":"grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee","notice":{"turn_id":"1da15289-1ed5-4991-97cd-8178a2904ec0","sender_id":"system.grok_provider_turn","content":"Background task \"106328\" completed (exit code: 0).\nDescription: Run job.sh in background | Duration: 8.1s\nUse AwaitShell(\"106328\") to see the full output.","message_id":"3e55563f-3669-4ce4-91ed-fd62ed419c36","occurred_at":"2026-12-25T19:00:41.067Z"},"end":"TURN_COMPLETED","text":"The job finished. The user asked me to reply with the job's output line when it finishes.\n\nI need to read the terminal output to get the job's output line.The job's output line is BGDONE-87e69b43.BGDONE-87e69b43"}
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_ad27d918_31c9_49fc_b282_692f350cf81f4b4297267fd1d5f54eee/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mshows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)[33m 19213[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mAgent Definition created successfully with ID: grok-live-provider-turn-input-e3c261ce-5bd7-47e8-bd1a-85b07f4f5048
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-input-ws-beT2zb
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-input-ws-beT2zb.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mCreated and registered workspace ID: agent_ws_6e2f29a3d83a5d9edfedb4645166b927f8a773041fd37b7c7a0da9423e5601c2
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-input-ws-beT2zb
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-input-ws-beT2zb.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mReusing registered workspace ID: agent_ws_6e2f29a3d83a5d9edfedb4645166b927f8a773041fd37b7c7a0da9423e5601c2
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mAgent websocket attached for run grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mCreated agent session 66251c96-bce1-4c55-801a-39ef01b15188 for run grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b
+Agent WebSocket connected: session=66251c96-bce1-4c55-801a-39ef01b15188, run=grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)
+[22m[39mGROK_LIVE_PROVIDER_TURN_INPUT {"runId":"grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b","providerTurn":"b703fce1-bb8a-4b7e-a8ab-e32a740f8721","ownEndIndex":78,"turns":["TURN_STARTED:b703fce1-bb8a-4b7e-a8ab-e32a740f8721","AGENT_COMMAND_ACK:","AGENT_COMMAND_ACK:","TURN_COMPLETED:b703fce1-bb8a-4b7e-a8ab-e32a740f8721"],"errors":[],"failed":[],"text":"GRK695_240f3d98_TWO"}
+
+ [32m✓[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mtakes two joined messages into Grok's own turn, in order, and answers them there (AC-022)[33m 26273[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mAgent Definition created successfully with ID: grok-live-provider-turn-late-22d347ec-1f1b-467e-ace3-efc6f6eff249
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-late-ws-jQa233
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-late-ws-jQa233.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mCreated and registered workspace ID: agent_ws_7c7db7f461575ccd5f67d78c9b930e5fefaf531b66451bc25582a037055357a2
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-late-ws-jQa233
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/provider-turn-late-ws-jQa233.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mReusing registered workspace ID: agent_ws_7c7db7f461575ccd5f67d78c9b930e5fefaf531b66451bc25582a037055357a2
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mAgent websocket attached for run grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mCreated agent session 7e1d8092-4175-45ff-b548-ba70d802db0a for run grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee
+Agent WebSocket connected: session=7e1d8092-4175-45ff-b548-ba70d802db0a, run=grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)
+[22m[39mGROK_LIVE_PROVIDER_TURN_LATE {"runId":"grok_live_provider_turn_late_22d347ec_1f1b_467e_4358769248d94ff4b9a34d72f411c3ee","providerStartedDuringClaim":true,"turns":["AGENT_COMMAND_ACK:","TURN_STARTED:419c19c6-dff8-4b7b-a53d-db532e9f2b74","TURN_COMPLETED:419c19c6-dff8-4b7b-a53d-db532e9f2b74"],"errors":[],"failed":[],"text":"GRK695L_3e85b4e4_ONE"}
+
+ [32m✓[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22manswers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)[33m 23442[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mAgent Definition created successfully with ID: grok-live-ping-98b91dc0-0bf6-4286-b77e-c3182954d8c1
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mAgent Definition created successfully with ID: grok-live-pong-a5d4189b-7402-4421-9528-d8f67c0b7998
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mAgent Team Definition created successfully with ID: grok-live-team-0140dd95-9d40-4300-99b8-d2eed466048d
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mCreated and registered workspace ID: agent_ws_0102f4474fbb7d726d225b9cb155e3e173c3e3806a6eb22825e3a5a3c8efd026
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mAgent team websocket attached for team run grok_live_team_0140dd95_9d40_4300_99b8_d2eed4660_ad1592f2d65043ddbc5326d1430a61b9
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mCreated agent session e4b02844-3e22-41b3-81ef-1b11b24554a8 for run grok_live_team_0140dd95_9d40_4300_99b8_d2eed4660_ad1592f2d65043ddbc5326d1430a61b9
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mAgent Team WebSocket connected: session=e4b02844-3e22-41b3-81ef-1b11b24554a8, run=grok_live_team_0140dd95_9d40_4300_99b8_d2eed4660_ad1592f2d65043ddbc5326d1430a61b9
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mReusing registered workspace ID: agent_ws_0102f4474fbb7d726d225b9cb155e3e173c3e3806a6eb22825e3a5a3c8efd026
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agent_teams/grok_live_team_0140dd95_9d40_4300_99b8_d2eed4660_ad1592f2d65043ddbc5326d1430a61b9/grok_live_ping_98b91dc0_0bf6_4286_b77e_c3182954d_6f1af3aa55ac417ea683d3f3c38dc9f3/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/team-ws-qN7VvD.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mReusing registered workspace ID: agent_ws_0102f4474fbb7d726d225b9cb155e3e173c3e3806a6eb22825e3a5a3c8efd026
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agent_teams/grok_live_team_0140dd95_9d40_4300_99b8_d2eed4660_ad1592f2d65043ddbc5326d1430a61b9/grok_live_pong_a5d4189b_7402_4421_9528_d8f67c0b7_3dae58ae2f5d47eab36f2676c3683b0c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mAgent Definition created successfully with ID: grok-live-director-199c93b2-c3ec-4f39-91c5-694be7312fff
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mAgent Definition created successfully with ID: grok-live-worker-fc86a445-b96c-4e65-bb88-877babf69924
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mAgent Team Definition created successfully with ID: grok-org-team-7f48555a-a331-45d0-be29-82d4463674cf
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreated and registered workspace ID: agent_ws_9e79747e4ab72ec2fe3297dc8198b01b07b1d02e14c6d7430161763a7e9efccd
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mReusing registered workspace ID: agent_ws_9e79747e4ab72ec2fe3297dc8198b01b07b1d02e14c6d7430161763a7e9efccd
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mReusing registered workspace ID: agent_ws_9e79747e4ab72ec2fe3297dc8198b01b07b1d02e14c6d7430161763a7e9efccd
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mReusing registered workspace ID: agent_ws_9e79747e4ab72ec2fe3297dc8198b01b07b1d02e14c6d7430161763a7e9efccd
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agents/grok_live_director_199c93b2_c3ec_4f39_91c5_694be_dd6f0bcdeae248948494fe20f6072ec7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/org-ws-7MoPp3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mReusing registered workspace ID: agent_ws_9e79747e4ab72ec2fe3297dc8198b01b07b1d02e14c6d7430161763a7e9efccd
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)[2m > [22m[2mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/grok-live-e2e-ETbWBW/memory/agent_teams/grok_org_team_7f48555a_a331_45d0_be29_82d4463674_0c76667fc4194fd58632129f48521907/grok_live_worker_fc86a445_b96c_4e65_bb88_877babf_67e771de637140f9939a01965e98336d/raw_traces_manifest.json
+
+ [31m×[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)[33m 198469[2mms[22m[39m
+[31m   → Timed out waiting for pong TURN_COMPLETED. tail=AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_ping_98b91dc0_0bf6_4286_b77e_c3182954d_6f1af3aa55ac417ea683d3f3c38dc9f3","reports_model_call":false,"output_throughput":null,"run_summary_a | AGENT_STATUS:{"recoverableBlock":null,"status":"idle","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_detai | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_pong_a5d4189b_7402_4421_9528_d8f67c0b7_3dae58ae2f5d47eab36f2676c3683b0c","reports_model_call":true,"output_throughput":null,"run_summary_af | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_pong_a5d4189b_7402_4421_9528_d8f67c0b7_3dae58ae2f5d47eab36f2676c3683b0c","reports_model_call":false,"output_throughput":null,"run_summary_a | AGENT_STATUS:{"recoverableBlock":null,"status":"idle","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_detai[39m
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mClosed agent session 4522ac47-7f66-4629-839b-14f11f626fd4
+Agent WebSocket disconnected: 4522ac47-7f66-4629-839b-14f11f626fd4
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mClosed agent session e4b02844-3e22-41b3-81ef-1b11b24554a8
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mClosed agent session 7e1d8092-4175-45ff-b548-ba70d802db0a
+Agent WebSocket disconnected: 7e1d8092-4175-45ff-b548-ba70d802db0a
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mClosed agent session 66251c96-bce1-4c55-801a-39ef01b15188
+Agent WebSocket disconnected: 66251c96-bce1-4c55-801a-39ef01b15188
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mClosed agent session 5c825d33-e9f1-4f9e-acc1-dcb0c26e6731
+Agent WebSocket disconnected: 5c825d33-e9f1-4f9e-acc1-dcb0c26e6731
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Team Definition with ID grok-org-team-7f48555a-a331-45d0-be29-82d4463674cf deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-worker-fc86a445-b96c-4e65-bb88-877babf69924 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-director-199c93b2-c3ec-4f39-91c5-694be7312fff deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Team Definition with ID grok-live-team-0140dd95-9d40-4300-99b8-d2eed466048d deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-pong-a5d4189b-7402-4421-9528-d8f67c0b7998 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-ping-98b91dc0-0bf6-4286-b77e-c3182954d8c1 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-provider-turn-late-22d347ec-1f1b-467e-ace3-efc6f6eff249 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mTOOL_LIST_UPDATE_APPLY_FAILED:grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b: Error: Agent run 'grok_live_provider_turn_input_e3c261ce_5bd7_47e8_b7e56b4187124604bf9c17a5c192d42b' is not active.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-provider-turn-input-e3c261ce-5bd7-47e8-bd1a-85b07f4f5048 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-provider-turn-ad27d918-31c9-49fc-b282-6785796e3d8f deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22m[2mGrok Build live runtime e2e (real grok CLI)
+[22m[39mAgent Definition with ID grok-live-standalone-a3facac2-b7c7-48d4-84c2-c7435c00b680 deleted successfully.
+
+ [31m×[39m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)[33m 203501[2mms[22m[39m
+[31m   → Timed out waiting for worker TURN_COMPLETED. tail=ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":96,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":97,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":98,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":99,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":100,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":101,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":102,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":103,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":104,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":105,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":106,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":107,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":108,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":109,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":110,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":111,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":112,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":113,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":114,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":115,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":116,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":117,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":118,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":119,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":120,"event":{"[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mruns a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)
+[31m[1mAssertionError[22m: expected undefined to be defined[39m
+[36m [2m❯[22m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts:[2m208:23[22m[39m
+    [90m206|[39m     [35mawait[39m [34mexpect[39m(fs[33m.[39m[34mstat[39m(approveTarget))[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m207|[39m     const listStart = stepA.find((m) => m.type === "TOOL_EXECUTION_STA…
+    [90m208|[39m     [34mexpect[39m(listStart)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m209|[39m     expect(stepA.some((m) => m.type === "TOOL_EXECUTION_SUCCEEDED" && …
+    [90m210|[39m       [33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mdelivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)
+[31m[1mError[22m: Timed out waiting for pong TURN_COMPLETED. tail=AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_ping_98b91dc0_0bf6_4286_b77e_c3182954d_6f1af3aa55ac417ea683d3f3c38dc9f3","reports_model_call":false,"output_throughput":null,"run_summary_a | AGENT_STATUS:{"recoverableBlock":null,"status":"idle","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_detai | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_pong_a5d4189b_7402_4421_9528_d8f67c0b7_3dae58ae2f5d47eab36f2676c3683b0c","reports_model_call":true,"output_throughput":null,"run_summary_af | AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_de | TOKEN_USAGE_UPDATED:{"run_id":"grok_live_pong_a5d4189b_7402_4421_9528_d8f67c0b7_3dae58ae2f5d47eab36f2676c3683b0c","reports_model_call":false,"output_throughput":null,"run_summary_a | AGENT_STATUS:{"recoverableBlock":null,"status":"idle","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_detai[39m
+[36m [2m❯[22m waitFor tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts:[2m112:11[22m[39m
+    [90m110|[39m     }
+    [90m111|[39m     const tail = messages.slice(from).slice(-25).map((m) => `${m.type}…
+    [90m112|[39m     throw new Error(`Timed out waiting for ${label}. tail=${tail.join(…
+    [90m   |[39m           [31m^[39m
+    [90m113|[39m   }[33m;[39m
+    [90m114|[39m
+[90m [2m❯[22m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts:[2m539:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts[2m > [22mGrok Build live runtime e2e (real grok CLI)[2m > [22mlaunches a Grok Org, relays from a direct member to a nested team member and restores it (AC-005 org)
+[31m[1mError[22m: Timed out waiting for worker TURN_COMPLETED. tail=ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":96,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":97,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":98,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":99,"event":{"k | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":100,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":101,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":102,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":103,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":104,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":105,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":106,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":107,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":108,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":109,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":110,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":111,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":112,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":113,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":114,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":115,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":116,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":117,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":118,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":119,"event":{" | ROOT_EXECUTION_EVENT:{"root_subject_kind":"agent_org","root_run_id":"grok_org_ed49e9dc_4654_4b83_8f89_dc208c617cae_318a12f3a7dd48779518c1dbc3523b1b","change_sequence":120,"event":{"[39m
+[36m [2m❯[22m waitFor tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts:[2m112:11[22m[39m
+    [90m110|[39m     }
+    [90m111|[39m     const tail = messages.slice(from).slice(-25).map((m) => `${m.type}…
+    [90m112|[39m     throw new Error(`Timed out waiting for ${label}. tail=${tail.join(…
+    [90m   |[39m           [31m^[39m
+    [90m113|[39m   }[33m;[39m
+    [90m114|[39m
+[90m [2m❯[22m tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts:[2m635:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (7)[39m
+[2m   Start at [22m 19:59:53
+[2m   Duration [22m 507.81s[2m (transform 8.18s, setup 191ms, import 11.05s, tests 496.05s, environment 0ms)[22m
+
+===== exit 1

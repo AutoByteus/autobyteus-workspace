@@ -11,6 +11,7 @@ The coverage investigation and execution coverage report are the current truth.
 | API-REV-003 | Code reviewer / `code-review-report.md` / round 3 (message box) | `SR-010`, `SR-011`, `IR-004`, `CRR-004` | Blocked (`DEC-009`) / 84% | Fail / 78% |
 | API-REV-004 | Code reviewer / `code-review-report.md` / round 6 (Stop on Antigravity) | `SR-012`, `SR-013`, `IR-005`, `CRR-006` | Fail / 78% | Pass / 94% |
 | API-REV-005 | Code reviewer / `code-review-report.md` / round 8 (no error at Terminate; a cut-off notice stays pending) | `IR-006`, `IR-007`, `CRR-007`, `CRR-009` | Pass / 94% | Pass / 94% |
+| API-REV-006 | Code reviewer / `code-review-report.md` / round 10 (base merge; Grok 2 call count) | `SR-015`, `SR-016`, `IR-008`, `IR-009`, `IR-010`, `CRR-010`, `CRR-012` | Pass / 94% | Pass / 94% |
 
 ## Revision Entries
 
@@ -192,3 +193,42 @@ driver waited only 180 s. `J3-STOPQ-AGY` attempt 1 counted the programs of the t
 - Recommended owner: `code_reviewer` for the proportional test-code review
 - Remaining risks, blocked evidence, or untested scope: WSL, Linux, Windows; an Org member's Stop in the app; `FU-020`;
   `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)
+
+### API-REV-006 — The merged tree; a Grok 2 turn that took a message keeps its price
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (Pass, `CRR-012`), round 6
+- Triggering finding or case IDs: `IR-009`, `IR-010` (`REQ-012`, `AC-017`); the base merge `IR-008`; `IMP-69` (my case
+  failed once in 11 runs)
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `SR-015`,
+  `SR-016`, `IR-008`, `IR-009`, `IR-010`, `CRR-010`, `CRR-012`
+- Why this baseline or coverage/execution revision was recorded: sixth completed result
+- Coverage decisions or durable test paths changed: `agy-stop-waiting-messages.e2e.test.ts`, `sendWaiting` waits for
+  each acknowledgment; ticket probes `api-r6-journeys.mjs`, `api-r6-grok-failed-call.e2e.test.ts.txt`
+- Cases added, changed, removed, or rechecked: added `E6-STOPWAIT`, `E6-STOPWAIT-CTL`, `R6-*`, `J6-GK-PRICE`,
+  `J6-GK-STOP`, `J6-CL`, `G6-FAILED`; on the merged tree `L6-CL`, `L6-TEAM`, `L6-GK`, `L6-BAM`, `L6-LT90`, `L6-TPS`,
+  `SDD6`; `L6-CL-TEAMBG` and `L6-CL-LIFECYCLE` `Not Tested`
+- Commands, environment, fixture, or broader-validation delta: one isolated app from the merged tree with real Grok and
+  Claude; the live Claude, Codex and Grok suites; real Grok 2.0.25 with a scripted model for the failed call
+
+#### Prior Failure Resolution
+
+| Failure | Resolution | Evidence |
+| --- | --- | --- |
+| `IMP-69`: the first `E4-STOP` case stored two waiting messages in reverse order | My test sent the second before the first was acknowledged, which no sender of the product does; it now waits. The server's order is `FU-021` | `R6/E6-stopwait-ten.log`, `R6/E6-stopwait-ctl-*.log` |
+
+#### Superseded Runs
+
+Not counted. `J6-GK-PRICE` attempt 1 did not complete: Grok put the one 440,000 character document aside, and my driver
+clicked a hidden control for the Token tab. Attempt 2 read the first attempt's Grok session (2 checks failed on that).
+Both records are `R6/J6-GK-PRICE-try1.md` and `-try2.md`.
+
+- Canonical artifacts and sections updated: investigation (Round 6), report, progress log, `follow-ups.md` (a sighting
+  added to `FU-011`), this record
+- Prior result and confidence (`N/A` for `API-REV-001`): `Pass`, 94%
+- Current result and confidence: `Pass`, 94%
+- New or remaining failure IDs: none in the behavior validated; `R6-SECRETS` (secret gate blocked by a false positive in
+  the implementer's `IMP-70` log, to be cleared before a push); known and out of scope: `FU-007`, `FU-008` (`L6-GK`),
+  `FU-011` (`L6-TEAM`, one of three Codex runs), `FU-018`
+- Recommended owner: `code_reviewer` for the proportional test-code review
+- Remaining risks, blocked evidence, or untested scope: WSL, Linux, Windows; an Org member's Stop in the app; `FU-020`,
+  `FU-021`; `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)

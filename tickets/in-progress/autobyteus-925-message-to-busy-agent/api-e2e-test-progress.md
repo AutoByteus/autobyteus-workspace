@@ -167,3 +167,28 @@
 | 2026-12-25 15:09:30 | R5-L5-SIGNOUT | Completed | Pass | Tests 1 passed (1) |
 | 2026-12-25 15:14:55 | R5-GUARD | Started |  |  |
 | 2026-12-25 15:15:12 | R5-GUARD | Completed | Pass | catalog, licensing, hygiene, module cycles, diff check |
+| 2026-12-25 18:40:54 | E6-STOPWAIT | Started | round 6: sendWaiting waits for each ack |  |
+| 2026-12-25 18:46:52 | E6-STOPWAIT | Completed | Pass | file 4/4; first case 10/10 |
+| 2026-12-25 18:46:52 | E6-STOPWAIT-CTL | Completed | Pass | 200 ms hold: new helper passes, old helper stores them reversed |
+| 2026-12-25 18:48:38 | J6-GK-PRICE | Started | real Grok, isolated app iso-58318-8ef8 |  |
+| 2026-12-25 18:54:55 | J6-GK-PRICE | Completed | Pass | 2 calls, ~124k each, standard price; try1/try2 were driver errors |
+| 2026-12-25 18:54:55 | J6-GK-STOP | Started | same run |  |
+| 2026-12-25 18:55:31 | J6-GK-STOP | Completed | Pass | stopped turn 2 calls ~132k each, standard price; Grok named 1 |
+| 2026-12-25 18:55:44 | J6-CL | Started | real Claude sonnet, isolated app |  |
+| 2026-12-25 18:57:35 | J6-CL | Completed | Pass | answered while job ran; same turn; 4 calls, billing subscription |
+| 2026-12-25 18:57:49 | L6-BAM | Started | whole AutoByteus busy-message file |  |
+| 2026-12-25 18:59:52 | L6-BAM | Completed | Pass | 11/11 |
+| 2026-12-25 18:59:52 | L6-GK | Started | grok-build-live-runtime, real Grok 2.0.25 |  |
+| 2026-12-25 19:09:23 | L6-GK | Completed | Pass with known failures | 4 pass (release turn too); list_dir case FU-008, Team and Org FU-007 |
+| 2026-12-25 19:09:23 | L6-TEAM | Started | busy team member, real Claude and Codex |  |
+| 2026-12-25 19:15:00 | L6-TEAM | Completed | Pass with a known failure | Claude pass; Codex 2 of 3, the third is FU-011 |
+| 2026-12-25 19:15:08 | L6-CL | Started | live Claude suites on the merged claude-session |  |
+| 2026-12-25 19:21:53 | L6-CL | Completed | Pass | self-turn 9/9, interrupt-resume 9/9, background task 12/12 |
+| 2026-12-25 19:22:26 | L6-LT90 | Started | LT90-002 and 004 with the stand-in |  |
+| 2026-12-25 19:23:09 | L6-LT90 | Completed | Pass | 2 passed with the stand-in; test restored |
+| 2026-12-25 19:23:09 | L6-TPS | Started | token meter transport with scripted agy |  |
+| 2026-12-25 19:24:35 | L6-TPS | Completed | Pass | 1/1 |
+| 2026-12-25 19:24:40 | SDD6 | Started | whole send-delivery probe on the merged build |  |
+| 2026-12-25 19:31:53 | SDD6 | Completed | Pass | 20/20 |
+| 2026-12-25 19:33:04 | G6-FAILED | Started | real Grok 2 and scripted model; the message's call refused |  |
+| 2026-12-25 19:33:53 | G6-FAILED | Completed | Pass | turn failed; Grok named 1, recorded 2 answered calls, standard step |

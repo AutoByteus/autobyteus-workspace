@@ -588,3 +588,68 @@ stops). The handoff's IR-006/007 runs cover the unit and scripted files of these
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
 | --- | --- | --- | --- | --- | --- | --- |
 | J5-NOTICE, J5-NOTICE-TOOLS | While the agent runs a long command, its skill (or tool list) is changed; the user presses Stop, sees the agent about to go on, ends the run; later he writes "continue" | A user who corrects the agent's skill or tools while it works and then halts it | One: the change is made while the agent works and the user ends it in the reopening | Nothing held; Terminate is clicked about 1 s after Stop, while the program reopens (about 2 s) | Passed | |
+
+## Round 6 (after the base merge `IR-008`, and `IR-009`, `IR-010`)
+
+Written before anything ran in this round (the app build was started while this was written). Trigger: source review
+round 10 (`CRR-012`).
+
+**What changed since `API-REV-005`** (`2a2dad910c` -> `8b03949c9d`; last product commit `7039a7c840`): merge `569d39421b`
+of `origin/personal` `5e77d09f71` (378 commits; `claude-session.ts` and `docs/design-cases.md` resolved by hand; new
+token-usage code and a database migration); `IR-009`, `IR-010` (`REQ-012`, `AC-017`, SR-015, SR-016): a Grok 2 turn that
+took a message counts the model calls Grok leaves out.
+
+**Independent group pick.** Deviation: I had already read the handoff's Checks Run and Test Impact Plan when I wrote
+this, so the pick is not independent of them.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `grok-runtime` | The count rule and the usage record | #4 |
+| `acp-runtime`, `deepseek-runtime` | The shared ACP session and the context of its profiles changed (`IR-009`) | #4 |
+| `token-usage` | The count chooses the price step; the base changed the whole area | #5 |
+| `claude-runtime`, `teams` | `claude-session.ts` resolved by hand | #4 |
+| `composer`, `conversation-view`, `streaming` | `activeContextStore.ts` and `agentStreamMessageProjector.ts` changed on both sides | — |
+| `autobyteus-runtime` | The ticket's `BAM` and `LT90` cases run on a test bootstrap, database schema and file the base changed | #7 |
+| `antigravity-runtime` | My own unsteady case; the base changed no file of this backend | — |
+| `others` | Every ticket | — |
+
+Against the handoff's picks: the same groups. Difference in what runs: its `IR-008` plan left out the files that need a
+real model or account, the browser probes and the app; those are mine.
+
+**Post-merge rerun plan** (reusing-test-results; merged `569d39421b`, validated before `2a2dad910c`, validating
+`8b03949c9d`)
+
+| Group | What | Decision |
+| --- | --- | --- |
+| 1. Cheap whole-tree checks | `IMP-62`, `IMP-63`, `IMP-71` (merge tree), `IMP-80`, `IMP-81` (`7039a7c840`) | Reused; my changed test is type-checked and the guards rerun |
+| 2. Tests of the files resolved by hand (`claude-session.ts`) | Unit (`IMP-64`, `IMP-75`, `IMP-79`), scripted loopback and billing (`IMP-66`), migration and startup files (`IMP-67`): reused. The Claude suites that drive a `ClaudeSession` with a real model ran nowhere on the merged tree | Run: `L6-CL` |
+| 3. The ticket's own tests whose code, fixtures or data the base changed | `autobyteus-busy-agent-message` (bootstrap, schema), `team-busy-member-mid-turn-delivery` (`claude-session`), `grok-build-live-runtime` (file and usage path), `LT90-E2E-002`, `004` (file), `send-delivery-probe` (web files): run. `grok-build-real-versions` (`IMP-78`, on `7039a7c840`), the Antigravity, loopback, notice, skill and Stop files (`IMP-66`), the integration files (`IMP-65`): reused | Run: `L6-BAM`, `L6-TEAM`, `L6-GK`, `L6-LT90`, `SDD6` |
+| 4. Incoming tests that exercise code the ticket changed | `deepseek` scripted, `claude-sdk-selected-model-graphql` (`IMP-66`), `useTokenUsageWorkspaceScope.spec` (`IMP-71`), server unit (`IMP-75`): reused. `token-meter-tps-transport` drives the Antigravity backend this ticket changed and was not run | Run: `L6-TPS` |
+| Stands | The app journeys and live `agy` cases of rounds 1 to 5 on Codex, AutoByteus, Antigravity and DeepSeek: no file of theirs changed in behavior since. `claude-prompt-cache-ttl-live` (cache lifetime; the ticket's hooks do not touch it) | Not rerun |
+
+**Planned cases**
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| E6-STOPWAIT | AC-016 | Passed (round 4) | Real server, scripted `agy` | Durable | `sendWaiting` waits for each acknowledgment before the next send; the file; its first case ten times | `IMP-69`, `FU-021` |
+| E6-STOPWAIT-CTL | - | No user sequence | Same, the first send held 200 ms before admission | Temporary probe | the first case with the hold | The fixed helper must keep the order under the delay that reversed it |
+| L6-CL | UC-001 to 004 | No user sequence | Real Claude CLI and model | Existing Test | self-turn input, interrupt-resume, background task, Team member background task, session lifecycle | Group 2 |
+| L6-TEAM | UC-002; AC-002 | No user sequence | Real Claude and Codex | Existing Test | `team-busy-member-mid-turn-delivery` | Group 3 |
+| L6-GK | UC-001, 012; AC-017 | No user sequence | Real Grok 2.0.25 and model | Existing Test | `grok-build-live-runtime`, whole file | Group 3 |
+| L6-BAM | UC-001 to 013 | No user sequence | Real server, scripted model | Existing Test | the whole file | Group 3 |
+| L6-LT90 | UC-013; AC-008 | No user sequence | Built server, temporary stand-in for api.anthropic.com | Existing Test | `-t 'LT90-E2E-002\|LT90-E2E-004'` | Group 3. A live run is still not possible: the vault's Anthropic key is over its limit until 2027-01-01 |
+| L6-TPS | - | No user sequence | Real server, scripted `agy` | Existing Test | `token-meter-tps-transport` | Group 4 |
+| SDD6 | UC-016; AC-015, AC-016 | No user sequence | Built node, desktop renderer | Existing Test | the whole `send-delivery` probe | Group 3 |
+| J6-GK-PRICE | UC-001; AC-017; REQ-012 | Passed | Isolated app, real Grok account | Journey | paste a long document; ask for a long answer; send a question while it is written; read the usage tab | AC-017 in the app with a real account |
+| J6-GK-STOP | UC-012; AC-017 (a call Stop cut off) | Passed | Same conversation | Journey | a command, then a report; a message while the report is written; Stop while its answer is written | `IR-010`'s changed condition (a turn with a tool call, stopped) |
+| G6-FAILED | UC-012; AC-017 (a call that failed is not counted) | Passed | Real server, real Grok 2.0.25, scripted model | Temporary probe (added during the run) | a command, an answer, a message while it is written, the model refuses the message's call | Only unit tests proved the failed case through this server |
+| J6-CL | UC-001; AC-001 | UC-001, as written | Isolated app, real Claude | Journey | a long command; a message during it; the usage tab | The hand-resolved file, in the app |
+| R6-GUARD | - | No user sequence | Repository guards, secret gate | Existing Test | as round 5 | My files |
+
+**Reality checks**
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| J6-GK-PRICE | The user pastes a long document into a Grok agent's chat, then asks for a long text; while it is written he types a second question and presses Enter | A user who works on a large document and thinks of another question while the answer streams | None: he sends while he sees the answer being written | Nothing | Passed | |
+| G6-FAILED | The agent runs a command and writes about it; the user sends one more thing while it writes; the provider refuses the next request | A user with a follow-up, and a provider error at that moment | One: the error falls on that request | The model is scripted: it answers, and refuses the third request with HTTP 400; the answer is held while the message is sent, a few seconds in real use | Passed | |
+| J6-GK-STOP | In the same conversation he asks for a command and a report; while the report is written he asks for one more thing; when that answer starts he has enough and presses Stop | The same user, changing his mind | None | Nothing | Passed | |

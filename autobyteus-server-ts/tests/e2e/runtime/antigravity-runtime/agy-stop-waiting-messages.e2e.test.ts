@@ -56,7 +56,10 @@ suite("AGY Stop keeps the run and what waits for it", () => {
     delete process.env["AGY_FAKE_SIGNED_OUT_FILE"];
   }, 60_000);
 
-  /** A run's stream: the frames, the agent's statuses without repeats, and the user's two controls. */
+  /**
+   * A run's stream: the frames, the agent's statuses without repeats, and the user's two controls. A run's own stream
+   * acknowledges each message it is sent; a Team's stream acknowledges none.
+   */
   const open = async (route: string, agentRunId: string) => {
     const socket = new WebSocket(`ws://${harness.url.host}${route}`);
     sockets.push(socket);
@@ -69,8 +72,13 @@ suite("AGY Stop keeps the run and what waits for it", () => {
       of: (type: string) => frames.filter((f) => f.type === type),
       statuses: () => frames.filter((f) => f.type === "AGENT_STATUS" && JSON.stringify(f.payload).includes(agentRunId))
         .map((f) => String((f.payload as Rec).status)).filter((status, i, all) => status !== all[i - 1]),
-      send: (content: string) => socket.send(JSON.stringify({ type: "SEND_MESSAGE",
-        payload: { ...buildE2eClientCommandIds(), content, agent_run_id: agentRunId, context_file_paths: [], image_urls: [] } })),
+      acknowledgesSends: route.startsWith("/ws/agent/"),
+      send: (content: string) => {
+        const ids = buildE2eClientCommandIds();
+        socket.send(JSON.stringify({ type: "SEND_MESSAGE",
+          payload: { ...ids, content, agent_run_id: agentRunId, context_file_paths: [], image_urls: [] } }));
+        return ids.message_id;
+      },
       stop: () => socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION",
         payload: { command_id: randomUUID(), agent_run_id: agentRunId } })),
     };
@@ -115,10 +123,19 @@ suite("AGY Stop keeps the run and what waits for it", () => {
   };
   const running = (stream: Stream) => until(() => stream.statuses().at(-1) === "running", "the turn runs", 30_000);
   const idle = (stream: Stream) => until(() => stream.statuses().at(-1) === "idle", "the agent is idle", 30_000);
-  /** Sends messages into the running turn; they wait, so none is stored yet. */
+  /**
+   * Sends messages into the running turn; they wait, so none is stored yet. The next one follows only when the one before
+   * is acknowledged, as the product's senders do: two sent at once may be taken in either order (autobyteus-925 FU-021).
+   */
   const sendWaiting = async (stream: Stream, agentRunId: string, messages: string[]) => {
     const before = (await storedRows(agentRunId)).length;
-    for (const message of messages) stream.send(message);
+    // A Team's stream acknowledges no send, so a Team case sends one message here.
+    expect(stream.acknowledgesSends || messages.length === 1).toBe(true);
+    for (const message of messages) {
+      const messageId = stream.send(message);
+      if (stream.acknowledgesSends) await until(() => stream.of("AGENT_COMMAND_ACK")
+        .some((f) => (f.payload as Rec).message_id === messageId && (f.payload as Rec).accepted === true), `"${message}" is accepted`, 30_000);
+    }
     await wait(700);
     expect((await storedRows(agentRunId)).length, "the messages wait").toBe(before);
     expect(stream.statuses().at(-1)).toBe("running");
