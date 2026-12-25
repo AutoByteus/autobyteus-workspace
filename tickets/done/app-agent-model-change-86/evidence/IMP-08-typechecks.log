@@ -1,0 +1,19 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-server-ts typecheck
+Commit: content of f92a00678c (server typecheck ran before the web test-support edit, which it does not read)
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+web
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 88.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 50.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+server
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.7s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 61.5s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

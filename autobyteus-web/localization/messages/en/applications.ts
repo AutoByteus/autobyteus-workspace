@@ -74,6 +74,8 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': 'Agent',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': 'Team',
+  // autobyteus-86: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.',
   'applications.fullMode.running': 'Running',
   'applications.microphoneNotice.on': 'Microphone on for {{name}}',
   'applications.microphoneNotice.cancel': 'Cancel',

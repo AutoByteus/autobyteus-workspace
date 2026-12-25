@@ -640,7 +640,7 @@ export const runMobileApplications781Cases = async (probe) => {
     });
 
     // autobyteus-789: phone Configure on this stack (`mobile-applications-789-cases.mjs`), before the iPad split and the removal.
-    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout,
+    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout, outputDir,
       importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
       setCase: (id) => { currentCase = id; } });
 
