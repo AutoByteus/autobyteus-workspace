@@ -130,4 +130,3 @@
   passed on real `agy` for a standalone agent and on scripted `agy` for a Team member and a teammate's message.
 - Next recipient or routing: Code Reviewer; API/E2E runs again after it.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
-

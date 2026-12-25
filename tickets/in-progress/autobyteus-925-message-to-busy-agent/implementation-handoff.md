@@ -232,7 +232,7 @@ IR-005:
 | IMP-44b | The same, when the model's quota ran out | `3c7e207605` | the program's own exit (FU-017) | Not a result for step 7 | `evidence/IMP-44b-agy-real-quota-exit.log`; "Individual quota reached" |
 | IMP-45 | The integration files that build a run manager or name Antigravity; the definitions live-refresh E2E file | `3c7e207605` with the notice expectation | run manager, Team tools, tool-list updates, definition refresh | `Pass`: 25, 22 and 10 | `evidence/IMP-45-integration-and-definitions-e2e.log` |
 | IMP-46 | `probes/impl-agy-stop-team.spec.ts`: a Team member with the user's and a teammate's message waiting, then Stop | sources of `3c7e207605` | built Team, scripted `agy` | `Pass` | `evidence/IMP-46-agy-team-member-stop.log`; "RESULT kept" |
-| IMP-47 | `check:test-catalog`, `check_repository_artifact_hygiene.py`, `check_licensing.py`, `check:module-cycles --ticket`, `git diff --check` | the IR-005 package commit | repository guards | see its log | `evidence/IMP-47-guards.log` |
+| IMP-47 | `check:test-catalog`, `check_repository_artifact_hygiene.py`, `check_licensing.py`, `check:module-cycles --ticket`, `git diff --check` | `a828e73a85` and the fix of one blank line after it | repository guards | `Pass`; one module-cycle "review" line, unchanged since IR-003 (the three earlier ticket files join the server's cyclic group, 430 → 433; no Antigravity file) | `evidence/IMP-47-guards.log`; "3728 test files in 65 groups … OK", "no new reciprocal folder pair (exit 0)" |
 
 Earlier rounds, still standing:
 
