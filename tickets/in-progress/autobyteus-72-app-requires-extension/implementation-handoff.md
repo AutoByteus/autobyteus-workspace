@@ -193,7 +193,7 @@ Coverage decisions.
 - A durable browser or phone probe case is not planned here; the rendered checks are made by hand on a real node, and
   the durable cases are suggested to API/E2E.
 
-- Selected to run: IMP-01 to IMP-14 in Checks Run.
+- Selected to run: IMP-01 to IMP-15 in Checks Run.
 
 ## Checks Run
 
@@ -213,6 +213,7 @@ Coverage decisions.
 | IMP-12 | `build:mobile-web`, then `test:e2e:mobile-shell` cases MSP-781-1 to 781-8, 789-1, 789-2, 39-1 | `fa83edf982` | Linux, Chrome, phone bundle, two nodes | phone applications | UC-005, UC-007 | Pass | `evidence/IMP-12-phone-cases.txt` | 11 `Pass`; `mobile-shell probe: Pass` |
 | IMP-13 | MSP-781-3 temporarily patched to require an extension, then restored | `3351f1485b` (notice layout unchanged since) | Linux, Chrome, phone bundle, 390 px | phone notice | UC-005; AC-008 | Pass | `evidence/IMP-13-phone-notice.txt`, `.patch.py`, `-en.png`, `-zh.png` | `"links": 0`, `"firstInScroll": true`, `"checkAgainHeight": 44` |
 | IMP-14 | `autobyteus-app start` of Computer Desk, then Send | `3351f1485b` | Linux, standalone host | standalone route and sample | UC-006; AC-009 | Pass | `evidence/IMP-14-standalone.txt`, `-check.mjs`, `-send.png` | `send says "computer-engine is not available here."` |
+| IMP-15 | `scripts/check_secrets.sh` after committing the evidence | `1424866386` | Linux | commits `origin/personal..HEAD` | — | Pass | the command output | `secret gate: PASS (no secrets found)` |
 
 - A row with `3351f1485b` ran on the uncommitted tree that became that commit; no file it exercises changed afterwards, except as the row says.
 - Base merged this round: `No`. `origin/personal` moved from `1ef51a4a18` by two commits (`6953d031a4`, `6a569d8bd7`) that change only other tickets' documents; no overlap.
