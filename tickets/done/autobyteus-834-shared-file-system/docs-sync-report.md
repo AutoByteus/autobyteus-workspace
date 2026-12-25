@@ -70,3 +70,28 @@ Not applicable.
 ## Blocked Or Escalated Follow-Up
 
 Not applicable.
+
+## Round 2 (after IR-007: CRR-011, CRR-012, API-REV-004)
+
+- Integrated base: AutoByteus `origin/personal` `4ecc58c695` (two merges into the ticket branch); extensions
+  `origin/main` and file server `main` already contained in their ticket branches.
+- Conflict resolved, documents only: both sides had added a Case 68 to `docs/design-cases.md`. Both are kept; this
+  ticket's is **Case 69**.
+
+| Doc Path | Result | What Changed / Why |
+| --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/file_shares.md` | Updated | Known limits: a folder on a network drive cannot be shared; what a Mac that refused access does (AC-013, DEC-834-26, 27); the Files panel needs a reload after access was allowed |
+| File server `README.md`; extensions `README.md` | No change by delivery | The implementation wrote the new behaviour there; reviewed (CRR-011) |
+| `autobyteus-web/docs/settings.md`, `chat.md` | No change | They describe the page and the menu, not refusals or macOS states |
+| `release-notes.md` (ticket) | Updated | The two new limits, for the next release that lists the feature |
+| `RELEASE.md`, `TESTING.md`, `DESIGN.md` | No change | No step, command or principle was found wrong |
+
+- Result: `Pass`
+
+After the release (step 3 and 4):
+
+- Extensions `README.md`: the sentence that called the program checksums placeholders now says they are copied from the
+  published `v0.3.0` `SHA256SUMS` (commit `b7f97b9`).
+- `file_shares.md`: the empty, locked folder has its own limit, not tied to a refused Mac; seen after Remove on a Mac
+  that allows access and on Linux (AC-013: "gone or empty and locked").
+- `release-notes.md`: the same correction, and the extension can now be installed.
