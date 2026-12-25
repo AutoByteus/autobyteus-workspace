@@ -1,9 +1,12 @@
 # Handoff: architecture review of autobyteus-951
 
-- **Result:** Architecture Design Complete. Solution revision SR-006, for review round 2. `task_size=Large`, `architectural_risk=High` (reasons in the design spec).
+- **Result:** Architecture Design Complete. Solution revision SR-007, for review round 3. `task_size=Large`, `architectural_risk=High` (reasons in the design spec).
 - **Task:** autobyteus-951, connecting a phone over AutoByteus VPN; delegated by `/project_task_manager`.
 - **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-951-phone-vpn-path`, branch `codex/autobyteus-951-phone-vpn-path`, merged with `origin/personal` `8fe116875f`; finalization target `personal`. Not pushed.
 - **Other repositories:** program `AutoByteus/autobyteus-tailscale` (local clone `/Users/normy/autobyteus_org/autobyteus-network`, `316b242`); extension `AutoByteus/autobyteus-extensions` (`origin/main` `3fead52`; the local `main` is behind).
+
+## Round 3: what changed since SR-006
+AR-005 only: the paragraph "The iPhone's scanner lies over the screen" after "The end of a look" (DS-5), one sentence there about the look's own "Looking", and one row of the walk. One choice beyond the finding: a guide screen that already shows its answer stays when the scanner closes; asking again would replace an answer the user is reading.
 
 ## Round 2: what changed since SR-005
 | Finding | Answer in the design spec |

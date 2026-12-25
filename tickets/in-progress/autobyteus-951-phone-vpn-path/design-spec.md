@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-951: connecting a phone over AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-006` (SR-005 with the architecture review's round 1 answered). Requirements: `requirements-doc.md`, Approved (SR-004; the user's approval in advance, DEC-005).
+- Solution revision: `SR-007` (SR-005 with the architecture review's rounds 1 and 2 answered). Requirements: `requirements-doc.md`, Approved (SR-004; the user's approval in advance, DEC-005).
 - Behavior-defining supplement: the Product Designer's `ui-ux-spec.md`, merged as `cc9e01d7` of `autobyteus-web-design`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md`. Pictures: `visual-references/` beside it. Binding for words, states, order and layout. Added for this design, without a picture: one state (D-7), the iPhone share sheet's sentence (D-9), a sentence that no longer names Tailscale (D-10).
 - User approval of the design: not required. The architecture review's Pass is enough (`DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`, F-17 to F-25.
@@ -160,7 +160,12 @@ On the iPhone, shared text meets `SharedTextAction.classify` first, in two progr
 Android's share goes straight to `NodeConnectionFlow.connect`.
 
 **DS-5 (primary) Can't reach.** Owner: `NodeConnectionFlow` for the attempt, `VpnGuide` for what is shown. `attempt fails, nothing answered → on our VPN? → looking → offer | reason from (kind of address, on our VPN)`. A refusal that is an answer (Phone access off, an error status) is shown at once, as today. Back from another app: the last attempt is repeated once.
-**The end of a look (DS-4, DS-5).** A change of the screen ends a running look, unless the look itself causes the change. One place in each app: `leaveCurrentScreen` in Android's Activity, for every screen and not only the list; `setRoot` and opening the scanner in the iPhone's coordinator.
+**The end of a look (DS-4, DS-5).** A change of the screen ends a running look, unless the look itself causes the change. One place in each app: `leaveCurrentScreen` in Android's Activity, for every screen and not only the list; `setRoot` and opening the scanner in the iPhone's coordinator. A look reports "Looking" inside its own call; showing that must not end it, and a test covers it.
+**The iPhone's scanner lies over the screen (DS-4, DS-5).** Owner: `AppShellCoordinator`, which opens and closes it. While it is open, nothing changes below: no look, no repeated attempt, also when the app comes back from another app. When it closes without a code (closed by the user, or no camera, then after that message is closed), the coordinator makes up for it:
+- below is the node list or "Looking": the list looks again, the guide asks the same question again;
+- below is a guide screen that already shows its answer: it stays, unless the app came back from another app meanwhile; then what that return does happens now.
+
+A code or the demo replaces the screen, so nothing is made up for. Android's scanner is a screen of its own; closing it draws the list, which looks again as today.
 
 **DS-6 (bounded local, program; at DS-1's program node and once a second) Unused phones.** `watch → note handshakes (clear codeUntil) → drop unused phones that ended or carry an old address`.
 
@@ -369,6 +374,7 @@ AC-009, the first-time user's run, happens before step 1.
 | UC-002, "New code" pressed in Phone Setup for a phone removed meanwhile | Fixed | the page opens nothing for a device that is gone (DS-7) |
 | UC-003, scan, paste, share; on the VPN or not; back from WireGuard | Fixed twice | paste and share would have shown the key (D-9); the iPhone's share sheet would have shown and kept it (review, AR-001) |
 | UC-003, UC-004, on the VPN without an offer, against not on it; the user leaves while the app looks | Fixed | `AddedNodeOffer`'s new state; the end of a look (AR-003) |
+| iPhone: the scanner opened while the list or the guide looks, then closed without a code; no camera; closed over an answer; another app and back while it is open | Fixed | the look starts again when the scanner closes, so no spinner stays; nothing closes the scanner under the user's hand (AR-005) |
 | UC-004, offer, no offer, Tailscale on again | Pass | |
 | UC-005, change the port in the panel | Pass | new code at once |
 | UC-006, closed without scanning; app never connected | Fixed | D-4 |

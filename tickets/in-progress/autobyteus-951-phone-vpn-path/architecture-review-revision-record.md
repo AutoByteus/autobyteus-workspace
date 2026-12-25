@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first review | SR-005 | N/A | Fail (Design Impact) | 9.4; 7 (category 3) | AR-001 to AR-004 |
+| ARCH-REV-002 | Round 2, answers to round 1 | SR-006 | Fail | Fail (Design Impact) | 9.8; 8 (category 11) | AR-001 to AR-004 resolved; AR-005 new (Medium) |
 
 ## Revision Entries
 
@@ -27,3 +28,28 @@ None
 - Score change and the resolved or new findings behind it: first score
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the phone apps were read, not run; the real WireGuard app is first tried in validation
+
+### ARCH-REV-002 — Round 1 answered; the new rule for the end of a look has a gap on the iPhone
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 2, `SR-006`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-architecture-review.md`; AR-001 to AR-004
+- Relevant solution revision IDs: `SR-006`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result or what baseline was established: all four findings are resolved, and the suggestions taken over hold. The rule added for AR-003 ends a look when the iPhone's scanner opens, and nothing starts it again.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (High) | Resolved | SR-006: D-9, DS-4, file mapping | outcome `wireGuardCode` without text; both callers of `SharedTextAction.classify` in the code are named; the sheet stores and shows nothing; its words are approved ones |
+| AR-002 | Open (Medium) | Resolved | SR-006: `types/vpnPhones.ts`, Dependencies | no file in `web/types/` imports `utils/phoneAccess`; no file in `utils/phoneAccess` imports a store |
+| AR-003 | Open (Medium) | Resolved | SR-006: `AddedNodeOffer` now Modify, state "not on the VPN", "The end of a look" | every reader of the state found by search is in the mapping; what the rule leaves open is new: AR-005 |
+| AR-004 | Open (Low) | Resolved | SR-006: DS-7 | the frame named in `extension=` only |
+
+- New or remaining finding IDs: AR-005 (Medium)
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 9.4 to 9.8. Categories 3, 4 and 6 to 10; category 11 from 10 to 8 (AR-005)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: as in the report
