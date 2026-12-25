@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-010`
-- Approved requirements baseline: `requirements-doc.md` at `SR-010`: `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
+- Current solution revision ID: `SR-011`
+- Approved requirements baseline: `requirements-doc.md` at `SR-011` (wording of AC-015 only since `SR-010`): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -22,7 +22,7 @@ In the app the user cannot send to a working agent at all: `W/services/runSubmis
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Large`
-- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` five source files of the web app. That part alone would be small and of low risk.
+- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` and `SR-011` seven source files of the web app. That part alone would be small and of low risk.
 - Architectural risk: `High`
 - Risk rationale: concurrency and lifecycle change. Several messages wait in one turn, a command outlives its call, a turn stays open for a message Grok has not decided on, and external CLI contracts are used that are partly not public.
 - Escalation trigger: a further change in `agent-run-input-admission-state.ts` beyond the one state described here; a persisted shape; output loss at the hand-over; a Grok turn that does not end.
@@ -96,7 +96,7 @@ In the app, the message box sends to a working agent as soon as there is somethi
   - File size: `B/claude/session/claude-session.ts` has 499 non-empty lines (limit 500): fires; the new concern gets its own file, and the check of the CLI's `cancel_queued` capability moves to `ClaudeSessionProcess`, which already owns `capabilities`.
   - A flag growing a third meaning (`startedByAgent`): does not fire. Grok does not say at the start which kind it is, so there is no third kind to name there (SR-005).
   - File size: `S/agent-execution/input/agent-run-input-admission-state.ts` has 486: fires; the entry's types and its view for the window move to `agent-run-input-entry.ts` first. `S/agent-execution/domain/agent-run.ts` has 481 and must stay at or below 500.
-  - Two paths for one capability (standalone, Team, Org and peer sends): fires. When "sending" ends for a working agent gets one place, `acceptLocalSubmission`; so does what a failed send does to the shown status, `failLocalSubmission`.
+  - Two paths for one capability (standalone, Team, Org and peer sends): fires. When "sending" ends for a working agent gets one place, `acceptLocalSubmission`; so does what a failed send does to the shown status, `failLocalSubmission`. How a failed or refused send is shown gets one place too, `showFailedSend` (SR-011).
   - New port or registry: ruled out. The watch gets one function; no process-wide state.
 - Deliberate deviations: none
 - Root cause classification: `Missing Invariant` (an unread message must not wait for a shell command)
@@ -200,7 +200,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 - DS-005: `command moved for an unread message -> next command asks -> held back while messages are unread -> messages taken -> normal again`.
 - DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn, with its failure if it has one`. The end signal of the prompt itself decides, because a resent message has no request of its own that could report it. Which prompt was the message is known at its end: until then a wake of Grok's own looks the same.
 - DS-009, parent `AgentRunInputAdmissionState`, attached at DS-003 "offer": `claimed -> waiting_in_turn (the claim is free, so the next message is claimed and offered) -> taken: forwarded into the turn | refused: queued again at its place, never into this turn | refused during a root shutdown: cancelled | the runtime failed: failed`.
-- DS-011, parent `localUserSubmission`, attached at DS-010 "local submission": `begin: sending -> accepted, the agent is Running: sending ends here | accepted, not Running: the status that follows ends it, as today | not delivered: draft back, notice | failed: error shown; the status becomes Error only when the agent is not Running`. A status that comes earlier ends "sending" too, as today.
+- DS-011, parent `localUserSubmission`, attached at DS-010 "local submission": `begin: sending -> accepted, the agent is Running: sending ends here | accepted, not Running: the status that follows ends it, as today | not delivered: draft back, notice | failed: error shown (showFailedSend); the status becomes Error only when the agent is not Running | refused by the node, standalone or peer: AGENT_COMMAND_ACK -> projector -> "sending" ends, status as the answer says -> showFailedSend`. The turn's cards and its block are never touched by a send that failed. A status that comes earlier ends "sending" too, as today.
 
 ## Spine Narratives (Mandatory)
 
@@ -326,9 +326,19 @@ activeContextStore (W/stores/; existing, modified)
 - Does not own: a second press while Stopping (`runInterrupt` refuses it)
 
 localUserSubmission (W/services/runSubmission/; existing, modified)
-- After: `acceptLocalSubmission` ends "sending" when the agent is Running, for ordinary and held sends; `failLocalSubmission` applies `failedStatus` only when it is not Running
+- After: `acceptLocalSubmission` ends "sending" when the agent is Running, for ordinary and held sends; `failLocalSubmission` applies `failedStatus` only when it is not Running, and shows the failure through `showFailedSend`
 - Used by: DS-011; standalone, Team and Org stores
-- Does not own: the live status (the run's stream does)
+- Does not own: the live status (the run's stream does); how a failed send looks
+
+showFailedSend (W/services/agentStreaming/pendingTray.ts; new function, the code moved out of `failLocalSubmission`)
+- Decides: takes the send's entry out of the tray by its identity and puts it at the end of the rows; after it, a finished agent message of its own that holds only the error. With no entry in the tray (a held or a peer send) only the error is added
+- Holds or writes: the tray and the rows of the run's state it is given
+- Used by: `failLocalSubmission`; the projector's refused `SEND_MESSAGE` answer
+- Does not own: the status, "sending", the turn's cards
+
+foldAgentFrame, AGENT_COMMAND_ACK (W/services/agentStreaming/agentStreamMessageProjector.ts; existing, modified)
+- Now: a refused send goes to `handleError`, the handler for an error of the run, which ends the turn's open tool cards
+- After: a refused send goes to `showFailedSend` with the answer's identity, code, text and time, whatever the status is; `COLLABORATOR_ADD_FAILED` stays silent as today
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -382,6 +392,7 @@ localUserSubmission (W/services/runSubmission/; existing, modified)
 | 3 | nothing new | - | - | - | - |
 | 4 (SR-010) | When "sending" ends | ACK in the projector (standalone), `AGENT_STATUS`, nothing (Team and Org member, already Running) | One owner for an accepted send | `acceptLocalSubmission`, which Team and Org sends already call. The projector's line stays: it answers for a standalone send, whose promise resolves on the same ACK | Team and Org gain the missing end |
 | 4 (SR-010) | Status after a failed send | `failLocalSubmission(failedStatus)`, the Team store's own call | One owner | `failLocalSubmission`; the Team store passes `failedStatus` | The Team store's `applyOfflineOrTerminalCleanup` call goes |
+| 4 (SR-011) | How a send that failed is shown | `failLocalSubmission` (own rows), projector with `handleError` (standalone and peer refusals) | One owner | `showFailedSend` in `pendingTray.ts`, which owns when an own send leaves the tray | The projector's `handleError` call for it goes. `handleError` stays for `ERROR` frames |
 | 4 (SR-010) | "Stop when nothing is typed" | web box, application chat (`agent-chat-view.ts`) | Separate owners | The SDK's chat is a package of its own, runs in applications and knows no upload, skill tag or "Stopping…". A change that touches one only: showing "Stopping…" | - |
 
 ## Ownership Boundaries
@@ -534,9 +545,11 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `W/services/runSubmission/agentPrimaryAction.ts` | File | Modify | Box rule | The new order of the two Running answers | Keys, sending | - |
 | `W/components/agentInput/AgentUserInputTextArea.vue` | File | Modify | Box | Enter only sends | The rule | - |
 | `W/services/runSubmission/localUserSubmission.ts` | File | Modify | A send's local state | End of "sending", status after a failure | - | - |
+| `W/services/agentStreaming/pendingTray.ts` | File | Modify | The tray | `showFailedSend` (SR-011) | Status, "sending" | - |
+| `W/services/agentStreaming/agentStreamMessageProjector.ts` | File | Modify | Frames to state | A refused send is shown by `showFailedSend` (SR-011) | How it looks | - |
 | `W/stores/activeContextStore.ts` | File | Modify | Active run | Stop depends on Running only | - | - |
 | `W/stores/agentTeamRunStore.ts` | File | Modify | Team send | Passes `failedStatus: Error`; its own status call goes | - | `failLocalSubmission` |
-| `W/stores/agentRunStore.ts`, `W/stores/agentOrgContextsStore.ts`, `W/stores/delegatedRunsStore.ts`, `W/components/chat/ChatComposer.vue`, `W/components/agentInput/MessagePrimaryActionButton.vue`, `W/services/runInterrupt/runInterrupt.ts`, `W/services/agentStreaming/{pendingTray,agentStreamMessageProjector,teamSendAdmission}.ts` | File | Keep | - | On DS-010 or DS-011, right as they are | - | - |
+| `W/stores/agentRunStore.ts`, `W/stores/agentOrgContextsStore.ts`, `W/stores/delegatedRunsStore.ts`, `W/components/chat/ChatComposer.vue`, `W/components/agentInput/MessagePrimaryActionButton.vue`, `W/services/runInterrupt/runInterrupt.ts`, `W/services/agentStreaming/teamSendAdmission.ts`, `W/services/agentStreaming/handlers/agentStatusHandler.ts` | File | Keep | - | On DS-010 or DS-011, right as they are | - | - |
 | `W/docs/agent_execution_architecture.md` (composer's Stop; "the Stop button and the input"), `W/docs/agent_integration_minimal_bridge.md` ("interrupt/stop affordance"), `W/docs/chat.md` ("Send and Enter also need something to send") | File | Modify | Docs | The rule of REQ-011; that `running` alone no longer means Stop | - | - |
 
 ## Folder Boundary Check
@@ -563,6 +576,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `setMcpServers?` in the query type of `claude-sdk-client.ts` | Dead: nothing calls it | - | Found by the designer's search over all changed files |
 | Capability check in `ClaudeSession.handleFrame`, `capabilitiesChecked` | Belongs to the owner of `capabilities` | `ClaudeSessionProcess` | Same warning text |
 | `applyOfflineOrTerminalCleanup(…, Error)` in the catch of the Team store's send | A second owner of the status after a failed send | `failLocalSubmission` with `failedStatus` | The member's row in the run list then shows the same status as the member, as for a standalone run |
+| `handleError({…, error_effect: null})` in the projector's `AGENT_COMMAND_ACK` case | It treats a refused message as an error of the running turn (AR-009) | `showFailedSend` | Its row markup in `failLocalSubmission` moves there as well |
 
 Not called by the product, and kept:
 
@@ -579,6 +593,7 @@ Not called by the product, and kept:
 | AutoByteus answers "forwarded" at the offer, as Claude does | No change in the admission | Rejected | A refused message would be lost or need a way back; today it starts the next turn (autobyteus-90) |
 | Send and Stop as two buttons | Stop always visible | Rejected (DEC-009) | One button, as in application chats |
 | End "sending" at every accepted send | One line shorter | Rejected | For an agent that is just starting, the box would offer Send again between the answer and the status; two Org tests hold today's behavior on purpose |
+| Show a refusal as `error_effect: 'diagnostic'` (ARCH-REV-006) | The card stays right, one word changes | Rejected | The refused message would stay in the tray as waiting, so the user expects the working agent to read it. The form also needs a turn ID that the answer has not, and a branch for an agent that is not running |
 | The backend collects messages and hands them over together | No change in the admission | Rejected | A second queue with its own order and refusals |
 
 ## Concrete Examples / Shape Guidance
@@ -656,6 +671,10 @@ Not called by the product, and kept:
 | UC-016, upload running | Pass | With text: Send, disabled, as for an idle agent. Without: Stop |
 | UC-016, not delivered | Pass | Draft back with its notice; the status is not touched, as today |
 | UC-016, a failed send | Fixed | The agent would have shown Error and no Stop while it works, and lost its waiting messages and task count from view. A running agent now keeps its status |
+| UC-016, a send the node refuses, standalone or peer, while a command runs (MP-002, AR-009) | Fixed (SR-011) | The command's card turned to Error for good (`evidence/review-refused-send.log`, "refused"). The refused message now becomes a row with its error after it; the card runs on and shows its success (same log, "failed locally", which is this form) |
+| UC-016, the same for an agent that is not running | Changed form | The message stood as waiting below its error; it now stands above it, as every other failed send |
+| UC-016, a refused send with `@` mentions | Pass | `COLLABORATOR_ADD_FAILED`: notice only, as today. Another refusal shows its error twice, as today: from the answer and from the failed send |
+| UC-016, the button after a failed send (AR-010) | Pass | Team, Org, peer and not-delivered sends: the text is in the box, so Send; Stop once it is empty. A standalone send that failed or was refused: the box is empty, so Stop |
 | UC-016, Enter twice | Fixed (DEC-012) | The second Enter would have met an empty box and stopped the agent |
 | UC-009 from the box, a draft in the store but not in the box's rule (skill tags of a standalone run) | Fixed | The store refused the Stop because of the draft; it now asks only for Running |
 | UC-016 during "Stopping…" | Pass | Checked first, before the draft |
@@ -681,4 +700,5 @@ Not called by the product, and kept:
 10. `claude-session.ts` must end at or below its present size; `agent-run.ts` and `agent-run-input-admission-state.ts` at or below 500 non-empty lines.
 11. **Waiting in the turn.** The backend offers synchronously and answers at once, also when the offer is refused straight away. `AgentRun` puts the entry into `waiting_in_turn` in its dispatch queue before it listens to `settled`, so a result can never come before the state. The window shows a waiting message as `queued`, as today. `UnreadMessageWatch` gets one id per offer and drops it at `settled`, whatever the result.
 12. **Message box (SR-010).** In `resolveAgentPrimaryAction` the Running branch returns only for a pending Stop and for "nothing to send"; everything else falls through to the existing lines. Do not add a second list of conditions for Running.
-13. **Its tests.** The unit case "applies the same running interrupt policy to Enter" states the old behavior and is replaced: with text, Enter sends and does not interrupt; with an empty box it does nothing. Add: the rule's table for Running (draft, no draft, sending, uploading, Stop pending); two messages in a row to a running Team member and a running Org member with no status in between; a failed send to a running agent keeps Running, its tray and Stop, and to an idle one still shows Error; Stop with a draft in the context. The Org and Team tests that expect "sending" to last until the status, for an agent that is not running, stay as they are. Search the browser probes under `W/tests/e2e/` for steps that type into the box of a running agent and then expect Stop.
+13. **Its tests.** The unit case "applies the same running interrupt policy to Enter" states the old behavior and is replaced: with text, Enter sends and does not interrupt; with an empty box it does nothing. Add: the rule's table for Running (draft, no draft, sending, uploading, Stop pending); two messages in a row to a running Team member and a running Org member with no status in between; a failed send to a running agent keeps Running, its tray and its task count (the button is Stop only with an empty box: the Team and Org stores put the text back, so there it is Send), and to an idle one still shows Error; a refused `AGENT_COMMAND_ACK` during an open command (start from `probes/review-refused-send.spec.ts`): the card runs on and ends with its success, the message has left the tray and stands above its error, and later text of the turn is still shown; Stop with a draft in the context. The Org and Team tests that expect "sending" to last until the status, for an agent that is not running, stay as they are. Search the browser probes under `W/tests/e2e/` for steps that type into the box of a running agent and then expect Stop; `tests/e2e/phone/mobile-dictation-cases.mjs` (about L64) is one.
+14. **Refused sends (SR-011).** `showFailedSend` finds the entry by message ID and dedupe key, as `takePendingEntry` does. The error keeps the time of the node's answer; a local failure has none, as today.

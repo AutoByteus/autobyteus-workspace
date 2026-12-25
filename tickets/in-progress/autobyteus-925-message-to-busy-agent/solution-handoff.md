@@ -1,6 +1,16 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: the message box (`SR-010`) -> `/architecture_reviewer`
+## Current: round 7, the refused message (`SR-011`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-011`, `Large` / `High`, unchanged. Both findings are accepted.
+- **AR-009:** a send the node refuses is shown like every other failed send: the message leaves the tray and becomes a row, and its error follows as a finished agent message of its own. The turn's cards and block are not touched. One function, `showFailedSend` in `pendingTray.ts`, for `failLocalSubmission` and the projector, for every status.
+- **Not taken:** the `diagnostic` form. With it the refused message would stay in the tray, and the user would wait for a working agent to read it. Your probe already shows the chosen form ("failed locally").
+- **AR-010:** AC-015, Guidance 13 and the walk now say Send while the text is back in the box and Stop once it is empty.
+- **Also:** FU-014 (peer run, second Enter); the phone dictation probe is named in Guidance 13.
+- **To review:** the places in `design-spec.md` that name `SR-011` or `showFailedSend`. Seven web source files now instead of five. Nothing was executed by me.
+- Everything in the next section still holds, also what follows your Pass.
+
+## Before: the message box (`SR-010`) -> `/architecture_reviewer`
 
 - **Result:** `Architecture Design Complete`, `SR-010`. `task_size=Large`, `architectural_risk=High` for the whole solution, unchanged; the added part alone is small and of low risk. Route: independent architecture review, round 6.
 - **Why:** API/E2E found that the app's message box offers only Stop while an agent works, so the user cannot send to it. Ryan answered DEC-009 on 2026-12-25: the box sends into the running turn; stopping stays its own action.

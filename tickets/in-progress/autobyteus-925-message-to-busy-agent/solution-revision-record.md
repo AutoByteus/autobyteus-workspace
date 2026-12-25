@@ -222,3 +222,20 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001
 - Next action: architecture review, round 6, of the added part only
+
+### SR-011 — A refused message does not touch the running turn
+
+- Phase and classification: design correction (`Design Impact`)
+- Trigger: ARCH-REV-006, `design-review-report.md` round 6
+- Triggering finding IDs: AR-009 (Medium), AR-010 (Low)
+- Reality check: AR-009 passes. A user writes to a working agent for the reason the ticket exists; one coincidence, the refusal (its Task is being closed, or its record cannot be read)
+- Prior authoritative status: design Ready (SR-010), review Fail for the added part
+- Current authoritative status: requirements Approved; design Ready (SR-011)
+- What changed: `showFailedSend` in `pendingTray.ts` shows every send that failed or was refused, in the form `failLocalSubmission` has today; the projector uses it instead of `handleError`. The reviewer's smaller fix was not taken, because the refused message would stay shown as waiting (Tradeoffs). AC-015, Guidance 13 and the walk say when the button is Send and when Stop after a failure. FU-014 added
+- Intended behavior changed: `No`; AC-015 states what REQ-011 already implies
+- Affected design/review basis: UC-016's failure path only
+- Checks run: none by me; the reviewer's probe log covers both forms
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001
+- Next action: architecture review, round 7, of the two findings
