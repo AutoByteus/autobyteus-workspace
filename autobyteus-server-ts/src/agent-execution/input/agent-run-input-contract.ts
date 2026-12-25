@@ -35,7 +35,7 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
   /**
    * Only with `forwarded: true`: the user ended the turn after its start was published and before its text reached the
    * provider. The input ends with that turn, like any interrupted one; a notice combined into it stays pending for the
-   * next input.
+   * next input, and its `forwarded` fact carries this, so a sender of a notice can keep its own pending too.
    */
   interruptedBeforeDelivery?: true;
 }>;
@@ -64,6 +64,11 @@ export type AgentRunInputLifecycle =
       turnId: string | null;
       /** When the node admitted the input, ISO 8601 (autobyteus-628 SR-006): its message's recorded time. */
       acceptedAt: string;
+      /**
+       * The user ended the turn before the input's text reached the provider; `interrupted` follows. A sender that
+       * records what the agent was told, as a platform notice does, treats it as not delivered.
+       */
+      interruptedBeforeDelivery?: true;
     }>
   | Readonly<{ kind: "held" | "resumed"; turnId: string }>
   | Readonly<{ kind: "turn_associated"; turnId: string }>

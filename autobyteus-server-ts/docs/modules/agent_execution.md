@@ -768,7 +768,10 @@ run execution profile has it as its only notice, autobyteus-599).
   - The preface is settled `delivered` only when the dispatch is forwarded. On
     delivery, `AgentRun` publishes `SYSTEM_TASK_NOTIFICATION` with the
     preface's sender, its id as `message_id` and the turn ID. Every other outcome (not forwarded,
-    failed, uncertain, `undeliveredRetryAsStart`) returns it.
+    failed, uncertain, `undeliveredRetryAsStart`) returns it. So does a turn a Stop or
+    Terminate ended before the input's text reached the provider (`interruptedBeforeDelivery`,
+    Antigravity). A notice that is the input itself learns that from its `forwarded` fact, which
+    then carries the same field, and stays pending.
   - **Shown preface** (autobyteus-83 REQ-011, "Show the full message"). A preface with `recordAsNotice: false` is a notice that
     has no row of its own (today only the runtime hand-over: its marker is its one row). When it rode on an input that has content
     of its own, that input's row carries its text as an optional `preface`: the `USER_MESSAGE`, `INTER_AGENT_MESSAGE` or

@@ -112,12 +112,12 @@ Do not rely on a skill that is no longer available.
 **Busy run** (status `running`):
 - The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics. Which runtimes take it inside the current turn, and when the agent reads it: [When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
 - Once forwarded, the notice is published as a `SYSTEM_TASK_NOTIFICATION` event and its versions are recorded as seen.
-- A failed, cancelled or unaccepted post leaves the notice pending.
+- A failed, cancelled or unaccepted post leaves the notice pending. So does a turn a Stop or Terminate ended before the notice's text reached the program (Antigravity): the next input carries it.
 
 **Idle, stopped or restored run:**
 - The run is never woken and no turn is started.
 - The notice stays pending and is **combined with the run's next external input in one turn**: `AgentRun` asks the input-preface port at dispatch, and the provider message becomes the notice block, a blank line, then the input unchanged.
-- The notice counts as delivered only when the dispatch is forwarded; any other outcome returns it to pending.
+- The notice counts as delivered only when its text reaches the provider with a forwarded dispatch; any other outcome returns it to pending.
 - Compaction-recovery dispatches, tool continuations and notices themselves never carry a notice.
 
 **Delivery guarantee:** at least once. An uncertain dispatch can re-deliver a notice. A run that becomes busy just as a change settles may take the idle path instead (accepted race R-4).

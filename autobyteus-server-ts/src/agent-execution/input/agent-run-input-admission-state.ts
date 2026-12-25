@@ -248,6 +248,7 @@ export class AgentRunInputAdmissionState {
       dispatchKind: claim.dispatch.kind,
       turnId: entry.associatedTurnId,
       acceptedAt: entry.acceptedAt,
+      ...(result.interruptedBeforeDelivery ? { interruptedBeforeDelivery: true as const } : {}),
     });
     if (entry.associatedTurnId) {
       safeNotify(entry.observer, {

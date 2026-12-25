@@ -125,8 +125,11 @@ const setup = (inputPreface?: ReturnType<typeof pendingNotice>["source"]) => {
   const failures: Array<{ text: string; kind: string; message: string }> = [];
   /** How each message ended, in order. */
   const ends: string[] = [];
+  /** What each forwarded message's sender is told: did the agent get it. */
+  const told: string[] = [];
   const say = (text: string) => run.postUserMessage(new AgentInputUserMessage(text, SenderType.USER, null, {}), {
-    lifecycleObserver: (fact: { kind: string; message?: string }) => {
+    lifecycleObserver: (fact: { kind: string; message?: string; interruptedBeforeDelivery?: true }) => {
+      if (fact.kind === "forwarded") told.push(`${text}: ${fact.interruptedBeforeDelivery ? "not delivered" : "delivered"}`);
       if (fact.kind === "failed") failures.push({ text, kind: fact.kind, message: fact.message ?? "" });
       if (["completed", "interrupted", "failed", "cancelled"].includes(fact.kind)) ends.push(`${text}: ${fact.kind}`);
     },
@@ -134,7 +137,7 @@ const setup = (inputPreface?: ReturnType<typeof pendingNotice>["source"]) => {
   const count = (type: AgentRunEventType) => events.filter((event) => event.eventType === type).length;
   const sentAll = () => programs.flatMap((program) => program.sent);
   const nothingLeft = () => programs.every((program) => !program.spawned || !program.alive);
-  return { run, backend, programs, opening, events, failures, ends, say, count, sentAll, nothingLeft, mostAlive: () => mostAlive };
+  return { run, backend, programs, opening, events, failures, ends, told, say, count, sentAll, nothingLeft, mostAlive: () => mostAlive };
 };
 
 /** A run whose first turn is held, with a second program not yet there. */
@@ -202,7 +205,7 @@ describe("AGY Stop keeps the run", () => {
 
   it("ends a message as interrupted, without an error, when the Stop comes before its text is written; the next follows", async () => {
     const notice = pendingNotice("A notice for the next message.");
-    const { run, programs, say, count, sentAll, ends, failures } = setup(notice.source);
+    const { run, programs, say, count, sentAll, ends, told, failures } = setup(notice.source);
     let stopped = false;
     run.subscribeToEvents((event) => {
       if (stopped || !isAgentRunEvent(event) || event.eventType !== AgentRunEventType.TURN_STARTED) return;
@@ -222,6 +225,8 @@ describe("AGY Stop keeps the run", () => {
     expect(sentAll()[0]).not.toContain("cancelled early");
     expect(notice.counts).toEqual({ delivered: 1, returned: 1 });
     expect(ends).toEqual(["cancelled early: interrupted", "behind: completed"]);
+    // A sender that records what the agent was told (a platform notice) reads this.
+    expect(told).toEqual(["cancelled early: not delivered", "behind: delivered"]);
     expect([failures.length, count(AgentRunEventType.ERROR), count(AgentRunEventType.TURN_INTERRUPTED)]).toEqual([0, 0, 1]);
     expect([run.isActive(), programs.length, run.getStatusSnapshot().status]).toEqual([true, 2, "idle"]);
   });

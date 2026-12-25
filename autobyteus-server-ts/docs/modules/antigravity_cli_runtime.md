@@ -497,8 +497,9 @@ lives), `opening` (the next program is starting) and `ended`.
   an opening is still running.
 - **A message whose turn is starting** when the user stops or ends the agent
   shows no error. Once its turn is open it ends as interrupted, also when its
-  text was not written yet, and a platform notice combined into it goes with the
-  next message. Stopping a member (also by saving new Team settings) releases
+  text was not written yet, and a platform notice that the program therefore did
+  not get, combined into it or sent as the message itself, goes with the next
+  message. Stopping a member (also by saving new Team settings) releases
   its runtime at once instead of ending the run: when that comes while the
   program is still opening, no turn is opened and the message is cancelled, like
   those behind it. A start that fails by itself still shows its error.
