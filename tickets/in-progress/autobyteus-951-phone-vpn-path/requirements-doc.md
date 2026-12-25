@@ -1,8 +1,8 @@
 # Requirements — autobyteus-951: connecting a phone over AutoByteus VPN
 
 ## Document Status
-- Status: `Ready for Approval`. The direction is the user's (DEC-001). The screens and wording need his approval before anything is built.
-- Current solution revision ID: SR-002
+- Status: `Ready for Approval`. The direction is the user's (DEC-001). He approved the screens and wording on one condition: that the Solution Designer's own review of them passes (DEC-005). Nothing is built before that review has passed.
+- Current solution revision ID: SR-003
 - Package identifier: `autobyteus-951-phone-vpn-path`
 - Requested by: `/project_task_manager`, from the user's request
 - Requirements owner: Solution Designer. Date: 2026-12-25
@@ -46,6 +46,7 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 | REQ-007 | A code nobody used leaves no phone in the list after it is replaced or has expired. Two phones are never shown with the same name | 007 | Known |
 | REQ-008 | No step asks for something the phone's app version cannot do without saying what to do instead | 001 | Known (F-3) |
 | REQ-009 | The owner's guide (`docs/private_vpn.md`) describes the new path | all | Known |
+| REQ-010 | The ticket ends with a beta release (DEC-006) that carries everything the path needs: the desktop app and server, both phone apps and the VPN extension, each where it changed. The path works with the versions a user gets from that beta. No stable release | 001 | Known: the ways of autobyteus-945's beta |
 
 ## Acceptance Criteria
 | ID | REQ | UC | Expected | How it is checked |
@@ -59,7 +60,8 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 | AC-007 | 007 | 007 | Three codes made, one used: one phone in the list; two phones have different names | Program tests |
 | AC-008 | 002 | 006 | "New code" for a phone whose app was never connected: ends with the app connected | Web test; emulator |
 | AC-009 | all | 001 to 004 | A first-time user, a clean agent that knows only "connect your phone", finishes on a phone with an old saved connection without scanning a wrong code | One observed run, before the release |
-| AC-010 | — | 009 | The other tabs are unchanged | Existing tests |
+| AC-012 | 010 | 001 | The beta is published; the changed extension is offered in its catalog; the beta's notes name the new path; nothing stable was published | Release receipts and the public pages |
+| AC-010 | — | 009 | The other tabs are unchanged; the Phone access switch above them lines up with the card in narrow windows | Existing tests |
 | AC-011 | all | 001 | The user connects his own phone and is content | User, with the beta |
 
 ## Decisions
@@ -67,6 +69,8 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 | --- | --- | --- | --- |
 | DEC-001 | The WireGuard app stays; no WireGuard inside the phone app "for now" | Recommended by the Solution Designer and proven in a test app (F-7). The user first agreed, then: "No, I wouldn't risk it for now." Kept as FU-001 | User, 2026-12-25 |
 | DEC-004 | The WireGuard code moves from Phone Setup to the VPN extension's page; Phone Setup keeps only AutoByteus's code | The user: "why ... was displayed in that area in the phone setup area instead of under the extension ... the VPN itself is provided by ... our VPN server then naturally that code QR code should be displayed there". It also makes Phone Setup's tab work like Tailscale's: first on the network, then the app's code | User, 2026-12-25 |
+| DEC-005 | The user approves the screens and wording in advance, once the Solution Designer's review finds the logical flow good, the user experience good and the UI clean; the work then goes on without waiting for him until the task is finished | The user: "if your role review is successful and meaning that the logical flow is good, the user experience is good, and the UI is clean, and then it's automatic. Approval from my side as well. You don't have to wait for me." | User, 2026-12-25 |
+| DEC-006 | The ticket includes a beta release. A stable release still needs his word | The user: "writing the requirements that there should be a beta release". He said nothing of stable | User, 2026-12-25 |
 | DEC-002 | Two codes one after the other, not one code for both apps | One code for both would leave phone app 1.5.20 without a way on, and WireGuard must scan first anyway. The page that goes on by itself gives the same clarity | Solution Designer |
 | DEC-003 | A warning about the port, no block | The port may be open although nobody has come in yet | Solution Designer |
 
