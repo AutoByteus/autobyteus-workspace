@@ -1,0 +1,14 @@
+# Reviewer probe, round 6 (CRR-006): end the agent as the run manager does (fence, prepare, finish) in the states a Stop on Antigravity adds
+# Probe: probes/review-agy-stop-fence.spec.ts, copied into autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/ for the run, then removed
+# Command: env -i PATH HOME TMPDIR pnpm exec vitest run <the copy> --maxWorkers=2; real AgentRun and backend, fake agy program and opener
+# Commit: 6e2e61c370 (sources of 3c7e207605); macOS arm64, Node v22.23.1; 2026-12-25
+# Look for: every REVIEW line; '6 passed'
+REVIEW beforeSpawn {"sent":["long job"],"started":2,"interrupted":2,"programs":2}
+REVIEW afterSpawn {"sent":["long job"],"started":2,"interrupted":2,"programs":2}
+[AgentRun] root shutdown interrupt rejected; awaiting quiescence for run 'run-one': activeTurn=NONE hasPendingCommand=false code=NO_ACTIVE_TURN message=AgentRun 'run-one' has no canonical active turn to interrupt.
+REVIEW with the Stop ["long job"]
+REVIEW second Stop {"accepted":false,"code":"NO_ACTIVE_TURN","message":"AgentRun 'run-one' has no canonical active turn to interrupt."} initializing
+REVIEW failed Stop offline false
+ ✓ tests/unit/agent-execution/backends/antigravity/zz-review-agy-stop-fence.test.ts (6 tests) 228ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

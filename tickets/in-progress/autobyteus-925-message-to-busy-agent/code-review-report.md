@@ -2,35 +2,28 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 5). The source audit below is round 4's `Implementation Review`; round 5 changes only what it names
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (approved, SR-011; UC-016 approved by Ryan, DEC-009)
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (approved baseline SR-013)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
-- Design Spec Reviewed As Context: `design-spec.md` (SR-011)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-013)
 - Supplemental Task Artifacts Reviewed As Context: `probes/`, `evidence/`, `solution-handoff.md`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-009, SR-010, SR-011 (message box); SR-003, SR-005, SR-006 (runtime part)
-- Design Review Report Reviewed As Context: `design-review-report.md`, round 7
+- Relevant Solution Revision IDs: SR-012, SR-013 (Stop on Antigravity); SR-009 to SR-011 (message box); SR-003, SR-005, SR-006 (runtime part)
+- Design Review Report Reviewed As Context: `design-review-report.md`, round 9
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-007 (Pass); ARCH-REV-005 for the runtime part
+- Relevant Architecture Review Revision IDs: ARCH-REV-009 (Pass); ARCH-REV-007, ARCH-REV-005 for the earlier parts
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-004 (message box); IR-002, IR-003 (runtime part)
+- Relevant Implementation Revision IDs: IR-005; IR-004, IR-003, IR-002 for the earlier parts
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5
-- Review Scope: `N/A` (failure-origin round). Round 4 was a `Full Re-Audit`
-- Trigger: `/api_e2e_engineer`, API-REV-003, `Fail`
-- Prior Review Round Reviewed: 4 (CRR-004, Pass)
-- Latest Authoritative Round: 5
-- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
-- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Review Scope: `Full Re-Audit` of the Antigravity part. The change replaces the lifecycle of an Antigravity run (program, run and queue no longer end together) and what `terminate` proves to its callers. The runtime part and the message box have no source change since `ef046de0d9`, so their results are carried
+- Trigger: `/implementation_engineer`, IR-005, answering CR-003
+- Prior Review Round Reviewed: 5 (CRR-005, Fail)
+- Latest Authoritative Round: 6
 - Relevant API/E2E Revision IDs: API-REV-003
 - Delivery fields: `N/A`
-- Failing Case IDs: `J3-STOPQ-AGY`, `SDD-20`, `J3-STOPQ-NODE` (UC-010, REQ-010 "never lost"; reached through UC-016, REQ-011)
-- Exact Failing Commands / Execution Mode: `node probes/api-box-journeys.mjs stopq antigravity` (app, real Antigravity); `pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20`; `node probes/api-stop-queued-node.mjs <repo dir>` (this commit and the base)
-- Failure Evidence Paths: `evidence/api-e2e/R3/R3-J3-STOPQ-AGY.md`, `-1-queued.png`, `-2-after-stop.png`, `R3-J3-STOPQ-stored.log`, `R3-STOPQ-node-ticket.log`, `R3-STOPQ-node-base.log`, `R3-SDD-18-19-20.log`
-- Reality check of the failing cases: valid. The user writes a correction to a working Antigravity agent. It shows "Queued", because this runtime reads it only after the turn. He wants the agent to act on it now, or stop the wrong work, so he presses Stop. He acts on what he sees; there is no coincidence. The real run held nothing: a 100 s command, Stop 0.8 s after the send, and any later Stop in that turn meets the same state
 
 All paths without a root are in this ticket's folder. `S` is `autobyteus-server-ts/src`, `B` is `S/agent-execution/backends`, `T` is `autobyteus-ts/src`, `W` is `autobyteus-web`.
 
@@ -50,18 +43,20 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 - Round 4: `git diff a95655a730..42fcf0b2d6`: the seven web source files and their callers read whole (all four send paths, the Stop, the frame fold), all changed specs, both browser cases, three docs, IMP-28 to IMP-35 with screenshots. Commit `fb3e8c34fd` (API/E2E's Grok tests) belongs to the later test-code review.
 - What I ran in round 3: `probes/review-stop-forms.mjs` (`evidence/review-stop-forms.log`).
 - What I ran in round 4: `probes/review-refused-mid-text.spec.ts`, a refusal while the answer is being written (`evidence/review-refused-mid-text.log`, Pass). I did not repeat recorded checks.
-- Round 5: the failure evidence, `agy-agent-run-backend.ts`, `agent-run.ts`, the input admission state, the interrupt state, and the `interrupt` of the other backends. I ran nothing: the recorded frames match the code step by step.
+- Round 5: the failure evidence, `agy-agent-run-backend.ts`, `agent-run.ts`, the input admission state, the interrupt state, and the `interrupt` of the other backends. I ran nothing.
+- Round 6: `git diff ef046de0d9..6e2e61c370`, product, tests and docs read whole. The three Antigravity sources whole, with `AgyStreamProcess`, the stream converter, and the callers that rely on `isActive` and `terminate`: `AgentRun` with its interrupt and termination states, the root-shutdown fence, the run manager, the activation registry, the Team member's handle, the idle shutdown, the account launch. IMP-36 to IMP-47.
+- What I ran in round 6: `probes/review-agy-stop-fence.spec.ts` (`evidence/review-agy-stop-fence.log`, 6 of 6): the agent is ended as the manager ends it, in the states a Stop adds. No recorded check covered that way; the unit file uses the exact release. Also `git merge-tree` with today's `origin/personal` and a text search for the old behavior.
 - What I ran myself in round 1: `configured-skill-on-demand-loading.e2e.test.ts` (4 of 4 pass, at `9d872a16cd`), because the diff changes it and no recorded run contains it; `git merge-tree` with `origin/personal` @ `13324d3376`; sizes, imports and dead-name searches. I did not repeat recorded checks.
-- Explicit exclusions: the running app, live providers and WSL.
+- Explicit exclusions: the running app, live providers and WSL. API/E2E's test commits belong to the later test-code review.
 
 ## Use Cases And Behavior Basis
 
-- Approved requirements basis understood: a message to an agent that waits for a long shell command is read within 6 s in the same turn, and the command keeps running. The app's message box sends to a working agent when there is something to send, and offers Stop when there is not; Enter only sends. Codex, Antigravity, DeepSeek Harness and Grok 1 stay as they are.
+- Approved requirements basis understood: a message to an agent that waits for a long shell command is read within 6 s in the same turn, and the command keeps running. The app's message box sends to a working agent when there is something to send, and offers Stop when there is not; Enter only sends. Codex, Antigravity, DeepSeek Harness and Grok 1 still deliver nothing into a running turn. On Antigravity a Stop now ends the turn and the program, not the run: the first waiting message starts the next turn, in the same conversation (AC-016, DEC-013).
 - Design spec's use cases and production paths verified against the implementation: Yes
-- Design review report and round confirmed: Yes, round 7
-- Behavior-basis status: `Contradicted` for UC-010 on Antigravity: "never lost" does not hold at Stop, and the requirements do not say what Stop does with a message waiting there
-- Changed or newly discovered behavior: none
-- Remaining material ambiguity: what becomes of a waiting message when Stop ends an Antigravity run (CR-003)
+- Design review report and round confirmed: Yes, round 9
+- Behavior-basis status: `Confirmed`. CR-003's open question is decided (DEC-013)
+- Changed or newly discovered behavior: a platform notice (skill or tool list) that waits behind a stopped turn also starts the next turn by itself. This follows from the approved rule, see C-15
+- Remaining material ambiguity: None
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Behavior |
 | --- | --- | --- | --- |
@@ -70,8 +65,8 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | UC-006 | Confirmed | No try before 3 s. The offer to move is withdrawn when the foreground part ends (`T/tools/terminal/command-execution/shell-command-executor.ts`, `withdraw`) | - |
 | UC-007 | Confirmed | Claude: `PreToolUse` hook refuses while `movedForUnread`. AutoByteus: `run_bash` returns `not_started` until `messagesTaken()` before the next model request (`T/agent/loop/llm-phase.ts:237`) | - |
 | UC-008 | Confirmed | Every open `run_terminal_command` call gets its own request (`B/acp/session/acp-running-turn-delivery.ts:61`) | - |
-| UC-009 | Confirmed | Claude and Grok: the message ends with the turn; Grok's resent prompt is cancelled in the stopping turn. AutoByteus: the closed intake refuses it and it starts the next turn. The watch is cleared at Stop on all three | - |
-| UC-010 | Contradicted on Antigravity at Stop, CR-003 | Antigravity, DeepSeek Harness and Codex never answer `{ settled }`, so the admission walks as before. Grok 1 or an unreadable version gives no `runningTurnMessages` | A waiting message is lost when Stop ends the run (API-REV-003). DeepSeek Harness keeps it and runs it next |
+| UC-009 | Confirmed | Claude and Grok: the message ends with the turn; Grok's resent prompt is cancelled in the stopping turn. AutoByteus: the closed intake refuses it and it starts the next turn. The watch is cleared at Stop on all three. Antigravity: `interrupt` sets `stopped`, asks the program to end, closes the turn and only then delivers `TURN_INTERRUPTED` (`agy-agent-run-backend.ts`) | - |
+| UC-010 | Confirmed | Antigravity, DeepSeek Harness and Codex never answer `{ settled }`, so the admission walks as before. Grok 1 or an unreadable version gives no `runningTurnMessages`. Antigravity at Stop: the delivered end lets `AgentRun` claim the next entry → `startTurn` → `openProgram` waits for the proven end, then opens `--conversation` → `TURN_STARTED` → text. The entry behind it follows after that turn. One queue for all senders, so a teammate's message is covered (`IMP-46`) | - |
 | UC-011 | Confirmed | Only `Bash`, `run_terminal_command` and `run_bash` are moved | - |
 | UC-012 | Confirmed | `AcpTurnPrompts` keeps Grok's prompts in the turn while a message is expected, and uses up only a message settled as `runs_next` (AR-008) | - |
 | UC-013 | Confirmed | `waiting_in_turn` frees the claim. The walk skips it in the active turn only and stops at it in any other turn, so the order holds for refusals and Stop | - |
@@ -88,7 +83,8 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | SC-3 | UC-012 | User | User | Message as Grok finishes | Composer | Explicit Edge | `steer_settled` → `remote-turn-` prompt | Answered once, same turn | Seven recordings | Supported Explicit Edge Scenario | Use |
 | SC-4 | UC-016 | User | User | Write to a working agent, or stop it | Message box, desktop and phone | Normal | As the use-case table | Sent into the turn; empty box stops | Ryan, DEC-009; J-CL-01; IMP-31 | Supported Normal Scenario | Use |
 | SC-5 | UC-016 | User | User | The node refuses that message (its Task is being closed) | Message box | Explicit Edge | Refusal → `showFailedSend` | Error shown, turn untouched | AR-009; AC-015 | Supported Explicit Edge Scenario | Use |
-| SC-6 | UC-009, 010, 016 | User | User | Correct a working Antigravity agent, then stop it so that it acts on the correction | Message box, then Stop | Normal | Send → queued → Stop → the run ends | The message is not lost | REQ-010; J3-STOPQ-AGY | Supported Normal Scenario | Use |
+| SC-6 | UC-009, 010, 016 | User | User | Correct a working Antigravity agent, then stop it so that it acts on the correction | Message box, then Stop | Normal | Send → queued → Stop → the next program | The message is the next turn | REQ-010, AC-016; J3-STOPQ-AGY | Supported Normal Scenario | Use |
+| SC-7 | UC-009, 010 | User / System | User, or the platform | End the agent, quit, save Team settings or close its Task right after a Stop | Terminate, app quit, Team settings, Task | Normal | Fence or exact release → `terminate` | Accepted only when no program is left | AC-016; MP-004 | Supported Normal Scenario | Use |
 | CT-1 | TESTING.md, "Using the test catalog" | Contract | Implementation Engineer | The plan names every group whose tests the change touches | Handoff | - | API/E2E works from the union of both picks | - | `TESTING.md:172` | Contract | Use |
 
 ### Candidate Finding And Mechanism Gate
@@ -107,23 +103,29 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | C-11 | A status that arrives while a held (mention) send waits for its answer enables Send again; a second press would send twice | SC-4 | Needs a mention that takes seconds, a status in that time, and a second press on a text the user has just sent | A repeated send | `applyLiveAgentStatusEvent`; design DS-011, "as today" | `Reject` | - | Three things must meet; unchanged rule |
 | C-12 | A held send refused for another reason than `COLLABORATOR_ADD_FAILED` shows its error twice (standalone) | SC-5 | A mention in a message the node then refuses | One error too many; the message is shown and nothing is lost | Projector and `failLocalSubmission`, the same on the base | `Reject` | - | Accepted in the design's walk; unchanged by this ticket |
 | C-13 | A failed Team send puts its text over a draft typed while it was on its way | SC-5 | The user types in the milliseconds before a refusal | The new letters are lost | `agentTeamRunStore.ts`, catch; the same on the base | `Reject` | - | A coincidence in an answer of under 0.3 s (`IMP-31`) |
-| C-14 | Stop on Antigravity loses the messages that wait for the turn's end | SC-6, REQ-010 | See the reality check above; no coincidence | The text is gone from the page, the box and the stored conversation | R3 evidence; `agy-agent-run-backend.ts:111, 140` | `Promote` | This ticket: REQ-010 is in scope and fails, and the ticket's message box exposes the old loss to every user | CR-003 |
+| C-14 | Stop on Antigravity loses the messages that wait for the turn's end | SC-6, REQ-010 | See the reality check above; no coincidence | The text is gone from the page, the box and the stored conversation | R3 evidence; `agy-agent-run-backend.ts:111, 140` | `Promote` | This ticket: REQ-010 is in scope and fails, and the ticket's message box exposes the old loss to every user | CR-003, resolved in round 6 |
+| C-15 | A skill or tool-list notice behind a stopped turn starts a turn the user did not ask for (the implementer's point 2) | SC-6, UC-010 | A skill is edited while the agent works, then the user stops it | One short turn in which the agent rereads the skill | Notice feature AC-001: "the first input after the current turn ends, as an agent message would"; REQ-010; `agy-skill-update-notice-transport` 2 of 2 | `Reject` | - | It is the approved rule, and what the other runtimes with a queue do. The old expectation described the loss. The change of the test is right |
+| C-16 | A Stop that cannot prove the program's end: the page shows Idle, though the run has ended (point 3) | SC-6 | Needs a program that survives SIGKILL for 5 s, or an unreadable process table | The Stop shows its error. A read of the status answers `offline` at once. The next message releases the old program first, or is refused with a reason | `evidence/review-agy-stop-fence.log`; the unit case of the failed Stop | `Reject` | - | No message or program is lost, and nothing the user does next goes wrong |
+| C-17 | A second Stop while the conversation reopens has no effect | SC-6 | An impatient user | The status is `initializing`, so the box offers no Stop. The node answers "no active turn" and the message runs | `agentPrimaryAction.ts`; same log | `Reject` | - | Same as during any start. The turn can be stopped once it runs |
+| C-18 | Terminate or quit while the conversation reopens lets the turn start for an instant | SC-7 | The user ends the agent within about 2 s of a Stop | The fence waits for the start, interrupts the turn before its text is written, cancels what waits; no program is left | Same log: `sent` holds only the first message; design walk, "reopens" | `Reject` | - | As designed; Claude and ACP do the same |
+| C-19 | `terminate` between the end of the opening and the next line of `startTurn` could publish a start on an ended run | SC-7 | Needs a call in the same microtask gap | One stray start | Read in the code | `Reject` | - | A coincidence nobody produces; no program is left |
+| C-20 | Three test texts still say that a Stop takes an Antigravity run offline | Contract: tests state the present behavior (the "No stale tests" check; IR-005 corrected the same text in five other files) | Anyone who reads them | A reader learns the old lifecycle. No assertion is wrong | See CR-004 | `Promote` | This ticket | CR-004 |
 | C-05 | The Test Impact Plan lists three groups as unaffected whose tests the change edits | CT-1 | The plan's author, on every ticket | See CR-001 | See CR-001 | `Promote` | This ticket | CR-001, resolved in round 3 |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail (round 5) | Rounds 1 to 4 as recorded, UC-016 traced for standalone, Team, Org and peer runs. UC-010 on Antigravity fails at Stop | CR-003 |
+| Runtime correctness | 1 | Pass | Rounds 1 to 4 as recorded. Round 6: Stop, reopening, failed opening, failed Stop and `terminate` traced in each state. Same journey on real `agy` 1.6.4 (`IMP-44`) and for a Team member on the scripted one (`IMP-46`) | None |
 | Matches approved supplemental artifacts | 1 | Pass | Frames and order match `evidence/grok-names-*.log`, `claude-hooks-*.log`; `IMP-08` on the real CLI | None |
 | Data contract followed | 2 | Pass | `AgentRunBackendInputWaiting`, `RunningCommandMoved`, `CommandNotStarted`, `BackgroundTaskStart.stopCommand?`, `mayBeResentMessage`: each has the writer and reader the design names | None |
 | Persisted-data decision followed | 2 | Pass | `Not Affected`; no stored shape changes | None |
 | Reusable owned structures | 2 | Pass | One watch, one file of notes, one duration format; one form for every failed send (`showFailedSend`) | None |
 | Shared-structure tightness | 2 | Pass | `CommandRunOutcome` and the executor's results are tagged unions without spare fields | None |
-| Data-flow spine preserved | 3 | Pass | DS-001 to DS-011 run through the owners the design chose | None |
+| Data-flow spine preserved | 3 | Pass | DS-001 to DS-012 run through the owners the design chose | None |
 | Off-spine concern clarity | 3 | Pass | Watch and notes serve their owners | None |
 | Task design health assessment preserved | 4 | Pass | `Missing Invariant`; the three small refactors are done | None |
-| Ownership boundary | 4 | Pass | The one-dispatch check lives only in `claimNextInput`. The held-back rule has two owners by design (Claude's CLI, the native turn), with the reason in the design's overlap table | None |
+| Ownership boundary | 4 | Pass | Round 6: the backend decides when a program is opened, the factory how. `state` and the kept program are two facts with one writer; the old pair of flags is gone. The one-dispatch check lives only in `claimNextInput`. The held-back rule has two owners by design (Claude's CLI, the native turn), with the reason in the design's overlap table | None |
 | Existing capability reuse | 4 | Pass | `AcpClientConnection.extension`, `BackgroundProcessManager` and the notice are extended | None |
 | Repeated coordination ownership | 4 | Pass | Timing only in `UnreadMessageWatch`. The status after a failed send is decided only in `failLocalSubmission`; the Team store's own call is gone | None |
 | No unjustified duplication | 4 | Pass | `keepAfterForeground` serves both paths; the box has no second list of conditions for Running | None |
@@ -131,8 +133,9 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | Authoritative Boundary Rule | 4 | Pass | The backend moves commands only through `Agent`; sessions do not reach into the watch | None |
 | Dependency graph | 5 | Pass | IMP-17: 76 / 220 / 254 reciprocal folder pairs at depth 1, 2, 3, base = candidate, 0 new, exit 0 (only that log was committed after the tested commit). The one "review" line, 430 → 433, is this ticket's three new files joining as their neighbors do. No Forbidden row of the design is used. `claude-command-backgrounding.ts` takes its hooks type from `claude-sdk-client.ts`, the direction its neighbor already uses | None |
 | Dependency graph, round 4 | 5 | Pass | IMP-35: no new reciprocal folder pair, exit 0; its one "review" line is the server group from round 1. New edges in the web: projector → `pendingTray.ts`, `localUserSubmission.ts` → `AgentStatus` as a value. Neither points back; no store is imported by `runSubmission` | None |
+| Dependency graph, round 6 | 5 | Pass | IMP-47: no new reciprocal folder pair, exit 0; the "review" line is the one from round 1, with no Antigravity file. The backend gets the opener as a function and does not import the factory; it imports `AgyStreamProcess` as a type only | None |
 | Visible dependencies | 5 | Pass | Constructor inputs; `agentInitialized` is set by the launcher before a session can exist | None |
-| Interface clarity | 6 | Pass | One subject each; claims are identified by entry sequence, tool calls by id | None |
+| Interface clarity | 6 | Pass | `AgyProgramOpener` hands over the program before it starts, so it can always be stopped. One subject each; claims are identified by entry sequence, tool calls by id | None |
 | Separation of concerns | 7 | Pass | New concerns have their own files | None |
 | File placement | 7 | Pass | As the design's file mapping | None |
 | Flat-vs-over-split | 7 | Pass | Eight new source files, each with one owner | None |
@@ -140,15 +143,17 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | Patch-on-patch complexity | 9 | Pass | The superseded `startedBy` rule is gone, not wrapped | None |
 | Test scenarios clear and requirement-aligned | 11 | Pass | Admission, watch clock, join, Stop, resent message, moved command (rounds 1 to 3). Round 4: the rule's table, Enter and button, two sends in a row per run kind through the real composer (Org) and store (Team), refusal with an open command, failure order, Stop with a draft. 17 of 199 failed on the unchanged source | None |
 | Fixtures reusable | 11 | Pass | `fake-acp-agent.mjs` can echo a request's parameter; existing scripts do not use the form. `ended-shell-call.ts` is shared by four files | None |
-| No stale tests | 11 | Pass | Reads of removed getters are replaced by behavior. The three specs and two browser cases that stated the old Stop rule are updated; the other browser probes press Stop only with an empty box | None |
+| Test scenarios, round 6 | 11 | Pass | All cases of design guidance 16 exist and enter through a real `AgentRun`. Seven broken copies of the backend each fail them (`IMP-38`) | None |
+| No stale tests | 11 | Pass, one Low | Round 6: assertions are current; three texts are not (CR-004). Reads of removed getters are replaced by behavior. The three specs and two browser cases that stated the old Stop rule are updated; the other browser probes press Stop only with an empty box | None |
 | Test Plan And Placement: outside the picked groups | 11 | Pass | IR-004's eleven changed test files are in the picked groups `composer`, `streaming`, `agent-runs`, `teams`, `orgs`, `phone`, each with a decision; the groups' specs ran in the whole web suite (`IMP-28`) | None |
+| Test Plan And Placement, round 6 | 11 | Pass | Every changed test file is in a picked group and has a decision. `agy-stop-keeps-the-run.test.ts` is in the group's folder and says what it proves; the stub is in `tests/helpers/` | None |
 | Test Plan And Placement: folders and names | 11 | Pass | Rounds 1 to 3 as recorded; IR-004 adds no test file | None |
-| Test Plan And Placement: catalog | 11 | Pass | The check is OK (IMP-35) | None |
-| API/E2E readiness | 11 | Pass | Web suite: 7577 pass; one failure was an old-rule spec, since updated (`IMP-28b`), the other is FU-015, which `origin/personal` also has. Conversation order, typechecks, guards, AC-015 on a built node (4 of 4) and the Stop and send browser cases pass | None |
+| Test Plan And Placement: catalog | 11 | Pass | The check is OK (IMP-35, IMP-47) | None |
+| API/E2E readiness | 11 | Pass | Web suite: 7577 pass; one failure was an old-rule spec, since updated (`IMP-28b`), the other is FU-015, which `origin/personal` also has. Conversation order, typechecks, guards, AC-015 on a built node (4 of 4) and the Stop and send browser cases pass. Round 6: IMP-36 to IMP-47; the reproduction turned from `LOST` to `kept`, `SDD-20` is green | None |
 
 ## Source File Size And Structure Audit (If Applicable)
 
-Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is within the limit; the largest change to one file is 106 lines. The files not listed are below 400 lines and passed the same checks. Round 3: `T/tools/terminal/background-process-manager.ts` is now 267 lines. Round 4 (`42fcf0b2d6`): the seven web files change by 2 to 23 lines each and stay under 500.
+Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is within the limit; the largest change to one file is 106 lines. The files not listed are below 400 lines and passed the same checks. Round 3: `T/tools/terminal/background-process-manager.ts` is now 267 lines. Round 4 (`42fcf0b2d6`): the seven web files change by 2 to 23 lines each and stay under 500. Round 6 (`6e2e61c370`): below.
 
 | Source File | Before | After | `>500` | `>220` Delta | SoC | Placement | Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -158,6 +163,9 @@ Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is wit
 | `S/agent-execution/input/agent-run-input-admission-state.ts` | 486 | 462 | Pass | Pass | Pass | Pass | - | None |
 | `T/agent/loop/llm-phase.ts` | 467 | 468 | Pass | Pass | Pass | Pass | - | None |
 | `T/agent/loop/tool-phase.ts` | 422 | 423 | Pass | Pass | Pass | Pass | - | None |
+| `B/antigravity/backend/agy-agent-run-backend.ts` | 264 | 342 | Pass | Pass (+134/-47) | Pass: one file is right (guidance 15); the opening itself is the factory's | Pass | - | None |
+| `B/antigravity/backend/agy-agent-run-backend-factory.ts` | 209 | 234 | Pass | Pass (+59/-33) | Pass | Pass | - | None |
+| `B/antigravity/stream/agy-background-task-monitor.ts` | 116 | 112 | Pass | Pass | Pass | Pass | - | None |
 | `W/stores/agentTeamRunStore.ts` | 499 | 498 | Pass | Pass | Pass | Pass | - | None |
 | `W/components/agentInput/AgentUserInputTextArea.vue` | 413 | 414 | Pass | Pass | Pass | Pass | - | None |
 
@@ -167,16 +175,16 @@ Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is wit
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Grok 1's second `session/prompt` is the standard ACP path of a supported version |
 | No legacy old-behavior retention in changed scope | Pass | - |
-| Dead code removed in the touched files and modules | Pass | No use of `isSendCancelled`, `isClaimForEntry`, `queuedEntryCount`, `isInterruptRequested`, the two `pendingCount` getters or `setMcpServers?` is left. `activeTurnOrigin` still has a reader (`acp-agent-run-backend.ts:178`). Round 4: the Team store's status call, the refusal's `handleError` call and the draft rule in `interruptGeneration` are gone; `withdrawOwnSend` still serves the not-delivered path |
+| Dead code removed in the touched files and modules | Pass | No use of `isSendCancelled`, `isClaimForEntry`, `queuedEntryCount`, `isInterruptRequested`, the two `pendingCount` getters or `setMcpServers?` is left. `activeTurnOrigin` still has a reader (`acp-agent-run-backend.ts:178`). Round 4: the Team store's status call, the refusal's `handleError` call and the draft rule in `interruptGeneration` are gone; `withdrawOwnSend` still serves the not-delivered path. Round 6: `active`, `processAlive` and the monitor's `stopped` are gone |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-None.
+Three outdated test texts, CR-004.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, and done in this change
-- Why: `agent_execution.md` has the table per runtime and the calls that still hold a message (AC-014). `grok_build_runtime.md`, `terminal_tools.md`, the other runtime pages and `GLOSSARY.md` match the code. The box's rule is in `W/docs/agent_execution_architecture.md`, `agent_integration_minimal_bridge.md` and `chat.md`.
+- Why: `agent_execution.md` has the table per runtime and the calls that still hold a message (AC-014). `grok_build_runtime.md`, `terminal_tools.md`, the other runtime pages and `GLOSSARY.md` match the code. The box's rule is in `W/docs/agent_execution_architecture.md`, `agent_integration_minimal_bridge.md` and `chat.md`. Round 6: `antigravity_cli_runtime.md` has the new section, and `agent_execution.md` no longer names Stop as its example of an ended run; both match the code.
 - Files or areas likely affected: `docs/design-cases.md` needs new case numbers at integration (Residual Risks).
 
 ## Additional Material Premise Validation (When Required)
@@ -191,7 +199,7 @@ New or reclassified premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-003 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | - |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | - |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | - |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | - |
@@ -200,29 +208,30 @@ New or reclassified premises: None.
 | 7 | `Separation Of Concerns And File Placement` | 10 | - |
 | 8 | `Naming Quality And Local Readability` | 10 | - |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | - |
-| 10 | `Cleanup Completeness` | 10 | - |
+| 10 | `Cleanup Completeness` | 9.5 | CR-004 (Low) |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: `9.7` / 10. Round 5 changes category 1 only; the others are carried from CRR-004.
+Overall: `10.0` / 10 (9.95). Category 1 rises because CR-003 is resolved in the code.
 
 ## Findings
 
-### CR-003 — High, category 1: on Antigravity, Stop loses the messages that wait for the turn's end
+### CR-004 — Low, category 10: three test texts still describe the old Stop on Antigravity
 
-- Protects: REQ-010 and UC-010 ("never lost, in order"); scenario SC-6; candidate C-14.
-- Problem: the user's message shows "Queued". He presses Stop. The message leaves the conversation, the box stays empty, nothing is stored, and the page shows only "AGY is unavailable or already running a turn."
-- Cause, read in the code and matched with the recorded frames:
-  1. Antigravity's Stop ends its process. `interrupt` sets the backend inactive for good (`agy-agent-run-backend.ts:138-150`); the next message normally starts a new run instance (`antigravity_cli_runtime.md:135-136`, "until it is started again").
-  2. The waiting message lives only in the queue of the old `AgentRun`. When the turn's end is published, `claimNextInput` (`agent-run.ts:357`) takes it as the next turn's start. It does not ask whether the backend is still active.
-  3. The backend refuses it (`agy-agent-run-backend.ts:111`) without saying that nothing was delivered. `applyDispatchResult` then ends the entry as failed and removes it (`agent-run-input-admission-state.ts`).
-  4. The page drops the entry with the next input state and shows only the error. Nothing puts the text back.
-- Only Antigravity among the backends sets itself inactive on Stop; the others keep the run and its queue. Grok 1.x uses the same ACP backend as DeepSeek Harness, which keeps the message; it was not run.
-- Old or new: the node behaves the same on the base. New is the way in: before, Enter in the box stopped the agent and kept the text. By the code, a teammate's message waiting there meets the same end; not run.
-- Not decided: what should happen. REQ-008 and UC-009 say it only for Claude, Grok and AutoByteus. The choices are: it starts the next turn on a new run instance; it stays in the conversation as not delivered; or it comes back into the box.
-- Required action:
-  1. Decide the behavior of Stop with a waiting message on a runtime whose Stop ends the run, and give it an acceptance criterion.
-  2. Then design it at the owner of the queue. Two traps: marking the refusal `undeliveredRetryAsStart` alone would claim and refuse the same message again and again, because the backend never becomes active; and a fix only in the page does not cover a teammate's message.
-- Classification and owner: `Requirement Gap`, Solution Designer; the design changes with it.
+- Protects: tests state the present behavior; candidate C-20.
+- Where:
+  1. `autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:585`: "the run goes offline and the next send must release that process and restore".
+  2. `autobyteus-server-ts/tests/unit/agent-collaboration/execution/run-status-service.test.ts:471`, a case name: "Stop (AGY: it goes offline)".
+  3. `autobyteus-web/tests/e2e/collaboration/cross-scope-agent-mentions-live-probe.mjs:993`: "isActive = active && processAlive", fields that no longer exist.
+- Consequence: only the texts are wrong. I read the live file's Stop cases: their assertions (one program, same `--conversation`, the old one gone) still hold.
+- Required action: correct the three texts with the next commit that touches tests. It does not need a round of its own.
+- Classification: `Local Fix`; the review passes with it.
+
+### Resolved in round 6
+
+- **CR-003** (was High, category 1): Stop on Antigravity lost the messages that wait for the turn's end. Its required action holds:
+  1. The behavior is decided: the message starts the next turn (DEC-013, AC-016).
+  2. It is fixed at the owner of the run, not in the page, so every sender is covered. The queue lives on because the run does; no refusal is offered again and again, because a failed opening ends the run and each waiting message ends once with an error.
+  3. Evidence: the same probe shows `LOST` before and `kept` after (`IMP-36`, `IMP-37`); two messages in order on real `agy` (`IMP-44`); the user's and a teammate's message for a Team member (`IMP-46`).
 
 ### Resolved in round 3
 
@@ -235,43 +244,36 @@ Overall: `9.7` / 10. Round 5 changes category 1 only; the others are carried fro
 
 ## Follow-ups
 
-- Follow-ups this review added: None. `FU-016` (Codex, API/E2E) is rightly outside this ticket: no Codex source changes
+- Follow-ups this review added: None. `FU-017` (the program ends by itself) stays outside this ticket by DEC-014; `IMP-44b` shows it on real `agy`. `FU-016` (Codex, API/E2E) is rightly outside this ticket: no Codex source changes
 
 ## Classification
 
-`Requirement Gap`, Solution Designer (CR-003). `Large` / `High` stay right.
-
-I chose it over the proposed `Design Impact` because the intended result comes first: "never lost" is approved, but not which form it takes at this Stop. The design follows from that answer. Both go to the same owner.
-
-### Failure origin (round 5)
-
-- Origin: a pre-existing loss that this change exposes, not a defect the implementation added. The implementation follows the design, which leaves Antigravity "unchanged".
-- It is this ticket's, not a follow-up: an in-scope requirement fails, and the new message box makes it reachable for every user.
-- A gap of my reviews: yes, it could be seen in the source. In round 4 I traced a send and a Stop, each for itself, and called UC-010 "as before". I did not follow a waiting message through Stop on the runtimes that queue. Lines 111 and 140 of the Antigravity backend show the end.
+`N/A`: Pass. `Large` / `High` stay right.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/api_e2e_engineer`
 
 ## Residual Risks
 
-- Not run by anyone: WSL and live Antigravity. By the code, the fix also covers a moved command on WSL: it waits for the shell's exit as the executor reports it, not for a host pid. My round 2 text said the opposite. A `run_in_background` task on WSL keeps its old limit.
+- Not run by anyone: WSL. On real Antigravity: a Team member, a teammate's message, and a reopening that fails. By the code, the fix also covers a moved command on WSL: it waits for the shell's exit as the executor reports it, not for a host pid. My round 2 text said the opposite. A `run_in_background` task on WSL keeps its old limit.
 - The accepted limits C-07 and C-08.
+- Ending an agent while its conversation reopens waits for that start, up to its 60 s limit (design). Normally it takes about 2 s.
+- After a Stop, when the conversation is gone or the sign-in has ended, the first message fails with the reason and the next one restores the run (accepted in the design).
 - `design-spec.md:578` still describes the first mechanism ("watches the shell's pid"). Its promise holds; `terminal_tools.md` has the current rule.
 - No real node refusal was provoked. The tests and `IMP-31` make the refused answer on the page's side, in each stream's own shape.
 - AC-015 is now proven on Claude, Codex, Grok 2 and AutoByteus (API-REV-003).
 - FU-013 (Enter of an input method) and FU-014 (peer run) stay follow-ups: both behave the same for an idle agent. For a working agent the old Enter was worse, because it stopped the agent.
 - Grok's extension methods are not a public contract (RSK-001). Only 2.0.25 was run.
 - `acp-agent-session.ts` (495) and `agent-run.ts` (496) have room for about five lines. The next addition to either needs its own file.
-- Merge with `origin/personal` @ `6a569d8bd7` (trial): conflicts in `claude-session.ts` (autobyteus-687 moved the open-process state; the handoff says what to keep) and in `docs/design-cases.md` (Cases 64 to 67 need new numbers). `claude-session.ts` is at 494 lines, so check its size after the merge. The web files merge cleanly, and the target's changes to them do not touch the box's rule.
+- Merge with `origin/personal` @ `f0dc55a149` (trial of `6e2e61c370`): conflicts in `claude-session.ts` (autobyteus-687 moved the open-process state; the handoff says what to keep) and in `docs/design-cases.md` (Cases 64 to 68 need new numbers). `claude-session.ts` is at 494 lines, so check its size after the merge. The web files merge cleanly, and the target's changes to them do not touch the box's rule. The target changes no Antigravity backend file.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `API/E2E Failure-Origin Review`, round 5
-- Supported Product Scenario Gate: `Pass` (the failing scenario is supported)
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`, round 6
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.7` / 10; category 1 is `7` (CR-003)
-- Failure Origin: pre-existing loss on Antigravity's Stop, exposed by the message box; the behavior is not decided
-- Recommended Recipient: `/solution_designer`
-- Notes: `task_size=Large`, `architectural_risk=High`, unchanged. `SDD-20` stays as the test of this case.
+- Score: overall `10.0` / 10; category 10 is `9.5` (CR-004, Low); all others 10
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: `task_size=Large`, `architectural_risk=High`, unchanged. The test-code review follows API/E2E's passing round.

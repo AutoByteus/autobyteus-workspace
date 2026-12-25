@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation review, round 3 / IR-003 | Fail | Pass | CR-002, CR-001 |
 | CRR-004 | `code-review-report.md` | Implementation review, round 4 / IR-004 | Pass | Pass | None |
 | CRR-005 | `code-review-report.md` | API/E2E failure origin, round 5 / API-REV-003 | Pass | Fail | CR-003 |
+| CRR-006 | `code-review-report.md` | Implementation review, round 6 / IR-005 | Fail | Pass | CR-003, CR-004 |
 
 ## Revision Entries
 
@@ -141,3 +142,30 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 10 to 7; overall 9.7. `Large` / `High` unchanged
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: a teammate's waiting message at that Stop and Grok 1.x were read in the code, not run
+
+### CRR-006 — On Antigravity a waiting message survives Stop
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 6
+- Review scope: `Full Re-Audit` of the Antigravity part (the lifecycle of its run changes); the other parts carried, no source change
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-003
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, `Requirement Gap` (CRR-005)
+- Current authoritative result: `Pass`, 10.0 / 10
+- What changed in the review result and why: Stop now ends the turn and the program, not the run, so the queue lives on. Reviewed `ef046de0d9..6e2e61c370`. I probed the one way of ending the agent that no recorded check covered: 6 of 6.
+- Supported product scenario / material-premise basis changes: SC-6 now has an approved outcome (AC-016); SC-7 (end the agent right after a Stop) added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open (High) | Resolved | SR-012, SR-013, IR-005, `3c7e207605` | Code read; `IMP-36` and `IMP-37` (`LOST`, then `kept`); `IMP-38` (17 of 17, seven broken copies caught); `IMP-44` (real `agy`); `IMP-46` (Team member, teammate's message) |
+
+- New or remaining finding IDs: CR-004 (Low, category 10: three outdated test texts), open, passed with. Candidates C-15 to C-19 rejected
+- Material score or classification changes: category 1 from 7 to 10, category 10 from 10 to 9.5. `Large` / `High` unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: a Team member and a failed reopening on real `agy` not run; WSL not run; two merge conflicts with `origin/personal`
