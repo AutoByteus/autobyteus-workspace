@@ -8,6 +8,7 @@
 | IR-002 | `/code_reviewer`, `code-review-report.md`, round 2 (failure origin) | CR-003 (High), CR-001, CR-002 (Low); API-P01, API-P02 | `Local Fix` | SR-003, ARCH-REV-002, CRR-002, API-REV-001 | Fixed; ready for source review |
 | IR-003 | `/architecture_reviewer`, `architecture-review-revision-record.md`, ARCH-REV-003 on SR-005 (after CRR-004, API-REV-002) | CR-004 (High), AR-011 (Low); API-V02 | `Design Impact`, answered by SR-005 | SR-005, ARCH-REV-003, CRR-004, API-REV-002 | Implemented; ready for source review |
 | IR-004 | `/architecture_reviewer`, `architecture-review-revision-record.md`, ARCH-REV-004 on SR-006 (after delivery DR-001) | DR-001 (contract version 5 taken) | `Design Impact`, answered upstream | SR-006, ARCH-REV-004, CRR-006, API-REV-003, DR-001 | Both bases merged; contract version 6; card line in Chinese; ready for source review |
+| IR-005 | `/solution_designer`, message of 2026-12-25 (autobyteus-945 released contract version 6) | none (the case DEC-012 covers) | `Local Fix`: base merge and renumbering, no design change | SR-006, ARCH-REV-004, CRR-007, API-REV-004, DR-002 | Both bases merged; contract version 7; ready for source review of this delta |
 
 ## Revision Entries
 
@@ -92,3 +93,24 @@
 - Local validation and result: cheap gates (IMP-19); rerun plan in four groups (IMP-20); extensions `npm test` 211/211 and byte-identical packages at version 5 and lower (IMP-23); Remove of an Off Shared File System (IMP-22); real package and card on the merged node (IMP-25, IMP-26); released betas refuse version 6 (IMP-21); gitleaks (IMP-24). All pass
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: `autobyteus-945` also takes 6; the catalog entry must follow the AutoByteus beta; the API/E2E and delivery evidence before the merge has not been repeated beyond the plan
+
+### IR-005 — New bases merged; Desktop Control takes contract version 7
+
+- Triggering role, report path, and round: `/solution_designer`, message of 2026-12-25; documents at `90311056af` (DEC-012) and `c8b79d1f09` (DEC-013)
+- Triggering finding IDs: none
+- Classification: `Local Fix` (base merge and renumbering; DEC-012 covers it, no design change); `Large` / `High` confirmed
+- Prior authoritative result: DR-002 (CRR-007 source review and API-REV-004 had passed on contract version 6)
+- Current authoritative result: merged and checked at implementation scope; ready for source review of this delta
+- Related solution revision IDs: `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review, API/E2E, delivery revision IDs: `CRR-007`, `API-REV-004`, `DR-002`
+- Why recorded: the base changed before the release
+- Approved behavior or requirement IDs affected: UC-001, UC-006; REQ-001; AC-001, AC-005
+- Cause: autobyteus-945 released contract version 6 (v1.5.21-beta.7). A package left at 6 would install there and show On, with no tools.
+- Implementation delta: core merge `118d3ddc72` (of `origin/personal` `19397e0ec8`); extensions merge `426a2e4` (of `origin/main` `3dc7559`); agents unchanged
+  - Contract: versions 1 to 7; `desktop-control` from 7, `ownerRun` stays from 6; the packer packs all of `server/` from 7.
+  - `extension-manager.ts`: the base's `starts.cancel` and our `unload(id, removing)` both kept.
+  - Tests moved: Desktop Control at 7, "newer than this app" at 8. See `git show --remerge-diff` of the two merges.
+- Local validation and result: gates (IMP-27); merged unit and built-server files, `CEL-01` (IMP-28, one failed server start of three, cause unknown); extensions `npm test` 242/242 and unchanged packages (IMP-29); beta.7 refuses version 7 (IMP-30); Remove of an Off AutoByteus VPN and Shared File System (IMP-31, IMP-32); real package and card (IMP-32, IMP-33); gitleaks (IMP-34). All pass
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: the catalog entry must follow the AutoByteus beta with version 7; the VM journeys and the live suite were not repeated (session program unchanged); FU-013 recorded
