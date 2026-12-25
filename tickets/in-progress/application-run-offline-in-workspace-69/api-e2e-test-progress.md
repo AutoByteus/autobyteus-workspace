@@ -13,3 +13,8 @@
 | 2026-12-25 19:16 | API-11 | Started | | Measurement: node killed 90 s under an open unlisted run; probes/app-run-status-outage.mjs; output scratch-69-api/api11 |
 | 2026-12-25 19:26 | API-11 | Completed | Pass | Unlisted: view shows the node state 27.6 s after the node is healthy (stream 30 s step); listed: 2.7 s. Interrupted tool card keeps spinning on both (pre-existing, to follow-ups). evidence/API-11-outage.log. Next: API-13 phone regression. |
 | 2026-12-25 19:27 | API-13 | Started | | build:mobile-web, then mobile-shell --cases=MSP-02,MSP-12,MSP-20; output scratch-69-api/msp (build log msp-build.log) |
+| 2026-12-25 19:35 | API-13 | Completed | Pass | mobile-shell MSP-02, MSP-12, MSP-20 Pass (second start; the first stopped at node health after 120 s with a too long temp path on a busy host). |
+| 2026-12-25 19:35 | API-16 | Started | | Two server E2E files that build the changed fixture application; log scratch-69-api/server-fixture-e2e.log |
+| 2026-12-25 19:43 | API-16 | Completed | Pass | 10/10. Next: API-14 gates, confirmation run of the final probe, report. |
+| 2026-12-25 19:43 | UOR-001..006 | Started | | Confirmation run of the committed probe (a538da59b5); output scratch-69-api/run6 |
+| 2026-12-25 19:52 | UOR-001..006 | Completed | Pass | Confirmation run 6/6, evidence/UOR-confirm-run.log. |
