@@ -79,6 +79,11 @@ export default {
       await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: null }, input: { text: input.text } });
       return { sent: true };
     },
+    // The application ends one of its runs and keeps the binding (autobyteus-69): an open view learns it from the run.
+    stopProbeBinding: async (input, context) => {
+      await context.agentExecution.terminate(input.bindingId);
+      return { stopped: true };
+    },
     // Deletes one of its bindings with its runs (autobyteus-80 UC-002); a refusal comes back as its message.
     deleteProbeBinding: async (input, context) => {
       try {

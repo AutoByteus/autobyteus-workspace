@@ -1,0 +1,28 @@
+# E-02: node autobyteus-web/tests/e2e/remote-collaboration/remote-nodes-page-probe.mjs --output-dir=<scratch>
+# HEAD 3cf9a4473e plus the added spec; Darwin 25.6.0 arm64; 2026-12-25 19:30 UTC; Chrome, nuxt dev, test-owned servers
+# Its screenshots are not committed: one probe server is named after this computer.
+
+[probe] MN-01 started
+[probe] MN-01 Pass
+[probe] MN-02 started
+[probe] MN-02 Pass
+[probe] MN-03 started
+[probe] MN-03 Pass
+[probe] MN-04 started
+[probe] MN-04 Pass
+[probe] MN-05 started
+[probe] MN-05 Pass
+[probe] MN-E3-2 started
+[probe] MN-E3-2 Pass
+[probe] MN-06 started
+[probe] MN-06 Pass
+[probe] MN-07 started
+[probe] MN-07 Pass
+[probe] MN-08 started
+[probe] MN-08 Pass
+[probe] MN-P started
+[probe] MN-P Pass
+[probe] MN-C2 started
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass
+exit 0

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rowViewOf, type NodeRow, type RowFacts } from '../../nodeRowStatus'
+import { mayTakeControl, nodeOwnerOf, rowViewOf, type NodeRow, type RowFacts } from '../../nodeRowStatus'
 import type { PeerOffer } from '~/stores/remoteCollaborationOffersStore'
 
 /** one-nodes-tab REQ-706, UI/UX spec § State Behavior: each row's dot, directions and its one line, by priority. */
@@ -68,15 +68,34 @@ describe('rowViewOf', () => {
       .toEqual({ kind: 'partial', tone: 'warn', fix: 'tryAgain', error: nameTaken.error, stepName: 'Embedded Node' })
   })
 
-  it('not collaborating: "registered only by the other node" when it has this node, else "can\'t work with it yet"; information only, never a button (UI-001)', () => {
+  it('not collaborating: "registered only by the other node" when it has this node, information only (UI-001); else no line: the row says "Not paired" (autobyteus-950)', () => {
     expect(view({ row: row({ peer: null, name: 'nas' }), offer: undefined }).line).toEqual({ kind: 'notRegisteredHereInfo', tone: 'info', fix: null })
-    expect(view({ row: row({ peer: null }), offer: undefined, facts: { ...reached, remote: { peers: [] } } }).line)
-      .toEqual({ kind: 'agentsOff', tone: 'info', fix: null })
+    expect(view({ row: row({ peer: null }), offer: undefined, facts: { ...reached, remote: { peers: [] } } }).line).toBeNull()
   })
 
   it('it → this node: not paired there, and the other node\'s own reason for not reaching this node', () => {
     expect(view({ facts: { ...reached, remote: { peers: [] } } }).in).toEqual({ state: 'notRegisteredThere' })
     expect(view({ facts: { ...reached, availability: { available: false, code: 'PEER_UNREACHABLE', reason: 'not_found' } } }).in)
       .toEqual({ state: 'unreachable', cause: 'not_found', host: 'host.docker.internal:29695', fromOther: true })
+  })
+})
+
+describe('autobyteus-950 REQ-007, REQ-008: whose a paired node is, and whether Control is offered', () => {
+  it('AC-007: "You" for a record that says own or the owner\'s own account; else the account; else not known', () => {
+    expect(nodeOwnerOf({ relation: 'own', account: null }, null)).toBe('you')
+    expect(nodeOwnerOf({ relation: 'own', account: 'carol@example.com' }, 'alex@example.com')).toBe('you')
+    expect(nodeOwnerOf({ relation: 'teammate', account: 'alex@example.com' }, 'alex@example.com')).toBe('you')
+    expect(nodeOwnerOf({ relation: 'teammate', account: 'carol@example.com' }, 'alex@example.com')).toBe('account')
+    expect(nodeOwnerOf({ relation: 'teammate', account: 'alex@example.com' }, null)).toBe('account')
+    expect(nodeOwnerOf({ relation: 'teammate', account: null }, 'alex@example.com')).toBe('unknown')
+    expect(nodeOwnerOf({ relation: null, account: null }, null)).toBe('unknown')
+  })
+
+  it('AC-008: not offered for another person\'s account, nor for any account before the network was read', () => {
+    expect(mayTakeControl('you', { ownerAccount: null, networkRead: false })).toBe(true)
+    expect(mayTakeControl('unknown', { ownerAccount: null, networkRead: false })).toBe(true)
+    expect(mayTakeControl('account', { ownerAccount: null, networkRead: false })).toBe(false)
+    expect(mayTakeControl('account', { ownerAccount: 'alex@example.com', networkRead: true })).toBe(false)
+    expect(mayTakeControl('account', { ownerAccount: null, networkRead: true })).toBe(true)
   })
 })

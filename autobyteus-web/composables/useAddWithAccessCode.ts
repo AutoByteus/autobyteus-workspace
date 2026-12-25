@@ -7,7 +7,8 @@ import { probeNodeIdentity } from '~/utils/nodeIdentityProbe'
 import { connectRefusalText } from '~/utils/nodeConnectionErrorText'
 
 export type AddWithCodeResult =
-  | { ok: true; nodeId: string; name: string }
+  /** `cameFromPaired`: the node had a row in Paired nodes before, which has now moved to Controlled nodes. */
+  | { ok: true; nodeId: string; name: string; cameFromPaired: boolean }
   | { ok: false; field: 'code' | 'address'; message: string }
   | { ok: false; field: 'duplicate'; existing: string }
 
@@ -21,8 +22,10 @@ const hostOf = (address: string): string => address.replace(/^\[/, '').replace(/
  *    as the code's node ("Reaching the node at …"). The setup code goes to no address the code does not name
  *    (autobyteus-944): a found row's address is announced by anyone on the network;
  * 3. the node is listed, and the setup code inside is exchanged for this AutoByteus's owner credential
- *    ("Connecting to … as its owner…"); a refused exchange (used) removes the entry again.
+ *    ("Connecting to … as its owner…"); a refused exchange (used) removes the entry again. Until the node accepted the
+ *    code, the list leaves the entry out (autobyteus-950 DS-004), so a paired node stays in Paired nodes.
  * The name is the one typed, else the found node's, else the host of that address (renamed later at will).
+ * Whether the user is told that a paired row moved is the calling form's to say: the app also adds computers by itself.
  */
 export function useAddWithAccessCode() {
   const { t } = useLocalization()
@@ -64,17 +67,22 @@ export function useAddWithAccessCode() {
     }
 
     options.onStep(t('nodes.nodeCode.stepOwner', { name }))
-    const entry = await nodeStore.addRemoteNode({ name, baseUrl, nodeId: code.nodeId })
-    const connected = await access.connect(entry.id, code.setupCode)
-    if (!connected.ok) {
-      await nodeStore.removeRemoteNode(entry.id).catch(() => undefined)
-      return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed')
-        : connectRefusalText(t, connected, baseUrl) }
+    const cameFromPaired = list.rows.some((row) => row.nodeId === code.nodeId && !row.entryIds.length)
+    list.hold(code.nodeId)
+    try {
+      const entry = await nodeStore.addRemoteNode({ name, baseUrl, nodeId: code.nodeId })
+      const connected = await access.connect(entry.id, code.setupCode)
+      if (!connected.ok) {
+        await nodeStore.removeRemoteNode(entry.id).catch(() => undefined)
+        return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed')
+          : connectRefusalText(t, connected, baseUrl) }
+      }
+    } finally {
+      list.release(code.nodeId)
     }
     list.askAgain(code.nodeId)
-    list.flashKey = code.nodeId
-    setTimeout(() => { if (list.flashKey === code.nodeId) list.flashKey = null }, 2500)
-    return { ok: true, nodeId: code.nodeId, name }
+    list.flash(code.nodeId)
+    return { ok: true, nodeId: code.nodeId, name, cameFromPaired }
   }
 
   return { add }

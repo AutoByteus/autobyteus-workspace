@@ -11,6 +11,8 @@ import { useNodeStore } from '~/stores/nodeStore'
 export const useNodeAutoUpdateStore = defineStore('nodeAutoUpdate', () => {
   const nodes = useNodeStore()
   const entries = ref<NodeAutoUpdateEntries>({})
+  /** The entries whose switch could not be saved last time. The switch and its note stand in two places of the row. */
+  const saveFailed = ref<Record<string, true>>({})
   let listening = false
 
   /** Desktop only: a browser window has no desktop shell to keep the switch or run the updates. */
@@ -31,7 +33,13 @@ export const useNodeAutoUpdateStore = defineStore('nodeAutoUpdate', () => {
   const isEnabled = (entryId: string): boolean => nodes.getEntryById(entryId)?.autoUpdate === true
 
   async function setEnabled(entryId: string, enabled: boolean): Promise<void> {
-    await nodes.setNodeAutoUpdate(entryId, enabled)
+    delete saveFailed.value[entryId]
+    try {
+      await nodes.setNodeAutoUpdate(entryId, enabled)
+    } catch (cause) {
+      console.warn('Failed to save the automatic update setting:', cause)
+      saveFailed.value[entryId] = true
+    }
   }
 
   /** The user saw the node's outcome. */
@@ -50,5 +58,5 @@ export const useNodeAutoUpdateStore = defineStore('nodeAutoUpdate', () => {
     await window.electronAPI.recheckNodeAutoUpdate(entryId)
   }
 
-  return { entries, supported, initialize, outcomeOf, isEnabled, setEnabled, markRead, recheck }
+  return { entries, saveFailed, supported, initialize, outcomeOf, isEnabled, setEnabled, markRead, recheck }
 })

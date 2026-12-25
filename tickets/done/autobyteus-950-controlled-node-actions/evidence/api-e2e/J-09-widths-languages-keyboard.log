@@ -1,0 +1,27 @@
+# J-09 (AC-016, QR-003): 1440/1100/390 px, en and zh-CN, Tab order, the Unpair question, another node's window.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+en 1440px: node-list-card card 1053px, rows 72px, outside the card: 0 · paired-list-card card 1053px, rows 72px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair"]
+en 1100px: node-list-card card 713px, rows 72px, outside the card: 0 · paired-list-card card 713px, rows 72px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair"]
+en 390px: node-list-card card 292px, rows 156px, outside the card: 0 · paired-list-card card 292px, rows 136px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Pairing | Paired | Unpair | 1 Agent | Open | Remove"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair"]
+zh-CN 1440px: node-list-card card 1053px, rows 72px, outside the card: 0 · paired-list-card card 1053px, rows 72px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | 版本 | 1.5.21-beta.9 | 自动更新 | 配对 | 已配对 | 取消配对 | 1 个智能体 | 打开 | 移除"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | 所有者 | – | 未知 | 智能体 | 1 个智能体 | 控制 | 取消配对"]
+zh-CN 1100px: node-list-card card 713px, rows 72px, outside the card: 0 · paired-list-card card 713px, rows 72px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | 版本 | 1.5.21-beta.9 | 自动更新 | 配对 | 已配对 | 取消配对 | 1 个智能体 | 打开 | 移除"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | 所有者 | – | 未知 | 智能体 | 1 个智能体 | 控制 | 取消配对"]
+zh-CN 390px: node-list-card card 292px, rows 156px, outside the card: 0 · paired-list-card card 292px, rows 136px, outside the card: 0 · page scrolls sideways: false
+  controlled rows: ["workshop-pc | 127.0.0.1:60749 | 版本 | 1.5.21-beta.9 | 配对 | 已配对 | 取消配对 | 1 个智能体 | 打开 | 移除"]
+  paired rows: ["lab-pc | 127.0.0.1:61281 | 所有者 | – | 未知 | 智能体 | 1 个智能体 | 控制 | 取消配对"]
+Tab order, node-list-card: ["Click to rename: workshop-pc","Unpair workshop-pc","1 Agent ","Open workshop-pc in its own window","Remove workshop-pc from this AutoByteus"]
+Tab order, paired-list-card: ["Click to rename: lab-pc","1 Agent ","Control lab-pc","Unpair lab-pc"]
+question: {"role":"alertdialog","name":"Unpair workshop-pc?","description":"Agents on the two nodes stop working together. You still control it and can pair it again."} | focus on Cancel
+after Esc: question 0 | focus on Unpair workshop-pc
+the node's window, controlled: , change and update these nodes. | Add a node | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | Node | Version | Auto-update | Pairing | Embedded Node | 127.0.0.1:60699 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open
+the node's window, paired: Paired nodes | You don’t control these nodes. Their agents and this node’s agents can work together. | Pair with another node | Pair | The request is accepted on that node. Pairing never gives control of either node. | No other paired nodes.

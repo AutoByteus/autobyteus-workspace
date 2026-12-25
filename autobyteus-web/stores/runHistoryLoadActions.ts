@@ -21,7 +21,6 @@ import type {
   RunHistoryFamilyErrors,
   RunHistoryWorkspaceGroup,
   RunResumeConfigPayload,
-  TeamRunHistoryItem,
   TeamRunResumeConfigPayload,
 } from '~/stores/runHistoryTypes';
 import {
@@ -254,43 +253,28 @@ export const refreshAgentOrgHistoryItemForStore = async (
   }
 };
 
-const listActiveAgentRuns = (
-  workspaceGroups: RunHistoryWorkspaceGroup[],
-): Map<string, RunHistoryWorkspaceGroup['agentDefinitions'][number]['runs'][number]> => {
-  const activeRuns = new Map<string, RunHistoryWorkspaceGroup['agentDefinitions'][number]['runs'][number]>();
-  workspaceGroups.forEach((workspaceGroup) => {
-    workspaceGroup.agentDefinitions.forEach((agentGroup) => {
-      agentGroup.runs
-        .filter((run) => run.isActive || run.shouldConnectStream === true)
-        .forEach((run) => {
-          const runId = run.runId.trim();
-          if (runId) {
-            activeRuns.set(runId, run);
-          }
-        });
-    });
-  });
-  return activeRuns;
-};
-
-const listActiveTeamRuns = (
-  workspaceGroups: RunHistoryWorkspaceGroup[],
-): TeamRunHistoryItem[] =>
-  flattenWorkspaceTeamRuns(workspaceGroups).filter((teamRun) => teamRun.isActive);
-
+/**
+ * Brings the open runs and Teams in line with a list read. The list holds only a part of the runs, so it decides only
+ * about the rows it holds: an open run or Team that is missing from it keeps its status and its stream, which tells its
+ * state (autobyteus-69). A held row that is active is connected; one that is not reads Offline, unless a rule below
+ * leaves it to its stream.
+ */
 export const reconcileDiscoveredActiveRuns = async (
   store: RunHistoryFetchStoreLike,
 ): Promise<void> => {
-  const activeAgentRunById = listActiveAgentRuns(store.workspaceGroups);
+  const listedAgentRuns = flattenWorkspaceAgentRuns(store.workspaceGroups);
+  const listedAgentRunIds = new Set(listedAgentRuns.map((run) => run.runId.trim()));
+  const activeAgentRunById = new Map(listedAgentRuns
+    .filter((run) => run.isActive || run.shouldConnectStream === true)
+    .map((run) => [run.runId.trim(), run] as const)
+    .filter(([runId]) => Boolean(runId)));
   const activeAgentRunIds = new Set(activeAgentRunById.keys());
-  const activeTeamRuns = listActiveTeamRuns(store.workspaceGroups);
-  const activeTeamRunById = new Map<string, TeamRunHistoryItem>();
-  activeTeamRuns.forEach((teamRun) => {
-    const teamRunId = teamRun.teamRunId.trim();
-    if (teamRunId) {
-      activeTeamRunById.set(teamRunId, teamRun);
-    }
-  });
+  const listedTeamRuns = flattenWorkspaceTeamRuns(store.workspaceGroups);
+  const listedTeamRunIds = new Set(listedTeamRuns.map((teamRun) => teamRun.teamRunId.trim()));
+  const activeTeamRunById = new Map(listedTeamRuns
+    .filter((teamRun) => teamRun.isActive)
+    .map((teamRun) => [teamRun.teamRunId.trim(), teamRun] as const)
+    .filter(([teamRunId]) => Boolean(teamRunId)));
   const activeTeamRunIds = new Set(activeTeamRunById.keys());
   const agentContextsStore = useAgentContextsStore();
   const agentRunStore = useAgentRunStore();
@@ -299,10 +283,10 @@ export const reconcileDiscoveredActiveRuns = async (
 
   const delegatedRuns = useDelegatedRunsStore();
   for (const [runId, context] of agentContextsStore.runs.entries()) {
-    if (runId.startsWith('temp-') || activeAgentRunIds.has(runId)) {
+    if (!listedAgentRunIds.has(runId) || activeAgentRunIds.has(runId)) {
       continue;
     }
-    // A delegated run opened from its delegator's view keeps its own stream (rule 2, SR-045); the list does not hold it.
+    // A delegated run opened from its delegator's view keeps its own stream (rule 2, SR-045), also when listed.
     if (delegatedRuns.ownsAgentRun(runId)) continue;
     // A send to this run awaits server activation; this snapshot may predate it (D-14).
     if (agentRunStore.isActivationPending(runId)) {
@@ -348,7 +332,7 @@ export const reconcileDiscoveredActiveRuns = async (
 
   for (const teamContext of teamContextsStore.allTeamRuns) {
     const rootTeamRunId = teamContext.view.getRootTeamRunId();
-    if (activeTeamRunIds.has(rootTeamRunId)) {
+    if (!listedTeamRunIds.has(rootTeamRunId) || activeTeamRunIds.has(rootTeamRunId)) {
       continue;
     }
 

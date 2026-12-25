@@ -240,4 +240,10 @@ export class RemoteCollaborationSettingsResolver {
   unpairPeerNode(@Arg("nodeId", () => String) nodeId: string): Promise<boolean> {
     return guarded(async () => { await getProcessRemoteCollaboration().pairing.unpair(nodeId); return true; });
   }
+
+  /** autobyteus-950: asked by an app that controls both nodes: this peer is a node of this node's owner (`own`). */
+  @Mutation(() => PeerNodeGql)
+  markPeerNodeOwn(@Arg("nodeId", () => String) nodeId: string): Promise<PeerNodeGql> {
+    return guarded(async () => toPeer(await getProcessRemoteCollaboration().peers.markOwn(nodeId)));
+  }
 }

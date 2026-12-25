@@ -1,0 +1,57 @@
+# Case: DEL-02 - release checks before tagging v1.5.21-beta.10 (autobyteus-69)
+# Run on the merged personal state e59e4462f6, clean environment, umask 022. No account values recorded.
+
+## Exit codes
+HEAD e59e4462f63c5d43bb7385c861c669a8fbd4ae32
+== licensing exit=0 2026-12-25T19:19:37Z
+== hygiene exit=0 2026-12-25T19:19:39Z
+== secret-gate exit=0 2026-12-25T19:19:40Z
+== install exit=0 2026-12-25T19:19:51Z
+== prebuild exit=0 2026-12-25T19:20:02Z
+== release-smoke exit=0 2026-12-25T19:33:26Z
+== grok-turn exit=0 2026-12-25T19:34:48Z
+== build-server exit=0 2026-12-25T19:35:29Z
+== listing exit=0 2026-12-25T19:35:30Z
+
+## Release smoke (python3 scripts/release_smoke.py)
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    e59e4462f63c5d43bb7385c861c669a8fbd4ae32
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 249s, antigravity 63s, autobyteus 55s, grok-versions 437s
+result    PASS
+
+## Signed-in Grok 2.x check
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+Test Files  1 passed (1)
+Tests  1 passed | 6 skipped (7)
+grok plan: status ok before and after, at most 80% used, no partial failure, on-demand use unchanged
+
+## Applications listing (built node)
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.4.0
+PASS: a built node verifies the released listing
+
+## Extensions catalog and listing keys
+built-in catalog key and listing key: non-empty and equal to their repositories; release catalog holds the json and .sig and lists voice-input; release listing holds the json and .sig
+
+## Desktop signing readiness
+check-release-trust.mjs: witness v1.5.21-beta.9 run 51779866883 (also run again by the release script)

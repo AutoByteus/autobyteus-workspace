@@ -1,0 +1,38 @@
+# E-03: nodes-docker-address-probe.mjs as committed, then why it fails.
+# Command: node autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs --output-dir=/private/tmp/a950/probe-dk
+#   (docker = the engine of the isolated test instance; image autobyteus/autobyteus-server:beta, 1.5.21-beta.9 family, built 2026-12-25; worktree server dist mounted)
+# HEAD 3cf9a4473e (last source commit 60bd785259); Darwin 25.6.0 arm64; 2026-12-25
+
+== probe output
+[probe] ND-01 started
+nodes-docker-address probe: Fail
+Error: Timed out waiting for docker paired
+    at waitFor (file://~/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs:81:9)
+    at async file://~/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs:300:5
+    at async runCase (file://~/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs:97:19)
+    at async file://~/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs:294:3
+exit 1
+
+== the Docker node refused the window (server log of the container)
+Node request refused NODE_CREDENTIAL_INVALID /graphql from 172.17.0.1
+Node request refused NODE_CREDENTIAL_INVALID /rest/node-update from 172.17.0.1
+Node request refused NODE_CREDENTIAL_INVALID /graphql from 172.17.0.1
+Node request refused NODE_CREDENTIAL_INVALID /graphql from 172.17.0.1
+Node request refused NODE_CREDENTIAL_INVALID /rest/node-update from 172.17.0.1
+Node request refused NODE_CREDENTIAL_INVALID /graphql from 172.17.0.1
+
+== the same image, no mount at all, started with a throwaway launch credential (value never printed)
+health after 3 tries
+with credential: {"error":"NODE_CREDENTIAL_INVALID","code":"NODE_CREDENTIAL_INVALID","message":"This node does not accept this credential."} 401
+without credential: {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} 401
+server process (dist/app.js) variable names: AUTOBYTEUS_BIND_HOST AUTOBYTEUS_DATA_DIR AUTOBYTEUS_RELEASE_VERSION AUTOBYTEUS_SERVER_HOST AUTOBYTEUS_SERVER_PORT AUTOBYTEUS_STARTER_SOCKET
+  (AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL is not among them)
+
+== cause: autobyteus-server-ts/docker/starter/starter.mjs (a77cd4272a, ticket 792, 2026-12-13)
+// Consume the WSL launch secret before loading any module that can start a child.
+// Docker runs this entry without the flag.
+const fromDesktop = process.argv.includes('--launch-credential-from-env')
+const credential = fromDesktop ? process.env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL : undefined
+delete process.env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL
+if (fromDesktop && !credential) {
+# The probe line that passes the variable with -e (line 169) is unchanged by this ticket (the base has it since 960cfc0661, 2026-11-08).

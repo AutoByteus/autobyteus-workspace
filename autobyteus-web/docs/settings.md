@@ -270,32 +270,32 @@ autobyteus-661 the approved structure of the design repository's
 There is no Remote Collaboration tab; `?nodeTab=remoteCollaboration` opens Manage Nodes. The
 server side is described in the server's `docs/modules/remote_collaboration.md`. Its look is
 the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-spec.md`
-(autobyteus-363); behavior, states and copy are those of 268 and 305.
+(autobyteus-363); behavior, states and copy are those of 268 and 305. The two node lists, their
+rows, texts and widths are those of the design repository's
+`tickets/done/controlled-paired-nodes-950/ui-ux-spec.md` (autobyteus-950), which replaces 363's row.
 
 - **Layout.** Sections top to bottom, each a white card (`border-slate-200`, `rounded-2xl`), each
   node in exactly one: This node · Asking to pair (only while someone asks) · Controlled nodes ·
   Paired nodes · Found on your private network, or Found on your VPN (only while joined) ·
   Found on your local network.
   The two node lists are CSS size containers (`.nodes-card`, `container-type: inline-size`), and
-  each row lays out its cells by the card's width, not the window's (`NodeRow.vue`,
-  `@container`, the compact grid of autobyteus-654 DEC-002): from 48 rem who · Pair · actions on
-  the first line, the paired line under the name, then server and offer side by side; below
-  48 rem stacked (who and the actions, then the paired line, server, offer and Pair, indented to
-  the name). The other parts lay out by their own card's width too, never the window's (the
-  window's width says little about a card: the app's sidebar takes 320 px): stacked below 36 rem
-  of the card, side by side from 36 rem. They are This node's private-network line and
-  access-code panel, Asking to pair, both Found lists, Pair by address and its outgoing
-  requests (container queries in `PrivateNetworkCard.vue`, `NodeCodePanel.vue`,
-  `LocalNetworkFoundCard.vue`, `PairByAddressPanel.vue`, `NodeList.vue`; autobyteus-661 F-PC-01,
-  UI-001). The add band follows the same rule at its own breakpoints (below).
-- **One control per action, one notice shape** (extensions-ui-516): Pair is the only pairing
-  control and Unpair the only way to end a pairing; Remove gives up control. There is no
-  collaboration switch, no trust switch and no disconnect icon. Every
-  line under a row (the fixing line, the server notice) is one notice: a tone icon
-  (`NodeNoticeIcon.vue`: info, warn, error, ok), its text and at most one button; the
-  connection details, the Docker hint and the duplicate message use the same icons. Words
-  carry the meaning; there are no text marks outside the confirmation dialog, which keeps
-  its own (• ✓ ✗ ○).
+  their column headings and rows share one set of columns, set in `NodeList.vue` and used by
+  `NodeRow.vue`, by the card's width, not the window's: from 60 rem Node · Version · Auto-update ·
+  Pairing · actions (Paired nodes: Node · Owner · Agents · actions), from 44 rem the same table
+  tighter, and below 44 rem no headings, the name and actions on the first line, the address under
+  them, then each value with its label. The other parts lay out by their own card's width too,
+  never the window's (the window's width says little about a card: the app's sidebar takes
+  320 px): stacked below 36 rem of the card, side by side from 36 rem. They are This node's
+  private-network line and access-code panel, Asking to pair, both Found lists and Pair by address
+  (container queries in `PrivateNetworkCard.vue`, `NodeCodePanel.vue`, `LocalNetworkFoundCard.vue`,
+  `PairByAddressPanel.vue`; autobyteus-661 F-PC-01, UI-001). The add band follows the same rule at
+  its own breakpoints (below).
+- **One control per action, one note shape** (extensions-ui-516, autobyteus-950): Pair is the only
+  pairing control and Unpair the only way to end a pairing; Remove gives up control. There is no
+  collaboration switch, no trust switch and no disconnect icon. Actions are words (blue to do,
+  dark grey to end). Every line under a row is one note (`NodeRowNote.vue`: a colored dot, the
+  text, its link right after it): there only when something needs a look, can be done, or was just
+  done, so a healthy row has none. Words carry the meaning.
 
 - **This node** (`components/settings/nodes/ThisNodeCard.vue`): the window's node (name, type,
   address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`). It shows only the
@@ -335,10 +335,13 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   AutoByteus does not control, by account over the private network or "<name> at <address>" by
   plain address; Accept / Reject.
 - **Two lists** (`stores/nodeListStore.ts`, `components/settings/nodes/NodeList.vue`,
-  `NodeRow.vue`): **Controlled nodes** (a desktop entry: controlled, or added by address and
-  still needing a code; Add a node above it) and **Paired nodes** (a peer of this node only:
-  someone else's node; Pair by address above it, `PairByAddressPanel.vue`, with this node's
-  requests by address: waiting with Cancel, declined with Pair again).
+  `NodeRow.vue`), each node in one, by **control**, whatever its pairing record says
+  (autobyteus-950): **Controlled nodes** (a desktop entry: controlled, or added by address and
+  still needing a code, or a computer made here; Add a node above it) and **Paired nodes** (a
+  peer of this node only; Pair by address above it, `PairByAddressPanel.vue`, with this node's
+  requests by address: waiting with Cancel, declined with Pair again and Remove). A browser
+  window has no desktop list: it says so instead of saying that he does not control the nodes,
+  and has no Control, Open or automatic update there.
   Two stored lists keep their owners: the desktop's list (`nodeStore`, the
   windows this desktop can open, addresses as the desktop reaches them) and this node's peers
   (`remoteCollaborationStore`, the nodes its agents may use, addresses as this node's server
@@ -349,66 +352,89 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   `autobyteus.node_registry`); each entry has its own `id`, the entry ID that windows and
   registry changes refer to as `entryId`. A node never
   reached is its own row until it is reached. A row's name is the peer name when the node is
-  a peer, the desktop label otherwise. A peer this node created as a computer with AutoByteus (`peer.computer`, autobyteus-739: see
-  the server's [Computers](../../autobyteus-server-ts/docs/modules/computers.md)) shows a
-  "computer" chip beside its name; no other peer does. This node's peers that are not in the desktop's list
-  are rows too; their Open appears once this window reaches them, and the first Open adds a
-  desktop entry. Two desktop entries of one node join into one row.
-- **A row**: a dot (reachable now, not reachable, a different node, checking), the name
-  (click to rename; the embedded node's is not editable), the address, the server version
-  (nodes this AutoByteus controls), the offer summary, Pair or the paired line, Open and Remove
-  icons (a slot is kept for Open only when the host can open windows, and for Remove on the
-  embedded node), and at most one notice with one fixing button. Pair on a controlled node is one
-  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). The address this window uses
-  for the other node decides the network (autobyteus-944). This node is asked about it
-  (`GET /rest/node-access/local-network`): on one of its local networks, the pair goes by that address, and while this
-  node does not accept connections from that network, the row asks to allow it first (`LocalAllowPrompt.vue`;
-  `allowLocalNetworkFirst` in `services/nodeCollaboration/nodeChangePlan.ts`). For any other address, when both nodes
-  are joined to the same private network (each node's own `privateNetwork` read fresh from its server: this node's
-  machine, and the other node's machine in this node's list), the grant names this node's machine and this node pairs
-  at the other's machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2);
-  otherwise the pair goes by plain address. A paired
-  node shows "Paired · [Paired over Tailscale] · Unpair" (over a private network: its provider's
-  name from the extension list, else the provider id; "Tailscale is not on" beside it, with a hollow
-  dot, while that provider is not the one on, autobyteus-737 REQ-016; a pair made over Your VPN has no
-  machine and reads "Paired over Your VPN") and whose it is, from the pairing record's
-  `relation` only (an own node paired by an own grant reads own also when it is not in this
-  desktop's list); a "{account}'s node" text names someone else's account only, never the owner's.
-  Unpair asks below the row (`unpairDirect` for a controlled node; someone else's node is unpaired
-  here and told). Open, Remove and the server version are owner actions: only for a node in this
-  desktop's list that is not someone else's. A pairing made before node keys
-  (`peer.paired` false) shows "Paired before the update" with Pair again (own: one click;
-  someone else's: their Accept). A node this desktop has no key for shows "Needs connecting"
-  with its access-code field (`NodeAccessNotice.vue`; a bare setup code from an older node is
-  still accepted). Its hint gives commands that work on the node's computer: `autobyteus-docker
-  status` to find the launcher's node name (the row with the node's port, taken from the address
-  this desktop uses), then `autobyteus-docker access-code --name <node>`; the app's own name for
-  the node is not the launcher's, so it is never put into the command (autobyteus-22)
-  (`stores/nodeRowStatus.ts`, by priority: a step not finished [Try again]; not reachable
-  with its cause [Check again]; a different node [Change address]; a node this node is not
-  paired with: information only, with no button ("Agents here can't work with {name} yet.",
-  or the notice that the other node has paired this one), because the action is the row's own
-  Pair, or the Needs-connecting notice's Connect (design-spec UI-001); a pairing the other node
-  does not know, or one made before node keys [Pair again]). There is no switch, so no row
-  state depends on one. When the pair works, the row's offer summary opens one framed panel
-  under the row with the offer list and the connection details (`NodeConnectionDetails.vue`): both
-  directions with the address each side uses, Change address, the node ID and Check again.
-- **When nodes are asked.** Every row once when the tab opens; a row when it is added and on
-  Check again; every row when a pairing changes.
-  Nothing polls, except a row's server update line while an update runs (below). "This node → it" is this node's server asking the peer
+  a peer, the desktop label otherwise. Two desktop entries of one node join into one row.
+- **A node this app controls is the owner's own** (autobyteus-950). A pair made by a request says
+  `teammate`; when the page reads a listed, paired node with this app's access, the connector
+  corrects both records to `own` (`markOwn` in `nodeCollaborationConnector.ts`,
+  `markPeerNodeOwn` on each node), beside the row, which does not wait for it.
+- **A row** (`NodeRow.vue` places its parts; `composables/useNodeRowState.ts` works out its
+  facts). Name column (`NodeRowName.vue`): a dot (reachable now, not reachable, a different node,
+  checking, a stopped computer), the name (click to rename; the embedded node's is not editable),
+  "computer" with its state for a computer with AutoByteus (made here, or said by the pairing
+  record; the server's [Computers](../../autobyteus-server-ts/docs/modules/computers.md)), and
+  the address.
+  - In **Controlled nodes**: the server version and automatic update (below), the pairing cell
+    (`NodeRowPairing.vue`: "Paired · Unpair" with what the node shares under it, or "Not paired ·
+    Pair"), and **Open** (where the app can open windows) and **Remove**. Every such row has both,
+    whatever its pairing record or state says, except that this computer's own node has no
+    Remove, nor has a computer made here in this computer's own window (the app would add it
+    again; Delete in Computers removes it).
+  - In **Paired nodes**: the **Owner** ("You" for an `own` record or the owner's own account,
+    else the account, else "–"; `nodeOwnerOf` in `stores/nodeRowStatus.ts`), what the node
+    shares, **Control** and **Unpair**. Control (`NodeTakeControl.vue`, desktop windows, hidden
+    only when the account is known to be another person's) opens the access-code field under the
+    row. The row stays in Paired nodes until the node accepted the code, then stands in
+    Controlled nodes, still paired, in view and focused, and says once that it is controlled
+    (`hold`, `release` and `showMoved` in `nodeListStore`). Add node with a paired node's code
+    does the same and says so before the click.
+  - **Pairing.** Pair on a controlled node is one click, both sides, no confirmation
+    (`nodeChangeDialogStore.pairDirect`). The address this window uses for the other node decides
+    the network (autobyteus-944). This node is asked about it
+    (`GET /rest/node-access/local-network`): on one of its local networks, the pair goes by that
+    address, and while this node does not accept connections from that network, the row asks to
+    allow it first (`LocalAllowPrompt.vue`; `allowLocalNetworkFirst` in
+    `services/nodeCollaboration/nodeChangePlan.ts`). For any other address, when both nodes are
+    joined to the same private network (each node's own `privateNetwork` read fresh from its
+    server: this node's machine, and the other node's machine in this node's list), the grant
+    names this node's machine and this node pairs at the other's machine, through its network
+    relay, so both records keep the other's machine (autobyteus-661 PC-F2); otherwise the pair
+    goes by plain address. A pair over a private network says "Paired over Tailscale" (the
+    provider's name from the extension list, else its id) in the tooltip of "Paired" and in the
+    connection details, and "Tailscale is not on" under the row, with a hollow dot, while that
+    provider is not the one on (autobyteus-737 REQ-016).
+  - **Unpair** asks under the row, in two lines: what ends, and what can be done after it
+    (`NodeUnpairQuestion.vue`). `nodeChangeDialogStore.unpair` then unpairs both sides of a
+    controlled node, or removes this node's record of another one, which tells it. A node that does
+    not answer cannot be told and keeps its own record of this one until the two are paired again.
+    While Pair, Unpair or Remove runs, the row shows only that. After an Unpair that did
+    everything, what the other node answered before is dropped, so the row says "Not paired"
+    without asking again; any other end asks the row again.
+  - **Before node keys** (`peer.paired` false): "Paired before the update" with Pair again (a
+    controlled node: one click; another one: their Accept). In Paired nodes it can also be
+    unpaired, except while Pair again waits or runs.
+  - **Needs connecting** (a listed node this desktop holds no key for): a note with its
+    access-code field (`NodeAccessNotice.vue`, `NodeCodeForm.vue`; a bare setup code from an
+    older node is still accepted). "How to get one" opens the three ways: in its own AutoByteus
+    window, `autobyteus-docker access-code --name <node>` for a Docker node (whose name
+    `autobyteus-docker status` lists; the app's own name for the node is not the launcher's, so
+    it is never put into the command, autobyteus-22), and the server install's command.
+  - **The line of a row** (`stores/nodeRowStatus.ts`, by priority): a step not finished [Try
+    again]; not reachable with its cause [Check again]; a different node [Change address]; paired
+    only by the other node (information, the action is the row's Pair); a pairing the other node
+    does not know [Pair again]. A node that is simply not paired has no line.
+  - When the pair works, what the node shares opens one panel under the row with the offer list
+    and the connection details (`NodeConnectionDetails.vue`): both directions with the address
+    each side uses, Change address, the node ID and Check again.
+- **When nodes are asked.** Every row when the tab opens, when a request to pair is accepted (here
+  or on the other node) and after the private network's provider is switched. One row when it is
+  added, on Check again, and after a change to it: an access code, a new address, a pair made on a
+  controlled node's row, or a Remove or Unpair that does not finish. A finished Unpair asks nothing:
+  what the other node answered is dropped and the row says "Not paired" (a row still being read is
+  asked again).
+  No row is polled, except a row's server update line while an update runs (below). "This node → it" is this node's server asking the peer
   (`remoteCollaborationOffersStore`, `peerNodeOffer`, with the unreachable reason); the
   window reads the other node's peers through its own settings API
   (`services/nodeCollaboration/nodeCollaborationApi.ts` over `directNodeApolloClient.ts`),
   and asks it `peerNodeAvailability(this node)` for "it → this node". Each ask takes a token
   per row; a stale answer is ignored.
 - **A remote node's server and its in-place update** (`components/settings/nodes/NodeServerUpdate.vue`,
-  `stores/nodeServerUpdateStore.ts`). For each remote row the window reaches, the row's server
-  cell shows the node's server version from its `GET /rest/node-update` (DESIGN.md rule 9
-  exception, C1), with the update chip and progress under it; results, refusals and blockers
-  are a notice under the row. The component renders both parts (`part="cell"`, `part="notice"`);
+  `stores/nodeServerUpdateStore.ts`). For each controlled remote row the window reaches, the
+  version column shows the node's server version from its `GET /rest/node-update` (DESIGN.md rule
+  9 exception, C1), with "Update to …" or its progress under it; results, refusals and blockers
+  are a note under the row. The component renders both parts (`part="cell"`, `part="notice"`);
   only the cell asks the node, so it is asked once per row. It is asked when the tab opens and when this app's version becomes known; idle rows are
-  not polled. When the node is older than this app, the line offers **Update to
-  `<version>`** ("Same version as this app"). When it is newer, it says "Newer than this app.
+  not polled. When the node is older than this app, the cell offers **Update to
+  `<version>`** (tooltip "Same version as this app"). When it is newer, it says "Newer than this app.
   Update this app." The click sends `POST /rest/node-update` at once, as the approved
   scenario has it (no confirmation dialog), and nothing else starts an update.
   - While an update runs, the cell shows its step (checking, downloading, preparing,
@@ -420,35 +446,36 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     `NEEDS_NEW_IMAGE` refusal adds a Copy command button for
     `autobyteus-docker upgrade --all --tag <version>`.
   - A node whose server has no starter cannot update in place, so it shows no button. A
-    desktop app's node shows "Server `<version>`": the app starts its server with its own
+    desktop app's node shows its version: the app starts its server with its own
     release (`AUTOBYTEUS_RELEASE_VERSION`), which `GET /rest/node-update` answers as `version`
-    (autobyteus-685 E3-2). A server with no version given (a development server) shows "Server
-    version unknown". When a Docker node's starter does not answer, the cell shows "Server
-    version unknown", and a notice shows the server's message.
+    (autobyteus-685 E3-2). A server with no version given (a development server) shows
+    "Unknown". When a Docker node's starter does not answer, the cell shows "Unknown", and a
+    note shows the server's message.
   - A node that cannot update in place shows its version, no button, and the node's reason
     (`updateBlocker`). For example, a node made by an older launcher has no server-packages
     volume: "Reinstall the launcher, then run: autobyteus-docker upgrade --all".
-  - A node whose server has no `/rest/node-update` route shows "Not reachable." under its
-    reachable row, with no special case for old releases. That includes any Docker node on
+  - A node whose server has no `/rest/node-update` route shows "–" (read as "Not reachable.")
+    in its reachable row, with no special case for old releases. That includes any Docker node on
     an image from before in-place updates (before v1.5.11-beta.6), until the owner moves it
     to a newer image (`autobyteus-server-ts/docker/README.md`, "Update a node's server in
     place").
-  - The embedded node has no server cell; the desktop updater updates it.
+  - The embedded node's version shows "–"; the desktop updater updates it.
   - **Update automatically** (`NodeAutoUpdate.vue`, `stores/nodeAutoUpdateStore.ts`,
-    autobyteus-356): a switch at the foot of the server cell, desktop windows only, shown when
+    autobyteus-356): a switch in the Auto-update column, desktop windows only, shown when
     the node can update in place or while it is on. It is the desktop registry field
     `NodeEntry.autoUpdate` of the row's first entry (`set-auto-update`, remote entries only),
     never a node setting. With it on, the desktop's main process updates the node to this app's
-    version when the node is older (`electron_packaging.md`, Automatic Node Updates). The cell
-    then says "Updated automatically to `<version>`" (new until seen) or "Automatic update
-    failed. Nothing was changed." with the node's reason (IPC `node-auto-update:get-state`,
-    `node-auto-update:mark-read`, broadcast `node-auto-update:changed`); the notice under the
-    row does not repeat that result. A failure for a version the node already runs, or has
+    version when the node is older (`electron_packaging.md`, Automatic Node Updates). A note
+    under the row then says "Updated automatically to `<version>`" (only on the visit on which it
+    is new; after that the version says it) or "Automatic update failed. Nothing was changed."
+    with the node's reason (IPC `node-auto-update:get-state`,
+    `node-auto-update:mark-read`, broadcast `node-auto-update:changed`); the server's note does
+    not repeat that result. A failure for a version the node already runs, or has
     passed, does not stay (autobyteus-412): whenever the cell has a new answer from the node
     while the outcome is a failure, it asks the desktop to check again (`node-auto-update:recheck`,
     switch on or off). The main process asks the node about the failed version and drops the
-    failure if the node has reached it; the cell then shows no automatic outcome, and the
-    notice shows as it would without one (for example "Updated to `<version>`." after the
+    failure if the node has reached it; the row then shows no automatic outcome, and the
+    server's note shows as it would without one (for example "Updated to `<version>`." after the
     cell's own update).
 - **Add a node** (`AddNodePanel.vue`, the band under the Controlled nodes header): Address, Name,
   Access code, Add node in one form. The band lays out by the Controlled nodes card's width, not
@@ -463,7 +490,8 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   code, expired, an address it does not name, already listed), makes
   sure the node at that address is the code's node, lists it and exchanges the setup code inside
   for this app's owner credential (`composables/useAddWithAccessCode.ts`, "Reaching the node at
-  …", "Connecting to … as its owner…"; a used code removes the entry again). While the address that
+  …", "Connecting to … as its owner…"; a used code removes the entry again, and the list leaves
+  the entry out until the node accepted the code). While the address that
   will be used is a private-network one, Add waits until this computer's node has joined
   (`NodeJoinFirstNotice.vue`). A "Needs connecting" row uses its own address, which the owner put
   into the list himself, not the code's, and "join first" goes by it.
@@ -587,10 +615,11 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
   An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
 - **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
-  and Unpair on a row run their plan directly; a fixing button (Pair again, Try again) and Remove
-  confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access
-  is revoked on the node, `nodeConnectService.nodeRemoved`; "It is unpaired first." when paired)
-  and lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
+  on a row runs its plan directly, Unpair after its question under the row; a line's fixing button
+  (Pair again, Try again) and Remove confirm in the dialog. Remove says in two lines what is lost
+  ("You lose control of it, and the pairing ends."; for a node that needs connecting, "It leaves
+  your list…") and that adding it again takes a new access code. This app's access is revoked on
+  the node (`nodeConnectService.nodeRemoved`); the dialog lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
   plans only the needed steps (Pair: remove a pair left on one side only, then one `pair` step
   that stores both records, each with the other's node key; Unpair and Remove: remove here,
   remove there, remove from the list, and for Remove in the desktop app, revoke this app's
@@ -627,9 +656,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (AUTOBYTEUS_ALLOWED_ORIGINS) or the name {{host}} (AUTOBYTEUS_ALLOWED_HOSTS) on it." When a node in a container cannot find an address and
   the first one it tried was loopback, the hint suggests `host.docker.internal:<port>` with
   Use this and a link to the Docker Guide tab. The add form never shows it.
-- **The offer.** `RemoteCollaborationOfferToggle.vue` is the row's offer summary ("7 Agents ·
-  2 Agent Teams", or a label such as "Connection details" or an empty offer), with the names as
-  its tooltip. It opens the row's panel: `RemoteCollaborationOfferList.vue` (Agents and Agent
+- **The offer.** A paired row's summary ("7 Agents · 2 Agent Teams", "No agents shared", or "Connection
+  details" while the offer is not known; `NodeRowPairing.vue`, under "Paired" for a controlled node
+  and in the Agents column for another one), with the names as its tooltip, opens the row's panel:
+  `RemoteCollaborationOfferList.vue` (Agents and Agent
   Teams side by side from `md` up; a search box when either kind has more than 6) with the
   connection details below it.
 

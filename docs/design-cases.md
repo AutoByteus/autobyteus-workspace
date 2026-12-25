@@ -890,7 +890,26 @@ Principle 19 (the design walk).
 - **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
 - **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.
 
-### Case 70: "The Queue Is Right", Checked With One Message (autobyteus-925, ARCH-REV-001 AR-001)
+### Case 70: Missing From A List Read As Stopped (autobyteus-69)
+
+Principle 8 (no behavior by absence); see also Principle 10 (one owner per fact).
+
+- **The design said:** after each read of the run list, the page brings its open runs in line with it: a run that is not listed as active has stopped, so its stream is closed and it reads Offline.
+- **What it missed:** the list leaves runs out for other reasons: an application's runs are hidden by default, and only the newest six per agent and folder are read. Such a run went Offline a few seconds after it was opened, while it worked, and got no more messages.
+- **How it grew:** the rule is older than the hiding of applications' runs (autobyteus-732). That change was right by itself, but nobody asked who read a meaning into a missing row. Teams, and runs opened from their delegator, each got an exception when it showed there.
+- **The fix adopted:** the list decides only about the runs it holds. Any other open run is told by its own stream, which also reports its end.
+- **How to notice it:** when a list gets a filter or a limit, look for every reader that acts on what is *not* in it. And when a rule gets its second exception, check the rule.
+
+### Case 71: A Record Of How It Began, Read As What It Is (autobyteus-950)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a pairing record keeps whose node the other one is: `own` for a one-click pair of two nodes the app controls, `teammate` for a pair the other owner accepted. The Nodes page hid Open and Remove on a teammate's node.
+- **What it missed:** the user can gain control afterwards. He paired his own second computer by request, then added it with its access code. The record still said `teammate`, so the computer he controlled had no Open and no Remove, and the two could not use shared folders.
+- **The fix:** what the app may do follows control, not the record. When the page reads a node it controls, a record that says `teammate` is corrected on both nodes.
+- **Notice it by:** for a stored fact, list every later event that can make it untrue, and in every order. Check that a button's rule asks its own question ("do I control it?"), not a similar one ("whose is it?").
+
+### Case 72: "The Queue Is Right", Checked With One Message (autobyteus-925, ARCH-REV-001 AR-001)
 
 Principle 19 (walk the design against its use cases), Principle 1 (trace the real path); see also Case 56.
 
@@ -899,7 +918,7 @@ Principle 19 (walk the design against its use cases), Principle 1 (trace the rea
 - **The fix (SR-003):** a message that waits inside a turn has its own state in the input admission and no longer blocks the next one.
 - **Notice it by:** walk a use case that says "several" with two, at the same time, through every step, and write down when the second one passes each step. Compare that with the requirement's time. "One at a time" in a queue means one until what? Name the event that ends it on each runtime.
 
-### Case 71: Dead Code Searched By Export Only (autobyteus-925, ARCH-REV-002 AR-006)
+### Case 73: Dead Code Searched By Export Only (autobyteus-925, ARCH-REV-002 AR-006)
 
 Principle 17 (no dead code).
 
@@ -908,7 +927,7 @@ Principle 17 (no dead code).
 - **The fix (SR-004):** every member and export of every changed file was searched. What is dead is in the removal plan. What only tests or a documented library entry point use is listed with the reason it stays.
 - **Notice it by:** before handing a design on, search each class member and type field of the changed files, not only the exports. Unused-export checkers do not see them.
 
-### Case 72: A Name Read As One Thing, From Recordings Of That Thing Only (autobyteus-925, IMP-DI1)
+### Case 74: A Name Read As One Thing, From Recordings Of That Thing Only (autobyteus-925, IMP-DI1)
 
 Principle 1 (trace the real path through the real dependency); see also Case 61.
 
@@ -917,7 +936,7 @@ Principle 1 (trace the real path through the real dependency); see also Case 61.
 - **The fix (SR-005):** the start says only what it can say, and the prompt's end, which carries the real name, decides. Seven cases were recorded on the real program first, both kinds mixed.
 - **Notice it by:** when a rule reads a kind from a name, a prefix or a field of a dependency, ask who else gets that name. Search all recordings of the repository for it, and record the other kinds on purpose, before the rule goes into the design.
 
-### Case 73: A User's Message Traced From The Server, Not From The Keyboard (autobyteus-925, SR-007)
+### Case 75: A User's Message Traced From The Server, Not From The Keyboard (autobyteus-925, SR-007)
 
 Principle 5 (a spine starts at the initiating surface); see also Case 70.
 
@@ -926,7 +945,7 @@ Principle 5 (a spine starts at the initiating surface); see also Case 70.
 - **The fix (SR-010):** the spine starts at the Enter key. The box sends when there is something to send, and "sending" ends when the server has accepted the message.
 - **Notice it by:** when an actor in a use case is the user, name the control he uses and open its code before the first node on the server. Then follow the control's own state back to "ready again" for the new situation, not only the message.
 
-### Case 74: A Runtime Left Alone, And A New Way To Its Old Loss (autobyteus-925, SR-012)
+### Case 76: A Runtime Left Alone, And A New Way To Its Old Loss (autobyteus-925, SR-012)
 
 Principle 19 (walk the use cases, also in combination).
 
@@ -935,7 +954,7 @@ Principle 19 (walk the use cases, also in combination).
 - **The fix (SR-012):** Stop ends the turn and the program, not the run. The run opens the conversation again for its next message, as other runtimes do.
 - **Notice it by:** "as today" is a claim to check, not a reason to skip the walk. For each runtime that keeps the old path, walk what the user does next because of what he now sees. Ask of every queue whose object holds it, and which of the user's actions ends that object.
 
-### Case 75: Every Token Was There, And The Number Beside Them Was Wrong (autobyteus-925, SR-015)
+### Case 77: Every Token Was There, And The Number Beside Them Was Wrong (autobyteus-925, SR-015)
 
 Principle 19 (walk the use cases, also in combination); see also Case 72.
 
