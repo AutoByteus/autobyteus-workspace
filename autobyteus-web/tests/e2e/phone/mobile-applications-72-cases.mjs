@@ -10,6 +10,7 @@
 //   - ⋮ › Configure says first which extension is missing on which computer and what to do there, with no link, at 390
 //     and 360 px without sideways scroll, and "Check again" is a touch target;
 //   - the owner installs the extension on the computer; "Check again" on the phone drops its line;
+//   - an application whose extension needs a newer AutoByteus says to update AutoByteus on that computer, with no link;
 //   - the phone never asks the node's extension manager for anything.
 import fs from 'node:fs/promises';
 import http from 'node:http';
@@ -47,7 +48,10 @@ export default {
 };
 `;
 
-/** A signed catalog on loopback: a Computer Engine stand-in this node can install, and one offered on no such computer. */
+/**
+ * A signed catalog on loopback: a Computer Engine stand-in this node can install, one offered on no such computer, and
+ * one built for a newer AutoByteus.
+ */
 const startCatalog = async (folder) => {
   const describe = (id, name, extra) => ({
     id, name, description: `${name}: a stand-in of the phone probe.`, version: '1.0.0', contractVersion: 1,
@@ -65,6 +69,7 @@ const startCatalog = async (folder) => {
   for (const description of [
     describe('computer-engine', 'Computer Engine', { contractVersion: 4, provides: 'computer-engine', translations: { 'zh-CN': { name: '电脑引擎', description: '探针用替身。' } } }),
     describe('elsewhere-thing', 'Elsewhere Thing', { platforms: ['plan9-mips'] }),
+    describe('newer-thing', 'Newer Thing', { contractVersion: 99 }),
   ]) {
     const sources = { 'extension.json': JSON.stringify(description), 'server/index.mjs': SERVER_PART, 'ui/index.html': '<!doctype html><title>page</title>' };
     const root = path.join(folder, description.id);
@@ -111,10 +116,13 @@ export const runMobileApplications72Cases = async ({ runCase, serverAt, freePort
       const { app } = await importPhoneProbeApplications({
         gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages'), linkUrl: 'http://links.example.test/unused',
         specs: [{ localId: 'phone-engine', name: 'Phone Engine', fields: [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello' }],
-          requiredExtensions: ['computer-engine', 'elsewhere-thing'], page: PAGE }],
+          requiredExtensions: ['computer-engine', 'elsewhere-thing'], page: PAGE },
+        { localId: 'phone-newer', name: 'Phone Newer', fields: [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello' }],
+          requiredExtensions: ['newer-thing'], page: PAGE }],
       });
       const applicationId = app['phone-engine'];
-      assert(applicationId, 'apps72: the application imported', app);
+      const newerId = app['phone-newer'];
+      assert(applicationId && newerId, 'apps72: the applications imported', app);
 
       const origin = `http://${PHONE_HOST}:${node.port}`;
       const settings = await node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
@@ -202,8 +210,24 @@ export const runMobileApplications72Cases = async ({ runCase, serverAt, freePort
       const after = await facts();
       assert(after.title === 'Phone Engine needs Elsewhere Thing' && after.checkAgainHeight === null, 'only what nothing can change is left, with nothing to check again', after);
       await page.screenshot({ path: path.join(outputDir, 'MSP-72-1-after-install.png') });
+
+      // Too new for this AutoByteus: the phone says to update the computer's AutoByteus, and links nowhere.
+      await page.locator(sel('mobile-application-configure-back')).click();
+      await page.locator(sel('mobile-application-back')).click();
+      await page.locator(sel(`mobile-application-row-${newerId}`)).click();
+      await page.locator(sel('mobile-application-menu-button')).click();
+      await page.locator(sel('mobile-application-configure-item')).click();
+      await notice.waitFor();
+      const newer = await facts();
+      assert(newer.title === 'Phone Newer needs Newer Thing', 'the phone notice of a too new extension', newer);
+      assert(JSON.stringify(newer.lines) === JSON.stringify([
+        `Newer Thing needs a newer AutoByteus on ${NODE_NAME}. Update AutoByteus there first.`,
+      ]), 'the phone says to update AutoByteus on that computer', newer);
+      assert(newer.links === 0, 'no link to updating on the phone', newer);
+      await page.locator('[data-testid^="mobile-application-slot-"]').first().waitFor({ state: 'visible' });
+      await page.screenshot({ path: path.join(outputDir, 'MSP-72-1-needs-newer.png') });
       assert(extensionOperations.length === 0, 'the phone asked the extension manager for nothing', extensionOperations);
-      return { pageRead: read, before, narrow360Sideways: narrow.sideways, after, extensionOperations: extensionOperations.length };
+      return { pageRead: read, before, narrow360Sideways: narrow.sideways, after, needsNewer: newer, extensionOperations: extensionOperations.length };
     } finally {
       await browser?.close().catch(() => undefined);
       await node?.stop();
