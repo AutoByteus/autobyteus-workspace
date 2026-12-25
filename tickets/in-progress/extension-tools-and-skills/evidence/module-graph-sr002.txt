@@ -1,0 +1,28 @@
+BASE cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+extensions imports distribution
+extensions imported by api, application-platform, compositions, computers, desktop-control, private-network
+skills imports integrations, agent-definition, agent-org-definition, config, file-explorer, services, workspaces, persistence
+skills imported by agent-execution, agent-packages, api, application-platform, compositions, credential-proxy, skill-update-notices, update-notifications, workspaces
+extensions -> skills : null
+skills -> extensions : skills > services > computers > extensions
+extensions -> agent-tools : null
+extensions -> agent-execution : null
+extensions -> tool-list-updates : null
+extensions -> skill-update-notices : null
+extensions -> application-agent-tools : null
+agent-execution -> extensions : agent-execution > agent-tools > computers > extensions
+agent-tools -> extensions : agent-tools > computers > extensions
+PLANNED cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+new pairs none
+planned: extensions back to itself via skills: workspaces > skills > extensions
+PLANNED without extensions->skills cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+file closure of skills/loader.ts: skills/domain/models.ts
+file closure of skills/domain/models.ts: 
+file closure of all extensions files, modules: distribution, extensions
+BASE minus desktop-control cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+END STATE cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+END STATE without extensions->skills cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+skills > agent-tools > extensions already at base: skills > services > agent-tools | false
+skills > agent-execution > extensions already at base: skills > services > agent-execution | false
+skills > application-platform > extensions already at base: skills > services > agent-tools > api > application-platform | true
+skills > computers > extensions already at base: skills > services > computers | true

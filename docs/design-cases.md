@@ -898,3 +898,13 @@ Principle 10 (one owner per fact); ownership boundaries.
 - **How it was found:** the user saw the tools in his agent's list after the release and asked who had put them there.
 - **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
 - **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
+
+### Case 71: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003)
+
+Data contracts; `DESIGN.md` rule 9.
+
+- **The design said:** an extension declares its tools in "exactly the format of an application's `agentTools`", read by the applications' parser.
+- **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
+- **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
+- **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
+- **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.

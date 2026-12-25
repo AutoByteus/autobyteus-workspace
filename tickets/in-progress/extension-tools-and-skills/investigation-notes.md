@@ -30,6 +30,12 @@ per extension, asked how applications scope their tools, and chose the applicati
 | E-13 | Personal settings | Lists are kept as added and removed names per list (`personal-setting-record.ts`, `LISTS` in the service, `package-edit-capture.ts:51,60`) | Read |
 | E-14 | Application runs | `applicationExecutionContext` marks them when tools are resolved; `DesktopControl` also checks the run lookup at each call | Read |
 | E-15 | What names the desktop today | 9 source files under `S/`, one web type, three docs, the glossary, the catalog of tests (design: Removal Plan) | Searched |
+| E-16 | Skills of an extension on a running agent, server's own classes (`evidence/architecture-review/skills-probe.txt`) | Tick, install, update, off, on, remove, install again: one notice each, the link works, no false "removed". A skill that moves to another folder in an update keeps a broken link until the run restarts | Measured by the architecture reviewer |
+| E-17 | Imports between modules (`evidence/module-graph-sr002.{mjs,txt}`) | `extensions` imports only `distribution` and is in no cycle. With `extensions` → `skills` it joins the large one (80 modules); with `skills` → `extensions` nothing changes: 79 and 2, 62 two-way pairs | Measured, by the reviewer and again for SR-002 |
+| E-18 | An unknown field on a tool in `extension.json` (`entry-probe.txt`) | The applications' parser refuses it and the catalog drops the whole extension | Measured by the reviewer |
+| E-19 | Order in the Studio's start (`build-studio-server.ts:247,312`) | The notice sources are created before the extensions are composed; both before the node listens and before restart resume | Read |
+| E-20 | Who asks for an agent's effective skills | Runtimes, notices, integration access and the application platform's validator (`application-runtime-definition-validator.ts:118`, its own `SkillService` instance) all use `resolveConfiguredSkillBindingsForAgent` | Searched |
+| E-21 | The chat's `/` menu | `useChatComposerOptions.ts` builds it in the page from `skillNames` and the installed catalog; used by the new chat and the open chat. Queries on skills are for the owner only; phones do not ask them | Read |
 
 ## Persisted Data
 `agent-config.json` (tolerant reader), `personal-settings.json` (tolerant reader: unknown fields are skipped).
@@ -45,4 +51,4 @@ per extension, asked how applications scope their tools, and chose the applicati
 | ID | Description | Resolution |
 | --- | --- | --- |
 | U-01 | Real Claude and Codex with an extension's tool and skill | AC-002 |
-| U-02 | Skill links of running agents when the package folder is replaced or removed | AC-003 |
+| U-02 | Skill links of running agents when the package folder is replaced or removed | Answered for the server's classes (E-16); on the built server AC-003 |

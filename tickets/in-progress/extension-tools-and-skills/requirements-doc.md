@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002 (SR-001 approved by the user; SR-002 adds AC-013 and DEC-008 within that direction)
 - Package identifier: extension-tools-and-skills
 - Request / ticket: the user, directly, 2026-12-25, after using the released autobyteus-60. No Project Task
 - Requested by: the user
@@ -72,6 +72,7 @@ from any repository (the signed catalog stays the only source).
 | AC-009 | 001 | No tool name, role or class of Desktop Control in `autobyteus-server-ts/src` and `autobyteus-web` | Search; architecture test |
 | AC-010 | 008 | Look, click, drag, scroll, type, keys, stop, in use and forget work as before through the new path | Extension's tests and its GNOME test desktop |
 | AC-011 | 001, 002 | Card and agent page match the picture, in English and Chinese; Save, reload and personal reset keep or restore the ticks | Rendered page |
+| AC-013 | 002 | The chat's `/` menu offers a ticked agent the skill of its extension with its description, and does not when the extension is off or not ticked. The agent's card names the ticked extensions, and the list's search finds it by them | Server test for the answer; rendered page |
 | AC-012 | 009, 010 | Published beta installs the new Desktop Control from the public catalog; a node on beta.9 shows "Needs a newer AutoByteus" for it | Delivery, isolated nodes |
 
 ## Data Continuity
@@ -85,8 +86,9 @@ known agent with the six tool names is the Computer Use Operator, updated with t
 | DEC-002 | How are tools limited to an agent? | His idea was one address per extension. The address per run that applications use already limits tools to an agent and updates live, for less code | Same pattern as applications | User, 2026-12-25 |
 | DEC-003 | Tick whole extensions or single tools? | One choice, and new tools come by themselves | Whole extension | User (shown picture) |
 | DEC-004 | Same tool name twice | The catalog is AutoByteus's own, so a clash is very unlikely. Refusing Install for it would need checks in several places | The earlier one wins, the other is logged | Solution Designer |
-| DEC-005 | What an agent typed, in its work journal | Today the journal shows only the number of characters, through a rule in AutoByteus for this one tool. The run's history already holds the text, as for every tool, and a command line typed into a shell is in the journal too | The general rule for tools applies. The tool still says never to type a password | Solution Designer; told to the user |
+| DEC-005 | What an agent typed, in its work journal | Today the journal shows only the number of characters, through a rule in AutoByteus for this one tool. The run's history already holds the text, as for every tool, and a command line typed into a shell is in the journal too. Consequence: `search_memory` searches the journals of all runs on the node, so other agents there can find the text | The general rule for tools applies. The tool still says never to type a password | Solution Designer; told to the user |
 | DEC-006 | The released role `desktop-control` | The contract is frozen, but this role is one day old, has one extension and one user, and he asked for its removal | Removed. Desktop Control 1.0.0 stays installed and does nothing until its update, released the same day | User's direction (DEC-001) |
+| DEC-008 | Where else an agent's extensions show | The chat's `/` menu promises the skills the agent really has, so it must have them. Counts and lists of tools and skills show what the user picked one by one; an extension is one pick with a name | `/` menu: the extension's skills too. Card: a line with the extensions' names, counts stay the agent's own. Search finds both | Solution Designer, 2026-12-25 |
 | DEC-007 | Which release, and when | New feature. The user was told on 2026-12-25 that the three parts would be released together; he did not object and has not said yes in words. Publishing is his decision | Beta, as for autobyteus-60. Design, build and tests go on; the merge and the releases wait for his word | Kind: Solution Designer. Go: **user, asked 2026-12-25, open** |
 
 ## Readiness Check
