@@ -1,0 +1,8 @@
+# IMP-74: server typecheck with SR-015 built
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: the tree committed with IR-009 (before the commit; after this run only a comment of one E2E test changed); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-74
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 34.4s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

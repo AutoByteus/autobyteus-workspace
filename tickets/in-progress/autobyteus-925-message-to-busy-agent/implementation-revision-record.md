@@ -12,6 +12,7 @@
 | IR-006 | Code reviewer, `api-e2e-test-review-report.md` (CRR-007 Fail, test-code review after API/E2E round 4) | `TR-001` | `Local Fix` | `CRR-007`, `CRR-006`, `API-REV-004` | Fix complete; to source review |
 | IR-007 | Code reviewer, `code-review-report.md`, round 7 (CRR-008 Fail, source review of IR-006) | `CR-005` | `Local Fix` | `CRR-008`, `CRR-007`, `API-REV-004` | Fix complete; to source review |
 | IR-008 | Delivery engineer, `release-deployment-report.md` (DR-001): merge of `origin/personal` | `DR-001` | `Local Fix` | `SR-014`, `CRR-009`, `CRR-010`, `API-REV-005`, `DR-001` | Base merged and checked; to source review |
+| IR-009 | Architecture reviewer, `design-review-report.md`, round 10 (ARCH-REV-010 Pass on SR-015), after the source review failed (CRR-011) | `CR-006` | `Design Impact` | `SR-015`, `ARCH-REV-010`, `CRR-011` | SR-015 built; `Design Impact` on its counting rule for a stopped or failed turn; to the Solution Designer |
 
 ## Revision Entries
 
@@ -205,3 +206,30 @@
 - Next recipient or routing: Code Reviewer.
 - Remaining limitations or risks: live-gated files and browser probes not run; `conversation-order` is red on the base
   alone (autobyteus-953 `FU-004`); the first case of `agy-stop-waiting-messages` can fail by `FU-021`.
+
+### IR-009 — A Grok 2 turn that took a message is counted and priced right
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, round 10 (ARCH-REV-010
+  Pass on SR-015). SR-015 answers the code review's CRR-011, `code-review-report.md`, round 9.
+- Triggering finding IDs: `CR-006` (High). `FU-022` is the same case.
+- Classification: `Design Impact`.
+- Prior authoritative result: IR-008, source review Fail (CRR-011) on `CR-006`.
+- Current authoritative result: not implementation-complete. The design as written is built; its counting rule is one
+  call short when a turn is stopped or fails after a tool call and a taken message. See `implementation-handoff.md`,
+  "The Design Impact (IR-009)".
+- Related solution revision IDs: `SR-015`
+- Related architecture-review revision IDs: `ARCH-REV-010`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-011`
+- Why this revision is recorded: Grok's turn total names one model call too few when a taken message brings a call
+  after a finished answer, and the price step is chosen by the average call.
+- Approved behavior or requirement IDs affected: `REQ-012`, `AC-017`, `DEC-016`, `DEC-017`.
+- Implementation delta: the running prompt keeps its last output and the calls messages brought after an answer;
+  the session passes them in the effect context; Grok's builder adds them to `modelCalls`. The IR-008 short-count
+  expectations of two E2E test files are removed.
+- Changed files or areas: `backends/acp/` (turn prompts, session, profile types), `backends/grok/` (usage, profile),
+  their tests, `grok_build_runtime.md`. Commit `f1716e09e3`.
+- Local validation and result: `IMP-72` to `IMP-77`; all pass but one real-version case (`IMP-73`). The reviewer's
+  probe files and reports of ARCH-REV-010 are committed with this round.
+- Next recipient or routing: Solution Designer.
+- Remaining limitations or risks: the open order above; a later Grok that counts the call itself would be counted one
+  too high (the real-versions test fails then); a missed message has no usage (DEC-017); no real Grok account was used.
