@@ -1,13 +1,21 @@
+/** The checks of one call of a declared agent tool: its arguments against the declared form, and its answer. */
 import { Ajv, type ValidateFunction } from "ajv";
-import type {
-  ApplicationAgentToolResult,
-} from "@autobyteus/application-sdk-contracts";
-import type {
-  ApplicationAgentToolDeclarationSnapshot,
-} from "../domain/application-agent-tool-declaration-snapshot.js";
-import { ApplicationAgentToolError } from "../domain/application-agent-tool-errors.js";
+import type { ApplicationAgentToolResult } from "@autobyteus/application-sdk-contracts";
+import type { DeclaredAgentToolSnapshot } from "./declared-agent-tool.js";
 
-export const APPLICATION_AGENT_TOOL_PAYLOAD_LIMIT_BYTES = 1024 * 1024;
+export const DECLARED_AGENT_TOOL_PAYLOAD_LIMIT_BYTES = 1024 * 1024;
+
+export type DeclaredAgentToolResult = ApplicationAgentToolResult;
+
+/** The arguments (`input`) or the answer (`result`) do not fit; `problems` says why. */
+export class DeclaredAgentToolPayloadError extends Error {
+  constructor(readonly kind: "input" | "result", readonly problems: string, options?: ErrorOptions) {
+    super(problems, options);
+    this.name = "DeclaredAgentToolPayloadError";
+  }
+}
+
+const problemsOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -98,9 +106,9 @@ const assertJsonValue = (
 const assertPayloadSize = (value: unknown, fieldName: string): void => {
   assertJsonValue(value, fieldName);
   const serialized = JSON.stringify(value);
-  if (Buffer.byteLength(serialized, "utf8") > APPLICATION_AGENT_TOOL_PAYLOAD_LIMIT_BYTES) {
+  if (Buffer.byteLength(serialized, "utf8") > DECLARED_AGENT_TOOL_PAYLOAD_LIMIT_BYTES) {
     throw new Error(
-      `${fieldName} exceeds the ${APPLICATION_AGENT_TOOL_PAYLOAD_LIMIT_BYTES}-byte application tool payload limit.`,
+      `${fieldName} exceeds the ${DECLARED_AGENT_TOOL_PAYLOAD_LIMIT_BYTES}-byte tool payload limit.`,
     );
   }
 };
@@ -158,9 +166,7 @@ const validateContent = (value: unknown, index: number): void => {
   }
 };
 
-export const validateApplicationAgentToolResult = (
-  value: unknown,
-): ApplicationAgentToolResult => {
+export const validateDeclaredAgentToolResult = (value: unknown): DeclaredAgentToolResult => {
   try {
     if (!isRecord(value)) throw new Error("result must be an object.");
     assertPayloadSize(value, "result");
@@ -173,17 +179,13 @@ export const validateApplicationAgentToolResult = (
     if (value.isError !== undefined && typeof value.isError !== "boolean") {
       throw new Error("result.isError must be a boolean when provided.");
     }
-    return structuredClone(value) as ApplicationAgentToolResult;
+    return structuredClone(value) as DeclaredAgentToolResult;
   } catch (error) {
-    throw new ApplicationAgentToolError(
-      "APPLICATION_TOOL_INVALID_RESULT",
-      "Application tool returned an invalid result.",
-      { cause: error },
-    );
+    throw new DeclaredAgentToolPayloadError("result", problemsOf(error), { cause: error });
   }
 };
 
-export class ApplicationAgentToolPayloadValidator {
+export class DeclaredAgentToolPayloadValidator {
   private readonly ajv = new Ajv({
     strict: true,
     allErrors: true,
@@ -193,10 +195,7 @@ export class ApplicationAgentToolPayloadValidator {
   });
   private readonly validators = new Map<string, ValidateFunction>();
 
-  validateInput(
-    snapshot: ApplicationAgentToolDeclarationSnapshot,
-    value: Record<string, unknown>,
-  ): void {
+  validateInput(snapshot: DeclaredAgentToolSnapshot, value: Record<string, unknown>): void {
     try {
       if (!isRecord(value)) throw new Error("arguments must be a JSON object.");
       assertPayloadSize(value, "arguments");
@@ -210,15 +209,11 @@ export class ApplicationAgentToolPayloadValidator {
         throw new Error(this.ajv.errorsText(validator.errors, { separator: "; " }));
       }
     } catch (error) {
-      throw new ApplicationAgentToolError(
-        "APPLICATION_TOOL_INVALID_INPUT",
-        "Application tool arguments do not satisfy the declared input schema.",
-        { cause: error },
-      );
+      throw new DeclaredAgentToolPayloadError("input", problemsOf(error), { cause: error });
     }
   }
 
-  validateResult(value: unknown): ApplicationAgentToolResult {
-    return validateApplicationAgentToolResult(value);
+  validateResult(value: unknown): DeclaredAgentToolResult {
+    return validateDeclaredAgentToolResult(value);
   }
 }

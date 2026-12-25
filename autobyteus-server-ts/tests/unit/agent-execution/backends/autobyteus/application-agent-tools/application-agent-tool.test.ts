@@ -19,8 +19,8 @@ import { ApplicationAgentToolCatalog } from "../../../../../../src/application-a
 import { beginApplicationAgentToolCapabilityAssembly } from "../../../../../../src/application-agent-tools/services/application-agent-tool-capability.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
-import { ApplicationAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-native-schema-projector.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../../../../src/declared-agent-tools/declared-agent-tool-payload.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/declared-agent-tool-native-schema.js";
 import { ApplicationAgentTool } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.js";
 
 const APPLICATION_ID = "app-a";
@@ -76,7 +76,7 @@ const buildTool = () => {
         memberAddress: null,
       })),
     },
-    payloadValidator: new ApplicationAgentToolPayloadValidator(),
+    payloadValidator: new DeclaredAgentToolPayloadValidator(),
     lifecycle,
     workerInvoker: { invoke: workerInvoke } as never,
   });
@@ -97,7 +97,7 @@ const buildTool = () => {
     requestedToolNames: [declaration.name],
   });
   const route = routes.get(declaration.name)!;
-  const schema = new ApplicationAgentToolNativeSchemaProjector().project(declaration.inputSchema);
+  const schema = new DeclaredAgentToolNativeSchemaProjector().project(declaration.inputSchema);
   return {
     capability,
     executionContext,

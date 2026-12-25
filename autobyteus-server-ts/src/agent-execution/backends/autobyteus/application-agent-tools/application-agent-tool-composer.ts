@@ -6,7 +6,7 @@ import type { MemberExecutionContext } from "../../../../agent-collaboration/exe
 import { buildAgentRunMessageSenderContext } from "../../../../agent-communication/domain/agent-run-message-sender.js";
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
-import { ApplicationAgentToolNativeSchemaProjector } from "./application-agent-tool-native-schema-projector.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../declared-agent-tool-native-schema.js";
 import { ApplicationAgentTool } from "./application-agent-tool.js";
 import {
   resolveAutoByteusAgentTools,
@@ -63,7 +63,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
     peerDiscovery: input.peerDiscovery,
     logger: input.logger,
   });
-  const projector = new ApplicationAgentToolNativeSchemaProjector();
+  const projector = new DeclaredAgentToolNativeSchemaProjector();
   const byName = new Map<string, BaseTool>();
   ordinary.actualToolNames.forEach((name, index) => {
     const tool = ordinary.tools[index];
