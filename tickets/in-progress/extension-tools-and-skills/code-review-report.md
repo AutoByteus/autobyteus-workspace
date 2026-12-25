@@ -14,7 +14,8 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002 (Pass, 9.9)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Relevant Implementation Revision IDs: IR-001, IR-002- Code Review Revision Record: `code-review-revision-record.md`
+- Relevant Implementation Revision IDs: IR-001, IR-002
+- Code Review Revision Record: `code-review-revision-record.md`
 - Current Code Review Revision ID: `CRR-002`
 - Current Review Round: 2
 - Review Scope: `Targeted Delta Review`
