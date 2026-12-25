@@ -46,7 +46,7 @@ nodes. The Nodes page looks and reads as the approved UI design.
 Git: branch `codex/autobyteus-950-controlled-node-actions`, base `19397e0ec8`. `origin/personal` `5e77d09f71` is merged in
 (`447dbf5e41`, no file changed on both sides) and was still the tip when last fetched on 2026-12-25. Source commits:
 `b465174ae8` (record correction, written for SR-002, unchanged by SR-004), `ab07820624` (everything else),
-`c862383ffd` (DEC-007), and `9349ea771f` with `be2cd9294d` (CRR-001). The other commits hold ticket files only. Nothing
+`c862383ffd` (DEC-007), `9349ea771f` with `be2cd9294d` (CRR-001) and `60bd785259` (one comment). The other commits hold ticket files only. Nothing
 is pushed or released.
 
 ## Routing Classification (Mandatory)

@@ -81,7 +81,12 @@
   - CR-002: the three comments, and a fourth of the same kind that the review did not list
     (`privateNetworkNodesStore.ts`, `pairByAddress`).
   - CR-003: `docs/settings.md`, "When nodes are asked" rewritten from every caller that asks a row; "No agents shared".
-- Changed files or areas: `9349ea771f` (fix), `be2cd9294d` (its new test used a constant local to other tests).
+- Changed files or areas: `9349ea771f` (fix), `be2cd9294d` (its new test used a constant local to other tests),
+  `60bd785259` (`VaultName.vue`: its comment still named `NodeRow.vue` for renaming, which the split moved to
+  `NodeRowName.vue`).
+- Found while checking this round: on this Mac `git grep -E` matches nothing for a pattern with `\b` and reports no
+  error. My comment search before the IR-001 commit used it, so it proved nothing. Rerun with `-P`, it found the
+  `VaultName.vue` comment and nothing else to change.
 - Local validation and result: IMP-75 (23 spec files that read the changed modules), IMP-76 (two-server integration),
   IMP-77 (web typecheck): pass. The first run of IMP-75 and IMP-77, at `9349ea771f`, failed on that one test.
 - Next recipient or routing: the Code Reviewer.
