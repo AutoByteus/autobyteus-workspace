@@ -27,3 +27,4 @@
 | 2026-12-25 08:07:01 | API-15 | Completed | Pass | real CLI names the address while off; Test-ComputerHasAddress false for it, true for an own address; first run hung under env -i (Tailscale app binary), no product change |
 | 2026-12-25 08:07:40 | API-06 | Started |  | api06.py |
 | 2026-12-25 08:08:14 | API-06 | Completed | Pass | no docker run/rm/stop by the three commands on the base-made node; same as base; a first run failed two too-strict checks of mine (volume inspect, UPDATED_AT) |
+| 2026-12-25 08:13:19 | API-11 | Completed | Pass | licensing, hygiene, catalog, module cycles, secret gate on d8eed3b224; no Started row |
