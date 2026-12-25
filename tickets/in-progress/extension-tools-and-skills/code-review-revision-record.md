@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-001 | N/A | `Fail` | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation review, round 2 / IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
+| CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review / API-REV-001 | `Pass` (CRR-002) | `Pass` | None |
 
 ## Revision Entries
 
@@ -63,3 +64,30 @@ None.
 - Material score or classification changes: categories 1 and 11 from 8 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: see Residual Risks in the report
+
+### CRR-003 — Test code of the first API/E2E round
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; EAK-07 to
+  EAK-11, KIT-LIVE cases A and B
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: source review `Pass` (CRR-002), unchanged
+- Current authoritative result: `Pass`
+- What changed in the review result and why: first test-code review; three test files, no finding.
+- Supported product scenario / material-premise basis changes: DEC-009, a new operator on an older AutoByteus, accepted by
+  the Solution Designer.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-012 after the release; macOS, Windows, the packaged app and a physical desktop not tried
