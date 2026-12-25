@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | API/E2E failure origin, round 5 / API-REV-003 | Pass | Fail | CR-003 |
 | CRR-006 | `code-review-report.md` | Implementation review, round 6 / IR-005 | Fail | Pass | CR-003, CR-004 |
 | CRR-007 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-004 | Pass | Fail | TR-001, TR-002, TR-003, CR-004 |
+| CRR-008 | `code-review-report.md` | Implementation review, round 7 / IR-006 | Fail | Fail | CR-005, TR-001, CR-004 |
 
 ## Revision Entries
 
@@ -197,3 +198,31 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: none; no score in this entry point. `Large` / `High` unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: `FU-020` was not run on the base; WSL, Linux and Windows not run; two merge conflicts with `origin/personal`
+
+### CRR-008 — TR-001 is fixed; the fix loses a waiting skill or tool-list notice
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 7
+- Review scope: `Targeted Delta Review` of IR-006
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; TR-001
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-007, test-code review); source review `Pass` (CRR-006)
+- Current authoritative result: `Fail`, 9.7 / 10, `Local Fix`, Implementation Engineer
+- What changed in the review result and why: the error is gone. The new answer "forwarded" for a text the program never got also reaches the notice services, which record the notice as delivered. My probe shows the regression against the sources before IR-006.
+- Supported product scenario / material-premise basis changes: none; SC-7 covers the sequence
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (Medium) | Resolved in the source; `J4-TERM` in the app is API/E2E's | IR-006, `277699671a` | Diff; `IMP-48`, `IMP-49`, `IMP-53` |
+| TR-002, TR-003 | Open (Low) | Open, API/E2E's next round | - | - |
+
+- New or remaining finding IDs: CR-005 (High, category 1: it breaks a preserved behavior). Candidate C-22 rejected
+- Material score or classification changes: category 1 from 10 to 7; category 10 from 9.5 to 10 (CR-004 was resolved in CRR-007). `Large` / `High` unchanged
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the tool-list notice was read in the code, not run; two sentences of `design-spec.md` are outdated since TR-001
