@@ -1,0 +1,8 @@
+# LIVE-01, LIVE-02: real Claude (claude 2.1.355 (Claude Code), signed-in CLI, haiku), final run
+ ✓ tests/e2e/extensions/extension-agent-kit-live.e2e.test.ts (5 tests | 3 skipped) 96581ms
+     ✓ KIT-LIVE-claude-A: a ticked agent reads the skill and calls the tool, and still has both after a restart  17736ms
+     ✓ KIT-LIVE-claude-B: a running agent gets tool and skill after a tick and loses both after an untick  25470ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)
+   Start at  23:02:06
+   Duration  126.47s (transform 421ms, setup 287ms, import 370ms, tests 96.58s, environment 0ms)
