@@ -87,7 +87,7 @@
               <p class="text-sm font-semibold text-slate-900">{{ t(k('requests.wants'), { name: request.name, account: who(request.account) }) }}</p>
               <p class="mt-0.5 text-xs text-slate-500"><span class="font-mono">{{ network.machineOf(request.machine)?.ip ?? plainAddress(request.address) }}</span></p>
             </template>
-            <p class="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{{ request.machine && network.othersAccount(request.account) ? t(k('requests.teammate'), { account: network.othersAccount(request.account)! }) : t(k('requests.teammateAddress')) }}</p>
+            <p class="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{{ t(k('requests.agents')) }}</p>
             <p v-if="requestError[request.id]" class="mt-1.5 text-sm text-red-600" role="alert">{{ requestError[request.id] }}</p>
           </div>
           <div class="flex flex-shrink-0 items-center gap-2">

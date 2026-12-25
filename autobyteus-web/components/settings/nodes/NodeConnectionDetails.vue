@@ -65,7 +65,8 @@
     </div>
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
-      <span v-if="row.nodeId">{{ t(k('detail.nodeId')) }} <span class="font-mono text-slate-600">{{ row.nodeId }}</span></span>
+      <span v-if="over" :data-testid="`node-private-${row.key}`">{{ t('nodes.row.pairedOver', { name: over }) }}</span>
+      <span v-if="row.nodeId" class="min-w-0">{{ t(k('detail.nodeId')) }} <span class="break-all font-mono text-slate-600">{{ row.nodeId }}</span></span>
       <span class="inline-flex items-center gap-1">
         <span v-if="checkedAt">{{ checkedAt }}</span>
         <button
@@ -99,7 +100,7 @@ import { addressHintOf, causeText, failureText, NODES_PAGE_KEY } from '~/utils/n
 import type { NodeSettingsFailure } from '~/utils/nodeSettingsError'
 
 /** A row's connection details (UIS-005): both directions with the address each uses, Change address, steps, node ID. */
-const props = defineProps<{ row: NodeRow }>()
+const props = defineProps<{ row: NodeRow; /** The network provider it was paired over, by name; '' for none. */ over?: string }>()
 const emit = defineEmits<{ guide: [] }>()
 
 const { t, resolvedLocale } = useLocalization()

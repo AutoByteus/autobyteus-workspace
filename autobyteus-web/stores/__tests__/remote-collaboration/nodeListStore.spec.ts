@@ -40,6 +40,7 @@ vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborati
 vi.mock('~/services/nodeCollaboration/windowNodeCollaborationConnector', () => ({ useNodeCollaborationConnector: () => h.connector }))
 
 import { useNodeListStore } from '../../nodeListStore'
+import { probeNodeIdentity } from '~/utils/nodeIdentityProbe'
 import { usePrivateNetworkNodesStore } from '../../privateNetworkNodesStore'
 
 const entry = (id: string, name: string, baseUrl: string, extra: Record<string, unknown> = {}) => ({
@@ -174,7 +175,8 @@ describe('nodeListStore', () => {
     await flush()
     expect(store.facts[D1]!.remote!.peers[0]!.address).toBe('http://host.docker.internal:29695')
     expect(store.views[D1]).toMatchObject({ out: { state: 'working' }, in: { state: 'working' }, line: null })
-    expect(store.views[D3]!.line).toEqual({ kind: 'agentsOff', tone: 'info', fix: null })
+    // Controlled and not paired: its Pairing cell says so; no line under the row (autobyteus-950).
+    expect(store.views[D3]!.line).toBeNull()
   })
 
   it('AR-008: an address already listed is refused even when its node is down, and the row is highlighted', async () => {
@@ -182,7 +184,7 @@ describe('nodeListStore', () => {
     const store = useNodeListStore()
     await store.open()
     await flush()
-    await expect(store.addNode({ address: 'localhost:8003', name: 'again', collaborate: true })).resolves.toEqual({ ok: false, error: 'duplicate', existing: 'http://localhost:8003' })
+    await expect(store.addNode({ address: 'localhost:8003', name: 'again' })).resolves.toEqual({ ok: false, error: 'duplicate', existing: 'http://localhost:8003' })
     expect(store.flashKey).toBe(D3)
     expect(h.nodeStore.addRemoteNode).not.toHaveBeenCalled()
   })
@@ -192,22 +194,22 @@ describe('nodeListStore', () => {
     const store = useNodeListStore()
     await store.open()
     await flush()
-    await expect(store.addNode({ address: 'http://192.168.2.20:8001', name: 'x', collaborate: true })).resolves.toEqual({ ok: false, error: 'duplicate', existing: 'docker' })
-    await expect(store.addNode({ address: 'http://a b', name: '/bad', collaborate: true })).resolves.toEqual({ ok: false, error: 'invalid', address: true, name: true })
+    await expect(store.addNode({ address: 'http://192.168.2.20:8001', name: 'x' })).resolves.toEqual({ ok: false, error: 'duplicate', existing: 'docker' })
+    await expect(store.addNode({ address: 'http://a b', name: '/bad' })).resolves.toEqual({ ok: false, error: 'invalid', address: true, name: true })
   })
 
-  it('TR-702: adding stores the node with its node ID, opens no window, and asks for the confirmation only when reachable and the switch is on', async () => {
+  it('TR-702: adding stores the node with its node ID, opens no window, and highlights its row', async () => {
     const E = 'srv_newNodeEEEEEEEEEEEEEEEEEEEEEEEEEEEEE'
     h.probes.set('http://localhost:8004', { ok: true, nodeId: E })
     const store = useNodeListStore()
     await store.open()
     await flush()
-    await expect(store.addNode({ address: 'localhost:8004', name: '8004', collaborate: true })).resolves.toEqual({ ok: true, key: E, confirm: true })
+    await expect(store.addNode({ address: 'localhost:8004', name: '8004' })).resolves.toEqual({ ok: true, key: E })
     expect(h.nodeStore.addRemoteNode).toHaveBeenCalledWith({ name: '8004', baseUrl: 'http://localhost:8004', nodeId: E })
+    expect(store.flashKey).toBe(E)
     expect(window.electronAPI.openNodeWindow).not.toHaveBeenCalled()
-    await expect(store.addNode({ address: 'localhost:8005', name: '8005', collaborate: true })).resolves.toMatchObject({ ok: true, confirm: false })
+    await expect(store.addNode({ address: 'localhost:8005', name: '8005' })).resolves.toMatchObject({ ok: true })
     expect(h.nodeStore.addRemoteNode).toHaveBeenLastCalledWith({ name: '8005', baseUrl: 'http://localhost:8005', nodeId: undefined })
-    await expect(store.addNode({ address: 'localhost:8006', name: '8006', collaborate: false })).resolves.toMatchObject({ ok: true, confirm: false })
   })
 
   it('TR-704/705/712: keeps each row\'s unfinished step until a later run clears it, and shows it as the row\'s line', async () => {
@@ -249,22 +251,18 @@ describe('nodeListStore', () => {
     await expect(store.renameNode(D1, 'nas')).resolves.toEqual({ ok: false, error: 'taken' })
   })
 
-  it('DEC-706: a node only this node knows has Open once this window reaches it; its first Open adds a desktop entry', async () => {
+  it('autobyteus-950 REQ-001: Open is for the nodes this app lists; a paired node it does not control has none, also when it answers', async () => {
     h.probes.set('http://192.168.2.55:29695', { ok: true, nodeId: NAS })
     const store = useNodeListStore()
     await store.open()
     await flush()
-    expect(store.canOpen(NAS)).toBe(true)
-    await store.openNode(NAS)
-    expect(h.nodeStore.addRemoteNode).toHaveBeenCalledWith({ name: 'nas', baseUrl: 'http://192.168.2.55:29695', nodeId: NAS })
-    expect(window.electronAPI.openNodeWindow).toHaveBeenCalledWith('remote-3')
-  })
-
-  it('a node only this node knows and this window cannot reach has no Open', async () => {
-    const store = useNodeListStore()
-    await store.open()
-    await flush()
     expect(store.canOpen(NAS)).toBe(false)
+    await store.openNode(NAS)
+    expect(h.nodeStore.addRemoteNode).not.toHaveBeenCalled()
+    expect(window.electronAPI.openNodeWindow).not.toHaveBeenCalled()
+    expect(store.canOpen(D3)).toBe(true)
+    await store.openNode(D3)
+    expect(window.electronAPI.openNodeWindow).toHaveBeenCalledWith('remote-8003')
   })
 
   const asTeammate = (record: ReturnType<typeof peer>) => ({ ...record, relation: 'teammate' as const })
@@ -298,5 +296,75 @@ describe('nodeListStore', () => {
     store.askAgain(D1)
     await flush()
     expect(h.connector.markOwn).toHaveBeenCalledTimes(1)
+  })
+
+  it('autobyteus-950 AC-009 AC-010: a node being taken under control stays in Paired nodes until it is released; a new one appears only then', async () => {
+    h.probes.set('http://192.168.2.55:29695', { ok: true, nodeId: NAS })
+    const E = 'srv_newNodeEEEEEEEEEEEEEEEEEEEEEEEEEEEEE'
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    // Two forms at once (a row's Control and Add node): each holds its own node.
+    store.hold(NAS)
+    store.hold(E)
+    h.nodeStore.nodes.push(entry('remote-nas', 'nas', 'http://192.168.2.55:29695', { order: 5, nodeId: NAS }),
+      entry('remote-new', 'new', 'http://192.0.2.9:29695', { order: 6, nodeId: E }))
+    expect(store.rowByKey(NAS)?.entryIds).toEqual([])
+    expect(store.rowByKey(E)).toBeUndefined()
+    // Leaving the page does not drop the hold: the exchange of the code is still under way.
+    store.close()
+    expect(store.rowByKey(NAS)?.entryIds).toEqual([])
+    store.release(NAS)
+    expect(store.rowByKey(NAS)?.entryIds).toEqual(['remote-nas'])
+    expect(store.rowByKey(E)).toBeUndefined()
+    store.release(E)
+    expect(store.rowByKey(E)?.entryIds).toEqual(['remote-new'])
+  })
+
+  it('autobyteus-950 AC-010: a moved row is announced for this visit only', async () => {
+    const store = useNodeListStore()
+    await store.open()
+    store.showMoved(D1)
+    expect([store.arrivedKey, store.movedFromPaired]).toEqual([D1, { [D1]: true }])
+    store.close()
+    expect([store.arrivedKey, store.movedFromPaired]).toEqual([null, {}])
+    store.showMoved(D1)
+    await store.open()
+    expect([store.arrivedKey, store.movedFromPaired]).toEqual([null, {}])
+  })
+
+  it('autobyteus-950 AC-005 AC-013: after an Unpair on both sides the row says "Not paired" at once, without asking the node again', async () => {
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(store.views[D1]).toMatchObject({ in: { state: 'working' }, line: null })
+    const asked = vi.mocked(probeNodeIdentity).mock.calls.length
+    h.peers.peers = h.peers.peers.filter((record: { nodeId: string }) => record.nodeId !== D1)
+    store.pairingEnded(D1)
+    await flush()
+    expect(store.facts[D1]).toMatchObject({ remote: { peers: [] }, availability: null })
+    expect(store.views[D1]).toMatchObject({ line: null, offers: null })
+    expect(vi.mocked(probeNodeIdentity).mock.calls.length).toBe(asked)
+  })
+
+  it('autobyteus-950 AC-013: a reading still under way when Unpair ends is asked again, and its old answer is void', async () => {
+    let answerOffer!: () => void
+    h.offers.ask = vi.fn(() => new Promise<void>((resolve) => { answerOffer = resolve }))
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    // The peers were read (they still hold this node); the offers have not answered, so the reading is not complete.
+    expect(store.facts[D1]!.remote?.peers).toHaveLength(1)
+    expect(store.facts[D1]!.availability).toBeUndefined()
+    const oldAnswer = answerOffer
+    h.offers.ask = vi.fn(async () => undefined)
+    h.remote.set('http://localhost:8001', { peers: [] })
+    h.peers.peers = h.peers.peers.filter((record: { nodeId: string }) => record.nodeId !== D1)
+    store.pairingEnded(D1)
+    await flush()
+    oldAnswer()
+    await flush()
+    expect(store.facts[D1]!.remote?.peers).toEqual([])
+    expect(store.views[D1]!.line).toBeNull()
   })
 })

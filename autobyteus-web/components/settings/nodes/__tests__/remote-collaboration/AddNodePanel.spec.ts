@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 
-const h = vi.hoisted(() => ({ list: { addNode: vi.fn() }, add: vi.fn() }))
+const h = vi.hoisted(() => ({ list: { addNode: vi.fn(), showMoved: vi.fn(), rows: [] as object[] }, add: vi.fn() }))
 vi.mock('~/stores/nodeListStore', async (original) => ({ ...(await original<object>()), useNodeListStore: () => h.list }))
 vi.mock('~/composables/useAddWithAccessCode', () => ({ useAddWithAccessCode: () => ({ add: h.add }) }))
 
@@ -27,6 +27,7 @@ describe('AddNodePanel', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    h.list.rows = []
   })
 
   it('a pasted code fills in the address and confirms it; Add node adds it under control; the form clears', async () => {
@@ -61,12 +62,12 @@ describe('AddNodePanel', () => {
   })
 
   it('without a code: the node is listed (no pairing), field errors and the duplicate note as before', async () => {
-    h.list.addNode.mockResolvedValueOnce({ ok: true, key: 'srv_8003', confirm: false })
+    h.list.addNode.mockResolvedValueOnce({ ok: true, key: 'srv_8003' })
     const wrapper = mount(AddNodePanel)
     await wrapper.get('[data-testid="add-node-address"]').setValue('http://localhost:8003')
     await wrapper.get('[data-testid="add-node-name"]').setValue('8003')
     await submit(wrapper)
-    expect(h.list.addNode).toHaveBeenCalledWith({ address: 'http://localhost:8003', name: '8003', collaborate: false })
+    expect(h.list.addNode).toHaveBeenCalledWith({ address: 'http://localhost:8003', name: '8003' })
     h.list.addNode.mockResolvedValueOnce({ ok: false, error: 'invalid', address: true, name: true })
     await submit(wrapper)
     expect(wrapper.get('[data-testid="add-node-address-error"]').text()).toBe('Enter an address like http://host:port.')
@@ -133,5 +134,39 @@ describe('AddNodePanel', () => {
     network.overview = { state: 'joined', message: '', machine: { name: 'home', ip: '100.64.1.2', id: 'm', account: 'me' }, machines: [] }
     await flushPromises()
     expect(wrapper.text()).toContain('Add a node that isn’t found')
+  })
+
+  describe('autobyteus-950 AC-012 the code of a paired node', () => {
+    const studio = (overrides: { entryIds?: string[]; paired?: boolean } = {}) => ({ key: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
+      name: 'studio', entryIds: overrides.entryIds ?? [], peer: { paired: overrides.paired ?? true } })
+    const paste = async (wrapper: ReturnType<typeof mount>) => {
+      await wrapper.get('[data-testid="add-node-code"]').setValue(encode('192.168.2.31:8001'))
+      await wrapper.get('[data-testid="add-node-code"]').trigger('input')
+    }
+    const read = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="add-node-code-read"]').text()
+
+    it('says before Add that the node is paired and will move; keeps its name; once added, the row is announced (AC-010)', async () => {
+      h.list.rows = [studio()]
+      h.add.mockResolvedValue({ ok: true, nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', name: 'studio', cameFromPaired: true })
+      const wrapper = mount(AddNodePanel)
+      await paste(wrapper)
+      expect(read(wrapper)).toBe('This code is for studio, which is already paired. It moves to Controlled nodes and stays paired.')
+      await submit(wrapper)
+      expect(h.add).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ name: '', expectName: 'studio' }))
+      expect(h.list.showMoved).toHaveBeenCalledWith('srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS')
+    })
+
+    it('not for a pair made before node keys, nor for a node this app already controls or one that is new', async () => {
+      for (const rows of [[studio({ paired: false })], [studio({ entryIds: ['remote-1'] })], []]) {
+        h.list.rows = rows
+        h.add.mockResolvedValue({ ok: true, nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', name: 'studio', cameFromPaired: false })
+        const wrapper = mount(AddNodePanel)
+        await paste(wrapper)
+        expect(read(wrapper)).toBe('Access code for the node at 192.168.2.31:8001: this AutoByteus will control it.')
+        await submit(wrapper)
+        expect(h.add).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({ expectName: undefined }))
+      }
+      expect(h.list.showMoved).not.toHaveBeenCalled()
+    })
   })
 })

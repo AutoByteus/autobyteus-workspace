@@ -35,9 +35,8 @@ export const normalizeTypedAddress = (address: string): string | null => {
 
 const sameAddress = (a: string | null | undefined, b: string): boolean => Boolean(a) && hostOf(a!).toLowerCase() === hostOf(b).toLowerCase()
 
-/** `confirm`: the node answered and the form's switch was on, so the one confirmation opens next (REQ-704). */
 export type AddNodeResult =
-  | { ok: true; key: string; confirm: boolean }
+  | { ok: true; key: string }
   | { ok: false; error: 'invalid'; address: boolean; name: boolean }
   | { ok: false; error: 'duplicate'; existing: string }
 
@@ -49,7 +48,8 @@ let nextToken = 1
  * joining them. A row's node is asked when the tab opens, when it is added and on Check again (DEC-708); nothing polls. Each ask takes a token per row, and an answer whose token is no longer current
  * is ignored. Asking a node it controls also corrects a pair that says `teammate` (autobyteus-950, through the
  * connector). It keeps each row's unfinished step (a connect or finish run that stopped; TR-704/705/712) and runs the
- * changes that have no confirmation (rename, change address) through the connector; the change dialog uses it.
+ * changes that have no confirmation (rename, change address) through the connector; the change dialog uses it. It also
+ * keeps what is true only of this visit of the page: a node being taken under control, and a row that just moved.
  */
 export const useNodeListStore = defineStore('nodeList', () => {
   const nodeStore = useNodeStore()
@@ -64,6 +64,15 @@ export const useNodeListStore = defineStore('nodeList', () => {
   const expanded = ref<Record<string, boolean>>({})
   /** The step a connect or finish run could not do, per row, until a later run finishes it (the "not finished" line). */
   const unfinished = ref<Record<string, NodeChangeStep>>({})
+  /**
+   * autobyteus-950 (DS-004): the node IDs being taken under control. The desktop needs an entry to exchange an access
+   * code, so the entry exists before the node accepted it; the rows leave it out until then.
+   */
+  const held = ref<string[]>([])
+  /** DS-008: the row that just came from Paired nodes and is still to be brought into view; its row clears it. */
+  const arrivedKey = ref<string | null>(null)
+  /** The rows that came from Paired nodes on this visit: each says once that it is controlled and still paired. */
+  const movedFromPaired = ref<Record<string, true>>({})
   let flashTimer: ReturnType<typeof setTimeout> | null = null
 
   const currentNode = computed<NodeEntry | null>(() => nodeStore.getEntryById(windowNode.entryId))
@@ -75,7 +84,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
     const groups = new Map<string, NodeEntry[]>()
     const entries = [...nodeStore.nodes].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     for (const entry of entries) {
-      if (entry.id === ownId || (entry.nodeId && entry.nodeId === thisNodeId.value)) continue
+      if (entry.id === ownId || (entry.nodeId && (entry.nodeId === thisNodeId.value || held.value.includes(entry.nodeId)))) continue
       const key = entry.nodeId ?? `d:${entry.id}`
       groups.set(key, [...(groups.get(key) ?? []), entry])
     }
@@ -174,6 +183,35 @@ export const useNodeListStore = defineStore('nodeList', () => {
   const askAll = (): void => { rows.value.forEach((row) => { void ask(row) }) }
   const askAgain = (key: string): void => { const row = rowByKey(key); if (row) void ask(row) }
 
+  /**
+   * DS-005: both sides of the pair are gone. What the row's node answered before that is no longer true: this node is
+   * taken out of its peers, so the row says "Not paired" without asking again. A reading still under way (or none) is
+   * asked again instead, which makes its answer void.
+   */
+  const pairingEnded = (key: string): void => {
+    const current = facts.value[key]
+    if (!current || current.availability === undefined) { askAgain(key); return }
+    facts.value[key] = {
+      ...current,
+      remote: current.remote && { peers: current.remote.peers.filter((peer) => peer.nodeId !== thisNodeId.value) },
+      availability: null,
+    }
+  }
+
+  // ---------------------------------------------------------------- taking a node under control (DS-004, DS-008)
+  const hold = (nodeId: string): void => { held.value = [...held.value, nodeId] }
+  const release = (nodeId: string): void => { held.value = held.value.filter((id) => id !== nodeId) }
+  /** The user took a paired node under control: its row, now in Controlled nodes, is brought into view and says so. */
+  const showMoved = (key: string): void => {
+    movedFromPaired.value[key] = true
+    arrivedKey.value = key
+  }
+  /** What this visit still had to say about moved rows: not said on another one. */
+  const forgetMoves = (): void => {
+    arrivedKey.value = null
+    movedFromPaired.value = {}
+  }
+
   /** This node's own node ID, from its own address (the window's probe), so its row is "this node". */
   const identifyThisNode = async (): Promise<void> => {
     const own = currentNode.value
@@ -186,6 +224,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
 
   /** The tab opened: every row is asked once (TR-701). */
   const open = async (): Promise<void> => {
+    forgetMoves()
     await nodeStore.initializeRegistry()
     // Peers that cannot be read now stay as last read; their rows say what is reachable.
     await Promise.all([peerStore.load().catch(() => undefined), identifyThisNode()])
@@ -198,6 +237,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
     for (const key of Object.keys(tokens)) delete tokens[key]
     facts.value = {}
     offers.clear()
+    forgetMoves()
   }
 
   // ---------------------------------------------------------------- add (DS-002)
@@ -207,7 +247,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
     flashTimer = setTimeout(() => { flashKey.value = null }, FLASH_MS)
   }
 
-  const addNode = async (input: { address: string; name: string; collaborate: boolean }): Promise<AddNodeResult> => {
+  const addNode = async (input: { address: string; name: string }): Promise<AddNodeResult> => {
     const address = normalizeTypedAddress(input.address)
     const nameOk = isValidNodeName(input.name)
     if (!address || !nameOk) return { ok: false, error: 'invalid', address: !address, name: !nameOk }
@@ -227,30 +267,17 @@ export const useNodeListStore = defineStore('nodeList', () => {
     const added = await nodeStore.addRemoteNode({ name: input.name.trim(), baseUrl: address, nodeId: probe?.ok ? probe.nodeId : undefined })
     const key = added.nodeId ?? `d:${added.id}`
     flash(key)
-    const row = rowByKey(key)
-    if (row) void ask(row)
-    // With the switch on and the node reachable, the one confirmation opens (REQ-704); nothing changes before it.
-    return { ok: true, key, confirm: Boolean(row && probe?.ok && input.collaborate) }
+    askAgain(key)
+    return { ok: true, key }
   }
 
   // ---------------------------------------------------------------- open (TR-714, DEC-706)
-  const canOpen = (key: string): boolean => {
-    const row = rowByKey(key)
-    if (!row || !hasOpen.value) return false
-    return row.entryIds.length > 0 || Boolean(reachedAddressOf(row))
-  }
+  /** Open is for the nodes this app lists, where it can open windows. */
+  const canOpen = (key: string): boolean => hasOpen.value && Boolean(rowByKey(key)?.entryIds.length)
 
   const openNode = async (key: string): Promise<void> => {
-    const row = rowByKey(key)
-    if (!row || !window.electronAPI?.openNodeWindow) return
-    let entryId = row.entryIds[0]
-    if (!entryId) {
-      // A node only this node knows gets a desktop entry at its first Open, at the address this window reached.
-      const address = reachedAddressOf(row)
-      if (!address) return
-      entryId = (await nodeStore.addRemoteNode({ name: row.name, baseUrl: address, nodeId: row.nodeId ?? undefined })).id
-    }
-    await window.electronAPI.openNodeWindow(entryId)
+    const entryId = rowByKey(key)?.entryIds[0]
+    if (entryId) await window.electronAPI?.openNodeWindow?.(entryId)
   }
 
   // ---------------------------------------------------------------- the changes of a row (DS-003)
@@ -304,8 +331,8 @@ export const useNodeListStore = defineStore('nodeList', () => {
   }
 
   return {
-    rows, views, facts, thisNodeId, thisName, currentNode, hasOpen, flashKey, expanded,
+    rows, views, facts, thisNodeId, thisName, currentNode, flashKey, expanded, arrivedKey, movedFromPaired,
     rowByKey, reachedAddressOf, open, close, askAgain, askAll, addNode, canOpen, openNode, renameNode, changeAddress,
-    changeSubjectOf, unfinishedStepOf, setUnfinishedStep,
+    changeSubjectOf, unfinishedStepOf, setUnfinishedStep, flash, pairingEnded, hold, release, showMoved,
   }
 })

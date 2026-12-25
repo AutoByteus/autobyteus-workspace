@@ -1,19 +1,24 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useNodeListStore } from '~/stores/nodeListStore'
+import { useRemoteCollaborationStore } from '~/stores/remoteCollaborationStore'
 import { useNodeCollaborationConnector } from '~/services/nodeCollaboration/windowNodeCollaborationConnector'
-import type { NodeChangePlan, NodeChangePlanKind } from '~/services/nodeCollaboration/nodeChangePlan'
+import type { NodeChangePlan } from '~/services/nodeCollaboration/nodeChangePlan'
 
 /** After a run that did everything, the dialog stays this long so the last step shows done (UI/UX spec TR-705). */
 export const DIALOG_CLOSE_DELAY_MS = 700
 
-type DialogKind = Extract<NodeChangePlanKind, 'connect' | 'finish' | 'disconnect' | 'remove'>
+/** What the confirmation asks about; Pair and Unpair need none (they are confirmed, or decided, on their row). */
+type DialogKind = 'finish' | 'remove'
+
+/** The change of a row's pairing or listing that is running now. */
+export type NodeRowChange = 'pairing' | 'unpairing' | 'removing'
 
 /**
- * The one confirmation for every change on both nodes (one-nodes-tab DS-003, UIS-004): it holds the plan the
- * connector made, shows it, runs it on confirm, and keeps a partial result with Try again. After a run it tells the
- * list (`nodeListStore`, which keeps each row's unfinished step) and asks the row again. It depends on the list; the
- * list does not depend on it.
+ * The sequence of Pair, Unpair and Remove, for every kind of row (one-nodes-tab DS-003; autobyteus-950 DS-005). It holds
+ * the confirmation's plan (made by the connector, run on confirm, a partial result kept with Try again) and which rows
+ * are changing. After a run it tells the list (`nodeListStore`, which keeps each row's unfinished step). It depends on
+ * the list; the list does not depend on it.
  */
 export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
   const plan = ref<NodeChangePlan | null>(null)
@@ -27,7 +32,7 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
   const allowFirst = ref<{ key: string; then: 'pair' | 'finish' } | null>(null)
   const cancelAllow = (): void => { allowFirst.value = null }
 
-  /** Opens the confirmation for a row: the switch, Turn on, a fixing button, the trash icon, the add form. */
+  /** Opens the confirmation for a row: Remove, or a line's button that finishes a pair. */
   const request = async (kind: DialogKind, key: string): Promise<void> => {
     const list = useNodeListStore()
     const subject = list.changeSubjectOf(key)
@@ -47,6 +52,7 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     }
   }
 
+  /** After a pair run or a removal (Unpair has its own end). */
   const finishRun = (current: NodeChangePlan): void => {
     const list = useNodeListStore()
     const key = current.target.rowKey
@@ -56,7 +62,7 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     if (current.kind !== 'remove' || failed) list.askAgain(key)
   }
 
-  /** Turn on / Make these changes / Turn off / Remove, and Try again: runs what is not done yet. */
+  /** Make these changes / Remove, and Try again: runs what is not done yet. */
   const confirm = async (): Promise<void> => {
     const current = plan.value
     if (!current || current.phase === 'running') return
@@ -99,17 +105,48 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     else if (held) await request('finish', held.key)
   }
 
-  /** Unpair, confirmed below its row (like every Unpair): the app removes the pairing on both sides without showing the steps. */
-  const unpairDirect = async (key: string): Promise<void> => {
+  const unpairing = ref<string[]>([])
+  /**
+   * Unpair, confirmed below its row. A node this app controls is unpaired on both sides, without showing the steps; for
+   * any other node, this node removes its record and tells it. Done, what the other node answered before is dropped;
+   * any other end asks the row again, so it says what it then finds.
+   */
+  const unpair = async (key: string): Promise<void> => {
     const list = useNodeListStore()
+    const row = list.rowByKey(key)
     const subject = list.changeSubjectOf(key)
-    if (!subject) return
+    if (!row || !subject || unpairing.value.includes(key)) return
+    unpairing.value = [...unpairing.value, key]
+    delete list.movedFromPaired[key]
     try {
-      const next = await connector.plan('disconnect', subject.target, subject.here)
-      if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
+      let done = false
+      if (row.entryIds.length) {
+        const next = await connector.plan('disconnect', subject.target, subject.here)
+        if (next.steps.length) {
+          await connector.run(next)
+          done = next.phase === 'done'
+          list.setUnfinishedStep(key, null)
+        }
+      } else if (row.nodeId) {
+        await useRemoteCollaborationStore().unpair(row.nodeId)
+        done = true
+      }
+      if (done) list.pairingEnded(key)
+      else list.askAgain(key)
     } catch {
       list.askAgain(key)
+    } finally {
+      unpairing.value = unpairing.value.filter((entry) => entry !== key)
     }
+  }
+
+  /** What is running for a row, from this store's own lists and the running plan; the row then says only that. */
+  const changeOf = (key: string): NodeRowChange | null => {
+    if (unpairing.value.includes(key)) return 'unpairing'
+    if (pairing.value.includes(key)) return 'pairing'
+    const running = plan.value
+    if (running?.phase !== 'running' || running.target.rowKey !== key) return null
+    return running.kind === 'remove' ? 'removing' : 'pairing'
   }
 
   /** Cancel, Close, Esc, or the tab left: a plan that is running is never dropped. */
@@ -117,5 +154,5 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     if (plan.value?.phase !== 'running') plan.value = null
   }
 
-  return { plan, preparing, request, confirm, cancel, pairDirect, unpairDirect, pairing, allowFirst, allowed, cancelAllow }
+  return { plan, preparing, request, confirm, cancel, pairDirect, unpair, pairing, changeOf, allowFirst, allowed, cancelAllow }
 })

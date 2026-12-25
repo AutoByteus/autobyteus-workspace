@@ -36,7 +36,7 @@ export type DirState =
   | { state: 'working' | 'notRegisteredHere' | 'notRegisteredThere' | 'notPaired' | 'different' | 'checking' }
   | { state: 'unreachable'; cause?: NodeProbeCause; host?: string; fromOther?: boolean }
 
-export type RowLineKind = 'unreachable' | 'different' | 'partial' | 'notRegisteredThere' | 'notPaired' | 'notRegisteredHereInfo' | 'agentsOff'
+export type RowLineKind = 'unreachable' | 'different' | 'partial' | 'notRegisteredThere' | 'notPaired' | 'notRegisteredHereInfo'
 /** `pairAgain`: pair the two nodes (again): one step stores both records, each with the other's node key (autobyteus-661). */
 export type RowFix = 'pairAgain' | 'changeAddress' | 'checkAgain' | 'tryAgain'
 export interface RowLine {
@@ -65,6 +65,21 @@ export interface RowView {
   /** What it offers, once "this node → it" works. */
   offers: PeerOfferEntry[] | null
 }
+
+/** Whose node a paired peer is, as far as this window knows (autobyteus-950, U "Whose node it is", in this order). */
+export type NodeOwner = 'you' | 'account' | 'unknown'
+export const nodeOwnerOf = (peer: Pick<PeerNode, 'relation' | 'account'>, ownerAccount: string | null): NodeOwner => {
+  if (peer.relation === 'own' || (peer.account && peer.account === ownerAccount)) return 'you'
+  return peer.account ? 'account' : 'unknown'
+}
+
+/**
+ * Whether this app offers Control on a paired node (REQ-008): not when its account is known to be another person's. That
+ * needs the owner's own account, known only while his private network is on; until the network was read, a node with an
+ * account is not offered, so the offer never appears and then goes.
+ */
+export const mayTakeControl = (owner: NodeOwner, network: { ownerAccount: string | null; networkRead: boolean }): boolean =>
+  owner !== 'account' || (network.networkRead && !network.ownerAccount)
 
 const hostOfAddress = (address: string | null | undefined): string => {
   if (!address) return ''
@@ -114,8 +129,8 @@ type RowRow = Pick<NodeRow, 'peer' | 'windowAddress' | 'entryIds' | 'nodeId'>
 
 /**
  * A row's dot, directions and its one line (UI/UX spec § State Behavior, by priority): a step not finished; not
- * reachable; a different node; not collaborating (paired only by the other node, or not yet); not paired there, or a
- * pair made before node keys (Pair again). There is no switch (autobyteus-661 D-4).
+ * reachable; a different node; paired only by the other node; not paired there, or a pair made before node keys (Pair
+ * again). A node that is simply not paired has no line: its row says "Not paired". There is no switch (autobyteus-661 D-4).
  */
 export const rowViewOf = (input: {
   row: RowRow
@@ -163,7 +178,7 @@ const lineOf = (
     // UI-001: an unpaired node's line is information only; the row's own Pair (or Needs connecting's Connect) is the action.
     // The other node has registered this node, but this node has not registered it.
     if (facts.remote?.peers.some((peer) => peer.nodeId === thisNodeId)) return { kind: 'notRegisteredHereInfo', tone: 'info', fix: null }
-    return { kind: 'agentsOff', tone: 'info', fix: null }
+    return null
   }
   if (out.state === 'unreachable') return { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: out.cause, host: out.host }
   if (out.state === 'notRegisteredThere') return { kind: 'notRegisteredThere', tone: 'warn', fix: 'pairAgain' }

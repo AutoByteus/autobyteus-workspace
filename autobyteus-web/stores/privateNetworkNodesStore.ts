@@ -92,6 +92,8 @@ const isLoopback = (address: string): boolean => /^(localhost|127\.|\[?::1)/i.te
 
 export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', () => {
   const overview = ref<PrivateNetworkOverview | null>(null)
+  /** The overview was read at least once, so what it says about the owner's account can be relied on (autobyteus-950). */
+  const networkRead = ref(false)
   const visibility = ref({ privateNetwork: false, localNetwork: false })
   const foundOnPrivate = ref<FoundOnPrivateNetwork[]>([])
   const foundOnLocal = ref<FoundOnLocalNetwork[]>([])
@@ -180,7 +182,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   /** The private network now; a failed read keeps the last answer. */
   const loadOverview = (): Promise<void> => query<{ privateNetwork: PrivateNetworkOverview }>(GetPrivateNetworkOverview)
-    .then((data) => { if (data) overview.value = data.privateNetwork }).catch(() => undefined)
+    .then((data) => { if (data) { overview.value = data.privateNetwork; networkRead.value = true } }).catch(() => undefined)
 
   /** Reads everything again; a part that cannot be read keeps its last value. */
   async function load(input: Readonly<{ embeddedBaseUrl?: string | null; isEmbeddedWindow?: boolean }> = {}): Promise<void> {
@@ -383,7 +385,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   }
 
   return {
-    overview, visibility, foundOnPrivate, foundOnLocal, localLooking, pending, outstanding, localNetwork, wslNat, thisComputerReady,
+    overview, networkRead, visibility, foundOnPrivate, foundOnLocal, localLooking, pending, outstanding, localNetwork, wslNat, thisComputerReady,
     thisComputerMachines, phases,
     state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     localNetworkOf, needsLocalAllow, outgoing, addressFormOf,
