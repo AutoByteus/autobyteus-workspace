@@ -255,7 +255,7 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
 | IMP-13 | `X`: pack 2.0.0, check the catalog | `899aae1` | same | package | REQ-010 (package) | Pass | `IMP-13-extensions-pack.log` | `skills/desktop-control/SKILL.md`; `catalog ok` |
 | IMP-14 | `X`: `tests/desktop-control-live/live.test.mjs` | tree of `899aae1` | GNOME test desktop in Docker | handlers and session program on a real desktop | AC-010 | Pass | `IMP-14-extensions-live-desktop.log` | `# pass 22`, `# fail 0` |
 | IMP-15 | Built server, packed 2.0.0 through a test-signed catalog, the operator from `A/`; a temporary test, not committed | `56cd49cbc0`, `899aae1`, `da1411d` | built server | all three repositories together | UC-001, UC-007 | Pass | `IMP-15-built-server-try.log` | after install `"desktop-control"` under `"agentSkills"` (lines 94-96) |
-| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles --ticket` | see the file | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
+| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles --ticket` | `3aec964db9` | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
 | IMP-17 | gitleaks over the two other branches | `899aae1`, `da1411d` | same | `X`, `A` | — | Pass | `IMP-17-external-gitleaks.log` | `no leaks found` twice |
 
 - Base merged this round: `No` (see Known Risks for the moved base).

@@ -1,0 +1,49 @@
+Check: IMP-16
+Command: the gate on each ## line below
+Commit: 3aec964db9 (code, documents and evidence)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i)
+Date: 2026-12-25
+Note: the module-cycles review finding has its disposition in implementation-handoff.md. The untracked build folders dist/ are excluded for that gate.
+
+# at 3aec964db9 docs(ticket): implementation handoff, IR-001, follow-ups and evidence
+## clean pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog <org>/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3771 test files in 66 groups, 721 folder lines; OK
+exit 0
+## clean env PATH=~/.local/bin:<org>/scratch-ets/bin:/usr/bin:/bin bash scripts/check_secrets.sh
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+## clean pnpm check:contract-dist
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+## clean env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.excludesFile GIT_CONFIG_VALUE_0=<org>/scratch-ets/dist-excludes pnpm check:module-cycles --ticket
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 434 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts:10 -> autobyteus-server-ts/
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts:13 -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-too
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10389
+exit 0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 131572
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
