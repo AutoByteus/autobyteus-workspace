@@ -1,0 +1,5 @@
+# Follow-ups: autobyteus-953
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, investigation P-2 B | A node published on the Tailscale address does not start when Docker starts it while the computer lacks that address: Tailscale off, or not yet connected after a restart of the computer. It stays down until a launcher command recreates it | Docker refuses `docker start` of such a container ("can't assign requested address"), measured with a throwaway container. A real restart of Docker was not run, and no user report exists | The launcher does not run then; it needs another way to publish or a starter on the computer | No | First measure it: does Docker Desktop start such a node after a restart of the computer with Tailscale on, and with Tailscale off? If not, decide how a node comes back by itself. Do it only if it happens in real use | |

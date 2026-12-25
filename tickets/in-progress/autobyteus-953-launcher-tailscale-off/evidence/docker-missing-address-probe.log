@@ -1,0 +1,22 @@
+## A run on a missing address
+<container id>
+docker: Error response from daemon: ports are not available: exposing port TCP 192.0.2.10:48953 -> 127.0.0.1:0: listen tcp4 192.0.2.10:48953: bind: can't assign requested address
+
+Run 'docker run --help' for more information
+exit=125 secs=.10
+left behind: created err=
+## B start of a container published on a missing address
+Error response from daemon: ports are not available: exposing port TCP 192.0.2.10:48953 -> 127.0.0.1:0: listen tcp4 192.0.2.10:48953: bind: can't assign requested address
+failed to start containers: abx953-new
+exit=1
+## C taken port, for comparison
+old exit=0
+<container id>
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint abx953-new (14537af0eb1293b2d32c0c04458ee06ed74bf82da80a032620862ca6c017283a): Bind for 127.0.0.1:48953 failed: port is already allocated
+
+Run 'docker run --help' for more information
+exit=125
+## D keep and restore: stop, rename, failed run, rename back, start
+new exit=125
+abx953-old
+restore exit=0 secs=2.85
