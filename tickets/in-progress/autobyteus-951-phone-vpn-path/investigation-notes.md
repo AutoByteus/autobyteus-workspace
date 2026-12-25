@@ -1,0 +1,26 @@
+# Investigation notes — autobyteus-951
+
+## Bootstrap
+- Task autobyteus-951, delegated by `/project_task_manager`, 2026-12-25. Worktree of `origin/personal` `5e77d09f71`, branch `codex/autobyteus-951-phone-vpn-path`; finalization target `personal`. Program and extension repositories: as finalized by autobyteus-945 (`316b242`, `3dc7559`).
+- Authorities read: requirements-engineering.md; requirements-doc template; autobyteus-945's requirements, contract, design and approved screens; the 952 design (round 3).
+
+## Findings
+| ID | Finding | How established |
+| --- | --- | --- |
+| F-1 | Phone Setup's VPN tab offers a WireGuard code (blue button) and AutoByteus's own code (link, only when a phone is on the VPN) | `VpnPhoneSetup.vue`; the user's screenshot |
+| F-2 | The WireGuard code is a WireGuard configuration text; both phone apps answer it with "That isn’t an AutoByteus QR code." | `PairingLinkParser.kt`, `ConnectionDiagnosticMapper.kt`, `CantReachReason.swift` |
+| F-3 | One tap without a second scan exists only in phone apps from 1.5.21 betas; 1.5.20 has no search for the computer | diff of the Android app, 1.5.20 to beta.7 |
+| F-4 | "Can't reach" always offers Tailscale | autobyteus-945 FU-005; the user's trial |
+| F-5 | A phone can be added while the port was never reached from outside; the server knows this (`outsidePort` null) | `state.go`, `watch.go`; the user's trial |
+| F-6 | Each "Show QR code" makes another device named "Phone" until one connects; an unused one stays in the list | the user's list: one connected, one never |
+| F-7 | **WireGuard can run inside the phone app**, on Android and iOS, with no WireGuard app, no system VPN and no special permission; about 2.3 MB more to download | measured, `evidence/SD-01-wireguard-inside-the-app.txt` |
+| F-8 | Phones allow one system VPN at a time: with the WireGuard app on, the user's other VPN app is off. A tunnel inside the app is no system VPN | Android and iOS rule; the pair "other VPN on, our tunnel inside the app" is not tested |
+| F-9 | autobyteus-952 changes the node rows on Manage Nodes and the hint under "Add a node", not Phone Setup, the extension's page or the phone apps | its `ui-ux-spec.md`, round 3 |
+
+## Unknown
+See "Not shown" in SD-01. To be measured before the design is final: sleep and wake, a change of network, another VPN at the same time, the apps' own requests through the tunnel, a real phone.
+
+## Supplements
+| File | Purpose | Status |
+| --- | --- | --- |
+| `evidence/SD-01-wireguard-inside-the-app.txt`, `probes/` | proof for F-7 | current |

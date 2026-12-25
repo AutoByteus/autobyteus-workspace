@@ -1,0 +1,18 @@
+SD-01, 2026-12-25. Question: can the phone app reach a node over WireGuard with no WireGuard app and no system VPN?
+Method: the VPN program's own tunnel package (autobyteus-tailscale 316b242, internal/vpn/tunnel) inside a small test app;
+a local HTTP proxy in front of it; the web view is pointed at that proxy. A test server in user space on the Mac.
+Keys were made for the run and are deleted. Sources: ../probes/.
+
+Size of the tunnel part (Go, stripped, one processor type): Android 6.6 MB, compressed 2.3 MB; iPhone 5.6 MB, compressed 2.2 MB.
+
+Android 15 (API 35, arm64 emulator, no WireGuard app installed, permission INTERNET only):
+ page asked by 10.94.0.9 path /
+ REPORT {"origin":"http://10.94.0.1:8000","secure":false,"storage":"1","ws":"ws-ok","bigMB":20,"mbit":33}
+iOS 26.1 simulator (built for iOS 17; no entitlement):
+ page asked by 10.94.0.9 path /
+ REPORT {"origin":"http://10.94.0.1:8000","secure":false,"storage":"1","ws":"ws-ok","bigMB":20,"mbit":982}
+
+Shown: page, fetch, 20 MB download, WebSocket and local storage work; the page's origin stays the VPN address.
+Not shown: a real phone; a mobile network; sleep, wake and a change between Wi-Fi and mobile; another VPN (such as a
+proxy app) on at the same time; the apps' own requests (status check, media player, downloads, voice), which do not go
+through the web view's proxy by themselves; iOS 17 to 25; battery. The rate is the emulator's, not a phone's.
