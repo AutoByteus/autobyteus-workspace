@@ -5,30 +5,36 @@ A separate, proportional review of the durable test code that API/E2E changed. T
 
 ## Review Meta
 
-- Review Round: 1
-- Trigger: `/api_e2e_engineer`, API/E2E round 3, Pass
+- Review Round: 2
+- Trigger: `/api_e2e_engineer`, API/E2E round 4, Pass
 - Task size: `Large`; architectural risk: `High`
 - Requirements Doc Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/requirements-doc.md`
 - Investigation Notes Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/investigation-notes.md`
-- Solution Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/solution-revision-record.md` (SR-005)
+- Solution Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/solution-revision-record.md` (SR-006)
 - Design Spec Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/design-spec.md`
-- Supplemental Task Artifacts Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/follow-ups.md`, `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/evidence/` (API-D01, API-D02)
-- Architecture Review Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/architecture-review-revision-record.md` (ARCH-REV-003)
-- Implementation Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/implementation-revision-record.md` (IR-003)
-- Original Code Review Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-report.md` (CRR-005, Pass)
+- Supplemental Task Artifacts Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/follow-ups.md`, `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/evidence/` (API-D01, API-D02, API-V08)
+- Architecture Review Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/architecture-review-revision-record.md` (ARCH-REV-004)
+- Implementation Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/implementation-revision-record.md` (IR-004)
+- Original Code Review Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-report.md` (CRR-007, Pass)
 - Code Review Revision Record: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-006`
+- Current Code Review Revision ID: `CRR-008`
 - Coverage Investigation: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-revision-record.md` (API-REV-003)
+- API/E2E Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-revision-record.md` (API-REV-004)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
 - API/E2E Result: Pass
 - Final Validation Confidence: 95%
-- Prior unresolved test-review findings rechecked: None (first test review)
+- Prior unresolved test-review findings rechecked: None were open
 - Project testing guideline(s) applied (from the coverage investigation); conflicts or discrepancies: core `TESTING.md` and `TEST-CATALOG.md`; none
 - Supported Product Scenario Basis Confirmed: `Yes`
 
-## Changed Durable Test Scope
+## Round 2: No Durable Test Changed
+
+- API/E2E round 4 (`5589f40678`, `3f5a731632`, `a9179ab6bf`) changed only files under `tickets/`; the extensions and agents repositories did not change. Result: `Not Applicable`.
+- The one test change since round 1 is implementation's: `contractVersion` 5 to 6 in the built-server e2e file. It was reviewed in CRR-007, and the file passes 6/6 on the merged commit (IMP-20).
+- The round 1 review below stays valid for these tests.
+
+## Changed Durable Test Scope (Round 1)
 
 Core repository, commits `d9785fa217`, `bc42063a00`, `480003c013`. API/E2E changed no test file in the extensions or agents repository.
 
@@ -38,10 +44,10 @@ Core repository, commits `d9785fa217`, `bc42063a00`, `480003c013`. API/E2E chang
 | `autobyteus-server-ts/tests/integration/desktop-control/desktop-control-composition.integration.test.ts` | Added | REQ-005; AC-005 | An application's run is refused on every tool before the extension is asked | 2 cases |
 | `TEST-CATALOG.md`, group `desktop-control` | Updated | — | Names the two new folders and what they prove | |
 
-- No durable test file changed: `No`
+- No durable test file changed: round 1 `No`; round 2 `Yes`
 - Also read: `TESTING.md`, new section on Linux desktop session behaviour (guidance, not a test). It agrees with how API-V02 and API-V05 were run, and keeps such checks off the user's desktop.
 
-## Proportional Test-Code Checks
+## Proportional Test-Code Checks (Round 1)
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
@@ -68,8 +74,8 @@ Remark, no action required: `folder =fs.realpathSync` in the e2e file's `beforeA
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: the three listed above
+- Result: `Not Applicable` (round 2). Round 1 was `Pass`
+- Changed durable test paths reviewed: none in round 2; the three listed above in round 1
 - Unresolved finding IDs: None
 - Recommended Recipient: `delivery_engineer`
 - Notes: AC-011 (REQ-013) is delivery's own check after the releases. AC-007, AC-010 and the last part of AC-002 still need the user present at his desktop

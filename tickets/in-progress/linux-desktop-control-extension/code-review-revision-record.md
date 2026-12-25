@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 / IR-003 | `Fail` | `Pass` (10) | CR-004 resolved |
 | CRR-006 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 1 / API-REV-003 | `Pass` (10) | `Pass` | None |
 | CRR-007 | `code-review-report.md` | Implementation Review, round 6 / IR-004 | `Pass` | `Pass` (10) | None |
+| CRR-008 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 2 / API-REV-004 | `Pass` (10) | `Not Applicable` | None |
 
 ## Revision Entries
 
@@ -199,3 +200,28 @@ No prior unresolved findings.
 - Material score or classification changes: None
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: autobyteus-945 also uses 6; `origin/personal` has moved to `a2354bba4f`, which is not merged here
+
+### CRR-008 — No durable test changed in API/E2E round 4
+
+- Canonical review report updated: `api-e2e-test-review-report.md`; `code-review-report.md` unchanged
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: the difference of all three repositories since CRR-007
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Pass`, 10/10 (CRR-007); test-code review `Pass` (CRR-006)
+- Current authoritative result: `Not Applicable`
+- What changed in the review result and why: round 4 changed only ticket documents and evidence
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+No prior unresolved findings.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: autobyteus-945 also uses 6; `origin/personal` is at `427c1c59b9`, not merged here; AC-011 after the releases; AC-007, AC-010 and the last part of AC-002 with the user present
