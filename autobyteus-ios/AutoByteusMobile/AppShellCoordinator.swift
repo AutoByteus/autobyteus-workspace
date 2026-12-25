@@ -3,9 +3,17 @@ import UIKit
 
 /// The app's routes (autobyteus-279, design `AppShellCoordinator`): start → connecting → a node's page; start → the demo;
 /// `autobyteus://demo` → the demo; and, when the app becomes active, a kept share used once. The connect sequence is
-/// Android's (`NodeConnectionFlow`); this class shows its screens.
+/// Android's (`NodeConnectionFlow`); this class shows its screens, and what `VpnGuide` says after a WireGuard code or when
+/// nothing answered (autobyteus-951).
 @MainActor
 final class AppShellCoordinator: NodeConnectionScreens {
+    /// What a screen about a code or a failed attempt does again: `onReturn` after a return from another app; `lookAgain`,
+    /// set only while the screen still looks for the computer, when the scanner over it has closed.
+    private struct Repeat {
+        let onReturn: () -> Void
+        var lookAgain: (() -> Void)?
+    }
+
     private let window: UIWindow
     private let savedNodeStore: SavedNodeStore
     private let pendingStore: PendingSharedInputStore
@@ -19,6 +27,18 @@ final class AppShellCoordinator: NodeConnectionScreens {
 
     private weak var currentStart: StartViewController?
     private let addedNodes = AddedNodeOffer(source: AppShellCoordinator.makeAddedNodeFinder())
+    private lazy var vpnGuide = VpnGuide(offer: addedNodes)
+    private lazy var advice = ConnectionAdvice(
+        retry: { [weak self] in self?.flow.retry() },
+        scan: { [weak self] in if let root = self?.window.rootViewController { self?.presentScanner(from: root) } },
+        openTailscale: { [weak self] in if let root = self?.window.rootViewController { self?.externalActions.openTailscale(from: root) } },
+        getWireGuard: { [weak self] in self?.externalActions.getWireGuard() }
+    )
+    /// `nil` on every screen that has nothing to repeat.
+    private var repeatable: Repeat?
+    /// The scanner lies over a screen: nothing changes below it, and closing it without a code makes up for that.
+    private var isScanning = false
+    private var returnedWhileScanning = false
     private var wasInBackground = false
 
     init(window: UIWindow) {
@@ -87,8 +107,11 @@ final class AppShellCoordinator: NodeConnectionScreens {
     func willEnterForeground() {
         guard wasInBackground else { return }
         wasInBackground = false
-        let root = window.rootViewController
-        if let list = root as? StartViewController ?? root?.presentedViewController as? StartViewController {
+        if isScanning {
+            returnedWhileScanning = true
+        } else if let repeatable {
+            repeatable.onReturn()
+        } else if let list = shownList {
             lookForAddedNode(on: list)
         }
     }
@@ -111,13 +134,14 @@ final class AppShellCoordinator: NodeConnectionScreens {
         if let input { handleShared(input) }
     }
 
-    /// Shared text, as Android's `connect(text, Shared)`: a pairing link connects, the demo link opens the demo, other
-    /// text opens Type an address with it. Each replaces what is open, so a share arriving in the demo leaves the demo.
+    /// Shared text, as Android's `connect(text, Shared)`: a pairing link connects, the demo link opens the demo, a
+    /// WireGuard configuration is for the WireGuard app, other text opens Type an address with it. Each replaces what is
+    /// open, so a share arriving in the demo leaves the demo.
     private func handleShared(_ text: String) {
         switch SharedTextAction.classify(text) {
         case .connect(let pairingLink): flow.connect(pairingLink, form: .shared)
         case .openDemo: openDemo()
-        case .typeAddress: flow.connect(text, form: .shared)
+        case .typeAddress, .wireGuardCode: flow.connect(text, form: .shared)
         case .nothing: break
         }
     }
@@ -140,6 +164,12 @@ final class AppShellCoordinator: NodeConnectionScreens {
         lookForAddedNode(on: list)
     }
 
+    /// The node list on screen: the start screen, or Switch node over a page.
+    private var shownList: StartViewController? {
+        let root = window.rootViewController
+        return root as? StartViewController ?? root?.presentedViewController as? StartViewController
+    }
+
     private func lookForAddedNode(on list: StartViewController) {
         addedNodes.look { [weak list] state in list?.showAddedNode(state) }
     }
@@ -152,12 +182,13 @@ final class AppShellCoordinator: NodeConnectionScreens {
         }
     }
 
-    private func makeStart(switchMode: Bool, current: SavedNodeEntry? = nil) -> StartViewController {
+    private func makeStart(switchMode: Bool, current: SavedNodeEntry? = nil, asked: Bool = false) -> StartViewController {
         weak var presented: StartViewController?
         let start = StartViewController(
             entries: savedNodeStore.loadEntries(),
             currentEntryID: current?.id,
             switchMode: switchMode,
+            asked: asked,
             callbacks: StartViewController.Callbacks(
                 onOpenNode: { [weak self] entry in
                     if switchMode, entry.id == current?.id { presented?.dismiss(animated: true); return }
@@ -169,11 +200,12 @@ final class AppShellCoordinator: NodeConnectionScreens {
                 onPasteLink: { [weak self] in self?.flow.connect(UIPasteboard.general.string ?? "", form: .paste) },
                 onTryDemo: { [weak self] in self?.openDemo() },
                 onBack: { presented?.dismiss(animated: true) },
-                onConnectAdded: { [weak self] name in self?.connectAddedNode(name) }
+                onConnectAdded: { [weak self] name in self?.connectAddedNode(name) },
+                onYourNodes: { [weak self] in self?.showStart() }
             )
         )
         presented = start
-        if !switchMode { currentStart = start }
+        if !switchMode && !asked { currentStart = start }
         return start
     }
 
@@ -203,6 +235,49 @@ final class AppShellCoordinator: NodeConnectionScreens {
         }, animated: true)
     }
 
+    // MARK: After a WireGuard code, or when nothing answered
+
+    /// A WireGuard code was scanned, pasted or shared (DS-4).
+    private func askGuideAboutWireGuardCode() {
+        vpnGuide.afterWireGuardCode { [weak self] step in
+            self?.showStep(
+                step, nodeName: "",
+                onReturn: { self?.askGuideAboutWireGuardCode() }, lookAgain: { self?.askGuideAboutWireGuardCode() })
+        }
+    }
+
+    /// Nothing answered: the computer that has just added this phone, or what helps (DS-5).
+    private func askGuide(about attempt: UnansweredAttempt) {
+        vpnGuide.cantReach(attempt) { [weak self] step in
+            self?.showStep(
+                step, nodeName: attempt.nodeName,
+                onReturn: { self?.flow.retry() }, lookAgain: { self?.askGuide(about: attempt) })
+        }
+    }
+
+    /// `nodeName` names the node that did not answer; `lookAgain` counts only while the step is still the look.
+    private func showStep(_ step: VpnStep, nodeName: String, onReturn: @escaping () -> Void, lookAgain: @escaping () -> Void) {
+        let again = Repeat(onReturn: onReturn, lookAgain: step == .looking ? lookAgain : nil)
+        switch step {
+        case .useWireGuard: showMessage(advice.wireGuardCode(), repeatable: again)
+        case .oneMoreCode: showMessage(advice.oneMoreCode(), repeatable: again)
+        case .cantReach(let reason): showMessage(advice.cantReach(nodeName: nodeName, reason: reason), repeatable: again)
+        case .looking: showAsked(.looking, repeatable: again)
+        case .offer(let name): showAsked(.found(name), repeatable: again)
+        }
+    }
+
+    private func showMessage(_ content: CantReachViewController.Content, repeatable: Repeat?) {
+        setRoot(CantReachViewController(content: content, onBack: { [weak self] in self?.showStart() }), repeatable: repeatable)
+    }
+
+    /// The look for the computer on the VPN, or that computer, as the whole screen.
+    private func showAsked(_ state: AddedNodeState, repeatable: Repeat) {
+        let screen = makeStart(switchMode: false, asked: true)
+        screen.showAddedNode(state)
+        setRoot(screen, repeatable: repeatable)
+    }
+
     // MARK: The demo (DS-001, DS-004)
 
     /// Try demo, the demo code or `autobyteus://demo`: the bundled demo, never saved as a computer.
@@ -217,11 +292,14 @@ final class AppShellCoordinator: NodeConnectionScreens {
 
     // MARK: The scanner
 
+    /// The scanner lies over the screen. A running look ends; a code or the demo replaces the screen (`setRoot`).
     private func presentScanner(from presenter: UIViewController) {
+        vpnGuide.screenChanged()
+        isScanning = true
         let scanner = QRCodeScannerViewController(
             onQRCode: { [weak self] text in presenter.dismiss(animated: true) { self?.flow.connect(text, form: .scan) } },
             onDemo: { [weak self] in presenter.dismiss(animated: true) { self?.openDemo() } },
-            onClose: { presenter.dismiss(animated: true) },
+            onClose: { [weak self] in presenter.dismiss(animated: true) { self?.scannerClosedWithoutCode() } },
             onDiagnostic: { [weak self] diagnostic in
                 presenter.dismiss(animated: true) { self?.showCameraProblem(diagnostic, from: presenter) }
             }
@@ -229,13 +307,30 @@ final class AppShellCoordinator: NodeConnectionScreens {
         presenter.present(scanner, animated: true)
     }
 
-    /// The camera is not allowed or not available: the reason, and Settings when permission is what is missing.
+    /// A list, or a screen that was still looking, looks again. A screen that shows its answer stays, unless the app came
+    /// back from another app meanwhile: then what that return does happens now.
+    private func scannerClosedWithoutCode() {
+        isScanning = false
+        let returned = returnedWhileScanning
+        returnedWhileScanning = false
+        if let repeatable {
+            if let lookAgain = repeatable.lookAgain { lookAgain() } else if returned { repeatable.onReturn() }
+        } else if let list = shownList {
+            lookForAddedNode(on: list)
+        }
+    }
+
+    /// The camera is not allowed or not available: the reason, and Settings when permission is what is missing. The scanner
+    /// counts as closed when this message is.
     private func showCameraProblem(_ diagnostic: ConnectionDiagnostic, from presenter: UIViewController) {
         let alert = UIAlertController(title: diagnostic.title, message: diagnostic.message, preferredStyle: .alert)
         if diagnostic.kind == .cameraPermissionDenied {
-            alert.addAction(UIAlertAction(title: "Open Settings", style: .default) { [weak self] _ in self?.externalActions.openSettings() })
+            alert.addAction(UIAlertAction(title: "Open Settings", style: .default) { [weak self] _ in
+                self?.scannerClosedWithoutCode()
+                self?.externalActions.openSettings()
+            })
         }
-        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel) { [weak self] _ in self?.scannerClosedWithoutCode() })
         presenter.present(alert, animated: true)
     }
 
@@ -244,21 +339,21 @@ final class AppShellCoordinator: NodeConnectionScreens {
     func showConnecting(nodeName: String) {
         setRoot(ConnectingViewController(nodeName: nodeName) { [weak self] in
             self?.flow.cancel()
-            self?.addedNodes.cancel()
             self?.showStart()
         })
     }
 
     func showCantReach(nodeName: String, reason: CantReachReason) {
-        weak var presented: CantReachViewController?
-        let screen = CantReachViewController(nodeName: nodeName, reason: reason, actions: CantReachViewController.Actions(
-            onBack: { [weak self] in self?.showStart() },
-            onRetry: { [weak self] in self?.flow.retry() },
-            onScanAgain: { [weak self] in if let presented { self?.presentScanner(from: presented) } },
-            onOpenTailscale: { [weak self] in if let presented { self?.externalActions.openTailscale(from: presented) } }
-        ))
-        presented = screen
-        setRoot(screen)
+        let retry = reason.canRetry ? Repeat(onReturn: { [weak self] in self?.flow.retry() }) : nil
+        showMessage(advice.cantReach(nodeName: nodeName, reason: reason), repeatable: retry)
+    }
+
+    func showUnanswered(_ attempt: UnansweredAttempt) {
+        askGuide(about: attempt)
+    }
+
+    func showWireGuardCode() {
+        askGuideAboutWireGuardCode()
     }
 
     func showTypeAddress(prefill: String) {
@@ -287,7 +382,13 @@ final class AppShellCoordinator: NodeConnectionScreens {
         setRoot(shell)
     }
 
-    private func setRoot(_ controller: UIViewController) {
+    /// Another screen takes over: a running look ends, unless the look itself shows this screen (`VpnGuide`), and a
+    /// scanner or sheet over the old screen goes with it.
+    private func setRoot(_ controller: UIViewController, repeatable: Repeat? = nil) {
+        vpnGuide.screenChanged()
+        self.repeatable = repeatable
+        isScanning = false
+        returnedWhileScanning = false
         window.rootViewController?.presentedViewController?.dismiss(animated: false)
         window.rootViewController = controller
     }

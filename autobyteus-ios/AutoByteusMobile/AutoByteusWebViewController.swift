@@ -88,11 +88,11 @@ final class AutoByteusWebViewController: UIViewController, WKNavigationDelegate,
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        onDiagnostic(ConnectionDiagnosticMapper.webViewLoadFailed(error.localizedDescription))
+        onDiagnostic(ConnectionDiagnosticMapper.webViewLoadFailed())
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        onDiagnostic(ConnectionDiagnosticMapper.webViewLoadFailed(error.localizedDescription))
+        onDiagnostic(ConnectionDiagnosticMapper.webViewLoadFailed())
     }
 
     func webView(

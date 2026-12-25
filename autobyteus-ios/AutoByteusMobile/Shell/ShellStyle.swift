@@ -60,8 +60,11 @@ enum ShellUI {
     }
 
     /// The blue full-width button (Scan, Connect): at least 56 pt (or `height`), taller when a long name wraps, rounded 16,
-    /// with an optional symbol.
-    static func primaryButton(_ title: String, symbol: String? = nil, height: CGFloat = 56, action: @escaping () -> Void) -> UIButton {
+    /// with an optional symbol, leading or trailing.
+    static func primaryButton(
+        _ title: String, symbol: String? = nil, symbolPlacement: NSDirectionalRectEdge = .leading, height: CGFloat = 56,
+        action: @escaping () -> Void
+    ) -> UIButton {
         var configuration = UIButton.Configuration.filled()
         configuration.title = title
         configuration.baseBackgroundColor = ShellColors.blue600
@@ -76,6 +79,7 @@ enum ShellUI {
         if let symbol {
             configuration.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold))
             configuration.imagePadding = 10
+            configuration.imagePlacement = symbolPlacement
         }
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
         button.titleLabel?.textAlignment = .center
@@ -84,10 +88,18 @@ enum ShellUI {
         return button
     }
 
-    /// A text button in the brand blue (Try demo, Cancel).
-    static func textButton(_ title: String, color: UIColor = ShellColors.blue700, size: CGFloat = 17, action: @escaping () -> Void) -> UIButton {
+    /// A text button in the brand blue (Try demo, Cancel), with an optional trailing symbol (a link out of the app).
+    static func textButton(
+        _ title: String, color: UIColor = ShellColors.blue700, size: CGFloat = 17, trailingSymbol: String? = nil,
+        action: @escaping () -> Void
+    ) -> UIButton {
         var configuration = UIButton.Configuration.plain()
         configuration.title = title
+        if let trailingSymbol {
+            configuration.image = UIImage(systemName: trailingSymbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: size - 1, weight: .regular))
+            configuration.imagePadding = 6
+            configuration.imagePlacement = .trailing
+        }
         configuration.baseForegroundColor = color
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var updated = attributes
