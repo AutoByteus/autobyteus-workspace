@@ -1,0 +1,59 @@
+API-24 (round 2) - macOS as the VPN's server with the application firewall on: AC-015, AC-001 (macOS), REQ-018, D-14
+Date: 2026-12-25. Times are host local (UTC+1); the guest's clock and the program's log are UTC.
+
+Server: own throwaway macOS 26.6.2 arm64 VM (no ~/.autobyteus before). App: fresh-clone build of workspace 9040f2c0ea
+(API-11 r2, unsigned). Extension 1.0.0 built from extensions 209cd1f; program 316b242 (vcs.revision
+316b24243cdc7d1f9ffaf8aa8971b41a1388790e read from the installed binary; signature adhoc, linker-signed).
+Lab catalog signed with a lab key, served on the VM's loopback.
+Application firewall: on, with its defaults (signed software allowed automatically; block-all off).
+Public-address lookup: checkip.amazonaws.com and api.ipify.org pointed at a stand-in in the VM that answers 203.0.113.50
+(documentation range), trusted through a lab certificate authority in the VM. The stand-in's log shows the program's own
+requests ("AutoByteus VPN/0.1.0"). No real lookup left the VM.
+Second computer: an isolated AutoByteus app on this Mac (same build), which only connects outwards.
+Not covered: the release build's own signing, Gatekeeper on a downloaded app, a Chinese-language macOS.
+
+Steps and results
+  Install (Settings > Extensions)   installed, program downloaded; no dialog, no password
+  Start                             card "On"; no dialog, no password; program runs as user "admin", UDP *:51820
+  port note, right after Start      home wording, and after "The first device that connects shows that it works.":
+                                    "This Mac may then ask whether “autobyteus-vpn” may accept incoming connections.
+                                    Click Allow."                               (API-24-r2-start-note-help.png)
+  "A device doesn't connect?"       first item: "On this Mac, look in System Settings → Network → Firewall → Options:
+                                    “autobyteus-vpn” must be allowed."         (same picture)
+  firewall list before the join     autobyteus-vpn not listed
+  Address > Change                  the VM's own LAN address, in place of a forwarded router port
+  00:52:43  Join on the second computer, code from "Add a computer"
+  within 10 s                       macOS asks on the server: Do you want the application "autobyteus-vpn" to accept
+                                    incoming network connections? [Deny] [Allow]        (API-24-r2-macos-prompt.png)
+  00:53:03  Deny                    firewall list: autobyteus-vpn "Block incoming connections"
+  by 00:53:54 (first read)          second computer: "<server> did not answer. Check that it is on and that UDP port
+                                    51820 is open there, then Join again."             (API-24-r2-join-refused.png)
+  server extension log              no line about the attempt
+  System Settings, as the help says Apple menu > System Settings > Network > Firewall > Options... : the list shows
+                                    "autobyteus-vpn  Block incoming connections"   (API-24-r2-firewall-blocked.png)
+  00:56:13  set to Allow, OK        firewall list: "Allow incoming connections"; no password asked
+                                                                                   (API-24-r2-firewall-allowed.png)
+  00:56:40  Join again, same code   joined by 00:56:44; server: the computer "Connected", "... joined."
+                                                                                   (API-24-r2-joined.png)
+  port note after this join         stays, with the Mac sentence (see below)
+  00:57:57  Quit from the app menu  app and autobyteus-vpn both end, UDP 51820 free; second computer "keeps trying"
+  00:58:19  app opened again        second computer "On the VPN of <server>" at 00:58:24; no new firewall question;
+                                    the rule still "Allow incoming connections"
+  interfaces, IPv4 routes, DNS, network services: the same before Start and after the joins
+  Language = Simplified Chinese     note and help show the two Chinese sentences of D-14   (API-24-r2-zh.png)
+  server node logs (495 lines)      join codes 0; the state file's private key 0 of 1; "PrivateKey =" lines 0
+
+The note after the join
+  The second computer reached the server from the same virtual network. data-contract.md: portProven = "a device has
+  connected from outside on this port", so the note stays; the design review says it "stands exactly while the port is
+  unproven". AC-015 ("from Start until a device has connected") holds. That the note goes away once a device connects
+  from outside was not produced on the Mac (a computer on the same network is not outside); the extension's page test
+  and the program's port-proof test cover it.
+  The note's proof sentence ("The first device that connects shows that it works.") stays beside a connected device in
+  this situation. It is the approved text and this behaviour is not new in this round.
+
+After the reopen the note showed only the cloud wording ("Allow it in your cloud provider's firewall."), as in round 1:
+the address I saved is one of the VM's own, and no lookup had counted yet in the new process.
+
+Result: Pass. Round 1's failure (the help did not name the macOS firewall) is resolved: the sentence is there before
+the question, and the path the help names leads to the blocked entry.

@@ -1,4 +1,5 @@
-import { parseIpv4, type PhoneNodeKind } from './phoneConnectionWays';
+import { parseIpv4 } from '~/utils/privateNetwork/ipv4';
+import type { PhoneNodeKind } from './phoneConnectionWays';
 
 /**
  * D-5: true when the trimmed name is an address rather than a chosen name. It contains `://`; or, with an optional

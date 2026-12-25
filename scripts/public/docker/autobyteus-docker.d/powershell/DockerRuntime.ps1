@@ -141,8 +141,10 @@ function Pick-Port($UsedPorts, [Nullable[int]]$Preferred) {
   }
 }
 
-function Select-Ports([bool]$PreferDefaults) {
+function Select-Ports([bool]$PreferDefaults, [int]$VpnPort = 0) {
   $used = Get-UsedPorts
+  # A VPN port not yet written to the state file is taken too.
+  if ($VpnPort) { [void]$used.Add($VpnPort) }
   if ($PreferDefaults) {
     return [ordered]@{
       backend = Pick-Port $used 8001
@@ -249,6 +251,8 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
   $createdAt = if ($existingState) { $existingState.createdAt } else { Get-NowUtc }
   # new-container --allow-local-network: kept in the node's state for every later recreate.
   $allowLocalNetwork = ($existingState -and [bool]$existingState.allowLocalNetwork) -or [bool]$Script:RequestedAllowLocalNetwork
+  # vpn: the VPN's port, kept in the node's state for every later recreate.
+  $vpnPort = if ($Script:RequestedVpnPort) { [int]$Script:RequestedVpnPort } elseif ($existingState -and $existingState.vpnPort) { [int]$existingState.vpnPort } else { 0 }
 
   if ((Test-ContainerExists $containerName) -and -not (Test-ManagedContainer $containerName)) {
     Fail-Launcher "Container $containerName already exists and is not managed by this launcher. Use --name with another friendly name."
@@ -261,11 +265,13 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
   if ($LASTEXITCODE -ne 0) { Fail-Launcher "docker pull failed for $ImageRef" }
   $desiredImageId = Get-ImageId $ImageRef
   if (-not $desiredImageId) { Fail-Launcher "Could not inspect image $ImageRef after pull." }
+  Assert-VpnPortFree $containerName $ImageRef $vpnPort
 
   $state = $existingState
   if ($state) {
     $state.imageRef = $ImageRef
     Set-StateProperty $state 'allowLocalNetwork' $allowLocalNetwork
+    Set-StateProperty $state 'vpnPort' $vpnPort
     Set-StateProperty $state 'configHash' (Get-StateConfigHash $state)
   }
 
@@ -293,6 +299,7 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
         $startOutput = "$startOutput`n$startFailure"
       }
 
+      Assert-VpnPortNotRefused ([string]$startOutput) $vpnPort
       if (Test-BindFailure ([string]$startOutput)) {
         Write-LauncherInfo "Saved ports are unavailable; recreating $NodeName with fresh ports."
         & docker rm -f $containerName *> $null
@@ -311,10 +318,11 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
 
   for ($attempt = 1; $attempt -le $Script:MaxRunAttempts; $attempt += 1) {
     if ($attempt -gt 1 -or -not $state) {
-      $ports = Select-Ports $PreferDefaults
+      $ports = Select-Ports $PreferDefaults $vpnPort
       $PreferDefaults = $false
       $state = New-NodeState $NodeName $containerName $ImageRef $ports $createdAt
       Set-StateProperty $state 'allowLocalNetwork' $allowLocalNetwork
+      Set-StateProperty $state 'vpnPort' $vpnPort
     } else {
       $state.imageRef = $ImageRef
     }
@@ -348,6 +356,7 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
     }
 
     if (Test-ContainerExists $containerName) { & docker rm -f $containerName *> $null }
+    Assert-VpnPortNotRefused ([string]$output) $vpnPort
     if ((Test-BindFailure $output) -and $attempt -lt $Script:MaxRunAttempts) {
       Write-LauncherInfo "Port bind failed; retrying with fresh ports (attempt $($attempt + 1)/$Script:MaxRunAttempts)."
       $state = $null

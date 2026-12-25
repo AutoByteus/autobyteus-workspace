@@ -1,0 +1,5 @@
+API-23 (round 2 rescan) - lab node and extension logs, 2026-12-25 00:47 CET. Code under test: workspace 9040f2c0ea, program 316b242, extensions 209cd1f.
+Method: docker logs + extension.log + node log files of each node, counted for join codes (abvpn_...), access codes (abps_...), the private key of that node's state file, WireGuard 'PrivateKey =' lines and the domain update password. Counts only; no log text is kept.
+
+autobyteus-server-0: 3225 log lines; join codes 0; access codes 0; private keys of its state file found 0 of 1; WireGuard PrivateKey lines 0; domain update password 0
+autobyteus-server-1: 5013 log lines; join codes 0; access codes 0; private keys of its state file found 0 of 1; WireGuard PrivateKey lines 0; domain update password 0

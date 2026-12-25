@@ -11,6 +11,9 @@ export const SHARED_FILE_SYSTEM_ROLE = 'shared-file-system'
 export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
+/** What stops, in the extension's words (autobyteus-834, contract 6); `{node}` stands for the node's name. */
+export interface ExtensionWarning { text: string; translations: Record<string, string> | null }
+
 export interface ExtensionItem {
   id: string
   name: string
@@ -33,8 +36,14 @@ export interface ExtensionItem {
   message: string | null
   /** autobyteus-834: `message` in other languages, `{ "<locale>": text }`. */
   messageTranslations: Record<string, string> | null
-  /** What stops when it is turned off; null when nothing does. `{node}` stands for the node's name. */
-  turnOffWarning: { text: string; translations: Record<string, string> | null } | null
+  /** What stops when it is turned off; null when nothing does. */
+  turnOffWarning: ExtensionWarning | null
+  /** autobyteus-945: the owner makes this network himself, in the extension's settings (contract 6). */
+  ownerRun: boolean
+  /** autobyteus-945: its network is not set up yet. Nothing is wrong. */
+  needsSetup: boolean
+  /** autobyteus-945: what stops when it is removed; null when the general text says it. */
+  removeWarning: ExtensionWarning | null
   starting: boolean
   update: 'available' | 'needsNewerAutoByteus' | 'none' | null
   failureMessage: string | null
@@ -53,4 +62,16 @@ export interface ExtensionList {
 export const extensionTextOf = (item: Pick<ExtensionItem, 'name' | 'description' | 'translations'>, locale: string) => {
   const translated = item.translations?.[locale]
   return translated ? { ...translated, lang: locale } : { name: item.name, description: item.description, lang: 'en' }
+}
+
+/** The item's status line in the app's language, when the extension has one (autobyteus-834). */
+export const extensionMessageTextOf = (item: Pick<ExtensionItem, 'message' | 'messageTranslations'>, locale: string) => {
+  const translated = item.message ? item.messageTranslations?.[locale] : undefined
+  return translated ? { text: translated, lang: locale } : { text: item.message ?? '', lang: 'en' }
+}
+
+/** A warning in the app's language, with the node's name in it. */
+export const extensionWarningTextOf = (warning: ExtensionWarning | null | undefined, locale: string, nodeName: string) => {
+  const translated = warning?.translations?.[locale]
+  return { text: (translated ?? warning?.text ?? '').replace(/\{node\}/g, () => nodeName), lang: translated ? locale : 'en' }
 }

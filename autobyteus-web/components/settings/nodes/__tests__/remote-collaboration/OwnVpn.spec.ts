@@ -159,7 +159,7 @@ describe('Provider switch dialog (UIS-005)', () => {
 
   it('VIS-033 to Your VPN: title, lead with the VPN, paired-over line; confirm runs the switch and shows its failure', async () => {
     const { wrapper, switchTo } = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] },
-      pairedOver: [{ nodeId: 'srv_b', name: 'linux-box' }] })
+      pairedOver: [{ nodeId: 'srv_b', name: 'linux-box' }], needsSetup: false, endsFor: [] })
     expect(dialogText()).toContain('Switch to Your VPN?')
     expect(dialogText()).toContain('stops using Tailscale and uses your VPN at 10.77.0.2 (10.77.0.0/24).')
     expect(document.querySelector('[data-testid="provider-switch-paired"]')?.textContent).toContain('Paired over Tailscale: linux-box.')
@@ -174,7 +174,7 @@ describe('Provider switch dialog (UIS-005)', () => {
 
   it('VIS-040 VIS-041 several VPNs: confirm stays disabled until one is chosen; VIS-042 no VPN: the notice, confirm disabled', async () => {
     let opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: true, address: null, range: null, several: 2,
-      offers: [{ address: '10.77.0.2', range: '10.77.0.0/24' }, { address: '10.9.0.4', range: '10.9.0.0/24' }] }, pairedOver: [] })
+      offers: [{ address: '10.77.0.2', range: '10.77.0.0/24' }, { address: '10.9.0.4', range: '10.9.0.0/24' }] }, pairedOver: [], needsSetup: false, endsFor: [] })
     expect(dialogText()).toContain('2 VPNs are connected: choose the one your other AutoByteus nodes are on.')
     expect(confirmButton().disabled).toBe(true)
     const radio = document.querySelector<HTMLInputElement>('[data-testid="provider-switch-vpn-10.9.0.4"] input')!
@@ -186,7 +186,7 @@ describe('Provider switch dialog (UIS-005)', () => {
     expect(opened.switchTo).toHaveBeenCalledWith(OWN_VPN, '10.9.0.4')
     opened.wrapper.unmount()
 
-    opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: false, address: null, range: null, several: 0, offers: [] }, pairedOver: [] })
+    opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: false, address: null, range: null, several: 0, offers: [] }, pairedOver: [], needsSetup: false, endsFor: [] })
     expect(document.querySelector('[data-testid="provider-switch-no-vpn"]')?.textContent).toContain('Connect it first')
     expect(confirmButton().disabled).toBe(true)
     opened.wrapper.unmount()
@@ -199,20 +199,20 @@ describe('Provider switch dialog (UIS-005)', () => {
     windowNode.entryId = 'office'
     windowNode.nodeBaseUrl = 'http://100.88.20.20:8000'
     // Over Tailscale to Your VPN: the window reaches the node at its Tailscale address.
-    let opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] }, pairedOver: [] })
+    let opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] }, pairedOver: [], needsSetup: false, endsFor: [] })
     expect(document.querySelector('[data-testid="provider-switch-remote"]')?.textContent)
       .toContain('This window reaches Office Mac over Tailscale. If this computer isn’t on the same VPN, the window loses Office Mac after the switch.')
     opened.wrapper.unmount()
     // Over Your VPN back to Tailscale: an address in the VPN's range.
     nodeStore.nodes = [{ id: 'office', name: 'Office Mac', baseUrl: 'http://10.77.0.2:29695', nodeType: 'remote' }] as never
     windowNode.nodeBaseUrl = 'http://10.77.0.2:29695'
-    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [] }, TAILSCALE)
+    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [], needsSetup: false, endsFor: [] }, TAILSCALE)
     expect(document.querySelector('[data-testid="provider-switch-remote"]')?.textContent).toContain('This window reaches Office Mac over Your VPN.')
     opened.wrapper.unmount()
     // A window on a LAN address reaches the node either way: no warning.
     windowNode.nodeBaseUrl = 'http://192.168.2.40:29695'
     nodeStore.nodes = [{ id: 'office', name: 'Office Mac', baseUrl: 'http://192.168.2.40:29695', nodeType: 'remote' }] as never
-    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [] }, TAILSCALE)
+    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [], needsSetup: false, endsFor: [] }, TAILSCALE)
     expect(document.querySelector('[data-testid="provider-switch-remote"]')).toBeNull()
     opened.wrapper.unmount()
     windowNode.entryId = EMBEDDED_ENTRY_ID
@@ -221,7 +221,7 @@ describe('Provider switch dialog (UIS-005)', () => {
 
   it('VIS-043 back to Tailscale: "stops using Your VPN and goes back to Tailscale"', async () => {
     const { wrapper } = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] },
-      pairedOver: [{ nodeId: 'srv_sam', name: 'sams-pc' }] }, TAILSCALE)
+      pairedOver: [{ nodeId: 'srv_sam', name: 'sams-pc' }], needsSetup: false, endsFor: [] }, TAILSCALE)
     expect(dialogText()).toContain('Switch to Tailscale?')
     expect(dialogText()).toContain('stops using Your VPN and goes back to Tailscale.')
     expect(document.querySelector('[data-testid="provider-switch-paired"]')?.textContent).toContain('Paired over Your VPN: sams-pc.')

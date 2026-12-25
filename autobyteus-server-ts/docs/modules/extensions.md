@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 5)
+## The extension contract (versions 1 to 6)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -34,8 +34,14 @@ owner's own nodes, `ctx.sharesChanged`, `ctx.shortDir` for this role, the server
 `statusChanged` and failure `code`. All additions are optional fields. An older AutoByteus shows "Needs a newer
 AutoByteus".
 
-The current app supports extension contracts 1 to 5, but recognizes `provides: "computer-engine"` only from
-version 4 and `provides: "shared-file-system"` only from version 5. Below that version it reads the field as no role.
+**Version 6** (autobyteus-945) adds a [network the owner makes](#a-network-the-owner-makes-ownerrun) (`ownerRun`),
+where one of his computers is the server and the others join it: the status fields `needsSetup` and `removeWarning`,
+`ctx.privateNetwork.host` and `deviceRemoved`, the role's phone actions, and the page bridge's `openPage` and
+`saveFile`. All additions are optional fields. An older AutoByteus shows "Needs a newer AutoByteus".
+
+The current app supports extension contracts 1 to 6, but recognizes `provides: "computer-engine"` only from
+version 4, `provides: "shared-file-system"` only from version 5 and `ownerRun` only from version 6. Below that version
+it reads the field as absent.
 
 ### 1. `extension.json` (package root)
 
@@ -75,6 +81,7 @@ version 4 and `provides: "shared-file-system"` only from version 5. Below that v
 | `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`; not in a container: nothing can be mounted there). At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
+| `ownerRun` | version 6, optional, only with `provides: "private-network"`: `true` for a [network the owner makes](#a-network-the-owner-makes-ownerrun) (AutoByteus VPN). Any other value reads as absent |
 
 ### 2. The package
 
@@ -102,7 +109,9 @@ export default {
   start?(ctx: Context): Promise<void>,           // optional: at node start and when turned on (Install ends On)
   status(ctx: Context): Promise<{ ready: boolean; message: string;
     messageTranslations?: { [locale: string]: string };                               // version 5: the card's line
-    turnOffWarning?: { text: string; translations?: { [locale: string]: string } } }>, // version 5: asked before Off
+    turnOffWarning?: { text: string; translations?: { [locale: string]: string } };    // version 5: asked before Off
+    needsSetup?: boolean;                                                             // version 6: network providers
+    removeWarning?: { text: string; translations?: { [locale: string]: string } } }>,  // version 6: added to Remove
   stop(ctx: Context): Promise<void>,             // turned off, updated, removed, or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
   fromOwnNode?: { ask(...), open(...) },   // version 5, the shared-file-system role: below
@@ -110,7 +119,10 @@ export default {
 type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
   shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void> };
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
-type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null };
+type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
+  host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
+    localNetwork: { id: string; address: string } | null }>;
+  deviceRemoved(id: string): Promise<void> };                                       // version 6
 type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
 type HostVpn = { interface: string; address: string; range: string | null; acceptedRanges: string[] };
 ```
@@ -135,6 +147,37 @@ the node's process: a server part that blocks the event loop blocks the node, so
 starts. Everything it throws is contained to its own card.
 
 `turnOffWarning.text` may name the node as `{node}`; the desktop asks with it before turning the extension off.
+`removeWarning.text` is shown in the Remove dialog the same way. `status` is asked while the extension is off too, when
+none of its programs runs.
+
+`needsSetup` says the owner has not set the network up yet (no server started, none joined). While it is `true` the
+desktop shows the card as "Not set up", opens its page after Install, and switches to it without waiting for it.
+
+#### A network the owner makes (`ownerRun`)
+
+Version 6 (autobyteus-945). The provider's program joins a network of its own, like any overlay provider, but the owner
+makes that network himself: one computer is its **server**, the others join it, and phones connect to it with the
+WireGuard app. Its `status` adds, for this kind:
+
+- `range`: the network's addresses (CIDR), so that the app knows which addresses lie on it;
+- `server`: `{ name, here, port, devices }` of the network's server, or `null`; `here` is true on the server, and only
+  there does `devices` hold the names of the devices that have connected;
+- `problem`: `"portInUse"`, `"noAnswer"` or `null`: why it is not on.
+
+Its role actions, beside `status`, `machines` and `relay`:
+
+- `addPhone {device?}` → `{ device, qrText }` (a code for a new phone, or a new one for the phone `device`) or
+  `{ refused: "notServer" | "noAddress" }`;
+- `phones` → `[{ device, name, onNetwork }]`, the server's phones;
+- `namePhone {device, name}`.
+
+`ctx.privateNetwork.host()` is what the node knows about the computer: its name, whether the node runs in a container,
+whether it runs in the Windows app (in WSL, in either network mode), and the local network it is on (`id`, empty when
+it cannot be told, and this computer's `address` there; `null` in a container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
+a phone paired over it loses its access. Both are for the extension's own network only.
+
+A visible owner-run network is one only the owner's devices are on, so "Visible on my private network" has its own
+stored value for it, on by default ([private_network.md](./private_network.md#a-network-the-owner-makes)).
 
 #### The role `computer-engine`
 
@@ -237,11 +280,17 @@ page → AutoByteus   { "openUrl": "https://…" }                     (no reply
 page → AutoByteus   { "id": "8", "pickFolder": true }              (autobyteus-834)
 AutoByteus → page   { "id": "8", "ok": true, "output": { "path": "/Users/me/projects" } }   (path null when closed)
 page → AutoByteus   { "statusChanged": true }                      (no reply; autobyteus-834: the card reads the list now)
+page → AutoByteus   { "openPage": "phoneSetup" }                   (no reply; version 6, autobyteus-945)
+page → AutoByteus   { "saveFile": { "fileName": "tablet.conf", "content": "…" } }   (no reply; version 6)
 ```
 
 A failed answer also carries `code`, as the node gave it (`EXTENSION_OFF`; `ACTION_FAILED` when none).
 `ownComputer` is true in the computer's own desktop window; `nodeName` is the name of the window's node. `pickFolder`
 opens the system's folder window and is refused (`NOT_OWN_COMPUTER`) unless `ownComputer`.
+
+`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`; `device`, with `phoneSetup`, asks
+Phone Setup for a new code for that phone. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
+name and at most 64 KB; anything else is ignored. The content is a secret and is never logged.
 
 `openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
 its main process (`shell.openExternal`, IPC `extension-page:open-url`), a browser window with
@@ -258,7 +307,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), and its `messageTranslations` and `turnOffWarning` (autobyteus-834) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -305,7 +354,9 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
   it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each), and so does a part
-  that is installing (autobyteus-770).
+  that is installing (autobyteus-770). The node answers before it gets to them, so until it has tried, an extension
+  that is on is listed as `starting`: the `vpn` command waits for that instead of asking a part that was never started
+  (`services/extension-starts.ts`, autobyteus-945).
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
@@ -392,6 +443,18 @@ with the facts of the VPN last used, for its page) and answers `status`, `useNet
 `ctx.hostNetwork`. Core does admission, discovery, pairing and the access code's address itself
 ([private_network.md](./private_network.md#routed-providers-your-vpn)). Its page shows this computer's address, network
 and interface on the VPN, the other connected VPNs, and Stop using.
+
+## AutoByteus VPN (`private-network-autobyteus`)
+
+Offered on every node, contract version 6, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
+network the owner runs on his own computer, with no account and no service of anyone else. Its server part installs the
+program `autobyteus-vpn` (`AutoByteus/autobyteus-tailscale`, `cmd/autobyteus-vpn`: WireGuard in userspace; pinned by
+each archive's SHA-256) and runs it from `start` with `ctx.privateNetwork`. The program keeps the network's keys in
+`ctx.dir/state`; the server part never reads them. It tells the program this computer's facts (`host()`) at start,
+every 60 s and before the owner starts the VPN or changes its address, and calls `deviceRemoved` when a device is
+removed. It keeps `ctx.dir/last-known.json` so that the card and the warnings can name the server and its devices while
+the extension is off. Its page starts the VPN or joins one with a code, adds computers, makes a WireGuard file for
+another device, removes devices and changes the server's address. Phones are added from Phone Setup.
 
 ## Shared File System (`shared-file-system`)
 

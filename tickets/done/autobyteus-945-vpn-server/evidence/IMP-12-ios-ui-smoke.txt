@@ -1,0 +1,24 @@
+Check: IMP-12 — iPhone UI smoke on the simulator (all UI tests, fake node, the new one-tap test included), and the rendered states
+Command: IOS_SIMULATOR_NAME=<own simulator> AUTOBYTEUS_FAKE_NODE_PORT=29877 autobyteus-ios/scripts/ios-simulator-smoke.sh <fresh folder>
+Commit: workspace 5ea971deba
+Environment: macOS 26.7.5 arm64, Xcode 26.1.1 (17B100), own simulator (iPhone 17, iOS 26.1), erased before the run; fake node on 127.0.0.1, not a product node
+Stand-in: the simulator shares the Mac's network and has no 10.94.0.x address, so the Debug build's AUTOBYTEUS_UI_TEST_VPN_NODE gives the app that address and the fake node's origin. The interface read itself ran only in the core tests.
+Screenshots: IMP-12-found.png, IMP-12-paired-page.png (the fake node page), IMP-12-with-saved-node.png (from the UI test);
+  IMP-12-looking.png, IMP-12-long-name.png, IMP-12-no-vpn.png (by hand, `simctl io screenshot`, same sources, a loopback server answering after 2.5 s; no-vpn without the stand-in)
+Also run at these sources: python3 autobyteus-ios/scripts/ios-release-contract-check.py -> "iOS release contract checks passed."
+
+AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes passed
+AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker passed
+AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent passed
+DemoUITests testAKeptShareIsUsedOnce passed
+DemoUITests testFirstScreen passed
+DemoUITests testScanningTheDemoCodeOpensTheDemo passed
+DemoUITests testTheDemoLinkOpensTheDemo passed
+DemoUITests testTheDemoOpensATeamAMemberAndAnOrg passed
+DemoUITests testTheDemoWebViewBlocksTheNetwork passed
+DemoUITests testTryDemoThenLeaveDemoThenColdLaunch passed
+	 Executed 10 tests, with 0 failures (0 unexpected) in 163.777 (163.785) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 163.777 (163.787) seconds
+** TEST SUCCEEDED **
+Smoke UI tests: executed and passed without skips
+exit=0

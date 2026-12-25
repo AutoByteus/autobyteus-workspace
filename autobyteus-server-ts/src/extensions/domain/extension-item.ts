@@ -1,5 +1,5 @@
 import type { SignedListStatus } from "../../distribution/signed-list.js";
-import type { ExtensionNetworkKind, ExtensionRole, ExtensionTranslations } from "./extension-description.js";
+import type { ExtensionDescription, ExtensionNetworkKind, ExtensionRole, ExtensionTranslations } from "./extension-description.js";
 
 /**
  * What a node answers about its extensions (extension-contract.md §6; the exact payload is design-spec.md, Data
@@ -20,7 +20,7 @@ export type ExtensionProgress = Readonly<{ message: string; percent: number | nu
 /** A text of a part's `status()` in other languages: `{ "<locale>": text }` (contract 5). */
 export type ExtensionTextTranslations = Readonly<Record<string, string>>;
 
-/** What stops when the extension is turned off (contract 5); `{node}` in a text stands for the node's name. */
+/** What stops when the extension is turned off (contract 5) or removed (contract 6); `{node}` stands for the node's name. */
 export type ExtensionTurnOffWarning = Readonly<{ text: string; translations: ExtensionTextTranslations | null }>;
 
 /** This extension's last failed Update (autobyteus-808 C-J): the version it tried, and the error's own text. */
@@ -37,6 +37,8 @@ export type ExtensionItem = Readonly<{
   provides: ExtensionRole | null;
   /** A network provider's kind (autobyteus-736): `routed` (uses the computer's own VPN), else `null` (overlay, or no role). */
   networkKind: ExtensionNetworkKind | null;
+  /** A network the owner makes in the extension's settings (contract 6). */
+  ownerRun: boolean;
   state: ExtensionState;
   /** The catalog's version; `null` when no verified catalog lists the extension. */
   catalogVersion: string | null;
@@ -56,6 +58,10 @@ export type ExtensionItem = Readonly<{
   messageTranslations: ExtensionTextTranslations | null;
   /** The server part's warning for turning it off; `null` when nothing stops. */
   turnOffWarning: ExtensionTurnOffWarning | null;
+  /** The network is not set up yet (contract 6, installed only). */
+  needsSetup: boolean;
+  /** The server part's warning for removing it, instead of the general one (contract 6). */
+  removeWarning: ExtensionTurnOffWarning | null;
   /** The last failed Update, until an Update starts or the extension is removed (installed only; C-J). */
   updateFailure: ExtensionUpdateFailure | null;
   /** The server part's `start()` is running now. */
@@ -72,3 +78,35 @@ export type ExtensionList = Readonly<{
   platform: string;
   extensions: readonly ExtensionItem[];
 }>;
+
+/**
+ * An item before anything is known about its state: what it is (from the installed package, else the catalog entry) and
+ * every state field empty. The manager fills in what its state names.
+ */
+export const blankExtensionItem = (id: string, shown: ExtensionDescription | null, versions: Readonly<{
+  catalog: string | null; installed: string | null;
+}>): Omit<ExtensionItem, "state"> => ({
+  id,
+  name: shown?.name ?? id,
+  description: shown?.description ?? "",
+  translations: shown?.translations ?? null,
+  platforms: shown?.platforms ?? [],
+  provides: shown?.provides ?? null,
+  networkKind: shown?.networkKind ?? null,
+  ownerRun: shown?.ownerRun ?? false,
+  catalogVersion: versions.catalog,
+  notAvailableReason: null,
+  progress: null,
+  installedVersion: versions.installed,
+  enabled: null,
+  ready: null,
+  message: null,
+  messageTranslations: null,
+  turnOffWarning: null,
+  needsSetup: false,
+  removeWarning: null,
+  updateFailure: null,
+  starting: false,
+  update: null,
+  failureMessage: null,
+});

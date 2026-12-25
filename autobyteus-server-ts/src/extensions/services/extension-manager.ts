@@ -5,10 +5,13 @@ import type { SignedList } from "../../distribution/signed-list.js";
 import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate, ExtensionUpdateFailure } from "../domain/extension-item.js";
+import {
+  blankExtensionItem, type ExtensionItem, type ExtensionList, type ExtensionProgress, type ExtensionUpdate, type ExtensionUpdateFailure,
+} from "../domain/extension-item.js";
 import { withLeftover, type ExtensionPackageInstaller, type PackageSwap } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
 import { ExtensionCalls } from "./extension-calls.js";
+import { ExtensionStarts } from "./extension-starts.js";
 import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
 import {
   SERVER_PART_STOP_TIMEOUT_MS,
@@ -52,14 +55,11 @@ export class ExtensionManager {
   private readonly operations = new Map<string, Operation>();
   private readonly installFailures = new Map<string, string>();
   private readonly updateFailures = new Map<string, ExtensionUpdateFailure>();
-  private readonly startFailures = new Map<string, string>();
-  /** A running `start()`; a later on/off or update replaces or deletes its token, so its late result is ignored. */
-  private readonly startTokens = new Map<string, number>();
   private readonly loaded = new Map<string, Promise<LoadedServerPart>>();
   /** The staged part whose `install(ctx)` runs now (autobyteus-770 MP-1): the node's stop stops it too. */
   private readonly installingParts = new Map<string, LoadedServerPart>();
   private readonly warned = new Set<string>();
-  private startCounter = 0;
+  private readonly starts: ExtensionStarts;
   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
   private readonly stopping = new ExtensionStoppingListeners();
   readonly calls: ExtensionCalls;
@@ -72,6 +72,7 @@ export class ExtensionManager {
       loadedPart: (id) => this.loadedPart(id),
       log: deps.log,
     });
+    this.starts = new ExtensionStarts({ loadedPart: (id) => this.loadedPart(id), log: deps.log });
   }
 
   /** Told after an extension was removed, with the description it had and whether it was on (autobyteus-736 REQ-008). */
@@ -173,7 +174,7 @@ export class ExtensionManager {
         this.removing.delete(id);
         this.installFailures.delete(id);
         this.updateFailures.delete(id);
-        this.startFailures.delete(id);
+        this.starts.clearFailure(id);
         this.warned.forEach((key) => { if (key.startsWith(`${id}\n`)) this.warned.delete(key); });
       }
     }, false);
@@ -191,13 +192,13 @@ export class ExtensionManager {
       const holder = enabled ? await this.otherProviderOf(id) : null;
       if (holder) throw new ExtensionError("EXTENSION_ROLE_TAKEN", `${holder} already provides this on this node: turn it off first.`);
       await this.deps.store.update((states) => { states[id] = { enabled }; });
-      this.startFailures.delete(id);
+      this.starts.clearFailure(id);
       this.deps.log.append(id, enabled ? "turned on" : "turned off");
       if (enabled) {
-        this.startInBackground(id);
+        this.starts.start(id);
         return;
       }
-      this.startTokens.delete(id);
+      this.starts.cancel(id);
       const part = await this.loadedPart(id).catch(() => null);
       await this.tellStopping(id);
       await part?.stop().catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
@@ -273,11 +274,15 @@ export class ExtensionManager {
    * that is on starts, each in the background (DS-006).
    */
   async startEnabled(): Promise<void> {
-    await sweepUnfinishedInstalls(this.deps, (id, step) => this.reserve(id, step, false));
-    const states = await this.deps.store.read();
-    for (const id of await this.deps.store.packagedIds()) {
-      if (states[id]?.enabled === true && (await this.readInstalled(id)).kind === "readable") this.startInBackground(id);
-    }
+    await this.starts.startThoseOn(async () => {
+      await sweepUnfinishedInstalls(this.deps, (id, step) => this.reserve(id, step, false));
+      const states = await this.deps.store.read();
+      const on: string[] = [];
+      for (const id of await this.deps.store.packagedIds()) {
+        if (states[id]?.enabled === true && (await this.readInstalled(id)).kind === "readable") on.push(id);
+      }
+      return on;
+    });
   }
 
   /**
@@ -285,7 +290,7 @@ export class ExtensionManager {
    * then waits until every log line is written.
    */
   async stopAll(): Promise<void> {
-    this.startTokens.clear();
+    this.starts.cancelAll();
     const parts = [...this.loaded.entries()];
     this.loaded.clear();
     const installing = [...this.installingParts.entries()];
@@ -307,28 +312,9 @@ export class ExtensionManager {
   private async itemOf(id: string, entry: ExtensionCatalogEntry | null, states: ExtensionStates): Promise<ExtensionItem | null> {
     const installed = await this.readInstalled(id);
     const shown = installed.kind === "readable" ? installed.description : entry;
-    const base = {
-      id,
-      name: shown?.name ?? id,
-      description: shown?.description ?? "",
-      translations: shown?.translations ?? null,
-      platforms: shown?.platforms ?? [],
-      provides: shown?.provides ?? null,
-      networkKind: shown?.networkKind ?? null,
-      catalogVersion: entry?.version ?? null,
-      notAvailableReason: null,
-      progress: null,
-      installedVersion: installed.kind === "readable" ? installed.description.version : null,
-      enabled: null,
-      ready: null,
-      message: null,
-      messageTranslations: null,
-      turnOffWarning: null,
-      updateFailure: null,
-      starting: false,
-      update: null,
-      failureMessage: null,
-    } as const;
+    const base = blankExtensionItem(id, shown, {
+      catalog: entry?.version ?? null, installed: installed.kind === "readable" ? installed.description.version : null,
+    });
     const operation = this.operations.get(id);
     if (operation) return { ...base, state: operation.kind === "install" ? "installing" : "updating", progress: operation.progress };
     const installFailure = this.installFailures.get(id);
@@ -351,7 +337,7 @@ export class ExtensionManager {
       return this.failed(base, states, errorMessage(error));
     }
     const updateFailure = this.updateFailures.get(id) ?? null;
-    const failure = updateFailure ? `Update to ${updateFailure.version} failed: ${updateFailure.message}` : this.startFailures.get(id) ?? null;
+    const failure = updateFailure ? `Update to ${updateFailure.version} failed: ${updateFailure.message}` : this.starts.failureOf(id);
     return {
       ...base,
       state: "installed",
@@ -360,8 +346,10 @@ export class ExtensionManager {
       message: failure ?? status.message,
       messageTranslations: failure ? null : status.messageTranslations,
       turnOffWarning: status.turnOffWarning,
+      needsSetup: status.needsSetup,
+      removeWarning: status.removeWarning,
       updateFailure,
-      starting: this.startTokens.has(id),
+      starting: this.starts.isStarting(id, states[id]?.enabled === true),
       update: this.updateOf(installed.description, entry),
     };
   }
@@ -439,7 +427,7 @@ export class ExtensionManager {
       this.operations.delete(id);
       this.busy.delete(id);
     }
-    if (installed) this.startInBackground(id);
+    if (installed) this.starts.start(id);
   }
 
   private async runUpdate(entry: ExtensionCatalogEntry): Promise<void> {
@@ -447,7 +435,7 @@ export class ExtensionManager {
     const staged = this.deps.store.stagedPackageDir(id);
     let stopped = true;
     try {
-      this.startTokens.delete(id);
+      this.starts.cancel(id);
       stopped = await this.unload(id);
       // The installed version stays, and its part loaded, not started again (DS-004 step 5): a later attempt stops it.
       if (!stopped) throw new ExtensionError("EXTENSION_STOP_FAILED", `${entry.name} could not be stopped`);
@@ -462,7 +450,7 @@ export class ExtensionManager {
       this.operations.delete(id);
       this.busy.delete(id);
     }
-    if (stopped && (await this.deps.store.read())[id]?.enabled === true) this.startInBackground(id);
+    if (stopped && (await this.deps.store.read())[id]?.enabled === true) this.starts.start(id);
   }
 
   /** Download and check into `package.new/`, the extension's own `install(ctx)` from there with progress, then publish. */
@@ -483,30 +471,6 @@ export class ExtensionManager {
     return this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
   }
 
-  private startInBackground(id: string): void {
-    const token = ++this.startCounter;
-    this.startTokens.set(id, token);
-    this.startFailures.delete(id);
-    const current = () => this.startTokens.get(id) === token;
-    void (async () => {
-      try {
-        const part = await this.loadedPart(id);
-        // Turned off, removed, updated or stopped while the part loaded: its stop may already have run, so it is not
-        // started after it (autobyteus-661 T-4 CR-001).
-        if (!current() || !part.hasStart) return;
-        this.deps.log.append(id, "start: starting");
-        await part.start();
-        if (current()) this.deps.log.append(id, "start: started");
-      } catch (error) {
-        if (!current()) return;
-        this.startFailures.set(id, `Could not start: ${errorMessage(error)}`);
-        this.deps.log.append(id, `start failed: ${errorMessage(error)}`);
-      } finally {
-        if (current()) this.startTokens.delete(id);
-      }
-    })();
-  }
-
   private loadedPart(id: string): Promise<LoadedServerPart> {
     let loading = this.loaded.get(id);
     if (!loading) {
@@ -523,7 +487,7 @@ export class ExtensionManager {
    * anew. `false` when its stop failed or ran over the bound: the part then stays loaded (DS-004 step 5).
    */
   private async unload(id: string): Promise<boolean> {
-    this.startTokens.delete(id);
+    this.starts.cancel(id);
     const part = await this.loaded.get(id)?.catch(() => null);
     if (part) await this.tellStopping(id);
     const stopped = !part || await part.stop(SERVER_PART_STOP_TIMEOUT_MS)

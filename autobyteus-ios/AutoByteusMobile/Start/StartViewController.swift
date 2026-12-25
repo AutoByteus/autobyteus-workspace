@@ -4,7 +4,8 @@ import UIKit
 /// The app's start screen (autobyteus-279 UIS-001, VIS-001/002/030/032; a port of Android's `StartScreen`): the hero on
 /// first launch or "Your nodes", "Other ways to connect" (Type an address, Paste a link), and the bottom bar with Scan and,
 /// under it, Try demo. With a back arrow and the open node marked, it is the Switch node list. On iPad it is one centered
-/// 448 pt column.
+/// 448 pt column. While the phone is on a VPN, the computer that has just added it is offered above all that
+/// (autobyteus-945).
 final class StartViewController: UIViewController {
     struct Callbacks {
         let onOpenNode: (SavedNodeEntry) -> Void
@@ -15,6 +16,8 @@ final class StartViewController: UIViewController {
         let onTryDemo: () -> Void
         /// Switch node only: back to the open page.
         let onBack: () -> Void
+        /// The computer offered on the VPN, under the name it was offered with.
+        let onConnectAdded: (String) -> Void
     }
 
     private let entries: [SavedNodeEntry]
@@ -26,6 +29,11 @@ final class StartViewController: UIViewController {
     private let otherWaysOptions = UIStackView()
     private let otherWaysChevron = ShellUI.symbol("chevron.down", size: 14, color: ShellColors.slate400, weight: .semibold)
     private let otherWaysToggle = UIControl()
+    private var addedNode: AddedNodeState = .nothing
+    /// What is above the saved nodes: the first-launch text, or the computer offered on the VPN.
+    private let top = UIStackView()
+    private var nodesHeading: UIView?
+    private let bottomBar = UIStackView()
 
     init(entries: [SavedNodeEntry], currentEntryID: String? = nil, switchMode: Bool = false, callbacks: Callbacks) {
         self.entries = entries
@@ -45,6 +53,13 @@ final class StartViewController: UIViewController {
         let column = UIStackView(arrangedSubviews: [header(), ShellUI.divider(), scrollArea(), ShellUI.divider(), footer()])
         column.axis = .vertical
         ShellUI.centeredColumn(column, in: view)
+        renderAddedNode()
+    }
+
+    /// Changes only what the VPN decides, so an open sheet stays.
+    func showAddedNode(_ state: AddedNodeState) {
+        addedNode = state
+        if isViewLoaded { renderAddedNode() }
     }
 
     /// A saved node's state, as the coordinator's checks answer.
@@ -80,20 +95,12 @@ final class StartViewController: UIViewController {
     private func scrollArea() -> UIView {
         let list = UIStackView()
         list.axis = .vertical
-        if entries.isEmpty {
-            list.addArrangedSubview(hero())
-        } else {
-            if !switchMode {
-                let heading = ShellUI.label("YOUR NODES", size: 12, color: ShellColors.slate500, weight: .semibold)
-                let wrapper = UIView()
-                heading.translatesAutoresizingMaskIntoConstraints = false
-                wrapper.addSubview(heading)
-                NSLayoutConstraint.activate([
-                    heading.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor, constant: 16), heading.topAnchor.constraint(equalTo: wrapper.topAnchor, constant: 20),
-                    heading.bottomAnchor.constraint(equalTo: wrapper.bottomAnchor, constant: -4),
-                ])
-                list.addArrangedSubview(wrapper)
-            }
+        top.axis = .vertical
+        list.addArrangedSubview(top)
+        if !entries.isEmpty {
+            let heading = sectionTitle("YOUR NODES")
+            nodesHeading = heading
+            list.addArrangedSubview(heading)
             for entry in entries {
                 let row = NodeRowView(
                     entry: entry,
@@ -121,25 +128,46 @@ final class StartViewController: UIViewController {
         return scroll
     }
 
-    /// First launch: the QR badge, "Scan the QR code on your computer" and where the desktop shows it (Android's copy:
-    /// the desktop's button is "Show QR code", DEC-024).
+    /// The centred block of a phone without saved nodes: what to do (the QR badge and where the desktop shows the code;
+    /// Android's copy, DEC-024), the look on the VPN, or the computer found there.
     private func hero() -> UIView {
         let badge = UIView()
         badge.backgroundColor = ShellColors.blue50
         badge.layer.cornerRadius = 16
-        let icon = ShellUI.symbol("qrcode", size: 34, color: ShellColors.blue600)
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        badge.addSubview(icon)
+        let mark: UIView
+        let heading: String
+        var detail: String?
+        switch addedNode {
+        case .nothing:
+            mark = ShellUI.symbol("qrcode", size: 34, color: ShellColors.blue600)
+            heading = "Scan the QR code on your computer"
+            detail = "On your computer, open Nodes › Phone Setup and press Show QR code."
+        case .looking:
+            let spinner = UIActivityIndicatorView(style: .large)
+            spinner.color = ShellColors.blue600
+            spinner.startAnimating()
+            mark = spinner
+            heading = "Looking for your computer on the VPN…"
+        case .found(let name):
+            mark = ShellUI.symbol("desktopcomputer", size: 34, color: ShellColors.blue600)
+            heading = "\(name) is on your VPN"
+            detail = "Connect only if this is your computer."
+        }
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        badge.addSubview(mark)
         badge.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             badge.widthAnchor.constraint(equalToConstant: 72), badge.heightAnchor.constraint(equalToConstant: 72),
-            icon.centerXAnchor.constraint(equalTo: badge.centerXAnchor), icon.centerYAnchor.constraint(equalTo: badge.centerYAnchor),
+            mark.centerXAnchor.constraint(equalTo: badge.centerXAnchor), mark.centerYAnchor.constraint(equalTo: badge.centerYAnchor),
         ])
-        let title = ShellUI.label("Scan the QR code on your computer", size: 22, weight: .bold)
+        let title = ShellUI.label(heading, size: 22, weight: .bold)
         title.textAlignment = .center
-        let body = ShellUI.label("On your computer, open Nodes › Phone Setup and press Show QR code.", size: 15, color: ShellColors.slate500)
-        body.textAlignment = .center
-        let stack = UIStackView(arrangedSubviews: [badge, title, body])
+        let stack = UIStackView(arrangedSubviews: [badge, title])
+        if let detail {
+            let body = ShellUI.label(detail, size: 15, color: ShellColors.slate500)
+            body.textAlignment = .center
+            stack.addArrangedSubview(body)
+        }
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 8
@@ -148,6 +176,89 @@ final class StartViewController: UIViewController {
         stack.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 80, leading: 32, bottom: 0, trailing: 32)
         stack.accessibilityIdentifier = "start.hero"
         return stack
+    }
+
+    private func sectionTitle(_ text: String) -> UIView {
+        let label = ShellUI.label(text, size: 12, color: ShellColors.slate500, weight: .semibold)
+        let wrapper = UIView()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        wrapper.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor, constant: 16), label.topAnchor.constraint(equalTo: wrapper.topAnchor, constant: 20),
+            label.bottomAnchor.constraint(equalTo: wrapper.bottomAnchor, constant: -4),
+        ])
+        return wrapper
+    }
+
+    /// "Home Mac   Connect": the computer offered on the VPN, above the saved nodes. One tap connects.
+    private func foundRow(_ name: String) -> UIView {
+        let avatar = UIView()
+        avatar.backgroundColor = ShellColors.slate100
+        avatar.layer.cornerRadius = 20
+        let computer = ShellUI.symbol("desktopcomputer", size: 18, color: ShellColors.slate600)
+        computer.translatesAutoresizingMaskIntoConstraints = false
+        avatar.addSubview(computer)
+        let title = ShellUI.label(name, size: 16, weight: .semibold, lines: 1)
+        title.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let action = ShellUI.label("Connect", size: 15, color: ShellColors.blue700, weight: .semibold, lines: 1)
+        action.setContentHuggingPriority(.required, for: .horizontal)
+        action.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let row = UIStackView(arrangedSubviews: [avatar, title, action])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        row.isUserInteractionEnabled = false
+        row.translatesAutoresizingMaskIntoConstraints = false
+        let control = UIControl()
+        control.addSubview(row)
+        NSLayoutConstraint.activate([
+            control.heightAnchor.constraint(greaterThanOrEqualToConstant: 64),
+            avatar.widthAnchor.constraint(equalToConstant: 40), avatar.heightAnchor.constraint(equalToConstant: 40),
+            computer.centerXAnchor.constraint(equalTo: avatar.centerXAnchor), computer.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
+            row.leadingAnchor.constraint(equalTo: control.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: control.trailingAnchor, constant: -16),
+            row.centerYAnchor.constraint(equalTo: control.centerYAnchor),
+        ])
+        control.isAccessibilityElement = true
+        control.accessibilityTraits = .button
+        control.accessibilityLabel = "Connect to \(name), found on your VPN"
+        control.accessibilityIdentifier = "start.foundRow"
+        control.addAction(UIAction { [callbacks] _ in callbacks.onConnectAdded(name) }, for: .touchUpInside)
+        return control
+    }
+
+    private func renderAddedNode() {
+        var found: String?
+        if case .found(let name) = addedNode { found = name }
+        for view in top.arrangedSubviews + bottomBar.arrangedSubviews { view.removeFromSuperview() }
+        if entries.isEmpty {
+            top.addArrangedSubview(hero())
+        } else if let found {
+            top.addArrangedSubview(sectionTitle("FOUND ON YOUR VPN"))
+            top.addArrangedSubview(foundRow(found))
+            top.addArrangedSubview(ShellUI.divider())
+        }
+        // The Switch node list names its nodes only when something else stands above them.
+        nodesHeading?.isHidden = switchMode && found == nil
+
+        if entries.isEmpty, let found {
+            let connect = ShellUI.primaryButton("Connect to \(found)") { [callbacks] in callbacks.onConnectAdded(found) }
+            connect.accessibilityIdentifier = "start.connectAdded"
+            let scan = ShellUI.textButton("Scan a code instead", action: callbacks.onScan)
+            scan.accessibilityIdentifier = "start.scanInstead"
+            bottomBar.addArrangedSubview(connect)
+            bottomBar.addArrangedSubview(scan)
+            return
+        }
+        let scan = ShellUI.primaryButton("Scan", symbol: "qrcode", action: callbacks.onScan)
+        scan.accessibilityIdentifier = "start.scan"
+        bottomBar.addArrangedSubview(scan)
+        if !switchMode {
+            let demo = ShellUI.textButton("Try demo", action: callbacks.onTryDemo)
+            demo.accessibilityIdentifier = "start.tryDemo"
+            bottomBar.addArrangedSubview(demo)
+        }
     }
 
     private func otherWays(topMargin: CGFloat) -> UIView {
@@ -222,20 +333,13 @@ final class StartViewController: UIViewController {
         return control
     }
 
-    /// The bottom bar: Scan, then (outside Switch node) Try demo under it, in both states (REQ-001).
+    /// The bottom bar: Scan, then (outside Switch node) Try demo under it, in both states (REQ-001); for a computer found
+    /// on the VPN by a phone without saved nodes, Connect and Scan a code instead. Filled by `renderAddedNode`.
     private func footer() -> UIView {
-        let scan = ShellUI.primaryButton("Scan", symbol: "qrcode", action: callbacks.onScan)
-        scan.accessibilityIdentifier = "start.scan"
-        let stack = UIStackView(arrangedSubviews: [scan])
-        stack.axis = .vertical
-        stack.spacing = 4
-        stack.isLayoutMarginsRelativeArrangement = true
-        stack.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 8, trailing: 16)
-        if !switchMode {
-            let demo = ShellUI.textButton("Try demo", action: callbacks.onTryDemo)
-            demo.accessibilityIdentifier = "start.tryDemo"
-            stack.addArrangedSubview(demo)
-        }
-        return stack
+        bottomBar.axis = .vertical
+        bottomBar.spacing = 4
+        bottomBar.isLayoutMarginsRelativeArrangement = true
+        bottomBar.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 8, trailing: 16)
+        return bottomBar
     }
 }

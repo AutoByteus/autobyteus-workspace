@@ -6,8 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Toast
+import org.autobyteus.mobile.connection.AddedNodeFinder
 import org.autobyteus.mobile.connection.CantReachReason
 import org.autobyteus.mobile.connection.ConnectionDiagnostic
 import org.autobyteus.mobile.connection.ConnectionDiagnosticMapper
@@ -15,6 +18,7 @@ import org.autobyteus.mobile.connection.ConnectionValidator
 import org.autobyteus.mobile.connection.SavedNodeEntry
 import org.autobyteus.mobile.connection.SavedNodeStore
 import org.autobyteus.mobile.datamigrations.SavedNodeEntryKeysMigration
+import org.autobyteus.mobile.shell.AddedNodeOffer
 import org.autobyteus.mobile.shell.AndroidExternalActions
 import org.autobyteus.mobile.shell.ConnectionInputResolver
 import org.autobyteus.mobile.shell.EntryForm
@@ -55,6 +59,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     private lateinit var savedNodeStore: SavedNodeStore
     private lateinit var flow: NodeConnectionFlow
     private lateinit var reachability: NodeReachability
+    private lateinit var addedNodes: AddedNodeOffer
     private lateinit var externalActions: AndroidExternalActions
     private var foreground = false
     private val voice by lazy {
@@ -76,6 +81,8 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     /** An in-page player's full screen (autobyteus-574 D-6), over the same controller. */
     private lateinit var mediaFullScreen: WebMediaFullScreen
     private val checks = Executors.newFixedThreadPool(4)
+    /** Its own threads: a look must not wait behind the saved nodes' checks. */
+    private val lookups = Executors.newCachedThreadPool()
     private val mainThread = Executor { runOnUiThread(it) }
 
     private var screen = Screen.Start
@@ -96,6 +103,8 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         val validator = ConnectionValidator()
         flow = NodeConnectionFlow(savedNodeStore, validator, ConnectionInputResolver(), checks, mainThread, this)
         reachability = NodeReachability(validator, checks, mainThread)
+        val timer = Handler(Looper.getMainLooper())
+        addedNodes = AddedNodeOffer(AddedNodeFinder(), lookups, mainThread) { delay, action -> timer.postDelayed(action, delay) }
         externalActions = AndroidExternalActions(this)
         ui = ShellUi(this)
         startScreen = StartScreen(ui)
@@ -143,6 +152,12 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     override fun onResume() {
         super.onResume()
         if (screen == Screen.Scan) scanScreen.resume()
+    }
+
+    /** Back from another app, such as WireGuard, where the VPN was just switched on (autobyteus-945). */
+    override fun onRestart() {
+        super.onRestart()
+        if (isListShown()) lookForAddedNode()
     }
 
     override fun onStart() {
@@ -196,10 +211,12 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
 
     override fun onDestroy() {
         reachability.cancel()
+        addedNodes.cancel()
         scanScreen.close()
         destroyWebHost()
         downloadsSaver.close()
         checks.shutdownNow()
+        lookups.shutdownNow()
         super.onDestroy()
     }
 
@@ -319,9 +336,21 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
                 onTypeAddress = { openTypeAddressSheet("") },
                 onPasteLink = ::pasteLink,
                 onBack = ::showPage,
+                onConnectAdded = ::connectAddedNode,
             ),
         ))
         reachability.start(entries, startScreen::setReachability)
+        lookForAddedNode()
+    }
+
+    private fun isListShown(): Boolean = screen == Screen.Start || screen == Screen.SwitchList
+
+    private fun lookForAddedNode() = addedNodes.look(startScreen::showAddedNode)
+
+    /** The tap on the computer found on the VPN: its pairing link, then what a scanned code does. */
+    private fun connectAddedNode(name: String) {
+        showConnecting(name)
+        addedNodes.connect { link -> if (link == null) showList() else flow.connect(link, EntryForm.Scan) }
     }
 
     private fun openTypeAddressSheet(prefill: String) {
@@ -371,6 +400,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
 
     private fun cancelConnecting() {
         flow.cancel()
+        addedNodes.cancel()
         if (currentWebHost != null && screen == Screen.Connecting && !isPageSaved()) closePage()
         showList()
     }
@@ -450,7 +480,10 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     }
 
     private fun leaveCurrentScreen(next: Screen) {
-        if (screen == Screen.Start || screen == Screen.SwitchList) reachability.cancel()
+        if (isListShown()) {
+            reachability.cancel()
+            addedNodes.cancel()
+        }
         if (screen == Screen.Scan && next != Screen.Scan) scanScreen.close()
         screen = next
     }

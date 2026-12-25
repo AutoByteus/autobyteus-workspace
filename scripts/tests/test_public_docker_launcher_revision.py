@@ -61,13 +61,13 @@ class PublicDockerLauncherRevisionTest(unittest.TestCase):
     def test_upgrade_and_status_print_one_line_when_a_newer_launcher_is_published(self) -> None:
         # update: test_public_docker_launcher_update.py (it needs the fake starter).
         with fake_docker_environment() as env:
-            publish(env, 2)
+            publish(env, 3)
             for args in (("status",), ("upgrade", "--all")):
                 with self.subTest(args=args):
                     output = run_launcher(env, *args).stdout
                     lines = [line for line in output.splitlines() if NOTICE in line]
                     self.assertEqual(1, len(lines), output)
-                    self.assertIn("(revision 2; this one is 1)", lines[0])
+                    self.assertIn("(revision 3; this one is 2)", lines[0])
                     self.assertIn(f"Reinstall it: curl -fsSL {env['AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE']}/autobyteus-docker.sh | bash -s -- install", lines[0])
             # Other commands never read it.
             self.assertNotIn(NOTICE, run_launcher(env, "storage").stdout)

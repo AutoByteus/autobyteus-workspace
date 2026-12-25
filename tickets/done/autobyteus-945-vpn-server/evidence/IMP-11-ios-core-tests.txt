@@ -1,0 +1,24 @@
+Check: IMP-11 — iPhone core unit tests, with the look for the computer that added the phone
+Command: xcodebuild -project AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination id=<own simulator> -only-testing:AutoByteusMobileCoreTests test
+Commit: workspace 5ea971deba (clean under autobyteus-ios)
+Environment: macOS 26.7.5 arm64, Xcode 26.1.1 (17B100), own simulator (iPhone 17, iOS 26.1)
+Date: 2026-12-24
+
+	 Executed 106 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.112 (17.226) seconds
+** TEST SUCCEEDED **
+Test Suite 'AddedNodeFinderTests' passed at 2026-12-24 13:55:22.937.
+Test Suite 'AddedNodeOfferTests' passed at 2026-12-24 13:55:23.325.
+--- cases of the two new suites ---
+AddedNodeFinderTests testANodeThatNoLongerOffersThePhoneGivesNoLink passed
+AddedNodeFinderTests testAnythingButANamedNodeIsNotFound passed
+AddedNodeFinderTests testOnlyAnAddressInTheVPNsNetworkCountsAsOnTheVPN passed
+AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost passed
+AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute passed
+AddedNodeFinderTests testThePhonesInterfaceAddressesAreRead passed
+AddedNodeOfferTests testAComputerThatDidNotAddThisPhoneEndsTheLook passed
+AddedNodeOfferTests testALaterAnswerThanThreeSecondsCountsAsNotFound passed
+AddedNodeOfferTests testAnAnswerInTimeIsNotUndoneByTheTimer passed
+AddedNodeOfferTests testLookingAgainKeepsAnOfferedComputerUntilTheNewAnswer passed
+AddedNodeOfferTests testOnTheVPNItLooksAndOffersTheComputer passed
+AddedNodeOfferTests testTheTapAsksForTheLinkAndCancelDropsIt passed
+AddedNodeOfferTests testWithoutTheVPNNothingIsAskedAndNothingWaits passed

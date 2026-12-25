@@ -1,0 +1,24 @@
+Check: IMP-23, the CI runs of the pushed branches: the PowerShell launcher on a Windows runner, and the program's
+tests on three systems.
+Command: gh workflow run docker-launcher-windows.yml --ref codex/autobyteus-945-vpn-server (workspace); the program's
+ci.yml runs on each push of a codex/** branch.
+Commit: workspace da27226b86; program 0c66797
+Environment: GitHub runners windows (PowerShell 7.6.11, Python 3.12.10), ubuntu-24.04, macos-15, windows-2022.
+Date: 2026-12-24
+
+== workspace, run 51634695979: success
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/51634695979
+The PowerShell launcher sources parse: Ran 1 test ... OK
+The launcher's access code against a fake Docker (40 PASS, 0 FAIL); the `vpn` lines and the last line:
+PASS  vpn prints the join code, the access code and the port to allow
+PASS  vpn publishes the VPN's UDP port
+PASS  the node is asked with the address given and no port
+PASS  a taken port is refused and no container is run
+All launcher access-code checks passed.
+
+== program, run 51634679757: success
+https://github.com/AutoByteus/autobyteus-tailscale/actions/runs/51634679757
+Test (ubuntu-24.04): success
+Build every platform: success
+Test (macos-15): success
+Test (windows-2022): success

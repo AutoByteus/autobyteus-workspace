@@ -1,0 +1,48 @@
+API-24 - macOS as the VPN's server, application firewall on: Install, Start, join, quit and reopen
+Date: 2026-12-24. Times are host local (UTC+1); extension log times are UTC.
+Server: own throwaway macOS 26.6.2 arm64 VM. Fresh AutoByteus node (no ~/.autobyteus before), app built from the
+ticket commit 9615d3c144 (desktop build of API-11's kind, unsigned), extension package from 9e0ff5c, program from
+69d9606 (vcs.revision read from the binary). Lab catalog signed with the lab key, served on the VM's loopback.
+Application firewall on with its defaults (signed software allowed automatically; block-all off).
+Second computer: an isolated AutoByteus app on this Mac (same build), which only connects outwards.
+Not covered by this case: the release build's own signing, and Gatekeeper (off in the VM image).
+
+Steps and results
+  Install (Settings > Extensions)   installed, program downloaded; no dialog, no password
+  Start                             card "On", "The VPN runs on this computer."; no dialog, no password
+  network before Install vs after Start and after the join:
+                                    interfaces same, IPv4 routes same, DNS same, network services same
+  program                           runs as the logged-in user "admin" (not root), UDP *:51820
+  program signature                 adhoc, linker-signed (the program repo's release.yml signs nothing)
+  firewall before the first join    program not in the list; nothing on screen
+  Address > Change                  set to the VM's own LAN address, so that no code carries the real public address
+  21:55:12  Join on the second computer, code from "Add a computer"
+  21:55:24  the server's screen shows: Do you want the application "autobyteus-vpn" to accept incoming network
+            connections?  [Deny] [Allow]                               (API-24-macos-firewall-prompt.png)
+  21:56:20  left unanswered, the second computer shows: "<server> did not answer. Check that it is on and that UDP
+            port 51820 is open there, then Join again."                (API-24-macos-join-refused.png)
+  server page, "A device doesn't connect?": three checks (UDP not TCP; try mobile data; public IPv4 address).
+            None names this dialog or the macOS firewall.              (API-24-macos-allowed-connected.png)
+  server extension log              no line about the attempt
+  21:56:35  Allow clicked on the server; no password asked. Firewall list then: autobyteus-vpn "Allow incoming
+            connections".
+  21:57:04  Join pressed again, same code: joined (second computer "VPN . 10.94.0.2."; server "Connected",
+            "<device> joined.")
+  21:59:35  Quit from the app menu: the app and autobyteus-vpn both end, UDP 51820 free
+  22:00:18  app opened again: server healthy after 4 s; the device's lastSeenAt 21:00:38Z (20 s after), "connected";
+            no new firewall dialog
+  logs (84 files of the server node): the join code 0 times, its middle 40 characters 0 times, no "abvpn_..." string
+
+What the approved documents say
+  requirements-doc.md AC-001: "Install and Start on a clean node: the server runs, no password asked, no interface
+  added" (fresh node on macOS and Linux). Holds on macOS.
+  design-spec.md, Risks: "macOS or Windows asks 'allow incoming connections?' when their firewall is on | not tried:
+  the firewall is off on the test Mac. First check of step 1; the page's 'doesn't connect?' help names it if it
+  happens". It happens; the help does not name it.
+  implementation-handoff.md: "macOS and Windows firewall prompts: not tried."
+
+Test conditions to know
+  After the reopen the port note showed only "Allow it in your cloud provider's firewall." That follows from my own
+  setting: the program calls a computer "cloud" when the saved address is one of its own interface addresses
+  (internal/vpn/server/view.go placementLocked). Not reported as a finding.
+  Deny was not pressed.

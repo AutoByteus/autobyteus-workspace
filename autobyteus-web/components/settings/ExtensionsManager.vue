@@ -130,7 +130,7 @@ const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
   const text = { name: t('extensions.computerEngine.name'), description: t('extensions.computerEngine.summary') };
   return {
     id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
-    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null,
+    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
     catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
     progress: null, message: null, messageTranslations: null, turnOffWarning: null, failureMessage: null, update: null, updateFailure: null,
   };
@@ -170,5 +170,13 @@ watch(wantedState, async (state) => {
   }
   await nextTick();
   document.getElementById('shared-folders')?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
+
+/** autobyteus-945: settings that opened for a network to set up (after Install, after a switch to it) come into view. */
+const openForSetup = computed(() => store.items.find((item) => item.ownerRun && item.needsSetup && store.openPages[item.id])?.id ?? null);
+watch(openForSetup, async (id) => {
+  if (!id) return;
+  await new Promise((resolve) => setTimeout(resolve, 400)); // the page tells its height first
+  document.getElementById(`extension-title-${id}`)?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }, { immediate: true });
 </script>

@@ -1,0 +1,195 @@
+ARCH-REV-007 - probe: lastAnswered as SR-014 designs it, behind a home router
+Date: 2026-12-24. A throwaway copy of the program at 69d9606, with lastAnswered built in the smallest way (patch
+below), on 127.0.0.1 only. The program's own repository was not changed. The member can't resolve the server's name.
+"Behind a router" = the member's socket drops packets from any address:port it has not sent to, as an ordinary home
+router does. Without that the server's own packets from its new port repair the connection, and a loopback test passes.
+
+A = as designed: address, localAddress, lastAnswered {address, port}
+B = A plus the last answered ADDRESS at the PRESENT port
+
+  case                                                                    A              B
+  wrong name, then corrected                                              connected      connected
+  wrong name, server off for 20 s and on again                            connected      connected
+  wrong name AND a new port in one Save                                   60 s: no       back in 4.1 s
+  the same, then the name corrected at the server                         60 s: no       back in 4.1 s
+  wrong name; member back over the old address; then a new port           60 s: no       back in 4.1 s
+  TestANewPort (existing: a new port with a right address)                0.5 s          0.5 s
+  A without the router's rule: the three failing cases                    pass (12 s; at once; 12 s): a false green
+  all other tests of the program with B                                   -              pass
+
+"60 s: no" = no answer within 60 s. The member then holds the wrong name, the new port, and the old address with the old
+port; the server listens on the old address with the new port.
+
+--- patch (B is switched on by the environment variable BOTH, for the probe only) ---
+@@ -5,6 +5,7 @@
+ 	"errors"
+ 	"net"
+ 	"net/netip"
++	"os"
+ 	"sync"
+ 	"time"
+ 
+@@ -73,9 +74,11 @@
+ func (m *Member) run() {
+ 	defer close(m.done)
+ 	for turn, failed := 0, 0; m.ctx.Err() == nil; {
+-		hosts, port := m.candidates()
++		at := m.candidates()
++		hosts := at
++		here := at[turn%len(at)]
+ 		started, answered := time.Now(), false
+-		err := m.session(hosts[turn%len(hosts)], port, func() { answered, failed = true, 0 })
++		err := m.session(here, func() { answered, failed = true, 0 })
+ 		if m.ctx.Err() != nil {
+ 			return
+ 		}
+@@ -104,19 +107,26 @@
+ 	}
+ }
+ 
+-func (m *Member) candidates() ([]string, uint16) {
++type where struct { host string; port uint16; public bool }
++
++func (m *Member) candidates() []where {
+ 	m.mu.Lock()
+ 	defer m.mu.Unlock()
+-	hosts := []string{m.file.Server.Address}
+-	if local := m.file.Server.LocalAddress; local != nil {
+-		hosts = append(hosts, local.String())
+-	}
+-	return hosts, m.file.Server.Port
++	f := m.file.Server
++	at := []where{{f.Address, f.Port, true}}
++	if f.LocalAddress != nil { at = append(at, where{f.LocalAddress.String(), f.Port, false}) }
++	if l := f.LastAnswered; l != nil && (l.Address != f.Address || l.Port != f.Port) {
++		at = append(at, where{l.Address, l.Port, true})
++		if both && l.Address != f.Address && l.Port != f.Port { at = append(at, where{l.Address, f.Port, true}) }
++	}
++	return at
+ }
+ 
++var both = os.Getenv("BOTH") != ""
++
+ // session speaks with the server until it falls silent or moves.
+-func (m *Member) session(host string, port uint16, answered func()) error {
+-	connection, err := m.env.reach(m.ctx, m.tunnel, m.file.Server.PublicKey, host, port, sessionDial)
++func (m *Member) session(here where, answered func()) error {
++	connection, err := m.env.reach(m.ctx, m.tunnel, m.file.Server.PublicKey, here.host, here.port, sessionDial)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -138,7 +148,7 @@
+ 		if !ok {
+ 			continue // a pong
+ 		}
+-		moved, err := m.take(network)
++		moved, err := m.take(network, here)
+ 		if err != nil {
+ 			m.env.Logf("the VPN's state could not be saved: %v", err)
+ 		}
+@@ -180,12 +190,16 @@
+ }
+ 
+ // take notes what the server says: the machines, its name and where it is. It reports whether it moved.
+-func (m *Member) take(network link.Network) (bool, error) {
++func (m *Member) take(network link.Network, here where) (bool, error) {
+ 	m.mu.Lock()
+ 	defer m.mu.Unlock()
+ 	m.machines, m.answers, m.tried = network.Machines, true, true
+ 	moved := network.Address != "" && network.Port != 0 && (network.Address != m.file.Server.Address || network.Port != m.file.Server.Port)
+ 	changed := moved
++	if l := m.file.Server.LastAnswered; here.public && (l == nil || l.Address != here.host || l.Port != here.port) {
++		m.file.Server.LastAnswered = &state.Answered{Address: here.host, Port: here.port}
++		changed = true
++	}
+ 	if moved {
+ 		m.file.Server.Address, m.file.Server.Port = network.Address, network.Port
+ 	}
+--- r7_test.go ---
+package vpnprogram
+import ("testing";"time";"context";"fmt";"net/netip")
+func wrong(c *Config){ c.NewBind=newNat; c.Resolve=func(context.Context,string)(netip.Addr,error){return netip.Addr{},fmt.Errorf("no such host")} }
+func back(t *testing.T, home, laptop *computer, within time.Duration){
+	s:=time.Now()
+	eventually(t, within, func() error { _,err:=laptop.relayed("10.94.0.1",time.Second); return err })
+	t.Logf("back after %s", time.Since(s).Round(100*time.Millisecond))
+}
+func setup(t *testing.T)(*computer,*computer,int){
+	o:=outsideAt("203.0.113.7"); home,port:=startServerAt(t,o)
+	laptop:=startComputer(t,"Laptop",o,wrong); joins(t,home,laptop); back(t,home,laptop,10*time.Second)
+	time.Sleep(time.Second)
+	return home,laptop,port }
+func TestR7WrongName(t *testing.T){ home,laptop,port:=setup(t)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":port}); time.Sleep(3*time.Second)
+	back(t,home,laptop,40*time.Second)
+	home.do("setAddress",map[string]any{"address":"127.0.0.1","port":port}); time.Sleep(3*time.Second)
+	back(t,home,laptop,40*time.Second); t.Log(home.do("page",nil).row("Laptop")) }
+func TestR7WrongNameAndPortInOneSave(t *testing.T){ home,laptop,_:=setup(t); next:=freePort(t)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":next}); time.Sleep(3*time.Second)
+	back(t,home,laptop,60*time.Second) }
+func TestR7WrongNamePortThenCorrected(t *testing.T){ home,laptop,_:=setup(t); next:=freePort(t)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":next}); time.Sleep(3*time.Second)
+	home.do("setAddress",map[string]any{"address":"127.0.0.1","port":next}); back(t,home,laptop,60*time.Second) }
+func TestR7WrongNameThenPort(t *testing.T){ home,laptop,port:=setup(t); next:=freePort(t)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":port}); time.Sleep(8*time.Second)
+	back(t,home,laptop,40*time.Second)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":next}); time.Sleep(3*time.Second)
+	back(t,home,laptop,60*time.Second) }
+func TestR7ServerRestartOnLast(t *testing.T){ home,laptop,port:=setup(t)
+	home.do("setAddress",map[string]any{"address":"vpn.example.com","port":port}); time.Sleep(3*time.Second)
+	back(t,home,laptop,40*time.Second)
+	home.stop(); time.Sleep(20*time.Second)
+	home.running=startProgram(t,testConfig(t,home.dir,home.node.socket,outsideAt("203.0.113.7")))
+	back(t,home,laptop,60*time.Second) }
+--- r7nat_test.go ---
+package vpnprogram
+
+import (
+	"net/netip"
+	"sync"
+
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel"
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest"
+	"golang.zx2c4.com/wireguard/conn"
+)
+
+// natBind is a computer behind an ordinary home router: only what it has sent to may answer.
+type natBind struct {
+	conn.Bind
+	mu   sync.Mutex
+	sent map[netip.AddrPort]bool
+}
+
+func newNat() tunnel.Bind { return &natBind{Bind: tunneltest.NewBind(), sent: map[netip.AddrPort]bool{}} }
+
+func (b *natBind) Send(bufs [][]byte, e conn.Endpoint) error {
+	if to, ok := e.(*conn.StdNetEndpoint); ok {
+		b.mu.Lock()
+		b.sent[to.AddrPort] = true
+		b.mu.Unlock()
+	}
+	return b.Bind.Send(bufs, e)
+}
+
+func (b *natBind) Open(port uint16) ([]conn.ReceiveFunc, uint16, error) {
+	fns, p, err := b.Bind.Open(port)
+	if err != nil {
+		return nil, 0, err
+	}
+	in := fns[0]
+	return []conn.ReceiveFunc{func(k [][]byte, s []int, e []conn.Endpoint) (int, error) {
+		for {
+			n, err := in(k, s, e)
+			if err != nil {
+				return n, err
+			}
+			from := e[0].(*conn.StdNetEndpoint).AddrPort
+			b.mu.Lock()
+			ok := b.sent[from]
+			b.mu.Unlock()
+			if ok {
+				return n, nil
+			}
+		}
+	}}, p, nil
+}

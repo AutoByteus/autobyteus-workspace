@@ -1,0 +1,6 @@
+API-02 - the phone group's web folders. Result: PASS. Clone of 9615d3c144, macOS arm64, Node 22.21.1, env -i.
+Command (autobyteus-web): NUXT_TEST=true pnpm exec vitest run components/conversation/__tests__/phone components/mobile components/workspace/agent/__tests__/phone composables/__tests__/phone composables/mobile display middleware pages/__tests__/phone stores/__tests__/phone tests/e2e/__tests__/phone --no-watch
+# 2026-12-24 21:08 CET HEAD 9615d3c144
+ Test Files  61 passed (61)
+      Tests  600 passed (600)
+exit 0

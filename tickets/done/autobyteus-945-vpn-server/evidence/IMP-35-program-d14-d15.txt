@@ -1,0 +1,58 @@
+Check IMP-35: a wrong server name no longer cuts a joined computer off (D-15, AC-016); the page tells of a Mac (D-14)
+Before = the new tests with internal/vpn/member/member.go of 69d9606; after = the committed source.
+The test's socket (tunneltest.NewBindBehindRouter) drops what comes from an address and port it has not sent to.
+Commands: go test ./internal/vpnprogram -run 'TestAWrongName' -count=1 -v   (after: -count=3)
+          go test ./... -count=1 ; go vet ./... for linux, windows, darwin ; gofmt -l .
+Commit: program 316b242
+Environment: macOS (Darwin 25.6.0), Go 1.27.4, loopback only, names under example.com
+Date: 2026-12-24
+
+== before (old member.go)
+--- FAIL: TestAWrongNameDoesNotCutAComputerOff (20.96s)
+    wrongname_test.go:102: after 20s: answers is not true
+--- FAIL: TestAWrongNameAndANewPortInOneSave (20.96s)
+    wrongname_test.go:127: after 20s: answers is not true
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	42.305s
+FAIL
+
+== after, three times
+--- PASS: TestAWrongNameDoesNotCutAComputerOff (11.46s)
+--- PASS: TestAWrongNameAndANewPortInOneSave (4.59s)
+--- PASS: TestAWrongNameDoesNotCutAComputerOff (11.44s)
+--- PASS: TestAWrongNameAndANewPortInOneSave (4.61s)
+--- PASS: TestAWrongNameDoesNotCutAComputerOff (11.43s)
+--- PASS: TestAWrongNameAndANewPortInOneSave (4.60s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	48.575s
+
+== committed source without the entry "address of lastAnswered at the present port" (mutation, then restored)
+--- FAIL: TestAWrongNameDoesNotCutAComputerOff (27.87s)
+    wrongname_test.go:116: after 20s: answers is not true
+--- FAIL: TestAWrongNameAndANewPortInOneSave (20.96s)
+    wrongname_test.go:127: after 20s: answers is not true
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	49.202s
+
+== the whole program suite, after
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	27.170s
+?   	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-vpn	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	0.716s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	1.378s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	1.117s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	90.753s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	2.421s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	2.615s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	1.955s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	2.167s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	2.793s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	2.264s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	11.306s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	1.909s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	106.629s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]
+
+go vet (linux, windows, darwin): no output, exit 0.  gofmt -l .: no output.

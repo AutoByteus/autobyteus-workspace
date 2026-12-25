@@ -503,7 +503,17 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   When the local card appears, and at its arrow, it asks this node 5 times, one after another (each
   about 1 s), and stops when the card goes. While one row of a node is asking, its Pair in the other
   list is disabled; a new request replaces one still waiting from the other list.
-- **Found on your VPN** (`VpnFoundCard.vue`, routed providers): nodes in neither list that turned on
+- **A VPN the owner runs** (the extension's `ownerRun`, today **AutoByteus VPN**; autobyteus-945). While
+  it is not started or joined, its Extensions card reads "Not set up" (grey) and the Nodes card "Not set up
+  yet." with "Open <name>"; installing it in this window opens its settings. Everything is done on the
+  extension's own page, whose bridge can open Phone Setup or the Nodes page (`openPage`) and save a `.conf`
+  file (`saveFile`; `services/extensions/extensionPageBridge.ts`). Set up, the Nodes card reads "On <name> ·
+  <VPN address>" with "Visible on my VPN", on by default, and **Found on your VPN** lists the network's other
+  nodes with Control and Pair. Switching to it before it was set up does not wait for a network: its settings
+  open afterwards, and a window that reaches the node only through the other provider cannot switch. Switching
+  away from a running server names the devices the VPN ends for. Turn off and Remove show the extension's own
+  warnings.
+- **Found on your VPN** (`VpnFoundCard.vue`, routed providers; for a VPN the owner runs see above): nodes in neither list that turned on
   "Visible on my VPN", found by asking every address of a VPN range of /24 or smaller on ports 29695
   and 8000. A VPN says nothing about whose node it is, so each row offers Control (access code) and
   Pair (its owner accepts). A larger range, or one the VPN does not say, shows how to add a node by

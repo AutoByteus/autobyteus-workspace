@@ -1,0 +1,36 @@
+Check: IMP-01 — the program repository's tests, format and vet
+Command: gofmt -l .; go vet ./... (GOOS=darwin, linux, windows); go test -count=1 ./...
+Commit: autobyteus-tailscale db78824
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 14.22 17.92 25.23 }
+Date: 2026-12-24 13:44 UTC
+
+== gofmt -l .
+exit=0
+== GOOS=darwin go vet ./...
+exit=0
+== GOOS=linux go vet ./...
+exit=0
+== GOOS=windows go vet ./...
+exit=0
+== go test -count=1 ./...
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	29.712s
+?   	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-vpn	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	1.442s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	0.309s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	1.168s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	91.669s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	3.400s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	2.202s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	2.776s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	2.558s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	3.102s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	12.592s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	2.843s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	91.856s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]
+exit=0

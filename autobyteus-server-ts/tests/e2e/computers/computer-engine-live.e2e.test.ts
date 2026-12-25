@@ -160,7 +160,7 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
     const otherPlatform = "win32-x64";
     await offered(standInEngineDescription(otherPlatform));
     await refusal(`offered for ${otherPlatform} only`, { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.platform(platform) });
-    await offered({ ...standInEngineDescription(platform), contractVersion: 6 });
+    await offered({ ...standInEngineDescription(platform), contractVersion: 7 });
     await refusal("it needs a newer AutoByteus", { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.newerAutoByteus });
     await offered(standInEngineDescription(platform), "export default { async install() { throw new Error(\"the test's install fails on purpose\"); },"
       + " async start() {}, async status() { return { ready: false, message: \"never\" }; }, async stop() {}, actions: {} };\n");

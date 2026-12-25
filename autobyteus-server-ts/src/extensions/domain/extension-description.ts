@@ -14,9 +14,12 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * roots, no `mountPoint`). Version 4 (autobyteus-808 C-2) is version 3 plus, for `computer-engine`, `start`'s
  * `hostFolders` the folders the node lists, each with `mountPoint`: an AutoByteus at 3 would send the broad roots.
  * Version 5 (autobyteus-834) is version 4 plus the role `shared-file-system`: its `ctx.ownNodes`, `ctx.sharesChanged`,
- * `ctx.shortDir` and `fromOwnNode`, and the status fields `messageTranslations` and `turnOffWarning`.
+ * `ctx.shortDir` and `fromOwnNode`, and the status fields `messageTranslations` and `turnOffWarning`. Version 6
+ * (autobyteus-945) is version 5 plus, for `private-network`, the description's `ownerRun`, the status fields `needsSetup`
+ * and `removeWarning`, `ctx.privateNetwork.host`/`deviceRemoved`, the role's phone actions and the page messages
+ * `openPage`/`saveFile`: an owner-run network cannot be made on an older AutoByteus.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -32,6 +35,7 @@ export type ExtensionRole = "private-network" | "computer-engine" | "shared-file
 const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system"];
 /** The contract version each role needs; a description below it provides none. */
 const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> = { "private-network": 1, "computer-engine": 4, "shared-file-system": 5 };
+const OWNER_RUN_CONTRACT_VERSION = 6;
 
 /**
  * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that
@@ -56,6 +60,11 @@ export type ExtensionDescription = Readonly<{
   networkKind: ExtensionNetworkKind | null;
   /** Optional, contract version 2: it needs the computer's own network interfaces, so a node in a container cannot use it. */
   needsHostNetwork: boolean;
+  /**
+   * Optional, contract version 6 (autobyteus-945), only with `provides: "private-network"`: the owner makes this network
+   * in the extension's own settings, so it is turned on before it is set up.
+   */
+  ownerRun: boolean;
 }>;
 
 export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
@@ -109,6 +118,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
     provides,
     networkKind: provides === "private-network" && value.networkKind === "routed" ? "routed" : null,
     needsHostNetwork: value.needsHostNetwork === true,
+    ownerRun: provides === "private-network" && (value.contractVersion as number) >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
   };
 };
 
@@ -129,6 +139,7 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
   const canonical = (description: ExtensionDescription) => JSON.stringify([
     description.id, description.name, description.description, description.version, description.contractVersion,
     description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
+    description.ownerRun,
     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);

@@ -1,0 +1,16 @@
+2026-12-24T06:01:55Z
+Darwin 25.6.0 arm64
+user id 501 (0 would be administrator)
+PASS  member reaches a service on the server's computer          server sees caller 10.90.0.2:21424
+PASS  member reaches another member through the server           desktop sees caller 10.90.0.2:18735
+PASS  and the other way round                                    laptop sees caller 10.90.0.3:49201
+PASS  200 MB from member to member                               440 Mbit/s 
+PASS  an unknown device gets nothing                             
+PASS  device added while running, no restart                     1.003s
+PASS  device removed while running is cut off                    
+INFO  restart, server forgets addresses: quiet member back after 15s
+PASS  server restart with saved addresses: members come back     13.211s
+PASS  server address changed: plain member stays cut off (known gap) waited 26s
+PASS  member told the new address comes back without restart     4.409s
+PASS  no network interface added to this computer                28 before, 28 after
+exit 0

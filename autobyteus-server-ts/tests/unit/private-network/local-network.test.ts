@@ -19,7 +19,7 @@ const OTHER = "srv_node_b_00000000000000000000000000";
 type Published = { name: string; type: string; port: number; txt: Record<string, string>; host: string; addresses: string[]; live: boolean };
 
 const announcerOf = (network: ReturnType<typeof memoryNetwork>, addresses: () => readonly string[] = () => ["192.168.2.10"]) =>
-  new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
+  new LocalNetworkAnnouncer({ visibility: { state: async () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
     localAddresses: async () => addresses(), ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695, mdns: network.factory });
 
 /** An in-memory multicast network: what each stack publishes, every other stack's browser sees. */
@@ -57,7 +57,7 @@ describe("LocalNetworkAnnouncer", () => {
     const network = memoryNetwork();
     let allowed = true;
     let announcer: LocalNetworkAnnouncer | null = null;
-    const visibility = new NodeVisibility({ settings: settingsStore(), localNetworkAllowed: async () => allowed, changed: () => void announcer?.sync() });
+    const visibility = new NodeVisibility({ ownerRunNetworkOn: async () => false, settings: settingsStore(), localNetworkAllowed: async () => allowed, changed: () => void announcer?.sync() });
     announcer = new LocalNetworkAnnouncer({ visibility, localNetworkAllowed: async () => allowed, localAddresses: async () => ["192.168.2.10", "198.51.100.4"],
       ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695, mdns: network.factory });
     await announcer.sync();
@@ -85,7 +85,7 @@ describe("LocalNetworkAnnouncer", () => {
     const network = memoryNetwork();
     let name = "home-mac";
     let port: number | null = null;
-    const announcer = new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
+    const announcer = new LocalNetworkAnnouncer({ visibility: { state: async () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
       localAddresses: async () => ["192.168.2.10"], ownNodeId: async () => SELF, ownName: async () => name, port: () => port, mdns: network.factory });
     await announcer.sync();
     expect(network.published).toEqual([]);
@@ -122,7 +122,7 @@ describe("LocalNetworkAnnouncer", () => {
   it("a failure of the network stack is reported and leaves the node unannounced; it never throws", async () => {
     const network = memoryNetwork();
     const warn = vi.fn();
-    const announcer = new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
+    const announcer = new LocalNetworkAnnouncer({ visibility: { state: async () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
       localAddresses: async () => ["192.168.2.10"], ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695, mdns: network.factory, warn });
     await announcer.sync();
     expect(network.live()).toHaveLength(1);
@@ -131,7 +131,7 @@ describe("LocalNetworkAnnouncer", () => {
     await vi.waitFor(() => expect(network.live()).toEqual([]));
     expect(network.stacks[0]!.destroyed).toBe(true);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("EADDRINUSE"));
-    const broken = new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
+    const broken = new LocalNetworkAnnouncer({ visibility: { state: async () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
       localAddresses: async () => ["192.168.2.10"], ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695,
       mdns: () => { throw new Error("no multicast here"); }, warn });
     await expect(broken.sync()).resolves.toBeUndefined();
@@ -224,8 +224,8 @@ describe("LocalNetworkBrowser", () => {
 describe("NodeVisibility", () => {
   it("REQ-018 tells its listener after each change", async () => {
     const changed = vi.fn();
-    const visibility = new NodeVisibility({ settings: settingsStore({ [LOCAL_NETWORK_VISIBLE_SETTING]: false }), localNetworkAllowed: async () => true, changed });
+    const visibility = new NodeVisibility({ ownerRunNetworkOn: async () => false, settings: settingsStore({ [LOCAL_NETWORK_VISIBLE_SETTING]: false }), localNetworkAllowed: async () => true, changed });
     await visibility.set({ localNetwork: true });
-    expect(changed).toHaveBeenCalledWith({ privateNetwork: false, localNetwork: true });
+    expect(changed).toHaveBeenCalledOnce();
   });
 });

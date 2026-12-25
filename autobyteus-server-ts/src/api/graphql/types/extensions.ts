@@ -50,6 +50,12 @@ export class ExtensionItemGql {
   /** `available` · `needsNewerAutoByteus` · `none`. */
   @Field(() => String, { nullable: true }) update!: string | null;
   @Field(() => String, { nullable: true }) failureMessage!: string | null;
+  /** The owner runs its network himself (contract 6): each computer is its server or joins one. */
+  @Field(() => Boolean) ownerRun!: boolean;
+  /** It is on and its network is not set up yet (contract 6). */
+  @Field(() => Boolean) needsSetup!: boolean;
+  /** What stops when it is removed: `{ text, translations }`, as `turnOffWarning` (contract 6). */
+  @Field(() => GraphQLJSON, { nullable: true }) removeWarning!: { text: string; translations: Record<string, string> | null } | null;
 }
 
 @ObjectType()
@@ -67,6 +73,7 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   platforms: [...item.platforms],
   messageTranslations: item.messageTranslations ? { ...item.messageTranslations } : null,
   turnOffWarning: item.turnOffWarning ? JSON.parse(JSON.stringify(item.turnOffWarning)) : null,
+  removeWarning: item.removeWarning ? JSON.parse(JSON.stringify(item.removeWarning)) : null,
   progress: item.progress ? { ...item.progress } : null,
   updateFailure: item.updateFailure ? { ...item.updateFailure } : null,
 });

@@ -28,6 +28,9 @@ Commands:
   install            Install or replace the local autobyteus-docker CLI
   new-container [--allow-local-network]
                      Create a new Docker node with automatic indexed name and ports, and print its access code
+  vpn [--name <node>] [--port <port>] [--address <address>]
+                     Start a VPN on a computer without a window (AutoByteus VPN): print the join code, the
+                     access code and the UDP port to allow. Uses your only node, or makes one
   access-code [--name <node>]
                      Print a one-time access code to add a node in the desktop app (valid 30 minutes)
   upgrade --all      Upgrade all managed Docker nodes using their saved image refs
@@ -50,8 +53,11 @@ Advanced temporary use: powershell -NoProfile -ExecutionPolicy Bypass -Command "
 
 Options:
   --name <name>      Friendly node name for status/logs/urls/stop (default: $Script:DefaultNodeName); destroy requires it explicitly
-  --tag <tag>        Docker image tag (default: $Script:DefaultTag; explicit upgrade --all retargets all nodes)
-  --image <image>    Docker image repository or full image ref (default: $Script:DefaultImage; explicit upgrade --all retargets all nodes)
+  --tag <tag>        Docker image tag (default: $Script:DefaultTag; explicit upgrade --all retargets all nodes, explicit vpn its node)
+  --image <image>    Docker image repository or full image ref (default: $Script:DefaultImage; explicit upgrade --all retargets all nodes, explicit vpn its node)
+  --port <port>      For vpn: the VPN's UDP port, 1024 to 65535 (default: the node's saved port, else 51820)
+  --address <address>
+                     For vpn: this computer's public address or domain name, when the node cannot find it
   --all              Required for upgrade/destroy; also applies stop/status/workspace/storage to all managed nodes
   --version <ver>    For update: the server version to update to (default: the newest on the node's track)
   --allow-local-network
@@ -69,7 +75,8 @@ Access:
   Every request to a node needs a key. The desktop app gets one for an access code: run access-code on
   this computer and paste the code in the app (Manage Nodes > Add node > Access code). A node is published on this computer
   and, when Tailscale runs, on this computer's Tailscale address; --allow-local-network publishes it on
-  every address. The code carries the address another computer reaches the node at: the Tailscale address,
+  every address. The VPN that vpn starts has its own UDP port, published on every address; only devices its owner
+  added are answered there. The code carries the address another computer reaches the node at: the Tailscale address,
   else the local-network address with --allow-local-network, else this computer only (127.0.0.1).
   access-code first applies the current launcher configuration (a node created by an older launcher is
   recreated once, keeping its named volumes and port). It needs a node server with access codes; an older
@@ -166,7 +173,7 @@ function Save-NodeState($State) {
   $path = Get-StatePath $State.nodeName
   $State.updatedAt = Get-NowUtc
   $volumePrefix = Get-VolumePrefix $State.nodeName
-  [pscustomobject][ordered]@{
+  $saved = [ordered]@{
     nodeName = $State.nodeName
     containerName = $State.containerName
     backendPort = [int]$State.backendPort
@@ -176,7 +183,9 @@ function Save-NodeState($State) {
     volumePrefix = $volumePrefix
     createdAt = $State.createdAt
     updatedAt = $State.updatedAt
-  } | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 -Path $path
+  }
+  if ($State.vpnPort) { $saved.vpnPort = [int]$State.vpnPort }
+  [pscustomobject]$saved | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 -Path $path
 }
 
 function Assert-Docker {
