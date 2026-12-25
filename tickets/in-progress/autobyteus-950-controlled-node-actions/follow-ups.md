@@ -1,0 +1,7 @@
+# Follow-ups — autobyteus-950
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Product UI/UX Designer, `ui-ux-spec.md` F-2 | Add node ignores a typed name when the node is already paired: the peer's name stays | Reported by the designer; not run by the Solution Designer | A name, not control or pairing | No | Use the name the user types in Add node, also for a node that is already paired | |
+| FU-002 | Product UI/UX Designer, `ui-ux-spec.md` F-3 | The "Needs connecting" text says "does not control … yet" also after the access was revoked (`nodes.nodeCode.needsText`) | Reported by the designer; the text is in `localization/messages/en/privateNetworkNodes.ts` | The access-code notice is unchanged here | No | Make the "Needs connecting" text true also after a revocation | |
+| FU-003 | Product UI/UX Designer, `ui-ux-spec.md` B-6 | A stopped computer made With AutoByteus shows "Stopped" and also "Not reachable … Check again", and is not asked again when it runs | Reported by the designer; `NodeRow.vue` shows `view.line` whatever `computerState` is | When a row is asked again has nothing to do with control or pairing | No | A stopped computer shows only its state, and its row is asked again when it runs | |
