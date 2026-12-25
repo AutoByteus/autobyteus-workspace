@@ -31,7 +31,7 @@ describe.skipIf(process.env.RUN_LOCAL_NETWORK_MDNS !== "1")("local network disco
     { isAllowed: async () => true } as never);
     const local = await network.localAddresses();
     expect(local.length).toBeGreaterThan(0);
-    const announcer = new LocalNetworkAnnouncer({ visibility: { state: () => state }, localNetworkAllowed: async () => true,
+    const announcer = new LocalNetworkAnnouncer({ visibility: { state: async () => state }, localNetworkAllowed: async () => true,
       localAddresses: () => network.localAddresses(), ownNodeId: async () => NODE, ownName: async () => "mdns-test-node", port: () => 39124,
       serviceType: TEST_TYPE });
     const browser = new LocalNetworkBrowser({ serviceType: TEST_TYPE });

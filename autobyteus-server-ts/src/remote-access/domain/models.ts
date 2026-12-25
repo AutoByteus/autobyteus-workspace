@@ -66,6 +66,12 @@ export type CreatePairingSessionResult = {
   mobileUrl: string;
 };
 
+/**
+ * The device a paired phone is on a private network whose server is this node (autobyteus-945): the network's provider
+ * extension, and the device's id there. Removing the device revokes what carries it.
+ */
+export type PrivateNetworkDeviceRef = Readonly<{ provider: string; device: string }>;
+
 export type PairedDeviceRecord = {
   deviceId: string;
   displayName: string;
@@ -75,6 +81,8 @@ export type PairedDeviceRecord = {
   createdAt: string;
   lastSeenAt: string | null;
   revokedAt: string | null;
+  /** Only on a phone that paired over this node's own private network server; records without it stay valid. */
+  privateNetworkDevice?: PrivateNetworkDeviceRef;
 };
 
 export type PairedDeviceSummary = {

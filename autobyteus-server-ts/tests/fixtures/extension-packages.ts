@@ -22,6 +22,8 @@ export type TestDescription = {
   /** Contract version 2 (autobyteus-736 C-1). */
   networkKind?: string;
   needsHostNetwork?: boolean;
+  /** Contract version 6 (autobyteus-945): the owner makes its network. */
+  ownerRun?: boolean;
 };
 
 export const TEST_PLATFORM = "test-os-arm64";

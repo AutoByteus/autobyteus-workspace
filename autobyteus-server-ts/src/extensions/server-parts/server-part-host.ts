@@ -14,11 +14,30 @@ export const SERVER_PART_STOP_TIMEOUT_MS = 5_000;
 export type ServerPartActionInput = Readonly<{ json: unknown; bytes: Uint8Array | null }>;
 
 /**
+ * The computer a network provider runs on (contract 6): its name, whether the node is in a container, whether it runs in
+ * the Windows app (in WSL, in either network mode), and its local network (`id` empty when the network cannot be told
+ * apart from another; `null` in a container or without one).
+ */
+export type PrivateNetworkHost = Readonly<{
+  name: string; runsInContainer: boolean; inWindowsApp: boolean;
+  localNetwork: Readonly<{ id: string; address: string }> | null;
+}>;
+
+/**
  * Given only to the extension that provides `private-network` (autobyteus-661, contract §4 optional field): where its
  * network program hands connections over to this node, and the node's own port. Read when used: both are known once
- * the node listens.
+ * the node listens. Contract 6: the computer it runs on, and a word that the owner removed one of its devices.
  */
-export type PrivateNetworkContext = Readonly<{ callerSocketPath: string | null; nodePort: number | null }>;
+export type PrivateNetworkContext = Readonly<{
+  callerSocketPath: string | null; nodePort: number | null;
+  host(): Promise<PrivateNetworkHost>;
+  deviceRemoved(device: string): Promise<void>;
+}>;
+
+/** The node's side of that context: it learns which extension says a device was removed. */
+export type PrivateNetworkAccess = Readonly<
+  Omit<PrivateNetworkContext, "deviceRemoved"> & { deviceRemoved(provider: string, device: string): Promise<void> }
+>;
 
 /**
  * Given only to a routed network provider (autobyteus-736 C-1, contract version 2): the VPNs this computer is on, as
@@ -80,6 +99,7 @@ type ServerPartModule = {
 export type ServerPartStatus = Readonly<{
   ready: boolean; message: string;
   messageTranslations: ExtensionTextTranslations | null; turnOffWarning: ExtensionTurnOffWarning | null;
+  needsSetup: boolean; removeWarning: ExtensionTurnOffWarning | null;
 }>;
 
 /** One loaded server part, with its context bound. Everything the extension throws comes back as an `Error`. */
@@ -119,7 +139,8 @@ const textTranslationsOf = (value: unknown): ExtensionTextTranslations | null =>
   return entries.length ? Object.fromEntries(entries) : null;
 };
 
-const turnOffWarningOf = (value: unknown): ExtensionTurnOffWarning | null =>
+/** `turnOffWarning` and `removeWarning` have one shape. */
+const warningOf = (value: unknown): ExtensionTurnOffWarning | null =>
   isRecord(value) && typeof value.text === "string" && value.text
     ? { text: value.text, translations: textTranslationsOf(value.translations) } : null;
 
@@ -158,7 +179,7 @@ export class ServerPartHost {
     platform: string;
     log(id: string, line: string): void;
     /** The node's end of the private network, for the extension that provides it. */
-    privateNetwork?(): PrivateNetworkContext;
+    privateNetwork?(): PrivateNetworkAccess;
     /** The computer's VPNs, for a routed network provider. */
     hostNetwork?: HostNetworkContext;
     /** The extension's own nodes, for the `shared-file-system` role. */
@@ -224,7 +245,16 @@ export class ServerPartHost {
       });
     }
     if (description?.provides === "private-network" && privateNetwork) {
-      Object.defineProperty(base, "privateNetwork", { get: () => Object.freeze({ ...privateNetwork() }), enumerable: true });
+      Object.defineProperty(base, "privateNetwork", {
+        get: () => {
+          const access = privateNetwork();
+          return Object.freeze({
+            ...access,
+            deviceRemoved: (device: unknown) => privateNetwork().deviceRemoved(id, String(device)),
+          });
+        },
+        enumerable: true,
+      });
     }
     if (description?.provides === "private-network" && description.networkKind === "routed" && hostNetwork) {
       base.hostNetwork = Object.freeze({ vpns: () => hostNetwork.vpns(), changed: () => hostNetwork.changed() });
@@ -253,9 +283,9 @@ export class ServerPartHost {
         if (typeof status?.ready !== "boolean" || typeof status.message !== "string") {
           throw new Error("status() did not answer { ready, message }");
         }
-        const { messageTranslations, turnOffWarning } = status as { messageTranslations?: unknown; turnOffWarning?: unknown };
+        const { messageTranslations, turnOffWarning, needsSetup, removeWarning } = status as Partial<Record<keyof ServerPartStatus, unknown>>;
         return { ready: status.ready, message: status.message, messageTranslations: textTranslationsOf(messageTranslations),
-          turnOffWarning: turnOffWarningOf(turnOffWarning) };
+          turnOffWarning: warningOf(turnOffWarning), needsSetup: needsSetup === true, removeWarning: warningOf(removeWarning) };
       }),
       stop: (timeoutMs, removing = false) => contained(async () => {
         const stopping = module.stop(ctx, Object.freeze({ removing }));

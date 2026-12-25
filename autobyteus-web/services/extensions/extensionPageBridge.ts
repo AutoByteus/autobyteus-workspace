@@ -9,12 +9,22 @@
  * autobyteus-834: `{ id, pickFolder: true }` opens the system's folder window and answers `{ path }` (null when closed),
  * in the computer's own window only; `{ statusChanged: true }` (no id, no reply) has the card read its status now. A
  * refused call's answer carries its `code`.
+ * autobyteus-945 (no id, no reply): `{ openPage: 'phoneSetup' | 'manageNodes', device? }` opens one of these two pages of
+ * the app (`device`: Phone Setup shows that phone's new code); `{ saveFile: { fileName, content } }` saves a `.conf`
+ * file of at most 64 KB with the system's own save, which a sandboxed frame cannot. Its content is never logged.
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
 /** At most one link per extension in this window every this many milliseconds (contract §5 `openUrl`). */
 export const EXTENSION_PAGE_OPEN_URL_INTERVAL_MS = 3_000
 const lastOpenedAt = new Map<string, number>()
+export const EXTENSION_PAGE_MAX_FILE_BYTES = 64 * 1024
+export type ExtensionPageTarget = 'phoneSetup' | 'manageNodes'
+
+/** A plain file name ending in `.conf`: no folder, no hidden name. */
+const isSavableFile = (fileName: unknown, content: unknown): content is string => typeof fileName === 'string'
+  && /^[^./\\\u0000-\u001f][^/\\\u0000-\u001f]{0,119}\.conf$/.test(fileName)
+  && typeof content === 'string' && new TextEncoder().encode(content).length <= EXTENSION_PAGE_MAX_FILE_BYTES
 
 /** `https:` only: anything else (http, javascript, file, data, …) is refused. */
 export const isOpenableExtensionPageUrl = (url: unknown): url is string => {
@@ -56,13 +66,18 @@ export const connectExtensionPage = (input: Readonly<{
   /** The system's folder window; `null` when this window is not the computer's own. */
   folderPicker: () => (() => Promise<string | null>) | null
   statusChanged: () => void
+  openPage: (page: ExtensionPageTarget, device: string | null) => void
+  saveFile: (fileName: string, content: string) => void
   now?: () => number
 }>): ExtensionPageBridge => {
   const now = input.now ?? Date.now
   const onMessage = async (event: MessageEvent): Promise<void> => {
     const page = input.frame()?.contentWindow
     if (!page || event.source !== page) return
-    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown } | null
+    const message = event.data as {
+      id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown
+      openPage?: unknown; device?: unknown; saveFile?: { fileName?: unknown; content?: unknown } | null
+    } | null
     if (!message || typeof message !== 'object') return
     if (message.id === undefined && message.openUrl !== undefined) {
       if (!isOpenableExtensionPageUrl(message.openUrl)) {
@@ -87,6 +102,17 @@ export const connectExtensionPage = (input: Readonly<{
     }
     if (message.id === undefined && message.statusChanged === true) {
       input.statusChanged()
+      return
+    }
+    if (message.id === undefined && (message.openPage === 'phoneSetup' || message.openPage === 'manageNodes')) {
+      const device = typeof message.device === 'string' && message.device.length <= 128 ? message.device : null
+      input.openPage(message.openPage, device)
+      return
+    }
+    if (message.id === undefined && message.saveFile) {
+      const { fileName, content } = message.saveFile
+      if (isSavableFile(fileName, content)) input.saveFile(fileName as string, content)
+      else console.warn(`Extensions: refused a file for ${input.extensionId}: only a .conf file of at most 64 KB is saved`)
       return
     }
     const { id, call } = message

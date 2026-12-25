@@ -1,4 +1,4 @@
-import { Arg, Field, Mutation, ObjectType, Query, Resolver } from "type-graphql";
+import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver } from "type-graphql";
 import { GraphQLError } from "graphql";
 import { getProcessPrivateNetwork } from "../../../compositions/private-network-composition.js";
 import { getProcessRemoteCollaboration } from "../../../remote-collaboration/remote-collaboration-services.js";
@@ -134,6 +134,17 @@ const refusedVpn = async <T>(operation: () => Promise<T>): Promise<T> => {
   }
 };
 
+/** The server of a network the owner runs (autobyteus-945). */
+@ObjectType()
+export class PrivateNetworkServerGql {
+  @Field(() => String) name!: string;
+  /** This computer is the server. */
+  @Field(() => Boolean) here!: boolean;
+  @Field(() => Int) port!: number;
+  /** The names of the devices that have connected; only on the server. */
+  @Field(() => [String]) devices!: string[];
+}
+
 /** The private network now: its state (`notSetUp` without the extension), this machine and the network's machines. */
 @ObjectType()
 export class PrivateNetworkGql {
@@ -145,14 +156,18 @@ export class PrivateNetworkGql {
   @Field(() => [PossiblyBlockedNodeGql]) possiblyBlocked!: PossiblyBlockedNodeGql[];
   /** autobyteus-736: the VPN part of a routed provider (`notRouted` otherwise). */
   @Field(() => PrivateNetworkVpnGql) vpn!: PrivateNetworkVpnGql;
+  /** autobyteus-945: the network's address range, when the provider says it. */
+  @Field(() => String, { nullable: true }) range!: string | null;
+  /** autobyteus-945: the server of a network the owner runs; `null` otherwise. */
+  @Field(() => PrivateNetworkServerGql, { nullable: true }) server!: PrivateNetworkServerGql | null;
 }
 
 /** The private network on the Nodes tab (autobyteus-661): this node's two visibility switches and the Found lists, owner only. */
 @Resolver()
 export class PrivateNetworkResolver {
   @Query(() => NodeVisibilityGql)
-  nodeVisibility(): NodeVisibilityGql {
-    return { ...getProcessPrivateNetwork().visibility.state() };
+  async nodeVisibility(): Promise<NodeVisibilityGql> {
+    return { ...await getProcessPrivateNetwork().visibility.state() };
   }
 
   /** The private network now: This node's line; the desktop's proxy reads the machine list from it. */
@@ -165,6 +180,8 @@ export class PrivateNetworkResolver {
       state: overview.state, message: overview.message,
       machine: overview.machine ? { ...overview.machine } : null,
       machines: overview.machines.map((machine) => ({ ...machine })),
+      range: overview.range,
+      server: overview.server ? { ...overview.server, devices: [...overview.server.devices] } : null,
       possiblyBlocked: overview.state === "joined"
         ? getProcessRemoteCollaboration().reachability.possiblyBlocked(await getProcessRemoteCollaboration().peers.list()).map((node) => ({ ...node })) : [],
     };

@@ -1,0 +1,8 @@
+Check API-10: the server release image, built from the commit under test
+Commit: workspace 9040f2c0ea (git archive HEAD without tickets/)
+Environment: own Lima VM (Ubuntu 24.04 arm64), Docker 29.1.3; 2026-12-25 00:01 CET
+Command: docker build -f autobyteus-server-ts/docker/Dockerfile.monorepo -t autobyteus-server:945-head .
+
+exit 0
+autobyteus-server:945-head cfd7b637d41b 9.68GB
+/opt/autobyteus/server-package/dist/extensions/services/extension-starts.js

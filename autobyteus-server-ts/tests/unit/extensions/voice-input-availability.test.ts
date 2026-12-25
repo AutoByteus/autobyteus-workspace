@@ -7,6 +7,7 @@ const item = (overrides: Partial<ExtensionItem>): ExtensionItem => ({
   id: "voice-input", name: "Voice Input", description: "", translations: null, platforms: [], provides: null, networkKind: null,
   state: "installed", catalogVersion: "1.0.0", notAvailableReason: null, progress: null, installedVersion: "1.0.0",
   enabled: true, ready: true, message: null, messageTranslations: null, turnOffWarning: null, updateFailure: null, starting: false, update: "none", failureMessage: null,
+  ownerRun: false, needsSetup: false, removeWarning: null,
   ...overrides,
 });
 

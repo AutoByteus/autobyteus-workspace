@@ -1,0 +1,40 @@
+Check IMP-34: one press of "Add a phone" or "New code" makes one code (CR-945-08, API-31)
+Before = the new spec cases with PhonesPanel.vue and VpnPhoneSetup.vue of 7f1805a58d; after = the committed source.
+Commands: npx vitest run components/settings/phone/__tests__/VpnPhoneSetup.spec.ts
+          npx vitest run components/settings/phone components/settings/__tests__/remote-collaboration/NodeManager.spec.ts
+          then the running app: built node, the program and the extension package on loopback, web dev server,
+          Chrome headless; presses on the VPN's own page, codes counted from the node's answers
+Commits: workspace 3d4595432b (spec); running app on workspace 9040f2c0ea, program 316b242, extensions 209cd1f
+Environment: macOS (Darwin 25.6.0), Node 22.23.1, loopback only
+Date: 2026-12-24
+
+== spec, before
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > A press on the VPN's page makes one code > "New code", the phone is back, then another tab and back, then the panel again: no other code
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > A press on the VPN's page makes one code > "Add a phone", the phone is connected, then another tab and back, then the panel again: no other code
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > A press on the VPN's page makes one code > takes the request out of the address and keeps the Nodes page's tab
+ Test Files  1 failed (1)
+      Tests  3 failed | 20 passed (23)
+
+== after (the phone folder and NodeManager.spec.ts; no Vue warning in the log)
+ ✓ components/settings/phone/__tests__/ConnectedPhones.spec.ts (2 tests) 46ms
+ ✓ components/settings/phone/__tests__/PhonesPanel.spec.ts (13 tests) 213ms
+ ✓ components/settings/__tests__/remote-collaboration/NodeManager.spec.ts (10 tests) 63ms
+ ✓ components/settings/phone/__tests__/VpnPhoneSetup.spec.ts (23 tests) 315ms
+ Test Files  4 passed (4)
+      Tests  48 passed (48)
+
+== running app, final state
+setup: phone access on
+1. "Add a phone" pressed once                              codes made: 1 | code on screen: true | /nodes?nodeTab=phoneSetup
+2. left the tab and came back                              codes made: 1 | code on screen: false | /nodes?nodeTab=phoneSetup
+3. reloaded                                                codes made: 1 | code on screen: false | /nodes?nodeTab=phoneSetup
+4. a second "Add a phone"                                  codes made: 2 | code on screen: true | /nodes?nodeTab=phoneSetup
+new port: 52040
+5. "New code" pressed once, the panel visited before       codes made: 1 | code on screen: true | /nodes?nodeTab=phoneSetup
+   for one phone: true
+6. left the tab and came back                              codes made: 1 | code on screen: false | /nodes?nodeTab=phoneSetup
+7. back and forward in the browser                         codes made: 1 | code on screen: false | /nodes?nodeTab=phoneSetup
+8. reloaded                                                codes made: 1 | code on screen: false | /nodes?nodeTab=phoneSetup
+new port: 52041
+9. "New code" pressed again                                codes made: 1 | code on screen: true | /nodes?nodeTab=phoneSetup
+page errors: 0 

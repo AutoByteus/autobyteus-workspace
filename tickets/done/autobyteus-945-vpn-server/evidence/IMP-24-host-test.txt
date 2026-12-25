@@ -1,0 +1,24 @@
+Check: IMP-24, the test added for the reviewers' note "an unreadable gateway is unknown, never this-computer".
+Command: vitest run tests/unit/private-network/private-network-host.test.ts --no-watch (under env -i);
+pnpm -C autobyteus-server-ts typecheck; pnpm check:test-catalog. Once with the rule taken out of
+compositions/private-network-composition.ts, then restored.
+Commit: workspace 1445659ae9
+Environment: macOS arm64, Node v22.21.1.
+Date: 2026-12-24
+
+== the test
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+== with the rule taken out (the network id passed through)
+x says a network whose gateway could not be read is unknown, never "this computer"
+Tests  1 failed | 2 passed (3)
+
+== typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 35.2s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== catalog
+check:test-catalog: 3741 test files in 66 groups, 720 folder lines; OK

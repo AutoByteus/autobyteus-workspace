@@ -27,7 +27,7 @@
     <div v-if="removeItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="extension-remove-overlay" @click.self="store.removeFor = null" @keydown.esc="store.removeFor = null">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="extension-remove-title" aria-describedby="extension-remove-text" data-testid="extension-remove-dialog">
         <h3 id="extension-remove-title" class="text-lg font-semibold text-gray-900">{{ t('extensions.remove.title', { name: nameOf(removeItem) }) }}</h3>
-        <p id="extension-remove-text" class="mt-2 text-sm leading-6 text-gray-600">{{ removeText(removeItem) }}</p>
+        <p id="extension-remove-text" class="mt-2 text-sm leading-6 text-gray-600" :lang="removeText?.lang">{{ removeText?.text }}</p>
         <!-- autobyteus-808 (flow 5.9): Remove names the kept computers that go with the engine. -->
         <ul v-if="removeItem.id === 'computer-engine' && keptNames.length" class="mt-2 list-disc pl-5 text-sm leading-6 text-gray-800" data-testid="engine-remove-kept">
           <li v-for="name in keptNames" :key="name">{{ name }}</li>
@@ -70,7 +70,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
-import { SHARED_FILE_SYSTEM_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { SHARED_FILE_SYSTEM_ROLE, extensionTextOf, extensionWarningTextOf, type ExtensionItem } from '~/types/extensions';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 
 /**
@@ -98,21 +98,20 @@ const turnOffItem = computed(() => {
   const item = store.turnOffFor ? store.itemOf(store.turnOffFor) : null;
   return item?.enabled && item.turnOffWarning ? item : null;
 });
-const turnOffText = computed(() => {
-  const warning = turnOffItem.value?.turnOffWarning;
-  const locale = String(resolvedLocale.value ?? 'en');
-  const translated = warning?.translations?.[locale];
-  return {
-    text: (translated ?? warning?.text ?? '').replace(/\{node\}/g, () => nodeName.value),
-    lang: translated ? locale : 'en',
-  };
+const warningText = (warning: ExtensionItem['turnOffWarning']) => extensionWarningTextOf(warning, String(resolvedLocale.value ?? 'en'), nodeName.value);
+const turnOffText = computed(() => warningText(turnOffItem.value?.turnOffWarning ?? null));
+/**
+ * An extension may say itself what Remove stops (autobyteus-945). Otherwise Voice Input, the Computer Engine and Shared
+ * File System have their own text, and another extension the general one.
+ */
+const removeText = computed((): { text: string; lang?: string } | null => {
+  const item = removeItem.value;
+  if (!item) return null;
+  if (item.removeWarning) return warningText(item.removeWarning);
+  if (item.id === 'voice-input') return { text: t('extensions.remove.text.voice-input', { node: nodeName.value }) };
+  if (item.id === 'computer-engine') return { text: t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value }) };
+  return { text: t(item.provides === SHARED_FILE_SYSTEM_ROLE ? 'extensions.remove.text.shared-file-system' : 'extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }) };
 });
-/** Voice Input, the Computer Engine and Shared File System have their own Remove text; another extension the general one. */
-const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
-  ? t('extensions.remove.text.voice-input', { node: nodeName.value })
-  : item.id === 'computer-engine'
-    ? t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value })
-    : t(item.provides === SHARED_FILE_SYSTEM_ROLE ? 'extensions.remove.text.shared-file-system' : 'extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
 
 /** The Computer Engine's Remove also forgets its kept computers' nodes (DS-016b); another extension is removed alone. */
 const confirmRemove = (id: string) => (id === 'computer-engine' ? computers.confirmRemoveEngine() : store.remove(id));

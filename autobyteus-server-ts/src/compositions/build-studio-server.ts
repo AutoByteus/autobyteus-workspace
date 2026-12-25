@@ -338,7 +338,7 @@ export const buildStudioServer = async (input: {
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
     const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),

@@ -1341,12 +1341,15 @@ export type ExtensionItemGql = {
   message?: Maybe<Scalars['String']['output']>;
   messageTranslations?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
+  needsSetup: Scalars['Boolean']['output'];
   networkKind?: Maybe<Scalars['String']['output']>;
   notAvailableReason?: Maybe<Scalars['String']['output']>;
+  ownerRun: Scalars['Boolean']['output'];
   platforms: Array<Scalars['String']['output']>;
   progress?: Maybe<ExtensionProgressGql>;
   provides?: Maybe<Scalars['String']['output']>;
   ready?: Maybe<Scalars['Boolean']['output']>;
+  removeWarning?: Maybe<Scalars['JSON']['output']>;
   starting: Scalars['Boolean']['output'];
   state: Scalars['String']['output'];
   translations?: Maybe<Scalars['JSON']['output']>;
@@ -3024,6 +3027,8 @@ export type PrivateNetworkGql = {
   machines: Array<PrivateNetworkMachineGql>;
   message: Scalars['String']['output'];
   possiblyBlocked: Array<PossiblyBlockedNodeGql>;
+  range?: Maybe<Scalars['String']['output']>;
+  server?: Maybe<PrivateNetworkServerGql>;
   state: Scalars['String']['output'];
   vpn: PrivateNetworkVpnGql;
 };
@@ -3036,6 +3041,14 @@ export type PrivateNetworkMachineGql = {
   name: Scalars['String']['output'];
   online: Scalars['Boolean']['output'];
   sharedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type PrivateNetworkServerGql = {
+  __typename?: 'PrivateNetworkServerGql';
+  devices: Array<Scalars['String']['output']>;
+  here: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  port: Scalars['Int']['output'];
 };
 
 export type PrivateNetworkThisMachineGql = {
@@ -5350,21 +5363,21 @@ export type InstallExtensionMutationVariables = Exact<{
 }>;
 
 
-export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type UpdateExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type RemoveExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type SetExtensionEnabledMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5372,7 +5385,7 @@ export type SetExtensionEnabledMutationVariables = Exact<{
 }>;
 
 
-export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type WriteFileContentMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6062,14 +6075,14 @@ export type EmbeddingSettingsStatusQueryVariables = Exact<{ [key: string]: never
 
 export type EmbeddingSettingsStatusQuery = { __typename?: 'Query', embeddingModelsStatus: { __typename?: 'EmbeddingModelsStatus', activeModelId: string, defaultModelId: string, onDiskBytes: number, models: Array<{ __typename?: 'EmbeddingModelInfo', id: string, displayName: string, languages: Array<string>, downloadBytes: number, file: { __typename?: 'EmbeddingModelFile', state: EmbeddingModelFileStateKind, done?: number | null, total?: number | null, reason?: string | null }, activeDisplay?: { __typename?: 'EmbeddingActiveModelDisplay', state: EmbeddingActiveDisplayState, phase?: EmbeddingPreparingPhase | null, done?: number | null, total?: number | null, reason?: string | null } | null }> }, projectTaskIndexes: Array<{ __typename?: 'ProjectTaskIndex', projectId: string, name: string, state: ProjectTaskIndexState, done?: number | null, total?: number | null, changed?: number | null }> };
 
-export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
+export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
 
 export type GetExtensionsQueryVariables = Exact<{
   refreshCatalog?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 
-export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
+export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
 
 export type GetExtensionLogQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -6338,7 +6351,7 @@ export type GetPersonProfileQuery = { __typename?: 'Query', personProfile: { __t
 export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }>, possiblyBlocked: Array<{ __typename?: 'PossiblyBlockedNodeGql', nodeId: string, name: string }> } };
+export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, range?: string | null, server?: { __typename?: 'PrivateNetworkServerGql', name: string, here: boolean, port: number, devices: Array<string> } | null, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }>, possiblyBlocked: Array<{ __typename?: 'PossiblyBlockedNodeGql', nodeId: string, name: string }> } };
 
 export type GetPrivateNetworkMachinesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7237,6 +7250,9 @@ export const ExtensionItemFieldsFragmentDoc = gql`
   message
   messageTranslations
   turnOffWarning
+  ownerRun
+  needsSetup
+  removeWarning
   starting
   update
   failureMessage
@@ -14473,6 +14489,13 @@ export const GetPrivateNetworkOverviewDocument = gql`
   privateNetwork {
     state
     message
+    range
+    server {
+      name
+      here
+      port
+      devices
+    }
     machine {
       name
       ip

@@ -282,7 +282,7 @@ describe.skipIf(IN_CONTAINER)("the desktop tools on a real node (built server, s
   it("DTC-02: installed from the catalog, a look gives the model the picture and every action reaches the extension", async () => {
     const platform = (await gql("{ extensions(refreshCatalog: false) { platform } }")).extensions.platform as string;
     const description = describeTestExtension({
-      id: EXTENSION_ID, name: "Desktop Control", description: "A stand-in.", contractVersion: 6, provides: "desktop-control", platforms: [platform],
+      id: EXTENSION_ID, name: "Desktop Control", description: "A stand-in.", contractVersion: 7, provides: "desktop-control", platforms: [platform],
     });
     const built = await buildTestPackage({ description, serverSource: STAND_IN });
     publisher.files.set("/desktop-control-1.0.0.tar.gz", built.bytes);

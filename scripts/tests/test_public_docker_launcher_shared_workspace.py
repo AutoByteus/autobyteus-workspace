@@ -31,6 +31,7 @@ BASH_LAUNCHER_SOURCES = [
     BASH_MODULE_DIR / "container-config.sh",
     BASH_MODULE_DIR / "docker-runtime.sh",
     BASH_MODULE_DIR / "node-update.sh",
+    BASH_MODULE_DIR / "vpn.sh",
     BASH_MODULE_DIR / "commands.sh",
 ]
 POWERSHELL_LAUNCHER_SOURCES = [
@@ -40,6 +41,7 @@ POWERSHELL_LAUNCHER_SOURCES = [
     POWERSHELL_MODULE_DIR / "ContainerConfig.ps1",
     POWERSHELL_MODULE_DIR / "DockerRuntime.ps1",
     POWERSHELL_MODULE_DIR / "NodeUpdate.ps1",
+    POWERSHELL_MODULE_DIR / "Vpn.ps1",
     POWERSHELL_MODULE_DIR / "Commands.ps1",
 ]
 PUBLIC_LAUNCHER_SOURCES = BASH_LAUNCHER_SOURCES + POWERSHELL_LAUNCHER_SOURCES
@@ -599,7 +601,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             installed_entry = install_dir / "autobyteus-docker"
             installed_modules = install_dir / "autobyteus-docker.d" / "bash"
             self.assertTrue(installed_entry.is_file())
-            for module in ("core.sh", "docker-runtime.sh", "commands.sh"):
+            for module in ("core.sh", "docker-runtime.sh", "vpn.sh", "commands.sh"):
                 self.assertTrue((installed_modules / module).is_file(), module)
 
             result = subprocess.run(
@@ -1371,8 +1373,8 @@ case "${1:-}" in
     read_meta "$name" || exit 1
     case "$fmt" in
       *'.Image'*) printf '%s\n' "${image_id:-sha256:fake-image}" ;;
-      *'.State.Running'*) printf 'true\n' ;;
-      *'.State.Status'*) printf 'running\n' ;;
+      *'.State.Running'*) if [[ -f "$root/stopped/$name" ]]; then printf 'false\n'; else printf 'true\n'; fi ;;
+      *'.State.Status'*) if [[ -f "$root/stopped/$name" ]]; then printf 'exited\n'; else printf 'running\n'; fi ;;
       *'.State.ExitCode'*) printf '0\n' ;;
       *'.State.Error'*) printf '\n' ;;
       *'.Config.Labels'*'com.autobyteus.launcher.state'*) printf '%s\n' "${state_label:-<no value>}" ;;
@@ -1385,6 +1387,20 @@ case "${1:-}" in
     exit 0
     ;;
   run)
+    # `run --rm -p P:P/udp --entrypoint true <image>`: the launcher's check of a UDP port (autobyteus-945), answered
+    # with Docker's own words for a taken port (FAKE_DOCKER_UDP_BUSY) or another failure (FAKE_DOCKER_PORT_CHECK_ERROR).
+    if [[ "${2:-}" == "--rm" ]]; then
+      udp="${4%%:*}"
+      if [[ -n "${FAKE_DOCKER_PORT_CHECK_ERROR:-}" ]]; then
+        printf 'docker: Error response from daemon: %s\n' "$FAKE_DOCKER_PORT_CHECK_ERROR" >&2
+        exit 125
+      fi
+      if [[ "$udp" == "${FAKE_DOCKER_UDP_BUSY:-}" ]]; then
+        printf 'docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint e (0): failed to bind host port 0.0.0.0:%s/udp: address already in use\n' "$udp" >&2
+        exit 125
+      fi
+      exit 0
+    fi
     printf '%s\0' "$@" >> "$root/run-args.nul"
     printf '\n--RUN--\n' >> "$root/run-args.nul"
     if [[ "${FAKE_DOCKER_FAIL_FIRST_RUN_BIND:-}" == "1" && ! -f "$root/run-bind-failed-once" ]]; then
@@ -1392,16 +1408,25 @@ case "${1:-}" in
       printf 'Error response from daemon: Ports are not available: bind: address already in use\n' >&2
       exit 1
     fi
+    # The node's container could not be started because its VPN port was taken meanwhile.
+    for arg in "$@"; do
+      if [[ -n "${FAKE_DOCKER_RUN_BIND_UDP:-}" && "$arg" == "${FAKE_DOCKER_RUN_BIND_UDP}:${FAKE_DOCKER_RUN_BIND_UDP}/udp" ]]; then
+        printf 'docker: Error response from daemon: Bind for 0.0.0.0:%s failed: port is already allocated\n' "$FAKE_DOCKER_RUN_BIND_UDP" >&2
+        exit 125
+      fi
+    done
     name=""
     node_name=""
     launcher_label="server-docker"
     state_label=""
     config_hash=""
+    udp_port=""
     prev=""
     mkdir -p "$root/volumes"
     for arg in "$@"; do
       if [[ "$prev" == "--name" ]]; then name="$arg"; prev=""; continue; fi
       if [[ "$prev" == "-v" ]]; then touch "$root/volumes/${arg%%:*}"; prev=""; continue; fi
+      if [[ "$prev" == "-p" ]]; then [[ "$arg" != */udp ]] || udp_port="${arg%%:*}"; prev=""; continue; fi
       if [[ "$prev" == "--label" ]]; then
         case "$arg" in
           com.autobyteus.launcher=*) launcher_label="${arg#*=}" ;;
@@ -1413,7 +1438,7 @@ case "${1:-}" in
         continue
       fi
       case "$arg" in
-        --name|--label|-v) prev="$arg" ;;
+        --name|--label|-v|-p) prev="$arg" ;;
       esac
     done
     [[ -n "$name" ]] || name="unnamed"
@@ -1423,7 +1448,9 @@ case "${1:-}" in
       [[ -z "$state_label" ]] || printf 'state_label=%q\n' "$state_label"
       printf 'image_id=%q\n' 'sha256:fake-image'
       printf 'config_hash=%q\n' "$config_hash"
+      [[ -z "$udp_port" ]] || printf 'udp_port=%q\n' "$udp_port"
     } > "$(container_file "$name")"
+    rm -f "$root/stopped/$name"
     printf 'fake-container-id\n'
     exit 0
     ;;
@@ -1447,8 +1474,26 @@ case "${1:-}" in
     exit 0
     ;;
   start|stop)
+    if [[ "$1" == "start" ]]; then
+      if [[ -n "${FAKE_DOCKER_START_BIND_UDP:-}" ]]; then
+        printf 'Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint %s (0): Bind for 0.0.0.0:%s failed: port is already allocated\n' "${2:-}" "$FAKE_DOCKER_START_BIND_UDP" >&2
+        exit 1
+      fi
+      rm -f "$root/stopped/${2:-}"
+    fi
     printf '%s\n' "${2:-}"
     exit 0
+    ;;
+  port)
+    # `port <container> <p>/udp`: answers for a running container that publishes it, as Docker does.
+    name="$2"
+    read_meta "$name" || exit 1
+    if [[ ! -f "$root/stopped/$name" && "${udp_port:-}/udp" == "$3" ]]; then
+      printf '0.0.0.0:%s\n' "$udp_port"
+      exit 0
+    fi
+    printf "no public port '%s' published for %s\n" "$3" "$name" >&2
+    exit 1
     ;;
   logs)
     printf 'fake logs\n'
@@ -1462,6 +1507,22 @@ case "${1:-}" in
       name="$2"
       read_meta "$name" || exit 1
       [[ "$6" == "/home/autobyteus/data/node-access/local-control.sock" ]] || exit 1
+      # `vpn-start` (autobyteus-945), printed as the launcher's client prints it: the next line of FAKE_VPN_ANSWERS
+      # (the last one stays), else running on the port asked for; `old` is a node without the request.
+      if [[ "$5" == *vpn-start* ]]; then
+        port="${7#port=}"
+        printf '%s|%s|%s\n' "$name" "$port" "${8#address=}" >> "$root/vpn-requests"
+        answer="running ${port:-51820} 2026-11-08T10:30:00.000Z abvpn_fake-$name"
+        if [[ -n "${FAKE_VPN_ANSWERS:-}" ]]; then
+          count="$(wc -l < "$root/vpn-requests")"
+          total="$(wc -l < "$FAKE_VPN_ANSWERS")"
+          (( count <= total )) || count="$total"
+          answer="$(sed -n "$((count))p" "$FAKE_VPN_ANSWERS")"
+        fi
+        [[ "$answer" != "old" ]] || exit 3
+        printf '%s\n' "$answer"
+        exit 0
+      fi
       [[ -z "${FAKE_ACCESS_CODE_FAIL:-}" ]] || exit 1
       printf '%s\n' "$name" >> "$root/access-code-requests"
       printf 'abps_fake-%s 2026-11-08T10:30:00.000Z %s\n' "$name" "$7"

@@ -1,0 +1,58 @@
+Check IMP-33: a node that has just started answers "starting" until it has tried to start the VPN (CR-945-07, API-29)
+Before = the new tests with extension-manager.ts of 7f1805a58d; after = the committed source.
+Command: npx vitest run tests/unit/extensions/extension-manager.test.ts tests/unit/private-network/headless-vpn-start.test.ts
+         then a built node asked `vpn-start` over its control socket, restarted five times
+Commit: workspace 2673c21adc
+Environment: macOS (Darwin 25.6.0), Node 22.23.1, loopback only, scratch data directory, stand-in lookup addresses
+Date: 2026-12-24
+
+== before
+ FAIL  tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-945: until the node has tried to start it, an extension that is on counts as starting > before startEnabled(), the one that is on; not the one that is off; no longer once it has started
+AssertionError: expected [ false, false ] to deeply equal [ true, false ]
+ FAIL  tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-945: until the node has tried to start it, an extension that is on counts as starting > one turned on before startEnabled() is started once
+AssertionError: expected [ 'start 1.0.0', 'start 1.0.0' ] to deeply equal [ 'start 1.0.0' ]
+ FAIL  tests/unit/private-network/headless-vpn-start.test.ts > vpn-start on a node that has just started > answers "starting" until the node has started the VPN, then gives the code
+AssertionError: expected { error: 'FAILED', …(1) } to deeply equal { state: 'starting' }
+ FAIL  tests/unit/private-network/headless-vpn-start.test.ts > vpn-start on a node that has just started > a start that failed still ends the command with its reason
+AssertionError: expected { error: 'FAILED', …(1) } to deeply equal { state: 'starting' }
+ Test Files  2 failed (2)
+      Tests  4 failed | 48 passed (52)
+
+== after
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+
+== built node, committed rule (times are from the start of the node process)
+first run (nothing installed)
+  +2625 ms  ×1  {"state":"installing"}
+  +3133 ms  ×2  {"state":"starting"}
+  +4162 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:34Z","port":51999,"address":"203.0.113.7"}
+restart 1
+  +1579 ms  ×2  {"state":"starting"}
+  +1692 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:35Z","port":51999,"address":"203.0.113.7"}
+restart 2
+  +1588 ms  ×2  {"state":"starting"}
+  +1709 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:37Z","port":51999,"address":"203.0.113.7"}
+restart 3
+  +1579 ms  ×2  {"state":"starting"}
+  +1698 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:39Z","port":51999,"address":"203.0.113.7"}
+restart 4
+  +1578 ms  ×2  {"state":"starting"}
+  +1699 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:41Z","port":51999,"address":"203.0.113.7"}
+restart 5
+  +1611 ms  ×2  {"state":"starting"}
+  +1731 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:42Z","port":51999,"address":"203.0.113.7"}
+
+== the same built node with the old rule put back into dist (then restored byte for byte)
+first run (nothing installed)
+  +2016 ms  ×1  {"state":"running","joinCode":"<not printed>","expiresAt":"2026-12-24T22:10:54Z","port":51999,"address":"203.0.113.7"}
+restart 1
+  +1610 ms  ×1  {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."}
+restart 2
+  +1603 ms  ×1  {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."}
+restart 3
+  +1580 ms  ×1  {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."}
+restart 4
+  +1592 ms  ×1  {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."}
+restart 5
+  +1599 ms  ×1  {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."}

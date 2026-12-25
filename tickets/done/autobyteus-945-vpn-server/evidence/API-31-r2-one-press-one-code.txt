@@ -1,0 +1,56 @@
+Check API-31 (round 2): one press makes one code, and leaving or reloading makes none
+Result: PASS. 3 presses, 3 requests; 30 steps of leaving and returning made no request; the repaired phone kept its VPN.
+Commits: workspace 9040f2c0ea (desktop build of it), program 316b242, extension 209cd1f.
+Set-up: the server node (launcher vpn, real Docker) in its own window of my isolated desktop app; phone = my Android
+  emulator (Android 15), official WireGuard 1.0.20260315 and the debug AutoByteus build. The camera scan is replaced by
+  decoding the on-screen QR and importing that file.
+Recorded: every POST the app's windows sent to the phone routes, for the whole run.
+
+== requests (all of them)
+23:37:20Z recording
+23:37:35Z REQUEST POST /rest/private-network/phones {}
+23:41:38Z REQUEST POST /rest/private-network/phones {"device":"dev_56a2719a9b837088"}
+23:43:39Z REQUEST POST /rest/private-network/phones {}
+
+== 1. "Add a phone" on the VPN page. Phone access was off, so the panel asked for "Turn on and show QR code" (the press
+      that made the code, 23:37:35). Imported in WireGuard, switched on; page: "The phone is on your VPN."; AutoByteus:
+      "Connect to studio-server", one tap; page: "... is connected to studio-server." Then leave and return:
+23:39:38Z before -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:39:44Z section tab Manage Nodes -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:39:49Z section tab Phone Setup -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:39:54Z way tab Same Wi-Fi or LAN -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:39:59Z way tab AutoByteus VPN -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:40:04Z page reload -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:40:09Z Settings -> {"requests":1,"qr":0,"url":"#/settings"}
+23:40:14Z history back -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:40:19Z history forward -> {"requests":1,"qr":0,"url":"#/settings"}
+23:40:24Z history back -> {"requests":1,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+
+== 2. Port changed on the page (51830 -> 51840) and published with vpn: the page lists the phone "Old address"; its tunnel
+      timed out. "New code" (23:41:38, for that phone only). Old entry deleted in WireGuard, new one imported and switched
+      on; page: "... is back on your VPN." Then leave and return:
+23:42:37Z before -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:42:42Z section tab Manage Nodes -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:42:47Z section tab Phone Setup -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:42:52Z way tab Same Wi-Fi or LAN -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:42:57Z way tab AutoByteus VPN -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:43:02Z page reload -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:43:07Z Settings -> {"requests":2,"qr":0,"url":"#/settings"}
+23:43:12Z history back -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:43:17Z history forward -> {"requests":2,"qr":0,"url":"#/settings"}
+23:43:22Z history back -> {"requests":2,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+
+== 3. "Add a phone" again with Phone access on (23:43:39, code at once). Then leave and return:
+23:43:47Z before -> {"requests":3,"qr":1,"url":"#/nodes?nodeTab=phoneSetup"}
+23:43:52Z section tab Manage Nodes -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:43:58Z section tab Phone Setup -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:44:03Z way tab Same Wi-Fi or LAN -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:44:08Z way tab AutoByteus VPN -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:44:13Z page reload -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:44:18Z Settings -> {"requests":3,"qr":0,"url":"#/settings"}
+23:44:23Z history back -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+23:44:28Z history forward -> {"requests":3,"qr":0,"url":"#/settings"}
+23:44:33Z history back -> {"requests":3,"qr":0,"url":"#/nodes?nodeTab=phoneSetup"}
+
+The repaired phone after each block: GET http://10.94.0.1:8000/rest/health through its tunnel -> HTTP/1.1 200 OK
+Accepted by design and not repeated here: leaving before a code is made drops the press (the owner presses again).

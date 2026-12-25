@@ -108,7 +108,7 @@ function Stop-Nodes([string]$FilterName, [bool]$StopAll) {
 # with the node's own address, else the address the launcher published it on (its second argument). It prints
 # "<code> <expiresAt> <address>"; the code is printed here only, never written to a file or a log. A node older than
 # access codes answers UNKNOWN_REQUEST: exit 3, and the launcher asks to update it instead of waiting.
-$Script:AccessCodeSocket = '/home/autobyteus/data/node-access/local-control.sock'
+$Script:NodeControlSocket = '/home/autobyteus/data/node-access/local-control.sock'
 # Single quotes only: Windows PowerShell drops double quotes inside native command arguments.
 $Script:AccessCodeClientJs = 'const s=require(''net'').createConnection(process.argv[1],()=>s.write(''access-code\n''));s.setTimeout(5000,()=>{console.error(''the node did not answer within 5 seconds'');process.exit(1)});let d='''';s.setEncoding(''utf8'');s.on(''data'',(c)=>{d+=c});s.on(''end'',()=>{let r={};try{r=JSON.parse(d)}catch{}if(r.error===''UNKNOWN_REQUEST''){console.error(''the node does not know access codes'');process.exit(3)}if(!r.setupCode||!r.nodeId){console.error(r.error||''no access code'');process.exit(1)}const a=String(r.address||process.argv[2]).replace(/^https?:\/\//,'''').replace(/\/+$/,'''');console.log(''abps_''+Buffer.from(JSON.stringify({nodeId:r.nodeId,address:a,setupCode:r.setupCode,expiresAt:r.expiresAt})).toString(''base64url'')+'' ''+r.expiresAt+'' ''+a)});s.on(''error'',(e)=>{console.error(e.message);process.exit(1)})'
 $Script:AccessCodeWaitSeconds = 90
@@ -157,7 +157,7 @@ function Show-AccessCodeOfRunningNode([string]$NodeName) {
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-      $answer = & docker exec $container node -e $Script:AccessCodeClientJs $Script:AccessCodeSocket $published 2>&1
+      $answer = & docker exec $container node -e $Script:AccessCodeClientJs $Script:NodeControlSocket $published 2>&1
     } finally {
       $ErrorActionPreference = $previousErrorActionPreference
     }
@@ -231,7 +231,7 @@ function Invoke-AutoByteusDocker {
   $cmd = if ($CommandArgs.Count -gt 0) { $CommandArgs[0] } else { 'help' }
   if ($cmd -in @('help', '-h', '--help')) { Show-AutoByteusDockerHelp; return }
 
-  $stopAll = $false; $nameArg = ''; $nameSeen = $false; $nameOptionCount = 0; $tag = $Script:DefaultTag; $image = $Script:DefaultImage; $imageRefOverrideExplicit = $false; $extra = @(); $destroyNodeName = ''; $version = ''; $allowLocalNetwork = $false
+  $stopAll = $false; $nameArg = ''; $nameSeen = $false; $nameOptionCount = 0; $tag = $Script:DefaultTag; $image = $Script:DefaultImage; $imageRefOverrideExplicit = $false; $extra = @(); $destroyNodeName = ''; $version = ''; $allowLocalNetwork = $false; $vpnPort = ''; $vpnAddress = ''
   for ($i = 1; $i -lt $CommandArgs.Count; $i += 1) {
     switch ($CommandArgs[$i]) {
       '--all' { $stopAll = $true }
@@ -240,6 +240,8 @@ function Invoke-AutoByteusDocker {
       '--image' { $i += 1; if ($i -ge $CommandArgs.Count) { Fail-Launcher '--image requires a value' }; $image = $CommandArgs[$i]; $imageRefOverrideExplicit = $true }
       '--version' { $i += 1; if ($i -ge $CommandArgs.Count -or $CommandArgs[$i].StartsWith('-')) { Fail-Launcher '--version requires a value' }; $version = $CommandArgs[$i] }
       '--allow-local-network' { $allowLocalNetwork = $true }
+      '--port' { $i += 1; if ($i -ge $CommandArgs.Count -or $CommandArgs[$i].StartsWith('-')) { Fail-Launcher '--port requires a value' }; $vpnPort = $CommandArgs[$i] }
+      '--address' { $i += 1; if ($i -ge $CommandArgs.Count -or $CommandArgs[$i].StartsWith('-')) { Fail-Launcher '--address requires a value' }; $vpnAddress = $CommandArgs[$i] }
       { $_ -in @('-h', '--help') } { Show-AutoByteusDockerHelp; return }
       default {
         if (-not $nameArg -and $cmd -in @('urls', 'ports', 'status', 'ps', 'stop', 'logs', 'access-code')) { $nameArg = $CommandArgs[$i] }
@@ -249,12 +251,16 @@ function Invoke-AutoByteusDocker {
   }
 
   if ($cmd -eq 'setup-code') { Fail-Launcher 'setup-code is now access-code: autobyteus-docker access-code --name <node>' }
-  if ($cmd -notin @('new-container', 'upgrade', 'destroy', 'reset', 'workspace', 'storage', 'urls', 'ports', 'status', 'ps', 'stop', 'logs', 'update', 'access-code')) {
+  if ($cmd -notin @('new-container', 'upgrade', 'destroy', 'reset', 'workspace', 'storage', 'urls', 'ports', 'status', 'ps', 'stop', 'logs', 'update', 'access-code', 'vpn')) {
     Show-AutoByteusDockerHelp
     exit 1
   }
   if ($version -and $cmd -ne 'update') { Fail-Launcher '--version applies only to update.' }
   if ($allowLocalNetwork -and $cmd -ne 'new-container') { Fail-Launcher '--allow-local-network applies only to new-container.' }
+  if (($vpnPort -or $vpnAddress) -and $cmd -ne 'vpn') { Fail-Launcher '--port and --address apply only to vpn.' }
+  if ($vpnPort -and -not ($vpnPort -match '^[1-9][0-9]{3,4}$' -and [int]$vpnPort -ge 1024 -and [int]$vpnPort -le 65535)) {
+    Fail-Launcher '--port must be a number from 1024 to 65535.'
+  }
 
   if ($cmd -in @('new-container', 'upgrade', 'destroy', 'reset', 'storage') -and $extra.Count -gt 0) {
     Fail-Launcher "Unknown $cmd option(s): $($extra -join ' ')"
@@ -334,6 +340,12 @@ function Invoke-AutoByteusDocker {
       if ($extra.Count -gt 0) { Fail-Launcher "Unknown access-code option(s): $($extra -join ' ')" }
       if ($stopAll) { Fail-Launcher 'access-code is for one node; use --name <node>.' }
       Show-AccessCode $nodeName
+    }
+    'vpn' {
+      if ($extra.Count -gt 0) { Fail-Launcher "Unknown vpn option(s): $($extra -join ' ')" }
+      if ($stopAll) { Fail-Launcher 'vpn is for one node; use --name <node>.' }
+      $nodeName = Get-VpnNodeName $nameArg
+      Start-Vpn $nodeName (Get-UpgradeImageRefForNode $nodeName $imageRef $imageRefOverrideExplicit) $vpnPort $vpnAddress
     }
     default { Show-AutoByteusDockerHelp; exit 1 }
   }

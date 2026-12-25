@@ -1,0 +1,18 @@
+Check: IMP-22, the public Docker launcher's tests after both merges (launcher unchanged since IR-002 except the
+name in help text and comments).
+Command: python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'
+Commit: da27226b86
+Environment: macOS arm64, fake Docker only; no pwsh on this machine at this run.
+Date: 2026-12-24
+
+== result (tail of the log)
+----------------------------------------------------------------------
+Ran 99 tests in 172.857s
+
+OK (skipped=9)
+
+Eight of the nine skips are the cases that need PowerShell (six `vpn` cases, two parse cases). The ninth is the
+port-collision case, skipped because port 8001 was busy during the run; run alone afterwards with the port free:
+`test_preferred_port_collision_falls_back_for_that_service ... ok`. The PowerShell launcher ran on a Windows runner at
+the same commit (IMP-23): its sources parse, and the smoke script against a fake Docker passed all its checks, the four
+`vpn` checks among them. It does not run the Python suite.

@@ -1,0 +1,24 @@
+Check IMP-37: the VPN server's container carries the computer's name (D-16)
+Commands: python3 -m unittest scripts.tests.test_public_docker_launcher_vpn
+          python3 -m unittest over all scripts/tests/test_public_docker_launcher_*.py ; bash -n
+The launcher is run against the fake Docker only. `--hostname` has not been tried on a real Docker (Docker is off
+here); PowerShell is not installed, so those cases are skipped.
+Commit: workspace 9040f2c0ea (before: the new tests with the launcher files of 7f1805a58d)
+Environment: macOS (Darwin 25.6.0), Python 3, /bin/bash 3.2
+Date: 2026-12-24
+
+== VPN suite, before
+FAIL: test_the_vpn_server_carries_the_computers_name_and_a_rename_remakes_nothing (scripts.tests.test_public_docker_launcher_vpn.PublicDockerLauncherVpnTest)
+AssertionError: Lists differ: ['cloud-box'] != []
+FAIL: test_without_a_usable_computer_name_the_server_carries_the_nodes (scripts.tests.test_public_docker_launcher_vpn.PublicDockerLauncherVpnTest) (script='exit 1')
+AssertionError: Lists differ: ['autobyteus-server-0'] != []
+FAIL: test_without_a_usable_computer_name_the_server_carries_the_nodes (scripts.tests.test_public_docker_launcher_vpn.PublicDockerLauncherVpnTest) (script='echo localhost')
+AssertionError: Lists differ: ['autobyteus-server-0'] != []
+FAIL: test_without_a_usable_computer_name_the_server_carries_the_nodes (scripts.tests.test_public_docker_launcher_vpn.PublicDockerLauncherVpnTest) (script='echo')
+AssertionError: Lists differ: ['autobyteus-server-0'] != []
+Ran 26 tests in 45.983s
+FAILED (failures=4, skipped=6)
+
+== all launcher suites on 9040f2c0ea
+Ran 101 tests in 190.162s
+OK (skipped=8)

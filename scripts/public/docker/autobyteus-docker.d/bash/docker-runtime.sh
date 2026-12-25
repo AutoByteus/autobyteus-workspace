@@ -186,6 +186,7 @@ choose_ports_for_node() {
   local node_name="$1" allow_friendly_preferences="$2"
   local preferred_backend=""
   collect_used_ports
+  reserve_port "${VPN_PORT:-}"
   if [[ "$allow_friendly_preferences" == "1" ]]; then
     preferred_backend="$(preferred_port_for_node "$node_name" 8001 || true)"
   fi
@@ -275,6 +276,8 @@ start_node() {
   load_state "$state_file"
   # new-container --allow-local-network: kept in the node's state for every later recreate.
   [[ "${REQUESTED_ALLOW_LOCAL_NETWORK:-0}" == "1" ]] && ALLOW_LOCAL_NETWORK=1
+  # vpn: the VPN's port, kept in the node's state for every later recreate.
+  [[ -z "${REQUESTED_VPN_PORT:-}" ]] || VPN_PORT="$REQUESTED_VPN_PORT"
   container_name="${CONTAINER_NAME:-$node_name}"
   created_at="${CREATED_AT:-$(now_utc)}"
   if container_exists "$container_name" && ! managed_container "$container_name"; then
@@ -287,6 +290,7 @@ start_node() {
   docker pull "$image_ref"
   desired_image_id="$(image_id_for "$image_ref")"
   [[ -n "$desired_image_id" ]] || fail "Could not inspect image ${image_ref} after pull."
+  assert_vpn_port_free "$container_name" "$image_ref"
 
   if container_exists "$container_name" \
     && [[ -n "${BACKEND_PORT:-}" ]]; then
@@ -312,6 +316,7 @@ start_node() {
         start_output="${start_output}"$'\n'"${start_check_output}"
       fi
 
+      fail_if_vpn_port_refused "$start_output"
       if is_bind_failure "$start_output"; then
         log "Saved ports are unavailable; recreating ${node_name} with fresh ports."
         docker rm -f "$container_name" >/dev/null 2>&1 || true
@@ -350,6 +355,7 @@ start_node() {
     fi
 
     docker rm -f "$container_name" >/dev/null 2>&1 || true
+    fail_if_vpn_port_refused "$output"
     if is_bind_failure "$output" && [[ "$attempt" -lt "$MAX_RUN_ATTEMPTS" ]]; then
       log "Port bind failed; retrying with fresh ports (attempt $((attempt + 1))/${MAX_RUN_ATTEMPTS})."
       BACKEND_PORT=""

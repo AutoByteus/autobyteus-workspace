@@ -20,6 +20,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useLocalization } from '~/composables/useLocalization';
 import { pickFolderPath } from '~/composables/useNativeFolderDialog';
 import { connectExtensionPage } from '~/services/extensions/extensionPageBridge';
@@ -27,6 +28,7 @@ import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { canUseLocalFolderPicker } from '~/utils/mobileFeatureGates';
+import { saveTextFile } from '~/utils/download/saveTextFile';
 import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 
 /**
@@ -37,6 +39,7 @@ import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 const props = defineProps<{ extensionId: string; title: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
+const router = useRouter();
 const windowNode = useWindowNodeContextStore();
 const nodeStore = useNodeStore();
 /** This window is its node computer's own desktop window: the system's folder window shows that computer's folders. */
@@ -69,6 +72,13 @@ const bridge = connectExtensionPage({
   folderPicker: () => (ownComputer() ? pickFolder : null),
   // Contract §5 `statusChanged` (autobyteus-834): the card reads now, not at its next poll.
   statusChanged: () => { void store.refresh(); },
+  // Contract §5 `openPage` and `saveFile` (autobyteus-945).
+  openPage: (page, device) => {
+    void router.push(page === 'phoneSetup'
+      ? { path: '/nodes', query: { nodeTab: 'phoneSetup', way: 'vpn', ...(device ? { renew: device } : {}) } }
+      : { path: '/nodes', query: { nodeTab: 'manage' }, hash: '#found-on-vpn' });
+  },
+  saveFile: saveTextFile,
 });
 const onLoad = () => bridge.pageLoaded({
   locale: String(resolvedLocale.value ?? 'en'),

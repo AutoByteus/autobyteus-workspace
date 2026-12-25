@@ -1,0 +1,28 @@
+Case: API-11 — fresh-start desktop build (release-desktop.yml, macOS ARM64 job)
+Date: 2026-12-24 19:51 CET
+Commit: cc20fff3ef (code = 286e4de772), fresh clone with no build output
+Environment: macOS arm64, Node v22.23.1, pnpm 10.28.2, shell started with env -i
+Commands: python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; pnpm install --frozen-lockfile; in autobyteus-web: NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+Not done from the job: pip setuptools (runner setup), signing certificate import (secret)
+
+--- build log: checks and end
+2:Repository artifact hygiene check passed.
+9:Lockfile is up to date, resolution step is skipped
+983:  • skipped macOS code signing  reason=identity explicitly is set to null
+995:BUILD_DONE
+ 1619360
+407773972 AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg
+426355 AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg.blockmap
+404812878 AutoByteus_personal_macos-arm64-1.5.21-beta.5.zip
+414889 AutoByteus_personal_macos-arm64-1.5.21-beta.5.zip.blockmap
+813 builder-debug.yml
+583 latest-mac.yml
+96 mac-arm64
+
+--- the job's verify steps
+PASS prisma arm64 engines
+[terminal-runtime] ok: node-pty spawn probe
+PASS terminal runtime
+[mac-signing-policy] Command failed: codesign --verify --deep --strict --verbose=2 <lab>/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+<lab>/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app: code has no resources but signature indicates they must be present
+Signing policy: Not Tested. codesign --verify fails on an unsigned build; the job signs with APPLE_SIGNING_IDENTITY, which only the runner has. This ticket changes no signing, entitlement, build script or workflow file (git diff 480382a1bb..HEAD -- autobyteus-web/scripts autobyteus-web/build .github: empty).

@@ -1,0 +1,34 @@
+# API-17 phone: one scan, VPN on, one tap
+# date: 2026-12-24 20:12-20:19 (CET)   code commit: 286e4de772 (worktree cc20fff3ef)
+# env: server = Docker node from this commit in a throwaway Ubuntu arm64 VM (name is its container ID);
+#      phone = my own headless Android emulator, official WireGuard 1.0.20260315 (signer WireGuard LLC),
+#      AutoByteus debug app built from this commit.
+# page: server node window > Nodes > Phone Setup > AutoByteus VPN > "Turn on and show QR code"
+
+1. Code on the page (20:12): QR decodes (zbarimg) to a WireGuard file: Address 10.94.0.5/32,
+   Endpoint <lab server>:51820, AllowedIPs 10.94.0.0/24, PersistentKeepalive 25.
+   Not committed: the code holds the phone's private key. Committed screenshot has the QR covered.
+2. Camera scan cannot be done in the emulator: the same text was imported as a file
+   (WireGuard "+" > "Import from file or archive"), the tunnel switched on, Android VPN consent accepted.
+   Interface on the phone: tun0 10.94.0.5/32.
+3. Server device list 20:15:05: kind=phone name="Phone" state=connected.
+4. AutoByteus app opened (20:15:16): "1e09d39d66fa is on your VPN / Connect only if this is your computer."
+   button "Connect to 1e09d39d66fa", link "Scan a code instead".
+5. One tap (20:15:37): app shows node 1e09d39d66fa "Connected" (screenshot 20:15:47).
+6. Server page: "sdk_gphone64_arm64 is connected to vpn-server." and under Connected phones
+   "Connects through your VPN - Last seen now".
+
+## GET /rest/remote-access/added-phone from devices that must be refused (20:16:09)
+- the same phone after it paired, over the VPN  -> HTTP/1.1 404 {"message":"Route GET:/rest/remote-access/added-phone not found",...}
+- a computer's WireGuard file, over the VPN     -> 404, same body
+- from outside the VPN (published HTTP port)    -> 404, same body
+(A call from inside node B's container timed out: its container has no VPN interface. Not counted.)
+Not tried live: "a phone added more than 30 minutes ago" (covered by the repository tests only).
+
+## Server restarts with the phone idle (docker restart, phone VPN left on)
+20:16:40  phone reached node before=yes; node healthy 5 s after restart; phone back 1 s after health
+20:17:12  before=yes; healthy 3 s; phone back 1 s
+20:17:42  before=yes; healthy 4 s; phone back 1 s
+20:18:11  before=yes; healthy 3 s; phone back 1 s
+20:18:42  before=yes; healthy 5 s; phone back 1 s
+App opened again at 20:19:06: "Connected".

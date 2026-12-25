@@ -1,0 +1,19 @@
+# API-23 used, wrong and expired join codes; codes and keys in logs
+# date: 2026-12-24 (CET 20:33-)   code commit: 1db6cbf876 for the fresh node; 286e4de772 for the other nodes
+# env: fresh Docker node (not on a VPN) in a throwaway VM pastes codes; page action join of the extension
+
+## codes pasted on the fresh node (19:34:00Z)
+- a code another node had already used at 19:28:46Z  -> {"refused":"CODE_USED"}; page stays {"state":"new"}
+- a made-up code (abvpn_ + text)                     -> {"refused":"CODE_WRONG"}
+- the text "hello"                                   -> {"refused":"CODE_WRONG"}
+
+## secrets in logs (AC-003): the 12 codes and private keys made in this run (5 join, 5 access, 2 WireGuard
+## keys) searched as exact text, plus the patterns abvpn_..., abps_..., "PrivateKey = ...", "privateKey"
+Mac app (member) logs/app.log 782 lines, server-data/logs/server.log 215 lines, extension.log 23 lines,
+and every migration log                                                     exact=0 pattern=0
+server node: docker logs 8247 lines, server.log 3860, extension.log 184     exact=0 pattern=0
+node B: docker logs 1873 lines, server.log 197, extension.log 75            exact=0 pattern=0
+
+## expired code (20:05:31Z), same fresh node
+- a join code made by `vpn` and never used, "Valid once, until 2026-12-24T19:52:12Z", pasted 13 minutes after that
+  -> {"refused":"CODE_EXPIRED"}; page stays {"state":"new"}; extension.log: "join: refused (CODE_EXPIRED)"

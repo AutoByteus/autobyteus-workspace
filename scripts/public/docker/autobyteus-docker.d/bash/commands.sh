@@ -159,7 +159,7 @@ stop_nodes() {
 # with the node's own address, else the address the launcher published it on (its second argument). It prints
 # "<code> <expiresAt> <address>"; the code is printed here only, never written to a file or a log. A node older than
 # access codes answers UNKNOWN_REQUEST: exit 3, and the launcher asks to update it instead of waiting.
-ACCESS_CODE_SOCKET="/home/autobyteus/data/node-access/local-control.sock"
+NODE_CONTROL_SOCKET="/home/autobyteus/data/node-access/local-control.sock"
 ACCESS_CODE_CLIENT_JS='const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\n"));s.setTimeout(5000,()=>{console.error("the node did not answer within 5 seconds");process.exit(1)});let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(r.error==="UNKNOWN_REQUEST"){console.error("the node does not know access codes");process.exit(3)}if(!r.setupCode||!r.nodeId){console.error(r.error||"no access code");process.exit(1)}const a=String(r.address||process.argv[2]).replace(/^https?:\/\//,"").replace(/\/+$/,"");console.log("abps_"+Buffer.from(JSON.stringify({nodeId:r.nodeId,address:a,setupCode:r.setupCode,expiresAt:r.expiresAt})).toString("base64url")+" "+r.expiresAt+" "+a)});s.on("error",(e)=>{console.error(e.message);process.exit(1)})'
 ACCESS_CODE_WAIT_SECONDS=90
 
@@ -202,7 +202,7 @@ print_access_code_of_running_node() {
   last_message_at=-1
   while true; do
     status=0
-    answer="$(docker exec "$container" node -e "$ACCESS_CODE_CLIENT_JS" "$ACCESS_CODE_SOCKET" "$published" 2>&1)" || status=$?
+    answer="$(docker exec "$container" node -e "$ACCESS_CODE_CLIENT_JS" "$NODE_CONTROL_SOCKET" "$published" 2>&1)" || status=$?
     if [[ "$status" == "0" && -n "$answer" ]]; then
       read -r code expires_at address <<<"$answer"
       printf '\nPaste this access code in Manage Nodes > Add node > Access code:\n'
@@ -260,7 +260,7 @@ show_logs() {
 }
 
 main() {
-  local cmd="${1:-help}" allow_local_network=0 stop_all=0 name_arg="" name_seen=0 name_option_count=0 tag="$DEFAULT_TAG" image="$DEFAULT_IMAGE" image_ref_override_explicit=0 extra=() destroy_node_name="" version=""
+  local cmd="${1:-help}" allow_local_network=0 stop_all=0 name_arg="" name_seen=0 name_option_count=0 tag="$DEFAULT_TAG" image="$DEFAULT_IMAGE" image_ref_override_explicit=0 extra=() destroy_node_name="" version="" vpn_port="" vpn_address=""
   [[ "$cmd" == "help" || "$cmd" == "--help" || "$cmd" == "-h" ]] && { usage; return; }
   shift || true
   while [[ $# -gt 0 ]]; do
@@ -271,6 +271,8 @@ main() {
       --image) [[ $# -gt 1 ]] || fail "--image requires a value"; image="$2"; image_ref_override_explicit=1; shift 2 ;;
       --version) [[ $# -gt 1 && "$2" != -* ]] || fail "--version requires a value"; version="$2"; shift 2 ;;
       --allow-local-network) allow_local_network=1; shift ;;
+      --port) [[ $# -gt 1 && "$2" != -* ]] || fail "--port requires a value"; vpn_port="$2"; shift 2 ;;
+      --address) [[ $# -gt 1 && "$2" != -* ]] || fail "--address requires a value"; vpn_address="$2"; shift 2 ;;
       -h|--help) usage; return ;;
       --) shift; extra+=("$@"); break ;;
       *) if [[ -z "$name_arg" && "$cmd" =~ ^(urls|ports|status|ps|stop|logs|access-code)$ ]]; then name_arg="$1"; else extra+=("$1"); fi; shift ;;
@@ -280,12 +282,16 @@ main() {
   local node_name image_ref workspace_action
 
   case "$cmd" in
-    new-container|upgrade|destroy|reset|workspace|storage|urls|ports|status|ps|stop|logs|update|access-code) ;;
+    new-container|upgrade|destroy|reset|workspace|storage|urls|ports|status|ps|stop|logs|update|access-code|vpn) ;;
     setup-code) fail "setup-code is now access-code: autobyteus-docker access-code --name <node>" ;;
     *) usage; exit 1 ;;
   esac
   [[ -z "$version" || "$cmd" == "update" ]] || fail "--version applies only to update."
   [[ "$allow_local_network" != "1" || "$cmd" == "new-container" ]] || fail "--allow-local-network applies only to new-container."
+  [[ "$cmd" == "vpn" || ( -z "$vpn_port" && -z "$vpn_address" ) ]] || fail "--port and --address apply only to vpn."
+  if [[ -n "$vpn_port" ]]; then
+    [[ "$vpn_port" =~ ^[1-9][0-9]{3,4}$ ]] && (( vpn_port >= 1024 && vpn_port <= 65535 )) || fail "--port must be a number from 1024 to 65535."
+  fi
 
   case "$cmd" in
     new-container|upgrade|destroy|reset|storage)
@@ -395,6 +401,13 @@ main() {
       [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown access-code option(s): ${extra[*]}"
       [[ "$stop_all" != "1" ]] || fail "access-code is for one node; use --name <node>."
       print_access_code "$node_name"
+      ;;
+    vpn)
+      [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown vpn option(s): ${extra[*]}"
+      [[ "$stop_all" != "1" ]] || fail "vpn is for one node; use --name <node>."
+      node_name="$(vpn_node_name "$name_arg")"
+      image_ref="$(upgrade_image_ref_for_node "$node_name" "$image_ref" "$image_ref_override_explicit")"
+      start_vpn "$node_name" "$image_ref" "$vpn_port" "$vpn_address"
       ;;
     *) usage; exit 1 ;;
   esac

@@ -27,6 +27,7 @@ import { getServerAddressCandidateService } from "../server-addressing/server-ad
 import { hostPort, listensOn, type ListenAddress } from "../server-addressing/listen-address.js";
 import type { ServerAddressCandidate } from "../server-addressing/server-address-candidate-types.js";
 import { runsInContainer } from "../server-addressing/runs-in-container.js";
+import { HeadlessVpnStart } from "../private-network/headless-vpn-start.js";
 import { processPairingPrivateNetwork, processVpnInUseAddress } from "./private-network-composition.js";
 
 /** What the choice of this node's addresses reads; the composition gives the process's own. */
@@ -150,6 +151,8 @@ export const startNodeAccess = async (input: Readonly<{
   vaultSharing: VaultSharing;
   /** The node's certificate, the one its https port answers with. */
   certificate: Pick<NodeCertificate, "ensure">;
+  /** The node's extensions: the control socket's `vpn-start` installs and starts the node's own VPN through them. */
+  extensions: ConstructorParameters<typeof HeadlessVpnStart>[0]["extensions"];
 }>): Promise<NodeAccess> => {
   const config = { getAppDataDir: () => input.appDataDir };
   const ownerCredentials = new OwnerCredentialService(new OwnerCredentialStore(config), launchCredential());
@@ -178,7 +181,7 @@ export const startNodeAccess = async (input: Readonly<{
       localAddresses: () => getNodeNetworkService().localAddresses(),
       acceptsNetworkOf: (localAddress) => admission.acceptsNetworkOf(localAddress),
     }) });
-  const localControlSocket = new LocalControlSocket(input.appDataDir, accessCodes);
+  const localControlSocket = new LocalControlSocket(input.appDataDir, accessCodes, new HeadlessVpnStart({ extensions: input.extensions }));
   const mcpGatewayTokens = new McpGatewayTokenService(config);
   const close = async (): Promise<void> => {
     admission.stop();

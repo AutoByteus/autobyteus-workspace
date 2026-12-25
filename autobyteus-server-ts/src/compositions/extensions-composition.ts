@@ -5,7 +5,7 @@ import type { SignedListSource } from "../distribution/signed-list-source.js";
 import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
-import { ServerPartHost, type HostNetworkContext, type OwnNodesContext, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
+import { ServerPartHost, type HostNetworkContext, type OwnNodesContext, type PrivateNetworkAccess } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ExtensionLog } from "../extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../extensions/storage/extension-state-store.js";
@@ -26,7 +26,7 @@ export const composeExtensions = (input: Readonly<{
   catalogSource: SignedListSource;
   fetch: typeof fetch;
   /** autobyteus-661: the node's end of the private network, for the extension that provides it. */
-  privateNetwork?(): PrivateNetworkContext;
+  privateNetwork?(): PrivateNetworkAccess;
   /** autobyteus-736: the computer's VPNs, for a routed network provider. */
   hostNetwork?: HostNetworkContext;
   /** autobyteus-834: an extension's calls to itself on the owner's other nodes. */

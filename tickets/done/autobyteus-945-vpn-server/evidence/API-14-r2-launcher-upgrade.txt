@@ -1,0 +1,30 @@
+Check API-14 (round 2): an existing launcher node, then vpn with this launcher
+Result: PASS. Same volumes, same HTTP port, the marker file kept; the container made anew carries the computer name.
+Commits: node made by the launcher of 480382a1bb, then the launcher of 9040f2c0ea. Own Lima VM, real Docker.
+
+## made by the launcher of 480382a1bb (no vpn command)
+[AutoByteus Docker] Started autobyteus-server-2.
+[AutoByteus Docker] Waiting for autobyteus-server-2 to start (up to 90 seconds)...
+container 0a62eb9f9d22 hostname=0a62eb9f9d22
+ports: 8000/tcp -> 127.0.0.1:8003 
+volumes: autobyteus-server-2-root-home:/root autobyteus-server-2-chromium-profile:/home/vncuser/.config/chromium autobyteus-server-2-server-packages:/home/autobyteus/server-packages autobyteus-server-2-data:/home/autobyteus/data 
+marker: kept-since-before-vpn
+## vpn --name autobyteus-server-2 with this launcher
+[AutoByteus Docker] Recreating the container of autobyteus-server-2: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-2.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-2 to start (up to 180 seconds)...
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-2: abvpn_<join code redacted>
+Valid once, until 2026-12-25T00:04:44Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-2: abps_<access code redacted>
+Valid once, until 2026-12-25T00:04:45.035Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51820 in your provider's firewall.
+[exit 0]
+container 332921e26412 hostname=studio-server
+ports: 8000/tcp -> 127.0.0.1:8003 51820/udp -> 0.0.0.0:51820 51820/udp -> [::]:51820 
+volumes: autobyteus-server-2-root-home:/root autobyteus-server-2-chromium-profile:/home/vncuser/.config/chromium autobyteus-server-2-server-packages:/home/autobyteus/server-packages autobyteus-server-2-data:/home/autobyteus/data 
+marker: kept-since-before-vpn

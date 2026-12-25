@@ -24,7 +24,7 @@ export class NodeInfoResponder {
   }>) {}
 
   async answer(caller: PrivateNetworkCaller | null, clientAddress: string | null = null): Promise<NodeInfo | null> {
-    const visible = this.dependencies.visibility.state();
+    const visible = await this.dependencies.visibility.state();
     const shown = caller
       ? visible.privateNetwork
       : (visible.privateNetwork && clientAddress !== null && await this.dependencies.onVpnInUse?.(clientAddress).catch(() => false) === true)

@@ -6,8 +6,10 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import org.autobyteus.mobile.R
 import org.autobyteus.mobile.connection.SavedNodeEntry
+import org.autobyteus.mobile.shell.AddedNodeState
 import org.autobyteus.mobile.shell.NodeReachabilityState
 import org.autobyteus.mobile.ui.ShellColors
 import org.autobyteus.mobile.ui.ShellUi
@@ -20,7 +22,8 @@ import org.autobyteus.mobile.ui.wrap
 
 /**
  * The app's start screen (VIS-018…021, 034) and, with a back arrow and the current node marked, the Switch node list
- * (VIS-028): the saved nodes with their state, "Other ways to connect", and the bottom Scan button.
+ * (VIS-028): the saved nodes with their state, "Other ways to connect", and the bottom Scan button. While the phone is
+ * on a VPN, the computer that has just added it is offered above all that (autobyteus-945).
  */
 class StartScreen(private val ui: ShellUi) {
     data class Callbacks(
@@ -31,11 +34,14 @@ class StartScreen(private val ui: ShellUi) {
         val onPasteLink: () -> Unit,
         /** Switch node mode only: back to the open page. */
         val onBack: () -> Unit,
+        /** The computer offered on the VPN, under the name it was offered with. */
+        val onConnectAdded: (name: String) -> Unit,
     )
 
     private val rows = mutableMapOf<String, NodeRow>()
     private var otherWaysOpen = false
     private var root: FrameLayout? = null
+    private var renderOffer: (AddedNodeState) -> Unit = {}
 
     fun render(entries: List<SavedNodeEntry>, currentEntryId: String?, switchMode: Boolean, callbacks: Callbacks): FrameLayout {
         rows.clear()
@@ -45,15 +51,13 @@ class StartScreen(private val ui: ShellUi) {
         column.addView(ui.divider())
 
         val list = ui.vertical()
-        if (entries.isEmpty()) {
-            list.addView(firstLaunch())
-        } else {
-            if (!switchMode) {
-                list.addView(ui.text("YOUR NODES", 12f, ShellColors.slate500, bold = true).apply {
-                    letterSpacing = 0.05f
-                    setPadding(ui.dp(16), ui.dp(20), ui.dp(16), ui.dp(4))
-                })
-            }
+        // What is above the saved nodes: the first-launch text, or the computer offered on the VPN.
+        val top = ui.vertical().apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        list.addView(top)
+        var nodesTitle: View? = null
+        if (entries.isNotEmpty()) {
+            nodesTitle = sectionTitle("YOUR NODES")
+            list.addView(nodesTitle)
             entries.forEach { entry ->
                 val row = NodeRow(ui, entry, entry.id == currentEntryId && switchMode, { callbacks.onOpenNode(entry) }, { callbacks.onMore(entry) })
                 rows[entry.id] = row
@@ -66,8 +70,32 @@ class StartScreen(private val ui: ShellUi) {
 
         column.addView(ui.divider())
         val footer = ui.vertical().apply { setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(16)) }
-        footer.addView(ui.primaryButton("Scan", iconRes = R.drawable.ic_qr_code) { callbacks.onScan() }, LinearLayout.LayoutParams(match(), ui.dp(56)))
         column.addView(footer)
+
+        renderOffer = { state ->
+            val found = state as? AddedNodeState.Found
+            top.removeAllViews()
+            footer.removeAllViews()
+            if (entries.isEmpty()) {
+                top.addView(firstLaunch(state))
+            } else if (found != null) {
+                top.addView(sectionTitle("FOUND ON YOUR VPN"))
+                top.addView(foundRow(found.name) { callbacks.onConnectAdded(found.name) })
+                top.addView(ui.divider())
+            }
+            // The Switch node list names its nodes only when something else stands above them.
+            nodesTitle?.visibility = if (!switchMode || found != null) View.VISIBLE else View.GONE
+            if (entries.isEmpty() && found != null) {
+                footer.addView(ui.primaryButton("Connect to ${found.name}") { callbacks.onConnectAdded(found.name) },
+                    LinearLayout.LayoutParams(match(), wrap()))
+                footer.addView(ui.textButton("Scan a code instead", 17f) { callbacks.onScan() },
+                    LinearLayout.LayoutParams(match(), ui.dp(48)).withTopMargin(ui.dp(8)))
+            } else {
+                footer.addView(ui.primaryButton("Scan", iconRes = R.drawable.ic_qr_code) { callbacks.onScan() },
+                    LinearLayout.LayoutParams(match(), ui.dp(56)))
+            }
+        }
+        renderOffer(AddedNodeState.None)
 
         frame.addView(column, FrameLayout.LayoutParams(match(), match()))
         SystemBarInsets.pad(frame)
@@ -78,6 +106,9 @@ class StartScreen(private val ui: ShellUi) {
     fun setReachability(entryId: String, state: NodeReachabilityState) {
         rows[entryId]?.setState(state)
     }
+
+    /** Changes only what the VPN decides, so an open sheet and its typed text stay. */
+    fun showAddedNode(state: AddedNodeState) = renderOffer(state)
 
     /** Puts a sheet over the screen; `null` closes the open one. */
     fun showSheet(sheet: View?) {
@@ -102,19 +133,49 @@ class StartScreen(private val ui: ShellUi) {
         }
     }
 
-    private fun firstLaunch(): LinearLayout = ui.vertical().apply {
+    /** The centred block of a phone without saved nodes: what to do, the look on the VPN, or the computer found there. */
+    private fun firstLaunch(state: AddedNodeState): LinearLayout = ui.vertical().apply {
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(ui.dp(32), ui.dp(80), ui.dp(32), 0)
         val badge = FrameLayout(ui.context).apply { background = ui.rounded(ShellColors.blue50, 16f) }
-        badge.addView(ui.icon(R.drawable.ic_qr_code, 36, ShellColors.blue600), FrameLayout.LayoutParams(ui.dp(36), ui.dp(36), Gravity.CENTER))
+        val (mark, title, body) = when (state) {
+            // DEC-024: the desktop button is "Show QR code" on the Phone Setup page.
+            AddedNodeState.None -> Triple(ui.icon(R.drawable.ic_qr_code, 36, ShellColors.blue600), "Scan the QR code on your computer",
+                "On your computer, open Nodes › Phone Setup and press Show QR code.")
+            AddedNodeState.Looking -> Triple(ui.spinner(32), "Looking for your computer on the VPN…", null)
+            is AddedNodeState.Found -> Triple(ui.icon(R.drawable.ic_computer_desktop, 36, ShellColors.blue600), "${state.name} is on your VPN",
+                "Connect only if this is your computer.")
+        }
+        badge.addView(mark, FrameLayout.LayoutParams(mark.layoutParams.width, mark.layoutParams.height, Gravity.CENTER))
         addView(badge, LinearLayout.LayoutParams(ui.dp(72), ui.dp(72)))
-        addView(ui.text("Scan the QR code on your computer", 22f, ShellColors.slate900, bold = true).apply { gravity = Gravity.CENTER },
+        addView(ui.text(title, 22f, ShellColors.slate900, bold = true).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(wrap(), wrap()).withTopMargin(ui.dp(24)))
-        // DEC-024: the desktop button is "Show QR code" on the Phone Setup page.
-        addView(ui.text("On your computer, open Nodes › Phone Setup and press Show QR code.", 15f, ShellColors.slate500).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(0f, 1.2f)
-        }, LinearLayout.LayoutParams(wrap(), wrap()).withTopMargin(ui.dp(8)))
+        if (body != null) {
+            addView(ui.text(body, 15f, ShellColors.slate500).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(0f, 1.2f)
+            }, LinearLayout.LayoutParams(wrap(), wrap()).withTopMargin(ui.dp(8)))
+        }
+    }
+
+    private fun sectionTitle(value: String): TextView = ui.text(value, 12f, ShellColors.slate500, bold = true).apply {
+        letterSpacing = 0.05f
+        setPadding(ui.dp(16), ui.dp(20), ui.dp(16), ui.dp(4))
+    }
+
+    /** "Home Mac   Connect": the computer offered on the VPN, above the saved nodes. One tap connects. */
+    private fun foundRow(name: String, onConnect: () -> Unit): LinearLayout = ui.horizontal().apply {
+        minimumHeight = ui.dp(64)
+        setPadding(ui.dp(16), 0, ui.dp(16), 0)
+        ui.pressable(this, null, ShellColors.slate50)
+        val avatar = FrameLayout(ui.context).apply { background = ui.circle(ShellColors.slate100) }
+        avatar.addView(ui.icon(R.drawable.ic_computer_desktop, 20, ShellColors.slate600),
+            FrameLayout.LayoutParams(ui.dp(20), ui.dp(20), Gravity.CENTER))
+        addView(avatar, LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)).withEndMargin(ui.dp(12)))
+        addView(ui.singleLine(ui.text(name, 16f, ShellColors.slate900, bold = true)), LinearLayout.LayoutParams(0, wrap(), 1f))
+        addView(ui.text("Connect", 15f, ShellColors.blue700, bold = true), LinearLayout.LayoutParams(wrap(), wrap()).withStartMargin(ui.dp(12)))
+        contentDescription = "Connect to $name, found on your VPN"
+        setOnClickListener { onConnect() }
     }
 
     private fun otherWays(callbacks: Callbacks, topMarginDp: Int): LinearLayout = ui.vertical().apply {

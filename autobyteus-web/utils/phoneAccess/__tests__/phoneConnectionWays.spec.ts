@@ -196,6 +196,18 @@ describe('phoneConnectionWays', () => {
       .toBe('company_address');
   });
 
+  it("autobyteus-945: the node's address on a VPN its owner runs is the VPN way, ready without a check", () => {
+    const own = 'http://10.94.0.1:8000';
+    const ways = composeConnectionWays({ kind: 'embedded', targetBaseUrl: 'http://127.0.0.1:29695', targetNetwork: host, tailscaleHttpsPort: 443, ownNetworkAddress: own });
+    expect(ways.candidates.vpn).toEqual([own]);
+    expect(addressesToProbe(ways)).not.toContain(own);
+    expect(addressesToProbe(ways)).not.toContain('http://10.8.0.2:29695');
+    expect(readinessFromChecks(ways.candidates, new Set(), ways).vpn).toEqual({ ready: true, address: own });
+    // A window that reaches the node over that VPN adds no second way for the address.
+    const overIt = composeConnectionWays({ kind: 'remote', targetBaseUrl: own, targetNetwork: containerFacts(), tailscaleHttpsPort: 443, ownNetworkAddress: own });
+    expect(Object.values(overIt.candidates).flat()).toEqual([own]);
+  });
+
   it('blocked: no network when there is no candidate; a Docker node unreachable when this computer has ways', () => {
     const none = readinessFromChecks({ company_address: [], tailscale: [], vpn: [], local_network: [] }, new Set());
     const empty = composeConnectionWays({ kind: 'embedded', targetBaseUrl: 'http://127.0.0.1:29695', targetNetwork: network(), tailscaleHttpsPort: 443 });

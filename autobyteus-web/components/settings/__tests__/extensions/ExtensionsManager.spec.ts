@@ -74,7 +74,7 @@ describe('ExtensionsManager', () => {
         state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
         catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
         progress: null, enabled: installed ? on : null, ready: installed ? on : null,
-        message: null, messageTranslations: null, turnOffWarning: null, starting: false, update: null, updateFailure: null, failureMessage: null,
+        message: null, messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: null, updateFailure: null, failureMessage: null,
       }] }
       query.extension = 'computer-engine'
       const originalScroll = Element.prototype.scrollIntoView

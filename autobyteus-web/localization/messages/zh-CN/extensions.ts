@@ -25,6 +25,7 @@ const extensionsMessages = {
   'extensions.state.removing': '正在移除',
   'extensions.state.failed': '失败',
   'extensions.state.off': '已关闭',
+  'extensions.state.notSetUp': '尚未设置',
   'extensions.state.notReady': '未就绪',
   'extensions.state.on': '已开启',
   'extensions.card.updateAvailable': '{{version}} 可用',

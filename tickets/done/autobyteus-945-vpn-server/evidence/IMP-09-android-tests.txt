@@ -1,0 +1,52 @@
+Check: IMP-09 — Android unit tests and instrumented tests
+Command: ./gradlew :app:testDebugUnitTest --rerun-tasks; ANDROID_SERIAL=emulator-5580 ./gradlew :app:connectedDebugAndroidTest   (summaries)
+Commit: workspace 00dd326345
+Environment: macOS 26.7.5 arm64, JDK 21, own emulator autobyteus945_api35 (Android 15, API 35), headless
+Date: 2026-12-24 12:37 UTC
+
+== unit tests, per class
+MainActivityManifestTest: tests=3 skipped=0 failed=1
+connection.AddedNodeFinderTest: tests=5 skipped=0 failed=0
+connection.ConnectionDiagnosticMapperTest: tests=9 skipped=0 failed=0
+connection.NodeUrlNormalizerTest: tests=4 skipped=0 failed=0
+connection.PairingLinkParserTest: tests=5 skipped=0 failed=0
+connection.SavedNodeEntryTest: tests=4 skipped=0 failed=0
+datamigrations.SavedNodeEntryKeysMigrationTest: tests=6 skipped=0 failed=0
+media.MediaCacheKeysTest: tests=2 skipped=0 failed=0
+media.NativeMediaPlaybackTest: tests=3 skipped=0 failed=0
+media.NodeMediaHttpTest: tests=8 skipped=0 failed=0
+shell.AddedNodeOfferTest: tests=8 skipped=0 failed=0
+shell.ConnectionInputResolverTest: tests=3 skipped=0 failed=0
+shell.NodeConnectionFlowTest: tests=16 skipped=0 failed=0
+shell.NodeReachabilityTest: tests=2 skipped=0 failed=0
+shell.OpenPageRestoreTest: tests=6 skipped=0 failed=0
+shell.OpenPageStateTest: tests=8 skipped=0 failed=0
+ui.DesktopFullScreenControllerTest: tests=16 skipped=0 failed=0
+ui.DesktopFullScreenRequestTest: tests=8 skipped=0 failed=0
+voice.VoiceRecorderTest: tests=7 skipped=0 failed=0
+voice.VoiceWavTest: tests=3 skipped=0 failed=0
+web.FileChooserRequestPolicyTest: tests=3 skipped=0 failed=0
+web.ShellBridgeMessagesTest: tests=19 skipped=0 failed=0
+web.TrustedNavigationPolicyTest: tests=6 skipped=0 failed=0
+
+total tests=154 skipped=0 failed=1
+failed: MainActivityManifestTest.theAppHoldsNoNewPermission
+
+The one failure is not from this ticket: the test does not list RECORD_AUDIO, which the manifest has had since ab5a2774f4; this ticket changes neither file (follow-ups.md FU-003).
+
+== instrumented tests
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugAndroidTestBuild SKIPPED
+Starting 25 tests on autobyteus945_api35(AVD) - 15
+autobyteus945_api35(AVD) - 15 Tests 9/25 completed. (0 skipped) (0 failed)
+org.autobyteus.mobile.media.MediaPlayerActivityAudioTest > anM4aPlaysWithItsTitleAndControlsSeeksByRangeAndReopensFromTheCache[autobyteus945_api35(AVD) - 15] SKIPPED 
+org.autobyteus.mobile.media.MediaPlayerActivityAudioTest > anMp3PlaysWithItsTitleAndControlsSeeksByRangeAndReopensFromTheCache[autobyteus945_api35(AVD) - 15] SKIPPED 
+org.autobyteus.mobile.media.MediaPlayerActivityTest > aMissingFileOrARefusedCredentialSaysItCouldNotBePlayedWithBack[autobyteus945_api35(AVD) - 15] SKIPPED 
+org.autobyteus.mobile.media.MediaPlayerActivityTest > playsAtOnceSeeksByRangeReopensFromTheCacheAndReadsAChangedFileAgain[autobyteus945_api35(AVD) - 15] SKIPPED 
+org.autobyteus.mobile.media.MediaPlayerActivityTest > fullScreenTurnsToLandscapeWithTheBarsHiddenAndBackToPortraitAtTheSamePosition[autobyteus945_api35(AVD) - 15] SKIPPED 
+org.autobyteus.mobile.media.MediaPlayerActivityTest > removingANodeDeletesItsCachedVideosAndNoOtherNodes[autobyteus945_api35(AVD) - 15] SKIPPED 
+autobyteus945_api35(AVD) - 15 Tests 29/25 completed. (6 skipped) (0 failed)
+org.autobyteus.mobile.web.WebMediaFullScreenTest > anInPageVideosFullScreenButtonShowsItInLandscapeAndBackInPortraitAtTheSamePosition[autobyteus945_api35(AVD) - 15] SKIPPED 
+BUILD SUCCESSFUL in 43s
+
+Earlier on 5243f1b3b3 one full run had one failure, WebShellWindowInsetsTest.inDesktopFullScreenThePageSpansTheScreenAndOnlyTheKeyboardPadsIt (keyboard inset 0). The class then passed 3 of 3 runs with the change and 1 of 1 on a clean checkout without it, and the next full run passed.

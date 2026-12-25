@@ -5,6 +5,7 @@ import { getApolloClient } from '~/utils/apolloClient'
 import apiService from '~/services/api'
 import { GetFoundOnLocalNetwork, GetFoundOnPrivateNetwork, GetNodeVisibility, GetPairRequests, GetPrivateNetworkMachines, GetPrivateNetworkOverview } from '~/graphql/queries/privateNetworkNodesQueries'
 import { privateNetworkMachinesOf, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
+import { isInIpv4Range } from '~/utils/privateNetwork/ipv4'
 import { AcceptPairRequest, CancelPairRequest, RejectPairRequest, SetNodeVisibility } from '~/graphql/mutations/privateNetworkNodesMutations'
 import { useRemoteCollaborationStore, type PeerNode } from '~/stores/remoteCollaborationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -29,6 +30,10 @@ export interface PrivateNetworkOverview {
   machines: NetworkMachine[]
   /** autobyteus-661 REQ-017: nodes online on the network that did not answer AutoByteus when last asked (a guess). */
   possiblyBlocked?: { nodeId: string; name: string }[]
+  /** autobyteus-945: the network's address range, when the provider says it. */
+  range?: string | null
+  /** autobyteus-945: the server of a network the owner runs; `null` for any other. */
+  server?: { name: string; here: boolean; port: number; devices: string[] } | null
 }
 export interface FoundOnPrivateNetwork {
   nodeId: string
@@ -55,9 +60,13 @@ export const foundPairKey = (network: 'private' | 'local', nodeId: string): stri
 const DEFAULT_PORT = 29695
 const EMBEDDED_STATES: readonly PrivateNetworkState[] = ['notSetUp', 'notJoined', 'waitingApproval', 'joined', 'expired', 'signedOut', 'unreachable']
 
-/** Tailscale's addresses (100.64.0.0/10, fd7a:115c:a1e0::/48): an address only a machine on the tailnet reaches. */
-export const isPrivateNetworkAddress = (address: string): boolean => {
+/**
+ * Whether only a machine on a private network reaches `address`: in the range the network names (autobyteus-945), else
+ * one of Tailscale's addresses (100.64.0.0/10, fd7a:115c:a1e0::/48).
+ */
+export const isPrivateNetworkAddress = (address: string, range: string | null | undefined): boolean => {
   const host = address.trim().replace(/^https?:\/\//i, '').replace(/^\[/, '').split(/[\]/]/)[0]!.replace(/:\d+$/, '')
+  if (range) return isInIpv4Range(host, range)
   const m = host.match(/^100\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/)
   return Boolean(m && Number(m[1]) >= 64 && Number(m[1]) <= 127) || /^fd7a:115c:a1e0:/i.test(host)
 }
@@ -120,8 +129,10 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
    * or none gives null, and the text's no-account variant is used, so no text ever reads "you's".
    */
   const othersAccount = (account: string | null | undefined): string | null => (!account || account === ownerAccount.value ? null : account)
+  /** An address of a private network this computer may meet: Tailscale's, or one of this node's network. */
+  const onPrivateNetwork = (address: string): boolean => isPrivateNetworkAddress(address, null) || isPrivateNetworkAddress(address, overview.value?.range)
   /** An access code whose address only a machine on the private network reaches, while this computer's node is not on it. */
-  const needsJoinFor = (address: string | null | undefined) => Boolean(address && isPrivateNetworkAddress(address) && !thisComputerReady.value)
+  const needsJoinFor = (address: string | null | undefined) => Boolean(address && onPrivateNetwork(address) && !thisComputerReady.value)
   const localAllowed = computed(() => localNetwork.value?.allowed === true)
   /**
    * This node's address on its local network: what colleagues see. The port is the bound node's (the window's node URL:
@@ -141,7 +152,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
    * local network the prompt says what to set up.
    */
   async function needsLocalAllow(address: string): Promise<boolean> {
-    if (isPrivateNetworkAddress(address) || isLoopback(address)) return false
+    if (onPrivateNetwork(address) || isLoopback(address)) return false
     if (wslNat.value && !localNetwork.value) return true
     return await localNetworkOf(address) === 'notAccepted'
   }
@@ -167,10 +178,14 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
     return privateNetworkMachinesOf(await query(GetPrivateNetworkMachines))
   }
 
+  /** The private network now; a failed read keeps the last answer. */
+  const loadOverview = (): Promise<void> => query<{ privateNetwork: PrivateNetworkOverview }>(GetPrivateNetworkOverview)
+    .then((data) => { if (data) overview.value = data.privateNetwork }).catch(() => undefined)
+
   /** Reads everything again; a part that cannot be read keeps its last value. */
   async function load(input: Readonly<{ embeddedBaseUrl?: string | null; isEmbeddedWindow?: boolean }> = {}): Promise<void> {
     await Promise.all([
-      query<{ privateNetwork: PrivateNetworkOverview }>(GetPrivateNetworkOverview).then((data) => { if (data) overview.value = data.privateNetwork }).catch(() => undefined),
+      loadOverview(),
       query<{ nodeVisibility: { privateNetwork: boolean; localNetwork: boolean } }>(GetNodeVisibility).then((data) => { if (data) visibility.value = { ...data.nodeVisibility } }).catch(() => undefined),
       loadFound(),
       loadRequests(),
@@ -372,7 +387,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
     thisComputerMachines, phases,
     state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     localNetworkOf, needsLocalAllow, outgoing, addressFormOf,
-    load, loadFound, lookOnLocalNetwork, stopLookingOnLocalNetwork, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel,
+    load, loadOverview, loadFound, lookOnLocalNetwork, stopLookingOnLocalNetwork, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel,
     dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow, readMachines,
   }

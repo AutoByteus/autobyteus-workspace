@@ -14,7 +14,7 @@ import {
 const entry = (overrides: Partial<ExtensionCatalogEntry> = {}): ExtensionCatalogEntry => ({
   id: "computer-engine", name: "Computer Engine", description: "Runs computers.", version: "1.0.0", contractVersion: 4,
   offeredOn: "desktop-node", platforms: ["darwin-arm64"], translations: null, provides: "computer-engine", networkKind: null,
-  needsHostNetwork: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
+  needsHostNetwork: false, ownerRun: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
 });
 const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 const MAC = { platform: "darwin-arm64", runsInContainer: false };
@@ -72,14 +72,14 @@ describe("Desktop Control's role (autobyteus-60)", () => {
     provides: "desktop-control", contractVersion, offeredOn: "every-node", platforms: ["linux-x64"] });
   const LINUX = { platform: "linux-x64", runsInContainer: false };
 
-  it("is provided from contract version 6, and not by a description at 5, which released another role", () => {
-    expect(read(6).provides).toBe("desktop-control");
-    expect(read(5).provides).toBeNull();
-    expect(unavailableReason(read(6), LINUX)).toBeNull();
+  it("is provided from contract version 7, and not by a description at 6, which was released without the role", () => {
+    expect(read(7).provides).toBe("desktop-control");
+    expect(read(6).provides).toBeNull();
+    expect(unavailableReason(read(7), LINUX)).toBeNull();
   });
 
   it("needs this computer: a node in a container has no desktop to use", () => {
-    expect(unavailableReason(read(6), { ...LINUX, runsInContainer: true })).toBe("container");
+    expect(unavailableReason(read(7), { ...LINUX, runsInContainer: true })).toBe("container");
   });
 });
 
@@ -96,5 +96,18 @@ describe("the Shared File System's role (autobyteus-834, contract 5)", () => {
   it("needs this computer itself: not available in a container", () => {
     expect(roleUnavailableReason("shared-file-system", CONTAINER)).toBe("container");
     expect(unavailableReason(read(5), CONTAINER)).toBe("container");
+  });
+});
+
+describe("a network its owner makes (autobyteus-945, contract 6)", () => {
+  const read = (contractVersion: number, provides = "private-network"): ExtensionCatalogEntry =>
+    readExtensionCatalogEntry({ ...entry(), provides, contractVersion, ownerRun: true });
+
+  it("is what a version-6 private-network package says; an older contract or another role says nothing", () => {
+    expect(read(6).ownerRun).toBe(true);
+    expect(unavailableReason(read(6), MAC)).toBeNull();
+    expect(read(5).ownerRun).toBe(false);
+    expect(read(6, "computer-engine").ownerRun).toBe(false);
+    expect(readExtensionCatalogEntry({ ...entry(), provides: "private-network", contractVersion: 6, ownerRun: "yes" }).ownerRun).toBe(false);
   });
 });

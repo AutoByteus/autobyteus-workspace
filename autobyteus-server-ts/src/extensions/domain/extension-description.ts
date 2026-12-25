@@ -15,10 +15,13 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * `hostFolders` the folders the node lists, each with `mountPoint`: an AutoByteus at 3 would send the broad roots.
  * Version 5 (autobyteus-834) is version 4 plus the role `shared-file-system`: its `ctx.ownNodes`, `ctx.sharesChanged`,
  * `ctx.shortDir` and `fromOwnNode`, and the status fields `messageTranslations` and `turnOffWarning`. Version 6
- * (autobyteus-60) is version 5 plus the role `desktop-control`, `stop`'s `removing` and more program files in `server/`:
- * on an AutoByteus at 5 the extension would be on and no agent would have its tools.
+ * (autobyteus-945) is version 5 plus, for `private-network`, the description's `ownerRun`, the status fields `needsSetup`
+ * and `removeWarning`, `ctx.privateNetwork.host`/`deviceRemoved`, the role's phone actions and the page messages
+ * `openPage`/`saveFile`: an owner-run network cannot be made on an older AutoByteus.
+ * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
+ * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -29,13 +32,14 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
  * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
  * (autobyteus-770 C-2; contract version 4 and later, autobyteus-808 C-2): the engine agents' computers run in.
  * `shared-file-system` (autobyteus-834; contract version 5): one computer's folder, used at the same path on the others.
- * `desktop-control` (autobyteus-60; contract version 6): sees and operates this computer's desktop for agents' tools.
+ * `desktop-control` (autobyteus-60; contract version 7): sees and operates this computer's desktop for agents' tools.
  */
 export type ExtensionRole = "private-network" | "computer-engine" | "shared-file-system" | "desktop-control";
 const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system", "desktop-control"];
 /** The contract version each role needs; a description below it provides none. */
 const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> =
-  { "private-network": 1, "computer-engine": 4, "shared-file-system": 5, "desktop-control": 6 };
+  { "private-network": 1, "computer-engine": 4, "shared-file-system": 5, "desktop-control": 7 };
+const OWNER_RUN_CONTRACT_VERSION = 6;
 
 /**
  * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that
@@ -60,6 +64,11 @@ export type ExtensionDescription = Readonly<{
   networkKind: ExtensionNetworkKind | null;
   /** Optional, contract version 2: it needs the computer's own network interfaces, so a node in a container cannot use it. */
   needsHostNetwork: boolean;
+  /**
+   * Optional, contract version 6 (autobyteus-945), only with `provides: "private-network"`: the owner makes this network
+   * in the extension's own settings, so it is turned on before it is set up.
+   */
+  ownerRun: boolean;
 }>;
 
 export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
@@ -113,6 +122,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
     provides,
     networkKind: provides === "private-network" && value.networkKind === "routed" ? "routed" : null,
     needsHostNetwork: value.needsHostNetwork === true,
+    ownerRun: provides === "private-network" && (value.contractVersion as number) >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
   };
 };
 
@@ -133,6 +143,7 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
   const canonical = (description: ExtensionDescription) => JSON.stringify([
     description.id, description.name, description.description, description.version, description.contractVersion,
     description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
+    description.ownerRun,
     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);

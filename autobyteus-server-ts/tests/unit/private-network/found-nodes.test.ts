@@ -27,13 +27,14 @@ const machine = (id: string, ip: string, overrides: Partial<PrivateNetworkMachin
   ({ name: id.replace("machine-", ""), ip, id, account: "ryan@example.com", sharedBy: null, online: true, ...overrides });
 const TS = "private-network-tailscale";
 const notRouted = async (): Promise<never> => { throw new Error("an overlay provider is not asked for a routed status"); };
-const JOINED = { state: "joined" as const, machine: { name: "home-mac", ip: "100.88.10.10", id: "machine-self", account: "ryan@example.com" }, message: "Connected as home-mac." };
+const JOINED = { state: "joined" as const, machine: { name: "home-mac", ip: "100.88.10.10", id: "machine-self", account: "ryan@example.com" }, message: "Connected as home-mac.",
+  range: null, server: null, problem: null };
 
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
 const found = (input: {
-  status?: () => Promise<typeof JOINED | { state: "expired"; machine: null; message: string }>;
+  status?: () => Promise<typeof JOINED | { state: "expired"; machine: null; message: string; range: null; server: null; problem: null }>;
   machines?: PrivateNetworkMachine[];
   answers?: Record<string, { nodeId: string; name: string } | null>;
   local?: { nodeId: string; name: string; address: string }[];
@@ -88,7 +89,7 @@ describe("FoundNodes", () => {
   });
 
   it("REQ-004 lists nothing found on the private network unless joined; says so without a private network or when the extension cannot answer", async () => {
-    await expect(found({ status: async () => ({ state: "expired", machine: null, message: "Sign in again." }) }).found.onPrivateNetwork())
+    await expect(found({ status: async () => ({ state: "expired", machine: null, message: "Sign in again.", range: null, server: null, problem: null }) }).found.onPrivateNetwork())
       .resolves.toMatchObject({ state: "expired", message: "Sign in again.", nodes: [] });
     await expect(found({ status: async () => { throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node."); } }).found.onPrivateNetwork())
       .resolves.toMatchObject({ state: "notSetUp", nodes: [] });
@@ -177,9 +178,10 @@ describe.skipIf(process.platform === "win32")("FoundNodes over a network", () =>
     const appB = fastify();
     await registerTestNodeAccess(appB, { ownNodeId: B });
     await appB.register(async (rest) => registerPrivateNetworkRoutes(rest, {
-      info: new NodeInfoResponder({ visibility: { state: () => visible }, ownNodeId: async () => B, ownName: async () => "linux-box" }),
+      info: new NodeInfoResponder({ visibility: { state: async () => visible }, ownNodeId: async () => B, ownName: async () => "linux-box" }),
       role: { relay: async () => { throw new Error("not asked"); } },
       providerSwitch: { preview: async () => { throw new Error("not asked"); }, start: async () => { throw new Error("not asked"); } },
+      phones: { add: async () => { throw new Error("not asked"); }, list: async () => { throw new Error("not asked"); } },
     }), { prefix: "/rest" });
     await appB.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pnf-"));

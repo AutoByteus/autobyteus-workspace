@@ -345,7 +345,7 @@ docker() { printf 'x\\n' >> "$HOME/attempts"; sleep 5; printf 'the node did not 
             r"\$previousErrorActionPreference = \$ErrorActionPreference\s*\n"
             r"\s*\$ErrorActionPreference = 'Continue'\s*\n"
             r"\s*try \{\s*\n"
-            r"\s*\$answer = & docker exec \$container node -e \$Script:AccessCodeClientJs \$Script:AccessCodeSocket \$published 2>&1\s*\n"
+            r"\s*\$answer = & docker exec \$container node -e \$Script:AccessCodeClientJs \$Script:NodeControlSocket \$published 2>&1\s*\n"
             r"\s*\} finally \{\s*\n"
             r"\s*\$ErrorActionPreference = \$previousErrorActionPreference\s*\n"
             r"\s*\}",
@@ -427,7 +427,7 @@ docker() { printf 'x\\n' >> "$HOME/attempts"; sleep 5; printf 'the node did not 
             self.skipTest("pwsh is not installed")
         paths = [REPO_ROOT / "scripts/public/docker/autobyteus-docker.ps1", POWERSHELL_MODULE_DIR / "Core.ps1",
                   POWERSHELL_MODULE_DIR / "StateOwnership.ps1", POWERSHELL_MODULE_DIR / "ContainerConfig.ps1", POWERSHELL_MODULE_DIR / "DockerRuntime.ps1",
-                  POWERSHELL_MODULE_DIR / "NodeUpdate.ps1", POWERSHELL_MODULE_DIR / "Commands.ps1",
+                  POWERSHELL_MODULE_DIR / "NodeUpdate.ps1", POWERSHELL_MODULE_DIR / "Vpn.ps1", POWERSHELL_MODULE_DIR / "Commands.ps1",
                   REPO_ROOT / "scripts/tests/windows/docker.ps1", REPO_ROOT / "scripts/tests/windows/launcher-access-code-smoke.ps1"]
         paths_literal = "@(" + ",".join(f"'{path}'" for path in paths) + ")"
         subprocess.run(

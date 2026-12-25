@@ -11,7 +11,7 @@ A run's usage is recorded for each agent runtime and model with who paid it, and
 
 ## Classification and route
 
-`task_size=Large`, `architectural_risk=High`, reviewed route: architecture review ARCH-REV-004, source review CRR-004, API/E2E API-REV-002 (95%), test-code review CRR-005.
+`task_size=Large`, `architectural_risk=High`, reviewed route: architecture review ARCH-REV-004, source review CRR-004, API/E2E API-REV-002 (95%), test-code reviews CRR-005 and CRR-006 (after the test fix API-REV-003).
 
 ## Integrated state
 
@@ -34,10 +34,11 @@ Merged into `origin/personal`; commits are in `release-deployment-report.md`.
 
 ## Release
 
-One beta, on the founder's word (DEC-031). No stable release. It is not out yet: a check before the tag failed on outdated Grok 2.x tests (`release-deployment-report.md`).
+One beta, on the founder's word (DEC-031). No stable release. It is out as `1.5.21-beta.6`: desktop, Android, TestFlight and server. A check before the tag first stopped it on outdated Grok 2.x tests; they were corrected and reviewed (`release-deployment-report.md`).
 
 ## Open items
 
-- Follow-ups FU-001 to FU-005 (`follow-ups.md`). FU-005 is in autobyteus-725; the others are not sent yet and not urgent.
+- Three wording proposals for `RELEASE.md` and `TESTING.md` need the founder's agreement (`release-deployment-report.md`, Project Release Guide).
+- Follow-ups FU-001 to FU-006 (`follow-ups.md`). FU-005 is in autobyteus-725; the others are not sent yet and not urgent.
 - The web test `server-setting-descriptions-catalog` is red on the base too (FU-912-01).
 - Spend limits are autobyteus-937. Nothing of them is built here.

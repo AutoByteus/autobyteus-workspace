@@ -13,6 +13,7 @@ import {
   type ConnectionWay,
   type PairedDeviceRecord,
   type PairedDeviceSummary,
+  type PrivateNetworkDeviceRef,
   toDeviceSummary,
 } from "../domain/models.js";
 
@@ -52,6 +53,7 @@ export class PairedDeviceService {
     displayName?: string | null;
     clientFacingBaseUrl: string;
     connectionWay: ConnectionWay;
+    privateNetworkDevice?: PrivateNetworkDeviceRef | null;
   }): Promise<{ record: PairedDeviceRecord; credential: string }> {
     const now = new Date().toISOString();
     const credential = generateCredential(REMOTE_ACCESS_MOBILE_CREDENTIAL_PREFIX);
@@ -64,6 +66,7 @@ export class PairedDeviceService {
       createdAt: now,
       lastSeenAt: null,
       revokedAt: null,
+      ...(input.privateNetworkDevice ? { privateNetworkDevice: { ...input.privateNetworkDevice } } : {}),
     };
 
     await this.update((records) => [...records, record]);
@@ -74,6 +77,20 @@ export class PairedDeviceService {
     const credentialHash = hashSecret(credential);
     const records = await this.loadedRecords();
     return records.find((record) => hashesEqual(record.credentialHash, credentialHash)) ?? null;
+  }
+
+  /** The devices of a private network provider that an active paired phone carries (autobyteus-945). */
+  async privateNetworkDevicesOf(provider: string): Promise<ReadonlySet<string>> {
+    return new Set((await this.loadedRecords())
+      .filter((record) => !record.revokedAt && record.privateNetworkDevice?.provider === provider)
+      .map((record) => record.privateNetworkDevice!.device));
+  }
+
+  /** Revokes every paired phone that carries this device of a private network: the owner removed it there. */
+  async revokePrivateNetworkDevice(ref: PrivateNetworkDeviceRef): Promise<void> {
+    const carrying = (await this.loadedRecords()).filter((record) => !record.revokedAt
+      && record.privateNetworkDevice?.provider === ref.provider && record.privateNetworkDevice.device === ref.device);
+    for (const record of carrying) await this.revokeDevice(record.deviceId);
   }
 
   /** The paired device with this ID (a phone page pass names it, autobyteus-781); from memory after the first load. */

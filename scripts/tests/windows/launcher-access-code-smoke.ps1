@@ -10,7 +10,10 @@
 #      of the default state, and its own new nodes and volumes carry its identity; an existing unlabelled node named in a
 #      temporary state's node file keeps its name and volumes on upgrade, gains that state's label and can be destroyed.
 #   6. the old <node>-workspace volume (autobyteus-344 FU-004): a new node gets none, and its storage text does not list
-#      it (step 1); a node that has it keeps the mount and its storage line (step 5d).
+#      it (step 1); a node that has it keeps the mount and its storage line (step 5d);
+#   7. vpn (autobyteus-945): the VPN's UDP port is published, both codes and the port to allow are printed, the port and
+#      address reach the node's client (empty ones included, which Windows PowerShell would otherwise drop), and a taken
+#      port is refused with nothing run.
 # No real Docker, node or network change: a real docker that ran anyway finds no daemon (DOCKER_HOST an unused pipe, no
 # DOCKER_CONTEXT, DOCKER_CONFIG in the work folder; autobyteus-623 REQ-013). The default state directory (the account's
 # LocalApplicationData) is never used. Exit code 0 when every check passes.
@@ -33,6 +36,7 @@ function Use-FreshState {
   $env:AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE = 'http://127.0.0.1:9/autobyteus-launcher-smoke'
   Remove-Item Env:DOCKER_CONTEXT -ErrorAction SilentlyContinue
   Remove-Item Env:FAKE_ACCESS_CODE_OLDER -ErrorAction SilentlyContinue
+  Remove-Item Env:FAKE_UDP_BUSY -ErrorAction SilentlyContinue
 }
 
 # The node names of the temporary state: autobyteus-server-<identity>-<n>, the identity being `s` and the first 10 hex
@@ -174,6 +178,20 @@ $storage = Invoke-Launcher @('storage', '--name', 'autobyteus-server-0')
 Check ($storage.Output -match "autobyteus-server-0-server-packages -> [^\r\n]+\r?\n  autobyteus-server-0-workspace -> /app/autobyteus-server-ts/workspace \(existing build/runtime workspace volume\)") 'FU-004: and its storage line' $storage
 $destroyed = Invoke-Launcher @('destroy', '--name', 'autobyteus-server-0')
 Check ($destroyed.Code -eq 0 -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0'))) 'destroy removes that node' $destroyed
+
+# 7. vpn: the port published, the two codes and the port to allow; a taken port refused.
+Use-FreshState
+$vpnNode = Get-TestNodeName 0
+$vpn = Invoke-Launcher @('vpn', '--image', 'autobyteus/test', '--tag', 'v1', '--address', 'vpn.example.com')
+Check ($vpn.Code -eq 0 -and $vpn.Output -match "Join code for ${vpnNode}: abvpn_fake-$vpnNode" -and $vpn.Output -match "Access code for ${vpnNode}: abps_fake-$vpnNode" -and $vpn.Output -match "Allow UDP port 51820 in your provider's firewall\.") 'vpn prints the join code, the access code and the port to allow' $vpn
+$runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
+Check ($runArgs -match '-p \| 51820:51820/udp') 'vpn publishes the VPN''s UDP port' ([pscustomobject]@{ Output = $runArgs })
+$requests = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'vpn-requests.txt')
+Check ($requests -match 'port= \| address=vpn\.example\.com') 'the node is asked with the address given and no port' ([pscustomobject]@{ Output = $requests })
+$env:FAKE_UDP_BUSY = '51900'
+$taken = Invoke-Launcher @('vpn', '--port', '51900')
+Remove-Item Env:FAKE_UDP_BUSY
+Check ($taken.Code -ne 0 -and $taken.Output -match 'UDP port 51900 is already used on this computer\.' -and $taken.Output -match 'vpn --port <port>' -and (Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')) -eq $runArgs) 'a taken port is refused and no container is run' $taken
 
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if ($failures.Count -gt 0) { Write-Host "`n$($failures.Count) check(s) failed: $($failures -join '; ')"; exit 1 }

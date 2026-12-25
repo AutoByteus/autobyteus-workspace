@@ -1,0 +1,162 @@
+// Code review probes for CRR-001 (autobyteus-945). To run: copy to internal/vpnprogram/zz_review_test.go in a scratch copy of
+// autobyteus-tailscale ac9a642, then: go test -count=1 -run TestReview ./internal/vpnprogram/ -v
+// Each FAIL is a defect the review reports; the expected outcome is the Pass. Loopback only.
+package vpnprogram
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/netip"
+	"testing"
+	"time"
+
+	"golang.zx2c4.com/wireguard/conn"
+
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest"
+)
+
+// outsideBind shows every sender as one of the public internet.
+type outsideBind struct{ conn.Bind }
+
+var shownAs = netip.MustParseAddr("198.51.100.4")
+
+func (b outsideBind) Open(port uint16) ([]conn.ReceiveFunc, uint16, error) {
+	fns, p, err := b.Bind.Open(port)
+	for i, fn := range fns {
+		fns[i] = func(packets [][]byte, sizes []int, eps []conn.Endpoint) (int, error) {
+			n, err := fn(packets, sizes, eps)
+			for j := 0; j < n; j++ {
+				e := eps[j].(*conn.StdNetEndpoint)
+				eps[j] = &conn.StdNetEndpoint{AddrPort: netip.AddrPortFrom(shownAs, e.Port())}
+			}
+			return n, err
+		}
+	}
+	return fns, p, err
+}
+func (b outsideBind) Send(bufs [][]byte, ep conn.Endpoint) error {
+	e := ep.(*conn.StdNetEndpoint)
+	return b.Bind.Send(bufs, &conn.StdNetEndpoint{AddrPort: netip.AddrPortFrom(netip.MustParseAddr("127.0.0.1"), e.Port())})
+}
+
+// R1: port proven after a port change, with no device on the new port.
+func TestReviewPortProven(t *testing.T) {
+	outside := outsideAt("203.0.113.7")
+	home, _ := startServerAt(t, outside, func(c *Config) { c.NewBind = func() conn.Bind { return outsideBind{tunneltest.NewBind()} } })
+	added := home.do("addPhone", nil)
+	pocket := startPhone(t, added.QRText)
+	eventually(t, 8*time.Second, func() error { _, err := pocket.get("10.94.0.1", time.Second); return err })
+	untilPage(t, home, 5*time.Second, func(p fields) bool { return p.PortProven })
+	pocket.tunnel.Close() // the phone is switched off: nothing can connect on the new port
+	time.Sleep(1500 * time.Millisecond)
+	page := home.do("setAddress", map[string]any{"address": "127.0.0.1", "port": freePort(t), "domainUpdate": nil})
+	t.Logf("right after the change: portProven=%v", page.PortProven)
+	time.Sleep(3 * time.Second)
+	page = home.do("page", nil)
+	t.Logf("3 s later: portProven=%v phone=%s", page.PortProven, page.row("Phone"))
+	if page.PortProven {
+		t.Error("R1: the new port counts as proven though no device connected on it")
+	}
+}
+
+func devicesRaw(c *computer, t *testing.T) string {
+	var v struct {
+		Devices []struct{ ID, Name, IP, PublicKey string }
+	}
+	_ = json.Unmarshal(readFile(t, c.dir+"/network.json"), &v)
+	return fmt.Sprintf("%+v", v.Devices)
+}
+
+// R2: two computers, each needs a new code; the codes are pasted the wrong way round.
+func TestReviewSwappedCodes(t *testing.T) {
+	outside := outsideAt("203.0.113.7")
+	home, _ := startServerAt(t, outside)
+	desktop := startComputer(t, "Desktop", outside)
+	laptop := startComputer(t, "Laptop", outside)
+	joins(t, home, desktop)
+	joins(t, home, laptop)
+	page := home.do("page", nil)
+	forDesktop := home.do("addComputer", map[string]any{"device": page.deviceID("Desktop")}).Code
+	forLaptop := home.do("addComputer", map[string]any{"device": page.deviceID("Laptop")}).Code
+	p1 := desktop.do("join", map[string]any{"code": forLaptop})
+	t.Logf("desktop with laptop's code: %+v", p1)
+	t.Logf("server rows: %s", devicesRaw(home, t))
+	p2 := laptop.do("join", map[string]any{"code": forDesktop})
+	t.Logf("laptop with desktop's code: %+v", p2)
+	t.Logf("server rows: %s", devicesRaw(home, t))
+	time.Sleep(25 * time.Second)
+	d, l := desktop.do("page", nil), laptop.do("page", nil)
+	t.Logf("25 s later: desktop answers=%v, laptop answers=%v; page=%+v", d.Answers, l.Answers, home.do("page", nil).Devices)
+	if !d.Answers || !l.Answers {
+		t.Error("R2: a computer that was told it joined is cut off")
+	}
+}
+
+// R2b: one code pasted on the wrong computer, which is on the VPN already; then the server restarts.
+func TestReviewWrongComputer(t *testing.T) {
+	outside := outsideAt("203.0.113.7")
+	home, _ := startServerAt(t, outside)
+	laptop := startComputer(t, "Laptop", outside)
+	desktop := startComputer(t, "Desktop", outside)
+	joins(t, home, laptop)
+	joins(t, home, desktop)
+	page := home.do("page", nil)
+	forLaptop := home.do("addComputer", map[string]any{"device": page.deviceID("Laptop")}).Code
+	desktop.do("join", map[string]any{"code": forLaptop})
+	time.Sleep(2 * time.Second)
+	t.Logf("before the restart: desktop answers=%v; %s", desktop.do("page", nil).Answers, devicesRaw(home, t))
+	home.stop()
+	home.running = startProgram(t, testConfig(t, home.dir, home.node.socket, outside))
+	time.Sleep(25 * time.Second)
+	t.Logf("25 s after the restart: desktop answers=%v; %+v", desktop.do("page", nil).Answers, home.do("page", nil).Devices)
+	if !desktop.do("page", nil).Answers {
+		t.Error("R2b: after a restart of the server the computer stays cut off")
+	}
+}
+
+// R3: the laptop that runs the VPN wakes up on another network; the program's look comes before the node's word.
+func TestReviewLookBeforeLocalHost(t *testing.T) {
+	for _, first := range []string{"look first", "localHost first"} {
+		t.Run(first, func(t *testing.T) {
+			outside := outsideAt("203.0.113.7")
+			home := startComputer(t, "Home Mac", outside)
+			atHome(home, "gw_home", "192.168.1.20")
+			home.do("start", map[string]any{"port": freePort(t)})
+			home.do("addPhone", nil)
+			if first == "look first" {
+				outside.set("198.51.100.4")
+				time.Sleep(500 * time.Millisecond) // LookEvery is 200 ms here, 60 s in the product
+				atHome(home, "gw_cafe", "10.0.0.7")
+			} else {
+				atHome(home, "gw_cafe", "10.0.0.7")
+				outside.set("198.51.100.4")
+			}
+			time.Sleep(1500 * time.Millisecond)
+			page := home.do("page", nil)
+			t.Logf("%s: problem=%q address=%s phone=%s", first, page.problem(), page.Address, page.row("Phone"))
+			if page.problem() != "anotherNetwork" || page.Address != "203.0.113.7" {
+				t.Error("R3: not seen as another network")
+			}
+		})
+	}
+}
+
+// R3b: AutoByteus starts on another network; the look at start comes before the first localHost.
+func TestReviewStartElsewhere(t *testing.T) {
+	outside := outsideAt("203.0.113.7")
+	home := startComputer(t, "Home Mac", outside)
+	atHome(home, "gw_home", "192.168.1.20")
+	home.do("start", map[string]any{"port": freePort(t)})
+	home.do("addPhone", nil)
+	home.stop()
+	outside.set("198.51.100.4")
+	home.running = startProgram(t, testConfig(t, home.dir, home.node.socket, outside))
+	time.Sleep(100 * time.Millisecond)
+	atHome(home, "gw_cafe", "10.0.0.7")
+	time.Sleep(1500 * time.Millisecond)
+	page := home.do("page", nil)
+	t.Logf("problem=%q address=%s", page.problem(), page.Address)
+	if page.problem() != "anotherNetwork" || page.Address != "203.0.113.7" {
+		t.Error("R3b: the address was changed")
+	}
+}

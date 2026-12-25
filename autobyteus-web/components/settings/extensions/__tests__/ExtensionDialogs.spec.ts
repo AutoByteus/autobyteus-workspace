@@ -7,10 +7,10 @@ import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.
 // the kept computers' nodes once it is removed; another extension is removed alone.
 const extensions = vi.hoisted(() => ({
   removeFor: null as string | null, logFor: null, logLines: [] as string[], remove: vi.fn(async () => true),
-  turnOffFor: null as string | null, setEnabled: vi.fn(async () => undefined), warning: null as { text: string; translations: null } | null,
+  turnOffFor: null as string | null, setEnabled: vi.fn(async () => undefined), warning: null as { text: string; translations: null } | null, removeWarning: null as { text: string; translations: null } | null,
   itemOf(id: string) {
     const provides = id === 'shared-file-system' ? 'shared-file-system' : null;
-    return { id, name: id === 'shared-file-system' ? 'Shared File System' : id, description: '', translations: null, catalogVersion: '1.0.0', provides, enabled: true, turnOffWarning: this.warning };
+    return { id, name: id === 'shared-file-system' ? 'Shared File System' : id, description: '', translations: null, catalogVersion: '1.0.0', provides, enabled: true, turnOffWarning: this.warning, removeWarning: this.removeWarning };
   },
 }));
 const computers = vi.hoisted(() => ({ kept: [] as unknown[], updateAsk: false, refresh: vi.fn(async () => undefined), confirmRemoveEngine: vi.fn(async () => undefined), confirmUpdate: vi.fn() }));
@@ -47,6 +47,18 @@ describe('ExtensionDialogs Remove', () => {
     await confirmRemoveOf('voice-input');
     expect(extensions.remove).toHaveBeenCalledWith('voice-input');
     expect(computers.confirmRemoveEngine).not.toHaveBeenCalled();
+  });
+
+  it('autobyteus-945: an extension that says what Remove ends shows its own text, with this node\'s name', async () => {
+    const wrapper = mount(ExtensionDialogs, { props: { nodeName: 'Home Mac' }, global: { stubs: { Teleport: true } } });
+    extensions.removeWarning = { text: 'Removing ends the VPN on {node} for: Laptop, Pixel 9.', translations: null };
+    store.removeFor = 'private-network-autobyteus';
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-testid="extension-remove-dialog"]').text()).toContain('Removing ends the VPN on Home Mac for: Laptop, Pixel 9.');
+    wrapper.unmount();
+    store.removeFor = null;
+    extensions.removeWarning = null;
   });
 
   it('AC-005: Cancel closes the dialog and removes nothing', async () => {

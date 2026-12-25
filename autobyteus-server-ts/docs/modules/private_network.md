@@ -3,7 +3,8 @@
 ## Scope
 
 The node's side of its private network, the slot a network provider fills (autobyteus-661, Stage 2; the
-Tailscale extension, `private-network-tailscale`, and Your VPN, `private-network-own-vpn`, autobyteus-736): nodes in different places reach each other over a private
+Tailscale extension, `private-network-tailscale`, Your VPN, `private-network-own-vpn`, autobyteus-736, and AutoByteus
+VPN, `private-network-autobyteus`, autobyteus-945): nodes in different places reach each other over a private
 network that the provider's program (for Tailscale the **AutoByteus Tailscale program**, Tailscale's `tsnet`, its own
 repository `AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`) joins for the node, and nodes on one local network find each other by DNS-SD. The rules are in the
 [node access model](../design/node_access_model.md) (NA-6, NA-9; NAS-47…NAS-54) and the
@@ -12,12 +13,15 @@ repository `AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`) joi
 private network / local network*, *Network relay*, *Pair again*).
 
 A provider is one of two kinds (`networkKind` in its description, [extensions.md](./extensions.md)):
-- **overlay** (Tailscale): its program joins a network of its own for the node. The core never imports the extension's
+- **overlay** (Tailscale, AutoByteus VPN): its program joins a network of its own for the node. The core never imports the extension's
   code. It reaches the network only three ways: the extension's role actions (through the Extension Manager), the
   **caller socket** (inbound connections) and the **network relay** (outbound).
 - **routed** (Your VPN): the computer's own VPN carries the traffic. Core admits, discovers and addresses over it itself
   from its own VPN facts; the extension only keeps the owner's choice. See
   [Routed providers](#routed-providers-your-vpn).
+
+An overlay network can also be one the owner makes himself (`ownerRun`, AutoByteus VPN):
+[A network the owner makes](#a-network-the-owner-makes).
 
 Code: `src/private-network/`, composed in `src/compositions/private-network-composition.ts`.
 
@@ -27,7 +31,7 @@ Code: `src/private-network/`, composed in `src/compositions/private-network-comp
 | --- | --- |
 | `PrivateNetworkListener` | The caller socket: `<data>/private-network/caller.sock` (mode 0600 in a 0700 folder), on Windows a named pipe `\\.\pipe\autobyteus-private-network-<random per start>`. The program writes one line `AUTOBYTEUS-CALLER {"machine","account","ip"}\n` and then the raw connection; the listener marks the socket with that caller and with the provider that is on (`PrivateNetworkRole.providerId`, stamped by the node; a provider the line claims is ignored) and hands it to the node's HTTP server. A connection without a valid line, or arriving while no provider is on, is closed. The node's TCP port never carries a caller. |
 | `NodeAccessGate` (admission) | Admits a marked connection like a local one (the network proved the machine); credentials apply as always. The caller is read with `getPrivateNetworkCaller(request)`; a peer paired over the private network is taken only from its machine on its provider's network (NAS-47: the record's `provider` and `machine` both match the caller's). |
-| `NodeVisibility` | The two owner switches, off by default: `PRIVATE_NETWORK_VISIBLE` ("Visible on my private network") and `LOCAL_NETWORK_VISIBLE` ("Visible on my local network"; it turns on only while the node accepts its local network: `LOCAL_NETWORK_NOT_ALLOWED`). |
+| `NodeVisibility` | The two owner switches, off by default: `PRIVATE_NETWORK_VISIBLE` ("Visible on my private network") and `LOCAL_NETWORK_VISIBLE` ("Visible on my local network"; it turns on only while the node accepts its local network: `LOCAL_NETWORK_NOT_ALLOWED`). While the provider on is `ownerRun`, the private network's switch is `OWNER_RUN_NETWORK_VISIBLE` instead, on by default. |
 | `NodeInfoResponder` | `POST /rest/remote/info` (exempt): `{nodeId, name}` over the private network while visible there, or on another connection while visible on the local network; otherwise exactly Fastify's "not found" answer. |
 | `PrivateNetworkRole` | The extension that is on and `provides: "private-network"`, resolved at every call (`manager.enabledProvider`; `providerId()`, and `providerName(id)` from the extension list, else the id). Knows the provider's kind (`kindOf`, from its description). Reads its actions strictly: `status` → `{state: notJoined·waitingApproval·joined·expired·signedOut·unreachable, machine?, message}`, `machines` → `[{name, ip, id, account, sharedBy?, online}]`, `relay` → `{port, credential}`; a routed provider's below. Without a provider: `PRIVATE_NETWORK_NOT_SET_UP` ("No private network is set up on this node."); another answer shape: `PRIVATE_NETWORK_BAD_ANSWER`. |
 | `PeerConnector` (`remote-collaboration/channel/`) | The only route to a peer. A record with a `machine` is reached only while its `provider` is the one on (otherwise unavailable: "Tailscale is not on", autobyteus-737 REQ-016), and only through the network relay: an HTTP CONNECT tunnel to `<ip>:8000` with `Proxy-Authorization: Basic base64("autobyteus:" + credential)`, one undici dispatcher per relay start. Every sender (requests, pairing messages, the provider relay, the run-observation WebSocket, identity probes) passes the target's dispatcher. Without the relay the peer is unavailable with the reason, never reached directly. |
@@ -58,6 +62,10 @@ list now: `PEER_UNREACHABLE`.
 | `GET /rest/private-network/relay` | owner | `{port, credential}` (`no-store`) for the desktop's proxy (one route, set by `PrivateNetworkProxy` on the app windows' session and on the main process's node-request session: the listed private addresses through the relay, everything else DIRECT; the credential answers only the relay's own 407); 409 `PRIVATE_NETWORK_NOT_SET_UP`, 502 for an extension that cannot answer (NAS-54) |
 | GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
 | GraphQL `privateNetwork { vpn }` | owner | the card's VPN part: `{state: noVpn·vpnOff·offer·vpnChanged·inUse·container·notRouted, vpns, inUse, previous}` (autobyteus-736) |
+| GraphQL `privateNetwork { range server }` | owner | a network the owner makes: its addresses, and its server `{name, here, port, devices}` (autobyteus-945) |
+| `GET`, `POST /rest/private-network/phones` | owner | the phones of a network the owner makes, and a new phone's code (`no-store`; 409 `notServer` / `noAddress`) |
+| `GET`, `POST /rest/remote-access/added-phone` | exempt | the phone just added: this node's name, and its pairing link; anyone else gets the answer of a server without the route |
+| `vpn-start` on the local control socket | the node's own computer | one step of starting this node's VPN (the cloud command) |
 | GraphQL `useVpnNetwork(address)`, `stopUsingVpnNetwork` | owner | Use this network, Stop using (a routed provider) |
 | `GET`, `POST /rest/private-network/provider-switch` | owner | the switch's preview and the switch ([above](#the-provider-switch-c-6)) |
 | GraphQL `foundOnPrivateNetwork` | owner | `{state, message, nodes}`; a node found over a routed provider has `machine: null` and its `provider` |
@@ -112,18 +120,71 @@ on the node:
 1. **Hold:** a routed old provider's accepted ranges stay admitted until the switch ends.
 2. The old provider off, `to` on; a routed `to` uses the chosen VPN (`useNetwork`).
 3. **Wait** up to 60 s: a routed target is ready when its VPN is in use; an overlay target when its `status` is `joined`.
-4. **Ready:** visibility off, result `switched`. **Not ready or an error:** `to` off, the old provider on again (a
-   routed one with its kept choice), result `failed` with the reason ("Tailscale did not connect within 60 s: open
-   Tailscale on this node to sign in, then switch again."). The hold is released either way.
+   A network the owner makes that is not set up yet (`needsSetup`) is not waited for: he sets it up after the switch.
+4. **Ready:** the shared visibility switch off, result `switched`. **Not ready or an error:** `to` off, the old provider
+   on again (a routed one with its kept choice), result `failed` with the reason ("Tailscale did not connect within
+   60 s: open Tailscale on this node to sign in, then switch again."). For an `ownerRun` target the result also keeps
+   `cause {code: noAnswer·portInUse·notStarted, server, port}`, read from its last status, so that the dialog can say
+   what to do. The hold is released either way.
 
 `GET /rest/private-network/provider-switch?to=<id>` (`no-store`) is the dialog's preview: `{from, to, toKind, vpns,
-pairedOverFrom, needsChoice, blocked, targetReady, switching, lastSwitch}`; `lastSwitch {to, outcome, reason, at}` is
+pairedOverFrom, needsChoice, blocked, targetReady, needsSetup, endsFor, switching, lastSwitch}` (`endsFor`: the devices
+for which the present network ends, when this computer is its server); `lastSwitch {to, outcome, reason, cause, at}` is
 kept in memory, so a window that lost the node reads the outcome after reconnecting. A restart during the wait loses the
 hold and the result.
 
-## The program's interface (what a network provider's program must match; today the AutoByteus Tailscale program)
+## A network the owner makes
 
-- Its server part gets `ctx.privateNetwork {callerSocketPath, nodePort}` ([extensions.md](./extensions.md)).
+autobyteus-945. AutoByteus VPN (`private-network-autobyteus`) is an overlay provider whose network the owner makes: one
+computer is its server, the others join it with a code, and phones connect with the WireGuard app. For the node it is an
+overlay provider like Tailscale (caller socket, relay, port 8000, pairing by `machine`), with these differences.
+
+- **Status.** The role also reads `range`, `server {name, here, port, devices}` and `problem`
+  ([extensions.md](./extensions.md#a-network-the-owner-makes-ownerrun)). The network is `10.94.0.0/24`; its server is
+  `10.94.0.1`.
+- **Visibility.** Only devices the owner added are on this network, so its switch is its own and on by default. A
+  provider switch turns the shared switch off, not this one; removing the extension puts this one back to on.
+- **Facts of the computer.** The program cannot tell which local network it is on; the node can. Its server part gets
+  `ctx.privateNetwork.host()` and reports it to the program. The program looks up the public address while it keeps that
+  address, or a domain name, current, and while the computer is on another local network than its home (where the address
+  was set). It takes over a changed address, and updates the domain name, only at home.
+- **The Windows app.** Its node runs in WSL, which other devices usually cannot reach, so `host()` says `inWindowsApp`
+  and the program offers no Start there: it joins a VPN only (`page.canStart`, refusal `CANNOT_START`). A phone on the
+  VPN still reaches it, through the server.
+- **A phone** (`PrivateNetworkPhones`, DS-4). "Show QR code" on the server makes a WireGuard configuration for a new
+  device (`POST /rest/private-network/phones`). For 30 minutes, kept in memory, and until it has paired, that device,
+  and no other, may ask over the network who this node is (`GET /rest/remote-access/added-phone`) and get an ordinary
+  pairing link for `http://10.94.0.1:8000` (`POST`). Which device asks comes from the caller line of its connection,
+  never from the request. When a phone pairs over this network, its paired record keeps the device
+  (`privateNetworkDevice`), and the node names the device after the phone. Removing the device
+  (`ctx.privateNetwork.deviceRemoved`) revokes the phone.
+- **The cloud command** (`HeadlessVpnStart`, DS-6). The launcher's `vpn` command asks the local control socket
+  `vpn-start {port, address}` every second. Each call takes one look and answers at once: install, turn on, start the
+  VPN with the public address, then a join code. It refuses while another network provider is on, and on a computer that
+  joined another's network.
+- **Removal.** `removeWarning` names the devices for which the VPN ends.
+
+### What AutoByteus VPN's program opens
+
+The program (`autobyteus-vpn`, `AutoByteus/autobyteus-tailscale`, `cmd/autobyteus-vpn`) runs WireGuard in userspace
+(`wireguard-go`) over a userspace TCP/IP stack, without administrator rights and without a network interface of the
+computer.
+
+- **UDP, all interfaces:** WireGuard's transport (`udp4` and `udp6`). The server uses the port the owner chose (51820
+  by default); a joined computer any port. WireGuard answers only a handshake of a key it knows: a device of this
+  network, or the one-time key of an unexpired join code. Anyone else gets no reply.
+- **One TCP listener, on `127.0.0.1` only:** the network relay.
+- **Ports 8000 and 8001 on the private address** are on the userspace stack, not operating-system sockets. 8000 hands
+  each connection to the node with the device WireGuard proved; 8001 is what a server and its joined computers say to
+  each other. A join code's one-time address reaches 8001 only.
+- **Outbound, on the server only:** the public address is asked from `checkip.amazonaws.com`, else `api.ipify.org`,
+  and a domain name is updated at the provider the owner named, with his domain user and password. A joined computer
+  looks up the server's name and sends WireGuard packets to it. There is no account, no coordination server and no
+  relay of anyone's.
+
+## The program's interface (what a network provider's program must match)
+
+- Its server part gets `ctx.privateNetwork {callerSocketPath, nodePort, host, deviceRemoved}` ([extensions.md](./extensions.md)).
 - Inbound: it listens on its machine's private address, port **8000**, and hands each connection to `callerSocketPath`
   with the caller line.
 - Outbound: an HTTP CONNECT relay on 127.0.0.1 with a credential new at every start, user name `autobyteus`.
@@ -164,6 +225,9 @@ The facts were given in Task autobyteus-685's comment of 2026-12-02 and checked 
 
 ## Tests
 
+- A network the owner makes: `tests/unit/private-network/private-network-phones.test.ts` and `headless-vpn-start.test.ts`,
+  and `tests/e2e/private-network/added-phone-routes.e2e.test.ts` (the added phone's routes over a real caller socket).
+  The extension and its program are tested in their own repositories.
 - `tests/unit/private-network/`: the listener on every platform (a named pipe on Windows: workflow
   `.github/workflows/private-network-windows.yml`), visibility and `/rest/remote/info`, the role, the relay route,
   FoundNodes (with an end-to-end case through a stand-in relay into a real caller socket), the announcer and browser

@@ -1,0 +1,23 @@
+Check: IMP-04 — the program in a Linux container without rights, reached over a published UDP port; a code made for another computer
+Command: python3 -I probes/container-check/check.py <share folder> <engine log>   (share: the linux/arm64 build of autobyteus-vpn and node.py)
+Commit: autobyteus-tailscale db78824 (version string 0.0.0-test)
+Environment: throwaway test engine (test-engine-host.mjs, linux/arm64) on macOS arm64; containers --cap-drop ALL --security-opt no-new-privileges --user 10001 --read-only; load { 13.91 21.45 24.37 }
+Date: 2026-12-24 13:50 UTC
+
+engine: server 29.10.2 linux/arm64
+server container: 10001
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+no /dev/net
+server page: state server problem None port 51820
+member page after join: {"state": "member", "server": "Server", "port": 51820, "ip": "10.94.0.2", "answers": true} (it reaches the server only at 172.19.0.1:51820, the published port)
+member -> server: server sees {"machine":"dev_13c0aafcb60d0f73","account":null,"ip":"10.94.0.2"}
+server -> member: member sees {"machine":"dev_cdcc21dc71dc99b5","account":null,"ip":"10.94.0.1"}
+server page devices: [('Member', 'connected')]
+Member's new code pasted on Second: {"refused": "CODE_OTHER", "name": "Member"}
+the same code pasted on Member: member
+server page devices: [('Member', 'away'), ('Second', 'connected')]
+server container listens on: ['tcp 0B00007F:33409', 'tcp 0100007F:43091', 'udp 0B00007F:53679', 'udp 00000000:51820', 'udp6 00000000000000000000000000000000:51820']
+after the server container was killed and started again, the member reached it after 4.3 s: server sees {"machine":"dev_13c0aafcb60d0f73","account":null,"ip":"10.94.0.2"}
+both programs ended with 0 0 after stdin closed
