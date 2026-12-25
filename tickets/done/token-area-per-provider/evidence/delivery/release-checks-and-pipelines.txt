@@ -1,0 +1,38 @@
+Release checks on a2354bba4f, 2026-12-24
+
+1. python3 scripts/release_smoke.py, exit 0
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    a2354bba4f93fa1072d3126bdb3f27982df29775
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 123s, antigravity 20s, autobyteus 9s, grok-versions 364s
+result    PASS
+
+2. Signed-in Grok 2.x turn, exit 0
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+
+3. Pipelines of v1.5.21-beta.6 (4ecc58c695): the log lines of each failure
+Android attempt 1: 2026-12-24T23:06:26.2259888Z             > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.pom'. Received status code 429 from server: Too Many Requests
+Android attempt 1: 2026-12-24T23:06:26.2266261Z             > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.pom'. Received status code 429 from server: Too Many Requests
+iOS attempt 1: 2026-12-24T23:17:04.6900340Z 2026-12-24 23:17:00.327856+0000 AutoByteus[21633:61808] [Process] WebContent process (0x1170c00c0) took 13.961460 seconds to launch
+iOS attempt 1: 2026-12-24T23:17:09.6427680Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceReplySizeTests.swift:29: error: -[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact] : Asynchronous wait failed: Exceeded timeout of 20 seconds, with unful
+iOS attempts 2 and 3, upload job, no step ran: The job was not acquired by Runner of type hosted even after multiple attempts
+iOS attempt 4: UPLOAD SUCCEEDED with no errors

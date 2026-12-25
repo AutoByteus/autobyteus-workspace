@@ -8,12 +8,12 @@ Finalization into `origin/personal` and one beta release. No stable release and 
 
 - Release guide path and revision: `RELEASE.md` as of `480382a1bb`
 - Deviations from the guide and why: None
-- Proposed guide fixes, and whether the user agreed: two, not asked yet. The Secret Gate says "Keep keys out of screenshots". It should also say that a user's own screenshot (names, workspaces, conversations) never becomes ticket evidence in this public repository. The gate cannot find it, and this one got through every stage. Second, for the separate signed-in Grok check: "without inventing a model call count" should say that the count equals the one that Grok reports
+- Proposed guide fixes, and whether the user agreed: three, not asked yet. The Secret Gate says "Keep keys out of screenshots". It should also say that a user's own screenshot (names, workspaces, conversations) never becomes ticket evidence in this public repository. The gate cannot find it, and this one got through every stage. Second, for the separate signed-in Grok check: "without inventing a model call count" should say that the count equals the one that Grok reports. Third, API/E2E's row for `TESTING.md` (API-REV-003): a change to usage counting runs the free gated suites, the real Grok versions among them, before the merge
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, `Updated`
-- Delivery revision record: `delivery-revision-record.md`, `DR-003`
+- Delivery revision record: `delivery-revision-record.md`, `DR-004`
 
 ## Initial Delivery Integration Refresh
 
@@ -87,14 +87,39 @@ Finalization into `origin/personal` and one beta release. No stable release and 
 
 - Ticket branch: `codex/token-area-per-provider`
 - Finalization target: `origin`, `personal`
-- Merge into `origin/personal`: `Completed`, `5aba31aaea` (second parent `1d6b60f172`, same tree), pushed 2026-12-24. Secret Gate before and after: PASS
-- The user's checkout: updated to `5aba31aaea` with `--ff-only`; its 53 uncommitted files were left as they were
-- Repository finalization status: `Completed`; a test-only fix follows (below)
+- Merges into `origin/personal`, 2026-12-24, each with the same tree as the ticket branch and a passing Secret Gate: `5aba31aaea` (the software) and `a2354bba4f` (test fix `8e4290d804`, reviewed in CRR-006, and the Grok document)
+- The user's checkout: updated with `--ff-only` after each push; its 53 uncommitted files were left as they were. It is updated once more after the push of this record, to the commit named in the terminal message
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
-- Applicable: `Yes`. Result: `Blocked before tagging`. No tag, nothing published. The next free version is `1.5.21-beta.6`
-- Checks before tagging, on `5aba31aaea`:
+- Applicable: `Yes`. Result: `Completed`: **`v1.5.21-beta.6`**, release commit `4ecc58c695` (version, and `20261223_token_usage_earlier_usage_rows` in the order of released migrations)
+- Method: `scripts/desktop-release.sh beta --branch finalize/token-area-per-provider --no-push`, then the push of the commit and of the tag
+
+### Checks before tagging, second run, on `a2354bba4f`: all pass
+
+Licensing, hygiene, test catalog, Secret Gate `v1.5.21-beta.5..HEAD`, signing readiness, applications listing with the built node. The extensions catalog was checked in the first run, about an hour earlier. Release smoke: 15 of 15 (Claude `haiku`, Codex `gpt-5.6-luna`, Grok `grok-4.7`, Grok 1.0.116 and 2.0.25 with the local model). Signed-in Grok 2.x turn: 1 passed, `totalEqual` and `callsEqual` true, one successful `list_available_agents`. Grok plan within the rule before and after; on-demand use unchanged. Output: `evidence/delivery/release-checks-and-pipelines.txt`.
+
+### Pipelines
+
+| Pipeline | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 51682479964 | Success, attempt 1 |
+| Server Docker Release | 51682480051 | Success, attempt 1 |
+| Android APK Release | 51682479968 | Success, attempt 2 |
+| iOS App Store Connect Release | 51682479869 | Success, attempt 4; TestFlight upload 2026-12-25 00:45Z |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Android attempt 1, Build APK | `Platform` | "Could not GET 'https://repo.maven.apache.org/...'. Received status code 429 from server: Too Many Requests" | Failed job rerun | Success |
+| iOS attempt 1, implementation checks | `Platform` | "WebContent process took 13.961460 seconds to launch"; then `testTenMinutesReachThePageIntact` passed its 20 s limit. The same test took 3 s in beta.5 and 8 s in beta.3; no iOS source changed | One rerun | The same tests passed |
+| iOS attempts 2 and 3, upload | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; no step ran, nothing was uploaded | Failed job rerun each time | Success |
+
+- Published files: pre-release with 30 assets. All four `latest*.yml` (23:36Z) are newer than the six server files (23:13Z), name this version, and their sizes match the assets. Docker `1.5.21-beta.6` and `:beta` are one digest (`sha256:adb651726f9c`, amd64 and arm64). `:latest` is a different digest, and GitHub's latest release is still `v1.5.20`
+- The app on the user's computer updated itself to this version at 2026-12-25 00:20Z and started. I did not look at his data
+- Release notes: generated. No ticket in the range has a section for user actions that was not already in beta.4. `release-notes.md` is for the next stable release
+
+### First run of the checks before tagging, on `5aba31aaea`: stopped the release
 
 | Check | Result |
 | --- | --- |
@@ -107,15 +132,18 @@ Finalization into `origin/personal` and one beta release. No stable release and 
 
 | Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
 | --- | --- | --- | --- | --- |
-| Release smoke, Grok 2.x | `Ours`: outdated tests; the product is right | `- "modelCallCount": 0, + "modelCallCount": 2`; `- "noCallCount": true, + "noCallCount": false`. No other difference | To API/E2E | Open |
+| Release smoke, Grok 2.x | `Ours`: outdated tests; the product is right | `- "modelCallCount": 0, + "modelCallCount": 2`; `- "noCallCount": true, + "noCallCount": false`. No other difference | To API/E2E (API-REV-003), reviewed in CRR-006 | Fixed: 54 of 54 pass |
 
 - Cause: REQ-030 and AC-028 count the calls that Grok's turn report names (`modelCalls`). The tests and `tests/e2e/helpers/grok-release-turn.ts:32` still require 0. The numbers received equal the calls that each test made.
 - Why it was not seen earlier: the implementation handoff lists this file as not run, "needs the founder's approval". It uses the real Grok program with a local model and costs nothing. I took that line over and did not question it before the merge. Evidence: `evidence/delivery/release-smoke-failure.txt`
-- Until it is fixed, no release can be tagged from `personal`. Reverting the merge is not needed
 
 ## Post-Finalization Cleanup
 
-Open.
+- Ticket worktree `autobyteus-worktrees/token-area-per-provider`: removed
+- Local branches `codex/token-area-per-provider` (`ebbfc974f5`) and `finalize/token-area-per-provider` (`4ecc58c695`): removed, both contained in `personal`. Remote `codex/token-area-per-provider`: removed; `git ls-remote --heads` lists none
+- The local backup with the old history (and the private screenshot): removed. It was never pushed
+- Test copy of the app and my temporary folder: closed and removed
+- Kept for autobyteus-937: branch `design/token-area-687` (`d6ade045`) in the `autobyteus-web-design` repository. It had no worktree any more when I looked; I did not remove one
 
 ## Release Notes Summary
 
@@ -139,8 +167,8 @@ Revert the merge on `personal`. A user can go back: I started 1.5.21-beta.3 on a
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `Yes`, for the software; the test fix follows
-- Applicable release/deployment/rollout complete or not required: `No`
-- Applicable safe cleanup complete or not required: `No`
-- Unresolved blocker: the release smoke check (outdated Grok 2.x tests)
-- Successful terminal package eligible for return: `No`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
