@@ -1,6 +1,16 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: round 8, Stop on Antigravity (`SR-012`) -> `/architecture_reviewer`
+## Current: round 9, the proven end of a program (`SR-013`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-013`, `Large` / `High`, unchanged. AR-011, AR-012 and AR-013 are accepted as you wrote them.
+- **AR-011:** the Ownership Map row of `AgyAgentRunBackend` separates what the run can do from the program it started, which is kept until its end is proven. Terminate has your order for each state. One detail added: it waits for the answer of the start itself, so `AgentRun` settles the message before it closes.
+- **AR-012:** the order at Stop, the fence and a Stop before the text are in the same row and in the walk.
+- **AR-013:** both edges are in the dependency table.
+- **Your point 3:** a failed reopening shows its reason when the opener knows it; anything else keeps today's fixed text, because it can hold the program's stderr.
+- **To review:** the places in `design-spec.md` that name `SR-013`, the row of `AgyAgentRunBackend`, and Guidance 16. Nothing was executed by me.
+- The next section still holds, also what follows your Pass.
+
+## Before: round 8, Stop on Antigravity (`SR-012`) -> `/architecture_reviewer`
 
 - **Result:** `Architecture Design Complete`, `SR-012`, `Large` / `High`, unchanged.
 - **Why:** API/E2E round 3 and the code review (CR-003): on Antigravity a waiting message is lost when the user presses Stop. Everything else of the ticket is built and proven (AC-001 to AC-015).

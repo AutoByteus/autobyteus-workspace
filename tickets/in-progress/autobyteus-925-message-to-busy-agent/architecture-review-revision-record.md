@@ -13,6 +13,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-005 | Round 5 / design revised | SR-006 | Fail | Pass | 10; none below 10 | AR-008 resolved |
 | ARCH-REV-006 | Round 6 / message box added | SR-007 to SR-010 | Pass | Fail | 9.8; Design Walk 8 | AR-009, AR-010 (Low) new |
 | ARCH-REV-007 | Round 7 / design revised | SR-011 | Fail | Pass | 10; none below 10 | AR-009, AR-010 resolved |
+| ARCH-REV-008 | Round 8 / Stop on Antigravity (CR-003) | SR-012 | Pass | Fail | 9.7; Boundary Encapsulation 8 | AR-011, AR-012 (Low), AR-013 (Low) new |
 
 ## Revision Entries
 
@@ -170,3 +171,23 @@ None.
 - Score change and the resolved or new findings behind it: 9.8 to 10; category 11 rises to 10 (AR-009, AR-010)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: a refusal was not provoked on a real node; FU-014; full app not run
+
+### ARCH-REV-008 — Stop on Antigravity: the message is kept, but ending the agent proves nothing any more
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 8, SR-012
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; origin API-REV-003 and `code-review-report.md` CR-003
+- Relevant solution revision IDs: `SR-012`
+- Prior authoritative decision: `Pass` (ARCH-REV-007)
+- Current authoritative decision: `Fail`, `Design Impact`, for SR-012 only; the runtime part and the message box stay passed
+- What changed in the review result or what baseline was established: the choice (the run stays, the next turn opens the conversation again), the order at Stop and the order of the messages are right, shown with the real `AgentRun` and a fake program. The design's states lose the old program after a Stop, so `terminate` can accept while it still runs, and it fails while the new one opens.
+
+#### Prior Finding Resolution
+
+`N/A`: no finding was open.
+
+- New or remaining finding IDs: AR-011 (Medium), AR-012 (Low), AR-013 (Low)
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 10 to 9.7; category 4 falls to 8 (AR-011), 6 and 11 to 9.5 (AR-013, AR-012)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no real or scripted `agy` was run in this round; a failed Stop was modelled, not provoked

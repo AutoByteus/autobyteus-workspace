@@ -257,3 +257,20 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001
 - Next action: architecture review, round 8, of SR-012
+
+### SR-013 — After a Stop, the end of the program is still proven
+
+- Phase and classification: design correction (`Design Impact`)
+- Trigger: ARCH-REV-008, `design-review-report.md` round 8
+- Triggering finding IDs: AR-011 (Medium), AR-012 (Low), AR-013 (Low)
+- Reality check: AR-011 passes. Saving Team settings for a working member with a waiting message is normal use (MP-004); a Stop that cannot confirm the end is one coincidence and was seen (MP-003)
+- Prior authoritative status: design Ready (SR-012), review Fail for SR-012 only
+- Current authoritative status: requirements Approved; design Ready (SR-013)
+- What changed: the backend keeps the program it started until its end is proven, in every state; `terminate` sets `ended`, ends what there is, waits for an unanswered start, and only then accepts. The order at Stop, the fence and a Stop before the text are said exactly. A failed reopening shows its reason when that is safe. Two edges in the dependency table
+- Intended behavior changed: `No`; AC-016 names what "ends" means
+- Affected design/review basis: DS-012 only
+- Checks run: none by me; the reviewer's model over the real `AgentRun` covers the three cases with this rule ("proving")
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001
+- Next action: architecture review, round 9, of the three findings

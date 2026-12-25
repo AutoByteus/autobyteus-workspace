@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-012`
+- Current solution revision ID: `SR-013`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
@@ -128,7 +128,7 @@ None.
 | AC-013 | 010 | 011 | A message arrives during a long MCP tool call on Claude, Grok, AutoByteus | Read when the tool ends, as today; nothing else changes | - | Automated |
 | AC-014 | 010 | 010, 011 | - | The runtimes documentation states what each runtime does, and which tool calls hold a message | - | Reading the docs |
 | AC-015 | 011 | 016 | An agent runs a long command; the user types in the message box and presses Enter; types a second message and presses the button | Both messages are sent, the turn and the command go on, the box is empty after each. With an empty box the button is Stop, Enter does nothing, and the button stops the turn. For a standalone agent, a Team member and an Org member | During "Stopping…" nothing is sent and the text stays. A send that fails, or that the node refuses, shows its error and leaves the agent and its running command shown as working. When the text comes back into the box the button is Send (REQ-011), and Stop once the box is empty | In the app on Claude, Codex, Grok 2 and AutoByteus (this also completes AC-001 and AC-003); Team and Org member, and phone size, on one runtime; unit tests of the rules |
-| AC-016 | 008, 010 | 009, 010, 016 | On Antigravity the agent works; two messages are sent and wait ("Queued"); the user presses Stop | The turn ends as interrupted. The first message starts the next turn by itself, in the same conversation, and the second follows it; both are answered once and stored. The agent is shown as idle after a Stop with nothing waiting, and the next message works. For a standalone agent and a Team member; a teammate's message that waits is kept the same way | Two programs never run on one conversation at the same time. Shutting the agent down still ends it, and nothing starts afterwards | Automated with the scripted Antigravity CLI (`SDD-20`, `agy-interrupt-resend-transport`, unit tests); once in the app on the real Antigravity (`J3-STOPQ-AGY`) |
+| AC-016 | 008, 010 | 009, 010, 016 | On Antigravity the agent works; two messages are sent and wait ("Queued"); the user presses Stop | The turn ends as interrupted. The first message starts the next turn by itself, in the same conversation, and the second follows it; both are answered once and stored. The agent is shown as idle after a Stop with nothing waiting, and the next message works. For a standalone agent and a Team member; a teammate's message that waits is kept the same way | Two programs never run on one conversation at the same time. Shutting the agent down, or saving new Team settings for it, still ends it: when the end is reported, no program is left and nothing starts afterwards | Automated with the scripted Antigravity CLI (`SDD-20`, `agy-interrupt-resend-transport`, unit tests); once in the app on the real Antigravity (`J3-STOPQ-AGY`) |
 
 ## UI, Interaction, And Experience Requirements
 

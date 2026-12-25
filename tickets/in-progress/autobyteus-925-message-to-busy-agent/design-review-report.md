@@ -4,19 +4,19 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-011)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-012)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-011)
+- Reviewed Design Spec: `design-spec.md` (SR-012)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001` to `SR-011`
+- Relevant Solution Revision IDs: `SR-001` to `SR-012`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-007`
-- Current Review Round: 7
-- Trigger: SR-011, the answer to ARCH-REV-006 (message box, UC-016)
-- Prior Review Round Reviewed: 6 (`ARCH-REV-006`)
-- Latest Authoritative Round: 7
-- Current-State Evidence Basis: worktree at `5dd55bd5b6` (base `3060fe3960`; `autobyteus-web` is unchanged by the ticket so far). Round 7 read every change since `53ff3bcb0d` and tried the new form: I modelled `showFailedSend` and the projector's call in the app's own files for one test run and restored them (`evidence/review-refused-send-sr011.log`). Round 6 had reviewed the message box part (`probes/review-refused-send.spec.ts`, `evidence/review-refused-send.log`). The runtime part is carried from ARCH-REV-005; its implementation was not reviewed here. Not run: the rest of the repository's tests, the full app.
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: 8
+- Trigger: SR-012, Stop with a waiting message on Antigravity (CR-003, API-REV-003)
+- Prior Review Round Reviewed: 7 (`ARCH-REV-007`)
+- Latest Authoritative Round: 8
+- Current-State Evidence Basis: worktree at `cdbdf7898f` (base `3060fe3960`). Round 8 reviewed SR-012 only: every document change since `5dd55bd5b6`, and the code it rests on (Antigravity backend, factory, process and task monitor; `AgentRun` with its interrupt, termination, fence, lifecycle and admission; the registry's release; the member's stop; Claude's and ACP's reopening). I modelled the design's program states over the real `AgentRun` and `AgyAgentRunBackend` with a fake program (`probes/review-agy-stop-reopen.spec.ts`, `evidence/review-agy-stop-reopen.log`). The runtime part and the message box are carried from ARCH-REV-005 and ARCH-REV-007; their implementation was not reviewed here. Not run: the real or scripted `agy`, the repository's test suites, the full app.
 
 ## Routing Classification Review
 
@@ -46,7 +46,8 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | UC-006 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-008 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-009 | Changed | Pass | Pass | Pass | Confirmed | none; two waiting messages and a moved command were probed too |
+| UC-009 | Changed | Pass | Pass | Pass | Confirmed | none for the runtimes of rounds 1 to 5; two waiting messages and a moved command were probed too |
+| UC-009, 010 on Antigravity (SR-012) | Changed | Pass: DEC-013 | Pass: `R3-J3-STOPQ-AGY.md`, CR-003 | Pass for the message's way; Fail for ending the agent after a Stop | Confirmed | AR-011 |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-011 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-012 | Changed | Pass | Pass | Pass | Confirmed | none |
@@ -103,6 +104,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | DS-009 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-010 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-011 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-012 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -114,6 +116,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | `BackgroundProcessManager` | Pass | Pass | Pass | Pass | |
 | `AgentRunInputAdmissionState` | Pass | Pass | Pass | Pass | The backend offers and answers; it keeps no queue of its own |
 | `resolveAgentPrimaryAction`, `localUserSubmission` | Pass | Pass | Pass | Pass | The box, the store and New chat ask one rule |
+| `AgyAgentRunBackend.terminate` | Pass | Pass | Fail | Fail | The registry and the member's stop take its answer as proof that no program is left. As designed it no longer is (AR-011) |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -123,6 +126,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | Extension requests on ACP | Pass | Pass | N/A | Pass | `AcpClientConnection.extension` exists |
 | Background tasks, their end and notices | Pass | Pass | N/A | Pass | |
 | Texts | Pass | Pass | Pass | Pass | |
+| Opening the conversation again inside the run (SR-012) | Pass | Pass | N/A | Pass | Claude (`claude-session.ts:374`) and ACP (`acp-session-launcher.ts:125`) do the same |
 | Several messages waiting in one turn | Pass | Pass | N/A | Pass | The admission and the intake are extended; no second queue |
 
 ## Ownership Overlap Verdict
@@ -139,6 +143,8 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | When "sending" ends | `W/services/runSubmission/localUserSubmission.ts:139`, `W/services/agentStreaming/agentStreamMessageProjector.ts:132`, `W/services/runStatus/agentRuntimeStatusState.ts:57` | One owner for an accepted send | Pass | None. Each only clears the flag. For a running member nothing else would |
 | Status after a failed send | `failLocalSubmission`, `W/stores/agentTeamRunStore.ts:357` | One owner | Pass | None after the store's call goes |
 | How a failed or refused send is shown | `W/services/runSubmission/localUserSubmission.ts:230`, `agentStreamMessageProjector.ts:147` | One owner, `showFailedSend` in `pendingTray.ts` | Pass | None. The tray already owns when an own send leaves it |
+| Whether the old program is gone | `B/antigravity/stream/agy-stream-process.ts:131`, the program state of the backend (planned) | One owner per fact: the process proves it, the backend keeps the process | Fail | `stopped` holds only a promise and `ended` holds nothing, so after a failed Stop nobody can ask the process again (AR-011) |
+| Reopening after a Stop | the backend; the registry's retire and restore (`S/agent-execution/services/agent-run-manager.ts:415`) | Separate owners | Pass | None. The first inside a living run, the second for a run that has ended |
 | One dispatch at a time | `S/agent-execution/domain/agent-run.ts:380,437,439` | One owner, `claimNextInput` | Pass | None. It also closes a small gap of today: `postUserMessage` doesn't check for a running dispatch |
 
 ## Dependency Graph Verdict
@@ -147,8 +153,9 @@ Module graph: `scripts/module-cycles/check.mjs`, base `af7447b019`, type-only im
 
 - The new ACP and Grok files join the existing big server group (430 to 432 files) through `acp-agent-session-profile.ts`, as their neighbors do. No new break. The implementer will see this as one "review" line of the check; this is its disposition.
 - SR-010 (web) adds no edge: `AgentStatus` in `localUserSubmission.ts` is imported today as a type and becomes a value, from a file that imports nothing of the app's stores or services. SR-011 adds projector -> `pendingTray.ts`; the projector reaches that file today through its handlers, and `pendingTray.ts` imports only types, the presentation contracts and a utility, so no cycle.
+- SR-012: the factory needs `getRuntimeAccounts` (`S/runtime-management/runtime-accounts/runtime-accounts.ts`) for `launchFor`. It reaches that file today through `B/shared/conversation-account.ts`, so no new folder pair and no cycle. The backend gets the opener as a function and must not import the factory, which imports it. Neither edge stands in the design's table (AR-013).
 
-The planned graph is explicit: `Pass`. Edges, their steps and the forbidden shortcuts are listed; collaborators come by constructor; `agentInitialized` is set before any turn can exist.
+The planned graph is explicit: `Pass` but for AR-013. Edges, their steps and the forbidden shortcuts are listed; collaborators come by constructor; `agentInitialized` is set before any turn can exist.
 
 | Common Dependency Break (Principle 11) | The Change Adds Or Extends It? | Evidence (Edge, `path:line`) | Ownership Cause And The Move That Removes It | Verdict |
 | --- | --- | --- | --- | --- |
@@ -166,6 +173,7 @@ Claims about imports (the watch imports no runtime; ACP code has no Grok names; 
 | Interface / API / Query / Command / Method | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `UnreadMessageWatch` | Pass | Pass | Pass | Low | Pass |
+| Opener function given to the backend (SR-012) | Pass | Pass | Pass: the run's own conversation and account | Low | Pass |
 | `ClaudeSdkStreamingSession.moveCommandToBackground` | Pass | Pass | Pass | Low | Pass |
 | `AcpRunningTurnMessages`, `runningTurnMessages?` | Pass | Pass | Pass | Low | Pass |
 | `AcpAgentSession.joinTurn` | Pass | Pass | Pass | Low | Pass |
@@ -207,6 +215,7 @@ Each domain word keeps one meaning: `Pass`
 | File | Responsibility Is Singular And Clear? | Responsibility Matches The Intended Owner/Boundary? | Responsibilities Were Re-Tightened After Shared-Structure Extraction? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | New files (`agent-run-input-entry.ts`, `unread-message-watch.ts`, `claude-command-backgrounding.ts`, `acp-running-turn-delivery.ts`, `grok-build-running-turn-messages.ts`, `turn-foreground-commands.ts`, `foreground-command-control.ts`, `running-command-notes.ts`) | Pass | Pass | Pass | Pass | |
+| Three Antigravity files (SR-012) | Pass | Pass | Pass | Pass | 281, 222 and 128 lines today; a file of its own for the state is allowed |
 | Changed files | Pass | Pass | Pass | Pass | `claude-session.ts` must not grow. `agent-run.ts` has 481 non-empty lines and the admission 486; the entry's types and view move out first |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -222,6 +231,7 @@ Each domain word keeps one meaning: `Pass`
 | `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
 | `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?` | Pass | Pass | Pass | Pass | Search repeated: no caller in the product. `drainForProviderTurn()` and `pendingSnapshot()` can replace the test reads |
 | Kept: `processState`, `setCachedModuleForTesting` | Pass | N/A | Pass | Pass | Reasons hold: tests watch the CLI process, and tests put in a fake SDK |
+| `active`, `processAlive`; the monitor's `stopped` (SR-012) | Pass | Pass | Pass | Pass | `track` after a Stop is needed: step numbers go on, so a second program's task is new to the list |
 | `handleError` for a refused send in the projector; the row markup in `failLocalSubmission` | Pass | Pass | Pass | Pass | `handleError` stays for `ERROR` frames |
 | `applyOfflineOrTerminalCleanup(…, Error)` in the Team store's send | Pass | Pass | Pass | Pass | The import stays for the Team's stop (`agentTeamRunStore.ts:243`) |
 | Kept: `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult` | Pass | N/A | Pass | Pass | Public methods of the exported `Agent` class; code outside the repository can call them, so they aren't dead in the sense of principle 17. FU-003 is rightly outside this ticket: removing them is a decision about the library and touches mostly other files. The reference of AR-007 is corrected |
@@ -246,7 +256,27 @@ Each domain word keeps one meaning: `Pass`
 
 ## Design Walk Verdict
 
-`Pass`
+`Fail` for SR-012 (AR-011); `Pass` for everything before.
+
+Walked in round 8 for DS-012. "Model" is `evidence/review-agy-stop-reopen.log`.
+
+| Case | Result |
+| --- | --- |
+| Point 1: two messages wait, Stop, the old program needs 400 ms | Right (model). The turn's end frees the interrupt reservation, `claimNextInput` takes the first message at once, the start waits for the old program, then "first" and "second" run in order in the second program. Shown: idle, initializing, running |
+| The same if the state became `stopped` only after `TURN_INTERRUPTED` | The offer would meet a stopping program and fail. The owner's text can be read that way (AR-012) |
+| Point 2: terminate while the Stop still runs | Fail: accepted while the old program lives (AR-011) |
+| Point 2: terminate while a start waits or opens | Fail: refused by `AgentRun`, because the message is still undecided (AR-011) |
+| A Stop whose program isn't proven gone, then the registry's release | Fail: accepted while the old program lives (AR-011). The waiting messages end with an error, as today |
+| The user ends the agent, or the node quits, while it reopens | Works, but not as the walk says: `AgentRun`'s fence waits for the start, and `terminate` comes after it (AR-012) |
+| Stop pressed again while it reopens | Right: no turn exists, so "no active turn", as on Claude and ACP while they reopen |
+| Stop right after `TURN_STARTED`, before the text is written | The present `catch` ends the run. It must stay `stopped` (AR-012) |
+| Point 3: idle instead of offline | Right. Idle shutdown, a new message, a teammate's message and a definition change treat it as any idle run |
+| Point 3: conversation or sign-in gone at the next message | Accepted. The user reads the reason and sends again; the second message gets the hand-over. Two facts to keep: the reason must be shown (today's text is fixed, "Antigravity could not accept this message."), and all messages waiting behind it fail too |
+| Account switch; the run's relay | Right: a run without a program is still listed as live and is stopped. ACP already asks the relay again for a living run |
+| Late messages or the close of the old program | Right with Guidance 15 |
+| Background tasks | Right. The Stop ends them with the program, as documented today; the next program's are tracked |
+| Tool session, capsule, skills, brain folder | Right: they belong to the run or the account, and neither changes |
+| Point 4, DEC-014: the program dies by itself | Fine as a follow-up: nobody's action causes it, and nothing changes |
 
 Walked in rounds 6 and 7 for UC-016:
 
@@ -318,17 +348,69 @@ Walked in round 2 for SR-003; SR-004 changes none of it:
 - Reachability: `Reachable`, rare
 - Review consequence / proportionate response: handled by `showFailedSend` (AR-009 resolved)
 
+### `MP-003` — a Stop on Antigravity ends without proof that the program is gone
+
+- Related approved requirement or established contract: AC-016 ("Two programs never run on one conversation at the same time"); `autobyteus-server-ts/docs/modules/agent_execution.md`, Previous Runtime Release Before Restore ("until that release has proven the old runtime stopped")
+- Relevant use case(s): UC-009, UC-010
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger or applicable governing contract: the user presses Stop; `ps` doesn't answer twice, or a program or background command doesn't end within 5 s. The product documents both failures and what the user reads (autobyteus-685 E-2, E-7: a stalled `ps` was seen under load)
+- Support evidence: `agy-stream-process.ts:155,162`; `antigravity_cli_runtime.md`, Stopping AGY. Not provoked with a real `agy`
+- Forward current or approved target production caller/event path: Stop -> `AgentRun.interrupt` -> `stopExact` throws -> the run is `ended` -> the next message -> `releaseRetiredRun` or the member's `startRun` -> `releaseExactRun` -> `backend.terminate`
+- Lifecycle preconditions and material consequence at the claimed point: the old program or its commands still run. Today `terminate` asks the same process again and refuses; as designed it accepts, and a second program opens the conversation
+- Reachability: `Reachable`, rare
+- Review consequence / proportionate response: AR-011
+
+### `MP-004` — an Antigravity agent is ended while its next start waits or opens
+
+- Related approved requirement or established contract: AC-016 ("Shutting the agent down still ends it, and nothing starts afterwards")
+- Relevant use case(s): UC-009, UC-010
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger or applicable governing contract: the user saves new model settings for a running Team while a message waits for an Antigravity member, and confirms that working members are stopped. An account switch cancels the waiting messages first, so it meets this only when a start is already opening
+- Support evidence: `team-launch-save.ts:96`; `configured-agent-execution-handle.ts:230-236`: `interrupt()`, then at once `releaseExactRun`
+- Forward current or approved target production caller/event path: `interrupt` -> the waiting message is claimed at the turn's end -> the Stop's end lets the start open -> `forceReleaseRuntime` -> `backend.terminate` -> `settleAcceptedTermination`
+- Lifecycle preconditions and material consequence at the claimed point: the interrupt answers in the same moment in which the opening begins, so the release meets it every time a message waits, not by chance. `AgentRun` then throws "termination cannot settle while submitted input remains unresolved", and the save says "Could not stop a member … Nothing was saved."
+- Reachability: `Reachable`, normal use
+- Review consequence / proportionate response: AR-011
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
 
 ## Review Decision
 
-`Pass`. The message box part is ready for implementation; the runtime part stays passed.
+`Fail`, `Design Impact`, for SR-012 only. The decision, the place of the change and the order at Stop are right. What `terminate` proves is missing. The runtime part and the message box stay passed.
 
 ## Findings
 
-None.
+### AR-011 — Medium, category 4: after a Stop, `terminate` no longer proves that no program is left
+
+- Protects: AC-016 (never two programs on one conversation; ending the agent still ends it), UC-009, UC-010. Premises: MP-003, MP-004.
+- Problem: callers take an accepted `terminate` as proof. The registry then opens a new program on the same conversation; the member's stop forgets the run. Today it is proof, because `terminate` always asks the same process (`agy-agent-run-backend.ts:190`). The design's states drop that: `ended` holds no process, "Terminate from `stopped` ends at once", and nothing says that `terminate` waits for a start that hasn't answered.
+- Evidence, `evidence/review-agy-stop-reopen.log`, the design as written beside today's code:
+
+| Case | Today | As designed |
+| --- | --- | --- |
+| The Stop failed, then the release before the next start | Refused, program 1 alive | Accepted, program 1 alive |
+| Release while the Stop still runs | Accepted after program 1 is gone | Accepted 350 ms before it is gone |
+| Stop with a waiting message, then the release (Team settings saved) | - | `AgentRun` throws "termination cannot settle while submitted input remains unresolved" |
+
+- Cause: the state says which program runs, but nobody owns the fact "this program is proven gone" once the Stop is over.
+- Required update: the backend keeps each program it started until its end is proven, also in `ended`. `terminate` drives, in this order: the run is `ended`, so no start may open a program or publish a turn from then on; then it ends what there is; then it answers.
+  - `running`: stops the program.
+  - `stopped`: waits for the same end; its failure is `terminate`'s failure.
+  - a start that waits or opens: the opener refuses before it spawns (its `assertAccepting` of today), a program that exists is stopped, and `terminate` waits until the start has given its answer.
+  - `ended` with an unproven program: asks that program again, as today.
+- With this rule the same three cases come out right in the model ("proving"). Correct the walk rows "Stop, then shutdown…" and "Stop cannot confirm…", and add the three cases to Guidance 16.
+
+### AR-012 — Low, category 11: three sentences that can be read wrongly
+
+1. "closes the turn before it delivers TURN_INTERRUPTED …; then `stopped`": the state must be `stopped` before the delivery too, because the delivery brings the next message. DS-012 says it right.
+2. "an opening program is stopped" holds for the forced release only. When the user ends the agent or the node quits, `AgentRun`'s fence first waits for the start (up to its 60 s limit); the turn then appears and is interrupted at once, and the text doesn't reach the agent. Claude and ACP do the same with a slow start, so it can stay. Say so, and that "nothing starts afterwards" in AC-016 means after the end is reported.
+3. A Stop between `TURN_STARTED` and the writing of the text isn't a failed start: the run stays `stopped`. The present `catch` (L121 to 128) would end it and lose the messages behind.
+
+### AR-013 — Low, category 6: SR-012's edges are missing in the dependency table
+
+- Add: factory -> `S/runtime-management/runtime-accounts/runtime-accounts.ts` (`launchFor`, DS-012), allowed; backend -> factory, forbidden, because the factory imports the backend and gives it the opener. Both are free of cycles as planned.
 
 ## Review Scorecard
 
@@ -337,27 +419,29 @@ None.
 | 1 | `Use Cases And Behavior Basis` | Routing Classification, Use Cases And Behavior Basis, Supplemental Artifacts, Task Design Health, Material Premise, Unresolved Gaps (1, 2) | 10 | - |
 | 2 | `Data Contract And Persisted Data` | Data Contract, Persisted-Data Transition (3, 4) | 10 | - |
 | 3 | `Data-Flow Spines` | Spine Inventory (5, 7) | 10 | - |
-| 4 | `Boundary Encapsulation` | Boundary Encapsulation (6) | 10 | - |
+| 4 | `Boundary Encapsulation` | Boundary Encapsulation (6) | 8 | AR-011 |
 | 5 | `Ownership Overlap And Reuse` | Existing Capability Reuse, Ownership Overlap (6–10) | 10 | - |
-| 6 | `Dependency Graph` | Dependency Graph (11, 13) | 10 | - |
+| 6 | `Dependency Graph` | Dependency Graph (11, 13) | 9.5 | AR-013 (Low) |
 | 7 | `Interface Boundaries` | Interface Boundary (8, 12) | 10 | - |
 | 8 | `Shared Structures` | Reusable Owned Structures, Shared Structure Tightness (14) | 10 | - |
 | 9 | `Owner-To-File Mapping` | Subsystem Allocation, File Responsibility, Placement (15) | 10 | - |
 | 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
-| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
+| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 9.5 | AR-012 (Low) |
 
-Overall: `10` / 10. Categories 5, 6, 10 and 11 were checked again for SR-011; the others are carried from ARCH-REV-006.
+Overall: `9.7` / 10. All categories were checked again for SR-012; what it doesn't touch is carried from ARCH-REV-007.
 
 ## Classification
 
-`N/A` (Pass)
+`Design Impact`
 
 ## Recommended Recipient
 
-`/implementation_engineer`
+`/solution_designer`
 
 ## Residual Risks
 
+- A real `agy` was not reopened inside a living run. The same opening works today in a new run, also right after a Stop (`agy-interrupt-resend-transport`), so I expect no difference; `J3-STOPQ-AGY` will show it.
+- Suggestion: the failed start after a Stop should show its own reason. `runtimeSessionReopenFailedResult` isn't right as it is, because it speaks of new tools.
 - FU-014 (outside this ticket): a second Enter on a peer node's run before its node answers sends the message twice.
 - For the implementer: two tests of `AgentStreamingService.spec.ts` that send a refusal fail with the new form, only because their fixture has no `pendingMessages`. With the field they pass unchanged.
 - `origin/personal` also changed two of the docs in the plan, `W/docs/agent_execution_architecture.md` and `W/docs/chat.md`. Expect a merge there.
@@ -370,7 +454,7 @@ Overall: `10` / 10. Categories 5, 6, 10 and 11 were checked again for SR-011; th
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall `10`/10
-- Notes: AR-001 to AR-010 are resolved; ARCH-REV-005 stays valid for the runtime part. Five rounds, mine included, had not noticed that the message box can't send to a working agent (UC-016); API/E2E found it
+- Review Decision: `Fail` (`Design Impact`), SR-012 only
+- Material-Premise Gate: `Pass` (MP-003, MP-004 reachable)
+- Score: overall `9.7`/10; Boundary Encapsulation 8 (AR-011), Dependency Graph 9.5 (AR-013), Design Walk 9.5 (AR-012)
+- Notes: AR-001 to AR-010 stay resolved. ARCH-REV-005 and ARCH-REV-007 stay valid for the runtime part and the message box. Rounds 1 to 7, mine included, passed "Antigravity: as today, never lost" without walking Stop there
