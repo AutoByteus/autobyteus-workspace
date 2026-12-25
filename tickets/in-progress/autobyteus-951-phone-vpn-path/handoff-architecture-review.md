@@ -20,4 +20,4 @@ The user approved screens and wording in advance, on the condition that the Solu
 - His domain names, addresses and account, passwords and keys stay out of the repository, logs and chat.
 
 ## Documents
-In the ticket folder `tickets/in-progress/autobyteus-951-phone-vpn-path/`: `requirements-doc.md`, `design-spec.md`, `investigation-notes.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/SD-02-phone-codes.txt`, `probes/phone-codes/`. Screens: `ui-ux-spec.md` (commit `453cd235`) in `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-vpn-path-951/tickets/in-progress/phone-vpn-path-951/`; `git diff fd9a40a1 453cd235` there shows how the reference was built.
+In the ticket folder `tickets/in-progress/autobyteus-951-phone-vpn-path/`: `requirements-doc.md`, `design-spec.md`, `investigation-notes.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/SD-02-phone-codes.txt`, `probes/phone-codes/`. Screens: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md` (merged as `cc9e01d7`); `git diff fd9a40a1 cc9e01d7` in that repository shows how the reference was built.

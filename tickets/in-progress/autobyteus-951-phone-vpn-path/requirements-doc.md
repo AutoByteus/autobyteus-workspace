@@ -78,4 +78,4 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 Phones already added keep working without a new code. An unused phone entry may be dropped (REQ-007).
 
 ## Screens And Wording
-The design's `ui-ux-spec.md` (ticket `phone-vpn-path-951` of the design repository) is the authority for screens, states and every sentence.
+The design's `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md`, merged as `cc9e01d7`) is the authority for screens, states and every sentence.

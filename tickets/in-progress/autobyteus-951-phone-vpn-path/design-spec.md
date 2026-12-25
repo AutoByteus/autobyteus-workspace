@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 - Solution revision: `SR-005`. Requirements: `requirements-doc.md`, Approved (SR-004; the user's approval in advance, DEC-005).
-- Behavior-defining supplement: the Product Designer's `ui-ux-spec.md`, round 2, commit `453cd235` of `autobyteus-web-design` (now at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-vpn-path-951/tickets/in-progress/phone-vpn-path-951/`; it moves to `tickets/done/` when the designer merges). Binding for words, states, order and layout. One state is added here (D-7).
+- Behavior-defining supplement: the Product Designer's `ui-ux-spec.md`, merged as `cc9e01d7` of `autobyteus-web-design`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md`. Pictures: `visual-references/` beside it. Binding for words, states, order and layout. One state was added for this design (D-7); it has no picture.
 - User approval of the design: not required. The architecture review's Pass is enough (`DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`, F-17 to F-25.
 - Authorities read, 2026-12-25: `references/design-principles.md`; root `DESIGN.md`; `docs/design-cases.md` (index, first cases); `autobyteus-server-ts/docs/modules/{extensions,private_network}.md`; autobyteus-945's `design-spec.md` and `data-contract.md`.
@@ -362,7 +362,7 @@ AC-009, the first-time user's run, happens before step 1.
 
 ## Guidance For Implementation
 - Start from `probes/phone-codes/program.patch` (`git apply` on `316b242`). It is a trial: take its rules and its test, not its code style. The field `code` in `PageDevice` is not part of the contract.
-- Look at how the design reference built the page: `git diff fd9a40a1 453cd235` in the design worktree. Its world and timings are simulation.
+- Look at how the design reference built the page: `git diff fd9a40a1 cc9e01d7` in the design repository. Its world and timings are simulation.
 - No key in a log, a test name, a snapshot or a screenshot. The server part's log lines stay outcomes only; one test proves it for `addPhone` as `log_test.go` does for the program.
 - Never test with the user's router, phone, VPN or running node. Addresses in tests and examples: `203.0.113.0/24`, `198.51.100.0/24`.
 - The extension's repository: work in an own worktree of `origin/main`; the local `main` is behind.
