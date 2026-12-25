@@ -337,9 +337,9 @@ describe('nodeListStore', () => {
     const store = useNodeListStore()
     await store.open()
     store.showMoved(D1)
-    store.showMoved(E)
+    store.showMoved(D3)
     store.endMoved(D1)
-    expect(store.movedFromPaired).toEqual({ [E]: true })
+    expect(store.movedFromPaired).toEqual({ [D3]: true })
   })
 
   it('autobyteus-950 AC-005 AC-013: after an Unpair on both sides the row says "Not paired" at once, without asking the node again', async () => {
