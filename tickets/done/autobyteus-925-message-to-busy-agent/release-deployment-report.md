@@ -10,7 +10,9 @@ Commit IDs below are the ones after the identity rewrite (`evidence/delivery/com
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md`, unchanged between `5e77d09f71` and `8fe116875f`
-- Deviations from the guide and why: `None`
+- Deviations from the guide and why: the beta notes' action step was added after desktop, Android and Docker had
+  succeeded, while the iOS rerun still ran (the guide says after all four), because the desktop app was already
+  downloadable.
 - Proposed guide fixes: `None`
 
 ## Handoff Summary
@@ -108,7 +110,7 @@ Gates of the history, over `origin/personal..HEAD`:
   `L6-CL-TEAMBG` (broken on the base, `FU-007`) and `L6-CL-LIFECYCLE` (provider account over its limit).
 - More evidence requested: `None`
 - User check needed: `No`
-- Re-verification after later re-integration: Recorded after the merge, in a later commit on `personal`.
+- Re-verification after later re-integration: `Not needed`; the target did not move before the merge
 
 ## Release Decision
 
@@ -132,24 +134,68 @@ Gates of the history, over `origin/personal..HEAD`:
 
 ## Version / Tag / Release Commit
 
-Recorded after the merge, in a later commit on `personal`. Next free number: `v1.5.21-beta.11`.
+- Release checks on the merged state `f6d8854370`, the one tagged (plus the version line):
+  - licensing and artifact hygiene passed; Secret Gate over `v1.5.21-beta.10..HEAD` (120 commits) `PASS`
+  - `scripts/release_smoke.py`: exit 0, all 15 rows `PASS`; models `haiku`, `gpt-5.6-luna`, `grok-4.7`
+  - signed-in Grok 2.x turn check: 1 passed, 6 skipped by name, one `GROK_RELEASE_TURN` line
+  - Grok headroom within the limit before and after; on-demand use did not increase
+- Version: `1.5.21-beta.11`, the next free number
+- Release commit: `1dd12584ed` (changes only `autobyteus-web/package.json`)
+- Tag: `v1.5.21-beta.11`, annotated, on `1dd12584ed`
+- Cut with `scripts/desktop-release.sh beta --branch finalize/autobyteus-925-message-to-busy-agent --no-push`, with
+  neutral identities and a process-only HTTPS rewrite of the SSH alias remote; commit pushed, then the tag
 
 ## Repository Finalization
 
 - Bootstrap context source: `investigation-notes.md`, `solution-handoff.md`
 - Ticket branch: `codex/autobyteus-925-message-to-busy-agent`
+- Ticket branch commit result: `Completed`, `f875f8cc3f`
+- Ticket branch push result: `Completed`; its push ran the Application SDK workflow as a dry run, publish skipped
 - Finalization target: `origin` / `personal`
-- Results: Recorded after the merge, in a later commit on `personal`.
+- Target advanced after verification: `No` (`8fe116875f`)
+- Merge into target result: `f6d8854370` on `finalize/autobyteus-925-message-to-busy-agent`; second parent is the
+  ticket tip and the merge tree equals it; Secret Gate over 93 commits `PASS`
+- Push target branch result: `8fe116875f..f6d8854370`, then the release commit `1dd12584ed`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): updated to
+  `1dd12584ed` by fast-forward, its uncommitted work kept; updated again after this record
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`, beta
 - Method: `Project Release Guide`
-- Results: Recorded after the merge, in a later commit on `personal`.
+- Pipelines on the tag:
+
+| Workflow (run) | Result |
+| --- | --- |
+| Android APK Release (`51853474163`) | success, attempt 1 |
+| Server Docker Release (`51853474279`) | success, attempt 1 |
+| Desktop Release (`51853474155`) | success, attempt 2 |
+| iOS App Store Connect Release (`51853474185`) | build and test passed (attempt 2); TestFlight upload pending, attempt 3 queued |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Desktop `51853474155` attempt 1, "Build macOS ARM64" (`160312176286`) and "Build macOS Intel x64" (`160312176292`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps | `gh run rerun --failed` | success on attempt 2 |
+| iOS `51853474185` attempt 1, "Build And Test iOS App" | `Platform` | `AddedNodeUITests.testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes` failed after 102 s at lines 29 to 31 (the found row did not show after "Switch node"). The same test passed on beta.9 in 28.7 s and beta.8 in 56.8 s; nothing under `autobyteus-ios/` changed since beta.8 | `gh run rerun --failed` (one rerun, as the guide says when the log does not settle the kind) | build and test passed on attempt 2 |
+| iOS `51853474185` attempt 2, "Archive And Upload To App Store Connect" (`160335570666`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps, nothing uploaded | `gh run rerun --failed` | attempt 3 pending |
+
+- Published artifacts checked: the GitHub release is a pre-release with 30 assets, as beta.10 had; the four
+  `latest*.yml` feeds name `1.5.21-beta.11`, list only published files with matching sizes and are newer than the six
+  server package files; the Android APK matches its `.sha256`; Docker `autobyteus/autobyteus-server:1.5.21-beta.11`
+  (amd64, arm64) is published and `beta` moved to it. The app on this computer then updated to `v1.5.21-beta.11` and
+  restarted (platform notice, 22:59 UTC).
+- Release notes: GitHub generated notes with autobyteus-950's "What you need to do" step above them
+  (`beta-actions.md`). No section from this ticket.
+- Release/publication/deployment result: `Partial` until the iOS upload succeeds; every other artifact is published
+- Release notes handoff result: `Used`
 
 ## Post-Finalization Cleanup
 
-Recorded after the merge, in a later commit on `personal`.
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (ticket and `finalize/` branches)
+- Remote branch cleanup result: `Completed` (`git ls-remote --heads` shows none for the ticket)
 
 ## Release Notes Summary
 
@@ -173,4 +219,10 @@ the next beta; no published tag is moved or deleted. Stable users are not affect
 
 ## Final Status
 
-Verification complete: `Yes`. Finalization, release and cleanup: recorded after the merge, in a later commit on `personal`.
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release complete: `No`, the iOS TestFlight upload is pending
+- Applicable safe cleanup complete: `Yes`
+- Unresolved blocker: GitHub has not yet given the iOS upload job a runner
+- Successful terminal package eligible for return: `No`, not yet
+- Terminal package sent to the Solution Designer: `No`

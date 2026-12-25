@@ -47,4 +47,5 @@ team.
 
 ## Release
 
-A beta, asked for by the user (`DEC-015`). No stable release. Notes: `release-notes.md`.
+`v1.5.21-beta.11`, a beta the user asked for (`DEC-015`). It also carries autobyteus-950. No stable release. Notes:
+`release-notes.md`; pipeline results and artifacts are in `release-deployment-report.md`.
