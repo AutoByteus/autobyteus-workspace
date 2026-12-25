@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-014`
-- Approved requirements baseline: `requirements-doc.md` at `SR-014` (since `SR-010`: wording of AC-015, and REQ-008, REQ-010 and AC-016 for Stop on Antigravity, approved by the Solution Designer within the direction, DEC-013, Ryan informed 2026-12-25): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
+- Current solution revision ID: `SR-015`
+- Approved requirements baseline: `requirements-doc.md` at `SR-015` (which adds REQ-012 and AC-017, DEC-016 and DEC-017, approved by the Solution Designer within the direction, Ryan informed 2026-12-25; since `SR-010`: wording of AC-015, and REQ-008, REQ-010 and AC-016 for Stop on Antigravity, approved by the Solution Designer within the direction, DEC-013, Ryan informed 2026-12-25): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -22,7 +22,7 @@ In the app the user cannot send to a working agent at all: `W/services/runSubmis
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Large`
-- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` and `SR-011` seven source files of the web app, and with `SR-012` three of the Antigravity backend. That part alone would be small and of low risk.
+- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` and `SR-011` seven source files of the web app, and with `SR-012` three of the Antigravity backend. That part alone would be small and of low risk. `SR-015` adds four small changes in the shared ACP session and Grok's profile.
 - Architectural risk: `High`
 - Risk rationale: concurrency and lifecycle change. Several messages wait in one turn, a command outlives its call, a turn stays open for a message Grok has not decided on, and external CLI contracts are used that are partly not public.
 - Escalation trigger: a further change in `agent-run-input-admission-state.ts` beyond the one state described here; a persisted shape; output loss at the hand-over; a Grok turn that does not end.
@@ -34,6 +34,7 @@ In the app the user cannot send to a working agent at all: `W/services/runSubmis
 | Claude hooks probe | `evidence/claude-hooks-*.log` | Move by id, own text, exact time, next command held back | Claude part as a whole | Full app (RSK-002) |
 | Grok probes | `evidence/grok-both.log`, `grok-edge-*.log` | Interjection, move, settlement | ACP turn rules | Grok updates (RSK-001) |
 | Grok's prompt names | `evidence/grok-names-*.log` (real Grok 2.0.25, scripted model), `IMP-DI1-grok-remote-turn-ids.log` | Grok announces every prompt it starts itself as `remote-turn-<uuid>`. Its own wake gets its real name afterwards, in its note, its output and its end. A resent message keeps `remote-turn-` to the end, also when it fails, and gets no note. An empty wake also ends as `remote-turn-`, without output. A wake can run before a resent message | DS-007: decide at the end, not at the start | None known for 2.0.25; RSK-001 for updates |
+| Grok's number of calls (SR-015) | `probes/grok-call-count.mjs`, `grok-call-count-rule.py`, `evidence/grok-call-count.log` (real Grok 2.0.25, scripted model, 19 cases) | `turn_completed.usage` has the tokens of every finished call, but `modelCalls` counts one per tool round. A call that a message brings after a finished answer is not in it: short in 10 of 22 prompts. No frame announces that call. What shows it is the order: `steer_settled` "delivered" with answer text, and no new tool call, before it. After Stop, or when the call fails, that last call is in neither the tokens nor the count | DS-013 | A later Grok could count it itself; see Risks |
 | Native group probe | `evidence/native-group.log` | End still reported after the call; group kill | Native part | WSL not probed: same anchor protocol, its anchor also ignores TERM |
 | `B/acp/session/acp-agent-session.ts` L384 ff, `acp-turn-prompts.ts` | code | Stop cancels the turn's next prompt; `isOver` decides the end | Stop needs no new path | none |
 | Reviewer's Grok probes | `evidence/review-grok-*.log` | Two messages settle and run one by one; a moved command survives Stop | DS-002, DS-007 | none |
@@ -49,11 +50,13 @@ In the app, the message box sends to a working agent as soon as there is somethi
 
 On Antigravity, Stop ends the turn and its program, but no longer the run. The run keeps its queue, and its next turn opens the same conversation in a new program.
 
+A Grok 2 turn that took messages is counted with the calls these messages brought after a finished answer, because Grok leaves them out of its number. The shared price rule stays as it is and gets the true number.
+
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to 005, 007 to 009, 012 to 014, 016 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary; for UC-016 the message box's rule, its Enter key and the local state of a send in `W/`.
-- Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running` stays as it is. `prompt_completed` gains `mayBeResentMessage`; reader is `AcpTurnPrompts` through the ACP session, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
-- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; how a message reaches a working Antigravity agent (it waits; only what Stop does changes, SR-012), and what happens when a program dies by itself (FU-017); DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the rest of the web app (shows results and tasks as given; the waiting-message tray already shows a message until its turn takes it); the New chat box, whose target never runs; the words on the button ("Stop generation", "Send message"); the chat of applications, which already works this way; pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running` stays as it is. `prompt_completed` gains `mayBeResentMessage`; reader is `AcpTurnPrompts` through the ACP session, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend. `model_calls_in_total` (SR-015) keeps its meaning, "the calls this total stands for", and its readers stay as they are: the price step (`token-cost-calculator.ts`) and `modelCallsOf` (statistics). `raw_usage_json` keeps Grok's own report. `AcpSessionEffectContext` gains `callsAfterAnswer`; its only reader is Grok's usage builder, and DeepSeek Harness's profile ignores it.
+- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; how a message reaches a working Antigravity agent (it waits; only what Stop does changes, SR-012), and what happens when a program dies by itself (FU-017); DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the rest of the web app (shows results and tasks as given; the waiting-message tray already shows a message until its turn takes it); the New chat box, whose target never runs; the words on the button ("Stop generation", "Send message"); the chat of applications, which already works this way; pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`. Also (SR-015): the price calculator, the usage records and their projections, and Grok 1, whose calls are reported one by one.
 - Follow-ups: FU-001, FU-002, FU-003, FU-013, FU-014, FU-017.
 
 ## Terminology
@@ -78,6 +81,7 @@ On Antigravity, Stop ends the turn and its program, but no longer the run. The r
 | UC-009, 010 on Antigravity (SR-012) | Changed | Stop -> program and run end -> the waiting message is refused and lost | Stop -> program ends, run stays -> the queue offers the message -> the conversation opens in a new program -> next turn | DS-012 |
 | UC-011 | Passing through | held | the watch finds no shell command to move and tries on; the message is read when the tool ends | DS-001 to 003 |
 | UC-012 | Changed | Grok: waits for the turn's end | joins the turn; a miss runs as the turn's next prompt | DS-002, DS-007 |
+| UC-001, 012 on Grok 2, usage (SR-015) | Changed | the message was a prompt of its own, counted by Grok -> since this ticket Grok's total of the prompt that took it, one call short | Grok's total + the calls after a finished answer -> usage record -> price step and statistics | DS-013 |
 | UC-013 | Changed | FIFO; on AutoByteus the second message is offered only after the first was taken | the same order; on AutoByteus every message is offered at once, so one request boundary takes them all; each message is watched | DS-001 to 003, DS-009 |
 | UC-014 | Changed | - | task registry / process manager -> `BACKGROUND_TASK_UPDATED` | DS-004 |
 | UC-016 | Changed | Enter or the button -> `resolveAgentPrimaryAction` -> Stop | Enter or the button -> Send -> the run's own send -> the server's queue -> UC-001, 010 or 012 | DS-010, DS-011 |
@@ -127,6 +131,8 @@ On Antigravity, Stop ends the turn and its program, but no longer the run. The r
 | `AcpSessionEffect` `message_settled` | Grok profile -> ACP session | `messageId`, `outcome: 'taken' \| 'runs_next'` | What became of a message sent into the running turn | Grok signals | ACP session |
 | `prompt_completed` | the same | `mayBeResentMessage: boolean` | The prompt ended without a name of the agent's own wakes. True for a resent message, and for a wake that did nothing | Grok signals: the end id starts with `remote-turn-` | ACP session -> `AcpTurnPrompts` |
 | `prompt_running` | the same | `notice` | Null for an id that starts with `remote-turn-`: a text there is the user's own message, and a wake's note follows separately | Grok signals | ACP session |
+| `AcpSessionEffectContext.callsAfterAnswer` | ACP session -> profile | `count: number` | Model calls that messages brought into the running prompt after a finished answer, each once | `AcpTurnPrompts` | Grok's usage builder |
+| | | `lastUnfinished: boolean` | Nothing has shown yet that the last of them ended | | |
 | `AgentRunBackendInputWaiting` | backend -> `AgentRun` | `settled: Promise<AgentRunBackendInputDispatchResult>` | The running turn holds the message; the result comes later. Never rejects | AutoByteus backend | `AgentRun` |
 | `MovedShellCall` | executor -> process manager | `handle`, `startedAtMs` | The command | executor | process manager |
 | | | `outputSoFar: { stdout: Buffer; stderr: Buffer }` | The bytes read until the move, undecoded | | log (as bytes), result (decoded) |
@@ -159,6 +165,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | UC-012 | A wake of Grok's own runs before the resent message | the wake's end carries its real name | - | Yes: it runs in this turn and is not counted (`grok-names-goal-end.log`) |
 | UC-012 | The resent prompt fails | the prompt's own end signal | - | Yes: it is the only report of that failure (AR-002) |
 | UC-013 | Two messages wait in one turn | `settled`, one per message | entry state | Yes |
+| UC-012 | Usage of a prompt that took a message (SR-015) | `usage.modelCalls`, `stop_reason`, `callsAfterAnswer` | `model_calls_in_total` | `No` before: Grok's number alone was written, so the price step read twice the tokens per call |
 
 - Checks against real dependencies: the Claude object and the Grok frames are recorded in `evidence/`; `kill -- -<pid>` in `native-group.log`.
 
@@ -182,6 +189,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-010 | Primary End-to-End | UC-016 | - | The user presses Enter with text, the agent works | The message is in the run's queue (DS-001 to 003 go on) and the box is ready again | `AgentUserInputTextArea` with `resolveAgentPrimaryAction` | The user's way in |
 | DS-011 | Bounded Local | UC-016 | DS-010 at "local submission" | A send begins | "Sending" has ended | `localUserSubmission` | The next message, and Stop, must be possible at once |
 | DS-012 | Primary End-to-End | UC-009, 010 (Antigravity) | - | The user presses Stop while a message waits | The message is the next turn of the same run | `AgentRun` (queue), `AgyAgentRunBackend` (program) | Nothing may be lost between two programs |
+| DS-013 | Return/Event | UC-001, 012 (Grok 2) | DS-002 at "message settled" | A message is taken into a prompt | The usage record of that prompt | `AcpTurnPrompts` (what happened), `grok-build-usage.ts` (what Grok's number leaves out) | The price step divides by this number |
 
 **Area:** the files in the Target File Mapping.
 
@@ -206,6 +214,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 - DS-009, parent `AgentRunInputAdmissionState`, attached at DS-003 "offer": `claimed -> waiting_in_turn (the claim is free, so the next message is claimed and offered) -> taken: forwarded into the turn | refused: queued again at its place, never into this turn | refused during a root shutdown: cancelled | the runtime failed: failed`.
 - DS-011, parent `localUserSubmission`, attached at DS-010 "local submission": `begin: sending -> accepted, the agent is Running: sending ends here | accepted, not Running: the status that follows ends it, as today | not delivered: draft back, notice | failed: error shown (showFailedSend); the status becomes Error only when the agent is not Running | refused by the node, standalone or peer: AGENT_COMMAND_ACK -> projector -> "sending" ends, status as the answer says -> showFailedSend`. The turn's cards and its block are never touched by a send that failed. A status that comes earlier ends "sending" too, as today.
 - DS-012: `Stop -> AgentRun.interrupt -> AgyAgentRunBackend.interrupt -> turn closed first, then TURN_INTERRUPTED delivered; the old program is stopping -> claimNextInput -> start_turn -> backend waits until the old program has ended -> opener starts a program on the same conversation -> TURN_STARTED -> the message is written to it`
+- DS-013: `answer text (agent_message_chunk) -> message_settled "taken" -> AcpTurnPrompts: one more call after an answer, not yet finished -> [new tool call, or the next such message: it is finished] -> turn_completed with usage -> effectContext.callsAfterAnswer -> buildGrokBuildTurnUsagePayload: modelCalls + count, minus the unfinished one when the prompt was cancelled or failed -> model_calls_in_total -> usage record -> price step, statistics`
 
 ## Spine Narratives (Mandatory)
 
@@ -219,6 +228,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-006 | Stop first clears the watch, so nothing is moved while the turn ends. A moved command is no longer part of the turn | Turn | session / turn | - |
 | DS-010 | The box asks one rule what its button does. With something to send the answer is now Send, whether the agent works or not. The send itself is the one every run kind already has | Draft, message | `AgentUserInputTextArea` | Local submission, tray |
 | DS-012 | A Stop takes the program away, not the run. The run offers its next message as on every runtime; the backend sees it has no program, waits for the old one to be gone, opens the conversation again and starts the turn | Turn, program | `AgentRun`, `AgyAgentRunBackend` | Account, relay, background tasks, tool session |
+| DS-013 | While a prompt runs, the session remembers whether the last thing the agent did was to write answer text or to call a tool. A message taken right after answer text makes the agent call its model once more. Grok's total has the tokens of that call but not the call, so Grok's usage builder adds it. A call that Stop cut off, or that failed, has no tokens in the total and is not added | Prompt, message, model call | `AcpTurnPrompts`, `grok-build-usage.ts` | Price step, statistics |
 
 ## Spine Actors / Main-Line Nodes
 
@@ -477,6 +487,8 @@ Check before the implementation is handed on: `pnpm check:module-cycles`, no new
 
 | Interface | Subject Owned | Responsibility | Accepted Identity Shape(s) | Notes |
 | --- | --- | --- | --- | --- |
+| `AcpTurnPrompts.agentSent(kind: SessionUpdate["sessionUpdate"]): void`; `get callsAfterAnswer(): AcpCallsAfterAnswer` (SR-015) | The running prompt | Answer text or a new tool call was the last output; which calls messages brought after an answer | - | Zero without a running prompt, so for every agent that sends no prompt signals |
+| `buildGrokBuildTurnUsagePayload(usage, context, { promptId, stopReason })` (SR-015; was `promptId`) | One Grok prompt's total | The number of calls the total stands for | Prompt id | `null` stays `null` when Grok names no number |
 | `AgentRunBackend.dispatchUserInput(dispatch): Promise<AgentRunBackendInputDispatchResult \| AgentRunBackendInputWaiting>` | One message | `{ settled }` only for an append the running turn holds | - | Codex, Claude, ACP and Antigravity never answer it |
 | `AgentRunInputAdmissionState.keepWaitingInTurn(claim): boolean`; `awaitsResult(claim): boolean` (replaces `isClaimForEntry(claim, sequence)`) | Entries | False when the entry is gone, for example after a runtime failure | Entry sequence | `applyDispatchResult` and `applyDispatchFailure` find the entry by sequence: the claim or a waiting one |
 | `new UnreadMessageWatch(moveRunningCommands: () => Promise<void>)`; `messageWaiting(id)`, `messageRead(id)`, `clear()`, `hasUnread` | Unread messages | Timing | Runtime's message id | Unknown ids in `messageRead` are ignored |
@@ -549,14 +561,18 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `B/claude/session/claude-background-task-registry.ts` | File | Modify | Registry | Foreground shell commands; real start | - | - |
 | `S/runtime-management/claude/client/claude-sdk-streaming-session.ts`, `claude-sdk-client.ts` | File | Modify | SDK adapter | `moveCommandToBackground`; `hooks` option | - | - |
 | `B/acp/acp-agent-session-profile.ts` | File | Modify | Contract | `runningTurnMessages`, `message_settled`, `mayBeResentMessage` | Grok names | - |
+| the same (SR-015) | File | Modify | Contract | `AcpCallsAfterAnswer`, `AcpSessionEffectContext.callsAfterAnswer` | Grok names | - |
 | `B/acp/session/acp-running-turn-delivery.ts` | File | Add | Delivery | Send, watch, move | Turn membership | - |
 | `B/acp/session/acp-turn-prompts.ts` | File | Modify | Turn prompts | Undecided and resent messages | Timing | - |
+| the same (SR-015) | File | Modify | Turn prompts | `RunningPrompt` keeps the last output and the calls after an answer; `agentSent`, `callsAfterAnswer` | Grok's field names, prices | - |
 | `B/acp/session/acp-agent-session.ts` | File | Modify | Session | `agentInitialized`, `joinTurn`, `acceptsJoin`, effects | - | - |
+| the same (SR-015) | File | Modify | Session | One line in `onSessionUpdate` (`agentSent`), one field in `effectContext`. It has 495 non-empty lines and must stay at or below 500 | The rule | - |
 | `B/acp/session/acp-session-launcher.ts` | File | Modify | Launcher | Hands the `initialize` result to the session | - | - |
 | `B/acp/backend/acp-agent-run-backend.ts` | File | Modify | Backend | `inputCapabilities` from `acceptsJoin`; awaits `joinTurn` | - | - |
 | `B/acp/events/acp-session-update-converter.ts` | File | Modify | Converter | `openToolCalls()` | - | - |
 | `B/grok/grok-build-running-turn-messages.ts` | File | Add | Grok profile | Version, methods, shell call, `steer_settled` | - | - |
 | `B/grok/grok-build-session-profile.ts`, `grok-build-prompt-signals.ts` | File | Modify | Grok profile | Wire the above; `mayBeResentMessage` from the end id; no notice from the text of a `remote-turn-` announcement | - | - |
+| `B/grok/grok-build-usage.ts`, `grok-build-session-profile.ts` (SR-015) | File | Modify | Grok profile | `model_calls_in_total` of a prompt that took messages; the profile passes the completed prompt | How the session learns it | - |
 | `B/autobyteus/autobyteus-agent-run-backend.ts` | File | Modify | Backend | An append offers and answers `{ settled }`; watch around each offer; clears it at Stop | Order of messages | - |
 | `S/background-task-notices/services/background-task-notice-builder.ts` | File | Modify | Notice text | "Still running" names `stopCommand` when set | - | - |
 | `T/tools/foreground-command-control.ts` | File | Add | Contract | The interface | Logic | - |
@@ -672,6 +688,8 @@ Not called by the product, and kept:
 - A Claude CLI with background tasks disabled: warned once per process; as today.
 - An agent ignores the text and starts a conflicting command: the text forbids it, and the next command of the same step is held back. More would be the app deciding.
 - A goal's empty wake that Grok runs before a resent message, after having settled it, is taken for that message. The turn then ends early, and the message is answered in the turn Grok opens next. Nothing is lost or repeated. In the probes the settlement came after the empty wake (`grok-names-goal-empty.log`), so this case was not seen. Telling the two apart by their output would be exact, but a resent message that ends without output would then keep the turn open until the 300 s idle timeout, which fails the session. `_x.ai/queue/changed` can list a waiting message in `entries` while a wake runs, but not always (a message that runs at once is never listed), so it would be a second rule for a case nobody has seen.
+- A later Grok counts the call itself (SR-015). The turn would then be counted with one call too many, and its price step could be chosen too low. The real-CLI runs of `grok-build-real-versions.e2e.test.ts` compare the count with the requests the model received, so they fail with the first such version.
+- A message that just misses the turn on Grok 2 has no usage at all (DEC-017, accepted).
 
 ## Design Walk (Mandatory)
 
@@ -739,6 +757,16 @@ Not called by the product, and kept:
 | The program dies by itself | Out (DEC-014) | As today, FU-017 |
 | Run ends with a moved command | Pass | The handle is the agent's from the move on: `stopAllForRunEnd` stops it. Claude: ends with the CLI process |
 | Dependencies | Fixed (AR-005) | The terminal layer imported the turn's contract, a new folder cycle. It now has its own option `onMovable` |
+| SR-015, message while Grok writes or thinks before its answer | Fixed (CR-006) | Grok 1 call, true 2. The answer text is there in both cases before the settlement |
+| SR-015, message during a command, also one moved to the background, or while Grok prepares a tool call | Pass | The new tool call came after the text, so nothing is added; Grok's number is right |
+| SR-015, two messages taken after one answer; messages after two answers | Pass | The first settlement uses the text up: one call. With new text in between, one more |
+| SR-015, after the message Grok calls a tool | Pass | The tool call shows that the added call has ended; Grok counts the rest |
+| SR-015, a background command ends while the answer is written | Pass | Its `tool_call_update` is no new call and does not count as output; only `tool_call` does |
+| SR-015, Stop after the message was taken | Pass | The call was cut off: no tokens, not added. If a tool call came in between, the added call had ended and stays |
+| SR-015, message into a wake of Grok's own | Pass | Same prompt state; the wake's total is corrected in the same way |
+| SR-015, the call that answers the message fails | Pass | `stop_reason` is `error`. The usage is there, without the failed call: not added |
+| SR-015, message that misses the turn | Accepted (DEC-017) | No usage in any frame of that prompt |
+| SR-015, Grok 1, DeepSeek Harness, a session with calls reported one by one | Pass | No message is taken into a turn there, or no total is recorded |
 | Dead code in the changed files | Fixed (AR-006) | Members, not only exports, were searched in every changed file; see the Removal Plan |
 | Change inventory | Fixed (AR-003) | `skill_update_notices.md` added; the other docs that name busy runs were searched by the reviewer and stay right |
 
@@ -763,3 +791,6 @@ Not called by the product, and kept:
 15. **Antigravity (SR-012).** Keep the backend's file readable: the program state and its opening can be a small file of their own beside it if the backend would otherwise grow past what the guard allows. Messages of a program that is no longer the current one are ignored.
 16. **Its tests.** Unit, with the fake process: two messages through a real `AgentRun`, Stop, both become turns in order; the start waits for a slow end; Stop with nothing waiting reads `idle`, and the next message opens once; terminate in every state of the Ownership Map; a Stop that fails, then the exact release: refused while the program lives; the release while the Stop still runs: accepted only after its end; a Stop with a waiting message, then the release at once: accepted, no program left (these three with a real `AgentRun`, start from `probes/review-agy-stop-reopen.spec.ts`); a Stop between TURN_STARTED and the text; a failed opening ends the run, shows a known reason and never the program's stderr; the account of a reopening; a task of the second program is tracked. `agy-background-task-monitor.test.ts` "ignores later tracking" states the old behavior and changes. `agy-interrupt-resend-transport.e2e.test.ts` must pass with the same checks (one restart, same conversation, no overlap). `SDD-20` and `api-stop-queued-node.mjs` turn green. Search the tests for an Antigravity run that is expected to be `offline` after a Stop.
 17. **Its docs.** `antigravity_cli_runtime.md` (about L135 "a run interrupted mid-turn reports inactive", L380 "Stopped: the run ended", L401 Stop), `agent_execution.md` ("Previous Runtime Release Before Restore" names the Antigravity Stop as its example; the table of what a waiting message does at Stop).
+18. **Grok's number of calls (SR-015).** The state lives in `RunningPrompt`, so a new prompt starts with zero. The rule, for the running prompt that has not ended: `agent_message_chunk` sets "answered"; `tool_call` clears it and marks the last added call as finished; a message that was undecided and is `taken` while "answered" is set adds one call, marks the one before it as finished and the new one as unfinished, and clears "answered". `tool_call_update` does nothing: a background command sends one in the middle of an answer. Grok's builder adds `count`, minus one when `lastUnfinished` and `stopReason` is `cancelled` or `error`. Do not use Grok's mark `usageIsIncomplete`: it is there after an error, not after Stop. `probes/grok-call-count-rule.py` is the same rule in 15 lines.
+19. **Its tests.** Unit: the cases of `evidence/grok-call-count.log` as a table over `AcpTurnPrompts` and the builder; one test through `AcpAgentSession` with the frames of `answer`, `stop-after-taken` and `error-after-taken`; one of the price step with 2 x 120,000 tokens. Context literals in the Grok and DeepSeek profile tests and in `token-usage-model-call-fold.test.ts` get the new field. In `tests/e2e/helpers/grok-provider-turns.ts` and `grok-build-real-versions.e2e.test.ts`, `tookMessage`, `shortNamed` and `namedCalls` go away with their comments: the count is the number of requests again, on both lines.
+20. **Its docs.** `grok_build_runtime.md`, Token usage: what Grok's number leaves out, what is added, and that a message that missed its turn has no usage. Remove what IR-008 wrote there about the short count, if anything.

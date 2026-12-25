@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-014`
+- Current solution revision ID: `SR-015`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-24
 - Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the message "Requirements approved: what the agent does with a message that arrives during a command" in the Solution Designer's conversation, 2026-12-24. The correction of `SR-003` (Stop on AutoByteus, DEC-007): the message "Requirements corrected: Stop and a waiting message", same place, same day
-- Exact approved requirements baseline / solution revision: this document at `SR-003`; `SR-010` adds UC-016, REQ-011 and AC-015 (the message box), approved by Ryan on 2026-12-25 in the Solution Designer's conversation (DEC-009); `SR-008` corrects the wording of UC-014, REQ-009 and AC-011 (DEC-010, Solution Designer; the message "Start time in the Background Tasks list", same place, same day)
+- Exact approved requirements baseline / solution revision: this document at `SR-003`; `SR-010` adds UC-016, REQ-011 and AC-015 (the message box), approved by Ryan on 2026-12-25 in the Solution Designer's conversation (DEC-009); `SR-008` corrects the wording of UC-014, REQ-009 and AC-011 (DEC-010, Solution Designer; the message "Start time in the Background Tasks list", same place, same day); `SR-015` adds REQ-012 and AC-017, which keep the count and the price of a Grok 2 turn as they were (DEC-016, DEC-017, Solution Designer within the direction; the message "Grok 2: the shown cost stays right", same place, 2026-12-25)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -82,7 +82,7 @@ A beta release of the app after the merge into `personal` (DEC-015).
 
 ### Preserved Behavior Boundary
 
-UC-006, UC-010, UC-011, UC-015. Also: messages are delivered in the order sent and never twice; Codex is unchanged; background tasks and their notices work as today; the existing time limits of commands that no message interrupts stay (2 hours on Claude, `timeout_seconds` on AutoByteus).
+UC-006, UC-010, UC-011, UC-015. Also: messages are delivered in the order sent and never twice; Codex is unchanged; background tasks and their notices work as today; the existing time limits of commands that no message interrupts stay (2 hours on Claude, `timeout_seconds` on AutoByteus); model calls are counted and priced as `REQ-030` and `AC-028` of the token area say (`tickets/done/token-area-per-provider/requirements-doc.md`), see REQ-012.
 
 ### Prerequisites
 
@@ -110,6 +110,7 @@ None.
 | REQ-009 | The tool card of a moved command shows that it is still running in the background. On Claude and AutoByteus the Background Tasks panel lists it with its command. Its recorded start time is when the command started, not when it was moved; the views show it where they already do (the phone's Activity page; not the desktop panel) | UC-014 | Should | The user sees what runs | Existing panel | DEC-004 |
 | REQ-010 | Where a runtime cannot do this, the message is delivered as today, never lost, in order, also at Stop (REQ-008). The runtimes documentation names these runtimes and the tool calls that still hold a message | UC-010, 011, 015 | Must | Said plainly, no silent difference | Probes | Task scope |
 | REQ-011 | While the agent works, the message box shows Stop when there is nothing to send. As soon as there is something to send, the button is Send, and Enter sends the message without stopping the turn. An empty box shows Stop again. Enter never stops the agent; only the button does. The same on desktop and phone, for every run that can be sent to. While a Stop is in progress nothing is sent, as today | UC-016 | Must | Without it a user cannot reach a working agent in the app at all | Application chats already work this way (`agent-chat-view.ts`, `stopMode`) | DEC-009, DEC-012 |
+| REQ-012 | On Grok 2 or later, a turn that took messages is counted with every model call whose tokens Grok reports, and the average of these calls decides the price step (`REQ-030` of the token area) | UC-001, 012 | Must | REQ-007 puts the message into the running prompt. Grok then names one call too few when the message brings a call after a finished answer, and the shown cost can double | `evidence/grok-call-count.log` | CR-006; DEC-016 |
 
 ## Acceptance Criteria
 
@@ -131,6 +132,7 @@ None.
 | AC-014 | 010 | 010, 011 | - | The runtimes documentation states what each runtime does, and which tool calls hold a message | - | Reading the docs |
 | AC-015 | 011 | 016 | An agent runs a long command; the user types in the message box and presses Enter; types a second message and presses the button | Both messages are sent, the turn and the command go on, the box is empty after each. With an empty box the button is Stop, Enter does nothing, and the button stops the turn. For a standalone agent, a Team member and an Org member | During "Stopping…" nothing is sent and the text stays. A send that fails, or that the node refuses, shows its error and leaves the agent and its running command shown as working. When the text comes back into the box the button is Send (REQ-011), and Stop once the box is empty | In the app on Claude, Codex, Grok 2 and AutoByteus (this also completes AC-001 and AC-003); Team and Org member, and phone size, on one runtime; unit tests of the rules |
 | AC-016 | 008, 010 | 009, 010, 016 | On Antigravity the agent works; two messages are sent and wait ("Queued"); the user presses Stop | The turn ends as interrupted. The first message starts the next turn by itself, in the same conversation, and the second follows it; both are answered once and stored. The agent is shown as idle after a Stop with nothing waiting, and the next message works. For a standalone agent and a Team member; a teammate's message that waits is kept the same way | Two programs never run on one conversation at the same time. Shutting the agent down, or saving new Team settings for it, still ends it: when the end is reported, no program is left and nothing starts afterwards | Automated with the scripted Antigravity CLI (`SDD-20`, `agy-interrupt-resend-transport`, unit tests); once in the app on the real Antigravity (`J3-STOPQ-AGY`) |
+| AC-017 | 012 | 001, 012 | A Grok 2 agent in a conversation of 120,000 tokens writes its answer; the user sends a message; Grok takes it into the turn and answers it | The turn shows 2 model calls and all their tokens, priced at the step for 120,000 and not for 240,000 | A message that arrives during a command, or two messages answered together, add no call of their own. Several messages after several answers add one each. A call that Stop cut off, or that failed, is not counted, as its tokens are not reported. A turn without a message is counted as today | Real Grok 2 with the scripted local model: the runs of `grok-build-real-versions.e2e.test.ts` that send a message into a turn expect the true count. Unit tests of each case of `evidence/grok-call-count.log`, and one of the price step |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -189,6 +191,8 @@ None.
 | DEC-013 | What becomes of a message that waits on Antigravity when the user presses Stop? | Stop ends the Antigravity program, and the message was lost with it (CR-003). The user pressed Stop to have the agent act on it | It starts the next turn; it stays in the conversation as not delivered; it comes back into the box | It starts the next turn, as on AutoByteus and DeepSeek Harness. That is what the user pressed Stop for, "never lost" is approved (REQ-010), and it also covers a teammate's message, which has no box to go back to. One visible effect: after a Stop an Antigravity agent is shown as idle, like the others, and no longer as offline | Solution Designer | Decided |
 | DEC-014 | Does "never lost" also cover a runtime program that dies by itself while a message waits? | On Antigravity, Grok and DeepSeek Harness the run then ends and its waiting messages end with an error | Cover it here; follow-up | Follow-up FU-017: nobody's action causes it, it is as before this ticket on every runtime it concerns, and what the agent should do after a crash is a question of its own | Solution Designer | Decided |
 | DEC-015 | Is a version of the app released with this ticket? | The Task says: no release without Ryan's word | - | Yes, a beta. Ryan, 2026-12-25, in the Solution Designer's conversation: "For this ticket we need a new release, beta release. Can you write this in the requirement and then send a message to the delivery engineer." It is cut after the merge into `personal`, by `RELEASE.md`, with the next free beta number, and so contains everything `personal` holds then. No stable release | Ryan | Decided |
+| DEC-016 | How is a Grok 2 turn that took a message counted and priced? | Grok's turn total has all tokens but names one call too few when the message brings a call after a finished answer. The price step is chosen by tokens per call, so the shown cost can double (CR-006) | (1) correct the count by what Grok's own frames show; (2) take Grok's number and accept the wrong cost; (3) let the message wait for the turn's end again; (4) choose the step for such a turn in another way, for example the lowest | (1). The rule is exact in all 22 prompts with usage that were run on real Grok 2.0.25, and the tokens stay Grok's. (2) breaks an approved rule, (3) gives up what the ticket is for, (4) replaces a right figure by a guess | Solution Designer | Decided |
+| DEC-017 | What about a message that just misses the turn on Grok 2? | Grok runs it as a prompt of its own and reports no tokens for that prompt in any frame, so they are missing from the statistics and the cost. Before this ticket the message was sent as a normal prompt, with usage | Stop Grok's prompt and send the message again as our own; accept it | Accept it, and say it in the Grok documentation. It takes a message in the last moment of a turn, about 0.2 s or less in the recordings, and it is one answer's tokens. Nothing can be read that Grok does not report, and stopping a prompt that already runs could answer the message twice or do work twice | Solution Designer | Decided; accepted, low risk |
 
 ## Traceability
 
@@ -205,6 +209,7 @@ None.
 | REQ-009 | UC-014 | AC-011 | existing views |
 | REQ-010 | UC-010, 011, 015 | AC-012, 013, 014, 016 | probes |
 | REQ-011 | UC-016 | AC-015 | `evidence/api-e2e/J-CL/` |
+| REQ-012 | UC-001, 012 | AC-017 | `evidence/grok-call-count.log`, `evidence/review-grok-late-message-price.log` |
 
 UC-003 has no criterion of its own in the app: system messages use the same queue and the same dispatch as UC-001 and UC-002, and AC-008's automated tests include one.
 

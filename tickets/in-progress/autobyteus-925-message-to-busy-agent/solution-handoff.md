@@ -1,6 +1,22 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: a beta release is part of this ticket (`SR-014`) -> `/delivery_engineer`
+## Current: round 10, the number of calls of a Grok 2 turn (`SR-015`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-015`, `Large` / `High`, unchanged. The part itself is small.
+- **Why:** the base merge (IR-008) brought a price rule that divides a turn's tokens by its number of calls. When a Grok 2 turn takes a message after a finished answer (REQ-007), Grok names one call too few, and the shown cost can double (CR-006). The merge itself is right and stays.
+- **Decision (DEC-016, mine, within the direction):** correct the count from the order of Grok's own frames. Tokens, the price rule, the records and the statistics do not change.
+- **The change:** `AcpTurnPrompts` notes the calls a message brings after answer text; Grok's usage builder adds them. Four source files, one doc, and the two Grok test files that now expect the wrong count.
+- **Proven:** the rule gives the true count for all 22 prompts with usage in 19 cases on real Grok 2.0.25, `evidence/grok-call-count.log`. No product code was run.
+- **Accepted (DEC-017):** a message that just misses the turn has no usage, because Grok reports none.
+- **To review:** REQ-012, AC-017, DEC-016 and DEC-017 in `requirements-doc.md`; in `design-spec.md` every place that names `SR-015` or DS-013, and Guidance 18 to 20.
+- **Look closely at:**
+  1. The rule reads the order of three frames. Is there a real case the 19 do not cover?
+  2. The split: the session states what happened, Grok's builder knows what its number leaves out.
+  3. The case that a later Grok counts the call itself (Risks).
+- **After a Pass:** `/implementation_engineer` builds it on the merged branch (`59f14dc98c` and this commit). API/E2E has not yet run on the merged tree at all; its plan also needs FU-021's test to wait for each acknowledgment.
+- **Release:** the beta of DEC-015 stays as it is.
+
+## Before: a beta release is part of this ticket (`SR-014`) -> `/delivery_engineer`
 
 - **Ryan's word**, 2026-12-25, in the Solution Designer's conversation: "For this ticket we need a new release, beta release. Can you write this in the requirement and then send a message to the delivery engineer."
 - **What:** one beta release after this ticket is merged into `personal`, by `RELEASE.md`, with the next free beta number. It contains everything `personal` holds then. No stable release.

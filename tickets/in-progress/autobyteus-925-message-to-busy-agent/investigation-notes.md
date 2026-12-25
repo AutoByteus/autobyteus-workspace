@@ -198,6 +198,17 @@
 - A waiting message moved to a new `AgentRun` instead would need its observer, its place and its dedupe record moved too, by two owners (the standalone lifecycle and the configured agent handle).
 - The same loss exists when the program dies by itself: `handleClose` ends the run. ACP the same. FU-017.
 
+### The number of calls of a Grok 2 turn that took a message (SR-015, CR-006; run on real Grok 2.0.25)
+
+- `probes/grok-call-count.mjs`: real CLI, empty home, scripted local model that gives every call 20 output tokens, so a total shows how many calls it holds. 19 cases, `evidence/grok-call-count.log`.
+- Cause: Grok's `modelCalls` (and `numTurns`) counts tool rounds plus the last one. When a message arrives after a finished answer, Grok calls the model again inside the same round. Its tokens are in the total, the call is not. It happens while Grok writes and while it thinks before its answer; not during a command or before a tool call.
+- `response_completed` is no help: Grok 2 sends it with zeros, and only for responses that call a tool.
+- Stop: tokens and count leave out the call that was cut off. After Stop, a finished added call is still missing (`stop-after-taken-and-tool`: true 2, named 1).
+- An error: `usage` is there, without the failed call, and marked `usageIsIncomplete`. After Stop that mark is missing, so the stop reason is the signal for both.
+- A message that missed its turn: `turn_completed` of its prompt (`remote-turn-...`) has no `usage`, and no other frame has it. Grok's own wakes, which end with their real name, have it.
+- The real-model recordings agree: 28,393 tokens named as 1 call (`grok-edge-late.log`), while every other recorded turn has 12,000 to 22,000 per named call.
+- Before this ticket the message was sent as a prompt of its own and counted right, so this is the ticket's own effect.
+
 ## Requirement Implications
 
 Claude, Grok 2 and AutoByteus need the same rule (wait 3 s, move, repeat until read) with a different mechanism each. The text for the agent matters as much as the move.

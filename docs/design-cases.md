@@ -934,3 +934,12 @@ Principle 19 (walk the use cases, also in combination).
 - **What it missed:** on Antigravity, Stop ended the run object with the queue in it, and the waiting message was gone. It had always been so, but until then the message box could not send to a working agent. The ticket opened that door for every user, and a user who sees "Queued" presses Stop.
 - **The fix (SR-012):** Stop ends the turn and the program, not the run. The run opens the conversation again for its next message, as other runtimes do.
 - **Notice it by:** "as today" is a claim to check, not a reason to skip the walk. For each runtime that keeps the old path, walk what the user does next because of what he now sees. Ask of every queue whose object holds it, and which of the user's actions ends that object.
+
+### Case 75: Every Token Was There, And The Number Beside Them Was Wrong (autobyteus-925, SR-015)
+
+Principle 19 (walk the use cases, also in combination); see also Case 72.
+
+- **The design said (SR-001 to SR-014):** a message joins Grok's running prompt. What the turn reports about its usage was not mentioned, because nothing in the ticket touched usage.
+- **What it missed:** before, such a message was a prompt of its own, with a usage report of its own. Now it changes what the report of the running prompt stands for: Grok gives all tokens, but one model call too few. At first only a statistic was off. Then another ticket, merged meanwhile, began to choose the price step by tokens per call, and the shown cost doubled. Both sides passed their own reviews, and the merge was resolved right. The wrong number stood in a recording made before the design.
+- **The fix (SR-015):** the program was run through 19 orders of answer, tool, message and Stop, with a model that shows the true number of calls. The order of the frames tells which call is missing, and the owner of Grok's usage adds it.
+- **Notice it by:** when a change moves work from one unit into another (prompt, turn, call), list what is reported per unit, such as usage, duration, price and result, and check each on a recording. After merging the base, ask of each number the other side has begun to read whether your change alters it.

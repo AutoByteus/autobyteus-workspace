@@ -290,3 +290,21 @@
 - Post-design task-size/risk classification: `Large`, `High` (unchanged)
 - Applied handoff-rule outcome: no rule; sent to `/delivery_engineer` because Ryan asked for it
 - Next action: the merge (`/implementation_engineer`, DR-001), the usual route, then finalization and the beta
+
+### SR-015 — A Grok 2 turn that took a message is counted and priced right
+
+- Phase and classification: design correction (`Design Impact`), with a requirement that names the preserved behavior
+- Trigger: CRR-011, `code-review-report.md` round 9, after the base merge (IR-008)
+- Triggering finding IDs: CR-006 (High); `FU-022` is the same case and no follow-up
+- Reality check: passes. Writing to an agent while it writes its answer in a long conversation is normal use, and since REQ-011 the message box offers it; no coincidence is needed. The message that just misses the turn needs one, passes too, and is accepted as low risk (DEC-017)
+- Prior authoritative status: requirements Approved, design Ready (SR-014); source review Fail
+- Current authoritative status: requirements Approved, design Ready (SR-015)
+- What changed: REQ-012, AC-017, DEC-016, DEC-017; DS-013, Guidance 18 to 20; the session notes which calls a message brought after a finished answer, and Grok's usage builder adds them to Grok's number
+- Intended behavior changed: `No`; `REQ-030` and `AC-028` of the token area are kept. One accepted loss: no usage for a message that just missed its turn
+- Approval: Solution Designer within the direction, Ryan informed in the Solution Designer's conversation, 2026-12-25
+- Affected design/review basis: the usage of Grok 2 turns only. The merge, the message flow and the other runtimes stay valid
+- Checks run: 19 cases on real Grok 2.0.25 with a scripted local model; the rule replayed over them, 22 of 22 prompts with usage right (`evidence/grok-call-count.log`). No product code run
+- Post-design task-size/risk classification: `Large`, `High` (unchanged; the part itself is small)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001
+- Next action: architecture review, round 10, of SR-015
