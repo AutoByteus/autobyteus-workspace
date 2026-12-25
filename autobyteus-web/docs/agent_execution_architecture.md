@@ -595,16 +595,16 @@ commit" is no longer thrown, and only a failed read is an error.
 
 The run list decides only about the runs and Teams it holds (autobyteus-69), and it
 holds only a part of them: an application's runs are not in it unless "Show application
-runs" is on, nor are a standalone run or Team beyond the newest of its agent or Team and
-folder, archived runs, hidden internal agents' runs and delegated runs. A listed run or
-Team that is active is loaded and connected. A listed run that is not active has its
-stream closed and reads `Offline` (an `error` stays an `error`), and a listed Team that
-is not active reads `Offline` unless its stream is connected. An open run or Team that
-is missing from the read keeps its status and its stream, because a missing row says
-nothing about whether it works: its own stream tells its status, its messages and its
-end, and a lost connection comes back by that stream's reconnection. Such a stream stays
-connected after the run ended. A delegated run opened from its delegator's view keeps
-its own stream also when the list holds it.
+runs" is on, nor are a standalone run beyond the six newest of its agent and folder
+(Team runs have no such limit), archived runs, hidden internal agents' runs and
+delegated runs. A listed run or Team that is active is loaded and connected. A listed
+run that is not active has its stream closed and reads `Offline` (an `error` stays an
+`error`), and a listed Team that is not active reads `Offline` unless its stream is
+connected. An open run or Team that is missing from the read keeps its status and its
+stream, because a missing row says nothing about whether it works: its own stream tells
+its status, its messages and its end, and a lost connection comes back by that stream's
+reconnection. Such a stream stays connected after the run ended. A delegated run opened
+from its delegator's view keeps its own stream also when the list holds it.
 
 Standalone run-history termination eligibility is a separate lifecycle fact from
 the displayed five-state health value and from the Stop button. A current local run
