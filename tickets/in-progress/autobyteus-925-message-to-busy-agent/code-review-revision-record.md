@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Implementation review, round 4 / IR-004 | Pass | Pass | None |
 | CRR-005 | `code-review-report.md` | API/E2E failure origin, round 5 / API-REV-003 | Pass | Fail | CR-003 |
 | CRR-006 | `code-review-report.md` | Implementation review, round 6 / IR-005 | Fail | Pass | CR-003, CR-004 |
+| CRR-007 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-004 | Pass | Fail | TR-001, TR-002, TR-003, CR-004 |
 
 ## Revision Entries
 
@@ -169,3 +170,30 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 7 to 10, category 10 from 10 to 9.5. `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: a Team member and a failed reopening on real `agy` not run; WSL not run; two merge conflicts with `origin/personal`
+
+### CRR-007 — The tests are sound; ending the agent after a Stop shows an internal error
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: proportional test-code review, round 1
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; its two judgements `FU-019` and `FU-020`
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-006)
+- Current authoritative result: `Fail`, `Local Fix`, Implementation Engineer
+- What changed in the review result and why: I overruled `FU-019`. The wait this ticket adds lets a user reach the error, so it is this ticket's. In CRR-006 I had rejected the same path as `C-18` without looking at what the user is shown. `FU-020` stays a follow-up.
+- Supported product scenario / material-premise basis changes: none; SC-7 covers the sequence
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open (Low) | Resolved | API-REV-004, `01f3dca144` | Diff of the three texts |
+
+- New or remaining finding IDs: TR-001 (Medium, implementation); TR-002, TR-003 (Low, API/E2E, in its next round)
+- Material score or classification changes: none; no score in this entry point. `Large` / `High` unchanged
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: `FU-020` was not run on the base; WSL, Linux and Windows not run; two merge conflicts with `origin/personal`
