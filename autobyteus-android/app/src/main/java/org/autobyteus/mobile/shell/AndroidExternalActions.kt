@@ -9,12 +9,19 @@ import android.widget.Toast
 class AndroidExternalActions(
     private val activity: Activity,
 ) {
-    fun openTailscale() {
-        val launchIntent = activity.packageManager.getLaunchIntentForPackage(TAILSCALE_PACKAGE)
+    fun openTailscale() = openApp(TAILSCALE_PACKAGE, "https://tailscale.com/download/android")
+
+    /** The WireGuard app, or its store page when the phone does not have it (autobyteus-951). */
+    fun openWireGuard() = openApp(WIREGUARD_PACKAGE, "https://play.google.com/store/apps/details?id=$WIREGUARD_PACKAGE")
+
+    fun hasWireGuard(): Boolean = activity.packageManager.getLaunchIntentForPackage(WIREGUARD_PACKAGE) != null
+
+    private fun openApp(packageName: String, installPage: String) {
+        val launchIntent = activity.packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent != null) {
             activity.startActivity(launchIntent)
         } else {
-            openExternal("https://tailscale.com/download/android")
+            openExternal(installPage)
         }
     }
 
@@ -28,5 +35,6 @@ class AndroidExternalActions(
 
     companion object {
         private const val TAILSCALE_PACKAGE = "com.tailscale.ipn"
+        private const val WIREGUARD_PACKAGE = "com.wireguard.android"
     }
 }

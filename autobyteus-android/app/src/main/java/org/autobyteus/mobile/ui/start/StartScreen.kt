@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import org.autobyteus.mobile.R
+import org.autobyteus.mobile.connection.ConnectionWay
 import org.autobyteus.mobile.connection.SavedNodeEntry
 import org.autobyteus.mobile.shell.AddedNodeState
 import org.autobyteus.mobile.shell.NodeReachabilityState
@@ -23,7 +24,8 @@ import org.autobyteus.mobile.ui.wrap
 /**
  * The app's start screen (VIS-018…021, 034) and, with a back arrow and the current node marked, the Switch node list
  * (VIS-028): the saved nodes with their state, "Other ways to connect", and the bottom Scan button. While the phone is
- * on a VPN, the computer that has just added it is offered above all that (autobyteus-945).
+ * on a VPN, the computer that has just added it is offered above all that (autobyteus-945). After a WireGuard code, or
+ * when a node did not answer, the look and the offer take the whole screen ([renderAsked], autobyteus-951).
  */
 class StartScreen(private val ui: ShellUi) {
     data class Callbacks(
@@ -47,7 +49,7 @@ class StartScreen(private val ui: ShellUi) {
         rows.clear()
         val frame = FrameLayout(ui.context).apply { setBackgroundColor(ShellColors.white) }
         val column = ui.vertical()
-        column.addView(header(switchMode, callbacks), LinearLayout.LayoutParams(match(), ui.dp(56)))
+        column.addView(header(switchMode, callbacks.onBack), LinearLayout.LayoutParams(match(), ui.dp(56)))
         column.addView(ui.divider())
 
         val list = ui.vertical()
@@ -55,11 +57,13 @@ class StartScreen(private val ui: ShellUi) {
         val top = ui.vertical().apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         list.addView(top)
         var nodesTitle: View? = null
+        val sameName = entries.groupingBy { it.shownName }.eachCount()
         if (entries.isNotEmpty()) {
             nodesTitle = sectionTitle("YOUR NODES")
             list.addView(nodesTitle)
             entries.forEach { entry ->
-                val row = NodeRow(ui, entry, entry.id == currentEntryId && switchMode, { callbacks.onOpenNode(entry) }, { callbacks.onMore(entry) })
+                val way = if (sameName.getValue(entry.shownName) > 1) ConnectionWay.of(entry.host) else null
+                val row = NodeRow(ui, entry, entry.id == currentEntryId && switchMode, way, { callbacks.onOpenNode(entry) }, { callbacks.onMore(entry) })
                 rows[entry.id] = row
                 list.addView(row.view, LinearLayout.LayoutParams(match(), wrap()))
                 list.addView(ui.divider())
@@ -86,17 +90,44 @@ class StartScreen(private val ui: ShellUi) {
             // The Switch node list names its nodes only when something else stands above them.
             nodesTitle?.visibility = if (!switchMode || found != null) View.VISIBLE else View.GONE
             if (entries.isEmpty() && found != null) {
-                footer.addView(ui.primaryButton("Connect to ${found.name}") { callbacks.onConnectAdded(found.name) },
-                    LinearLayout.LayoutParams(match(), wrap()))
-                footer.addView(ui.textButton("Scan a code instead", 17f) { callbacks.onScan() },
-                    LinearLayout.LayoutParams(match(), ui.dp(48)).withTopMargin(ui.dp(8)))
+                offerButtons(footer, found.name, callbacks.onConnectAdded, callbacks.onScan)
             } else {
-                footer.addView(ui.primaryButton("Scan", iconRes = R.drawable.ic_qr_code) { callbacks.onScan() },
-                    LinearLayout.LayoutParams(match(), ui.dp(56)))
+                footer.addView(scanButton(callbacks.onScan), LinearLayout.LayoutParams(match(), ui.dp(56)))
             }
         }
         renderOffer(AddedNodeState.None)
 
+        frame.addView(column, FrameLayout.LayoutParams(match(), match()))
+        SystemBarInsets.pad(frame)
+        root = frame
+        return frame
+    }
+
+    /**
+     * The look for the computer on the VPN, or that computer, as the whole screen (VIS-062, VIS-067). [onYourNodes] is
+     * given when there are saved nodes to go to.
+     */
+    fun renderAsked(state: AddedNodeState, onScan: () -> Unit, onConnect: (name: String) -> Unit, onYourNodes: (() -> Unit)?): FrameLayout {
+        rows.clear()
+        val frame = FrameLayout(ui.context).apply { setBackgroundColor(ShellColors.white) }
+        val column = ui.vertical()
+        column.addView(header(switchMode = false, onBack = {}), LinearLayout.LayoutParams(match(), ui.dp(56)))
+        column.addView(ui.divider())
+        val top = ui.vertical().apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        top.addView(firstLaunch(state))
+        column.addView(ScrollView(ui.context).apply { addView(top) }, LinearLayout.LayoutParams(match(), 0, 1f))
+        column.addView(ui.divider())
+        val footer = ui.vertical().apply { setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(16)) }
+        val found = state as? AddedNodeState.Found
+        if (found == null) {
+            footer.addView(scanButton(onScan), LinearLayout.LayoutParams(match(), ui.dp(56)))
+        } else {
+            offerButtons(footer, found.name, onConnect, onScan)
+            if (onYourNodes != null) {
+                footer.addView(ui.textButton("Your nodes", 17f, ShellColors.slate600, onYourNodes), LinearLayout.LayoutParams(match(), ui.dp(48)))
+            }
+        }
+        column.addView(footer)
         frame.addView(column, FrameLayout.LayoutParams(match(), match()))
         SystemBarInsets.pad(frame)
         root = frame
@@ -119,10 +150,20 @@ class StartScreen(private val ui: ShellUi) {
 
     fun hasSheet(): Boolean = (root?.childCount ?: 0) > 1
 
-    private fun header(switchMode: Boolean, callbacks: Callbacks): LinearLayout = ui.horizontal().apply {
+    private fun scanButton(onScan: () -> Unit): LinearLayout =
+        ui.primaryButton("Scan", iconRes = R.drawable.ic_qr_code) { onScan() }
+
+    /** "Connect to <name>" and "Scan a code instead", under a computer that offers itself. */
+    private fun offerButtons(footer: LinearLayout, name: String, onConnect: (String) -> Unit, onScan: () -> Unit) {
+        footer.addView(ui.primaryButton("Connect to $name") { onConnect(name) }, LinearLayout.LayoutParams(match(), wrap()))
+        footer.addView(ui.textButton("Scan a code instead", 17f) { onScan() },
+            LinearLayout.LayoutParams(match(), ui.dp(48)).withTopMargin(ui.dp(8)))
+    }
+
+    private fun header(switchMode: Boolean, onBack: () -> Unit): LinearLayout = ui.horizontal().apply {
         setPadding(ui.dp(8), 0, ui.dp(16), 0)
         if (switchMode) {
-            addView(ui.iconButton(R.drawable.ic_arrow_left, "Back", ShellColors.slate700) { callbacks.onBack() })
+            addView(ui.iconButton(R.drawable.ic_arrow_left, "Back", ShellColors.slate700) { onBack() })
             addView(ui.text("Switch node", 18f, ShellColors.slate900, bold = true), LinearLayout.LayoutParams(wrap(), wrap()).withStartMargin(ui.dp(4)))
         } else {
             addView(ImageView(ui.context).apply {
@@ -140,8 +181,8 @@ class StartScreen(private val ui: ShellUi) {
         val badge = FrameLayout(ui.context).apply { background = ui.rounded(ShellColors.blue50, 16f) }
         val (mark, title, body) = when (state) {
             // DEC-024: the desktop button is "Show QR code" on the Phone Setup page.
-            AddedNodeState.None -> Triple(ui.icon(R.drawable.ic_qr_code, 36, ShellColors.blue600), "Scan the QR code on your computer",
-                "On your computer, open Nodes › Phone Setup and press Show QR code.")
+            AddedNodeState.NotOnVpn, AddedNodeState.None -> Triple(ui.icon(R.drawable.ic_qr_code, 36, ShellColors.blue600),
+                "Scan the QR code on your computer", "On your computer, open Nodes › Phone Setup and press Show QR code.")
             AddedNodeState.Looking -> Triple(ui.spinner(32), "Looking for your computer on the VPN…", null)
             is AddedNodeState.Found -> Triple(ui.icon(R.drawable.ic_computer_desktop, 36, ShellColors.blue600), "${state.name} is on your VPN",
                 "Connect only if this is your computer.")

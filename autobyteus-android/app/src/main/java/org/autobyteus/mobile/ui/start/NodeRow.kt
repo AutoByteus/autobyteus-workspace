@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.autobyteus.mobile.R
+import org.autobyteus.mobile.connection.ConnectionWay
 import org.autobyteus.mobile.connection.SavedNodeEntry
 import org.autobyteus.mobile.shell.NodeReachabilityState
 import org.autobyteus.mobile.ui.ShellColors
@@ -13,11 +14,15 @@ import org.autobyteus.mobile.ui.ShellUi
 import org.autobyteus.mobile.ui.withEndMargin
 import org.autobyteus.mobile.ui.wrap
 
-/** One saved node: avatar with a state dot, name, Online / Not reachable / Checking…, a check when current, and ⋮. */
+/**
+ * One saved node: avatar with a state dot, name, Online / Not reachable / Checking…, a check when current, and ⋮.
+ * [way] is given when another saved node has the same name: it stands after the state and tells the two apart.
+ */
 class NodeRow(
     private val ui: ShellUi,
     private val entry: SavedNodeEntry,
     private val isCurrent: Boolean,
+    private val way: ConnectionWay?,
     onOpen: () -> Unit,
     onMore: () -> Unit,
 ) {
@@ -63,11 +68,12 @@ class NodeRow(
     }
 
     fun setState(state: NodeReachabilityState) {
-        val (label, dotColor, textColor) = when (state) {
+        val (stateLabel, dotColor, textColor) = when (state) {
             NodeReachabilityState.Checking -> Triple("Checking…", ShellColors.slate300, ShellColors.slate500)
             NodeReachabilityState.Online -> Triple("Online", ShellColors.green500, ShellColors.slate500)
             NodeReachabilityState.NotReachable -> Triple("Not reachable", ShellColors.amber500, ShellColors.amber700)
         }
+        val label = listOfNotNull(stateLabel, way?.label).joinToString(" · ")
         stateText.text = label
         stateText.setTextColor(textColor)
         dot.background = ui.circle(dotColor, ringColor, 2)
