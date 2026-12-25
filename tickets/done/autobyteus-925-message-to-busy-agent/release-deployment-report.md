@@ -171,13 +171,14 @@ Gates of the history, over `origin/personal..HEAD`:
 | Android APK Release (`51853474163`) | success, attempt 1 |
 | Server Docker Release (`51853474279`) | success, attempt 1 |
 | Desktop Release (`51853474155`) | success, attempt 2 |
-| iOS App Store Connect Release (`51853474185`) | build and test passed (attempt 2); TestFlight upload pending, attempt 3 queued |
+| iOS App Store Connect Release (`51853474185`) | success, attempt 4; uploaded to App Store Connect (TestFlight) at 23:40 UTC |
 
 | Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
 | --- | --- | --- | --- | --- |
 | Desktop `51853474155` attempt 1, "Build macOS ARM64" (`160312176286`) and "Build macOS Intel x64" (`160312176292`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps | `gh run rerun --failed` | success on attempt 2 |
 | iOS `51853474185` attempt 1, "Build And Test iOS App" | `Platform` | `AddedNodeUITests.testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes` failed after 102 s at lines 29 to 31 (the found row did not show after "Switch node"). The same test passed on beta.9 in 28.7 s and beta.8 in 56.8 s; nothing under `autobyteus-ios/` changed since beta.8 | `gh run rerun --failed` (one rerun, as the guide says when the log does not settle the kind) | build and test passed on attempt 2 |
-| iOS `51853474185` attempt 2, "Archive And Upload To App Store Connect" (`160335570666`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps, nothing uploaded | `gh run rerun --failed` | attempt 3 pending |
+| iOS `51853474185` attempt 2, "Archive And Upload To App Store Connect" (`160335570666`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps, nothing uploaded | `gh run rerun --failed` | failed again on attempt 3 |
+| iOS `51853474185` attempt 3, the same upload job (`160341467544`) | `Platform` | the same "not acquired by Runner" message; 0 steps | `gh run rerun --failed` | success on attempt 4 |
 
 - Published artifacts checked: the GitHub release is a pre-release with 30 assets, as beta.10 had; the four
   `latest*.yml` feeds name `1.5.21-beta.11`, list only published files with matching sizes and are newer than the six
@@ -186,7 +187,7 @@ Gates of the history, over `origin/personal..HEAD`:
   restarted (platform notice, 22:59 UTC).
 - Release notes: GitHub generated notes with autobyteus-950's "What you need to do" step above them
   (`beta-actions.md`). No section from this ticket.
-- Release/publication/deployment result: `Partial` until the iOS upload succeeds; every other artifact is published
+- Release/publication/deployment result: `Completed`; all four workflows succeeded
 - Release notes handoff result: `Used`
 
 ## Post-Finalization Cleanup
@@ -196,6 +197,7 @@ Gates of the history, over `origin/personal..HEAD`:
 - Worktree prune result: `Completed`
 - Local ticket branch cleanup result: `Completed` (ticket and `finalize/` branches)
 - Remote branch cleanup result: `Completed` (`git ls-remote --heads` shows none for the ticket)
+- Delivery's temp files (`/tmp/dlv925*`): removed after this record
 
 ## Release Notes Summary
 
@@ -221,8 +223,8 @@ the next beta; no published tag is moved or deleted. Stable users are not affect
 
 - Verification complete: `Yes`
 - Repository finalization complete: `Yes`
-- Applicable release complete: `No`, the iOS TestFlight upload is pending
+- Applicable release complete: `Yes`
 - Applicable safe cleanup complete: `Yes`
-- Unresolved blocker: GitHub has not yet given the iOS upload job a runner
-- Successful terminal package eligible for return: `No`, not yet
-- Terminal package sent to the Solution Designer: `No`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent right after this record is pushed
