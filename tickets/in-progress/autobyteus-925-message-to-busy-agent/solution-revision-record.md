@@ -302,6 +302,7 @@
 - What changed: REQ-012, AC-017, DEC-016, DEC-017; DS-013, Guidance 18 to 20; the session notes which calls a message brought after a finished answer, and Grok's usage builder adds them to Grok's number
 - Intended behavior changed: `No`; `REQ-030` and `AC-028` of the token area are kept. One accepted loss: no usage for a message that just missed its turn
 - Approval: Solution Designer within the direction, Ryan informed in the Solution Designer's conversation, 2026-12-25
+- After the handoff, same day: Ryan accepts small problems a user would not care about (his words in DEC-017). DEC-016 stays, because a cost shown twice as high is not small and the change is; rarer count differences are accepted
 - Affected design/review basis: the usage of Grok 2 turns only. The merge, the message flow and the other runtimes stay valid
 - Checks run: 19 cases on real Grok 2.0.25 with a scripted local model; the rule replayed over them, 22 of 22 prompts with usage right (`evidence/grok-call-count.log`). No product code run
 - Post-design task-size/risk classification: `Large`, `High` (unchanged; the part itself is small)
