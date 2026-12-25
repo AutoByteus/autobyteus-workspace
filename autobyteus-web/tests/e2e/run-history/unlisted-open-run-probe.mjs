@@ -97,7 +97,7 @@ const cleanup = () => cleaningUp ??= (async () => {
 const writeResult = async () => {
   if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
-  await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(`${JSON.stringify(evidence, null, 2)}\n`).split(os.homedir()).join('~'));
+  await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(`${JSON.stringify(evidence, null, 2)}\n`).split(root).join('<repo>').split(os.homedir()).join('~'));
   process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
 };
 for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
