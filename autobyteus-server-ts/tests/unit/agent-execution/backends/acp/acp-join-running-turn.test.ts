@@ -175,6 +175,46 @@ const settledTurns = async (h: SessionHarness, expected: ReturnType<typeof turn>
   expect(h.failures).toEqual([]);
 };
 
+describe("the model calls of a Grok 2 turn that took a message into its answer (autobyteus-925)", () => {
+  const usage = { inputTokens: 3_000, outputTokens: 40, totalTokens: 3_040, cachedReadTokens: 0, modelCalls: 1 };
+  /** The message is sent while the answer is written, and taken: Grok calls its model once more than it names. */
+  const takenInAnswer = [...inputPrompt, ...interject, says(uuid(1), " ANSWER"), settled(2, "delivered")];
+  const reportedCalls = (h: SessionHarness) => h.events.filter((event) => event.eventType === E.TOKEN_USAGE_UPDATED)
+    .map((event) => event.payload.model_calls_in_total);
+  const turnEnd = (stopReason: string) => end(uuid(1), stopReason, { usage });
+
+  it("adds the call that answers the message", async () => {
+    const { h } = await start([...takenInAnswer, says(uuid(1), "ANSWER TO MESSAGE"), turnEnd("end_turn"), answer(1)]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await ended(h);
+    expect(reportedCalls(h)).toEqual([2]);
+  });
+
+  it("adds none for that call when Stop cuts it off", async () => {
+    const { h } = await start([
+      ...takenInAnswer, says(uuid(1), "ANSWER TO "), ...barrier(3),
+      out("session/cancel"), turnEnd("cancelled"), result(1, { stopReason: "cancelled" }),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await advance(h);
+    expect(await h.session.cancel("input")).toBe(true);
+    await waitFor(() => h.session.state === "ready");
+    expect(terminals(h)).toEqual([E.TURN_INTERRUPTED]);
+    expect(reportedCalls(h)).toEqual([1]);
+  });
+
+  it("adds none for that call when it fails", async () => {
+    const { h } = await start([
+      ...takenInAnswer, turnEnd("error"),
+      { dir: "in", msg: { jsonrpc: "2.0", id: 1, error: { code: -32603, message: "Internal error" } } },
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await waitFor(() => h.session.state === "ready");
+    expect(h.events.filter((event) => event.eventType === E.ERROR)).toHaveLength(1);
+    expect(reportedCalls(h)).toEqual([1]);
+  });
+});
+
 describe("a message Grok runs next (autobyteus-925, recorded frames)", () => {
   it("runs it in the same turn, which ends once with its answer and no note", async () => {
     const { h } = await start([

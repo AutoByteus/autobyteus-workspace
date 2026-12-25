@@ -4,19 +4,19 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-013)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-015, with DEC-017 as changed in `b6740ab908`)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-013)
+- Reviewed Design Spec: `design-spec.md` (SR-015)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001` to `SR-013`
+- Relevant Solution Revision IDs: `SR-001` to `SR-015`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-009`
-- Current Review Round: 9
-- Trigger: SR-013, the answer to ARCH-REV-008 (Stop on Antigravity)
-- Prior Review Round Reviewed: 8 (`ARCH-REV-008`)
-- Latest Authoritative Round: 9
-- Current-State Evidence Basis: worktree at `b86232e357` (base `3060fe3960`). Round 9 read every change since `cdbdf7898f` and modelled the new rule over the real `AgentRun` (`probes/review-agy-terminate-sr013.spec.ts`, `evidence/review-agy-terminate-sr013.log`). Round 8 had reviewed SR-012: every document change since `5dd55bd5b6`, and the code it rests on (Antigravity backend, factory, process and task monitor; `AgentRun` with its interrupt, termination, fence, lifecycle and admission; the registry's release; the member's stop; Claude's and ACP's reopening). I modelled the design's program states over the real `AgentRun` and `AgyAgentRunBackend` with a fake program (`probes/review-agy-stop-reopen.spec.ts`, `evidence/review-agy-stop-reopen.log`). The runtime part and the message box are carried from ARCH-REV-005 and ARCH-REV-007; their implementation was not reviewed here. Not run: the real or scripted `agy`, the repository's test suites, the full app.
+- Current Architecture Review Revision ID: `ARCH-REV-010`
+- Current Review Round: 10
+- Trigger: SR-015, the answer to CR-006 of the code review (the number of model calls in a Grok 2 turn)
+- Prior Review Round Reviewed: 9 (`ARCH-REV-009`)
+- Latest Authoritative Round: 10
+- Current-State Evidence Basis: worktree at `b6740ab908` (`origin/personal` merged up to `5e77d09f71`). Round 10 read SR-015 in every document, the ACP session and Grok's profile, the price step and the 19 recorded cases, and ran nine more frame orders on the real Grok 2.0.25 (`probes/review-grok-call-count.mjs`, `evidence/review-grok-call-count.log`). What does not name SR-015 is carried from ARCH-REV-009. Round 9, at `b86232e357`, read every change since `cdbdf7898f` and modelled the new rule over the real `AgentRun` (`probes/review-agy-terminate-sr013.spec.ts`, `evidence/review-agy-terminate-sr013.log`). Round 8 had reviewed SR-012: every document change since `5dd55bd5b6`, and the code it rests on (Antigravity backend, factory, process and task monitor; `AgentRun` with its interrupt, termination, fence, lifecycle and admission; the registry's release; the member's stop; Claude's and ACP's reopening). I modelled the design's program states over the real `AgentRun` and `AgyAgentRunBackend` with a fake program (`probes/review-agy-stop-reopen.spec.ts`, `evidence/review-agy-stop-reopen.log`). The runtime part and the message box are carried from ARCH-REV-005 and ARCH-REV-007; their implementation was not reviewed here. Not run: the real or scripted `agy`, the repository's test suites, the full app.
 
 ## Routing Classification Review
 
@@ -31,7 +31,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: a message to an agent that waits for a shell command is read within 6 s, in the same turn; the command goes on; the agent decides.
 - Relevant existing behavior and evidence confirmed: yes, at the lines cited below.
-- Scope guardrail confirmed: yes. Other long tools, Antigravity, DeepSeek Harness, a Grok task panel and a release are outside.
+- Scope guardrail confirmed: yes. Other long tools, Antigravity, DeepSeek Harness, a Grok task panel and a stable release are outside; DEC-015 plans one beta release after the merge.
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
 - Remaining material ambiguity, if any: none. The correction of SR-003 (DEC-007: AutoByteus starts the next turn with an unread message after Stop) matches the code: `T/agent/agent-turn.ts:132` closes the intake, and the refused entry is queued again.
@@ -51,6 +51,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-011 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-012 | Changed | Pass | Pass | Pass | Confirmed | none |
+| UC-001, 012 on Grok 2, usage (SR-015) | Changed | Pass: REQ-012, DEC-016, DEC-017 | Pass: `S/token-usage/pricing/token-cost-calculator.ts:22`, CR-006, the recordings | Pass | Confirmed | none |
 | UC-013 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-014 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-015 | Passing through | Pass | Pass | Pass | Confirmed | none |
@@ -82,12 +83,14 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | `BackgroundTaskStart.stopCommand?` | Pass | Pass | Pass | Pass: `kill -- -<pid>` run in macOS bash 3.2, parsed by dash | Pass | Pass |
 | Claude `updatedToolOutput` | Pass | Pass | Pass | Pass: `claude-hooks-by-id.log` | Pass | Pass |
 | `message_settled`, `prompt_running` as today, `prompt_completed.mayBeResentMessage` | Pass | Pass | Pass | Pass: two messages each settle and run once (`review-grok-two-idle.log`, `-two-cancel.log`, `-two-taken.log`) | Pass | Pass |
+| `callsAfterAnswer {count, lastUnfinished}`, `model_calls_in_total` (SR-015) | Pass: written by `AcpTurnPrompts`, read by Grok's usage builder | Pass: belongs to the running prompt, ends with it | Pass | Pass: 22 recorded prompts and 10 of mine | Pass: the readers of the total stay as they are | Pass |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
 | Area / Stored Subject | Approved Decision | Representative Reader / Semantic / Invariant Evidence Is Sufficient? | Direct Use, Rebuild, Or Migration Choice Is Proportionate? | Migration Safety Is Complete If Required? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tool results in saved conversations | `Not Affected` | Pass | Pass | N/A | Pass | Results are stored as returned |
+| Usage records of Grok 2 turns (SR-015) | `Not Affected` | Pass | Pass | N/A | Pass | Same field, same meaning. This ticket was never released with the wrong count |
 
 ## Spine Inventory Verdict
 
@@ -105,13 +108,14 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | DS-010 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-011 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-012 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-013 | Return/Event | Pass | Pass | Pass | Pass | Pass | Pass | Pass: at "message settled" of DS-002 | Pass |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Authoritative Public Entry Point Is Clear? | Internal Owned Mechanisms Stay Internal? | Caller Bypass Risk Is Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `ClaudeCommandBackgrounding` | Pass | Pass | Pass | Pass | |
-| `AcpAgentSession` | Pass | Pass | Pass | Pass | Grok's names stay in `B/grok/` |
+| `AcpAgentSession` | Pass | Pass | Pass | Pass | Grok's names stay in `B/grok/`. With SR-015 the session says only which calls messages brought after an answer; what Grok's number leaves out is known only to Grok's builder |
 | `Agent` | Pass | Pass | Pass | Pass | Same shape as `appendToActiveTurn` |
 | `BackgroundProcessManager` | Pass | Pass | Pass | Pass | |
 | `AgentRunInputAdmissionState` | Pass | Pass | Pass | Pass | The backend offers and answers; it keeps no queue of its own |
@@ -127,6 +131,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | Background tasks, their end and notices | Pass | Pass | N/A | Pass | |
 | Texts | Pass | Pass | Pass | Pass | |
 | Opening the conversation again inside the run (SR-012) | Pass | Pass | N/A | Pass | Claude (`claude-session.ts:374`) and ACP (`acp-session-launcher.ts:125`) do the same |
+| Order of output and settlement in a prompt (SR-015) | Pass | Pass | N/A | Pass | `RunningPrompt` already knows the messages of the prompt; nothing else keeps the last output |
 | Several messages waiting in one turn | Pass | Pass | N/A | Pass | The admission and the intake are extended; no second queue |
 
 ## Ownership Overlap Verdict
@@ -145,6 +150,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | How a failed or refused send is shown | `W/services/runSubmission/localUserSubmission.ts:230`, `agentStreamMessageProjector.ts:147` | One owner, `showFailedSend` in `pendingTray.ts` | Pass | None. The tray already owns when an own send leaves it |
 | Whether the old program is gone | `B/antigravity/stream/agy-stream-process.ts:131`, the program kept by the backend (planned) | One owner | Pass | None. The process proves it; the backend keeps the process until then and is the only one to ask |
 | Reopening after a Stop | the backend; the registry's retire and restore (`S/agent-execution/services/agent-run-manager.ts:415`) | Separate owners | Pass | None. The first inside a living run, the second for a run that has ended |
+| How many model calls a turn had (SR-015) | `AcpAgentSession` (`callOrdinal`, by `observeCallBoundary`), `AcpTurnPrompts` with `grok-build-usage.ts` | Separate owners | Pass | None. The first gives calls that Grok 1 reports one by one an identity; the second completes a total that Grok 2 reports. No turn uses both: `turn_completed` is not read when calls were reported |
 | One dispatch at a time | `S/agent-execution/domain/agent-run.ts:380,437,439` | One owner, `claimNextInput` | Pass | None. It also closes a small gap of today: `postUserMessage` doesn't check for a running dispatch |
 
 ## Dependency Graph Verdict
@@ -154,6 +160,7 @@ Module graph: `scripts/module-cycles/check.mjs`, base `af7447b019`, type-only im
 - The new ACP and Grok files join the existing big server group (430 to 432 files) through `acp-agent-session-profile.ts`, as their neighbors do. No new break. The implementer will see this as one "review" line of the check; this is its disposition.
 - SR-010 (web) adds no edge: `AgentStatus` in `localUserSubmission.ts` is imported today as a type and becomes a value, from a file that imports nothing of the app's stores or services. SR-011 adds projector -> `pendingTray.ts`; the projector reaches that file today through its handlers, and `pendingTray.ts` imports only types, the presentation contracts and a utility, so no cycle.
 - SR-012: the factory needs `getRuntimeAccounts` (`S/runtime-management/runtime-accounts/runtime-accounts.ts`) for `launchFor`. It reaches that file today through `B/shared/conversation-account.ts`, so no new folder pair and no cycle. The backend gets the opener as a function and must not import the factory, which imports it. Both edges stand in the design's table (AR-013 resolved).
+- SR-015 adds no edge between files. `acp-turn-prompts.ts` and `grok-build-usage.ts` already import types from `acp-agent-session-profile.ts`, where the new type stands.
 
 The planned graph is explicit: `Pass`. Edges, their steps and the forbidden shortcuts are listed; collaborators come by constructor; `agentInitialized` is set before any turn can exist.
 
@@ -183,6 +190,7 @@ Claims about imports (the watch imports no runtime; ACP code has no Grok names; 
 | `dispatchUserInput` with `{ settled }` | Pass | Pass | Pass | Low | Pass |
 | `keepWaitingInTurn(claim)`, `awaitsResult(claim)` | Pass | Pass | Pass | Low | Pass |
 | `resolveAgentPrimaryAction`, `acceptLocalSubmission`, `failLocalSubmission` (signatures unchanged) | Pass | Pass | Pass | Low | Pass |
+| `AcpTurnPrompts.agentSent(kind)`, `callsAfterAnswer`; `buildGrokBuildTurnUsagePayload(usage, context, { promptId, stopReason })` (SR-015) | Pass | Pass | Pass: the running prompt; the completed prompt | Low | Pass |
 
 Empty indirection check: `Pass`
 
@@ -215,6 +223,7 @@ Each domain word keeps one meaning: `Pass`
 | File | Responsibility Is Singular And Clear? | Responsibility Matches The Intended Owner/Boundary? | Responsibilities Were Re-Tightened After Shared-Structure Extraction? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | New files (`agent-run-input-entry.ts`, `unread-message-watch.ts`, `claude-command-backgrounding.ts`, `acp-running-turn-delivery.ts`, `grok-build-running-turn-messages.ts`, `turn-foreground-commands.ts`, `foreground-command-control.ts`, `running-command-notes.ts`) | Pass | Pass | Pass | Pass | |
+| Four files of SR-015 | Pass | Pass | Pass | Pass | `acp-agent-session.ts` has 495 non-empty lines; the two planned lines fit |
 | Three Antigravity files (SR-012) | Pass | Pass | Pass | Pass | 281, 222 and 128 lines today; a file of its own for the state is allowed |
 | Changed files | Pass | Pass | Pass | Pass | `claude-session.ts` must not grow. `agent-run.ts` has 481 non-empty lines and the admission 486; the entry's types and view move out first |
 
@@ -257,6 +266,20 @@ Each domain word keeps one meaning: `Pass`
 ## Design Walk Verdict
 
 `Pass`
+
+Walked in round 10 for SR-015. The question was whether a real order of frames is missing from the 19 cases. One common order was: in all of them a scripted reply is either text or a tool call, while real models often write text and call a tool in the same reply. I ran it and other missing orders on Grok 2.0.25 and replayed the rule (`evidence/review-grok-call-count.log`):
+
+| Case | Calls: true / Grok / rule |
+| --- | --- |
+| Text and a tool call in one reply; the message comes before the text, in the text, or during the command | 2 / 2 / 2 each. Grok always sends the tool call after the text and settles the message after the command |
+| The same with two commands at once | 2 / 2 / 2 |
+| Three such replies with messages, one more message after a full answer | 5 / 4 / 5 |
+| Such a command is moved and ends while the next answer is written, into which a message comes | 3 / 2 / 3; the wake after it 1 / 1 / 1 |
+| After the message, the added call writes text and calls a tool, then Stop | 2 / 1 / 2 |
+| The added call fails once with an error 500 and is tried again | 2 / 1 / 2. The failed try has no tokens, so it is rightly not counted |
+| A reply with the tool call first and text after it | 2 / 2 / 3: one too many. See Residual Risks: not found in real use, accepted under DEC-017 |
+
+Read, not run: the usage is built from the prompt that is just ending, because `effectContext` is taken before the end signal is applied (`acp-agent-session.ts`, `onExtNotification`); a session that loads its history has no running prompt; the price step and the statistics need no change.
 
 Walked in round 9 for SR-013, with the rule as the Ownership Map states it (`evidence/review-agy-terminate-sr013.log`):
 
@@ -389,7 +412,7 @@ None.
 
 ## Review Decision
 
-`Pass`. SR-012 with SR-013 is ready for implementation; the runtime part and the message box stay passed.
+`Pass`. SR-015 is ready for implementation; everything passed in earlier rounds stays passed.
 
 ## Findings
 
@@ -411,7 +434,7 @@ None.
 | 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
 | 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
 
-Overall: `10` / 10. Categories 4, 5, 6 and 11 were checked again for SR-013; the others are carried from ARCH-REV-008.
+Overall: `10` / 10. All categories were checked again for what SR-015 changes; the rest is carried from ARCH-REV-009.
 
 ## Classification
 
@@ -423,6 +446,9 @@ Overall: `10` / 10. Categories 4, 5, 6 and 11 were checked again for SR-013; the
 
 ## Residual Risks
 
+- SR-015: if a model puts the tool call first and text after it in the same reply, and a message is taken after that command, the rule adds a call that Grok has already counted. In 514 local Grok sessions with 996 tool calls no reply did this, while 128 had text first. The cost is then at most too low for one turn. DEC-017 accepts such rare differences; no change is needed.
+- For the implementer (SR-015): `callsAfterAnswer` must be zero when the running prompt has already ended and only waits for its message to settle. The interface table and Guidance 18 say it in different words.
+- A suggestion for the unit tests (SR-015): add one case with text and a tool call in one reply. It is the most common reply in real use, and `evidence/grok-call-count.log` has none.
 - A real `agy` was not reopened inside a living run. The same opening works today in a new run, also right after a Stop (`agy-interrupt-resend-transport`), so I expect no difference; `J3-STOPQ-AGY` will show it.
 - For the implementer: `terminate` during a running turn must still publish `TURN_INTERRUPTED`, as today through `interrupt` (L187), but it leaves the run `ended`, not `stopped`. The Ownership Map names only the stop of the program there.
 - For the implementer: `terminate` must wait for the promise of the dispatch itself, not only for the opening. Otherwise `AgentRun` may not have settled the message yet.
@@ -431,7 +457,6 @@ Overall: `10` / 10. Categories 4, 5, 6 and 11 were checked again for SR-013; the
 - `origin/personal` also changed two of the docs in the plan, `W/docs/agent_execution_architecture.md` and `W/docs/chat.md`. Expect a merge there.
 - Accepted, as the design records it: an empty wake that runs after the settlement and before the message's prompt is taken for the message. Nothing is lost.
 - The rule needs the settlement of a message before the end of its prompt. All recordings show this order. If Grok ever changed it, the turn would stay open until the 300 s idle timeout, which fails the session, as with a missing settlement.
-- `acp-agent-session.ts` has 496 non-empty lines of 500. The new field fits, but not much more.
 - On AutoByteus and Grok a quick command that starts after a message has already waited 3 s is moved within a second. The design records this tradeoff.
 - If Grok never settles an interjection, the turn ends through the 300 s idle timeout, and that fails the session. The design names it.
 - Grok's extension methods aren't a public contract (RSK-001). The probes ran against the CLIs, not in the full app (RSK-002). WSL and Antigravity weren't probed.
@@ -441,4 +466,4 @@ Overall: `10` / 10. Categories 4, 5, 6 and 11 were checked again for SR-013; the
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10`/10
-- Notes: AR-001 to AR-013 are resolved. ARCH-REV-005 and ARCH-REV-007 stay valid for the runtime part and the message box. Rounds 1 to 7, mine included, passed "Antigravity: as today, never lost" without walking Stop there; API/E2E found it
+- Notes: AR-001 to AR-013 are resolved; SR-015 has no finding. ARCH-REV-005, ARCH-REV-007 and ARCH-REV-009 stay valid for the runtime part, the message box and Stop on Antigravity. Rounds 1 to 7, mine included, passed "Antigravity: as today, never lost" without walking Stop there; API/E2E found it

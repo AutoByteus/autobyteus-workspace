@@ -1,7 +1,18 @@
-import type { AcpPromptNotice } from "../acp-agent-session-profile.js";
+import type { SessionUpdate } from "@agentclientprotocol/sdk";
+import type { AcpCallsAfterAnswer, AcpPromptNotice } from "../acp-agent-session-profile.js";
 
 export type AcpPromptSignal = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
-type RunningPrompt = AcpPromptSignal & { startedByAgent: boolean; compactCommand: boolean; ended: boolean };
+type RunningPrompt = AcpPromptSignal & {
+  startedByAgent: boolean; compactCommand: boolean; ended: boolean;
+  /** Answer text was its last output: a message taken now makes the agent call its model once more. */
+  answered: boolean;
+  callsAfterAnswer: AcpCallsAfterAnswer;
+};
+
+export const NO_CALLS_AFTER_ANSWER: AcpCallsAfterAnswer = Object.freeze({ count: 0, lastUnfinished: false });
+
+const startedPrompt = (prompt: AcpPromptSignal, startedByAgent: boolean, compactCommand: boolean): RunningPrompt =>
+  ({ ...prompt, startedByAgent, compactCommand, ended: false, answered: false, callsAfterAnswer: NO_CALLS_AFTER_ANSWER });
 
 /**
  * One turn's messages and the agent's prompts that precede them. Starts are FIFO, but an
@@ -24,7 +35,7 @@ export class AcpTurnPrompts {
 
   constructor(opener?: AcpPromptSignal) {
     this.origin = opener ? "provider" : "input";
-    if (opener) this.running = { ...opener, startedByAgent: true, compactCommand: false, ended: false };
+    if (opener) this.running = startedPrompt(opener, true, false);
   }
 
   /** A join before the last answer brings an already-announced next prompt into this turn. */
@@ -47,7 +58,25 @@ export class AcpTurnPrompts {
   }
 
   messageSettled(messageId: string, outcome: "taken" | "runs_next"): void {
-    if (this.undecided.delete(messageId) && outcome === "runs_next") this.resentToEnd++;
+    if (!this.undecided.delete(messageId)) return;
+    if (outcome === "runs_next") this.resentToEnd++;
+    else this.countCallAfterAnswer();
+  }
+
+  /** What the agent just sent. A new tool call also shows that the last added call has ended. */
+  agentSent(kind: SessionUpdate["sessionUpdate"]): void {
+    const running = this.running;
+    if (!running || running.ended) return;
+    if (kind === "agent_message_chunk") {
+      running.answered = true;
+    } else if (kind === "tool_call") {
+      running.answered = false;
+      running.callsAfterAnswer = { ...running.callsAfterAnswer, lastUnfinished: false };
+    }
+  }
+
+  get callsAfterAnswer(): AcpCallsAfterAnswer {
+    return this.running && !this.running.ended ? this.running.callsAfterAnswer : NO_CALLS_AFTER_ANSWER;
   }
 
   messageAnswered(request: number): void {
@@ -67,7 +96,7 @@ export class AcpTurnPrompts {
     }
     const compactCommand = !startedByAgent && !first.done && first.value[1];
     if (!startedByAgent && !first.done) this.waitingToRun.delete(first.value[0]);
-    this.running = { ...prompt, startedByAgent, compactCommand, ended: false };
+    this.running = startedPrompt(prompt, startedByAgent, compactCommand);
     return true;
   }
 
@@ -106,11 +135,19 @@ export class AcpTurnPrompts {
 
   private get awaitsMessage(): boolean { return this.undecided.size > 0 || this.resentToEnd > 0; }
 
+  /** A message taken after answer text brings one more call; messages taken together bring one. */
+  private countCallAfterAnswer(): void {
+    const running = this.running;
+    if (!running?.answered || running.ended) return;
+    running.answered = false;
+    running.callsAfterAnswer = { count: running.callsAfterAnswer.count + 1, lastUnfinished: true };
+  }
+
   /** An announced next prompt runs in this turn once a message joins it. */
   private adoptNextPrompt(): AcpPromptNotice | null {
     const next = this.nextPrompt;
     if (!next) return null;
-    this.running = { ...next, startedByAgent: true, compactCommand: false, ended: false };
+    this.running = startedPrompt(next, true, false);
     this.nextPrompt = null;
     return next.notice;
   }

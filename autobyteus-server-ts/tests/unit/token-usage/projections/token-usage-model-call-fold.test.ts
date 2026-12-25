@@ -141,13 +141,14 @@ describe("model calls, context readings and revisions in the run fold (D-4, D-6,
   });
 
   it("records uncounted turns and clears the old prompt on a switch, unlike a reconciliation", () => {
-    const context = { sessionId: "g", turnId: "one", callOrdinal: 1, model: "old", hasCallUsage: false };
+    const context = { sessionId: "g", turnId: "one", callOrdinal: 1, model: "old", hasCallUsage: false,
+      callsAfterAnswer: { count: 0, lastUnfinished: false } };
     const event = (fields: Record<string, unknown>) => resolver.resolve(createTokenUsageUpdatedPayload({
       runId: "g", payload: { ...fields, observed_at: new Date(clock++).toISOString() },
     }));
     const first = fold(null, event(buildGrokBuildCallUsagePayload({ input_tokens: 5, output_tokens: 1 }, context)!));
     const total = event(buildGrokBuildTurnUsagePayload({ inputTokens: 100, outputTokens: 20, totalTokens: 120, cachedReadTokens: 40 },
-      { ...context, turnId: "two", model: "new" }, "prompt")!);
+      { ...context, turnId: "two", model: "new" }, { promptId: "prompt", stopReason: "end_turn" })!);
     expect(fold(null, total)).toMatchObject({ calls: 0n, tokens: { accounting_input_tokens: 100n, accounting_output_tokens: 20n },
       record: { latestRuntimeKind: "grok_build", latestModelIdentifier: "new", latestPromptTokens: null } });
     expect(first.record!.latestPromptTokens).toBe(5n);
@@ -159,7 +160,8 @@ describe("model calls, context readings and revisions in the run fold (D-4, D-6,
     const host = fold(fold(null, await codexObservation(P6_UPDATES[0]!)), await codexObservation(P6_UPDATES[1]!));
     const grokPayload = createTokenUsageUpdatedPayload({ runId: "grok-child", payload: {
       ...buildGrokBuildCallUsagePayload({ input_tokens: 120, output_tokens: 30, cache_read_input_tokens: 2_000,
-        cache_creation_input_tokens: 40 }, { sessionId: "grok-session", turnId: "g1", callOrdinal: 1, model: "grok-build", hasCallUsage: false })!,
+        cache_creation_input_tokens: 40 }, { sessionId: "grok-session", turnId: "g1", callOrdinal: 1, model: "grok-build", hasCallUsage: false,
+          callsAfterAnswer: { count: 0, lastUnfinished: false } })!,
       observed_at: new Date(clock++).toISOString(),
     } });
     const child = fold(null, resolver.resolve(grokPayload));

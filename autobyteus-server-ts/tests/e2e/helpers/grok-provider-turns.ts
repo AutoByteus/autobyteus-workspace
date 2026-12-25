@@ -14,7 +14,7 @@ type Fixture = {
   start: () => Promise<string>;
   model: () => Model;
   host: () => string;
-  tokens: (run: string, calls: number, unified: boolean, namedCalls?: number) => Promise<void>;
+  tokens: (run: string, calls: number, unified: boolean) => Promise<void>;
   stop: (run: string) => Promise<void>;
 };
 
@@ -84,7 +84,7 @@ function usage(t: Client, recorded: TokenUsageUpdatedPayload[], unified: boolean
 
 export function providerTurns(fixture: Fixture) {
   const { unified } = fixture;
-  const scenario = async (act: (t: Client, m: Model, tookMessage: () => void) => Promise<Calls>) => {
+  const scenario = async (act: (t: Client, m: Model) => Promise<Calls>) => {
     const recordedUsage = watchRecordedUsage();
     const spawn = vi.spyOn(AcpAgentProcess, "spawn");
     const { run, owned } = await fixture.start().then(run => ({ run, owned: spawn.mock.results.at(-1)!.value as AcpAgentProcess }))
@@ -94,16 +94,14 @@ export function providerTurns(fixture: Fixture) {
     try {
       await waitConnected(t.frames);
       const model = fixture.model();
-      // Grok 2 counts the tokens of every call of a prompt that took a message while it ran, but names one call fewer.
-      let shortNamed = 0;
-      const calls = await act(t, model, () => { if (unified) shortNamed += 1; });
+      const calls = await act(t, model);
       model.steps.push("RESUMED");
       t.say("Later message");
       calls.push([1]);
       await t.finish(calls.length);
       expect(contentTextOf(t.turn(calls.length - 1))).toContain("RESUMED");
       const total = calls.flat().reduce((a, b) => a + b, 0);
-      await fixture.tokens(run, total, unified, total - shortNamed);
+      await fixture.tokens(run, total, unified);
       usage(t, recordedUsage.of(run), unified, calls);
     } finally {
       recordedUsage.stop();
@@ -164,7 +162,7 @@ export function providerTurns(fixture: Fixture) {
     const taken = gap && unified;
     it((stop ? "stops" : "answers") + " a message " + (taken ? "taken into the running turn as its command ends"
       : gap ? "waiting at command hand-over" : "joining a command wake"), () =>
-      scenario(async (t, m, tookMessage) => {
+      scenario(async (t, m) => {
         let resume!: (answer: string) => void;
         const hold = new Promise<string>(resolve => { resume = resolve; });
         const started = gap ? async () => { await pause(3800); return "STARTED"; } : "STARTED";
@@ -184,7 +182,6 @@ export function providerTurns(fixture: Fixture) {
             await t.until("the running turn takes it", () => m.requests.length === 3
               && t.turn(0).filter(f => f.type === "USER_MESSAGE").length === 2);
             expect(JSON.stringify(m.requests[2])).toContain("FOLLOW-1");
-            tookMessage();
             if (!stop) { m.steps.push("AFTER"); resume("ANSWER"); }
             await t.finish(stop ? 1 : 2, stop);
             expect(t.turn(0).filter(f => f.type === "SYSTEM_TASK_NOTIFICATION")).toEqual([]);
@@ -201,7 +198,6 @@ export function providerTurns(fixture: Fixture) {
           await t.finish(2, stop);
           t.note(1, completed);
           if (!stop) {
-            if (!gap) tookMessage();
             expect(JSON.stringify(m.requests[3])).toContain("FOLLOW-1");
             expect(contentTextOf(t.turn(1))).toMatch(/NOTED.*ANSWER/s);
           }
@@ -214,7 +210,7 @@ export function providerTurns(fixture: Fixture) {
   if (!unified) return;
   for (const stop of [false, true]) {
     it(stop ? "stops a goal with two joined messages" : "answers two joined messages before continuing a goal", () =>
-      scenario(async (t, m, tookMessage) => {
+      scenario(async (t, m) => {
         let resume!: (answer: string) => void;
         const hold = new Promise<string>(resolve => { resume = resolve; });
         const complete = { name: "UpdateGoal", args: { status: "complete" } };
@@ -235,7 +231,6 @@ export function providerTurns(fixture: Fixture) {
             return [[2], [1], [], [2]];
           }
           // Both messages reach the model in one request, in order, each once; then the goal continues.
-          tookMessage();
           const taken = JSON.stringify(m.requests[4]);
           expect(["FOLLOW-1", "FOLLOW-2"].map(marker => taken.split(marker).length - 1)).toEqual([1, 1]);
           expect(taken.indexOf("FOLLOW-1")).toBeLessThan(taken.indexOf("FOLLOW-2"));

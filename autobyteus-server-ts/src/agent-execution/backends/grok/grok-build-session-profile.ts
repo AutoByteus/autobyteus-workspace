@@ -79,7 +79,7 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
     if (method === GROK_SESSION_NOTIFICATION_METHOD && isRecord(params.update)) {
       const completed = interpretGrokTurnCompleted(params.update);
       if (completed) {
-        const payload = buildGrokBuildTurnUsagePayload(params.update.usage, context, completed.promptId);
+        const payload = buildGrokBuildTurnUsagePayload(params.update.usage, context, completed);
         return payload ? [{ kind: "usage", payload }, completed] : [completed];
       }
       if (params.update.sessionUpdate === "response_completed") {

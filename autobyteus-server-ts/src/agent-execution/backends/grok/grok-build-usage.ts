@@ -1,4 +1,4 @@
-import type { AcpSessionEffectContext } from "../acp/acp-agent-session-profile.js";
+import type { AcpCallsAfterAnswer, AcpSessionEffectContext } from "../acp/acp-agent-session-profile.js";
 
 const GROK = "grok_build";
 
@@ -52,16 +52,27 @@ export const buildGrokBuildCallUsagePayload = (
   };
 };
 
-/** A turn total includes cache reads and names its number of model calls; it does not tell the final prompt size. */
+/**
+ * Grok 2 counts a prompt's calls by tool rounds. A call that a message brings after a finished answer has its tokens in
+ * the total but is missing from `modelCalls`. One that Stop cut off, or that failed, has neither (autobyteus-925).
+ */
+const callsGrokLeftOut = ({ count: brought, lastUnfinished }: AcpCallsAfterAnswer, stopReason: string): number =>
+  lastUnfinished && (stopReason === "cancelled" || stopReason === "error") ? brought - 1 : brought;
+
+/**
+ * A turn total includes cache reads and names a number of model calls, to which the calls it leaves out are added; it
+ * does not tell the final prompt size.
+ */
 export const buildGrokBuildTurnUsagePayload = (
   usage: unknown,
   context: AcpSessionEffectContext,
-  promptId: string,
+  { promptId, stopReason }: Readonly<{ promptId: string; stopReason: string }>,
 ): Record<string, unknown> | null => {
   if (context.hasCallUsage || !context.turnId || !isRecord(usage)) return null;
   const input = count(usage.inputTokens);
   const output = count(usage.outputTokens);
   const total = count(usage.totalTokens);
+  const named = count(usage.modelCalls);
   if (input === null || output === null || !total) return null;
   return {
     ...identity(context, count(usage.cachedReadTokens)),
@@ -69,7 +80,7 @@ export const buildGrokBuildTurnUsagePayload = (
     ingestion_kind: "grok_acp_turn",
     usage_scope: "per_turn",
     reports_model_call: false,
-    model_calls_in_total: count(usage.modelCalls),
+    model_calls_in_total: named === null ? null : named + callsGrokLeftOut(context.callsAfterAnswer, stopReason),
     call_sequence: null,
     input_token_semantic: "gross_includes_cache",
     reported_input_tokens: input,

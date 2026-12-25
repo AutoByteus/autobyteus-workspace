@@ -89,6 +89,12 @@ export type AcpCompactionStatusInput = Readonly<{
   reason: string | null;
 }>;
 
+/**
+ * The model calls that messages taken into a prompt brought after a finished answer, each once, and whether nothing has
+ * shown yet that the last of them ended. An agent's own turn total can leave such calls out (autobyteus-925).
+ */
+export type AcpCallsAfterAnswer = Readonly<{ count: number; lastUnfinished: boolean }>;
+
 export type AcpSessionEffectContext = Readonly<{
   sessionId: string;
   turnId: string | null;
@@ -97,6 +103,8 @@ export type AcpSessionEffectContext = Readonly<{
   /** This session has already reported per-call token counts. */
   hasCallUsage: boolean;
   model: string;
+  /** Of the running prompt; none once it has ended. */
+  callsAfterAnswer: AcpCallsAfterAnswer;
 }>;
 
 /** Only the profile reads agent-specific fields from a new, loaded or resumed session. */

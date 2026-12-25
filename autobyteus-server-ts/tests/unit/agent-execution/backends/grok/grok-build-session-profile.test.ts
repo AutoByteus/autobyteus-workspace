@@ -3,7 +3,10 @@ import { grokBuildSessionProfile } from "../../../../../src/agent-execution/back
 import { GROK_PROVIDER_TURN_NOTICE_SENDER_ID } from "../../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { readFixture } from "../acp/acp-fake-agent-harness.js";
 
-const context = { sessionId: "s-1", turnId: "t-1", hasCallUsage: false, callOrdinal: 3, model: "grok-4.7" };
+const context = {
+  sessionId: "s-1", turnId: "t-1", hasCallUsage: false, callOrdinal: 3, model: "grok-4.7",
+  callsAfterAnswer: { count: 0, lastUnfinished: false },
+};
 
 describe("grokBuildSessionProfile", () => {
   it("injects the composed prompt as rules and mirrors auto-execute as yoloMode, nothing else", () => {

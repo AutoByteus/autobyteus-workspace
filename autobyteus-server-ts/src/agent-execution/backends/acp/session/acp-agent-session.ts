@@ -28,7 +28,7 @@ import type {
 import { AcpSessionUpdateConverter } from "../events/acp-session-update-converter.js";
 import { AcpPermissionBridge } from "./acp-permission-bridge.js";
 import { AcpRunningTurnDelivery } from "./acp-running-turn-delivery.js";
-import { AcpTurnPrompts, type AcpPromptSignal } from "./acp-turn-prompts.js";
+import { AcpTurnPrompts, NO_CALLS_AFTER_ANSWER, type AcpPromptSignal } from "./acp-turn-prompts.js";
 import { ModelCallRequestBoundary } from "../../shared/model-call-request-boundary.js";
 import type { ModelCallThroughput } from "../../../domain/model-call-throughput.js";
 
@@ -280,6 +280,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     if (!this.isInTurn()) return;
     const effects = this.options.profile.interpretSessionUpdate?.(notification);
     if (effects?.length) this.applyEffects(notification.sessionId, effects);
+    this.prompts?.agentSent(notification.update.sessionUpdate);
     this.observeCallBoundary(notification.update);
     this.options.emit(this.converter.convertUpdate(notification.update));
     this.refreshIdleTimer();
@@ -331,7 +332,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   private effectContext(sessionId: string) {
-    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, hasCallUsage: this.hasCallUsage, model: this.options.model };
+    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, hasCallUsage: this.hasCallUsage, model: this.options.model,
+      callsAfterAnswer: this.prompts?.callsAfterAnswer ?? NO_CALLS_AFTER_ANSWER };
   }
 
   /**

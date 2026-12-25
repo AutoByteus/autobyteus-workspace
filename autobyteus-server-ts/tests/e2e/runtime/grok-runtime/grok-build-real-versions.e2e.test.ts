@@ -181,17 +181,17 @@ async function change(runId: string, llmModelIdentifier: string, effort?: string
 }
 
 /**
- * Both lines count every call: 1.x reports each, 2.x names their number in the turn's total. `namedCalls` is lower than
- * `calls` where Grok 2 names one too few (a prompt that took a message while it ran, `providerTurns`).
+ * Both lines count every call: 1.x reports each; 2.x names their number in the turn's total, and the server adds the
+ * ones Grok leaves out (a call that answers a message taken into a finished answer).
  */
-async function tokens(runId: string, calls: number, unified: boolean, namedCalls = calls) {
+async function tokens(runId: string, calls: number, unified: boolean) {
   await vi.waitFor(async () => {
     const result = await graphql<{ getAgentRunTokenUsageSummary: object }>(
       "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ grossInputTokens cacheReadInputTokens outputTokens modelCallCount latestModelIdentifier latestRuntimeKind latestPromptTokens } }",
       { id: runId });
     expect(result.getAgentRunTokenUsageSummary).toMatchObject({
       grossInputTokens: calls * 100, cacheReadInputTokens: calls * 40, outputTokens: calls * 20,
-      modelCallCount: namedCalls, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
+      modelCallCount: calls, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
       latestPromptTokens: unified ? null : 100,
     });
   }, { timeout: 5000 });
