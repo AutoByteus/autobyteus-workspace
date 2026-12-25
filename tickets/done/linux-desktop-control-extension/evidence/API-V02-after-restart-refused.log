@@ -1,0 +1,50 @@
+case: API-V02
+command: ./act.sh 56-after-restart (scratch-60-api-e2e/vm), after quitting AutoByteus with Ctrl+Q and starting it again from the app grid
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, app installed as managed install, started from the app grid
+what to look for: 'session: noAnswer' although the permission was allowed and used minutes before; portal-gnome opening a window at 16:08:15; server in app-gnome-autobyteus\x2dmanaged scope
+date: 2026-12-24 17:13
+
+=== extension.log (session lines)
+2026-12-24T15:36:24.171Z start: starting
+2026-12-24T15:36:24.312Z start: notAllowed
+2026-12-24T15:36:24.312Z start: started
+2026-12-24T15:37:00.201Z allow: allowed
+2026-12-24T15:41:30.780Z session: locked
+2026-12-24T15:45:25.939Z session: stopped
+2026-12-24T15:50:02.468Z resume
+2026-12-24T15:57:16.507Z session: locked
+2026-12-24T15:57:17.857Z session: locked
+2026-12-24T16:03:40.504Z start: starting
+2026-12-24T16:03:40.633Z start: allowed
+2026-12-24T16:03:40.634Z start: started
+2026-12-24T16:08:16.301Z session: noAnswer
+
+=== portal and app scopes, user journal
+Dec 24 15:34:03 ab60-desktop AutoByteus_personal_linux-x64-1.5.21-beta.2.AppImage[11632]: [2026-12-24T15:34:03.294Z] [INFO] [electron] Executing: /tmp/.mount_AutoByOfAadS/autobyteus /tmp/.mo
+Dec 24 15:34:03 ab60-desktop systemd[9249]: Started app-autobyteus-managed-11632.scope.
+Dec 24 15:35:20 ab60-desktop systemd[9249]: app-autobyteus-managed-11632.scope: Consumed 1.730s CPU time over 1min 17.569s wall clock time, 76.5M memory peak.
+Dec 24 15:35:37 ab60-desktop systemd[9249]: Started app-gnome-autobyteus\x2dmanaged-12636.scope - Application launched by gnome-shell.
+Dec 24 15:35:39 ab60-desktop managed.desktop[12673]: [2026-12-24T15:35:39.448Z] [INFO] [electron] Executing: /tmp/.mount_AutoByUtRWJb/autobyteus /tmp/.mount_AutoByUtRWJb/resources/server/dis
+Dec 24 15:35:39 ab60-desktop systemd[9249]: Started app-autobyteus-managed-12673.scope.
+Dec 24 15:36:47 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to associate portal window with parent window 
+Dec 24 15:41:30 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to stop screen cast session: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Object does not exist at path “/org/gno
+Dec 24 15:45:24 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to stop screen cast session: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Object does not exist at path “/org/gno
+Dec 24 15:57:16 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to stop screen cast session: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Object does not exist at path “/org/gno
+Dec 24 16:03:07 ab60-desktop systemd[9249]: app-autobyteus-managed-12673.scope: Consumed 17.662s CPU time over 27min 28.447s wall clock time, 85.1M memory peak.
+Dec 24 16:03:32 ab60-desktop systemd[9249]: Started app-gnome-autobyteus\x2dmanaged-33533.scope - Application launched by gnome-shell.
+Dec 24 16:03:34 ab60-desktop managed.desktop[33549]: [2026-12-24T16:03:34.732Z] [INFO] [electron] Executing: /tmp/.mount_AutoByXGaJqR/autobyteus /tmp/.mount_AutoByXGaJqR/resources/server/dis
+Dec 24 16:03:34 ab60-desktop systemd[9249]: Started app-autobyteus-managed-33549.scope.
+Dec 24 16:08:15 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to associate portal window with parent window 
+Dec 24 16:08:16 ab60-desktop xdg-desktop-portal-gnome[9905]: Failed to stop screen cast session: GDBus.Error:org.freedesktop.DBus.Error.Failed: Session not started
+
+=== processes and their systemd scope after the restart
+33533 ppid=9508 | app-gnome-autobyteus\x2dmanaged-33533.scope | /opt/autobyteus-desktop/1000/app/AutoByteus.AppImage 
+33539 ppid=9249 | org.gnome.Shell@ubuntu.service | /opt/autobyteus-desktop/1000/app/AutoByteus.AppImage 
+33770 ppid=33549 | app-gnome-autobyteus\x2dmanaged-33533.scope | /tmp/.mount_AutoByXGaJqR/autobyteus /tmp/.mount_AutoByXGaJqR/resources/server/dist/app.js --port 296
+permission.json exists: no
+
+=== the Operator's turn (node's work journal, copied from its output during the run; VM clock, UTC)
+[16:08:11] User: Press the BUTTON in TEST WINDOW once, then tell me in one short sentence.
+[16:08:15] Look at desktop → failed: The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again.
+[16:08:21] Agent: Please press **Allow control** in Settings → Extensions → Desktop Control, then I can press the button.

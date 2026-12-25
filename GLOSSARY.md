@@ -610,6 +610,14 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   extension's page (`setLanguage`).
 - **Extension page:** an extension's `ui/index.html`, shown in its card in a sandboxed frame; it reaches only its
   own extension's actions, through the page bridge.
+- **Desktop Control:** the extension that lets agents see and operate the desktop of the user signed in on a node's
+  computer, the screen the user looks at; also the name of the node role it fills (`desktop-control`). Not the **node
+  desktop** (a Docker node's own virtual desktop) and not a computer's screen. See
+  `autobyteus-server-ts/docs/modules/desktop-control.md`.
+- **Desktop session:** one open session with the desktop's portal. The desktop shows its indicator while it is open; it
+  ends on the user's stop, a screen lock or 2 minutes without use.
+- **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension
+  keeps only the token that names it, until Forget permission or Remove.
 
 ## File shares
 

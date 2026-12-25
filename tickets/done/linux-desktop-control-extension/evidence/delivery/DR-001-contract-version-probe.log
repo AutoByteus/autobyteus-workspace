@@ -1,0 +1,10 @@
+# DR-001: what the published beta does with the Desktop Control package (autobyteus-60)
+# The extension description parser of each tree, run on desktop-control/extension.json (extensions 1b917e5).
+# Pure function: no node, no extension code, no desktop.
+# beta5  = git show v1.5.21-beta.5:autobyteus-server-ts/src/extensions/domain/extension-description.ts
+# ticket = the same file at core b01742bebb
+# Each was copied with distribution/release-version.ts into a temporary folder (import suffix .js -> .ts) and run with
+# node 22.23.2 --experimental-strip-types.
+
+beta5  contractVersion 5 | supported: true | provides: null
+ticket contractVersion 5 | supported: true | provides: desktop-control

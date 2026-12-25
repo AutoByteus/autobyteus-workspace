@@ -1,0 +1,8 @@
+{"t": 0.17, "status": "asking", "remembered": true}
+{"t": 0.22, "status": "started", "waited": 0.05, "devices": 3, "screens": [[1280, 800]], "remember": true}
+{"t": 0.22, "status": "test window open: waiting for your click on it (60 s)"}
+{"t": 6.6, "clicks": 1, "text": "Hello from an agent", "screenshot_bytes": 21839}
+{"t": 6.6, "status": "waiting up to 60 s for you to stop it: orange button in the top bar, or lock the screen"}
+{"t": 20.81, "status": "session closed by the desktop"}
+{"t": 20.9, "stopped_by_user_or_lock": true}
+{"t": 20.9, "status": "finished"}

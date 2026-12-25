@@ -1,0 +1,25 @@
+app-autobyteus-managed-222.scope
+app-gnome-autobyteus\x2dmanaged-111.scope
+app-gnome-other-333.scope
+0a no register, scope managed: allow 
+    no register cgroup app-gnome-autobyteus\x2dmanaged-111.scope -> grant {'autobyteus-managed': ['yes']}
+0b no register, scope managed(form 2): use 
+    no register cgroup app-autobyteus-managed-222.scope -> refused: not_allowed; card notAllowed
+0c no register, no scope: use 
+     -> refused: not_allowed; card notAllowed
+1 own id, file written 0 s before, no scope: allow + picture of the window 
+    REGISTERED 0.002s cgroup -> grant {'com.autobyteus.DesktopControl': ['yes']}
+2 own id, used from scope gnome managed 
+    REGISTERED 0.002s cgroup app-gnome-autobyteus\x2dmanaged-111.scope -> picture; card allowed
+2 own id, used from scope electron managed 
+    REGISTERED 0.002s cgroup app-autobyteus-managed-222.scope -> picture; card allowed
+2 own id, used from scope other app 
+    REGISTERED 0.002s cgroup app-gnome-other-333.scope -> picture; card allowed
+2 own id, used from scope no scope 
+    REGISTERED 0.001s cgroup -> picture; card allowed
+3 file removed: use 
+    FAILED GDBus.Error:org.freedesktop.portal.Error.Failed: Could not register app ID: App info not found for 'com.autobyteus.DesktopControl' -> threw the session program could not start: the desktop did not accept the name of this program; card allowed
+4 file back, at once: use 
+    REGISTERED 0.003s cgroup app-gnome-autobyteus\x2dmanaged-111.scope -> picture; card allowed
+5 file without Exec: use 
+    REGISTERED 0.002s cgroup app-gnome-autobyteus\x2dmanaged-111.scope -> picture; card allowed

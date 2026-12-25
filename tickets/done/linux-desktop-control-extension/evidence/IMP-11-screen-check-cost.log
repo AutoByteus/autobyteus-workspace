@@ -1,0 +1,12 @@
+Check: IMP-11
+Command: scratch act-time.mjs: 20 clicks in the test desktop, timed around the part's "act" call, on each program
+Commit: extensions b1a03e4 and 5d7fb8b
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, temporary HOME); the test desktop: Docker, GNOME Shell 50, headless
+Date: 2026-12-24
+
+== before the fix (b1a03e4)
+1280x800: 20 clicks, median 464 ms, fastest 463 ms, slowest 468 ms
+2560x1600: 20 clicks, median 464 ms, fastest 461 ms, slowest 467 ms
+== after the fix (5d7fb8b)
+1280x800: 20 clicks, median 527 ms, fastest 501 ms, slowest 540 ms
+2560x1600: 20 clicks, median 549 ms, fastest 532 ms, slowest 576 ms

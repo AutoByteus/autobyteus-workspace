@@ -18,8 +18,10 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * (autobyteus-945) is version 5 plus, for `private-network`, the description's `ownerRun`, the status fields `needsSetup`
  * and `removeWarning`, `ctx.privateNetwork.host`/`deviceRemoved`, the role's phone actions and the page messages
  * `openPage`/`saveFile`: an owner-run network cannot be made on an older AutoByteus.
+ * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
+ * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -30,11 +32,13 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
  * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
  * (autobyteus-770 C-2; contract version 4 and later, autobyteus-808 C-2): the engine agents' computers run in.
  * `shared-file-system` (autobyteus-834; contract version 5): one computer's folder, used at the same path on the others.
+ * `desktop-control` (autobyteus-60; contract version 7): sees and operates this computer's desktop for agents' tools.
  */
-export type ExtensionRole = "private-network" | "computer-engine" | "shared-file-system";
-const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system"];
+export type ExtensionRole = "private-network" | "computer-engine" | "shared-file-system" | "desktop-control";
+const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system", "desktop-control"];
 /** The contract version each role needs; a description below it provides none. */
-const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> = { "private-network": 1, "computer-engine": 4, "shared-file-system": 5 };
+const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> =
+  { "private-network": 1, "computer-engine": 4, "shared-file-system": 5, "desktop-control": 7 };
 const OWNER_RUN_CONTRACT_VERSION = 6;
 
 /**

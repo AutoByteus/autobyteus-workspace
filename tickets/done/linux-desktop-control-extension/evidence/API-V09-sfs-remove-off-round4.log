@@ -1,0 +1,29 @@
+# API-V09 — Remove of an Off Shared File System that has a share, mount helper installed (round 4)
+Written 2026-12-25 00:27 CET. Throwaway Ubuntu 26.04 GNOME virtual machine; nothing ran on the host desktop.
+Core: released 1.5.21-beta.5 for setup, then the merged build (02394a435c, built as 1.5.21-beta.99, sha256 8812651173…) over the same data.
+SFS 1.0.0 package sha256 22ccff7af30b… (same as IMP-22). File server program: a stand-in (the real 0.3.0 is not released).
+sudo: NOPASSWD:ALL of the cloud image replaced by password-required before the setup step, so 'sudo -n' works only through the part's own rule.
+
+## Guest sudo journal: every helper call of this case, in order
+Dec 24 23:21:28  server=/tmp/.mount_AutoByHOFQUs/resources/server  /usr/local/lib/autobyteus-files/helper link photos /home/tester/photos
+Dec 24 23:22:59  server=/tmp/.mount_AutoByHOFQUs/resources/server  /usr/local/lib/autobyteus-files/helper unlink photos
+Dec 24 23:23:59  server=/tmp/.mount_AutoByMaMBX3/resources/server  /usr/local/lib/autobyteus-files/helper link photos /home/tester/photos
+Dec 24 23:25:02  server=/tmp/.mount_AutoByMaMBX3/resources/server  /usr/local/lib/autobyteus-files/helper unlink photos
+Dec 24 23:25:13  server=/tmp/.mount_AutoByMaMBX3/resources/server  /usr/local/lib/autobyteus-files/helper unlink photos
+Dec 24 23:26:33  server=/tmp/.mount_AutoByNPLgLb/resources/server  /usr/local/lib/autobyteus-files/helper unlink photos
+
+Calls: 1 share (beta.5) · 2 quit beta.5 · 3 merged build starts · 4 Turn off (23:25:02) · 5 quit after Turn off (23:25:13) · 6 during Remove (clicked 23:26:32).
+Call 5: the Extensions page lists installed extensions by asking each part its status, which loads an Off part again (extension-manager.ts, the
+listing path; unchanged from base 674938a23c), so quitting stops it once more. Call 6: after the restart the same listing had loaded the part, so
+Remove stopped a loaded part. Through the app's page, Remove of an Off part therefore calls stop on the base code too; this ticket's load-before-stop
+only matters when no listing ran since the server started. Unlinking a missing entry is a no-op in the helper (IMP-22 covered a host without it).
+Not run: an Off part with a stored connection to another computer. Read in the code: a part that never started holds no live connection, so
+stop() unmounts nothing.
+
+## State after Remove
+extensions/: state.json 
+state.json: {}
+/Volumes/autobyteus-files: .skills 
+helper dir (the one-time setup stays): helper setup 
+file server processes: 0   (counted again without the counting shell itself)
+efe05af372eba8e50132fcd0c797a49a776aa119b259f9a23d7deb6b2617385f  /home/tester/photos/keep.txt

@@ -1,0 +1,83 @@
+Check: IMP-16
+Command: node --test --test-concurrency=1 tests/desktop-control-live/live.test.mjs
+Commit: extensions 1b917e5, clean checkout
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME); the test desktop: Docker 29.8.1, GNOME Shell 50, headless
+Date: 2026-12-24
+
+##### the whole suite on the committed code (machine load 9.49 6.44 4.62 at its end)
+    ok 1 - nothing is missing; asked, the user can cancel, leave each switch off or not answer
+    ok 2 - a part that is really missing is named, with its command
+    ok 3 - allowed once, an agent looks and clicks, and the pictures are its own files
+    ok 4 - looking again and again holds nothing more open
+    ok 5 - the first click of a new session counts, once
+    ok 6 - typed text arrives exactly, twice in a row, and the clipboard is put back
+    ok 7 - scrolls by notches in all four directions; a still screen still gives a picture
+    ok 8 - the top bar's sign stops control at once; it stays stopped over a restart, until Resume
+    ok 9 - the card's Stop ends a running action
+    ok 10 - a stop during a start's warm-up is a stop
+    ok 11 - a lock ends the session and keeps the permission
+    ok 12 - an unused session is ended, and a killed program leaves none behind
+    ok 13 - Forget deletes exactly this permission: a copy of it is of no use, and Allow asks again
+    ok 14 - a permission the desktop cannot restore: its window shows for at most a second, once
+    ok 15 - removing the extension, also while it is off, deletes the permission
+ok 1 - the test desktop, 1280x800
+    ok 1 - clicks arrive where the picture shows them, at scales 1, 1.25 and 2
+    ok 2 - a scale or orientation changed during a session: nothing is sent, and the next look works
+ok 2 - a scaled 2560x1600 screen
+    ok 1 - the shared screen pulled out during a session: nothing reaches the other screen
+ok 3 - two screens, the second one shared
+    ok 1 - allowed in one scope, used in another and in none
+    ok 2 - the app file deleted, as another node removing the extension does: a held session goes on, the next writes it again
+    ok 3 - a name the desktop does not accept: the call fails and the permission stays
+    ok 4 - Off keeps the app file, Remove deletes it
+ok 4 - the app id: the desktop knows the program by one name
+# tests 22
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+
+##### earlier runs, same server code, live.test.mjs one step short of the commit (load 2.07 and 13.69)
+--- run 2
+# tests 22
+# pass 22
+# fail 0
+--- run 3
+# tests 22
+# pass 22
+# fail 0
+
+##### run 1: one failure, not seen again (IMP-17)
+    ok 1 - nothing is missing; asked, the user can cancel, leave each switch off or not answer
+    ok 2 - a part that is really missing is named, with its command
+    ok 3 - allowed once, an agent looks and clicks, and the pictures are its own files
+    not ok 4 - looking again and again holds nothing more open
+      error: 'no picture of the screen arrived'
+    ok 5 - the first click of a new session counts, once
+    ok 6 - typed text arrives exactly, twice in a row, and the clipboard is put back
+    ok 7 - scrolls by notches in all four directions; a still screen still gives a picture
+    ok 8 - the top bar's sign stops control at once; it stays stopped over a restart, until Resume
+    ok 9 - the card's Stop ends a running action
+    ok 10 - a stop during a start's warm-up is a stop
+    ok 11 - a lock ends the session and keeps the permission
+    ok 12 - an unused session is ended, and a killed program leaves none behind
+    ok 13 - Forget deletes exactly this permission: a copy of it is of no use, and Allow asks again
+    ok 14 - a permission the desktop cannot restore: its window shows for at most a second, once
+    ok 15 - removing the extension, also while it is off, deletes the permission
+not ok 1 - the test desktop, 1280x800
+  error: '1 subtest failed'
+    ok 1 - clicks arrive where the picture shows them, at scales 1, 1.25 and 2
+    ok 2 - a scale or orientation changed during a session: nothing is sent, and the next look works
+ok 2 - a scaled 2560x1600 screen
+    ok 1 - the shared screen pulled out during a session: nothing reaches the other screen
+ok 3 - two screens, the second one shared
+    ok 1 - allowed in one scope, used in another and in none
+    ok 2 - the app file deleted between two uses is written again
+    ok 3 - a name the desktop does not accept: the call fails and the permission stays
+    ok 4 - Off keeps the app file, Remove deletes it
+ok 4 - the app id: the desktop knows the program by one name
+# tests 22
+# pass 21
+# fail 1
+# cancelled 0
+# skipped 0

@@ -1,0 +1,22 @@
+Check: IMP-29
+Command: npm test; node scripts/pack.mjs <id> for every extension on 3dc7559 and on 426a2e4
+Commit: extensions 426a2e4 (merge of origin/main 3dc7559 into b5d0e8c, 6 renumbered to 7)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME
+Date: 2026-12-25
+
+##### npm test
+# tests 242
+# suites 0
+# pass 242
+# fail 0
+# cancelled 0
+# skipped 0
+
+##### packages: base 3dc7559 against 426a2e4
+computer-engine 1.0.0 contract 4: same  base 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9  branch 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+desktop-control 1.0.0 contract 7: new package  base -  branch 618194f2dd7b9eb18030b28f82af08d51262e7ce2f5b1a6a31025a9f51bd6b12
+private-network-autobyteus 1.0.0 contract 6: same  base f12f56ce4e3d70135c6e4e9a4a1030f220d665c15ec17cfa6e4fd5d373c9e99c  branch f12f56ce4e3d70135c6e4e9a4a1030f220d665c15ec17cfa6e4fd5d373c9e99c
+private-network-own-vpn 1.1.0 contract 2: same  base 98478e20000fda2eb383c55a1b21fbcce0ffda10a3148f3b963d2f0cbb790882  branch 98478e20000fda2eb383c55a1b21fbcce0ffda10a3148f3b963d2f0cbb790882
+private-network-tailscale 1.2.0 contract 1: same  base 1c28d57d7780b9009852951b742cb3581ac31949bc6eef777eee9c4cab2e25d5  branch 1c28d57d7780b9009852951b742cb3581ac31949bc6eef777eee9c4cab2e25d5
+shared-file-system 1.0.0 contract 5: same  base 4a7cd05c0006115fadf8db1061205e9c8a1fa3b7b5f518456fa3a37496f8d79d  branch 4a7cd05c0006115fadf8db1061205e9c8a1fa3b7b5f518456fa3a37496f8d79d
+voice-input 2.0.2 contract 1: same  base 99ef9940a441a3eb5ddce9b953932fec397112e192036ae0706fc1e5a9aa1aef  branch 99ef9940a441a3eb5ddce9b953932fec397112e192036ae0706fc1e5a9aa1aef

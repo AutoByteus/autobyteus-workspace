@@ -50,6 +50,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Prompt Engineering | [prompt_engineering.md](./prompt_engineering.md) |
 | Run History | [run_history.md](./run_history.md) |
 | Computers (disposable desktops an agent creates, uses and removes, plain or with AutoByteus; their screens in Studio) | [computers.md](./computers.md) |
+| Desktop Control (agents see and operate the user's own desktop, through the extension of that role) | [desktop-control.md](./desktop-control.md) |
 | Private network (the caller socket, visibility, Found lists, the network relay, local DNS-SD discovery) | [private_network.md](./private_network.md) |
 | Search | [search.md](./search.md) |
 | Secret Management | [secret_management.md](./secret_management.md) |

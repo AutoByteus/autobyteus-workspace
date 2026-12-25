@@ -1,0 +1,44 @@
+##### base: other actions, shared screen gone
+13:20:37 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+13:20:37 allow: asking
+13:20:47 card after the answer: allowed
+13:20:52 test window is on screen number (0 = primary, not shared): (true, '0')
+13:20:52 events on it so far: []
+13:20:53 view: {"picture":"1568x882"}
+13:20:53 click at picture (784, 441), the middle: {"outcome":"done"}
+13:20:53    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+13:20:58 second screen pulled out; screens: [[0,0,1280,800]]
+13:20:59 keys a: {"outcome":"done"}
+13:20:59    arrived on the never shared screen: ["key a"]
+13:21:00 click : {"outcome":"done"}
+13:21:01    arrived on the never shared screen: ["press 1279,508","vscroll 928.330383480826"]
+13:21:04 type : {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+13:21:04    arrived on the never shared screen: ["key Control_L","key v"]
+13:21:05 keys enter: {"outcome":"done"}
+13:21:05    arrived on the never shared screen: ["key Return"]
+13:21:06 scroll : {"outcome":"done"}
+13:21:07    arrived on the never shared screen: ["vscroll 1278.430383480826","vscroll 1628.530383480826","vscroll 1978.630383480826"]
+13:21:07 drag : {"outcome":"done"}
+13:21:08    arrived on the never shared screen: ["press 1279,508","vscroll 928.330383480826"]
+##### patched: other actions, shared screen gone
+13:21:28 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+13:21:29 allow: asking
+13:21:38 card after the answer: allowed
+13:21:43 test window is on screen number (0 = primary, not shared): (true, '0')
+13:21:43 events on it so far: []
+13:21:44 view: {"picture":"1568x882"}
+13:21:44 click at picture (784, 441), the middle: {"outcome":"done"}
+13:21:44    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+13:21:49 second screen pulled out; screens: [[0,0,1280,800]]
+13:21:50 keys a: {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:21:51    arrived on the never shared screen: []
+13:21:51 click : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:21:52    arrived on the never shared screen: []
+13:21:52 type : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:21:53    arrived on the never shared screen: []
+13:21:53 keys enter: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:21:53    arrived on the never shared screen: []
+13:21:53 scroll : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:21:54    arrived on the never shared screen: []
+13:21:54 drag : {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:21:55    arrived on the never shared screen: []

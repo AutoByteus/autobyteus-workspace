@@ -1,0 +1,29 @@
+Check: IMP-17
+Command: node IMP-17-frames-probe.mjs <extensions> <sessions> <looks>; ACT_FIRST=1 repeats what the case before does; CPUS=n runs docker update --cpus n on the test desktop
+Commit: server code of extensions 5d7fb8b ("base") and of 1b917e5 ("worktrees/autobyteus-60-extensions")
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME); the test desktop: Docker 29.8.1, GNOME Shell 50, headless
+Date: 2026-12-24
+
+The failure, in the first whole run (case "looking again and again holds nothing more open", 6.4 s): no frame and no
+stream error within 1 s + nudge + 4 s. Earlier logs have this message only after a screen change, with "target not found".
+
+    not ok 4 - looking again and again holds nothing more open
+      duration_ms: 6439.754435
+      error: 'no picture of the screen arrived'
+        file://<worktrees>/autobyteus-60-extensions/desktop-control/server/index.mjs:481:32
+
+##### 200 looks, then 330 looks after clicks and a drag, on each (old server first)
+{"looks":200,"failed":0,"median":100,"p95":849,"max":910,"over1s":0,"failures":[]}
+{"looks":200,"failed":0,"median":102,"p95":853,"max":893,"over1s":0,"failures":[]}
+{"looks":330,"failed":0,"median":103,"p95":164,"max":823,"over1s":0,"failures":[]}
+{"looks":330,"failed":0,"median":108,"p95":190,"max":876,"over1s":0,"failures":[]}
+
+##### 64 looks with the test desktop limited to 1.0 and 0.5 of a processor
+== cpus=1.0: <worktrees>/autobyteus-60-extensions
+{"looks":64,"failed":0,"median":169,"p95":1255,"max":1277,"over1s":8,"failures":[]}
+== cpus=0.5: <worktrees>/autobyteus-60-extensions
+{"looks":64,"failed":0,"median":224,"p95":1445,"max":1512,"over1s":8,"failures":[]}
+== cpus=1.0: <scratch>/lab/ir3-base
+{"looks":64,"failed":0,"median":114,"p95":939,"max":1036,"over1s":1,"failures":[]}
+== cpus=0.5: <scratch>/lab/ir3-base
+{"looks":64,"failed":0,"median":292,"p95":1442,"max":1525,"over1s":8,"failures":[]}

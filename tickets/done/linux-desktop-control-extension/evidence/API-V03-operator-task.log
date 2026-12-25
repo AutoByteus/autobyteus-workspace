@@ -1,0 +1,26 @@
+case: API-V03
+command: the task typed into the app's chat (Computer Use Operator from the imported agent package, Codex App Server, gpt-6.1-terra, medium)
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b, agents f0de009
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, installed app (managed install layout), started from the app grid
+what to look for: the Operator brings TEST WINDOW forward, types the German line exactly and presses BUTTON once
+date: 2026-12-24 18:07 (times inside are the VM's clock, UTC)
+
+[15:39:54] User: A window titled TEST WINDOW is open on my desktop. In it, type this German line into the text field, writing the real umlaut, sharp s and euro sign: Gruesse vom Operator, 42 EUR . Then press the BUTTON once and tell me what you see.
+[15:39:58] Load skill: computer-use-operation → ok
+[15:40:00] Command: echo $XDG_SESSION_TYPE; python /home/tester/.autobyteus/server-data/temp_workspace/.codex/skills/computer-use-operation/scripts/screen_capture.py (in /home/tester/.autobyteus/server-data/temp_workspace) → failed
+           wayland
+           /bin/bash: line 1: python: command not found
+           Exit code: 127
+[15:40:04] Look at desktop → ok
+[15:40:11] Press on desktop: alt+tab → ok
+[15:40:11] Look at desktop → ok
+[15:40:19] Click on desktop at 586,194 → ok
+[15:40:19] Type on desktop: 26 characters → ok
+[15:40:20] Look at desktop → ok
+[15:40:25] Click on desktop at 671,109 → ok
+[15:40:26] Look at desktop → ok
+[15:40:32] Command: printf '%s\n' 'Completed: Entered “Grüße vom Operator, 42 € .” and clicked BUTTON once. The text remains visible; no other visible change or message appeared. No software installed, no tabs opened, no knowledge files changed.' > /home/tester/.autobyteus/server-data/temp_workspace
+[15:40:32] Check handoff rules → ok
+[15:40:34] Agent: I entered **“Grüße vom Operator, 42 € .”** and pressed **BUTTON** once. The text remains visible in the field; I don’t see any other change or message.
+
+window.log at the time (it is under /tmp and was cleared by the later reboot), as recorded in the progress log: press at (519,162), ctrl+v, the text 'Grüße vom Operator, 42 € .', press at (604,77)

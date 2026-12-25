@@ -1,0 +1,14 @@
+# API-V13 — the card status line in Chinese on the merged installed app (round 4)
+Written 2026-12-25 01:05 CET. Throwaway GNOME VM, merged build 1.5.21-beta.99, Settings -> Language -> Simplified Chinese; package desktop-control-1.0.0 (extensions 72e6baf).
+
+| State | Card line read on screen | Picture |
+| --- | --- | --- |
+| installed, not allowed | 尚未允许。 | API-V13-zh-not-allowed-round4.png |
+| GNOME window open | 正在等待你的答复。 | API-V13-zh-waiting-round4.png |
+| allowed | 已允许。 | API-V13-zh-allowed-round4.png |
+| Operator holding the screen (one view_desktop) | 已允许。有智能体正在使用屏幕。 | API-V13-zh-in-use-round4.png |
+| after Stop (停止) | 已被你停止。 | API-V13-zh-stopped-round4.png |
+| Off | no line | API-V13-zh-off-round4.png |
+
+Not producible on this desktop: 缺少系统组件。 and 此桌面不支持。 (IMP-25 read the second on a merged node; both are in the extension test).
+Remove afterwards: card 未安装, grants none, no app file, no folder.

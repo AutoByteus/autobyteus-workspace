@@ -1,0 +1,33 @@
+Check: IMP-04
+Command: node --test --test-concurrency=1 --test-reporter=spec tests/desktop-control-live/live.test.mjs
+Commit: extensions b1a03e4
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR); the test desktop: Docker, image desktop-control-live (ubuntu:26.04, GNOME Shell 50, headless)
+Date: 2026-12-24
+
+▶ the test desktop, 1280x800
+  ✔ nothing is missing; asked, the user can cancel, leave each switch off or not answer (33853.875072ms)
+  ✔ a part that is really missing is named, with its command (168.092462ms)
+  ✔ allowed once, an agent looks and clicks, and the pictures are its own files (13274.714712ms)
+  ✔ the first click of a new session counts, once (6049.827807ms)
+  ✔ typed text arrives exactly, twice in a row, and the clipboard is put back (12257.126908ms)
+  ✔ scrolls by notches in all four directions; a still screen still gives a picture (17952.131181ms)
+  ✔ the top bar's sign stops control at once; it stays stopped over a restart, until Resume (6596.944732ms)
+  ✔ the card's Stop ends a running action (181.404345ms)
+  ✔ a stop during a start's warm-up is a stop (3613.41382ms)
+  ✔ a lock ends the session and keeps the permission (8228.091988ms)
+  ✔ an unused session is ended, and a killed program leaves none behind (6374.701649ms)
+  ✔ Forget deletes exactly this permission: a copy of it is of no use, and Allow asks again (6373.491791ms)
+  ✔ a permission the desktop cannot restore: its window shows for at most a second, once (1569.366917ms)
+  ✔ removing the extension, also while it is off, deletes the permission (6935.910558ms)
+✔ the test desktop, 1280x800 (141615.70235ms)
+▶ a scaled 2560x1600 screen
+  ✔ clicks arrive where the picture shows them, at scales 1, 1.25 and 2 (42547.762331ms)
+✔ a scaled 2560x1600 screen (57701.892972ms)
+ℹ tests 15
+ℹ suites 2
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199393.704121

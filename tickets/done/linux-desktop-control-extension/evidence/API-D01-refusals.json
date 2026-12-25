@@ -1,0 +1,5 @@
+{
+  "DTC-03 search_tools": "No searchable tool matches \"desktop screen click\". Searchable tools: send_message_to, delegate_task, search_memory.",
+  "DTC-03 call_tool view_desktop": "Error: Tool 'view_desktop' not found or configured for agent 'no_desktop_272ade086e5b41988b807074a2f1969e'.",
+  "DTC-04 view_desktop over MCP without the tool": "{\"name\":\"view_desktop\",\"arguments\":{},\"error\":{\"message\":\"Tool is not enabled for this session\",\"code\":-32602,\"cause\":null}}"
+}

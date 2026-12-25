@@ -1,0 +1,24 @@
+case: API-V02
+command: grants.sh, cycle.sh, open-run.sh, act.sh, relogin.sh logout|reboot (scratch-60-api-e2e/vm)
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, app installed as managed install, started from the app grid; Operator: Codex gpt-6.1-terra
+what to look for: the app id the portal stored the grant under differs between two launches of the same installed app; with the same id every restart, log out and reboot works without a window
+date: 2026-12-24 17:47
+
+=== first Allow (app launched from the app grid at 15:35:37 UTC, "Application launched by gnome-shell")
+15:37:13 PermissionStore table remote-desktop: ({'': ['yes']}, ...)            <- app id is empty
+15:40:07 cgroup of the running desktop_session.py: .../session.slice/org.gnome.Shell@ubuntu.service
+
+=== quit, start from the app grid again (16:03:32), Operator acts -> REFUSED
+see API-V02-after-restart-refused.log (session: noAnswer, permission.json removed, card "Not allowed yet")
+
+=== six more restarts from the app grid: scope of the node server (the desktop program inherits it)
+16:14:06 .. 16:17:48  app-gnome-autobyteus\x2dmanaged-<pid>.scope  (6 of 6); electron main in app-autobyteus-managed-<pid>.scope
+
+=== Allow again in that launch
+16:21:10 grant for app id: {'autobyteus-managed': ['yes']}   node server scope: app-gnome-autobyteus\x2dmanaged-44938.scope
+
+=== same scope: restart, log out and in, reboot
+16:22 restart      Operator pressed the button (5 -> 6), permission window seen in 0 of 1426 screen samples
+16:28 log out, in  Operator pressed the button (6 -> 7), permission window seen in 0 of 1427 screen samples
+16:36 reboot       view_desktop succeeded; a new press went through (0 -> 1), permission window seen in 0 of 1379 samples

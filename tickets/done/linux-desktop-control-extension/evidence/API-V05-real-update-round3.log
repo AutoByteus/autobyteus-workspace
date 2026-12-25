@@ -1,0 +1,35 @@
+case: API-V05
+command: in the installed app: Settings -> Updates -> turn on "Receive beta updates" -> Check for Updates -> Download Update -> Install & Restart; then an Operator task
+commit: core 62359603f4, built twice as 1.5.21-beta.2 and 1.5.21-beta.98 (the only differences from the commit: API-V05-test-origin-build-only.diff, which points the updater and the installer at a loopback origin and a disposable signing key), extensions 1b917e5
+environment: QEMU/KVM Ubuntu 26.04.1, the managed install the app's own installer made (API-V01); loopback origin serving a signed release record and beta-linux.yml
+what to look for: the installed file becomes the beta.98 build, the grant and app id stay, no permission window
+date: 2026-12-24 22:14 (times below are the VM's clock, UTC)
+
+before: version 1.5.21-beta.2, installed file sha256 9308541cd03c23d603396316c401b0b4e65eea8c4e1ddc99aebc421da857d1b0, node server pid 14106
+offered "Version 1.5.21-beta.98 is available", downloaded (API-V05-update-ready-round3.png), Install & Restart at 21:08:51; no password was asked
+after: version 1.5.21-beta.98 "Up to date" (API-V05-version-after-update-round3.png), installed file sha256 d02134d46c9d3853c4d560d56cb7f552157661ed75cd96df73a55f21731c3c18 = the beta.98 build, owner abdesk-1000, mode r-x
+       node server pid 22444 in the same scope as before (app-gnome-autobyteus\x2dmanaged-13868.scope): the real update kept the scope
+       the Operator typed "Grüße nach dem Update, 6 €" and pressed BUTTON once; permission window in 0 of 1068 pictures
+       stored grant: com.autobyteus.DesktopControl; permission.json present
+
+== the Operator's turn
+[21:14:12] run d1ab19d7 user : Resume was pressed and AutoByteus has updated itself. In TEST WINDOW (alt+tab if it is covered), replace the whole text of the field with this line, writing the real umlaut, sharp s and euro sign: Gr
+[21:14:16] run d1ab19d7 tool_call view_desktop: {}
+[21:14:22] run d1ab19d7 tool_call press_keys_on_desktop: {"keys": "alt+tab"}
+[21:14:22] run d1ab19d7 tool_result press_keys_on_desktop: {"done": true}
+[21:14:22] run d1ab19d7 tool_call view_desktop: {}
+[21:14:30] run d1ab19d7 tool_call click_on_desktop: {"x": 590, "y": 194}
+[21:14:31] run d1ab19d7 tool_result click_on_desktop: {"done": true}
+[21:14:31] run d1ab19d7 tool_call press_keys_on_desktop: {"keys": "ctrl+a"}
+[21:14:31] run d1ab19d7 tool_result press_keys_on_desktop: {"done": true}
+[21:14:31] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße nach dem Update, 6 €"}
+[21:14:33] run d1ab19d7 tool_result type_on_desktop: {"done": true}
+[21:14:33] run d1ab19d7 tool_call click_on_desktop: {"x": 673, "y": 109}
+[21:14:33] run d1ab19d7 tool_result click_on_desktop: {"done": true}
+[21:14:33] run d1ab19d7 tool_call view_desktop: {}
+[21:14:41] run d1ab19d7 assistant : Done. I entered **“Grüße nach dem Update, 6 €”** and pressed **BUTTON** once.
+
+== TEST WINDOW
+{"t": 1798146871.06, "event": "press", "button": 1, "count": 1, "x": 523.0, "y": 162.0}
+{"t": 1798146872.38, "event": "text", "value": "Grüße nach dem Update, 6 €"}
+{"t": 1798146873.51, "event": "press", "button": 1, "count": 1, "x": 606.0, "y": 77.0}
