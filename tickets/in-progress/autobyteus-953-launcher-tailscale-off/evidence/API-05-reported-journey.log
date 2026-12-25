@@ -1,0 +1,36 @@
+# API-05: the reported node: made with Tailscale on, fails with it off on the old launcher, starts again on the new one
+# this Mac (macOS 26.7.5), bash 3.2; new launcher e9879720c5, base 6a569d8bd7; fake Docker; script evidence/probes/mac_journey.py; 2026-12-25 08:39
+# real addresses are replaced by <...>
+$ install the launcher of the base commit  -> exit 0, docker run x0
+    | [AutoByteus Docker] Installed AutoByteus Docker launcher: <tmp>/autobyteus-launcher-test-j8779p17/install-bin/autobyteus-docker
+PASS  base launcher installed
+$ autobyteus-docker new-container   (Tailscale on, stand-in)  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000  100.88.1.2:8001:8000
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+PASS  a node published on both addresses, port 8001
+$ autobyteus-docker access-code   (Tailscale off, this Mac's own)  -> exit 1, docker run x5
+    published: 127.0.0.1:8001:8000  <this-mac-tailscale-address>:8001:8000
+    published: 127.0.0.1:54783:8000  <this-mac-tailscale-address>:54783:8000
+    published: 127.0.0.1:54786:8000  <this-mac-tailscale-address>:54786:8000
+    published: 127.0.0.1:54790:8000  <this-mac-tailscale-address>:54790:8000
+    published: 127.0.0.1:54793:8000  <this-mac-tailscale-address>:54793:8000
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 2/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 3/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 4/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 5/5).
+    | error: docker run failed: docker: Error response from daemon: ports are not available: exposing port TCP <this-mac-tailscale-address>:54793 -> 127.0.0.1:0: listen tcp4 <this-mac-tailscale-address>:54793: bind: can't assign requested address
+PASS  the reported failure: five refused runs, no container left
+$ autobyteus-docker access-code   (reinstalled, Tailscale still off)  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 127.0.0.1:8001.
+    | Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+PASS  one run, on this computer only, on its saved port 8001
+PASS  with the same named volumes
+PASS  the node runs and the code connects to 127.0.0.1
+$ autobyteus-docker upgrade --all   (nothing changed)  -> exit 0, docker run x0
+PASS  a second command recreates nothing
+$ autobyteus-docker new-container   (Tailscale off)  -> exit 0, docker run x1
+    published: 127.0.0.1:8002:8000
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 127.0.0.1:8002.
+    | Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+RESULT API-05: all checks passed

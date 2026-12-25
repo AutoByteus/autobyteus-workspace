@@ -1,0 +1,75 @@
+# API-08 (and the second half of API-09): the bash launcher on Linux with a real Tailscale client, real ip(8), bash 5.2; only Docker is faked
+# throwaway Ubuntu 24.04 arm64 VM; new launcher e9879720c5, base 6a569d8bd7; script: evidence/probes/guest_linux_journey.py; 2026-12-25 08:38
+tools: tailscale=/usr/local/bin/tailscale ip=/usr/sbin/ip ifconfig=absent
+
+== the premise: the launcher before the fix, Tailscale off ==
+--- tailscale down: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: False
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (base) new-container --image autobyteus/test --tag v1  -> exit 1, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    | error: docker run failed: docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint autobyteus-server-0 (988ba3345b6ca229a77db6872dd7c7cc9503228ea4b5e700be359c5a58132e5f): failed to bind host port 100.64.0.1:8001/tcp: cannot assign requested address
+PASS  base launcher publishes the address the computer does not have, and fails
+
+== the new launcher, on -> off -> on ==
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: True
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) new-container --image autobyteus/test --tag v1  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.64.0.1:8001.
+PASS  on: published on this computer and the Tailscale address
+PASS  on: the code carries the Tailscale address
+PASS  computer_has_address: the address on tailscale0 -> true
+PASS  computer_has_address: 100.64.0.10 (begins like it) -> false
+--- tailscale down: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: False
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) access-code --name autobyteus-server-0  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000   node: autobyteus-server-0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 127.0.0.1:8001.
+    | Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+PASS  off: access-code recreates the node on this computer only, same port, one run
+PASS  off: the same named volumes
+PASS  off: the code connects to 127.0.0.1 and says so
+$ autobyteus-docker (new) new-container --image autobyteus/test --tag v1  -> exit 0, docker run x1
+    published: 127.0.0.1:8002:8000   node: autobyteus-server-1
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 127.0.0.1:8002.
+    | Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+PASS  off: a second new node, on this computer only
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: True
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) upgrade --all  -> exit 0, docker run x2
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    published: 127.0.0.1:8002:8000  100.64.0.1:8002:8000   node: autobyteus-server-1
+PASS  on again: upgrade --all publishes both nodes on both addresses, each on its port
+--- tailscale down: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: False
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) upgrade --all  -> exit 0, docker run x2
+    published: 127.0.0.1:8001:8000   node: autobyteus-server-0
+    published: 127.0.0.1:8002:8000   node: autobyteus-server-1
+PASS  off: upgrade --all recreates both nodes on this computer only
+
+== API-09: the check passes and Docker still refuses, in the real engine's words ==
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: True
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) new-container --image autobyteus/test --tag v1  -> exit 1, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    | error: docker run failed: docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint autobyteus-server-0 (988ba3345b6ca229a77db6872dd7c7cc9503228ea4b5e700be359c5a58132e5f): failed to bind host port 100.64.0.1:8001/tcp: cannot assign requested address
+    | This computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first.
+    | autobyteus-server-0 has no container now. Its named volumes are kept: run the same command again to start it.
+PASS  one docker run, no retry, exit not 0
+PASS  the error holds Docker's text, the cause and the kept volumes
+--- the whole error as printed:
+error: docker run failed: docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint autobyteus-server-0 (988ba3345b6ca229a77db6872dd7c7cc9503228ea4b5e700be359c5a58132e5f): failed to bind host port 100.64.0.1:8001/tcp: cannot assign requested address
+
+Run 'docker run --help' for more information
+container autobyteus-server-0 did not reach running state (status=exited running=false exitCode=0 error=)
+This computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first.
+autobyteus-server-0 has no container now. Its named volumes are kept: run the same command again to start it.
+$ autobyteus-docker (new) new-container --image autobyteus/test --tag v1  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.64.0.1:8001.
+PASS  the same command then starts the node
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; an interface has it: True
+PASS  the real client and interfaces are in that state
+
+RESULT all checks passed
+exit 0
