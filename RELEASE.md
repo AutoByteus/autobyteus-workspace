@@ -963,6 +963,36 @@ Nothing in that repository is released without the founder's word.
   now: add no `LICENSE`. `scripts/check_licensing.py` covers this repository
   only.
 
+### AutoByteus VPN program
+
+The program the AutoByteus VPN extension (id `private-network-autobyteus`) runs,
+`autobyteus-vpn`, is a second command in the same
+`AutoByteus/autobyteus-tailscale` repository, with its own versions and tags
+(`vpn-v<version>`). `release.yml` builds either program (its `program` input); a
+VPN release is not marked "Latest", which stays the Tailscale program's.
+Nothing is released without the founder's word.
+
+- **Finalize the program first.** Its `main` has a linear history: with `main`
+  unmoved since the tested branch left it, push that branch to `main` as a
+  fast-forward, so the released commit is the tested one, and wait for CI on all
+  three operating systems.
+- **Release:** `gh workflow run release.yml --repo AutoByteus/autobyteus-tailscale
+  --ref main -f program=autobyteus-vpn -f version=<x.y.z> -f publish=true`.
+  Then check that the release holds five archives and `SHA256SUMS`, that each
+  archive holds `THIRD_PARTY_NOTICES.txt`, and that the repository's "Latest" is
+  still a `v…` release.
+- **Order, each step on the founder's word:** the program → its `SHA256SUMS`
+  into `PROGRAM_SHA256` of `private-network-autobyteus/server/index.mjs` in the
+  extensions repository (its test asserts all five) → the AutoByteus app that
+  reads extension contract version 6 → the package
+  (`private-network-autobyteus-v<version>`) → its catalog entry (`ownerRun`
+  included) and the catalog. A package whose `PROGRAM_SHA256` still holds
+  placeholders is never released.
+- **The launcher's `vpn` command** is published by the merge into `personal`
+  ([Deployment](#deployment)) and needs a node image that has the VPN, so tag in
+  the same session as the merge. Until a stable release has the VPN, a server
+  needs `vpn --tag beta`.
+
 ### AutoByteus file server
 
 The program the Shared File System extension (`shared-file-system`) runs is maintained in the independent

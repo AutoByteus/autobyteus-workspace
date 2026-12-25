@@ -116,9 +116,10 @@ has joined one, else an address it listens on that another computer reaches (its
 extension is in use, its Tailscale address, or its local-network address when that network is allowed). A server listening on `127.0.0.1` only has none: pass one with
 `--address <host>:<port>`. The code works once, for 30 minutes.
 
-The node accepts connections from this computer, its Tailscale address, local networks its owner allowed and the VPN
-it uses through the Your VPN extension (a node running directly on a computer, not in a container); list other
-networks (a company VPN) in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (comma-separated CIDR, e.g. `10.20.0.0/16`).
+The node accepts connections from this computer, its Tailscale address, [AutoByteus VPN](../docs/private_vpn.md),
+local networks its owner allowed and the VPN it uses through the Your VPN extension (a node running directly on a
+computer, not in a container); list other networks (a company VPN) in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`
+(comma-separated CIDR, e.g. `10.20.0.0/16`).
 
 Android run helpers (from workspace root):
 
