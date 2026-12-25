@@ -394,10 +394,11 @@ rows, texts and widths are those of the design repository's
     provider is not the one on (autobyteus-737 REQ-016).
   - **Unpair** asks under the row, in two lines: what ends, and what can be done after it
     (`NodeUnpairQuestion.vue`). `nodeChangeDialogStore.unpair` then unpairs both sides of a
-    controlled node, or removes this node's record of another one, which tells it. While Pair,
-    Unpair or Remove runs, the row shows only that. After an Unpair that did everything, what the
-    other node answered before is dropped, so the row says "Not paired" without asking again; any
-    other end asks the row again.
+    controlled node, or removes this node's record of another one, which tells it. A node that does
+    not answer cannot be told and keeps its own record of this one until the two are paired again.
+    While Pair, Unpair or Remove runs, the row shows only that. After an Unpair that did
+    everything, what the other node answered before is dropped, so the row says "Not paired"
+    without asking again; any other end asks the row again.
   - **Before node keys** (`peer.paired` false): "Paired before the update" with Pair again (a
     controlled node: one click; another one: their Accept). In Paired nodes it can also be
     unpaired, except while Pair again waits or runs.
