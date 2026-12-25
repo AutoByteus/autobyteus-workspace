@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: queryMock }) }))
 
-import { useChatComposerOptions } from '../useChatComposerOptions'
+import { useChatComposerOptions } from '../../useChatComposerOptions'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useSkillStore } from '~/stores/skillStore'

@@ -384,6 +384,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/skill-update-notices/`
   - `autobyteus-server-ts/tests/unit/skills/`
   - `autobyteus-web/components/skills/`
+  - `autobyteus-web/composables/chat/__tests__/skills/`
   - `autobyteus-web/pages/__tests__/skills/`
   - `autobyteus-web/stores/__tests__/skills/`
   - `autobyteus-web/tests/e2e/skills/`
@@ -872,19 +873,10 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/integration/remote-collaboration/`
   - `autobyteus-web/utils/__tests__/remote-collaboration/`
 
-### `desktop-control`: Desktop Control (the user's own desktop)
-- Proves: Who may ask for the user's desktop, what the extension of the role `desktop-control` is sent and how its answer is read; on a built node, the six tools on both tool routes, their exposure only to agents that list them, and the agent name a team member sends. The desktop itself is tested with the extension, in `autobyteus-extensions`.
-- Needed when: Changes to the desktop tools, core's desktop control or its role.
-- Code: `autobyteus-server-ts/src/desktop-control`; `autobyteus-server-ts/src/agent-tools/desktop-control` (its tool tests are in `agent-tools`)
-- Folders:
-  - `autobyteus-server-ts/tests/e2e/desktop-control/`
-  - `autobyteus-server-ts/tests/integration/desktop-control/`
-  - `autobyteus-server-ts/tests/unit/desktop-control/`
-
 ### `extensions`: Extensions and integrations
-- Proves: Extensions, integrations, GitHub connection, the voice input extension.
-- Needed when: Changes to extensions or integrations.
-- Code: `autobyteus-server-ts/src/extensions`; `autobyteus-server-ts/src/integrations`; autobyteus-web/{components,services,composables,utils,stores}/ named extensions, github, integrations
+- Proves: Extensions, what an extension gives agents (its tools on both tool routes and its skills, for the agents that have it ticked), integrations, GitHub connection, the voice input extension.
+- Needed when: Changes to extensions or integrations, the extension contract, or the tools an extension declares.
+- Code: `autobyteus-server-ts/src/extensions`; `autobyteus-server-ts/src/declared-agent-tools` (applications declare tools in the same form: `application-agent-tools`); `autobyteus-server-ts/src/integrations`; autobyteus-web/{components,services,composables,utils,stores}/ named extensions, github, integrations
 - Folders:
   - `autobyteus-server-ts/tests/e2e/extensions/`
   - `autobyteus-server-ts/tests/e2e/integrations/`

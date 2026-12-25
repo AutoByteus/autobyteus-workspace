@@ -522,6 +522,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   a Windows share link, the first start on Windows): its card comes into view as soon as the list knows it, for Computer
   Engine its Shared folders when they are on the page. An installed extension's settings open first; one that becomes
   installed later opens and comes into view again. A poll of the list in between scrolls nothing.
+- **Extensions that give agents something** (`ExtensionCard.vue`, `ExtensionKitUse.vue`): the card of an installed
+  extension that brings tools or skills says what it gives ("Gives agents: 6 tools and 1 skill") and which agents have
+  it ticked ("Used by", from the agent definition store). Other cards show neither line. Ticking is done on the agent
+  ([Agent Management](./agent_management.md#extensions)).
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.
@@ -533,19 +537,18 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (`ExtensionDialogs.vue`). Server side:
   [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#shared-file-system-shared-file-system) and
   [file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md).
-- **Extensions → Desktop Control** (`ExtensionCard.vue`, autobyteus-60; not in a group): lets agents see and operate the
-  desktop of the user signed in on this computer (Linux x64, GNOME on Wayland; extension contract 7, so an older
-  AutoByteus shows "Needs a newer AutoByteus"). The card holds the extension's own page. **Allow control** opens the
-  desktop's own window, where the user turns on "Allow Remote Interaction" (off at first) and keeps "Allow Clipboard
-  Access" and "Remember This Selection"; anything left off is named on the card. While an agent uses the screen the card
-  names it and offers **Stop**, as the desktop's own sign in the top bar does; after a stop no agent reconnects until
-  **Resume**. Control also ends after 2 minutes without use and when the screen locks. **Forget permission** and
-  **Remove** revoke the permission. A missing system package is named with its install command and **Check again**;
-  another or too old desktop reads "Not available on this desktop", and a node in a container "Not available on this
-  node". Only agents whose definition lists the desktop tools can use it (the Computer Use Operator does), never an
-  application's agents. Server side:
-  [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#the-role-desktop-control) and
-  [desktop-control.md](../../autobyteus-server-ts/docs/modules/desktop-control.md).
+- **Extensions → Desktop Control** (`ExtensionCard.vue`; not in a group): lets agents see and operate the desktop of
+  the user signed in on this computer (Linux x64, GNOME on Wayland; extension contract 8, so an older AutoByteus shows
+  "Needs a newer AutoByteus"). The card holds the extension's own page. **Allow control** opens the desktop's own
+  window, where the user turns on "Allow Remote Interaction" (off at first) and keeps "Allow Clipboard Access" and
+  "Remember This Selection"; anything left off is named on the card. While an agent uses the screen the card names it
+  and offers **Stop**, as the desktop's own sign in the top bar does; after a stop no agent reconnects until **Resume**.
+  Control also ends after 2 minutes without use and when the screen locks. **Forget permission** and **Remove** revoke
+  the permission. A missing system package is named with its install command and **Check again**; another or too old
+  desktop reads "Not available on this desktop", and a node in a container "Not available on this node". Only agents
+  with Desktop Control ticked under Extensions can use it (the Computer Use Operator has it), never an application's
+  agents. The desktop tools and their skill are the extension's own
+  ([extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#tools-and-skills-for-agents)).
 - **Extensions → Computer Engine** (`ExtensionCard.vue`, autobyteus-770; not in a group, like Voice Input): the
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what

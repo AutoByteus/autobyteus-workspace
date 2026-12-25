@@ -286,6 +286,11 @@ with a warning. Missing configured skills remain non-blocking.
 
 Every runtime, AGY included, uses these bindings.
 
+**Extension skills.** The skills of an agent's ticked extensions are added to
+these bindings, read-only and whatever the skill scope; a skill of the agent's
+own with the same name wins. They come from the extension's package, not from the
+catalog ([Extensions](./extensions.md#tools-and-skills-for-agents)).
+
 **Boundary: application-owned agents.** Agents with
 `ownershipScope: 'application_owned'` are sandboxed bundles, not installed
 skills. They resolve each configured name from their bundle first

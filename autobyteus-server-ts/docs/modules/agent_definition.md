@@ -113,6 +113,13 @@ Every agent definition carries `skillScope` (`AgentSkillScope`), persisted in `a
 
 `normalizeAgentSkillScope` in `src/agent-definition/domain/models.ts` is the single normalization point. Effective skill resolution for either scope is owned by `SkillService` (see `skills.md`); runtime factories never branch on the scope themselves.
 
+## Extensions
+
+`agent-config.json.extensionIds` names the extensions an agent has ticked (absent: none). The agent gets their
+[tools and skills](./extensions.md#tools-and-skills-for-agents) while they are installed and on, beside its own
+`toolNames` and `skillNames` and whatever its skill scope. An id of an extension that is not on the node is kept and
+gives nothing.
+
 ## Semantic Memory
 
 Every agent has a semantic memory (autobyteus-554); there is no switch. GraphQL exposes the computed, read-only
@@ -195,11 +202,11 @@ introduced.
 
 The built-in-agent bootstrapper owns this lifecycle:
 
-- every built-in has its `agent.md` and `agent-config.json` rewritten from the template on every startup, and its `skills/` folder mirrored from the template (removed when the template has none); file edits to those ids, including edits to the Daily Assistant's prompt, skill scope or agent-local skills, do not survive restart. Tools, skills, avatar and default runtime/model edited in the app are [personal settings](./personal_settings.md) kept outside these files, so restarts and AutoByteus updates keep them (the editor says "Reset to the built-in setting");
+- every built-in has its `agent.md` and `agent-config.json` rewritten from the template on every startup, and its `skills/` folder mirrored from the template (removed when the template has none); file edits to those ids, including edits to the Daily Assistant's prompt, skill scope or agent-local skills, do not survive restart. Tools, skills, extensions, avatar and default runtime/model edited in the app are [personal settings](./personal_settings.md) kept outside these files, so restarts and AutoByteus updates keep them (the editor says "Reset to the built-in setting");
 - standalone local agents that are not listed in `BUILT_IN_AGENT_DEFINITIONS`, user package roots, and application-owned package definitions are not part of this sync; and
 - built-in files are written for every built-in first, then one full reload of the agent package definitions (`reloadAgentPackageDefinitions()`) runs, and only then is each built-in resolved through `getAgentDefinitionById`.
 
-Built-in agent customization beyond the four personal settings belongs in the bundled source templates; a user who wants a different agent creates their own definition.
+Built-in agent customization beyond the five personal settings belongs in the bundled source templates; a user who wants a different agent creates their own definition.
 
 Do not add separate one-off built-in-agent bootstrappers or scatter platform
 templates under feature-runtime folders. Native compaction now constructs an
@@ -249,7 +256,7 @@ of that definition; a peer node's row has none and shows the fallback.
 - Team-local agent ids use the shape `team-local-agent:<encoded-owner-team-id>:<encoded-local-agent-id>`. Both parts are encoded, so any canonical owner team id is safe inside it. Teams are flat: a team-local agent is owned by its one Team, and there are no team-local subteams.
 - `AgentDefinitionService` is the authoritative read/write boundary; callers should not reimplement ownership-path resolution or read files for a "fresher" copy. Shared, team-local and org-owned agents of registered agent packages are served from the [agent package definitions](./agent_package_definitions.md), which apply pending file changes before every read and keep the last working version of a broken definition (`AgentDefinition.loadIssue` explains why). Application-package agents are not agent package definitions: list results and exact-ID reads read them on demand from their application packages, and a malformed one is logged and skipped without failing the list. Writes go through the file provider and the owning definition folder is reloaded immediately. There is no separate cached or fresh read path.
 - Application-owned agents can be edited in place when the owning bundle source is writable.
-- Agents of registered agent packages are saved into their package folder, except the four [personal settings](./personal_settings.md) (tools, skills, avatar, default runtime/model), which are kept in `<app-data>/agent-packages/personal-settings.json`; the files are written only when a non-personal field changes. Teams and Orgs of those packages follow the same rule for avatar and runtime/model (source class `registered_package`). Every read returns the effective definition (the files' base value with the personal settings applied); the GraphQL fields `personalSettings` and `personalSettingsBase` and the mutation `resetAgentPersonalSetting` serve the editor.
+- Agents of registered agent packages are saved into their package folder, except the five [personal settings](./personal_settings.md) (tools, skills, extensions, avatar, default runtime/model), which are kept in `<app-data>/agent-packages/personal-settings.json`; the files are written only when a non-personal field changes. Teams and Orgs of those packages follow the same rule for avatar and runtime/model (source class `registered_package`). Every read returns the effective definition (the files' base value with the personal settings applied); the GraphQL fields `personalSettings` and `personalSettingsBase` and the mutation `resetAgentPersonalSetting` serve the editor.
 - Application-owned agents are not created or deleted through the shared standalone provider path.
 - No generic agent Duplicate/Fork API exists; customization should happen in source packages, direct edits to user-owned standalone agents, or a newly created shared agent.
 - `getAllAgentDefinitions()` still uses batched prompt mapping retrieval to avoid N+1 query patterns.

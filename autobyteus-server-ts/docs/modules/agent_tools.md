@@ -130,6 +130,12 @@ platform-given tools. Browser, media, publishing, `list_available_agents`,
 `list_available_agent_runtimes` is explicitly selected too; it is always offered
 when selected (see [Agent Runtimes Tool](#agent-runtimes-tool)).
 
+**Extension tools** are not named in `toolNames`. The exposure carries the
+definition's `extensionIds`, and each runtime adds the tools those extensions
+give now, natively or as `extension_agent_tool` routes of Agent Tools MCP, to
+every run that is not an application's (see
+[Extensions](./extensions.md#tools-and-skills-for-agents)).
+
 The native AutoByteus backend owns an additional runtime-derived baseline. For
 ordinary native standalone or team runs, it prepends exactly `run_bash`,
 `read_file`, `edit_file`, and `write_file` before delegating to the shared
