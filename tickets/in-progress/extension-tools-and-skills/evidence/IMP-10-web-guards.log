@@ -1,0 +1,26 @@
+Check: IMP-10
+Command: pnpm -C autobyteus-web <script> for each of: guard:web-boundary, guard:localization-boundary, audit:localization-literals, icons:check, codegen:check
+Commit: the tree committed as 56cd49cbc0 (web source unchanged since)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+
+--- guard:web-boundary
+[guard:web-boundary] Passed.
+
+--- guard:localization-boundary
+[guard:localization-boundary] Passed.
+
+--- audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+
+--- icons:check
+[icons] the bundle is current.
+
+--- codegen:check
+[SUCCESS] Parse Configuration
+[SUCCESS] Load GraphQL schemas
+[SUCCESS] Load GraphQL documents
+[SUCCESS] Generate
+[SUCCESS] Generate to /tmp/abets/codegen-local-XaLz2k/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.

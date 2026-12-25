@@ -1,0 +1,18 @@
+Check: IMP-04
+Command: pnpm -C autobyteus-server-ts test:integration:prepare && pnpm -C autobyteus-server-ts exec vitest run tests/integration .integration.test.ts --testTimeout=60000
+Commit: bbe0e6bd2e
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+Note: The one failing file is fixed in 731a49dfc2 and passes in IMP-06; no other file changed.
+
+--- summary
+ Test Files  1 failed | 106 passed | 21 skipped (128)
+      Tests  3 failed | 616 passed | 71 skipped (690)
+   Start at  20:53:55
+   Duration  337.36s (transform 24.71s, setup 8.15s, import 139.62s, tests 134.53s, environment 13ms)
+
+--- failures
+ FAIL  tests/integration/credential-proxy/integration-catalog.integration.test.ts > integration catalog over imported skill sources > access follows the integration's skill (DS-004) > grants an agent that has the skill configured, or all installed skills, and no one else
+TypeError: Cannot read properties of undefined (reading 'length')
+ FAIL  tests/integration/credential-proxy/integration-catalog.integration.test.ts > integration catalog over imported skill sources > access follows the integration's skill (DS-004) > grants nothing for a same-named skill that is not the integration's own copy
+ FAIL  tests/integration/credential-proxy/integration-catalog.integration.test.ts > integration catalog over imported skill sources > access follows the integration's skill (DS-004) > refuses at preparation and on the next call once the skill is disabled, removed, or its source is gone
