@@ -92,8 +92,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   on and still need setting up (`needsSetup`: not started or joined yet).
 - **Join code:** the one-time code (30 minutes) that adds a computer to an
   AutoByteus VPN. It is not an **access code**: it gives no control of a node.
-- **Added phone:** a phone for which the VPN's server made a WireGuard code.
-  Once, within 30 minutes of the code, the node recognises it by its VPN key and
+- **Added phone:** a phone for which the VPN's page made a WireGuard code
+  (**Add a phone**, or a phone's **New code**). Once, within 30 minutes of the
+  code and while Phone Access is on, the node recognises it by its VPN key and
   lets it pair without a second scan.
 - **Overlay provider / routed provider:** the two kinds of network provider
   (`networkKind`, extension contract version 2). An **overlay** provider
