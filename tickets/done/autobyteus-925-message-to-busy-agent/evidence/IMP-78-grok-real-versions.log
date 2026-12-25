@@ -1,0 +1,9 @@
+# IMP-78: grok-build-real-versions with SR-016 built
+# Command: env -i PATH HOME=<temp> TMPDIR RUN_GROK_VERSIONS_E2E=1 pnpm exec vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1, under caffeinate -i
+# Commit: the tree committed with IR-010 (before the commit); macOS arm64, Node v22.23.1; real Grok 1.x and 2.0.25 installed by the test, scripted local model, no account; 2026-12-25; Check ID: IMP-78
+# Look for: 60 passed; among them "stops a message taken into the running turn as its command ends", red in IMP-73
+## result
+ Test Files  1 passed (1)
+      Tests  60 passed (60)
+   Start at  19:16:03
+   Duration  435.88s (transform 9.61s, setup 186ms, import 12.41s, tests 422.84s, environment 0ms)

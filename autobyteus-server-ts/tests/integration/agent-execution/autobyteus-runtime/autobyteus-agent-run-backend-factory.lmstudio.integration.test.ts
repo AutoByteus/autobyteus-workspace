@@ -284,7 +284,7 @@ runLiveIntegration("AutoByteusAgentRunBackendFactory live LM Studio integration"
               `base_dir ${workspaceDir}, and exact content ${targetContent}. Do not answer with plain text.`,
           ),
         });
-        expect(sendResult.forwarded).toBe(true);
+        expect(sendResult).toMatchObject({ forwarded: true });
 
         const approvalRequested = await waitForEvent(
           events,
@@ -370,7 +370,7 @@ runLiveIntegration("AutoByteusAgentRunBackendFactory live LM Studio integration"
               `"line one" and "line two". Use a relative path and do not answer with plain text.`,
           ),
         });
-        expect(sendResult.forwarded).toBe(true);
+        expect(sendResult).toMatchObject({ forwarded: true });
 
         const approvalRequested = await waitForEvent(
           events,
@@ -434,7 +434,7 @@ runLiveIntegration("AutoByteusAgentRunBackendFactory live LM Studio integration"
               `"line one" and "line two". Use a relative path and do not answer with plain text.`,
           ),
         });
-        expect(sendResult.forwarded).toBe(true);
+        expect(sendResult).toMatchObject({ forwarded: true });
 
         await waitForEvent(
           events,

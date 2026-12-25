@@ -1,0 +1,106 @@
+# IMP-53: TR-001's journey on the real Antigravity CLI: Stop with a message waiting, then Terminate while the conversation reopens
+# Command: env -i PATH HOME TMPDIR node tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-terminate-live.mjs <repo>
+# Check ID: IMP-53. Expected: accepted with no program left, no ERROR frame, no stored error, at delays of 100, 800 and 1500 ms
+# autobyteus-925 TR-001: Terminate while the conversation reopens, on the real Antigravity CLI
+# Commit of the node: 277699671a fix(antigravity): a message the user cancels while the conversation reopens shows no erro
+# agy 1.6.4; model gemini-4-hydrogen-low; temp HOME with a copied sign-in token; node v22.23.1
+# Date: 2026-12-25T13:07:13.632Z; load: 7.6 10.8 11.9
+
+## Terminate 100 ms after Stop
+ 5 ms down AGENT_STATUS idle
+     0 ms up SEND_MESSAGE "Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
+ 4 ms down AGENT_STATUS initializing
+ 7 ms down AGENT_COMMAND_ACK accepted
+ 8 ms down AGENT_STATUS running
+ 9 ms down TURN_STARTED turn …361f98
+ 1941 ms down TOOL_EXECUTION_STARTED run_command turn …361f98
+  2040 ms up SEND_MESSAGE "What is 17 + 25? Reply with the number only."
+ 2042 ms down AGENT_COMMAND_ACK accepted
+  2143 ms up INTERRUPT_GENERATION
+ 2178 ms down TURN_INTERRUPTED turn …361f98
+ 2178 ms down AGENT_STATUS idle
+ 2179 ms down AGENT_STATUS initializing
+  2246 ms up terminateAgentRun (turns started so far: 1)
+ 2315 ms down AGENT_COMMAND_ACK accepted
+ 4249 ms down AGENT_STATUS running
+ 4250 ms down TURN_STARTED turn …0e2fbe
+ 4286 ms down TURN_INTERRUPTED turn …0e2fbe
+ 4286 ms down AGENT_STATUS idle
+ 4417 ms down AGENT_STATUS offline
+ 4419 ms down AGENT_STATUS offline
+  4503 ms answer {"success":true,"message":"Agent run terminated successfully."}; programs left: 0
+landed: before the waiting message’s turn started (conversation reopening)
+PASS [100] accepted, no program left when it answered {"success":true,"message":"Agent run terminated successfully."}
+PASS [100] no program and no held command 8 s later
+PASS [100] no ERROR frame []
+PASS [100] no stored error ["user","tool_call","tool_result","user"]
+PASS [100] the waiting message was not answered
+PASS [100] a turn it opened ended as interrupted {"opened":true}
+PASS [100] offline at the end
+
+## Terminate 800 ms after Stop
+ 2 ms down AGENT_STATUS idle
+     0 ms up SEND_MESSAGE "Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
+ 2 ms down AGENT_STATUS initializing
+ 3 ms down AGENT_COMMAND_ACK accepted
+ 3 ms down AGENT_STATUS running
+ 3 ms down TURN_STARTED turn …805c2b
+ 1471 ms down TOOL_EXECUTION_STARTED run_command turn …805c2b
+  1563 ms up SEND_MESSAGE "What is 17 + 25? Reply with the number only."
+ 1564 ms down AGENT_COMMAND_ACK accepted
+  1665 ms up INTERRUPT_GENERATION
+ 1699 ms down TURN_INTERRUPTED turn …805c2b
+ 1699 ms down AGENT_STATUS idle
+ 1700 ms down AGENT_STATUS initializing
+ 1840 ms down AGENT_COMMAND_ACK accepted
+  2467 ms up terminateAgentRun (turns started so far: 1)
+ 4214 ms down AGENT_STATUS running
+ 4214 ms down TURN_STARTED turn …4018bf
+ 4246 ms down TURN_INTERRUPTED turn …4018bf
+ 4246 ms down AGENT_STATUS idle
+ 4377 ms down AGENT_STATUS offline
+ 4378 ms down AGENT_STATUS offline
+  4455 ms answer {"success":true,"message":"Agent run terminated successfully."}; programs left: 0
+landed: before the waiting message’s turn started (conversation reopening)
+PASS [800] accepted, no program left when it answered {"success":true,"message":"Agent run terminated successfully."}
+PASS [800] no program and no held command 8 s later
+PASS [800] no ERROR frame []
+PASS [800] no stored error ["user","tool_call","tool_result","user"]
+PASS [800] the waiting message was not answered
+PASS [800] a turn it opened ended as interrupted {"opened":true}
+PASS [800] offline at the end
+
+## Terminate 1500 ms after Stop
+ 2 ms down AGENT_STATUS idle
+     0 ms up SEND_MESSAGE "Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
+ 2 ms down AGENT_STATUS initializing
+ 3 ms down AGENT_COMMAND_ACK accepted
+ 3 ms down AGENT_STATUS running
+ 3 ms down TURN_STARTED turn …022994
+ 1766 ms down TOOL_EXECUTION_STARTED run_command turn …022994
+  1878 ms up SEND_MESSAGE "What is 17 + 25? Reply with the number only."
+ 1880 ms down AGENT_COMMAND_ACK accepted
+  1981 ms up INTERRUPT_GENERATION
+ 2013 ms down TURN_INTERRUPTED turn …022994
+ 2014 ms down AGENT_STATUS idle
+ 2014 ms down AGENT_STATUS initializing
+ 2157 ms down AGENT_COMMAND_ACK accepted
+  3483 ms up terminateAgentRun (turns started so far: 1)
+ 3935 ms down AGENT_STATUS running
+ 3935 ms down TURN_STARTED turn …9224bc
+ 3973 ms down TURN_INTERRUPTED turn …9224bc
+ 3974 ms down AGENT_STATUS idle
+ 4130 ms down AGENT_STATUS offline
+ 4131 ms down AGENT_STATUS offline
+  4210 ms answer {"success":true,"message":"Agent run terminated successfully."}; programs left: 0
+landed: before the waiting message’s turn started (conversation reopening)
+PASS [1500] accepted, no program left when it answered {"success":true,"message":"Agent run terminated successfully."}
+PASS [1500] no program and no held command 8 s later
+PASS [1500] no ERROR frame []
+PASS [1500] no stored error ["user","tool_call","tool_result","user"]
+PASS [1500] the waiting message was not answered
+PASS [1500] a turn it opened ended as interrupted {"opened":true}
+PASS [1500] offline at the end
+
+RESULT PASS
+after shutdown: agy programs 0, held commands 0

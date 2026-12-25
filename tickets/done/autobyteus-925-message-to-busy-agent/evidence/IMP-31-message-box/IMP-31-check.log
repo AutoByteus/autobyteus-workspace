@@ -1,0 +1,93 @@
+Check: IMP-31
+Command: env -i PATH HOME TMPDIR caffeinate -i node tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-message-box-check.mjs --output-dir <fresh dir>
+Commit: 86e523ce7b, 0 uncommitted files outside the ticket folder; server dist built from c59a10fcf9 sources (unchanged since), phone bundle built from e9437ab056
+Environment: macOS 26.7.5, node v22.23.1, headless Chrome, scripted LM Studio-compatible model, native AutoByteus runtime, own temp node
+Date: 2026-12-25
+
+MB-01 start: Standalone agent, desktop (AC-015)
+  while the command runs, empty box: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:SOLO run the long command","agent: [run_bash executing]"]}
+  after the refused send: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:SOLO run the long command","agent: [run_bash executing]","user: SOLO REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  ok   the refusal leaves the agent and the command working: "running"
+  ok   the refused message stands above its error, not in the tray: ["user: CASE:SOLO run the long command","agent: [run_bash executing]","user: SOLO REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]
+  ok   the box stays empty and the button is Stop: {"box":"","button":"Stop generation"}
+  after Enter: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["SOLO second message"],"rows":["user: CASE:SOLO run the long command","agent: [run_bash executing]","user: SOLO REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  "sending" ended: {"msAfterTheSend":15}
+  "sending" ended: {"msAfterTheSend":233}
+  after the button: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["SOLO second message","SOLO third message"],"rows":["user: CASE:SOLO run the long command","agent: [run_bash executing]","user: SOLO REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  ok   both messages left the page, no Stop: {"sent":["SOLO second message","SOLO third message"],"stops":0}
+  ok   the turn and the command go on: "running"
+  ok   Enter on the empty box does nothing: {"stops":0}
+  the model was given these user messages: ["\"CASE:SOLO run the long command\"","\"SOLO second message\\n\\nThe user's current message is:\\n\\nSOLO third message\""]
+  ok   both messages reached the running turn: ["\"CASE:SOLO run the long command\"","\"SOLO second message\\n\\nThe user's current message is:\\n\\nSOLO third message\""]
+  the turn ended: {"button":"Send message (disabled)","box":"","status":"idle","sending":false,"tray":[],"rows":["user: CASE:SOLO run the long command","agent: [run_bash success]","user: SOLO REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]","user: SOLO second message","user: SOLO third message","agent: I have your later messages."]}
+  ok   the command succeeded and the tray is empty: []
+  ok   an idle run with an empty box: Send, disabled: "Send message (disabled)"
+  ok   during "Stopping…" nothing is sent and the text stays: {"button":"Stopping… (disabled)","box":"SOLO typed while stopping"}
+  ok   the empty box's button stopped the turn; the text is still there to send: {"stops":1,"button":"Send message"}
+MB-01 Pass
+MB-02 start: Team member (the coordinator), desktop (AC-015)
+  while the command runs, empty box: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:TEAM run the long command","agent: [run_bash executing]"]}
+  after the refused send: {"button":"Send message","box":"TEAM REFUSE first message","status":"running","sending":false,"tray":[],"rows":["user: CASE:TEAM run the long command","agent: [run_bash executing]","user: TEAM REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  ok   the refusal leaves the agent and the command working: "running"
+  ok   the refused message stands above its error, not in the tray: ["user: CASE:TEAM run the long command","agent: [run_bash executing]","user: TEAM REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]
+  ok   the text is back in the box and the button is Send: {"box":"TEAM REFUSE first message","button":"Send message"}
+  the box emptied: {"button":"Stop generation"}
+  after Enter: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["TEAM second message"],"rows":["user: CASE:TEAM run the long command","agent: [run_bash executing]","user: TEAM REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  "sending" ended: {"msAfterTheSend":23}
+  "sending" ended: {"msAfterTheSend":237}
+  after the button: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["TEAM second message","TEAM third message"],"rows":["user: CASE:TEAM run the long command","agent: [run_bash executing]","user: TEAM REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  ok   both messages left the page, no Stop: {"sent":["TEAM second message","TEAM third message"],"stops":0}
+  ok   the turn and the command go on: "running"
+  ok   Enter on the empty box does nothing: {"stops":0}
+  the model was given these user messages: ["\"CASE:TEAM run the long command\"","\"TEAM second message\\n\\nThe user's current message is:\\n\\nTEAM third message\""]
+  ok   both messages reached the running turn: ["\"CASE:TEAM run the long command\"","\"TEAM second message\\n\\nThe user's current message is:\\n\\nTEAM third message\""]
+  the turn ended: {"button":"Send message (disabled)","box":"","status":"idle","sending":false,"tray":[],"rows":["user: CASE:TEAM run the long command","agent: [run_bash success]","user: TEAM REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]","user: TEAM second message","user: TEAM third message","agent: I have your later messages."]}
+  ok   the command succeeded and the tray is empty: []
+  ok   an idle run with an empty box: Send, disabled: "Send message (disabled)"
+  ok   during "Stopping…" nothing is sent and the text stays: {"button":"Stopping… (disabled)","box":"TEAM typed while stopping"}
+  ok   the empty box's button stopped the turn; the text is still there to send: {"stops":1,"button":"Send message"}
+MB-02 Pass
+MB-03 start: Org member, desktop (AC-015)
+  while the command runs, empty box: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:ORG run the long command","agent: [run_bash executing]"]}
+  after the refused send: {"button":"Send message","box":"ORG REFUSE first message","status":"running","sending":false,"tray":[],"rows":["user: CASE:ORG run the long command","agent: [run_bash executing]","user: ORG REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  ok   the refusal leaves the agent and the command working: "running"
+  ok   the refused message stands above its error, not in the tray: ["user: CASE:ORG run the long command","agent: [run_bash executing]","user: ORG REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]
+  ok   the text is back in the box and the button is Send: {"box":"ORG REFUSE first message","button":"Send message"}
+  the box emptied: {"button":"Stop generation"}
+  after Enter: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["ORG second message"],"rows":["user: CASE:ORG run the long command","agent: [run_bash executing]","user: ORG REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  "sending" ended: {"msAfterTheSend":219}
+  "sending" ended: {"msAfterTheSend":232}
+  after the button: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["ORG second message","ORG third message"],"rows":["user: CASE:ORG run the long command","agent: [run_bash executing]","user: ORG REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]"]}
+  ok   both messages left the page, no Stop: {"sent":["ORG second message","ORG third message"],"stops":0}
+  ok   the turn and the command go on: "running"
+  ok   Enter on the empty box does nothing: {"stops":0}
+  the model was given these user messages: ["\"CASE:ORG run the long command\"","\"ORG second message\\n\\nThe user's current message is:\\n\\nORG third message\""]
+  ok   both messages reached the running turn: ["\"CASE:ORG run the long command\"","\"ORG second message\\n\\nThe user's current message is:\\n\\nORG third message\""]
+  the turn ended: {"button":"Send message (disabled)","box":"","status":"idle","sending":false,"tray":[],"rows":["user: CASE:ORG run the long command","agent: [run_bash success]","user: ORG REFUSE first message","agent: [error LOCAL_SUBMISSION_ERROR: Input was refused.]","user: ORG second message","user: ORG third message","agent: I have your later messages."]}
+  ok   the command succeeded and the tray is empty: []
+  ok   an idle run with an empty box: Send, disabled: "Send message (disabled)"
+  ok   during "Stopping…" nothing is sent and the text stays: {"button":"Stopping… (disabled)","box":"ORG typed while stopping"}
+  ok   the empty box's button stopped the turn; the text is still there to send: {"stops":1,"button":"Send message"}
+MB-03 Pass
+MB-04 start: Standalone agent, phone bundle (AC-015: the same on the phone)
+  while the command runs, empty box: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:PHONE run the long command","agent: [run_bash executing]"]}
+  after the refused send: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":[],"rows":["user: CASE:PHONE run the long command","agent: [run_bash executing]","user: PHONE REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  ok   the refusal leaves the agent and the command working: "running"
+  ok   the refused message stands above its error, not in the tray: ["user: CASE:PHONE run the long command","agent: [run_bash executing]","user: PHONE REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]
+  ok   the box stays empty and the button is Stop: {"box":"","button":"Stop generation"}
+  after Enter: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["PHONE second message"],"rows":["user: CASE:PHONE run the long command","agent: [run_bash executing]","user: PHONE REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  "sending" ended: {"msAfterTheSend":14}
+  "sending" ended: {"msAfterTheSend":233}
+  after the button: {"button":"Stop generation","box":"","status":"running","sending":false,"tray":["PHONE second message","PHONE third message"],"rows":["user: CASE:PHONE run the long command","agent: [run_bash executing]","user: PHONE REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]"]}
+  ok   both messages left the page, no Stop: {"sent":["PHONE second message","PHONE third message"],"stops":0}
+  ok   the turn and the command go on: "running"
+  ok   Enter on the empty box does nothing: {"stops":0}
+  the model was given these user messages: ["\"CASE:PHONE run the long command\"","\"PHONE second message\\n\\nThe user's current message is:\\n\\nPHONE third message\""]
+  ok   both messages reached the running turn: ["\"CASE:PHONE run the long command\"","\"PHONE second message\\n\\nThe user's current message is:\\n\\nPHONE third message\""]
+  the turn ended: {"button":"Send message (disabled)","box":"","status":"idle","sending":false,"tray":[],"rows":["user: CASE:PHONE run the long command","agent: [run_bash success]","user: PHONE REFUSE first message","agent: [error RUNTIME_REJECTED: Input was refused.]","user: PHONE second message","user: PHONE third message","agent: I have your later messages."]}
+  ok   the command succeeded and the tray is empty: []
+  ok   an idle run with an empty box: Send, disabled: "Send message (disabled)"
+  ok   during "Stopping…" nothing is sent and the text stays: {"button":"Stopping… (disabled)","box":"PHONE typed while stopping"}
+  ok   the empty box's button stopped the turn; the text is still there to send: {"stops":1,"button":"Send message"}
+MB-04 Pass
+cases: MB-01 Pass, MB-02 Pass, MB-03 Pass, MB-04 Pass; cleanup: {"frontend":"terminated","backend":"terminated"}; browser errors: 7

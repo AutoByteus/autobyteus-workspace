@@ -1,0 +1,38 @@
+Check: IMP-26
+Command: bash /tmp/ab925-repro.sh
+Commit: c59a10fcf9 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  20.21 13.02 16.61 
+Date: 2026-12-24
+----
+## build (test:integration:prepare)
+build ok
+## probe with the stop command passed (impl-stop-end-after-fix.mjs)
+{"collectAfterMs":0,"runs":30,"shellAliveAtCollect":28,"endInStopCall":30,"takeEndsSinceMs":{"median":52,"max":61}}
+{"collectAfterMs":10,"runs":30,"shellAliveAtCollect":0,"endInStopCall":30,"takeEndsSinceMs":{"median":40,"max":45}}
+## terminal and agent tests (the IMP-20 set)
+ Test Files  48 passed | 18 skipped (66)
+      Tests  354 passed | 27 skipped (381)
+terminal and agent exit 0
+## core unit (the IMP-21 set; one failure expected, FU-004)
+     × reports only the HTTP status for a failed discovery response 5ms
+ FAIL  tests/unit/llm/openai-compatible-endpoint-discovery.test.ts > OpenAI-compatible endpoint discovery normalization > reports only the HTTP status for a failed discovery response
+ Test Files  1 failed | 340 passed (341)
+      Tests  1 failed | 2559 passed (2560)
+core unit exit 1
+## the whole busy-agent message file, BAM-01 to BAM-10
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts (11 tests) 106605ms
+     ✓ BAM-01 reads the message in the same turn, keeps the command and its output, and is told its end  15382ms
+     ✓ BAM-02 reads another agent's message the same way  5352ms
+     ✓ BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn  31056ms
+     ✓ BAM-04 returns the normal result when the command ends within 3 s of the message  4867ms
+     ✓ BAM-05 does not start the step's second command before the message is read  7576ms
+     ✓ BAM-06 gives the model two messages in one request, in order, each once  6660ms
+     ✓ BAM-07a starts the next turn with a message that Stop caught waiting  4630ms
+     ✓ BAM-07b keeps a moved command running after Stop  8820ms
+     ✓ BAM-08 moves nothing during a long tool call that is not a shell command  8235ms
+     ✓ BAM-09 reads a platform notice during a command  5114ms
+     ✓ BAM-10 leaves no process when the run is ended after a move  5251ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+vitest exit 0
+---- exit 0 after 337 s

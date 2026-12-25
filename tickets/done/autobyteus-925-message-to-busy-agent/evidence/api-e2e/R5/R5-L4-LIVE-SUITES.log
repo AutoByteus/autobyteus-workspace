@@ -1,0 +1,21 @@
+# R5-L4: the live Antigravity suites with the real agy 1.6.4 (gemini-4-hydrogen-medium), commit e6a4fb3c0e
+
+## RUN_AGY_BACKGROUND_E2E=1 agy-background-task-live.e2e.test.ts
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts > real AGY background tasks keep the AutoByteus turn alive > SCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts > real AGY background tasks keep the AutoByteus turn alive > SCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes 3
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts > real AGY background tasks keep the AutoByteus turn alive > Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  527.64s (transform 6.93s, setup 154ms, import 9.00s, tests 518.06s, environment 0ms)
+
+## RUN_AGY_RECOVERY_E2E=1 temporary copy of agy-runtime-stop-recovery-live.e2e.test.ts with R4/R4-L4-member-streams.diff (deleted after)
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-ORG-B1: Org Terminate succeeds after a root member's AGY crashed; the Org restores and the member resumes its conversation 48
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-ORG-B3 + LIVE-ORG-A2: a crashed Team member inside an active Org resumes by message; other members untouched; Org Terminate s
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-ORG-R7: user Stop as the cause of a dead member (root agent and Team member): message resumes; Org Terminate succeeds and res
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already mana
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-STANDALONE-INT: a standalone AGY run interrupted mid-turn answers messages sent at once and later, in the same conversation 2
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-TEAM-INT: a Team member interrupted on AGY receives new work at once and keeps its conversation 14101ms
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-stop-recovery.e2e.test.ts > real AGY stop cleanup and Org/Team member recovery > LIVE-SHUTDOWN-A2: graceful server shutdown stops daemons of an idle standalone AGY run and of an Org member 23017ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  314.96s (transform 6.99s, setup 144ms, import 9.21s, tests 305.18s, environment 0ms)

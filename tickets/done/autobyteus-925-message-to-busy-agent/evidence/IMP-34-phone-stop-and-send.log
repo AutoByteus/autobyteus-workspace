@@ -1,0 +1,20 @@
+Check: IMP-34
+Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh> --browser-executable=<Playwright chrome-headless-shell 1234>
+Commit: 86e523ce7b; phone bundle built from e9437ab056, server dist from unchanged sources
+Environment: macOS 26.7.5, node v22.23.1
+Date: 2026-12-25
+Two runs: the application restarted during the first (MSP-80 to 88), after MSP-83; MSP-84 to 88 ran again.
+
+## first run, stopped by the restart
+[mobile-shell] MSP-80 Pass
+[mobile-shell] MSP-81 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-83 Pass
+
+## second run, MSP-84 to 88
+[mobile-shell] MSP-84 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+mobile-shell probe: Pass

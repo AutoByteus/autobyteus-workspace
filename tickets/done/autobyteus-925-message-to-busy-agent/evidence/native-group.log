@@ -1,0 +1,12 @@
+  0.0 A: natural end
+  6.2   foregroundDone {"exitCode":3,"jobPids":[]}
+  6.2   completion {"kind":"result","code":3,"signal":null}
+  7.6   output "t1\nt2\nt3\nt4\nt5\nt6\n"
+  7.6 B: kill wrapper shell pid
+  9.2   members 3
+ 11.8   still in group: 4
+ 12.0   completion {"kind":"result","code":null,"signal":"SIGTERM"}
+ 12.5 B: kill whole group
+ 14.1   members 3
+ 14.1   completion {"kind":"result","code":null,"signal":"SIGTERM"}
+ 16.6   still in group: 0

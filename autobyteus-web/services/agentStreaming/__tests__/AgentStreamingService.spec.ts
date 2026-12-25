@@ -54,6 +54,7 @@ describe('AgentStreamingService', () => {
             state: {
                 runId: 'test-agent-id',
                 conversation: mockConversation,
+                pendingMessages: [],
                 compactionStatus: null,
                 currentStatus: AgentStatus.Idle,
                 eventMonitorPresentationRevision: 0,

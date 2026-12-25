@@ -1,0 +1,61 @@
+# R4-L4 live Antigravity suites, real agy 1.6.4, model gemini-4-hydrogen-medium, branch HEAD d58becc94b, macOS arm64, 2026-12-25
+
+## l4-recovery: as committed (only the CR-004 comment changed): 6 failed, 1 passed
+     × LIVE-ORG-B1: Org Terminate succeeds after a root member's AGY crashed; the Org restores and the member resumes its conversation 182769ms
+     × LIVE-ORG-B3 + LIVE-ORG-A2: a crashed Team member inside an active Org resumes by message; other members untouched; Org Terminate stops a member daemon 182811ms
+     × LIVE-ORG-R7: user Stop as the cause of a dead member (root agent and Team member): message resumes; Org Terminate succeeds and restore resumes 182431ms
+     × LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already managed', and the crashed member resumes 180776ms
+     ✓ LIVE-STANDALONE-INT: a standalone AGY run interrupted mid-turn answers messages sent at once and later, in the same conversation  22290ms
+     × LIVE-TEAM-INT: a Team member interrupted on AGY receives new work at once and keeps its conversation 180647ms
+     × LIVE-SHUTDOWN-A2: graceful server shutdown stops daemons of an idle standalone AGY run and of an Org member 193677ms
+AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:321:29
+AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:370:113
+AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:418:123
+AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:524:96
+AssertionError: remember turn: expected false to be true // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:742:107
+AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts:804:90
+ Test Files  1 failed (1)
+      Tests  6 failed | 1 passed (7)
+
+## l4-background: as committed: 3 passed
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts (3 tests) 515757ms
+     ✓ SCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon  153056ms
+     ✓ SCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes  340315ms
+     ✓ Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success  19465ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+## l4-recovery-m: temporary copy reading each member's own stream: 5 passed, 2 failed (recall asked while the restore's Continue. turn ran)
+     × LIVE-ORG-B1: Org Terminate succeeds after a root member's AGY crashed; the Org restores and the member resumes its conversation 17607ms
+     ✓ LIVE-ORG-B3 + LIVE-ORG-A2: a crashed Team member inside an active Org resumes by message; other members untouched; Org Terminate stops a member daemon  38267ms
+     ✓ LIVE-ORG-R7: user Stop as the cause of a dead member (root agent and Team member): message resumes; Org Terminate succeeds and restore resumes  35695ms
+     × LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already managed', and the crashed member resumes 29538ms
+     ✓ LIVE-STANDALONE-INT: a standalone AGY run interrupted mid-turn answers messages sent at once and later, in the same conversation  20526ms
+     ✓ LIVE-TEAM-INT: a Team member interrupted on AGY receives new work at once and keeps its conversation  14786ms
+     ✓ LIVE-SHUTDOWN-A2: graceful server shutdown stops daemons of an idle standalone AGY run and of an Org member  22622ms
+AssertionError: expected 'I have no active subagents or backgro…' to contain 'CODE-D-a87eb239'
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.r4-probe.e2e.test.ts:373:27
+AssertionError: expected 'Ready to continue. What would you lik…' to contain 'CODE-A-31b2e69b'
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.r4-probe.e2e.test.ts:590:27
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+
+## l4-recovery-c: plus 30 s after restore, LIVE-ORG-B1|LIVE-TEAM-D4 only: B1 passed; D4 failed at the terminate/restore race
+     ✓ LIVE-ORG-B1: Org Terminate succeeds after a root member's AGY crashed; the Org restores and the member resumes its conversation  48668ms
+     × LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already managed', and the crashed member resumes 85724ms
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.r4-probe.e2e.test.ts:609:32
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 5 skipped (7)
+
+## l4-recovery-d: plus race timings and a later restore, LIVE-TEAM-D4 only: passed
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.r4-probe.e2e.test.ts (7 tests | 6 skipped) 91390ms
+     ✓ LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already managed', and the crashed member resumes  88612ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)

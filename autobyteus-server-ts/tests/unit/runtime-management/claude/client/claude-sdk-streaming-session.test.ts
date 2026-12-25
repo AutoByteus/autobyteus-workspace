@@ -70,6 +70,19 @@ describe("ClaudeSdkStreamingSession", () => {
     await expect(olderCli.interruptAndCancelQueued()).resolves.toEqual({ stillQueued: [], cancelled: [] });
   });
 
+  it("moves a tool call's command to the background through backgroundTasks, and passes the CLI's refusal on", async () => {
+    const backgroundTasks = vi.fn(async (_toolUseId: string) => true);
+    const open = (query: ClaudeSdkQueryLike) =>
+      createClaudeSdkStreamingSession(query, new ClaudeSdkInputChannel(), () => undefined, Promise.resolve({}));
+    await expect(open({ ...createQuery([]), backgroundTasks }).moveCommandToBackground("toolu-1")).resolves.toBe(true);
+    expect(backgroundTasks).toHaveBeenCalledWith("toolu-1");
+
+    backgroundTasks.mockRejectedValueOnce(new Error("background tasks are disabled"));
+    await expect(open({ ...createQuery([]), backgroundTasks }).moveCommandToBackground("toolu-1"))
+      .rejects.toThrow("background tasks are disabled");
+    await expect(open(createQuery([])).moveCommandToBackground("toolu-1")).rejects.toThrow("unavailable");
+  });
+
   it("writes sends into the input channel and close ends the channel and closes the query", async () => {
     const query = createQuery([]);
     const channel = new ClaudeSdkInputChannel();

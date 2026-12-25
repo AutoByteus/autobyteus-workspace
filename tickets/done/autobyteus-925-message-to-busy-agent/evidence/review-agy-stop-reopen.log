@@ -1,0 +1,166 @@
+# Architecture review round 8 (SR-012): the design's program states modelled over the real AgentRun and Antigravity backend
+# Command: probes/review-agy-stop-reopen.spec.ts, run as its header says (vitest, 10 cases)
+# Commit: cdbdf7898f; 2026-12-25T08:39:26Z; macOS arm64; no model, no keys, no agy program: the program is a fake
+# today = the present backend; literal = the design as written; proving = every program is kept until its end is proven
+
+## two messages wait, Stop, a slow end
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms status initializing
+ 450 ms program 1 is gone
+ 450 ms opening starts
+ 650 ms program 2 runs
+ 650 ms status running
+ 650 ms TURN_STARTED
+ 650 ms program 2 gets "first"
+ 950 ms TURN_COMPLETED
+ 950 ms status idle
+ 950 ms status initializing
+ 950 ms status running
+ 950 ms TURN_STARTED
+ 950 ms program 2 gets "second"
+1050 ms TURN_COMPLETED
+1050 ms status idle
+
+## Stop fails, then the exact release (today)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status offline
+ 150 ms Stop failed: AGY_EXACT_STOP_UNCONFIRMED
+ 250 ms release refused: AGY_EXACT_STOP_UNCONFIRMED; still alive: program 1
+
+## Stop fails, then the exact release (literal)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+ 150 ms Stop failed: AGY_EXACT_STOP_UNCONFIRMED
+ 150 ms status offline
+ 150 ms release accepted=true; still alive: program 1
+
+## Stop fails, then the exact release (proving)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+ 150 ms Stop failed: AGY_EXACT_STOP_UNCONFIRMED
+ 250 ms release refused: AGY_EXACT_STOP_UNCONFIRMED; still alive: program 1
+
+## release while the Stop still runs (today)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status offline
+ 450 ms program 1 is gone
+ 450 ms release accepted=true; still alive: none
+
+## release while the Stop still runs (literal)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+ 100 ms status offline
+ 100 ms release accepted=true; still alive: program 1
+ 450 ms program 1 is gone
+
+## release while the Stop still runs (proving)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+ 450 ms program 1 is gone
+ 450 ms status offline
+ 450 ms release accepted=true; still alive: none
+
+## stop the agent with a waiting message: interrupt, then the exact release (literal)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms status initializing
+ 150 ms program 1 is gone
+ 150 ms opening starts
+ 200 ms release refused: AgentRun termination cannot settle while submitted input remains unresolved.; still alive: none
+ 450 ms program 2 runs
+ 550 ms program 2 is gone
+ 550 ms "first" failed: Error: terminated
+ 550 ms status offline
+
+## stop the agent with a waiting message: interrupt, then the exact release (proving)
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms status initializing
+ 150 ms program 1 is gone
+ 150 ms opening starts
+ 450 ms program 2 runs
+ 550 ms program 2 is gone
+ 550 ms "first" failed: Error: terminated
+ 550 ms status offline
+ 550 ms release accepted=true; still alive: none
+
+## user ends the run while it reopens: the shutdown fence
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms status initializing
+ 150 ms program 1 is gone
+ 150 ms opening starts
+ 200 ms terminate asked
+ 200 ms "second" cancelled: 
+ 750 ms program 2 runs
+ 750 ms status running
+ 750 ms TURN_STARTED
+ 750 ms TURN_INTERRUPTED
+ 750 ms status idle
+ 750 ms "first" failed: Provider failed input dispatch after publishing a canonical turn start.
+ 850 ms program 2 is gone
+ 850 ms fence accepted=true
+ 850 ms status offline
+ 850 ms ended; still alive: none
+

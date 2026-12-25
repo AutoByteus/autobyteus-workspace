@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BackgroundProcessManager } from '../../../../../src/tools/terminal/background-process-manager.js';
 import { NonInteractiveShellResolver } from '../../../../../src/tools/terminal/command-execution/non-interactive-shell-resolver.js';
+import { endedRun } from '../../../../helpers/ended-shell-call.js';
 const owned = (manager: BackgroundProcessManager) => (manager as unknown as { handles: Set<unknown> }).handles;
 const suite = process.platform === 'win32' ? describe.skip : describe;
 suite('call output lifetime', () => {
@@ -14,7 +15,7 @@ suite('call output lifetime', () => {
     try {
       const handles = [];
       for (let n = 0; n < 3; n++) {
-        const { call } = await manager.run('printf foreground-output; printf e >&2', cwd, { background: false });
+        const { call } = await manager.run('printf foreground-output; printf e >&2', cwd, { background: false }).then(endedRun);
         expect([call.stdout, call.stderr, call.exitCode]).toEqual(['foreground-output', 'e', 0]);
         handles.push(call.handle!);
       }
@@ -33,7 +34,7 @@ suite('call output lifetime', () => {
       ({ ...resolver.resolve(script, dir), executable: join(cwd, 'missing-executable'), args: [] }) });
     const manager = new BackgroundProcessManager({ resolver: () => failing });
     try {
-      const { call, started } = await manager.run('unused', cwd, { background });
+      const { call, started } = await manager.run('unused', cwd, { background }).then(endedRun);
       expect(call.stderr).toContain('ENOENT'); expect(started).toEqual([]);
       for (let n = 0; n < 100 && owned(manager).size; n++) await new Promise(r => setTimeout(r, 20));
       expect([owned(manager).size, manager.scope.size, manager.list().some((s) => !s.end)]).toEqual([0, 0, false]);

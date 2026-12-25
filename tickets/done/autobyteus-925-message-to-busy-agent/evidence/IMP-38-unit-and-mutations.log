@@ -1,0 +1,31 @@
+# Check IMP-38: the new unit file against the backend as built (M0) and seven deliberately broken copies of it
+# Command: for each variant, pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts --maxWorkers=2 (the source restored afterwards, checksum unchanged)
+# Code: agy-agent-run-backend.ts as committed in 3c7e207605 (sha1 2cb2cf518544afe2f9bc9a5bce085f5f54038267)
+# Environment: macOS arm64 (Darwin 25.6.0), Node v22.23.1; load 7 to 70 from other work on the machine; 2026-12-25
+M0 unchanged: exit 0 | Tests  17 passed (17)
+M1 turn closed only after TURN_INTERRUPTED is delivered: exit 1 | Tests  7 failed | 10 passed (17)
+      × any other failure: the waiting messages end with it, shown without the program's stderr 14ms
+      × conversation gone: the waiting messages end with it, shown without the program's stderr 15ms
+      × ignores what the stopped program still reports 1816ms
+      × is refused while a program that a Stop could not end still lives, and accepted once it is gone 48ms
+      × not signed in: the waiting messages end with it, shown without the program's stderr 18ms
+      × start refused: the waiting messages end with it, shown without the program's stderr 12ms
+      × starts the waiting messages as turns, in order, in one new program opened after the old one has ended 1784ms
+M2 new program without waiting for the old one's end: exit 1 | Tests  2 failed | 15 passed (17)
+      × is refused while a program that a Stop could not end still lives, and accepted once it is gone 1850ms
+      × starts the waiting messages as turns, in order, in one new program opened after the old one has ended 50ms
+M3 terminate does not wait for the start: exit 1 | Tests  2 failed | 15 passed (17)
+      × waits for the start's answer when asked after it is spawned 45ms
+      × waits for the start's answer when asked before the new program is spawned 39ms
+M4 a Stop before the text is written ends the run: exit 1 | Tests  1 failed | 16 passed (17)
+      × keeps the run stopped when the Stop comes before the text is written, and the message behind follows 1881ms
+M5 every failure shows its message: exit 1 | Tests  4 failed | 13 passed (17)
+      × any other failure: the waiting messages end with it, shown without the program's stderr 20ms
+      × is refused while a program that a Stop could not end still lives, and accepted once it is gone 49ms
+      × waits for the start's answer when asked after it is spawned 46ms
+      × waits for the start's answer when asked before the new program is spawned 39ms
+M6 an earlier program is still heard: exit 1 | Tests  1 failed | 16 passed (17)
+      × ignores what the stopped program still reports 51ms
+M7 terminate does not ask the program again: exit 1 | Tests  1 failed | 16 passed (17)
+      × is refused when the program being opened cannot be ended 18ms
+restored True

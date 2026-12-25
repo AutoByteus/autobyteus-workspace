@@ -1,0 +1,32 @@
+{
+  "latencyMs": 3035,
+  "stopCommand": "kill -- -26794",
+  "outcome": {
+    "endInStopResult": true,
+    "turns": 1,
+    "notices": 0
+  },
+  "killResult": {
+    "exitCode": 0,
+    "effectiveCwd": "/private/tmp/api925/h.EDafWs/native-busy-e2e-ws-4aHmxt",
+    "backgroundTasksEnded": [
+      {
+        "pid": 26794,
+        "command": "'/Users/normy/.hermes/node/bin/node' job.cjs BAM03R3-16c4f9bf 100000 200",
+        "outcome": {
+          "signal": "SIGTERM"
+        },
+        "durationMs": 4282,
+        "outputFile": "/private/tmp/api925/h.EDafWs/autobyteus-background-tasks/busy_worker_c44a7d07_f29381e44576405cb641c7701b8735ec/call-1798130127736-26794.log",
+        "lastLines": "BAM03R3-16c4f9bf line 1\nBAM03R3-16c4f9bf line 2\nBAM03R3-16c4f9bf line 3\nBAM03R3-16c4f9bf line 4\nBAM03R3-16c4f9bf line 5\nBAM03R3-16c4f9bf line 6\nBAM03R3-16c4f9bf line 7\nBAM03R3-16c4f9bf line 8\nBAM03R3-16c4f9bf line 9\nBAM03R3-16c4f9bf line 10\nBAM03R3-16c4f9bf line 11\nBAM03R3-16c4f9bf line 12\nBAM03R3-16c4f9bf line 13\nBAM03R3-16c4f9bf line 14\nBAM03R3-16c4f9bf line 15\nBAM03R3-16c4f9bf line 16\nBAM03R3-16c4f9bf line 17\nBAM03R3-16c4f9bf line 18\nBAM03R3-16c4f9bf line 19\nBAM03R3-16c4f9bf line 20"
+      }
+    ]
+  },
+  "rerun": {
+    "exitCode": 0,
+    "effectiveCwd": "/private/tmp/api925/h.EDafWs/native-busy-e2e-ws-4aHmxt",
+    "stdout": "BAM03A3-3ab7a730 line 1\nBAM03A3-3ab7a730 line 2\nBAM03A3-3ab7a730 line 3\nBAM03A3-3ab7a730 line 4\nBAM03A3-3ab7a730 line 5\nBAM03A3-3ab7a730 DONE\n"
+  },
+  "modelRequests": 4,
+  "noticeFrames": []
+}

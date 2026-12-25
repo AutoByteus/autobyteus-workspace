@@ -1,0 +1,48 @@
+# R5-SDD-CTL: SDD-20 with the Stop left out (temporary edit, restored); it must fail
+> autobyteus@1.5.21-beta.2 test:e2e:send-delivery /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node tests/e2e/composer/send-delivery-probe.mjs --cases SDD-20 --output-dir /private/tmp/api925r5/sdd/ctl
+[send-delivery] SDD-20 …
+[send-delivery] SDD-20 Fail: each waiting message is shown once, waits no more and is answered once
+[send-delivery] result Fail; evidence /private/tmp/api925r5/sdd/ctl
+{
+ "result": "Fail",
+ "error": "each waiting message is shown once, waits no more and is answered once",
+ "details": {
+  "after": {
+   "label": "Stop generation",
+   "status": "Running",
+   "draft": "",
+   "notice": null,
+   "sends": 2,
+   "stops": 0,
+   "shown": [
+    {
+     "sent": [
+      6
+     ],
+     "replies": [],
+     "waiting": true
+    },
+    {
+     "sent": [
+      7
+     ],
+     "replies": [],
+     "waiting": true
+    }
+   ]
+  },
+  "errors": [],
+  "conversation": [
+   "user: You hello agent",
+   "agent: S2 Sender 209b OK",
+   "user: You PLAIN wake SDD-20",
+   "agent: S2 Sender 209b OK",
+   "user: You HOLD_TURN work-SDD-20",
+   "agent: S2 Sender 209b run_command \u00b7 sleep 600 # HOLD_TURN",
+   "user (waiting): You PLAIN ECHO_INPUT first-SDD-20-209b Queued",
+   "user (waiting): You PLAIN ECHO_INPUT second-SDD-20-209b Queued"
+  ]
+ },
+ "seconds": 43
+}

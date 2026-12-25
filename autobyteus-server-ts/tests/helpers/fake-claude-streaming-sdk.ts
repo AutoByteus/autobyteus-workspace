@@ -25,6 +25,8 @@ export class FakeClaudeStreamingSession implements ClaudeSdkStreamingSession {
     async (): Promise<ClaudeSdkInterruptOutcome> => this.nextInterruptOutcome(),
   );
   readonly requestClose = vi.fn(() => this.end());
+  /** The CLI's `backgroundTasks(toolUseId)`: true when it moved the command. */
+  readonly moveCommandToBackground = vi.fn(async (_toolUseId: string): Promise<boolean> => true);
   readonly resolveSelectedModel = vi.fn(async (_selectedValue: string) => ({
     resolvedRawModelId: this.resolvedRawModelId,
     resolution: (this.resolvedRawModelId ? "resolved" : "missing") as "resolved" | "missing",

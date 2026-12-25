@@ -78,7 +78,14 @@ if (arg === "--version") {
     processLog("launch", { cwd: process.cwd() });
     process.on("exit", () => processLog("exit"));
   }
-  if (interruptResend) {
+  // AGY_FAKE_SIGNED_OUT_FILE (autobyteus-925): while that file exists a run does not start, answered as agy 1.5.23 does
+  // signed out (SD-B5): a `result` ERROR before any `init`, then exit 1.
+  if (process.env.AGY_FAKE_SIGNED_OUT_FILE && existsSync(process.env.AGY_FAKE_SIGNED_OUT_FILE)) {
+    process.stdout.write(JSON.stringify({ event: "result", result: { conversation_id: requested ?? "", status: "ERROR",
+      error: "authentication failed or timed out", response: "" } }) + "\n", () => process.exit(1));
+    await new Promise(() => {}); // nothing else runs: the process exits once the line is written
+  }
+  if (interruptResend || process.env.AGY_FAKE_SIGTERM_EXIT_DELAY_MS) {
     // On SIGTERM the process keeps running for AGY_FAKE_SIGTERM_EXIT_DELAY_MS (below the server's SIGKILL
     // escalation), as a real AGY finishing its shutdown does, which makes the "previous runtime still stopping"
     // window deterministic.

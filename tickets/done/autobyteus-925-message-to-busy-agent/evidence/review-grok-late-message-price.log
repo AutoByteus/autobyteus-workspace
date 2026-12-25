@@ -1,0 +1,13 @@
+# CRR-011: the price of a Grok 2 turn that took a message while it wrote its answer (CR-006)
+# Probe: probes/review-grok-late-message-price.spec.ts, copied to autobyteus-server-ts/tests/unit/token-usage/pricing/zz-review.test.ts, then removed
+# Command: env -i PATH HOME=<empty> TMPDIR pnpm exec vitest run <copy> --no-watch
+# Commit: 6a0bc336f3 (merge 569d39421b); macOS arm64; 2026-12-25
+# Look for: "steps" and "cost" of the second line against the first and third
+REVIEW {"label":"base: the message is a prompt of its own","calls":2,"steps":["standard_le_200k","standard_le_200k"],"cost":0.4872}
+REVIEW {"label":"merged tree: one prompt, Grok names 1 call","calls":1,"steps":["long_context_gt_200k"],"cost":0.9744}
+REVIEW {"label":"the same with the true count","calls":2,"steps":["standard_le_200k"],"cost":0.4872}
+
+## Real Grok 2.0.25 with a real model, recorded before design (evidence/grok-*.log): when the count is right and when not
+grok-edge-late.log    message while Grok wrote its answer; two answers in one prompt: inputTokens 28393, modelCalls 1 (one too few)
+grok-interject.log    message while a command ran: inputTokens 28474, modelCalls 2 (right: about 14,000 per request)
+grok-edge-image.log   message while a command ran: inputTokens 27882, modelCalls 2 (right)

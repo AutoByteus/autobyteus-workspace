@@ -1,0 +1,23 @@
+# IMP-69: the order of two waiting messages sent without waiting for the first's acknowledgment (FU-021)
+# Command: env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs
+#          pnpm exec vitest run tests/e2e/runtime/antigravity-runtime/<file> [-t "starts the waiting messages as turns"] --no-watch --maxWorkers=1
+# Commit: 569d39421b (merged tree); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-69
+## 1. the whole file, first run: the case fails with the two messages reversed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'third waits ECHO_INPUT', …(1) ] to deeply equal [ 'second waits ECHO_INPUT', …(1) ]
+      Tests  1 failed | 3 passed (4)
+## 2. ten more runs of that case
+run 1: Tests  1 passed | 3 skipped (4)
+run 2: Tests  1 passed | 3 skipped (4)
+run 3: Tests  1 passed | 3 skipped (4)
+run 4: Tests  1 passed | 3 skipped (4)
+run 5: Tests  1 passed | 3 skipped (4)
+run 6: Tests  1 passed | 3 skipped (4)
+run 7: Tests  1 passed | 3 skipped (4)
+run 8: Tests  1 passed | 3 skipped (4)
+run 9: Tests  1 passed | 3 skipped (4)
+run 10: Tests  1 passed | 3 skipped (4)
+## 3. probes/impl-agy-send-order.e2e.test.ts.txt: the first of the two messages held 200 ms before the root's gate
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'third waits ECHO_INPUT', …(1) ] to deeply equal [ 'second waits ECHO_INPUT', …(1) ]
+      Tests  1 failed | 3 skipped (4)

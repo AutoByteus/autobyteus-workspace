@@ -19,8 +19,9 @@ export function removeBackgroundOutputFolder(ownerId: string): Promise<void> {
 
 /**
  * The output log of one `run_bash` call that left background tasks: everything its stdout and stderr receive
- * after the call returned (the whole output, for the background form). Every task of the call names this file;
- * the agent reads it with ordinary commands (`tail`), and a task's end carries the log's last lines.
+ * after the call returned (the whole output, for the background form and for a command moved to the background).
+ * Every task of the call names this file; the agent reads it with ordinary commands (`tail`), and a task's end
+ * carries the log's last lines.
  */
 export class BackgroundOutputLog {
   /** Written synchronously, so the file holds every byte a reported end's last lines show. */

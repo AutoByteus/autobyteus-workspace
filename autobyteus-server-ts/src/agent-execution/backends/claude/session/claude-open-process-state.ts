@@ -8,7 +8,8 @@ export type ClaudeOpenProcessState = {
   session: ClaudeSessionProcessOpened["session"];
   queryKind: ClaudeSdkQueryKind;
   selectedBinding: Promise<ClaudeSdkSelectedBinding>;
-  capabilitiesChecked: boolean;
+  /** Set once the start message has been read. */
+  startMessageRead: boolean;
   /** How this process pays its calls, from its start message. */
   billing: Billing;
   /**
@@ -24,7 +25,7 @@ export const openProcessStateOf = (opened: ClaudeSessionProcessOpened, model: st
   queryKind: opened.binding.kind,
   selectedBinding: bindClaudeSelectedModel.resolve(opened.session, model)
     .catch(() => bindClaudeSelectedModel.initial(model)),
-  capabilitiesChecked: false,
+  startMessageRead: false,
   billing: "unknown",
   seriesRestartPending: opened.binding.kind === "resume",
 });

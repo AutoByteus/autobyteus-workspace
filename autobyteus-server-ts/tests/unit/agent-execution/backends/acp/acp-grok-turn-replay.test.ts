@@ -107,7 +107,7 @@ describe("Grok self-started turns over ACP (AC-022, AC-024)", () => {
     ]);
     await advance(h);
     await advance(h);
-    expect(h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
+    expect(await h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
     await verify(h, [
       { prompts: [1], notes: [goalText] }, { prompts: [2, 3], notes: [goalText] }, { prompts: [4], notes: [goalText] },
     ]);
@@ -121,10 +121,10 @@ describe("Grok self-started turns over ACP (AC-022, AC-024)", () => {
     await advance(h);
     await waitForNote(h);
     const turn = h.session.activeTurnId!;
-    expect(h.session.joinTurn(turn, [...prompt])).toBe(true);
+    expect(await h.session.joinTurn(turn, [...prompt])).toBe(true);
     await advance(h);
     expect(events(h, E.SYSTEM_TASK_NOTIFICATION)).toHaveLength(1);
-    expect(h.session.joinTurn(turn, [...prompt])).toBe(true);
+    expect(await h.session.joinTurn(turn, [...prompt])).toBe(true);
     await verify(h, [{ prompts: [1, 2, 3, 4], notes: [goalText, goalText] }]);
   });
 
@@ -154,9 +154,9 @@ describe("Grok self-started turns over ACP (AC-022, AC-024)", () => {
     await advance(h);
     await waitForNote(h);
     const turn = h.session.activeTurnId!;
-    for (const _ of ids) expect(h.session.joinTurn(turn, [...prompt])).toBe(true);
+    for (const _ of ids) expect(await h.session.joinTurn(turn, [...prompt])).toBe(true);
     expect(await h.session.cancel(turn)).toBe(true);
-    expect(h.session.joinTurn(turn, [...prompt])).toBe(false);
+    expect(await h.session.joinTurn(turn, [...prompt])).toBe(false);
     await verify(h, [{ prompts: [1, ...ids], notes: [goalText], terminal: E.TURN_INTERRUPTED }]);
     expect(spy).toHaveBeenCalledTimes(1 + count);
   });
@@ -172,7 +172,7 @@ describe("Grok self-started turns over ACP (AC-022, AC-024)", () => {
     else {
       await advance(h);
       await waitForNote(h);
-      expect(h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
+      expect(await h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
     }
     await advance(h);
     expect(h.session.state).toBe("prompting");
@@ -216,7 +216,7 @@ describe("Grok prompt failure and compaction trigger (autobyteus-884)", () => {
     await advance(h);
     if (joined) {
       await waitForNote(h);
-      expect(h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
+      expect(await h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
       await advance(h);
       expect(h.session.state).toBe("prompting");
       expect(events(h, E.ERROR)).toHaveLength(0);
@@ -254,7 +254,7 @@ describe("Grok prompt failure and compaction trigger (autobyteus-884)", () => {
     await advance(h);
     await waitForNote(h);
     const turn = h.session.activeTurnId!;
-    for (const text of ["/compact", "go"]) expect(h.session.joinTurn(turn, [{ type: "text", text }])).toBe(true);
+    for (const text of ["/compact", "go"]) expect(await h.session.joinTurn(turn, [{ type: "text", text }])).toBe(true);
     await waitFor(() => h.session.state === "ready");
     expect(events(h, E.COMPACTION_STATUS).map((p) => p.trigger)).toEqual(["auto", "auto", "manual", "auto"]);
   });

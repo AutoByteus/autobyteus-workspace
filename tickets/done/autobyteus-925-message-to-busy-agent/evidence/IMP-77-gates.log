@@ -1,0 +1,29 @@
+# IMP-77: repository guards on the IR-009 commit
+# Command: pnpm check:contract-dist; pnpm check:module-cycles --ticket; pnpm check:module-cycles; check_licensing.py; check_repository_artifact_hygiene.py; pnpm check:test-catalog; git diff --check HEAD~1 HEAD
+# Commit: f1716e09e3 (origin/personal 5e77d09f71, fetched again before the run); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-77
+# Look for: every step exit 0. Module-cycle 'review' line as in IMP-63: the same 436 members, no new reciprocal folder pair
+## guards
+## pnpm check:contract-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+## pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## pnpm check:module-cycles
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## /usr/bin/python3 scripts/check_licensing.py
+exit 0
+## /usr/bin/python3 scripts/check_repository_artifact_hygiene.py
+exit 0
+## pnpm check:test-catalog
+check:test-catalog: 3779 test files in 67 groups, 723 folder lines; OK
+exit 0
+## git diff --check HEAD~1 HEAD
+exit 0
