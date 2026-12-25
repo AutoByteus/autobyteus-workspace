@@ -6,7 +6,7 @@
 - Trigger: validated package from the Code Reviewer (source review CRR-002 Pass, API/E2E API-REV-001 Pass, test-code review CRR-003 Pass)
 - Classification: `task_size` Large, `architectural_risk` High, route Reviewed
 - Bootstrap base reference: `origin/personal` `19397e0ec8`
-- Integrated base reference used for docs sync: `origin/personal` `7dfee81983`, merged into the ticket branch as `2b93441f90`
+- Integrated base reference used for docs sync: `origin/personal` `7dfee81983`, merged into the ticket branch as `da88adad73` (was `2b93441f90`)
 - Post-integration verification reference: release/deployment report, "Initial Delivery Integration Refresh"
 
 ## Why Docs Were Updated
@@ -57,5 +57,5 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: verification from the evidence, then finalization once the commit author address is settled (release/deployment report, "Escalation / Reroute")
+- Next delivery action: verification from the evidence, then finalization (the commit author address is decided, DEC-009)
 - Notes: a search of the live docs found no mention of a removed part.
