@@ -210,7 +210,15 @@ next_node_name() {
   done
 }
 
+# Docker refuses to publish on an address that this computer, or the machine Docker runs on, does not have, in these
+# words (macOS, Linux, Windows). No other port helps then.
+is_missing_address_failure() {
+  grep -Eiq "can't assign requested address|cannot assign requested address|requested address is not valid in its context" <<<"$1"
+}
+
+# A taken port: another port helps.
 is_bind_failure() {
+  ! is_missing_address_failure "$1" || return 1
   printf '%s' "$1" | grep -Eiq 'port is already allocated|bind: address already in use|Ports are not available|address already in use|Bind for'
 }
 
@@ -362,7 +370,9 @@ start_node() {
       allow_friendly_preferences=0
       continue
     fi
-    fail "docker run failed: ${output}"
+    local cause=""
+    ! is_missing_address_failure "$output" || cause=$'\nThis computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first.'
+    fail "docker run failed: ${output}${cause}"$'\n'"${node_name} has no container now. Its named volumes are kept: run the same command again to start it."
   done
 }
 
