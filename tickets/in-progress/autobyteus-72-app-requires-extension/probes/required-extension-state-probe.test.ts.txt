@@ -2,13 +2,14 @@ import fs from "node:fs/promises"; import os from "node:os"; import path from "n
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
 import { readExtensionCatalogSource } from "../../../src/extensions/catalog/extension-catalog-source.js";
+import { SUPPORTED_CONTRACT_VERSIONS } from "../../../src/extensions/domain/extension-description.js";
 import type { ExtensionItem, ExtensionList } from "../../../src/extensions/domain/extension-item.js";
 import { CATALOG_URL, describeTestExtension, TEST_PLATFORM, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
 
 // The proposed rule (autobyteus-72 data contract).
 const stateOf = (item: ExtensionItem | undefined, list: ExtensionList) => {
   if (!item) return list.catalog === "verified" ? "notAvailable" : "notInstalled";
-  if (item.state === "notAvailableHere") return "notAvailable";
+  if (item.state === "notAvailableHere") return item.notAvailableReason === "newerAutoByteus" ? "needsNewerAutoByteus" : "notAvailable";
   if (item.state === "notInstalled") return "notInstalled";
   if (item.state !== "installed") return "notReady";
   if (!item.enabled) return "off";
@@ -47,3 +48,14 @@ it("test extension: installed states", async () => {
   seen.push("setEnabled(true)", await s()); await m.remove("hello", {} as never).catch((e) => seen.push(String(e))); seen.push("removed", await s());
   console.log(seen.join(" -> ")); await m.stopAll(); expect(seen.length).toBeGreaterThan(3);
 }, 30_000);
+
+it("not available here: each reason (ARCH-REV-001 AR-001)", async () => {
+  const web = new TestWeb(); const pub = new TestCatalogPublisher(web);
+  pub.publishCatalog([
+    await pub.publishPackage(describeTestExtension({ id: "newer", name: "Newer", contractVersion: Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1 })),
+    await pub.publishPackage(describeTestExtension({ id: "elsewhere", name: "Elsewhere", platforms: ["other-os-x64"] })),
+  ]);
+  const m = composeExtensions({ dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true, catalogSource: { url: CATALOG_URL, publicKeyPem: pub.publicKeyPem }, fetch: web.fetch });
+  const seen = await required(m, ["newer", "elsewhere"]); console.log("reasons", JSON.stringify(seen)); await m.stopAll();
+  expect(seen.map((e) => e.state)).toEqual(["needsNewerAutoByteus", "notAvailable"]);
+});

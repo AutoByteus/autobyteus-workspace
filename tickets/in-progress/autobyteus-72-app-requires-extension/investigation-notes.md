@@ -6,7 +6,7 @@
 - Workspace root / worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-72-app-requires-extension`, branch `codex/autobyteus-72-app-requires-extension`
 - Base and finalization target: `origin/personal`, created at `1ef51a4a18` (v1.5.21-beta.8)
 - Bootstrap: done 2026-12-25; no blocker
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (2026-12-25): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; for the design `references/design-principles.md`, `DESIGN.md`
 - Status: complete for the design
 
@@ -32,6 +32,7 @@
 | 2026-12-25 | Code | `autobyteus-web/components/settings/ExtensionsManager.vue` (`watch(wantedState)`), callers of `extension=` | For an installed extension the link opens its settings, then scrolls to `#shared-folders` whenever that element is on the page, whichever extension was asked for. For a not installed one it does nothing |
 | 2026-12-25 | Data | `AutoByteus/autobyteus-extensions` `catalog.json` | Six extensions; Computer Engine 1.0.0: darwin-arm64, linux-x64; names have Chinese translations |
 | 2026-12-25 | Data | `AutoByteus/autobyteus-applications` `applications-listing.json` | Two listed applications, minimum AutoByteus 1.5.16-beta.9; neither requires an extension |
+| 2026-12-25 | Code | `autobyteus-web/pages/applications/index.vue:243`; `stores/windowNodeContextStore.ts` `isEmbeddedWindow`; `components/settings/ExtensionsManager.vue` `nodeName` | "Update AutoByteus" goes to Settings → Updates in this computer's window and to Nodes in another node's; a window's node name comes from the node store |
 | 2026-12-25 | Doc | `DESIGN.md` rules 8, 9, 13; "A second instance of a service told apart by what it was not given"; `docs/design-cases.md` case 66 | The standalone host's difference must be named; an optional extension must not be asked on a path everything uses |
 
 ## Existing Use Cases And Supported Product Paths
@@ -52,7 +53,8 @@
 | Method | Scenario | Observation | Established | Implication |
 | --- | --- | --- | --- | --- |
 | `probes/required-extension-state-probe.test.ts.txt` (copied into `autobyteus-server-ts/tests/unit/extensions/` as `.test.ts`, run with `npx vitest run <file> --silent=false --disable-console-intercept`, then moved out) | The proposed rule on the real `composeExtensions` manager with the real public catalog, list only, nothing installed, temporary data folder | linux-x64: Computer Engine `notInstalled`; darwin-x64 and a container: `notAvailable`, with its name in English and Chinese; an unknown id: `notAvailable`; catalog unreachable: `notInstalled`, name = id | Reproduced 2026-12-25 | The rule and the fields serve every case; offline without any catalog the id stands for the name |
-| Same probe, a test extension | Install → off → on → remove | `notInstalled → notReady → ready → off → ready → notInstalled` | Reproduced | Five states are enough |
+| Same probe, a test extension | Install → off → on → remove | `notInstalled → notReady → ready → off → ready → notInstalled` | Reproduced | — |
+| Same probe, a test catalog with an extension of a newer contract version and one built for another platform (added for ARCH-REV-001 AR-001) | `unavailableReason` on the real manager | `needsNewerAutoByteus` and `notAvailable` | Reproduced 2026-12-25 | Six states |
 
 - Temporary diagnostics: the probe file only, removed from the source tree.
 

@@ -1,6 +1,6 @@
 # Handoff: autobyteus-72, An application can require an extension
 
-- Result: `Architecture Design Complete`, SR-001. `task_size=Medium`, `architectural_risk=High` (new key in the public package contract, SDK method, routes and phone permissions).
+- Result: `Architecture Design Complete`, SR-002 (answers ARCH-REV-001: AR-001, AR-002). `task_size=Medium`, `architectural_risk=High` (new key in the public package contract, SDK method, routes and phone permissions).
 - Route: `/architecture_reviewer` (rule: Architecture Design Complete with architectural_risk=High).
 - Requested by: Project Task Manager, run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`; part of autobyteus-28.
 - Requirements: approved by the Solution Designer within the direction; the user approved the plan on 2026-12-25 and is informed of the contract and the picture in the conversation.
@@ -13,7 +13,7 @@
 ## Please look at first
 
 1. The status has its own service and routes and is not part of the launch configuration view, so no launch depends on an extension (design-spec.md, Current-State Read, Dependency Rules).
-2. The five states and their rule, tried on the real extension manager (Data Contract; probe).
+2. The six states and their rule, tried on the real extension manager (Data Contract; probe).
 3. The settings link for a not installed extension (DS-003) and its unchanged uses (UC-008).
 
 ## Constraints
@@ -25,10 +25,10 @@
 ## Open
 
 - ASM-001 (coming back from Settings reads the status again): rendered check.
-- FU-001 (listing): not urgent.
+- FU-001 (listing), FU-002 (readiness notice in another node's window): not urgent.
 
 ## Documents
 
 `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `ui/configuration-page-mock.png`, `probes/required-extension-state-probe.test.ts.txt`, all in this folder.
 
-Expected next: architecture review.
+Expected next: architecture re-review of SR-002.
