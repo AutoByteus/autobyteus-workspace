@@ -7,7 +7,7 @@
   all desktop code removed from AutoByteus.
 - Task size `Large`, architectural risk `High` (reasons in design-spec.md). Route: independent architecture review.
 - Approval: the user, requirements-doc.md, Document Status. Decisions of the Solution Designer: DEC-004, DEC-005,
-  DEC-008. **The user's go for merge and both releases is given (DEC-007, 2026-12-25), once validation has passed.**
+  DEC-008, DEC-009. **The user's go for merge and both releases is given (DEC-007, 2026-12-25), once validation has passed.**
 - Worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills`, branch `codex/extension-tools-and-skills`, base and target `origin/personal` at `5e77d09f71`.
   Further repositories: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-extensions` (main, `3fead52`) and
   `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-agents` (main, `48ab026`); no worktrees made there yet.

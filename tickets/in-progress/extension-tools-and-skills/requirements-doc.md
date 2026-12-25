@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-002 (SR-001 approved by the user; SR-002 adds AC-013 and DEC-008 within that direction)
+- Current solution revision ID: SR-004 (SR-001 approved by the user; SR-002 adds AC-013 and DEC-008, SR-004 adds DEC-009, within that direction)
 - Package identifier: extension-tools-and-skills
 - Request / ticket: the user, directly, 2026-12-25, after using the released autobyteus-60. No Project Task
 - Requested by: the user
@@ -89,6 +89,7 @@ known agent with the six tool names is the Computer Use Operator, updated with t
 | DEC-005 | What an agent typed, in its work journal | Today the journal shows only the number of characters, through a rule in AutoByteus for this one tool. The run's history already holds the text, as for every tool, and a command line typed into a shell is in the journal too. Consequence: `search_memory` searches the journals of all runs on the node, so other agents there can find the text | The general rule for tools applies. The tool still says never to type a password | Solution Designer; told to the user |
 | DEC-006 | The released role `desktop-control` | The contract is frozen, but this role is one day old, has one extension and one user, and he asked for its removal | Removed. Desktop Control 1.0.0 stays installed and does nothing until its update, released the same day | User's direction (DEC-001) |
 | DEC-008 | Where else an agent's extensions show | The chat's `/` menu promises the skills the agent really has, so it must have them. Counts and lists of tools and skills show what the user picked one by one; an extension is one pick with a name | `/` menu: the extension's skills too. Card: a line with the extensions' names, counts stay the agent's own. Search finds both | Solution Designer, 2026-12-25 |
+| DEC-009 | The new Computer Use Operator on an older AutoByteus (measured on beta.10, `evidence/UPG-04-older-node.json`) | Who takes the agent package before the app loses the desktop tools there until he updates the app; the running agent is told. It is one click he can undo by updating, nothing is lost, and versions before and after working together is a non-goal. Keeping the six names would put back into the package what DEC-001 takes out. But the operator's skill would send him to an Extensions section his version does not have | Accepted. The operator's skill says to update AutoByteus when the agent has no Extensions section; the release notes say to update AutoByteus before the agent package. The six names are not kept | Solution Designer, 2026-12-26; the user is told |
 | DEC-007 | Which release, and when | New feature. Publishing is the user's decision. Asked whether the three parts may be released together when built and tested, he answered: "this ticket needs beta release and also, I mean, needs both release, right? Release for both" | **This ticket releases both:** a beta of AutoByteus, and the extension Desktop Control in the public catalog, with the updated Computer Use Operator, in the order of REQ-010. Merge and releases follow once all validation has passed, without asking again | User, 2026-12-25 |
 
 ## Readiness Check

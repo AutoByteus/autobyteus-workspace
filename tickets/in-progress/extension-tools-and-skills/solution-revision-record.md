@@ -41,3 +41,13 @@
   review needed. ARCH-REV-002 (`Pass` on SR-002) stands.
 - Effect: delivery merges and publishes after validation without asking again: AutoByteus beta, Desktop Control, catalog
   entry, Computer Use Operator (REQ-010).
+
+## SR-004 (2026-12-26): the new operator on an older AutoByteus
+- Trigger: a Requirement Gap from API/E2E, found in UPG-04 on the published beta.10: after the package update the operator
+  has no desktop tools there, and its skill names an Extensions section that this version does not have.
+- Reality check: a beta user who updates the agent package before the app. One step in the unlucky order; real.
+- Decision: DEC-009. Accept the loss until the app is updated; one sentence in the operator's skill and one in the release
+  notes. Keeping the six old tool names is rejected.
+- Changed: requirements-doc.md (DEC-009). Design, acceptance criteria and AutoByteus's code unchanged. `autobyteus-agents` gets
+  one sentence (Implementation Engineer); text only, so no new review and no rerun.
+- Approval: the Solution Designer's, within the Scope Guardrail's non-goal; the user is told.
