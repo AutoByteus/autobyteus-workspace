@@ -414,9 +414,13 @@ rows, texts and widths are those of the design repository's
   - When the pair works, what the node shares opens one panel under the row with the offer list
     and the connection details (`NodeConnectionDetails.vue`): both directions with the address
     each side uses, Change address, the node ID and Check again.
-- **When nodes are asked.** Every row once when the tab opens; a row when it is added and on
-  Check again; every row when a pairing changes.
-  Nothing polls, except a row's server update line while an update runs (below). "This node → it" is this node's server asking the peer
+- **When nodes are asked.** Every row when the tab opens, when a request to pair is accepted (here
+  or on the other node) and after the private network's provider is switched. One row when it is
+  added, on Check again, and after a change to it: an access code, a new address, a pair made on a
+  controlled node's row, or a Remove or Unpair that does not finish. A finished Unpair asks nothing:
+  what the other node answered is dropped and the row says "Not paired" (a row still being read is
+  asked again).
+  No row is polled, except a row's server update line while an update runs (below). "This node → it" is this node's server asking the peer
   (`remoteCollaborationOffersStore`, `peerNodeOffer`, with the unreachable reason); the
   window reads the other node's peers through its own settings API
   (`services/nodeCollaboration/nodeCollaborationApi.ts` over `directNodeApolloClient.ts`),
@@ -651,7 +655,7 @@ rows, texts and widths are those of the design repository's
   (AUTOBYTEUS_ALLOWED_ORIGINS) or the name {{host}} (AUTOBYTEUS_ALLOWED_HOSTS) on it." When a node in a container cannot find an address and
   the first one it tried was loopback, the hint suggests `host.docker.internal:<port>` with
   Use this and a link to the Docker Guide tab. The add form never shows it.
-- **The offer.** A paired row's summary ("7 Agents · 2 Agent Teams", "No agents", or "Connection
+- **The offer.** A paired row's summary ("7 Agents · 2 Agent Teams", "No agents shared", or "Connection
   details" while the offer is not known; `NodeRowPairing.vue`, under "Paired" for a controlled node
   and in the Agents column for another one), with the names as its tooltip, opens the row's panel:
   `RemoteCollaborationOfferList.vue` (Agents and Agent

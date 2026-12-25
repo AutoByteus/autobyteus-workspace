@@ -117,7 +117,7 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     const subject = list.changeSubjectOf(key)
     if (!row || !subject || unpairing.value.includes(key)) return
     unpairing.value = [...unpairing.value, key]
-    delete list.movedFromPaired[key]
+    list.endMoved(key)
     try {
       let done = false
       if (row.entryIds.length) {

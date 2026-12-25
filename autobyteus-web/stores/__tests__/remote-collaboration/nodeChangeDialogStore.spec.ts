@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 const h = vi.hoisted(() => ({
-  list: { changeSubjectOf: vi.fn(), rowByKey: vi.fn(), askAgain: vi.fn(), askAll: vi.fn(), setUnfinishedStep: vi.fn(), pairingEnded: vi.fn(),
-    movedFromPaired: {} as Record<string, true> },
+  list: { changeSubjectOf: vi.fn(), rowByKey: vi.fn(), askAgain: vi.fn(), askAll: vi.fn(), setUnfinishedStep: vi.fn(), pairingEnded: vi.fn(), endMoved: vi.fn() },
   peers: { unpair: vi.fn() },
   connector: { plan: vi.fn(), run: vi.fn() },
 }))
@@ -30,7 +29,6 @@ describe('nodeChangeDialogStore', () => {
     vi.useFakeTimers()
     h.list.changeSubjectOf.mockReturnValue(subject)
     h.list.rowByKey.mockReturnValue(controlled)
-    h.list.movedFromPaired = {}
   })
 
   it('opens a plan with steps; a plan with nothing to do or a node that cannot be read asks the row again', async () => {
@@ -91,15 +89,14 @@ describe('nodeChangeDialogStore', () => {
 
     it('of a controlled node runs on both sides without a dialog; done, what was answered before is dropped', async () => {
       const store = useNodeChangeDialogStore()
-      h.list.movedFromPaired = { srv_b: true }
       let release!: () => void
       h.connector.plan.mockResolvedValueOnce(disconnect())
       h.connector.run.mockImplementationOnce((plan: any) => new Promise<void>((resolve) => { release = () => { plan.phase = 'done'; resolve() } }))
       const running = store.unpair('srv_b')
       await vi.advanceTimersByTimeAsync(0)
       expect(store.changeOf('srv_b')).toBe('unpairing')
-      // The row's "You now control …" goes with the pairing.
-      expect(h.list.movedFromPaired).toEqual({})
+      // The row's "You now control …" ends as Unpair starts.
+      expect(h.list.endMoved).toHaveBeenCalledWith('srv_b')
       // A second click while it runs does nothing.
       await store.unpair('srv_b')
       expect(h.connector.plan).toHaveBeenCalledTimes(1)

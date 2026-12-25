@@ -206,6 +206,8 @@ export const useNodeListStore = defineStore('nodeList', () => {
     movedFromPaired.value[key] = true
     arrivedKey.value = key
   }
+  /** The row's Unpair starts: what it says about the move is over and does not come back with a later pair. */
+  const endMoved = (key: string): void => { delete movedFromPaired.value[key] }
   /** What this visit still had to say about moved rows: not said on another one. */
   const forgetMoves = (): void => {
     arrivedKey.value = null
@@ -333,6 +335,6 @@ export const useNodeListStore = defineStore('nodeList', () => {
   return {
     rows, views, facts, thisNodeId, thisName, currentNode, flashKey, expanded, arrivedKey, movedFromPaired,
     rowByKey, reachedAddressOf, open, close, askAgain, askAll, addNode, canOpen, openNode, renameNode, changeAddress,
-    changeSubjectOf, unfinishedStepOf, setUnfinishedStep, flash, pairingEnded, hold, release, showMoved,
+    changeSubjectOf, unfinishedStepOf, setUnfinishedStep, flash, pairingEnded, hold, release, showMoved, endMoved,
   }
 })

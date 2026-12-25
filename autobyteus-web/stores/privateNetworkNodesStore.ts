@@ -322,7 +322,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
     }
   }
 
-  /** Pair with someone else's node by its address (UXJ-104). The form checks this node, controlled and paired nodes first. */
+  /** Pair with a node by its address (UXJ-104). The form checks this node, controlled and paired nodes first. */
   async function pairByAddress(text: string, onPaired?: (nodeId: string) => void): Promise<{ ok: true } | { ok: false; error: PairByAddressError; address?: string }> {
     const address = addressFormOf(text)
     if (!address) return { ok: false, error: 'format' }

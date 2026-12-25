@@ -1,7 +1,7 @@
 <template>
   <!-- extensions-ui-516 (founder 2026-11-26): the list is two named sections; each node is in exactly one.
        "Controlled nodes": this AutoByteus has a desktop entry for it (controlled, or added by address and still needing a code).
-       "Paired nodes": paired with this node, not controlled by this AutoByteus (other people's nodes). -->
+       "Paired nodes": paired with this node and not controlled by this AutoByteus; that does not make a node someone else's. -->
   <section class="nodes-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="node-list-card">
     <div class="px-5 pb-4 pt-5">
       <h3 class="text-base font-semibold text-slate-900">{{ t('nodes.sections.controlledTitle') }}</h3>
