@@ -42,7 +42,7 @@
 | E-27 | `Register` fails when the file is missing or its `Exec` names a missing program. A program that goes on after that asks under the wrong id and loses the permission; one that stops keeps it | Reproduced (`probe.log` 3, `probe2.log` 9) |
 | E-28 | `Registry` came with xdg-desktop-portal 1.19.4 (15 February 2025); a race in it was fixed in 1.20.1. The user has 1.21.1 with `Registry` version 1 | Read (`NEWS.md`); measured, read-only |
 | E-29 | `origin/personal` `674938a23c`, beta.4 and beta.5: contract version 5 is autobyteus-834's (role `shared-file-system`, `messageTranslations`, `turnOffWarning`). The released parser reads our package at version 5 as supported with no role | Reproduced by delivery (`evidence/delivery/DR-001-contract-version-probe.log`); code read |
-| E-30 | Of all pushed branches and the local ones here, only `origin/codex/autobyteus-945-vpn-server` also uses 6 (`ownerRun`, status fields, page messages, for `private-network` only). It shares no field with ours, so either order works | Read, 2026-12-24 |
+| E-30 | Of all pushed branches and the local ones here, only `origin/codex/autobyteus-945-vpn-server` also uses 6 (`ownerRun`, status fields, page messages, for `private-network` only). It shares no field with ours, so either order works. It was merged on 2026-12-25 01:53 and is in beta.7; six files conflict with ours, all at the same places as before (trial merge with `17cc2d2746` and later) | Read, 2026-12-24 and 25 |
 
 ## Codebase facts (base `3060fe3960`; changes since then: E-29, E-30)
 - Extension contract (`docs/modules/extensions.md`, `src/extensions/`): a server part with owner-only actions, no way to

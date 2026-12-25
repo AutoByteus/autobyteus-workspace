@@ -51,3 +51,6 @@
   meaning it was released with. If autobyteus-945 is merged before us we take 7, without a new design round. Checked at both merges.
 - Added in passing: Desktop Control's own status line in Chinese. FU-006 left it out because the contract had no field for it; version 5 brought one.
 - Evidence: E-29, E-30. Behavior, card page, session program and tools: unchanged. Approval: Solution Designer, under the user's delegation.
+
+**Contract version 7 (2026-12-25, no new solution revision):** autobyteus-945 reached `origin/personal` first, so the rule of DEC-012 applies: 6 → 7.
+Nothing else in the design changes, so no new review; implementation merges, renumbers and reruns what the merge touches.

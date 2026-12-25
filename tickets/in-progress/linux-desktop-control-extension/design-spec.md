@@ -9,7 +9,7 @@
 - Investigation notes: `investigation-notes.md` (E-01 to E-30)
 - Authorities read (2026-12-24): `references/design-principles.md`; `DESIGN.md` of autobyteus-workspace and of autobyteus-extensions
 - Conflicts with project principles: None. The extension contract grows only by optional fields (DESIGN.md, "the second
-  exception"): the new `stop` argument and the extra program files are optional; the new role needs a contract version of its own, 6.
+  exception"): the new `stop` argument and the extra program files are optional; the new role needs a contract version of its own, 7.
 
 ## Current-State Read
 - An extension has one server part (`server/index.mjs`) in the node's process and one page; it cannot give agents tools.
@@ -51,7 +51,7 @@ Add the extension `desktop-control`, which fills a new node role of the same nam
 call it. Teach the Computer Use Operator to use them.
 
 ## Change Scope
-- In scope: UC-001 to UC-007. Areas: core extensions (role, version 6, `stop` argument), core desktop control and its tools,
+- In scope: UC-001 to UC-007. Areas: core extensions (role, version 7, `stop` argument), core desktop control and its tools,
   work-journal lines, the web role type; the extension and packer in autobyteus-extensions; the operator in autobyteus-agents.
 - Derived consumers: the role union in `autobyteus-web/types/extensions.ts` (add the value; the generic card and its
   container text already fit). Packages of other extensions are unchanged.
@@ -100,7 +100,7 @@ call it. Teach the Computer Use Operator to use them.
 
 | Record / message | Where | Field | Meaning | Written by | Read by |
 | --- | --- | --- | --- | --- | --- |
-| `extension.json` | Package, catalog | `provides: "desktop-control"`, `contractVersion: 6`, `offeredOn: "every-node"`, `platforms: ["linux-x64"]` | The role | Extension | Core |
+| `extension.json` | Package, catalog | `provides: "desktop-control"`, `contractVersion: 7`, `offeredOn: "every-node"`, `platforms: ["linux-x64"]` | The role | Extension | Core |
 | Permission record | `ctx.dir/permission.json`, 0600 | `restoreToken` | Names the remembered permission; replaced by what each start returns | Permission section | Permission section |
 | | | `stopped` | The user stopped control; only Resume clears it | Same | Same |
 | App file | `${XDG_DATA_HOME, else ~/.local/share}/applications/com.autobyteus.DesktopControl.desktop`, 0644 | `Type=Application`, `Name=AutoByteus Desktop Control`, `NoDisplay=true`; no `Exec` | Lets the desktop know the session program under this name. The extension's only file outside `ctx.dir` | App identity section | The desktop's portal |
@@ -112,11 +112,12 @@ call it. Teach the Computer Use Operator to use them.
 | Page action `status` | Extension → page | `state`, `notice`, `inUse`, `agentName`, `missing`, `command`, `words` | What the card shows | Control | Page |
 | Part `status(ctx)` | Extension → node | `ready`, `message`, `messageTranslations: { "zh-CN" }` | The generic card's pill and line | Control | Core |
 
-**The contract version** is 6 (DEC-012). Version 5 is taken: autobyteus-834 released it with the role `shared-file-system`. Version 6 is
-version 5 plus this role, `stop(ctx, { removing })` and more program files in `server/`; `SUPPORTED_CONTRACT_VERSIONS` ends at 6
-and `ROLE_CONTRACT_VERSION` gets `"desktop-control": 6`.
-- A version belongs to the ticket that reaches `origin/personal` first. autobyteus-945 uses 6 on its unmerged branch too. If it is
-  merged before us, Desktop Control takes 7: the same places change, nothing else, and it needs no new design round.
+**The contract version** is 7 (DEC-012). Version 5 is autobyteus-834's (role `shared-file-system`, beta.4) and version 6 is
+autobyteus-945's (`ownerRun`, beta.7), which reached `origin/personal` before us. Version 7 is version 6 plus this role,
+`stop(ctx, { removing })` and more program files in `server/`; `SUPPORTED_CONTRACT_VERSIONS` ends at 7 and
+`ROLE_CONTRACT_VERSION` gets `"desktop-control": 7`.
+- A version belongs to the ticket that reaches `origin/personal` first. If 7 is taken before our merge, we take the next: the same
+  places change, nothing else, and it needs no new design round.
 - So the number is checked twice against a fresh `origin/personal`: when implementation merges it, and by delivery right before
   the merge into it. Once released, a number never changes its meaning.
 
@@ -483,7 +484,7 @@ State machine in `Control`; child process with JSON lines and end-on-closed-stdi
 **autobyteus-workspace** (`S` = `autobyteus-server-ts`)
 | Path | Change | Owner | Responsibility | Must not contain |
 | --- | --- | --- | --- | --- |
-| `S/src/extensions/domain/extension-description.ts` | Modify | Extensions | Version 6, role `desktop-control` from version 6, beside the base's `shared-file-system` | |
+| `S/src/extensions/domain/extension-description.ts` | Modify | Extensions | Version 7, role `desktop-control` from version 7, beside the base's `shared-file-system` and `ownerRun` | |
 | `S/src/extensions/domain/extension-availability.ts` | Modify | Extensions | The role needs this computer (`container` reason) | |
 | `S/src/extensions/server-parts/server-part-host.ts` | Modify | Server Part Host | `stop(timeoutMs?, removing)` → `module.stop(ctx, { removing })` | |
 | `S/src/extensions/services/extension-manager.ts` | Modify, same length | ExtensionManager | `remove` calls `unload(id, true)`, which loads the part first and passes `removing` | Desktop knowledge |
@@ -500,7 +501,7 @@ State machine in `Control`; child process with JSON lines and end-on-closed-stdi
 | `S/src/agent-work-journal/rendering/platform/desktop-control-tool-converters.ts` | Add | Work journal | Six lines | Typed text |
 | `S/src/agent-work-journal/rendering/platform/platform-tool-converters.ts` | Modify | Work journal | Include them | |
 | `autobyteus-web/types/extensions.ts` | Modify | Web | Role value, comment | |
-| `S/docs/modules/extensions.md`, `S/docs/modules/desktop-control.md` (Add), `GLOSSARY.md`, `DESIGN.md` (extension contract paragraph, if it names versions) | Modify | Docs | Version 6, role, terms | |
+| `S/docs/modules/extensions.md`, `S/docs/modules/desktop-control.md` (Add), `GLOSSARY.md`, `DESIGN.md` (extension contract paragraph, if it names versions) | Modify | Docs | Version 7, role, terms | |
 | `ExtensionCard.vue`, `extensionPageBridge.ts`, `src/computers/**` | Keep | | | |
 
 **autobyteus-extensions**
@@ -510,10 +511,10 @@ State machine in `Control`; child process with JSON lines and end-on-closed-stdi
 | `desktop-control/server/index.mjs` | Add | Sections Permission, App identity, Pictures, DesktopProgram, Control, contract object |
 | `desktop-control/server/desktop_session.py` | Add; built as three files (`desktop_bus.py`, `desktop_clipboard.py`, `desktop_session.py`) | The session program (`/usr/bin/python3 -I`). SR-005: a session's `Bus` registers the job's `appId`; `check` asks for `Registry` |
 | `desktop-control/ui/index.html` | Add | The card, as in the supplement |
-| `scripts/lib/extension-package.mjs` | Modify | From version 6 pack every file in `server/`; `provides: "desktop-control"` needs version 6. Older extensions, Shared File System at 5 included, pack byte for byte as before |
+| `scripts/lib/extension-package.mjs` | Modify | From version 7 pack every file in `server/`; `provides: "desktop-control"` needs version 7. Older extensions, Shared File System at 5 and AutoByteus VPN at 6 included, pack byte for byte as before |
 | `tests/desktop-control.test.mjs`, `tests/pack-and-catalog.test.mjs` | Add, Modify | Server part against a scripted session program; packer rule |
 | `tests/desktop-control-live/` | Add | The GNOME test desktop from `evidence/gnome-lab`, run on request |
-| `DESIGN.md`, `README.md`, `TESTING.md` | Modify | Version 6's program files; the extension's specifics, its one file outside `ctx.dir` included; the live tests |
+| `DESIGN.md`, `README.md`, `TESTING.md` | Modify | Version 7's program files; the extension's specifics, its one file outside `ctx.dir` included; the live tests |
 | `catalog.json` | Modify at release only | The entry |
 
 **autobyteus-agents** (`agents/computer-use-operator/`)
@@ -544,7 +545,7 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 ## Backward-Compatibility Rejection Log
 | Mechanism | Why considered | Decision | Instead |
 | --- | --- | --- | --- |
-| Role under a contract version already released (4; 5 since beta.4) | Reach today's app | Rejected | It would show as on with no tools (E-29); version 6 shows "Needs a newer AutoByteus" |
+| Role under a contract version already released (4; 5 since beta.4; 6 since beta.7) | Reach today's app | Rejected | It would show as on with no tools (E-29); version 7 shows "Needs a newer AutoByteus" |
 | Fall back to key symbols when a paste is not taken | Terminals | Rejected | `terminal: true` pastes with Ctrl+Shift+V; otherwise `not_pasted` |
 | Without `Registry`, use the id from the start | Ubuntu 24.04 | Rejected | The permission would be lost at some restarts, the failure of CR-004; "not supported" instead (DEC-011) |
 | Fall back to GNOME's private interface | No prompt | Rejected | Goes round the user's consent |
@@ -560,7 +561,7 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 | In use | `inUse: true, agentName: null` → "An agent is using the screen", Stop | Deriving "in use" from the name | A team member has no catalog row |
 
 ## Change / Refactor Sequence
-1. Core: version 6, role, `stop` argument; DesktopControl; tools; journal; web type; docs. Released app needed before step 3 reaches users.
+1. Core: version 7, role, `stop` argument; DesktopControl; tools; journal; web type; docs. Released app needed before step 3 reaches users.
 2. Extension with session program, card, packer, tests; developed against step 1 with a development catalog (`sign-catalog.mjs`).
 3. Release order, each on the user's word: AutoByteus, then the package, then the catalog entry.
 4. Operator skill and tools list merged after the AutoByteus release (an older app skips unknown tools with a warning).
@@ -574,7 +575,7 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 - One small file outside the extension's folder, in exchange for a permission that does not depend on how the app was started.
 
 ## Risks
-- Another ticket may take version 6 first: see "The contract version" for the rule and the two checks.
+- Another ticket may take version 7 first: see "The contract version" for the rule and the two checks.
 - The app id is proven with scopes we made ourselves. Real systemd scopes, log out, reboot and a real app update are for
   API-V02 and API-V05 on the virtual machine, before the user's own check.
 - DEC-008, the safety net: if the desktop refuses a permission its store still holds, the first tool call opens the prompt for at
@@ -593,7 +594,7 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 ## Design Walk
 | Walk | Result | What failed and changed |
 | --- | --- | --- |
-| UC-001 | Fixed | SR-006, install on beta.5: with version 5 it would show On with no tools (E-29) → version 6, "Needs a newer AutoByteus". Before: no readiness rule, no `status(ctx)` (AR-007): both written, tables above |
+| UC-001 | Fixed | SR-006, install on beta.5: with version 5 it would show On with no tools (E-29) → a version of its own, now 7, "Needs a newer AutoByteus". Before: no readiness rule, no `status(ctx)` (AR-007): both written, tables above |
 | UC-002 | Fixed | Clipboard and remember switches, cancel, no answer, lock during the prompt (AR-002, AR-003): `incomplete`, notices, card states 3 to 9 |
 | UC-003 | Fixed | Mapping at 1.25; first event; failures (AR-004); permission or screen gone (AR-006); pictures while Off (AR-005). SR-005, the second use after the user quits and starts the app another way: the id changed and the permission was lost (CR-004) → fixed app id; also walked with the app file deleted, not writable and not accepted |
 | UC-004 | Fixed | The Operator as a member of `marketing-team`: no catalog row → name from its definition; were that unreadable, `inUse` still shows "An agent" and Stop (AR-001). Stop during a prompt: the card offers none, GNOME's Cancel ends it. Logout: not stored as a stop |
@@ -608,7 +609,8 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
   Chinese texts follow the supplement's English.
 - SR-006 starts with merging `origin/personal` and the extensions' `origin/main`. Delivery's trial merge lists the conflicts and the
   four-group rerun plan (`release-deployment-report.md`): two features at the same places, keep both. "Newer than this app" test
-  cases move from 6 to 7. Prove with the released beta.5 parser that version 6 reads as not supported.
+  cases move to 8. Prove with the released beta.7 parser that version 7 reads as not supported. Our Remove loads and stops an
+  extension that is Off, so check that for AutoByteus VPN too, as was done for Shared File System.
 - `Register` goes on the session's own connection, before the portal's version or anything else is asked there (E-26).
 - Live tests for the app id: `evidence/app-id/` shows how the test desktop gives the program a scope name (Docker's
   `writable-cgroups=true`, `managed.desktop` present). Cases: allow in one scope and use in another; app file deleted between
