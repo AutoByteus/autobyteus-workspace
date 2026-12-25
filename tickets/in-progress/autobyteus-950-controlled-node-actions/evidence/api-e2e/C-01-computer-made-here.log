@@ -1,0 +1,42 @@
+# C-01 (AC-014, AC-011): a real computer made With AutoByteus in the packaged app (instance desk-mac, scratch HOME),
+# its own Computer Engine 1.0.0 installed from Settings, Extensions. Scripts: CDP on the running app.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+== create (Computers, New computer, With AutoByteus), Nodes page left open
+form: New computer | Name | Kind | Plain | A Linux desktop with a browser, for agents to browse and work in. | With AutoByteus | A separate AutoByteus with its own agents and data. | Folders it can use | AutoByteus-Shared | Read | The first computer with AutoByteus downloads it once: about 2.3 GB, about 4 minutes. | Cancel | Create
+2026-12-25T19:43:28.441Z Create clicked
+typing in the pair field; the list: , the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+2026-12-25T19:53:44.027Z computers of this node: [{"name":"Books","kind":"autobyteus","state":"ready","node":true,"address":"127.0.0.1:50273"}]
+the Nodes page still shows:  is listed and asks for one. | No nodes yet. Add one above with its access code.
+the pair field holds "192.0.2.1111111111111111111111111111111111111111"
+  (The Nodes page asks the computers once when it opens, and again only while a Computers panel is shown; so the
+   computer that became ready while Nodes was open is added when Nodes is opened next. The store's refresh and poll are the base's.)
+
+== AC-011: Nodes opened with the window's requests delayed 1.5 s; typing in the pair field while the app adds it
+(time | page state, sampled every 20 ms)
+  19:54:03.495 {"nodesPage":false,"computerListed":false,"focusInField":false,"scrollTop":null,"fieldTop":null}
+  19:54:03.522 {"nodesPage":true,"computerListed":false,"focusInField":false,"scrollTop":0,"fieldTop":1009}
+  19:54:03.574 {"nodesPage":true,"computerListed":false,"focusInField":true,"scrollTop":640,"fieldTop":370}
+  19:54:09.614 {"nodesPage":true,"computerListed":true,"focusInField":true,"scrollTop":640,"fieldTop":410}
+the field holds 35 characters, 35 typed: all went into it
+row: Books | computer | 127.0.0.1:50273 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open
+  focus stayed in the field, the list's scroll stayed 640, all typed characters are in the field; the field moved
+  from 370 to 410 px on screen as the row was inserted above it.
+
+== AC-014: paired (as added), then Unpair on the row
+paired: Books | computer | 127.0.0.1:50273 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open
+  Open 1 · Remove 0 · Pair 0 · Unpair 1 · alerts []
+question: Unpair Books? | Agents on the two nodes stop working together. | You still control it and can pair it again. | Unpair | Cancel
+unpaired: Books | computer | 127.0.0.1:50273 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open
+  Open 1 · Remove 0 · Pair 1 · Unpair 0 · alerts []
+  while running the row read "Unpairing… | Open"; then "Not paired | Pair | Open"
+
+== AC-014: Stop on the Computers page, then Delete there
+computers page: Books | Running | With AutoByteus · No folders | Open | Stop
+computers page: Books | Stopped | With AutoByteus · No folders | Open | Start
+stopped: Books | computer | · | Stopped | 127.0.0.1:50273 | Version | – | Unknown | Auto-update | Pairing | Not paired | Pair | Open | Not reachable. Nothing answers at that address and port. Check again
+  Open 1 · Remove 0 · Pair 1 · Unpair 0 · alerts []
+delete asks: Delete Books? | Its logins, browser settings and programs go. Its workspace folder stays on this computer. | Cancel | Delete
+deleted: no row; controlled card: ... | No nodes yet. Add one above with its access code.
+  alerts []
+  ("Not reachable … Check again" under a stopped computer is older than this ticket: FU-003.)
