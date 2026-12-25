@@ -394,18 +394,25 @@ calls (`modelCalls`, recorded as `model_calls_in_total`): these calls are
 counted, and the average call chooses the price tier. When Grok names no
 number, no call is counted and the turn total chooses the tier.
 
-Grok's number leaves out one kind of call (seen on Grok 2.0.25, which counts
-a prompt's calls by its tool rounds): when a
+Grok's number can leave calls out (seen on Grok 2.0.25). It is the prompt's
+tool rounds, plus one for the final answer. When a
 [message into the running turn](#messages-into-a-running-turn) is taken after
-the answer was written, the call that answers it has its tokens in the total
-but is not counted. The session adds it, from Grok's own order of frames:
-answer text, then a message settled as `delivered`, with no new tool call in
-between. Messages taken together bring one call. A call that Stop cut off, or
-that failed, is not added, as its tokens are not reported either. A message
-that missed the turn (`queued_for_next_turn`) runs as a prompt for which Grok
-reports no usage, so nothing is recorded for it. A reply with its tool call
-before its text would be counted as one call more than it was; no such reply
-was found in recorded local sessions.
+an answer was written, that answer is no longer the final one: its tokens are
+in the total, but the number has one call less than the model got. The session
+adds it, from Grok's own order of frames: answer text, then a message settled
+as `delivered`, with no new tool call in between. Messages taken together bring
+one call.
+
+A prompt that was stopped or failed has no final answer, and its last call has
+no tokens in the total. Grok's number is then the tool rounds only, at least 1.
+So the session adds every answer that a message followed, and one less in a
+prompt that called no tool, where Grok's 1 stands for the first of them.
+
+A message that missed the turn (`queued_for_next_turn`) runs as a prompt for
+which Grok reports no usage, so nothing is recorded for it. Two rare orders are
+counted one call too high and are left so: a reply with its tool call before
+its text, and a Stop between two tool calls of one unfinished reply right after
+a message, in a prompt with no earlier tool call.
 
 - The prompt result is not recorded. Once call usage has been seen,
   turn totals are ignored for the rest of that session.

@@ -24,7 +24,7 @@ const text = (value: string) => [{ type: "content", content: { type: "text", tex
 
 const CONTEXT = {
   sessionId: "s-1", turnId: "turn-1", hasCallUsage: false, callOrdinal: 3, model: "deepseek-v4-flash",
-  callsAfterAnswer: { count: 0, lastUnfinished: false },
+  callsAfterAnswer: { count: 0, toolCalled: false },
 };
 
 describe("dsh tool projection (REQ-002, REQ-008)", () => {

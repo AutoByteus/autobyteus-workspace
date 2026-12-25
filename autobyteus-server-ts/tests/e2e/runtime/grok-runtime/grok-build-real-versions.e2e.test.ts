@@ -182,7 +182,7 @@ async function change(runId: string, llmModelIdentifier: string, effort?: string
 
 /**
  * Both lines count every call: 1.x reports each; 2.x names their number in the turn's total, and the server adds the
- * ones Grok leaves out (a call that answers a message taken into a finished answer).
+ * ones that a message taken into the turn makes Grok leave out.
  */
 async function tokens(runId: string, calls: number, unified: boolean) {
   await vi.waitFor(async () => {

@@ -53,11 +53,12 @@ export const buildGrokBuildCallUsagePayload = (
 };
 
 /**
- * Grok 2 counts a prompt's calls by tool rounds. A call that a message brings after a finished answer has its tokens in
- * the total but is missing from `modelCalls`. One that Stop cut off, or that failed, has neither (autobyteus-925).
+ * Grok 2's `modelCalls` is a prompt's tool rounds, plus one for its final answer. An answer that a message followed has
+ * its tokens in the total but is not in that number. A prompt that was stopped or failed has no final answer: its number
+ * is the tool rounds, at least 1, and without a tool call that 1 stands for the first such answer (autobyteus-925).
  */
-const callsGrokLeftOut = ({ count: brought, lastUnfinished }: AcpCallsAfterAnswer, stopReason: string): number =>
-  lastUnfinished && (stopReason === "cancelled" || stopReason === "error") ? brought - 1 : brought;
+const callsGrokLeftOut = ({ count: brought, toolCalled }: AcpCallsAfterAnswer, stopReason: string): number =>
+  brought > 0 && !toolCalled && (stopReason === "cancelled" || stopReason === "error") ? brought - 1 : brought;
 
 /**
  * A turn total includes cache reads and names a number of model calls, to which the calls it leaves out are added; it

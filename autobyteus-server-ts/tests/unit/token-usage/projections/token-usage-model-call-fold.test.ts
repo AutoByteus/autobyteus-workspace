@@ -142,7 +142,7 @@ describe("model calls, context readings and revisions in the run fold (D-4, D-6,
 
   it("records uncounted turns and clears the old prompt on a switch, unlike a reconciliation", () => {
     const context = { sessionId: "g", turnId: "one", callOrdinal: 1, model: "old", hasCallUsage: false,
-      callsAfterAnswer: { count: 0, lastUnfinished: false } };
+      callsAfterAnswer: { count: 0, toolCalled: false } };
     const event = (fields: Record<string, unknown>) => resolver.resolve(createTokenUsageUpdatedPayload({
       runId: "g", payload: { ...fields, observed_at: new Date(clock++).toISOString() },
     }));
@@ -161,7 +161,7 @@ describe("model calls, context readings and revisions in the run fold (D-4, D-6,
     const grokPayload = createTokenUsageUpdatedPayload({ runId: "grok-child", payload: {
       ...buildGrokBuildCallUsagePayload({ input_tokens: 120, output_tokens: 30, cache_read_input_tokens: 2_000,
         cache_creation_input_tokens: 40 }, { sessionId: "grok-session", turnId: "g1", callOrdinal: 1, model: "grok-build", hasCallUsage: false,
-          callsAfterAnswer: { count: 0, lastUnfinished: false } })!,
+          callsAfterAnswer: { count: 0, toolCalled: false } })!,
       observed_at: new Date(clock++).toISOString(),
     } });
     const child = fold(null, resolver.resolve(grokPayload));

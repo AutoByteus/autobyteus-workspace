@@ -8,7 +8,8 @@ import { TokenUsageSnapshotDeltaNormalizer } from "../../../../../src/token-usag
 
 /**
  * The model calls of a Grok 2 prompt that took a message (autobyteus-925). The orders of frames are those recorded on Grok
- * 2.0.25 with a scripted local model (the ticket's `grok-call-count.log` and `review-grok-call-count.log`).
+ * 2.0.25 with a scripted local model (the ticket's `grok-call-count.log`, `review-grok-call-count.log` and
+ * `IMP-76-grok-stopped-turn-counts.log`).
  */
 const steps = {
   chunk: (prompts: AcpTurnPrompts) => prompts.agentSent("agent_message_chunk"),
@@ -73,6 +74,18 @@ const recorded: Array<[string, string, string, number, number]> = [
   ["messages in commands and in an answer",
     "chunk tool upd upd send upd taken chunk tool upd upd send upd taken chunk send chunk taken chunk tool upd upd chunk",
     "end_turn", 4, 5],
+  // Stopped or failed: Grok names the tool rounds, at least 1, and none of the answers a message followed.
+  ["Stop after a tool, a message taken before the answer", "tool upd upd send chunk taken chunk", "cancelled", 1, 2],
+  ["Stop after a tool, a message taken during the answer", "tool upd upd chunk send chunk taken chunk", "cancelled", 1, 2],
+  ["Stop after two tools and a message", "tool upd upd tool upd upd chunk send chunk taken chunk", "cancelled", 2, 3],
+  ["Stop after a tool and two messages", "tool upd upd chunk send chunk taken chunk send chunk taken chunk", "cancelled", 1, 3],
+  ["Stop after two messages, no tool", "chunk send chunk taken chunk send chunk taken chunk", "cancelled", 1, 2],
+  ["Stop after a tool before and after the message",
+    "tool upd upd chunk send chunk taken tool upd upd chunk", "cancelled", 2, 3],
+  ["a failed call after a tool and a message", "tool upd upd chunk send chunk taken", "error", 1, 2],
+  ["a failed call after two tools and a message", "tool upd upd tool upd upd chunk send chunk taken", "error", 2, 3],
+  ["Stop during a command after the message", "chunk send chunk taken tool upd", "cancelled", 1, 2],
+  ["Stop during a second command after the message", "tool upd upd chunk send chunk taken tool upd", "cancelled", 2, 3],
 ];
 
 describe("the model calls of a Grok 2 prompt that took a message", () => {
@@ -105,7 +118,7 @@ describe("the model calls of a Grok 2 prompt that took a message", () => {
     expect(prompts.promptRuns({ promptId: "resent", notice: null }, true)).toBe(true);
     expect(prompts.callsAfterAnswer).toEqual(NO_CALLS_AFTER_ANSWER);
     replay("chunk send chunk taken chunk");
-    expect(prompts.callsAfterAnswer).toEqual({ count: 1, lastUnfinished: true });
+    expect(prompts.callsAfterAnswer).toEqual({ count: 1, toolCalled: false });
   });
 
   it("chooses the price step by the average of all its calls", async () => {

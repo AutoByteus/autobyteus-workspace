@@ -1,5 +1,6 @@
 // Ticket autobyteus-925, architecture review round 10 (SR-015): frame orders the 19 cases of grok-call-count.mjs leave out, above all
 // a reply that holds text AND tool calls. That probe with other cases; replay the logs with grok-call-count-rule.py.
+// Round 11 (SR-016) adds the stop-args-*, stop-between-calls-* and stop-both-* cases: Stop while a tool call is still being written.
 // usage: env -i PATH=/usr/bin:/bin HOME=<new folder> TMPDIR=<folder> XAI_API_KEY=fake-key GROK_SUBAGENTS=0 GROK_WORKFLOWS=0 GROK_ASK_USER_QUESTION=0 GROK_FOLDER_TRUST=0 node review-grok-call-count.mjs <grok> <case>
 import http from 'node:http'; import { spawn } from 'node:child_process'; import readline from 'node:readline';
 import { mkdtempSync, realpathSync } from 'node:fs'; import { join } from 'node:path'; import { randomUUID } from 'node:crypto';
@@ -7,6 +8,7 @@ const [exe, kase] = process.argv.slice(2); const cwd = realpathSync(mkdtempSync(
 const ids = new Map(); const label = s => s.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, u => ids.get(u) ?? (ids.set(u, 'U' + (ids.size + 1)), ids.get(u)));
 const log = (...a) => console.log(String(Date.now() - t0).padStart(6), ...a.map(x => label(typeof x === 'string' ? x : JSON.stringify(x) ?? '').slice(0, 700)));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// argsHold: wait in the middle of a tool call's arguments
 // before: wait before the first byte; hold: wait between the two halves of the text, or between text and tool call; at: messages sent `at` ms after the request arrives
 const say = (text, o = {}) => ({ text, ...o }); const shell = (command, o = {}) => ({ name: 'Shell', args: { command, description: command, block_until_ms: o.back ? 0 : 60000 }, ...o });
 const both = (text, command, o = {}) => ({ text, name: 'Shell', calls: [command].flat().map(c => ({ command: c, description: c, block_until_ms: 60000 })), ...o });
@@ -19,6 +21,11 @@ const CASES = {
   'both-moved-ends-in-answer': [both('LET ME CHECK', 'sleep 5', { at: [1000], move: 2000 }), say('FIRST ANSWER', { hold: 5000, at: [700] }), say('ANSWER TO MESSAGE')],
   'tool-before-text': [both('SAID LATER', 'sleep 3', { at: [1000], toolFirst: true }), say('ANSWER TO MESSAGE')],
   'stop-after-taken-and-both': [say('FIRST ANSWER', { hold: 1500, at: [700] }), both('LET ME CHECK', 'sleep 9')],
+  'stop-args-after-taken': [say('FIRST ANSWER', { hold: 1500, at: [700] }), shell('echo b', { argsHold: 4000 })],
+  'stop-args-after-tool-and-taken': [shell('echo a'), say('FIRST ANSWER', { hold: 1200, at: [500] }), shell('echo b', { argsHold: 4000 })],
+  'stop-between-calls-after-taken': [say('FIRST ANSWER', { hold: 1500, at: [700] }), both('LET ME CHECK', ['echo b', 'echo c'], { argsHold: 4000, holdFrom: 1 })],
+  'stop-both-then-answer-taken': [both('LET ME CHECK', 'echo a'), say('FIRST ANSWER', { hold: 800, at: [400] }), say('ANSWER TO MESSAGE', { hold: 4000 })],
+  'args-hold-to-end': [say('FIRST ANSWER', { hold: 1500, at: [700] }), shell('echo b', { argsHold: 1500 }), say('ANSWER TO MESSAGE')],
   'retry-after-taken': [say('FIRST ANSWER', { hold: 1500, at: [700] }), say('', { status: 500 }), say('ANSWER TO MESSAGE')],
 };
 const STEPS = CASES[kase]; let asked = 0;
@@ -39,7 +46,7 @@ const model = http.createServer(async (req, res) => { let b = ''; for await (con
   for (const [output_index, item] of items.entries()) { const p = { item_id: item.id, output_index };
     if (item.type === 'message') { e('response.output_item.added', { output_index, item: { ...item, status: 'in_progress', content: [] } }); e('response.content_part.added', { ...p, content_index: 0, part: { type: 'output_text', text: '', annotations: [] } });
       const half = Math.ceil(s.text.length / 2); e('response.output_text.delta', { ...p, content_index: 0, delta: s.text.slice(0, half) }); if (s.hold) await sleep(s.hold); e('response.output_text.delta', { ...p, content_index: 0, delta: s.text.slice(half) }); e('response.output_text.done', { ...p, content_index: 0, text: s.text }); }
-    else { e('response.output_item.added', { output_index, item: { ...item, arguments: '', status: 'in_progress' } }); e('response.function_call_arguments.delta', { ...p, delta: item.arguments }); e('response.function_call_arguments.done', { ...p, arguments: item.arguments }); }
+    else { e('response.output_item.added', { output_index, item: { ...item, arguments: '', status: 'in_progress' } }); const cut = s.argsHold && output_index >= (s.holdFrom ?? 0) + (s.holdFrom ? 1 : 0) ? 12 : item.arguments.length; e('response.function_call_arguments.delta', { ...p, delta: item.arguments.slice(0, cut) }); if (cut < item.arguments.length) { await sleep(s.argsHold); e('response.function_call_arguments.delta', { ...p, delta: item.arguments.slice(cut) }); } e('response.function_call_arguments.done', { ...p, arguments: item.arguments }); }
     e('response.output_item.done', { output_index, item }); }
   e('response.completed', { response: r('completed', items) }); res.end(); });
 await new Promise(r => model.listen(0, '127.0.0.1', r));

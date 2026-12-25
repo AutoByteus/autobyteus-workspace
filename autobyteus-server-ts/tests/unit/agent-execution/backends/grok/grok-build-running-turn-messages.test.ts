@@ -7,7 +7,7 @@ import { readFixture } from "../acp/acp-fake-agent-harness.js";
 /** How Grok takes a message into a running turn (autobyteus-925). Frames as recorded in the ticket's Grok probes. */
 const context = {
   sessionId: "s-1", turnId: "t-1", hasCallUsage: false, callOrdinal: 0, model: "grok-4.7",
-  callsAfterAnswer: { count: 0, lastUnfinished: false },
+  callsAfterAnswer: { count: 0, toolCalled: false },
 };
 const initialized = (agentVersion?: unknown) =>
   ({ protocolVersion: 1, ...(agentVersion === undefined ? {} : { _meta: { agentVersion } }) }) as InitializeResponse;

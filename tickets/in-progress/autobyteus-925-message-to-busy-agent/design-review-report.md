@@ -4,19 +4,19 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-015, with DEC-017 as changed in `b6740ab908`)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-016, with DEC-017 as changed in `b6740ab908`)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-015)
+- Reviewed Design Spec: `design-spec.md` (SR-016)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001` to `SR-015`
+- Relevant Solution Revision IDs: `SR-001` to `SR-016`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-010`
-- Current Review Round: 10
-- Trigger: SR-015, the answer to CR-006 of the code review (the number of model calls in a Grok 2 turn)
-- Prior Review Round Reviewed: 9 (`ARCH-REV-009`)
-- Latest Authoritative Round: 10
-- Current-State Evidence Basis: worktree at `b6740ab908` (`origin/personal` merged up to `5e77d09f71`). Round 10 read SR-015 in every document, the ACP session and Grok's profile, the price step and the 19 recorded cases, and ran nine more frame orders on the real Grok 2.0.25 (`probes/review-grok-call-count.mjs`, `evidence/review-grok-call-count.log`). What does not name SR-015 is carried from ARCH-REV-009. Round 9, at `b86232e357`, read every change since `cdbdf7898f` and modelled the new rule over the real `AgentRun` (`probes/review-agy-terminate-sr013.spec.ts`, `evidence/review-agy-terminate-sr013.log`). Round 8 had reviewed SR-012: every document change since `5dd55bd5b6`, and the code it rests on (Antigravity backend, factory, process and task monitor; `AgentRun` with its interrupt, termination, fence, lifecycle and admission; the registry's release; the member's stop; Claude's and ACP's reopening). I modelled the design's program states over the real `AgentRun` and `AgyAgentRunBackend` with a fake program (`probes/review-agy-stop-reopen.spec.ts`, `evidence/review-agy-stop-reopen.log`). The runtime part and the message box are carried from ARCH-REV-005 and ARCH-REV-007; their implementation was not reviewed here. Not run: the real or scripted `agy`, the repository's test suites, the full app.
+- Current Architecture Review Revision ID: `ARCH-REV-011`
+- Current Review Round: 11
+- Trigger: SR-016, the answer to IR-009 (the number of model calls when such a turn is stopped or fails)
+- Prior Review Round Reviewed: 10 (`ARCH-REV-010`)
+- Latest Authoritative Round: 11
+- Current-State Evidence Basis: worktree at `5c99ba40df`. Round 11 read the changes of SR-016 and the code of SR-015 they touch (`acp-turn-prompts.ts`, `grok-build-usage.ts`), ran five new orders and the implementer's eight on the real Grok 2.0.25, and replayed the final rule (`evidence/review-grok-call-count.log`, second part). Round 10, at `b6740ab908` (`origin/personal` merged up to `5e77d09f71`), read SR-015 in every document, the ACP session and Grok's profile, the price step and the 19 recorded cases, and ran nine more frame orders on the real Grok 2.0.25 (`probes/review-grok-call-count.mjs`, `evidence/review-grok-call-count.log`). What does not name SR-015 is carried from ARCH-REV-009. Round 9, at `b86232e357`, read every change since `cdbdf7898f` and modelled the new rule over the real `AgentRun` (`probes/review-agy-terminate-sr013.spec.ts`, `evidence/review-agy-terminate-sr013.log`). Round 8 had reviewed SR-012: every document change since `5dd55bd5b6`, and the code it rests on (Antigravity backend, factory, process and task monitor; `AgentRun` with its interrupt, termination, fence, lifecycle and admission; the registry's release; the member's stop; Claude's and ACP's reopening). I modelled the design's program states over the real `AgentRun` and `AgyAgentRunBackend` with a fake program (`probes/review-agy-stop-reopen.spec.ts`, `evidence/review-agy-stop-reopen.log`). The runtime part and the message box are carried from ARCH-REV-005 and ARCH-REV-007; their implementation was not reviewed here. Not run: the real or scripted `agy`, the repository's test suites, the full app.
 
 ## Routing Classification Review
 
@@ -83,7 +83,7 @@ Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/a
 | `BackgroundTaskStart.stopCommand?` | Pass | Pass | Pass | Pass: `kill -- -<pid>` run in macOS bash 3.2, parsed by dash | Pass | Pass |
 | Claude `updatedToolOutput` | Pass | Pass | Pass | Pass: `claude-hooks-by-id.log` | Pass | Pass |
 | `message_settled`, `prompt_running` as today, `prompt_completed.mayBeResentMessage` | Pass | Pass | Pass | Pass: two messages each settle and run once (`review-grok-two-idle.log`, `-two-cancel.log`, `-two-taken.log`) | Pass | Pass |
-| `callsAfterAnswer {count, lastUnfinished}`, `model_calls_in_total` (SR-015) | Pass: written by `AcpTurnPrompts`, read by Grok's usage builder | Pass: belongs to the running prompt, ends with it | Pass | Pass: 22 recorded prompts and 10 of mine | Pass: the readers of the total stay as they are | Pass |
+| `callsAfterAnswer {count, toolCalled}`, `model_calls_in_total` (SR-015, SR-016) | Pass: written by `AcpTurnPrompts`, read by Grok's usage builder | Pass: belongs to the running prompt, ends with it | Pass | Pass: 24 recorded prompts, the implementer's 8 and 15 of mine | Pass: the readers of the total stay as they are | Pass |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
@@ -267,6 +267,17 @@ Each domain word keeps one meaning: `Pass`
 
 `Pass`
 
+Walked in round 11 for SR-016. After Stop or an error, Grok's number is its finished tool rounds, at least 1. The true number is the tool rounds plus the answers that were finished before a message. With a tool round, all these answers are missing in Grok's number; without one, the "at least 1" already stands for the first of them. So the condition follows from what Grok counts, and `toolCalled` is enough: without a tool call the last added call is always the one that was cut off. My round 10 missed this: I had a Stop during a command, but none with a tool call and a cut answer together.
+
+| Case (real Grok 2.0.25) | Calls: true / Grok / rule |
+| --- | --- |
+| The implementer's eight orders, run again | all right |
+| Message taken, then Stop while Grok still writes its first tool call | 1 / 1 / 1. Grok shows the `tool_call` only when it is fully written, so `toolCalled` isn't set too early |
+| The same after an earlier tool call | 2 / 1 / 2 |
+| Text and a tool call in one reply, an answer, message taken, Stop | 2 / 1 / 2 |
+| Message taken, a tool call that is written slowly, normal end | 3 / 2 / 3 |
+| Message taken, a reply with two commands, Stop after the first was shown and before the second is written; no tool call before | 1 / 1 / 2: one too many. See Residual Risks; accepted under DEC-017 |
+
 Walked in round 10 for SR-015. The question was whether a real order of frames is missing from the 19 cases. One common order was: in all of them a scripted reply is either text or a tool call, while real models often write text and call a tool in the same reply. I ran it and other missing orders on Grok 2.0.25 and replayed the rule (`evidence/review-grok-call-count.log`):
 
 | Case | Calls: true / Grok / rule |
@@ -412,7 +423,7 @@ None.
 
 ## Review Decision
 
-`Pass`. SR-015 is ready for implementation; everything passed in earlier rounds stays passed.
+`Pass`. SR-016 is ready for implementation; everything passed in earlier rounds stays passed.
 
 ## Findings
 
@@ -434,7 +445,7 @@ None.
 | 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
 | 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
 
-Overall: `10` / 10. All categories were checked again for what SR-015 changes; the rest is carried from ARCH-REV-009.
+Overall: `10` / 10. Categories 2, 3, 7 and 11 were checked again for SR-016; the rest is carried from ARCH-REV-010.
 
 ## Classification
 
@@ -446,6 +457,7 @@ Overall: `10` / 10. All categories were checked again for what SR-015 changes; t
 
 ## Residual Risks
 
+- SR-016: a message is taken after an answer, the next reply calls several tools, they are the first of the prompt, and Stop comes between them while the reply is still being written. The count is then one too high, and the cost at most too low. It needs all of this at once; DEC-017 covers it and no change is needed.
 - SR-015: if a model puts the tool call first and text after it in the same reply, and a message is taken after that command, the rule adds a call that Grok has already counted. In 514 local Grok sessions with 996 tool calls no reply did this, while 128 had text first. The cost is then at most too low for one turn. DEC-017 accepts such rare differences; no change is needed.
 - For the implementer (SR-015): `callsAfterAnswer` must be zero when the running prompt has already ended and only waits for its message to settle. The interface table and Guidance 18 say it in different words.
 - A suggestion for the unit tests (SR-015): add one case with text and a tool call in one reply. It is the most common reply in real use, and `evidence/grok-call-count.log` has none.
@@ -466,4 +478,4 @@ Overall: `10` / 10. All categories were checked again for what SR-015 changes; t
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10`/10
-- Notes: AR-001 to AR-013 are resolved; SR-015 has no finding. ARCH-REV-005, ARCH-REV-007 and ARCH-REV-009 stay valid for the runtime part, the message box and Stop on Antigravity. Rounds 1 to 7, mine included, passed "Antigravity: as today, never lost" without walking Stop there; API/E2E found it
+- Notes: AR-001 to AR-013 are resolved; SR-015 and SR-016 have no finding. ARCH-REV-005, ARCH-REV-007 and ARCH-REV-009 stay valid for the runtime part, the message box and Stop on Antigravity. Rounds 1 to 7, mine included, passed "Antigravity: as today, never lost" without walking Stop there; API/E2E found it

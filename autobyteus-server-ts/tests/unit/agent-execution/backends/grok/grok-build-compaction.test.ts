@@ -25,7 +25,7 @@ import {
 // Real Grok 1.0.46 traffic (tests/fixtures/grok-acp/compaction-*.jsonl; see the fixture README).
 const context = {
   sessionId: "s-1", turnId: "t-1", hasCallUsage: false, callOrdinal: 1, model: "grok-4.7",
-  callsAfterAnswer: { count: 0, lastUnfinished: false },
+  callsAfterAnswer: { count: 0, toolCalled: false },
 };
 const compactions = (events: AgentRunEvent[]) =>
   events.filter((event) => event.eventType === AgentRunEventType.COMPACTION_STATUS);

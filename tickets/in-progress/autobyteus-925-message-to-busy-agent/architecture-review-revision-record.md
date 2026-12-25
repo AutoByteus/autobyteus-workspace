@@ -16,6 +16,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-008 | Round 8 / Stop on Antigravity (CR-003) | SR-012 | Pass | Fail | 9.7; Boundary Encapsulation 8 | AR-011, AR-012 (Low), AR-013 (Low) new |
 | ARCH-REV-009 | Round 9 / design revised | SR-013 | Fail | Pass | 10; none below 10 | AR-011, AR-012, AR-013 resolved |
 | ARCH-REV-010 | Round 10 / calls of a Grok 2 turn (CR-006) | SR-014, SR-015 | Pass | Pass | 10; none below 10 | none |
+| ARCH-REV-011 | Round 11 / the same for a stopped or failed turn (IR-009) | SR-016 | Pass | Pass | 10; none below 10 | none |
 
 ## Revision Entries
 
@@ -237,3 +238,23 @@ None.
 - Score change and the resolved or new findings behind it: none, 10
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: a reply with the tool call before its text would be counted one too high; none in 996 real tool calls, accepted under DEC-017
+
+### ARCH-REV-011 — The number of model calls in a stopped or failed Grok 2 turn
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 11, SR-016
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; origin IR-009 in `implementation-handoff.md`, `evidence/IMP-76-grok-stopped-turn-counts.log`
+- Relevant solution revision IDs: `SR-016`
+- Prior authoritative decision: `Pass` (ARCH-REV-010)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: ARCH-REV-010 passed a rule that was one call short when a turn with a tool call was stopped or failed after a taken message; neither the design's cases nor mine held all three together. The corrected condition follows from what Grok counts, and holds in the implementer's eight orders and in four of my five new ones.
+
+#### Prior Finding Resolution
+
+`N/A`: no finding was open.
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: none, 10
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: Stop between two tool calls of one unfinished reply, right after a taken message, counts one too many; accepted under DEC-017

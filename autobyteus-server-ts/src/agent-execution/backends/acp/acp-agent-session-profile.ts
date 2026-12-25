@@ -90,10 +90,10 @@ export type AcpCompactionStatusInput = Readonly<{
 }>;
 
 /**
- * The model calls that messages taken into a prompt brought after a finished answer, each once, and whether nothing has
- * shown yet that the last of them ended. An agent's own turn total can leave such calls out (autobyteus-925).
+ * The model calls that messages taken into a prompt brought after a finished answer, each once, and whether the prompt
+ * has called a tool. An agent's own turn total can leave such calls out (autobyteus-925).
  */
-export type AcpCallsAfterAnswer = Readonly<{ count: number; lastUnfinished: boolean }>;
+export type AcpCallsAfterAnswer = Readonly<{ count: number; toolCalled: boolean }>;
 
 export type AcpSessionEffectContext = Readonly<{
   sessionId: string;

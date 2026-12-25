@@ -9,7 +9,7 @@ type RunningPrompt = AcpPromptSignal & {
   callsAfterAnswer: AcpCallsAfterAnswer;
 };
 
-export const NO_CALLS_AFTER_ANSWER: AcpCallsAfterAnswer = Object.freeze({ count: 0, lastUnfinished: false });
+export const NO_CALLS_AFTER_ANSWER: AcpCallsAfterAnswer = Object.freeze({ count: 0, toolCalled: false });
 
 const startedPrompt = (prompt: AcpPromptSignal, startedByAgent: boolean, compactCommand: boolean): RunningPrompt =>
   ({ ...prompt, startedByAgent, compactCommand, ended: false, answered: false, callsAfterAnswer: NO_CALLS_AFTER_ANSWER });
@@ -63,7 +63,7 @@ export class AcpTurnPrompts {
     else this.countCallAfterAnswer();
   }
 
-  /** What the agent just sent. A new tool call also shows that the last added call has ended. */
+  /** What the agent just sent. A tool call ends the answer and marks the prompt as one that called a tool. */
   agentSent(kind: SessionUpdate["sessionUpdate"]): void {
     const running = this.running;
     if (!running || running.ended) return;
@@ -71,7 +71,7 @@ export class AcpTurnPrompts {
       running.answered = true;
     } else if (kind === "tool_call") {
       running.answered = false;
-      running.callsAfterAnswer = { ...running.callsAfterAnswer, lastUnfinished: false };
+      running.callsAfterAnswer = { ...running.callsAfterAnswer, toolCalled: true };
     }
   }
 
@@ -140,7 +140,7 @@ export class AcpTurnPrompts {
     const running = this.running;
     if (!running?.answered || running.ended) return;
     running.answered = false;
-    running.callsAfterAnswer = { count: running.callsAfterAnswer.count + 1, lastUnfinished: true };
+    running.callsAfterAnswer = { ...running.callsAfterAnswer, count: running.callsAfterAnswer.count + 1 };
   }
 
   /** An announced next prompt runs in this turn once a message joins it. */

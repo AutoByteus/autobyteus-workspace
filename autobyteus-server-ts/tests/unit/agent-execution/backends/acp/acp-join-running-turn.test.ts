@@ -203,6 +203,19 @@ describe("the model calls of a Grok 2 turn that took a message into its answer (
     expect(reportedCalls(h)).toEqual([1]);
   });
 
+  it("adds the finished answer when Stop cuts the call off after a tool call, as Grok names the tool round only", async () => {
+    const { h } = await start([
+      request(1), running(uuid(1)), shellCall, shellCallDone, says(uuid(1), "STARTED"), ...interject,
+      settled(2, "delivered"), says(uuid(1), "ANSWER TO "), ...barrier(3),
+      out("session/cancel"), turnEnd("cancelled"), result(1, { stopReason: "cancelled" }),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await advance(h);
+    expect(await h.session.cancel("input")).toBe(true);
+    await waitFor(() => h.session.state === "ready");
+    expect(reportedCalls(h)).toEqual([2]);
+  });
+
   it("adds none for that call when it fails", async () => {
     const { h } = await start([
       ...takenInAnswer, turnEnd("error"),
