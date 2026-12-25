@@ -106,3 +106,15 @@
 | 2026-12-25 00:03 | API-R07 | Completed | Pass | 6 files, 45 tests |
 | 2026-12-25 00:03 | API-V08 | Started | | released beta.5 on the virtual machine |
 | 2026-12-25 00:16 | API-V08 | Completed | Pass | released beta.5: Desktop Control shows Needs a newer AutoByteus, no Install; other five installable |
+| 2026-12-25 00:16 | API-V09 | Started | | |
+| 2026-12-25 00:27 | API-V09 | Completed | Pass | Off SFS with share removed on merged build; helper unlink at Remove; files unchanged |
+| 2026-12-25 00:28 | API-V10 | Started | | merged build on the VM: install, Allow, Operator types and presses, restart, Off, Remove |
+| 2026-12-25 00:34 | API-V10 | Checkpoint | | installed, allowed, first Operator run pressed and typed with no prompt; session held, running V12 now |
+| 2026-12-25 00:34 | API-V12 | Started | | quit the app while the session is held |
+| 2026-12-25 00:34 | API-V12 | Completed | Pass | app and session program gone 1 s after quit; sharing sign gone |
+| 2026-12-25 00:39 | API-V10 | Completed | Pass | install, Allow, press+type, restart, act with no prompt, Off, Remove on merged build |
+| 2026-12-25 00:39 | API-V11 | Started | | Voice Input, Computer Engine, Tailscale, Your VPN on the merged build: install, Off, restart, Remove |
+| 2026-12-25 01:01 | API-V11 | Completed | Pass | 4 published extensions: install, Off, restart, Remove; folders gone |
+| 2026-12-25 01:01 | API-R06 | Completed | Pass | implementation IMP-19..23, 25, 26 reused; ran on 6efea588d4 / extensions 72e6baf, product code unchanged since |
+| 2026-12-25 01:01 | API-V13 | Started | | Chinese card on the merged installed app |
+| 2026-12-25 01:05 | API-V13 | Completed | Pass | six card states in Chinese on the installed app; removed afterwards; codex link removed |

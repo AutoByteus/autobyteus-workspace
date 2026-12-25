@@ -285,6 +285,7 @@ desktop app's code did not change (API-V02, V04 to V06, P01 to P10, and the cont
 | API-V10 | UC-001 to UC-003, UC-006; AC-001, 002, 003, 008 | UC-002, as written | The merged installed app on the virtual desktop | Journey | install Desktop Control from the card; Allow; the Operator types and presses; restart and act again; Off; Remove | Rerun of V01, V03 and V07 on the merged build |
 | API-V11 | UC-006 (other extensions' Remove, passing through) | Passed | The merged installed app, the published packages | Journey | Voice Input, both private networks and the Computer Engine: install, Turn off, restart, Remove | New |
 | API-V12 | UC-006; REQ-008 (the node stops) | Passed | The installed app's quit while a session is held | Temporary Probe | the Operator acts; quit AutoByteus within the two minutes; no session program and no screen-sharing sign remain | New |
+| API-V13 | UC-001, UC-002; AC-001, AC-003 (the card), extensions 72e6baf | Passed | The card's status line on the merged installed app, language set to Chinese | Journey | set Settings → Language to Chinese; install Desktop Control; read the card before Allow, after Allow, while the Operator uses the screen, and Off | New (added during the run) |
 
 #### Round 4 Reality Checks
 
@@ -294,6 +295,7 @@ desktop app's code did not change (API-V02, V04 to V06, P01 to P10, and the cont
 | API-V09 | A user who shares a folder turns Shared File System off, later quits and reopens AutoByteus, and removes it | A user who no longer wants to share | None | Nothing; the folder is set up with the command the page shows | Passed | |
 | API-V11 | A user turns an extension off, later removes it | Every user who tries an extension and drops it | None | The catalog is a test one holding the published packages byte for byte | Passed | |
 | API-V12 | An agent has just used the desktop; the user quits AutoByteus | Every user at the end of a task | None | Nothing | Passed | |
+| API-V13 | A user whose AutoByteus is set to Chinese installs Desktop Control, allows it, lets an agent use the screen, turns it off | Every user of the Chinese interface | None | Nothing | Passed | |
 
 ## Durable Coverage To Add
 

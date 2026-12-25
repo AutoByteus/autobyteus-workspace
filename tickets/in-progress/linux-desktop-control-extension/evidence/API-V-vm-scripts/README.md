@@ -22,3 +22,16 @@ and reach only that machine, through QEMU's monitor socket and SSH on 127.0.0.1.
   `removed-state.sh` prints what Remove must leave behind; `p09.py` counts looks without a picture (runs in the guest).
 - The machine was left powered off. The Codex login link was removed: to run agents again, first
   `ln ~/.codex/auth.json /var/tmp/ab60-vm-round2/codex-login/auth.json`, and remove that link afterwards.
+
+## Round 4
+
+- The same machine. Setup was the released 1.5.21-beta.5 installed by its own installer, then the merged build put in
+  place of the managed install's AppImage (`install -m 0555 -o abdesk-1000 -g abdesk-1000`, app not running).
+- `catalog-r4.mjs <published dir> <fresh extensions clone> <published catalog.json> <out>`: the throwaway signed catalog.
+  Its public key goes in both `~/.config/systemd/user/org.gnome.Shell@ubuntu.service.d/` and
+  `~/.config/systemd/user.conf.d/`: an app opened from Files takes the second.
+- `fs-standin-autobyteus-file-server.py.txt`: stand-in for the unreleased file server (API-V09), served as a
+  `.tar.gz` with `SHA256SUMS` and named by `AUTOBYTEUS_FILE_SERVER_PROGRAM_URL`.
+- `../API-V-round4-build.sh.txt`: the build of the merged commit with build-only trust.
+- Codex writes token-like strings into `~/.codex/logs_*.sqlite` inside the machine: shred those files after agent runs,
+  and keep the machine's folder `0700`.
