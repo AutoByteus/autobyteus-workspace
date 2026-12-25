@@ -2,18 +2,18 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-001, Approved)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-001, commit 93a4b20382)
+- Reviewed Design Spec: `design-spec.md` (SR-002, commit 377399b8e9)
 - Supplemental Task Artifacts Reviewed: `ui/configuration-page-mock.png`, `probes/required-extension-state-probe.test.ts.txt`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-001
+- Relevant Solution Revision IDs: SR-001, SR-002
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-001
-- Current Review Round: 1
-- Trigger: handoff of SR-001
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: ARCH-REV-002
+- Current Review Round: 2
+- Trigger: handoff of SR-002, which answers AR-001 and AR-002
+- Prior Review Round Reviewed: ARCH-REV-001
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis: source at 1ef51a4a18 (v1.5.21-beta.8), opened at the lines the design cites
 
 ## Routing Classification Review
@@ -31,16 +31,16 @@
 - Scope guardrail: confirmed. The listing is FU-001
 - Every blocking finding cites a REQ, AC or UC: Yes
 - Remaining ambiguity: None that needs the user
-- Use cases missing: None. Two situations inside UC-002 are not carried: an extension that needs a newer AutoByteus (AR-001), and a desktop window that shows another node (AR-002)
+- Use cases missing: None
 
 | UC ID | Status | Alignment | Trigger and evidence | Spines | Review status | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-002 | New | Pass | Pass | Fail | Needs Correction | AR-001, AR-002 |
+| UC-002 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-004 | New | Pass | Pass | Fail | Needs Correction | AR-001, AR-002 |
-| UC-005 | New | Pass | Pass | Fail | Needs Correction | AR-001 |
-| UC-006 | New | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-004 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-005 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-006 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-007 | Passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | - |
 
@@ -48,8 +48,8 @@
 
 | Artifact | Purpose | Linked | Complete | Consistent | Status clear | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| Page picture | Pass | Pass | Pass | Pass | Pass | A new text of AR-001 needs no new layout |
-| State probe | Pass | Pass | Fail | Pass | Pass | It did not run an extension with a newer contract (AR-001) |
+| Page picture | Pass | Pass | Pass | Pass | Pass | Shows the new line |
+| State probe | Pass | Pass | Pass | Pass | Pass | Now runs a newer contract and a missing build apart |
 
 ## Task Design Health Assessment Verdict
 
@@ -57,17 +57,17 @@
 | --- | --- | --- |
 | Assessment present | Pass | Feature |
 | Root cause classification | Pass | The two small issues are real: the rule in `voice-input-availability.ts`, the scroll in `ExtensionsManager.vue` |
-| Refactor decision explicit | Pass | `isExtensionReady`, `joinNames` |
-| Decision supported | Pass | Both have two users after the change |
+| Refactor decision explicit | Pass | `isExtensionReady`, `joinNames`, `autobyteusUpdateLink` |
+| Decision supported | Pass | Each has two users after the change |
 
 ## Data Contract Verdict
 
 | Record / Message | Fields | Identity and lifecycle | Walked | Checked against real dependencies | Followed above | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `requiredExtensions` in `application.json` | Pass | Pass | Pass | Pass: both readers refuse unknown keys today, and the minimum AutoByteus version is computed from the SDK sources at the SDK release | Pass | Pass |
-| `ApplicationRequiredExtension` | Fail: `notAvailable` holds two answers | Pass | Fail | Fail: `newerAutoByteus` was not run | Pass | Fail: AR-001 |
+| `ApplicationRequiredExtension` | Pass | Pass | Pass | Pass: the designer ran every state on the real manager | Pass | Pass |
 
-The other rows of the state table are right for every item state in `extension-manager.ts` `itemOf`, also for a removal that runs, a failed install and a failed update.
+The state table is right for every item state in `extension-manager.ts` `itemOf`, also for a removal that runs, a failed install and a failed update.
 
 ## Persisted-Data Transition Verdict
 
@@ -97,6 +97,7 @@ The other rows of the state table are right for every item state in `extension-m
 | --- | --- | --- | --- | --- | --- |
 | Is an extension usable | Pass | Pass | Pass | Pass | - |
 | A page reads a host's list | Pass | Pass | N/A | Pass | Same shape as `computers.list()` |
+| Where "Update AutoByteus" leads | Pass | Pass | Pass | Pass | `pages/applications/index.vue:243`, moved, not copied |
 | Notice on the page | Pass | Pass | Pass | Pass | The readiness notice gates Enter |
 
 ## Ownership Overlap Verdict
@@ -105,7 +106,7 @@ The other rows of the state table are right for every item state in `extension-m
 | --- | --- | --- | --- | --- |
 | "Installed, on and ready" | `extension-item.ts` | One owner | Pass | - |
 | List in memory, else one fetch | `ComputerEngineRole`, the new service | Separate | Pass | One asks for a role's provider, the other for ids |
-| Why an extension is not available here | `extension-availability.ts` | - | Pass | The owner is right; the new service drops one of its reasons (AR-001) |
+| Why an extension is not available here | `extension-availability.ts` | - | Pass | The service keeps the one reason the user can solve apart |
 | What is missing for an application | Readiness, the new service | Separate | Pass | - |
 
 I searched the server and the web for another place that answers the new questions and found none.
@@ -138,7 +139,7 @@ The planned graph is explicit: Pass.
 | The three routes | Pass | Pass | Pass | Low | Pass: owner, phone, page token as for the other page reads |
 | `applicationClient.requiredExtensions.list()` | Pass | Pass | Pass | Low | Pass |
 | `ApplicationExtensionsHost` | Pass | Pass | Pass | Low | Pass |
-| Notice's `nodeName` (`null` on the desktop) | Fail | Fail: it decides the words "this computer" and whether there is a link | Pass | - | Fail: AR-002 |
+| Notice's `nodeName` and `linksToSettings` | Pass | Pass: words and links are two facts | Pass | Low | Pass |
 
 Empty indirection check: Pass.
 
@@ -156,7 +157,7 @@ Empty indirection check: Pass.
 
 | Structure | Extraction | Meaning per field | No redundancy | Verdict |
 | --- | --- | --- | --- | --- |
-| `ApplicationRequiredExtension` | Pass | Pass, except `state` (AR-001) | Pass | Pass |
+| `ApplicationRequiredExtension` | Pass | Pass | Pass | Pass |
 | `isExtensionReady`, `joinNames` | Pass | N/A | Pass | Pass |
 
 Derived consumers: `ApplicationBundle`, one consumer, named. One meaning per word: Pass.
@@ -172,7 +173,7 @@ Derived consumers: `ApplicationBundle`, one consumer, named. One meaning per wor
 
 ## Design Walk Verdict
 
-Pass, except for the two places scored in categories 2 and 7.
+Pass. Both cases of ARCH-REV-001 now go through: an extension that needs a newer AutoByteus, on the desktop, the phone and the application's page; and the window of another node, where the words name the node and the links stay in that window's Settings or Nodes.
 
 Walked without a problem: a wrong, empty and absent declaration in both readers; not installed → Settings → install → back; off; a failed install; an update that runs; offline before the first catalog; an unknown id; the standalone host; an older node without the route; a phone; Enter while something is missing; the links of UC-008.
 
@@ -187,11 +188,11 @@ ASM-001 holds by reading. The page's component is created again when its route i
 - Basis kind: Contract
 - Trigger: an extension is released with a new `contractVersion`. The catalog offers one version, so every AutoByteus that does not know that version cannot install it any more
 - Support evidence: DESIGN.md rule 9: "an AutoByteus shows an extension that needs a newer contract as 'Needs a newer AutoByteus'". The number is at 7 now (`SUPPORTED_CONTRACT_VERSIONS`)
-- Forward path: `unavailableReason` → `newerAutoByteus` → item `notAvailableHere` → the new service → `notAvailable` → "{{extension}} isn't available on this computer.", no link, no Check again
+- Forward path in SR-001: `unavailableReason` → `newerAutoByteus` → item `notAvailableHere` → the new service → `notAvailable` → "{{extension}} isn't available on this computer.", no link, no Check again
 - Coincidences: none beyond an AutoByteus that is not the newest
-- Established by reading, not run
+- Run by the designer's extended probe on the real manager
 - Reachability: Reachable
-- Response: AR-001
+- Response: AR-001, resolved in SR-002
 
 ### PRM-002 — The configuration page is shown in a desktop window of another node
 
@@ -200,9 +201,9 @@ ASM-001 holds by reading. The page's component is created again when its route i
 - Basis kind: User
 - Trigger: the user opens the window of another node (Nodes), for example one in Docker, and an application's page there
 - Support evidence: `windowNodeContextStore.isEmbeddedWindow`; Settings → Extensions says for such a window "Extensions of {node}", with its address instead of "this computer", and "Not available on this node" for a container
-- Forward path: the desktop panel passes `nodeName: null` → the texts for "this computer", while the status is the other node's
+- Forward path in SR-001: the desktop panel passes `nodeName: null` → the texts for "this computer", while the status is the other node's
 - Reachability: Reachable
-- Response: AR-002
+- Response: AR-002, resolved in SR-002
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -210,70 +211,48 @@ None.
 
 ## Review Decision
 
-**Fail** (Design Impact). The structure, the ownership and the dependencies pass, among them the three points the handoff asked about first: the separate service and routes, and the settings link, are right; the five states are right except for one case (AR-001).
+**Pass.** AR-001 and AR-002 are resolved.
 
 ## Findings
 
-### AR-001 — "Needs a newer AutoByteus" is told as "isn't available on this computer"
-
-- Type: Design Impact. Severity: Medium, category 2
-- Protects: REQ-002, AC-004, UC-002, UC-004, UC-005, UC-006
-- Scope: Within Approved Scope. It adds one case to the words of REQ-002 and AC-004
-- Problem: the state `notAvailable` holds "no version for this computer", which is final, and "needs a newer AutoByteus", which the user can solve by updating. The notice then says the extension isn't available on this computer, and offers nothing. DEC-003's own rule is that each state says what to do. The extension's card and `ComputerEngineRole` both say the right thing for the same item, so the user reads two different answers
-- It also reaches the application's own page. `state` is part of a public SDK, so a case that is missing now is harder to add once pages read it
-- Evidence: PRM-001
-- Required update: the answer must tell this case apart, for the notice and for the page, with its words on the desktop and on the phone, and what is offered with it (link, Check again). Name it in REQ-002, AC-004 and in the test of the state rule
-- Proportionate: one more state, or the reason beside `notAvailable`, and one text
-- Recipient: Solution Designer
-
-### AR-002 — In a window of another node the notice speaks of "this computer"
-
-- Type: Design Impact. Severity: Medium, category 7
-- Protects: REQ-002, AC-004, UC-002, UC-004
-- Scope: Within Approved Scope. Changes approved behavior: No
-- Problem: the notice gets `nodeName`, which is `null` on the desktop. It decides two things at once: the words, and whether there is a link. A desktop window can show another node, and then the words are wrong. Example: Computer Engine is installed on the user's computer, and he opens an application in the window of his Docker node. He reads "Computer Engine isn't available on this computer"
-- Evidence: PRM-002. Settings → Extensions already tells the two windows apart
-- Required update: pass the two facts apart: the node's name whenever the node is not this computer, and whether this screen has a link. The phone's texts "on {{node}}" can serve the window of another node, with the link. Name the case in AC-004
-- The readiness notice beside it has the same weakness today; that is existing behavior and not part of this finding. A line in `follow-ups.md` is enough
-- Proportionate: one more prop and the existing texts
-- Recipient: Solution Designer
+None.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | - |
-| 2 | Data Contract And Persisted Data | 8 | AR-001 |
+| 2 | Data Contract And Persisted Data | 10 | - |
 | 3 | Data-Flow Spines | 10 | - |
 | 4 | Boundary Encapsulation | 10 | - |
 | 5 | Ownership Overlap And Reuse | 10 | - |
 | 6 | Dependency Graph | 10 | - |
-| 7 | Interface Boundaries | 8 | AR-002 |
+| 7 | Interface Boundaries | 10 | - |
 | 8 | Shared Structures | 10 | - |
 | 9 | Owner-To-File Mapping | 10 | - |
 | 10 | Removal And Legacy | 10 | - |
 | 11 | Design Walk | 10 | - |
 
-Overall: 9.6
+Overall: 10
 
 ## Classification
 
-Design Impact
+N/A (Pass)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-- Suggestion: an entered application's page is kept while the user is in Settings, so an answer it read at its start is old when he comes back. The document for developers and the sample should read again when the part is used.
-- Suggestion: DS-003 says "once". Today the page scrolls again when the wanted extension becomes installed, which the first start on Windows uses (`WindowsSetup.vue`). Say whether the scroll after an install stays, since UC-008 promises no change.
+- For implementation: in another node's window the name comes from the node store and can be missing. It must not become `null` then, because `null` means "this computer". `ExtensionsManager.vue` falls back to "this node".
+- Nothing was rendered yet. The rendered checks named in the Guidance (both languages, phone width, a second node's window, the way back from Settings) are the proof for the words and links.
 - In a browser the link ends at "Extensions are managed in the AutoByteus desktop app". That is true and enough.
 - `list()` asks every installed extension for its status (RISK-001): it delays the notice only.
 
 ## Latest Authoritative Result
 
-- Review Decision: Fail
+- Review Decision: Pass
 - Material-Premise Gate: Pass
-- Score: 9.6/10; 2 = 8 (AR-001), 7 = 8 (AR-002). The average does not decide: every category must reach 9.5
-- Notes: the module graph was run; both findings were established by reading the code, nothing was rendered
+- Score: 10/10, every category 10
+- Notes: this round read the changed documents and the code behind the new link. The probe's result is the designer's; I read the probe and did not run it again
