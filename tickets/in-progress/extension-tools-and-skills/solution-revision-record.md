@@ -34,3 +34,10 @@
   E-21, U-02), evidence/module-graph-sr002.*, docs/design-cases.md (Case 71).
 - Classification unchanged: Large, High. Remaining: U-01; DEC-007 (the user's go).
 - Route: `/architecture_reviewer`, round 2.
+
+## SR-003 (2026-12-25): the user's go for the release
+- Trigger: the user, 2026-12-25: "this ticket needs beta release and also, I mean, needs both release, right? Release for both", after he was asked for it twice.
+- Changed: requirements-doc.md DEC-007 and Readiness Check, solution-handoff.md. Intended behavior and design unchanged; no
+  review needed. ARCH-REV-002 (`Pass` on SR-002) stands.
+- Effect: delivery merges and publishes after validation without asking again: AutoByteus beta, Desktop Control, catalog
+  entry, Computer Use Operator (REQ-010).
