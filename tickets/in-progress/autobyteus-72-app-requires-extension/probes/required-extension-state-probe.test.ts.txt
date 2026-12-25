@@ -1,0 +1,49 @@
+import fs from "node:fs/promises"; import os from "node:os"; import path from "node:path";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { readExtensionCatalogSource } from "../../../src/extensions/catalog/extension-catalog-source.js";
+import type { ExtensionItem, ExtensionList } from "../../../src/extensions/domain/extension-item.js";
+import { CATALOG_URL, describeTestExtension, TEST_PLATFORM, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
+
+// The proposed rule (autobyteus-72 data contract).
+const stateOf = (item: ExtensionItem | undefined, list: ExtensionList) => {
+  if (!item) return list.catalog === "verified" ? "notAvailable" : "notInstalled";
+  if (item.state === "notAvailableHere") return "notAvailable";
+  if (item.state === "notInstalled") return "notInstalled";
+  if (item.state !== "installed") return "notReady";
+  if (!item.enabled) return "off";
+  return item.ready ? "ready" : "notReady";
+};
+const required = async (m: { list(o: { refreshCatalog: boolean }): Promise<ExtensionList> }, ids: string[]) => {
+  let list = await m.list({ refreshCatalog: false });
+  if (ids.some((id) => !list.extensions.some((i) => i.id === id))) list = await m.list({ refreshCatalog: true });
+  return ids.map((id) => { const item = list.extensions.find((i) => i.id === id);
+    const names = Object.fromEntries(Object.entries(item?.translations ?? {}).map(([l, t]) => [l, t.name]));
+    return { id, name: item?.name ?? id, nameTranslations: Object.keys(names).length ? names : null, state: stateOf(item, list) }; });
+};
+let root: string; beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), "probe-72-")); });
+afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
+
+it("real public catalog, list only", async () => {
+  const build = (platform: string, container = false, f: typeof fetch = fetch) => composeExtensions({ dataDir: root, platform, isDesktopNode: true, runsInContainer: container, catalogSource: readExtensionCatalogSource(), fetch: f });
+  for (const [label, m] of [["linux-x64", build("linux-x64")], ["darwin-x64", build("darwin-x64")], ["container", build("linux-x64", true)],
+    ["offline", build("linux-x64", false, (async () => { throw new Error("offline"); }) as never)]] as const) {
+    console.log(label, JSON.stringify(await required(m, ["computer-engine", "no-such-extension"])));
+    await m.stopAll();
+  }
+}, 60_000);
+
+it("test extension: installed states", async () => {
+  const web = new TestWeb(); const pub = new TestCatalogPublisher(web); const { "publicKeyPem": publicKeyPem } = pub;
+  pub.publishCatalog([await pub.publishPackage(describeTestExtension())]);
+  (globalThis as any).__extensionTest = {};
+  const m = composeExtensions({ dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true, catalogSource: { url: CATALOG_URL, publicKeyPem }, fetch: web.fetch });
+  const s = async () => (await required(m, ["hello"]))[0]!.state; const seen: string[] = [await s()];
+  await m.install("hello"); const during = await s(); 
+  for (let i = 0; i < 200 && !["off", "ready"].includes(await s()); i++) await new Promise((r) => setTimeout(r, 10));
+  seen.push(during, await s()); console.log("item", JSON.stringify((await m.list({ refreshCatalog: false })).extensions[0]));
+  await m.setEnabled("hello", false); seen.push("setEnabled(false)", await s()); await m.setEnabled("hello", true);
+  for (let i = 0; i < 200 && (await s()) !== "ready"; i++) await new Promise((r) => setTimeout(r, 10));
+  seen.push("setEnabled(true)", await s()); await m.remove("hello", {} as never).catch((e) => seen.push(String(e))); seen.push("removed", await s());
+  console.log(seen.join(" -> ")); await m.stopAll(); expect(seen.length).toBeGreaterThan(3);
+}, 30_000);
