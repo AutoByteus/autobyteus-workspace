@@ -10,7 +10,8 @@ check of the published parts. No stable release.
 
 - Release guides: `RELEASE.md` of this repository (as on `origin/personal` `250b265b04`), `RELEASE.md` of
   `AutoByteus/autobyteus-extensions` (`e971730`), and its `README.md` "Releasing".
-- Deviations from the guides: see "Release / Publication / Deployment".
+- Deviations from the guides: one. The beta's action steps were added to its notes while the iOS upload was still
+  waiting for a runner, not after all four workflows had succeeded. The iOS workflow does not write to the release.
 - Guide change in this ticket: new section "AutoByteus VPN program" in `RELEASE.md`.
 
 ## Handoff Summary
@@ -71,7 +72,7 @@ review entries, one new edge inside an existing group (`utils/phoneAccess/ownNet
 | AC-006 | API-22 r2 log | update accepted 16 s after the move, answering again 21 s after | Proven (test name server) |
 | AC-007 | API-17 | lab only | User Check |
 | AC-010 | API-31 log, API-33 picture | one press one code; "studio-server is on your VPN", one tap | Proven on the emulator; User Check on his phone |
-| AC-013 | — | — | checked after publishing (below) |
+| AC-013 | `evidence/DLV-*` (section 6 below) | the released signed app and a clean server, from the public catalog, package and program, no override | Proven, with section 6's limits |
 | AC-014 | API-27 and API-28 pictures | no Start, the sentence; VPN block above the WSL card | Proven with a node told it is in the Windows app; real PC: Accepted Risk (DEC-012) |
 | AC-015 | API-24 r2 pictures | the Mac sentence in the port note from Start; macOS's own question; refused, then joined after Allow | Proven |
 | AC-016 | API-32 r2 log | a wrong name: back over the old address in seconds, also after a restart and with a new port | Proven (lab router) |
@@ -102,20 +103,57 @@ review entries, one new edge inside an existing group (`utils/phoneAccess/ownNet
 ## Version / Tag / Release Commit
 
 - VPN program: `vpn-v0.1.0` at `316b242` (`AutoByteus/autobyteus-tailscale`).
-- AutoByteus beta and the extension package: pending.
+- AutoByteus beta: `v1.5.21-beta.7`, release commit `7a89634bf0`.
+- Extension package: `private-network-autobyteus-v1.0.0` at `c368313` (`AutoByteus/autobyteus-extensions`).
+- Catalog: released from `3dc7559`.
 
 ## Repository Finalization
 
 - Bootstrap context source: the ticket's investigation notes and design spec ("Release order").
 - **Program** (`AutoByteus/autobyteus-tailscale`): ticket branch `316b242` pushed to `main` by fast-forward
   (`c0ab487..316b242`). `Completed`.
-- **Extensions** (`AutoByteus/autobyteus-extensions`): pins committed on the ticket branch (`1a5c8b4`), gitleaks over
-  `origin/main..HEAD` clean, ticket branch pushed, merged `--no-ff` off fresh `main` (`c368313`, parents `e971730` and
-  `1a5c8b4`, tree equal to the ticket branch), pushed to `main`. `Completed`.
-- **Workspace**: pending.
-- Commit identity: delivery commits are `Delivery Engineer <delivery-engineer@localhost>`. Commits the other roles made
-  carry this computer's default git address, as earlier work on these repositories does (a fact already recorded for
-  the user to decide, `autobyteus-944`'s `FU-001`); history was not rewritten.
+- **Extensions** (`AutoByteus/autobyteus-extensions`): pins `1a5c8b4` merged `--no-ff` into `main` as `c368313`; catalog
+  entry `a27ef15` merged `--no-ff` as `3dc7559`. Each merge off a freshly fetched `main`, tree equal to the ticket
+  branch, gitleaks over `origin/main..HEAD` clean before each push. `Completed`.
+- **Workspace** (`AutoByteus/autobyteus-workspace`): ticket branch pushed (`a13a44adc3`), merged `--no-ff` into fresh
+  `origin/personal` `a03b3c7ab9` as `17cc2d2746`, release commit `7a89634bf0`, pushed to `personal`, then the tag.
+  These records follow in a later commit on `personal`. `Completed`.
+- Commit identity: delivery commits and tags are `Delivery Engineer <delivery-engineer@localhost>`. Commits the other
+  roles made carry this computer's default git address, as earlier work on these repositories does (a fact already
+  recorded for the user to decide, `autobyteus-944`'s `FU-001`); history was not rewritten.
+
+## Checks Before Tagging
+
+On the merged state: licensing and artifact hygiene exit 0; secret gate `v1.5.21-beta.6..HEAD` PASS (98 commits);
+release-trust check passed; Extensions catalog key and assets present. The release smoke ran on `ba0d244d14`; the tagged
+merge `17cc2d2746` differs from it only under `tickets/` (checked by diff).
+
+```
+Release smoke check
+runtime     scenario                                      result
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    ba0d244d14853090479de3306a1383660392f8bd
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 107s, antigravity 19s, autobyteus 9s, grok-versions 333s
+result    PASS
+```
+
+The separate signed-in Grok 2.0.25 turn passed. Grok plan use stayed within 80% and on-demand use did not change.
 
 ## Release / Publication / Deployment
 
@@ -136,18 +174,88 @@ Clean clone of `1a5c8b4`: `npm test` 194 pass, 0 fail; `scripts/pack.mjs private
 (`a stop during a start cancels it`, the known intermittent `FU-004`, not this ticket's code); its file then passed
 86 of 86.
 
-### 3 onwards — AutoByteus beta, package, catalog, published checks
+### 3. Contract number — `Completed`
 
-Pending.
+`SUPPORTED_CONTRACT_VERSIONS` on `origin/personal` `a03b3c7ab9`, read right before the merge: 1 to 5. Ours adds 6.
+
+### 4. AutoByteus beta `v1.5.21-beta.7` — partial: the iOS upload is waiting
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 51697565039 | success |
+| Android APK Release | 51697565213 | success |
+| Server Docker Release | 51697565152 | success |
+| iOS App Store Connect Release | 51697565123 | not done: attempt 4 queued |
+| Docker launcher access code (Windows), on the `personal` push | 51697559337 | success |
+
+The ticket-branch push also ran "Application SDK Release" (51697554200): its verification only, nothing published.
+
+iOS failures, both the platform's, triaged from the logs before each rerun of the failed job:
+- Attempt 1: `DemoUITests.testTheDemoOpensATeamAMemberAndAnOrg`, `Failed to terminate org.autobyteus.mobile` at
+  `DemoUITests.swift:140` (the simulator; the same line failed the same way on `beta.5`). The build and 106 unit tests
+  had passed; nothing was archived or uploaded.
+- Attempt 2: "The job was not acquired by Runner of type hosted even after multiple attempts", 0 steps.
+- Attempt 3: the build and tests passed; the archive and upload job got no `xcode-27` runner in 15 minutes and was
+  cancelled with the same message, 0 steps. GitHub's status page showed no incident. Attempt 4 is queued.
+
+Published: 30 assets (as `beta.6`), prerelease, `latest*.yml` newer than the server packages, "Latest" still `v1.5.20`;
+Docker `autobyteus/autobyteus-server:1.5.21-beta.7` and `:beta` are one image (`sha256:d08461c0020a`, amd64 and arm64),
+`:latest` unchanged. The beta's notes begin with "What you need to do" from `beta-actions.md` (this ticket's section;
+`autobyteus-834`'s went out with `beta.4`); one of two identical `Full Changelog` lines was dropped.
+
+### 5. Package, catalog entry, catalog — `Completed`
+
+- "Release an extension" run 51699214401, success. Downloaded anonymously: SHA-256
+  `f12f56ce4e3d70135c6e4e9a4a1030f220d665c15ec17cfa6e4fd5d373c9e99c`, files equal to the tagged source, no placeholder.
+- Rehearsal before the listing (the public catalog plus the new entry, signed with a throwaway key): the last stable
+  server `1.5.20` shows the entry as needing a newer AutoByteus; the released beta server installed it, started the VPN
+  and was joined by the released signed Mac app.
+- `scripts/check-catalog.mjs` passed for all six entries. "Release the catalog" run 51703344063, success. The public
+  list and signature, fetched anonymously, equal `main` byte for byte and verify with the repository's key and the key
+  built into `v1.5.21-beta.7`. The five other entries are unchanged.
+
+### 6. The published parts (`AC-013`) — `Completed`
+
+Test machines of delivery's own, deleted afterwards; no catalog or program override.
+
+- **Released app** (signed, notarized `arm64` disk image of `beta.7`, macOS 26.6 virtual machine): Settings →
+  Extensions offers AutoByteus VPN 1.0.0; Install reads "Not set up"; Start shows "On, The VPN runs on this computer"
+  with program 0.1.0 listening; Remove stops it; after a new Install it joined the server below.
+- **Clean server** (Ubuntu 24.04 with Docker): the page's command with `--tag beta` pulled `beta.7`, started the node
+  and the VPN, and printed the join code, the access code for `10.94.0.1:8000` and the UDP port. With both codes the
+  Mac joined and added the server as a controlled node ("Server 1.5.21-beta.7").
+- Limits: the two machines cannot reach each other or a router, so for the join the command ran a second time with its
+  own `--address` and `--port` pointing at a relay between them. "As printed" without `--tag beta` holds only from the
+  stable release on (design, "Release order"). The test Mac has System Integrity Protection and the firewall off, so
+  macOS's incoming-connection question was not met here (`AC-015` covers it).
+- Evidence: `evidence/DLV-server-command.txt`, `DLV-mac-public-install-card.png`, `DLV-mac-public-start-on.png`,
+  `DLV-mac-found-on-your-vpn.png` (rehearsal), `DLV-mac-server-added-over-vpn.png`.
+
+### 7 and 8. The user's trial and the stable release — not done, his to decide
+
+`AC-007` and `AC-010` on his phone, `AC-012` on his server, each step with his yes. Stable only on his word.
 
 ## Post-Finalization Cleanup
 
-Pending.
+- Program and extensions repositories: ticket worktrees and their folders removed; local and remote ticket branches
+  deleted.
+- Workspace: the ticket worktree removed (only ignored dependency, build and test outputs were left in it); local
+  branches `codex/autobyteus-945-vpn-server` and `finalize/autobyteus-945-vpn-server` and the remote ticket branch
+  deleted, all merged into `personal`.
+- Delivery's test machines (`dlv945-mac`, `dlv945-linux`) and relay removed; other machines untouched. Delivery's
+  scratch files and the record worktree go once this record is pushed.
+
+## User's Checkouts
+
+- VPN program (`autobyteus-network`), `main`: `c0ab487` to `316b242`.
+- `autobyteus-extensions`, `main`: `e971730` to `3dc7559`.
+- `autobyteus-workspace-superrepo`, `personal`: `a03b3c7ab9` to `7a89634bf0`, and again after this record is pushed (the
+  commit is in the terminal message). Its uncommitted changes are unchanged.
 
 ## Release Notes Summary
 
-- Release notes artifact: `release-notes.md` (for the stable release); `beta-actions.md` ("What you need to do" for the
-  beta's notes)
+- Release notes artifact: `release-notes.md` (for the stable release); `beta-actions.md` ("What you need to do", added
+  to `v1.5.21-beta.7`'s notes)
 - Release notes status: `Updated`
 
 ## Environment Or Persisted-Data Transition Notes
@@ -165,8 +273,8 @@ app-data migration is in this ticket's change. Published tags are never moved.
 ## Final Status
 
 - Verification complete: `Yes` (user-only checks open, above)
-- Repository finalization complete: `No`
-- Applicable release/deployment/rollout complete or not required: `No`
-- Applicable safe cleanup complete or not required: `No`
-- Unresolved blocker: `None`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `No` (the iOS upload to TestFlight)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: GitHub has not yet given the iOS upload job a runner
 - Successful terminal package eligible for return: `No`

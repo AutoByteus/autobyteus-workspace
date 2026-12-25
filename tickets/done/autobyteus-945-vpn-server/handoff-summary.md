@@ -7,7 +7,8 @@
 - Validated code: workspace `9040f2c0ea` (branch head `fcc4a04f74`), program `316b242`, extensions `209cd1f`
 - Integrated: workspace `83958f1eb6` (with `origin/personal` `250b265b04`), extensions `72fe959` (with `origin/main`
   `e971730`), program `316b242` (its `main` had not moved)
-- Release outcomes (versions, runs, checks): see `release-deployment-report.md`
+- Released: VPN program `vpn-v0.1.0`; AutoByteus beta `v1.5.21-beta.7`; package `private-network-autobyteus` 1.0.0,
+  its catalog entry and the catalog. The iOS upload to TestFlight is not done yet. No stable release. Runs and checks: `release-deployment-report.md`
 
 ## What Changes For A User
 
@@ -18,14 +19,20 @@
 
 ## Evidence Judgement
 
-The evidence proves the change (release/deployment report, "Verification"). Not proven before release: `AC-013` (the
-published parts; delivery's check). Only the user can check: `AC-007` and `AC-010` on his own phone, and `AC-012` on his
+The evidence proves the change (release/deployment report, "Verification"). `AC-013` (the published parts) delivery
+checked after publishing: the released Mac app and a clean server. Only the user can check: `AC-007` and `AC-010` on his own phone, and `AC-012` on his
 own server. Accepted unverified: a real Windows PC (`DEC-012`, `SR-012`).
 
 ## Known Limits
 
-No real Windows PC, iPhone, home router, domain provider or Intel Mac was tried, and no signed release build before the
-release itself.
+No real Windows PC, iPhone, home router, domain provider or Intel Mac was tried. The signed release build was tried only
+after its release, on a test Mac with System Integrity Protection and the firewall off.
+
+## Open, His To Decide
+
+- Trying the beta on his own phone and server, each step with his yes. On a server the command needs `--tag beta`.
+- The stable release, only on his word. Its notes must cover every ticket since `v1.5.20`, including
+  `autobyteus-834`'s action step, not only this ticket's.
 
 ## Follow-ups
 
