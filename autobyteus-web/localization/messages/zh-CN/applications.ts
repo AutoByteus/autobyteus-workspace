@@ -74,6 +74,8 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': '智能体',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': '团队',
+  // autobyteus-86: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。',
   'applications.fullMode.running': '运行中',
   'applications.microphoneNotice.on': '麦克风正在使用：{{name}}',
   'applications.microphoneNotice.cancel': '取消',

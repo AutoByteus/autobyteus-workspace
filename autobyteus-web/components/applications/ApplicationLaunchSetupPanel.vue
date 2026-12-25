@@ -53,6 +53,11 @@
         <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
         <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
 
+        <!-- autobyteus-86: always here, once: saved settings reach new conversations; existing ones keep theirs. -->
+        <p data-testid="application-new-conversations-note" class="text-sm text-slate-500">
+          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote') }}
+        </p>
+
         <article
           v-for="view in configurationViews"
           :key="view.slot.slotKey"
@@ -97,14 +102,6 @@
                 {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.cancelChanges') }}
               </button>
             </template>
-            <!-- Solution Designer review, change 1: while the application runs, Save says when changes take effect. -->
-            <p
-              v-if="runningNote && (isSlotDirty(view) || isSaving(view.slot.slotKey))"
-              data-testid="application-running-changes-note"
-              class="basis-full text-sm text-slate-500"
-            >
-              {{ runningNote }}
-            </p>
             <p v-if="saveMessages[view.slot.slotKey]" class="text-sm text-emerald-700">
               {{ saveMessages[view.slot.slotKey] }}
             </p>
@@ -160,8 +157,9 @@ const { t: $t } = useLocalization()
 const runningApplications = useRunningApplicationsStore()
 const applicationCatalog = useApplicationStore()
 /**
- * Solution Designer review, change 1: an application reads its agent setup and settings each time it starts new work,
- * so changes saved while it runs apply to its new work; agents already working keep theirs. Shown by Save, only then.
+ * Solution Designer review, change 1: an application reads its settings each time it starts new work, so settings saved
+ * while it runs apply to its new work. Shown by the Settings' Save, only then. Agents and teams have their own sentence
+ * above them (autobyteus-86): a conversation that goes on is not new work.
  */
 const applicationName = computed(() => applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? '')
 const nodes = useNodeStore()

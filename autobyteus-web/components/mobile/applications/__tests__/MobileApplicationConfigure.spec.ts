@@ -217,6 +217,48 @@ describe('MobileApplicationConfigure', () => {
     expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
   });
 
+  it('says once, above the first agent or team and below the notice, which conversations the settings reach, in every state (autobyteus-86)', async () => {
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    mocks.setup.configurationViews = [writerView, { ...writerView, slot: { ...writerView.slot, slotKey: 'helper' }, resourceName: 'Week Helper' }];
+    mocks.setup.drafts.helper = { ...mocks.setup.drafts.writer };
+    mocks.setup.notice = { title: 'Week Planner can’t run yet', problems: [], effect: '', fixes: [], entryReason: '' };
+    const wrapper = mountConfigure();
+    await flushPromises();
+    const order = () => [...wrapper.get('[data-testid="mobile-application-configure-scroll"]').element.querySelectorAll('[data-testid]')]
+      .map((element) => element.getAttribute('data-testid')!)
+      .filter((id) => ['mobile-application-readiness-notice', 'mobile-application-new-conversations-note', 'mobile-application-slot-writer', 'mobile-application-slot-helper'].includes(id));
+    const expected = ['mobile-application-readiness-notice', 'mobile-application-new-conversations-note', 'mobile-application-slot-writer', 'mobile-application-slot-helper'];
+    const sentence = () => wrapper.get('[data-testid="mobile-application-new-conversations-note"]').text();
+
+    // Untouched.
+    expect(order()).toEqual(expected);
+    expect(sentence()).toBe('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote');
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
+
+    // Only an agent changed while the application runs: Save, and no note about new work.
+    mocks.setup.isSlotDirty = vi.fn(() => true);
+    await wrapper.get('[data-testid="mobile-application-folder-path-writer"]').setValue('/Users/you/plans');
+    await wrapper.get('[data-testid="mobile-application-folder-open-writer"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-application-configure-running-note"]').exists()).toBe(false);
+    expect(order()).toEqual(expected);
+
+    // A Settings field changed too: the note is back, for that field.
+    mocks.setup.configuration.dirty = true;
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-configure-running-note"]').text()).toBe('applications.fullMode.changesApplyNote:Week Planner');
+    expect(order()).toEqual(expected);
+  });
+
+  it('shows no sentence when Configure lists no agent or team (autobyteus-86)', async () => {
+    mocks.setup.configurationViews = [];
+    const wrapper = mountConfigure();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-settings"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-application-new-conversations-note"]').exists()).toBe(false);
+  });
+
   it('puts the required-extensions notice first, told the node\'s name and no link, whatever the setup\'s state (autobyteus-72)', () => {
     mocks.setup.loading = true;
     mocks.setup.configurationViews = [];

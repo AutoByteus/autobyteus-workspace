@@ -235,6 +235,12 @@ Save and Cancel appear only with unsaved changes; Reset to defaults only when sa
 card, or Settings) has unsaved changes, its Save/Cancel row stays at the bottom of the view (CSS sticky inside that part,
 on the page and in the Configure panel). Why the application cannot run shows in one plain notice (below).
 
+Above the first agent or team, below that notice, one sentence always says which conversations their settings reach
+(autobyteus-86): new conversations start with the model and folder set here, the ones already there keep theirs, and a
+chat that shows its model at the top lets the user change it there. It shows once, whether or not the application runs or
+anything is unsaved, and not when Configure lists no agent or team. The note "Changes apply to <app>'s new work…" is
+for the application's own Settings only: it shows by their Save while the application runs.
+
 The agent or team is the one the app's package names (`slot.defaultExecutionResourceRef`); there is no chooser, no
 "use another agent" and no preview. `ApplicationExecutionResourceSlotEditor.vue` shows its name with its initials, then:
 
@@ -546,7 +552,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
   a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
   New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
-  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`).
+  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`). Above the agents and teams it shows the desktop's sentence about
+  new and existing conversations; its Save bar adds the new-work note only when a Settings field changed while the
+  application runs (autobyteus-86).
 - **Node restart and stop from the computer.** The running list's frame carries `nodeInstanceId`; a new value means the node
   restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
   stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
