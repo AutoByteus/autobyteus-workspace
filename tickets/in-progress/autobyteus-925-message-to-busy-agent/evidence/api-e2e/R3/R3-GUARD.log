@@ -33,3 +33,8 @@ $ pnpm check:module-cycles --ticket
 result: no new reciprocal folder pair (exit 0)
 review: 1 finding(s) above need a recorded disposition; they do not change the exit status
 exit 0
+
+$ bash scripts/check_secrets.sh origin/personal..HEAD   (at 09214c25d9, after the round's commit)
+secret gate: scanning 49 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
