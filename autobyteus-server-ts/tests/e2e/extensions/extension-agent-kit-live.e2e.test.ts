@@ -285,6 +285,8 @@ for (const runtime of RUNTIMES) {
           calls: fs.existsSync(kit.callLog) ? fs.readFileSync(kit.callLog, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [] }, null, 2)
           .replaceAll(root, "<TEST_ROOT>"));
       }
+      // Gracefully first: the node closes its runtime processes, which otherwise write into CODEX_HOME after it is removed.
+      await studio?.stop().catch(() => undefined);
       await disposeHarness();
       await publisher.stop();
       if (root) fs.rmSync(root, { recursive: true, force: true });
