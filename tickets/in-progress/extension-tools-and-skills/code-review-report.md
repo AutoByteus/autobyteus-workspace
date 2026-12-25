@@ -14,18 +14,19 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002 (Pass, 9.9)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001 to IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 3
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence: `git diff 84cda10966 a840eca9a6` changes one web helper, its two callers, tests, one document and
-  ticket documents. Server source, `X` (`899aae1`) and `A` (`da1411d`) are unchanged. All other results are carried from
-  CRR-001.
-- Trigger: re-review request of the implementation engineer, IR-002 (CR-001, CR-002)
-- Prior Review Round Reviewed: 1 (CRR-001, `Fail`)
-- Latest Authoritative Round: 2
-- Failure-origin and delivery fields: `N/A`
+- Review Scope Evidence: the base merge only: `git show --remerge-diff ce3703047b` and `928e1d75bd`. The ticket's own change is
+  the same before and after it: equal patch IDs for `S`; in `W` the same lines, with moved context in `docs/chat.md`.
+  `X` (`899aae1`) is unchanged; `A` gained one sentence (`d9fab51`, read in CRR-003). Everything else is carried from CRR-002.
+- Trigger: re-review request of the implementation engineer, IR-004
+- Prior Review Round Reviewed: 2 (CRR-002, `Pass`)
+- Latest Authoritative Round: 3
+- Delivery Revision Record Reviewed: `delivery-revision-record.md`, by ID; Relevant Delivery Revision IDs: DR-001
+- Failure-origin fields: `N/A`
 
 Paths: `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`, `X` = the extensions repository, `A` = the agents
 repository, `T` = this folder.
@@ -43,10 +44,9 @@ repository, `T` = this folder.
 - Changed implementation and behavior reviewed: extension contract 8 (declared tools, skills in the package), agent kits
   and tool gateway, both tool routes, live updates and notices, personal settings, the web pages, the removal of
   Desktop Control from AutoByteus, Desktop Control 2.0.0, the Computer Use Operator.
-- Files / areas reviewed: round 2: the whole delta `84cda10966..a840eca9a6`. Round 1: all changed production files of core `5e77d09f71..6e3e7c96ec`, `X` `3fead52..899aae1`,
+- Files / areas reviewed: round 3: the hand-made merge resolution and what the base changed around this ticket's code. Round 2: the whole delta `84cda10966..a840eca9a6`. Round 1: all changed production files of core `5e77d09f71..6e3e7c96ec`, `X` `3fead52..899aae1`,
   `A` `48ab026..da1411d`; changed documents and tests.
-- Explicit exclusions: no recorded check was run again. The 42 newer commits on `origin/personal` are not merged and
-  not reviewed.
+- Explicit exclusions: no recorded check was run again. The merged base was reviewed in its own tickets.
 
 ## Use Cases And Behavior Basis
 
@@ -67,6 +67,16 @@ repository, `T` = this folder.
 | UC-006 | Confirmed | `EXTENSIONS` as a third list of personal settings, with reset and package-edit capture | — |
 | UC-007 | Confirmed | Names, descriptions, limits and defaults of the six tools compared between the removed core contract and `X/desktop-control/extension.json`: equal. The operator ticks the extension | — |
 | UC-008 | Confirmed | MCP catalog (`agent-tool-mcp-catalog.ts:173`) and native composer add none for an application run; the gateway refuses by the run lookup | — |
+
+### The base merge (round 3)
+
+- By hand: one import block in `skill-update-notice-service.integration.test.ts` (both imports kept) and
+  `docs/design-cases.md` (this ticket's Cases 70 and 71 are now 78 and 79; no number is used twice, no product document
+  refers to the old ones). The second merge, `928e1d75bd`, had no conflict; outside ticket folders it changes one version number.
+- Where the sides meet in code: both notice services now count a notice whose turn was stopped before delivery as not
+  heard. An extension's tools and skills use the same path, so the agent hears it with its next message. Right for this change too.
+- The base adds no other place that builds a run's tools or skills, so nothing bypasses `extensionIds`.
+- The rerun plan covers the four places the sides meet (IMP-01, IMP-02, IMP-07, IMP-16, IMP-22 to IMP-24), all passed.
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -174,7 +184,7 @@ New or reclassified: None.
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall 10. Pass bar 9.2 in every category: met. Categories 1 and 11 scored again; the others carried from CRR-001.
+Overall 10. Pass bar 9.2 in every category: met. All scores carried from CRR-002; the merge changes none. The file cycle is now 436 → 437 on the merged base, the accepted C-E.
 
 ## Findings
 
@@ -194,11 +204,9 @@ None open. CR-001 and CR-002 are resolved; the evidence is in `code-review-revis
 
 ## Residual Risks
 
-- For API/E2E: AC-002 with the real Claude and Codex, which no check has touched. AC-004 with an extension that is on
-  over the restart: the new journey restarts the node only while it is off.
-- For API/E2E and delivery: the changed words of argument refusals (C-C); AC-012 with the published beta; macOS,
-  Windows and the packaged app were not tried.
-- The base moved by 42 commits. A trial merge conflicts only in `docs/design-cases.md`.
+- For API/E2E: its results (API-REV-001) ran before the merge. The base changed the Claude session, the input path of every
+  run, a native turn's tool phase, and the ACP, Antigravity and Grok backends. The built-server journey passed again after it (IMP-22).
+- For delivery: AC-012 with the published beta. macOS, Windows, the packaged app and a physical desktop were not tried.
 - DEC-007 stays: release the AutoByteus beta and Desktop Control with the operator, in REQ-010's order, once all
   validation has passed, without asking again.
 

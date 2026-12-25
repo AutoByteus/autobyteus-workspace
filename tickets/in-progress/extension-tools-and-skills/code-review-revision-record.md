@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-001 | N/A | `Fail` | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation review, round 2 / IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
 | CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review / API-REV-001 | `Pass` (CRR-002) | `Pass` | None |
+| CRR-004 | `code-review-report.md` | Implementation review, round 3 / IR-004, base merge | `Pass` (CRR-002) | `Pass` | None |
 
 ## Revision Entries
 
@@ -91,3 +92,29 @@ None.
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-012 after the release; macOS, Windows, the packaged app and a physical desktop not tried
+
+### CRR-004 — The base merge
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, IR-004
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: source review `Pass`, 10 (CRR-002); test-code review `Pass` (CRR-003)
+- Current authoritative result: `Pass`, 10
+- What changed in the review result and why: nothing. The merge resolved two conflicts, an import block and the numbers of
+  two design cases; the ticket's own change is the same before and after it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: API/E2E's results predate the merge
