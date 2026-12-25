@@ -1,0 +1,4 @@
+# API-01: desktop names, role and classes left in the node (4027fd4a92)
+$ git grep -niE "view_desktop|_on_desktop|desktop[-_]?control|DesktopControl|DesktopInput|press_keys" -- autobyteus-server-ts/src autobyteus-ts/src autobyteus-web (without tests, docs, node_modules)
+autobyteus-server-ts/src/extensions/domain/extension-description.ts:23: * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
+exit=0  lines=1

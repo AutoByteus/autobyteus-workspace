@@ -107,12 +107,22 @@ export const testSkillFiles = (name: string, description = `How to use ${name}.`
 
 /**
  * The steerable part with a handler for each name. A call answers with the tool, the part's version, the run and the
- * arguments as text; `text: "refuse"` answers with a refusal. Each call is recorded in `calls`.
+ * arguments as text; `text: "refuse"` answers with a refusal. Each call is recorded in `calls`. `text: "hold:<path>"`
+ * keeps the call open: it writes `<path>.started` and answers once `<path>.release` exists (for a test whose node is
+ * another process).
  */
 export const agentToolServerPart = (version: string, toolNames: readonly string[]): string =>
   `${steerableServerPart(version).replace("export default {", "const part = {")}
 part.agentTools = Object.fromEntries(${JSON.stringify(toolNames)}.map((name) => [name, async (ctx, { run, arguments: input }) => {
   steer(ctx).calls.push("tool " + name);
+  if (input.text?.startsWith("hold:")) {
+    const gate = input.text.slice("hold:".length);
+    await fs.writeFile(gate + ".started", "");
+    for (let tries = 0; tries < 600; tries += 1) {
+      if (await fs.access(gate + ".release").then(() => true, () => false)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
   if (input.text === "refuse") {
     return { content: [{ type: "text", text: "Refused by ${version}." }], isError: true, structuredContent: { reason: "stopped" } };
   }

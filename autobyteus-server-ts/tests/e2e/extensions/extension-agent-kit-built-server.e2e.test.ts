@@ -10,7 +10,12 @@
  * - EAK-03 an update answers with the new version and announces the changed skill;
  * - EAK-04 untick takes both away and says so; a new tick gives them back;
  * - EAK-05 off takes both away; after a restart of the node the tick is still there, and on brings them back;
- * - EAK-06 remove takes both away and keeps the tick.
+ * - EAK-06 remove takes both away and keeps the tick;
+ * - EAK-07 a restart while the extension is on: restored runs keep tool and skill and are told nothing, on both routes;
+ * - EAK-08 a restart while a run is mid-turn: the same;
+ * - EAK-09 tick, untick, off, update and remove while a run is busy: the same turn already sees the change;
+ * - EAK-10 off while a call of the tool is running: the turn ends and the next call is refused;
+ * - EAK-11 team members: only the ticked member has the tool, and it hears of changes.
  *
  * The cases run on one node, in this order. No credentials.
  * Prerequisite: `pnpm -C autobyteus-server-ts build`.
@@ -59,7 +64,15 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T | 
 
 type ModelRequest = { messages: Json[]; toolResults: string[] };
 type ToolCall = { name: string; args: Json };
-type Step = (request: ModelRequest) => { call?: ToolCall };
+/** `hold` keeps the model's answer back until it resolves: the run stays busy meanwhile. */
+type Step = (request: ModelRequest) => { call?: ToolCall; hold?: Promise<unknown> };
+const gate = () => {
+  let release!: () => void;
+  let arrive!: () => void;
+  const released = new Promise<void>((resolve) => { release = resolve; });
+  const arrived = new Promise<void>((resolve) => { arrive = resolve; });
+  return { released, arrived, release, arrive };
+};
 const textOf = (content: unknown): string => typeof content === "string" ? content
   : Array.isArray(content) ? content.map((part) => typeof part?.text === "string" ? part.text : "").join("\n") : JSON.stringify(content ?? "");
 
@@ -97,7 +110,9 @@ class ScriptedModel {
     const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
     if (hasTools) this.requests.push(request);
     const caseId = [...JSON.stringify(messages).matchAll(/CASE:([A-Z0-9-]+)/g)].at(-1)?.[1] ?? "none";
-    const call = hasTools ? this.scripts.get(caseId)?.shift()?.(request).call : undefined;
+    const step = hasTools ? this.scripts.get(caseId)?.shift()?.(request) : undefined;
+    if (step?.hold) await step.hold;
+    const call = step?.call;
     const delta = call
       ? { role: "assistant", tool_calls: [{ index: 0, id: `call-${randomUUID().slice(0, 12)}`, type: "function",
         function: { name: call.name, arguments: JSON.stringify(call.args) } }] }
@@ -124,6 +139,10 @@ describe("an extension's tools and skills on a real node (built server, test ext
   let platform = "";
   /** What the model was told of each change, kept with the evidence. */
   const told: Record<string, string> = {};
+  /** The MCP run of EAK-02, whose definition keeps its tick. */
+  let mcpRun: { runId: string; agentName: string };
+  /** A file a busy turn reads: a tool every run has, whatever the extension does. */
+  let probeFile = "";
   /** The two native runs, started before the extension is installed. */
   let ticked: { definitionId: string; runId: string; agentName: string };
   let unticked: { definitionId: string; runId: string; agentName: string };
@@ -184,14 +203,14 @@ describe("an extension's tools and skills on a real node (built server, test ext
     return { definitionId, agentName, runId: await agentRun(definitionId, "autobyteus", modelId) };
   };
 
-  /** A run's composer socket. */
-  const open = async (runId: string) => {
-    const socket = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/agent/${runId}`);
+  /** A run's composer socket; a team member is addressed on its team's socket. */
+  const open = async (runId: string, teamRunId?: string) => {
+    const socket = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/${teamRunId ? `agent-team/${teamRunId}` : `agent/${runId}`}`);
     sockets.push(socket);
     const frames: Json[] = [];
     socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as Json); } catch { /* not a frame */ } });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
-    await until(() => frames.some((frame) => frame.type === "CONNECTED"), `agent ${runId} connected`);
+    await until(() => frames.some((frame) => frame.type === "CONNECTED" || frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"), `agent ${runId} connected`);
     return { send: (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: runId, content }) };
   };
 
@@ -199,8 +218,8 @@ describe("an extension's tools and skills on a real node (built server, test ext
    * One message to a native run: the model makes these calls one after the other. Returns each call's result as the
    * model received it, and everything the model was sent with this message (its notices are part of it).
    */
-  const turn = async (runId: string, caseId: string, calls: ToolCall[]): Promise<{ results: string[]; received: string }> => {
-    const stream = await open(runId);
+  const turn = async (runId: string, caseId: string, calls: ToolCall[], teamRunId?: string): Promise<{ results: string[]; received: string }> => {
+    const stream = await open(runId, teamRunId);
     const results: string[] = [];
     let received: string | null = null;
     const note = (request: ModelRequest) => {
@@ -230,10 +249,10 @@ describe("an extension's tools and skills on a real node (built server, test ext
    * The first turn after a change, and the one after it. A message carries one platform notice, so an idle run whose
    * tools and skills both changed hears of the second with its next message. The calls are made in the first turn.
    */
-  const afterChange = async (runId: string, caseId: string, calls: ToolCall[]): Promise<{ results: string[]; received: string }> => {
+  const afterChange = async (runId: string, caseId: string, calls: ToolCall[], teamRunId?: string): Promise<{ results: string[]; received: string }> => {
     await wait(2_000);
-    const first = await turn(runId, caseId, calls);
-    const next = await turn(runId, `${caseId}-NEXT`, []);
+    const first = await turn(runId, caseId, calls, teamRunId);
+    const next = await turn(runId, `${caseId}-NEXT`, [], teamRunId);
     return { results: first.results, received: `${first.received}\n${next.received}` };
   };
 
@@ -278,9 +297,56 @@ describe("an extension's tools and skills on a real node (built server, test ext
     expect(received).toContain(`Your skill package \`${SKILL}\` is no longer available.`);
   };
 
+  /** Waits until the model has had no request for `quietMs`: the run has nothing left to do. */
+  const modelQuiet = async (quietMs = 2_000): Promise<void> => {
+    let count = model.requests.length;
+    let since = Date.now();
+    await until(() => {
+      if (model.requests.length !== count) { count = model.requests.length; since = Date.now(); }
+      return Date.now() - since >= quietMs;
+    }, "the model to be quiet");
+  };
+
+  /**
+   * One message whose first answer the model holds back, so the run is busy while `change` happens. Then, still in the
+   * same turn, the model calls the extension's tool. Returns that call's result and what was new to the model between
+   * the change and the end of the turn.
+   */
+  const busyTurn = async (runId: string, caseId: string, change: () => Promise<unknown>): Promise<{ result: string; received: string }> => {
+    const stream = await open(runId);
+    const held = gate();
+    const results: string[] = [];
+    let atHold = 0;
+    let requestsAtHold = 0;
+    model.script(caseId, [
+      (request) => {
+        atHold = request.messages.length;
+        requestsAtHold = model.requests.length;
+        held.arrive();
+        return { call: { name: "read_file", args: { path: probeFile } }, hold: held.released };
+      },
+      () => ({ call: greet({ text: caseId }) }),
+      (request) => { results.push(request.toolResults.at(-1) ?? ""); return {}; },
+    ]);
+    stream.send(`CASE:${caseId} go`);
+    await held.arrived;
+    await change();
+    // The change reaches the run off the request that made it.
+    await wait(2_000);
+    held.release();
+    await until(() => results.length === 1, `${caseId}: the call after the change`);
+    await modelQuiet();
+    const received = model.requests.slice(requestsAtHold)
+      .flatMap((request) => request.messages.slice(atHold).map((message) => textOf(message.content))).join("\n");
+    told[caseId] = received;
+    return { result: results[0]!, received };
+  };
+
   beforeAll(async () => {
     folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "extension-kit-e2e-")));
     toolLog = path.join(folder, "mcp-calls.jsonl");
+    probeFile = path.join(folder, "probe.txt");
+    fs.writeFileSync(probeFile, "probe\n");
     fs.writeFileSync(toolLog, "");
     await model.listen();
     await publisher.start();
@@ -348,6 +414,7 @@ describe("an extension's tools and skills on a real node (built server, test ext
     const name = `kit-mcp-${randomUUID().slice(0, 6)}`;
     const definitionId = await agentDefinition(name, [EXTENSION_ID]);
     const runId = await agentRun(definitionId, "antigravity_cli", AGY_MODEL);
+    mcpRun = { runId, agentName: name };
     const stream = await open(runId);
     expect(await listedTools(stream, runId)).toContain(TOOL);
     const answered = await mcpCall(stream, { text: "over mcp" });
@@ -417,4 +484,172 @@ describe("an extension's tools and skills on a real node (built server, test ext
     expectRefused(removed.results[0]!);
     expect(await ticksOf(ticked.definitionId)).toEqual([EXTENSION_ID]);
   }, 300_000);
+
+  it("EAK-07: a restart while the extension is on keeps tool and skill, and no run is told anything", async () => {
+    await gql("mutation($id:String!){ installExtension(id:$id){ id } }", { id: EXTENSION_ID });
+    await readyAt("2.0.0");
+    const before = await afterChange(ticked.runId, "EAK-07A", [greet()]);
+    expectToldGained(before.received);
+    expectGiven(before.results[0]!, "2.0.0");
+
+    for (const socket of sockets) socket.terminate();
+    await studio.restart();
+    await until(() => studio.server.output().includes("Running runs after the restart:"), "the restore summary");
+    expect(studio.server.output()).toMatch(/Running runs after the restart: [1-9]\d* brought back, 0 skipped, 0 failed/);
+
+    // Messages as soon as the node is up, and again when the extension's part has long started.
+    const first = await turn(ticked.runId, "EAK-07B", [greet({ text: "first" })]);
+    await wait(5_000);
+    const second = await turn(ticked.runId, "EAK-07C", [greet({ text: "second" })]);
+    const third = await turn(ticked.runId, "EAK-07D", []);
+    for (const received of [first.received, second.received, third.received]) {
+      expect(received).not.toContain(TOOLS_HEADER);
+      expect(received).not.toContain(SKILL_HEADER);
+    }
+    expectGiven(first.results[0]!, "2.0.0");
+    expectGiven(second.results[0]!, "2.0.0");
+    // The restored run is still given the skill, and the agent without the tick still has neither.
+    expect(JSON.stringify(model.requests.at(-1)!.messages)).toContain(SKILL);
+    expect(await extensionSkills(ticked.definitionId)).toEqual([{ name: SKILL, description: SKILL_DESCRIPTION }]);
+    const other = await turn(unticked.runId, "EAK-07E", [greet()]);
+    expectRefused(other.results[0]!);
+    expect(other.received).not.toContain(TOOLS_HEADER);
+
+    const stream = await open(mcpRun.runId);
+    expect(await listedTools(stream, mcpRun.runId)).toContain(TOOL);
+    const answered = await mcpCall(stream, { text: "mcp after restart" });
+    for (const part of ["2.0.0", mcpRun.runId, "mcp after restart"]) expect(answered).toContain(part);
+  }, 600_000);
+
+  it("EAK-08: a restart while a run is mid-turn: it keeps the tool and is told nothing false", async () => {
+    const busy = await nativeRun("kit-cut", [EXTENSION_ID]);
+    expectGiven((await turn(busy.runId, "EAK-08A", [greet()])).results[0]!, "2.0.0", busy);
+
+    const held = gate();
+    model.script("EAK-08B", [() => { held.arrive(); return { call: greet(), hold: held.released }; }]);
+    (await open(busy.runId)).send("CASE:EAK-08B go");
+    await held.arrived;
+    for (const socket of sockets) socket.terminate();
+    await studio.restart();
+    held.release();
+    await until(() => studio.server.output().includes("Running runs after the restart:"), "the restore summary");
+    await modelQuiet(3_000);
+
+    const first = await turn(busy.runId, "EAK-08C", [greet({ text: "after the cut" })]);
+    const second = await turn(busy.runId, "EAK-08D", []);
+    expectGiven(first.results[0]!, "2.0.0", busy);
+    for (const received of [first.received, second.received]) {
+      expect(received).not.toContain(TOOLS_HEADER);
+      expect(received).not.toContain(SKILL_HEADER);
+    }
+  }, 600_000);
+
+  it("EAK-09: tick, untick, off, update and remove reach a busy run within its turn", async () => {
+    const busy = await nativeRun("kit-busy", []);
+    expectRefused((await turn(busy.runId, "EAK-09A", [greet()])).results[0]!);
+    const next = async (caseId: string) => (await turn(busy.runId, `${caseId}-NEXT`, [])).received;
+
+    const ticking = await busyTurn(busy.runId, "EAK-09B", () => tick(busy.definitionId, [EXTENSION_ID]));
+    expectGiven(ticking.result, "2.0.0", busy);
+    expectToldGained(`${ticking.received}\n${await next("EAK-09B")}`);
+    expect(ticking.received).toContain(`Now available: ${TOOL}.`);
+
+    const unticking = await busyTurn(busy.runId, "EAK-09C", () => tick(busy.definitionId, []));
+    expectRefused(unticking.result);
+    expect(unticking.received).toContain(`No longer available: ${TOOL}.`);
+    expectToldLost(`${unticking.received}\n${await next("EAK-09C")}`);
+
+    await tick(busy.definitionId, [EXTENSION_ID]);
+    expectToldGained((await afterChange(busy.runId, "EAK-09D", [])).received);
+
+    const off = await busyTurn(busy.runId, "EAK-09E", () => gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:false){ id } }", { id: EXTENSION_ID }));
+    expectRefused(off.result);
+    expectToldLost(`${off.received}\n${await next("EAK-09E")}`);
+
+    await gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:true){ id } }", { id: EXTENSION_ID });
+    await readyAt("2.0.0");
+    expectToldGained((await afterChange(busy.runId, "EAK-09F", [])).received);
+
+    await publish("3.0.0", "GREETING-V3");
+    const updating = await busyTurn(busy.runId, "EAK-09G", async () => {
+      await gql("mutation($id:String!){ updateExtension(id:$id){ id } }", { id: EXTENSION_ID });
+      await readyAt("3.0.0");
+    });
+    expectGiven(updating.result, "3.0.0", busy);
+    const updated = `${updating.received}\n${await next("EAK-09G")}\n${await next("EAK-09G2")}`;
+    expect(updated).toContain(`Your skill package \`${SKILL}\` has been updated`);
+    expect(updated).not.toContain(`No longer available: ${TOOL}.`);
+
+    const removing = await busyTurn(busy.runId, "EAK-09H", async () => {
+      await gql("mutation($id:String!){ removeExtension(id:$id){ id } }", { id: EXTENSION_ID });
+      await until(async () => { const item = await extensionItem(); return !item || item.state === "notInstalled"; }, "removed");
+    });
+    expectRefused(removing.result);
+    expectToldLost(`${removing.received}\n${await next("EAK-09H")}`);
+  }, 900_000);
+
+  it("EAK-10: off while a call is running ends the turn, and the next call is refused", async () => {
+    await gql("mutation($id:String!){ installExtension(id:$id){ id } }", { id: EXTENSION_ID });
+    await readyAt("3.0.0");
+    const calling = await nativeRun("kit-calling", [EXTENSION_ID]);
+    const holdFile = path.join(folder, "call-hold");
+    const results: string[] = [];
+    model.script("EAK-10A", [
+      () => ({ call: greet({ text: `hold:${holdFile}` }) }),
+      (request) => { results.push(request.toolResults.at(-1) ?? ""); return {}; },
+    ]);
+    (await open(calling.runId)).send("CASE:EAK-10A go");
+    await until(() => fs.existsSync(`${holdFile}.started`), "the call to start");
+    const off = gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:false){ id } }", { id: EXTENSION_ID });
+    await wait(3_000);
+    fs.writeFileSync(`${holdFile}.release`, "");
+    await off;
+    await until(() => results.length === 1, "the held call to end");
+    told["EAK-10A-result"] = results[0]!;
+    await modelQuiet();
+
+    const after = await afterChange(calling.runId, "EAK-10B", [greet()]);
+    expectRefused(after.results[0]!);
+    expect((await extensionItem())?.enabled).toBe(false);
+    await gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:true){ id } }", { id: EXTENSION_ID });
+    await readyAt("3.0.0");
+  }, 300_000);
+
+  it("EAK-11: in a team only the ticked member has the tool, and members hear of changes", async () => {
+    const member = async (label: string, extensionIds: string[]) => agentDefinition(`${label}-${randomUUID().slice(0, 6)}`, extensionIds);
+    const leadDefinition = await member("kit-lead", [EXTENSION_ID]);
+    const helperDefinition = await member("kit-helper", []);
+    const teamDefinitionId = (await gql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
+      name: `kit-team-${randomUUID().slice(0, 6)}`, description: "kit team", instructions: "Follow the request.", coordinatorMemberName: "lead",
+      nodes: [{ memberName: "lead", ref: leadDefinition, refScope: "SHARED" }, { memberName: "helper", ref: helperDefinition, refScope: "SHARED" }],
+    } })).createAgentTeamDefinition.id as string;
+    const launch = { runtimeKind: "autobyteus", llmModelIdentifier: modelId, autoExecuteTools: true, workspaceRootPath: folder };
+    const created = (await gql("mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}", { input: {
+      teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...launch }], memberConfigs: [
+        { memberAddress: "/lead", agentDefinitionId: leadDefinition, ...launch },
+        { memberAddress: "/helper", agentDefinitionId: helperDefinition, ...launch }],
+    } })).createAgentTeamRun;
+    expect(created.success, created.message).toBe(true);
+    const teamRunId = created.teamRunId as string;
+    const tree = JSON.parse(fs.readFileSync(path.join(studio.runtime.runtimeRoot, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8")) as Json;
+    const memberRun = (address: string) => (tree.rootTeam.members as Json[]).find((entry) => entry.address === address)!.agentRunId as string;
+    const lead = memberRun("/lead");
+    const helper = memberRun("/helper");
+
+    const leadCall = await turn(lead, "EAK-11A", [greet()], teamRunId);
+    for (const part of ["3.0.0", lead]) expect(leadCall.results[0]).toContain(part);
+    expectRefused((await turn(helper, "EAK-11B", [greet()], teamRunId)).results[0]!);
+
+    await tick(helperDefinition, [EXTENSION_ID]);
+    const gained = await afterChange(helper, "EAK-11C", [greet()], teamRunId);
+    expectToldGained(gained.received);
+    expect(gained.results[0]).toContain(helper);
+
+    await gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:false){ id } }", { id: EXTENSION_ID });
+    for (const [runId, caseId] of [[lead, "EAK-11D"], [helper, "EAK-11E"]] as const) {
+      const lost = await afterChange(runId, caseId, [greet()], teamRunId);
+      expectToldLost(lost.received);
+      expectRefused(lost.results[0]!);
+    }
+  }, 600_000);
 });
