@@ -7,6 +7,9 @@
 //   C3 the next message: which model runs it, what the chat and the run view show
 //   C4 the chat header's picker: how long it looks for models, switch to B, the next message
 //   C5 a new conversation   C6 the picker while the runtime's model list takes 6 s
+// Implementation added checks (evidence.checks; the exit code is 1 when one fails): Configure's sentence (REQ-001) once,
+// above the first agent, visible and unmoved on the application page, in the panel untouched, changed, after Save and
+// opened again (AC-001, AC-002), no "new work" note for an agent (AC-003), in Chinese (AC-005); C3-C5's models (AC-007).
 // Run: env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<new folder>
 import { createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -29,7 +32,23 @@ const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(
 const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const outputDir = path.resolve(arg('output-dir'));
 const A = 'gemini-3.8-flash-low', B = 'second-test-model';
-const evidence = { startedAt: new Date().toISOString(), cases: {}, browserErrors: [], error: null };
+const SENTENCE = 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.';
+const SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。';
+const evidence = { startedAt: new Date().toISOString(), cases: {}, checks: [], browserErrors: [], error: null };
+const check = (name, ok, found) => evidence.checks.push({ name, result: ok ? 'Pass' : 'Fail', ...(ok ? {} : { found }) });
+/** What Configure shows about new and existing conversations, read from the page. */
+const sentenceFacts = target => target.evaluate(() => {
+  const notes = [...document.querySelectorAll('[data-testid="application-new-conversations-note"]')];
+  const section = document.querySelector('[data-testid="application-agents-section"]');
+  const slot = section?.querySelector('[data-testid="application-launch-setup-slot"]');
+  const note = notes[0];
+  return { count: notes.length, text: note ? note.innerText.replace(/\s+/g, ' ').trim() : null,
+    visible: Boolean(note?.checkVisibility()),
+    aboveFirstAgent: Boolean(note && slot && (note.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    offsetInSection: note && section ? Math.round(note.getBoundingClientRect().top - section.getBoundingClientRect().top) : null,
+    newWorkNotes: document.querySelectorAll('[data-testid="application-running-changes-note"]').length };
+});
+const sentenceShown = (name, facts, expected = SENTENCE) => check(name, facts.count === 1 && facts.text === expected && facts.visible && facts.aboveFirstAgent && facts.newWorkNotes === 0, facts);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const waitFor = async (label, fn, ms = 60000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch (e) { last = e; } await sleep(100); } throw new Error(`Timed out: ${label}${last ? `: ${last.message}` : ''}`); };
 const choosePort = () => new Promise((ok, no) => { const s = net.createServer(); s.once('error', no); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
@@ -54,6 +73,11 @@ export default { ...base, queries: { ...base.queries, theConversation: async (_i
   return base.queries.launchProbeAgentRun({ launchRequestId: "only-" + Date.now(), deferInput: true }, context);
 } } };`;
 
+// A model takes time to answer. A scripted turn that ends at once can finish before the node's "input accepted" reaches the
+// page, and the SDK chat then stays on "Working": so each turn's result is written a little later.
+const PACE = `const write = process.stdout.write.bind(process.stdout);
+process.stdout.write = (chunk, ...rest) => { if (!String(chunk).includes('"event":"result"')) return write(chunk, ...rest); setTimeout(() => write(chunk, ...rest), 700); return true; };`;
+
 let owned, backend, frontend, browser;
 await fs.mkdir(outputDir, { recursive: true });
 try {
@@ -62,7 +86,7 @@ try {
   for (const f of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(data, f), { recursive: true });
   const slowFile = path.join(owned, 'slow-models'), argvLog = path.join(owned, 'argv.jsonl');
   const cli = path.join(owned, 'agy.mjs');
-  await fs.writeFile(cli, `#!/usr/bin/env node\nimport { existsSync, readFileSync } from 'node:fs';\nif (process.argv[2] === 'models' && existsSync(${JSON.stringify(slowFile)})) await new Promise(r => setTimeout(r, Number(readFileSync(${JSON.stringify(slowFile)}, 'utf8'))));\nawait import(${JSON.stringify(path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs'))});\n`, { mode: 0o755 });
+  await fs.writeFile(cli, `#!/usr/bin/env node\nimport { existsSync, readFileSync } from 'node:fs';\nif (process.argv[2] === 'models' && existsSync(${JSON.stringify(slowFile)})) await new Promise(r => setTimeout(r, Number(readFileSync(${JSON.stringify(slowFile)}, 'utf8'))));\n${PACE}\nawait import(${JSON.stringify(path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs'))});\n`, { mode: 0o755 });
   const [bp, fp] = [await choosePort(), await choosePort()];
   const backendUrl = `http://127.0.0.1:${bp}`, frontendUrl = `http://127.0.0.1:${fp}`;
   await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
@@ -111,33 +135,61 @@ try {
   const slot = () => page.locator('[data-testid="application-launch-setup-slot"]').last();
   const text = async l => (await l.innerText()).replace(/\s+/g, ' ');
   const openPicker = async () => { const t = Date.now(); await chat('agent-chat-model').click(); await sleep(60); const first = await text(chat('agent-chat-picker')); if (first.startsWith('Looking')) await shot(`picker-looking-${Object.keys(evidence.cases).length}`); await chat('agent-chat-picker-model').waitFor({ timeout: 60000 }); return { first, readyAfterMs: Date.now() - t }; };
-  const saved = async () => (await (await fetch(`${backendUrl}/rest/applications/${encoded}/execution-resource-configurations`, { headers: ownerHeaders({}) })).json()).slots.map(s => ({ slot: s.slot.slotKey, model: s.launchOverride?.leaves ?? s.launchOverride ?? null }));
+  const saved = async () => (await (await fetch(`${backendUrl}/rest/applications/${encoded}/execution-resource-configurations`, { headers: ownerHeaders({}) })).json()).slots.map(s => ({ slot: s.slot.slotKey, saved: s.savedOverride?.launchOverride ?? null }));
 
+  await page.goto(`${frontendUrl}/applications/${encoded}`, { waitUntil: 'domcontentloaded' });
+  await waitFor('agents on the application page', () => page.locator('[data-testid="application-launch-setup-slot"]').first().isVisible(), 120000); await sleep(800);
+  evidence.cases.C2 = { applicationPage: await sentenceFacts(page) }; await shot('C2-application-page');
+  sentenceShown('AC-001 application page, not running, unchanged', evidence.cases.C2.applicationPage);
   await enter();
   evidence.cases.C1 = await say('First question.'); await shot('C1-chat');
   await configure();
+  evidence.cases.C2.untouched = await sentenceFacts(page); await shot('C2-untouched');
+  sentenceShown('AC-002 panel, untouched', evidence.cases.C2.untouched);
   const card = slot(); await card.locator('[data-test="chat-model-trigger"]').first().click();
   await page.locator('[data-test="chat-model-menu"]').first().waitFor(); await sleep(500);
   await page.locator('[data-test="chat-runtime-antigravity_cli"]').first().click({ timeout: 10000 }).catch(() => undefined);
   await page.locator(`[data-test="chat-model-option-${B}"]`).first().click({ timeout: 10000 }); await sleep(500);
-  evidence.cases.C2 = { beforeSave: await text(slot()) }; await shot('C2-before-save');
+  evidence.cases.C2.beforeSave = await text(slot()); await shot('C2-before-save');
+  evidence.cases.C2.sentenceBeforeSave = await sentenceFacts(page);
+  sentenceShown('AC-002, AC-003 panel, a model changed and not saved', evidence.cases.C2.sentenceBeforeSave);
   await page.locator('[data-testid^="application-launch-setup-save-probeAgent"]').click(); await waitFor('saved', async () => (await text(slot())).includes('Saved.')); await shot('C2-after-save');
   evidence.cases.C2.afterSave = await text(slot());
+  evidence.cases.C2.sentenceAfterSave = await sentenceFacts(page);
+  sentenceShown('AC-002 panel, after Save', evidence.cases.C2.sentenceAfterSave);
   await page.keyboard.press('Escape'); await sleep(500); await configure();
   evidence.cases.C2.openedAgain = await text(slot()); await shot('C2-opened-again'); evidence.cases.C2.node = await saved();
+  evidence.cases.C2.sentenceOpenedAgain = await sentenceFacts(page);
+  sentenceShown('AC-002 panel, opened again', evidence.cases.C2.sentenceOpenedAgain);
+  const offsets = ['untouched', 'sentenceBeforeSave', 'sentenceAfterSave', 'sentenceOpenedAgain'].map(key => evidence.cases.C2[key].offsetInSection);
+  check('AC-002 the sentence does not move', offsets.every(offset => offset !== null && offset === offsets[0]), offsets);
+  check('the node holds the model Configure saved', JSON.stringify(evidence.cases.C2.node).includes(B), evidence.cases.C2.node);
   await page.keyboard.press('Escape'); await sleep(500);
   evidence.cases.C3 = await say('Second question, after Configure.'); await shot('C3-chat');
   await enter(); evidence.cases.C3.headerAfterReload = await header();
+  check('AC-007 C3 the existing conversation keeps its model', evidence.cases.C3.launchesSince.length === 0 && evidence.cases.C3.allLaunches.join() === A && evidence.cases.C3.headerAfterReload.includes('Gemini test'), evidence.cases.C3);
   evidence.cases.C4 = { picker: await openPicker() };
   await chat('agent-chat-picker-model').click(); await chat('agent-chat-picker-models').getByText('Retiring test model').click();
   await chat('agent-chat-picker-submit').click(); await waitFor('switched', async () => (await header()).includes('Retiring')); evidence.cases.C4.headerAfterSwitch = await header(); await shot('C4-switched');
   Object.assign(evidence.cases.C4, await say('Third question, after the switch in the chat.')); await shot('C4-chat');
+  check('AC-007 C4 the picked model runs the next message', evidence.cases.C4.launchesSince.join() === B, evidence.cases.C4);
   const before = (await models()).length;
   await frame.evaluate(() => 0);
   const pagePath = (await (await fetch(`${backendUrl}/rest/applications/${encoded}/page`, { headers: ownerHeaders({}) })).json()).pagePath;
   await fetch(`${backendUrl}/rest${pagePath}/backend/queries/launchProbeAgentRun`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input: { launchRequestId: 'new-1', text: 'A new conversation.' } }) });
   await waitFor('new run', async () => (await models()).length > before); evidence.cases.C5 = { newConversationModel: (await models()).slice(before) };
+  check('AC-007 C5 a new conversation starts on Configure\'s model', evidence.cases.C5.newConversationModel.join() === B, evidence.cases.C5);
   await fs.writeFile(slowFile, '6000'); evidence.cases.C6 = await openPicker(); await shot('C6-picker');
+  await fs.rm(slowFile, { force: true });
+  const zh = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN', timezoneId: 'UTC' });
+  await attachToBrowserContext(zh);
+  await zh.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+  const zhPage = await zh.newPage();
+  zhPage.on('pageerror', e => evidence.browserErrors.push(e.message));
+  await zhPage.goto(`${frontendUrl}/applications/${encoded}`, { waitUntil: 'domcontentloaded' });
+  await waitFor('agents on the Chinese page', () => zhPage.locator('[data-testid="application-launch-setup-slot"]').first().isVisible(), 120000); await sleep(1500);
+  evidence.cases.C7 = { chinese: await sentenceFacts(zhPage) }; await zhPage.screenshot({ path: path.join(outputDir, 'C7-application-page-zh.png') });
+  sentenceShown('AC-005 application page in Simplified Chinese', evidence.cases.C7.chinese, SENTENCE_ZH);
 } catch (e) { evidence.error = e.stack; console.error(e); for (const p of browser?.contexts().flatMap(c => c.pages()) ?? []) await p.screenshot({ path: path.join(outputDir, 'error.png') }).catch(() => undefined); }
 finally {
   await browser?.close().catch(() => undefined);
@@ -145,4 +197,7 @@ finally {
   if (owned) await fs.rm(owned, { recursive: true, force: true });
   await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(JSON.stringify(evidence, null, 1)).split(os.homedir()).join('~'));
   console.log(JSON.stringify(evidence, null, 1));
+  const failed = evidence.checks.filter(entry => entry.result === 'Fail');
+  console.log(`checks: ${evidence.checks.length - failed.length} passed, ${failed.length} failed${failed.length ? `: ${failed.map(entry => entry.name).join('; ')}` : ''}`);
+  if (failed.length || evidence.error) process.exitCode = 1;
 }
