@@ -1,8 +1,8 @@
 # Implementation Handoff
 
-**Result of IR-006: TR-001 is fixed.** On Antigravity, ending the agent right after a Stop no longer shows an error on the waiting message. The fix is in the Antigravity backend and needs **one field of the shared input contract and one line of the shared `AgentRun`**, which every runtime passes. Ready for source review. Nothing is pushed, merged or released.
+**Result of IR-007: CR-005 is fixed.** A skill or tool list notice that waited as its own message is no longer recorded as told when a Stop or Terminate ends its turn before the program got the text; the next message carries it. TR-001 stays fixed. The fix touches the shared input state (one line, one optional field on the `forwarded` fact) and the two notice services. Ready for source review. Nothing is pushed, merged or released.
 
-History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007).
+History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007). IR-006 fixed TR-001, and its source review failed on CR-005 (CRR-008): the fix lost a notice that was a message of its own.
 
 ## Upstream Artifact Package
 
@@ -16,17 +16,17 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-
 - Supplemental task artifacts: `probes/`, `evidence/`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering report: `api-e2e-test-review-report.md` (CRR-007), with `code-review-revision-record.md`. Earlier: `design-review-report.md` (round 9), `code-review-report.md`, `api-e2e-execution-coverage-report.md`
+- Triggering report: `code-review-report.md` round 7 (CRR-008), with `code-review-revision-record.md`. Earlier: `api-e2e-test-review-report.md` (CRR-007), `design-review-report.md` (round 9), `api-e2e-execution-coverage-report.md`
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (TR-001)
+- Implementation cycle: `Local Fix` (CR-005)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-006`
+- Current implementation revision ID: `IR-007`
 - Related solution revision IDs: `SR-012`, `SR-013`
 - Related architecture-review revision IDs: `ARCH-REV-009`
-- Related code-review / API/E2E / delivery revision IDs: `CRR-006`, `CRR-007`, `API-REV-004`
-- Triggering finding IDs: `TR-001` (API/E2E had it as `FU-019`)
+- Related code-review / API/E2E / delivery revision IDs: `CRR-007`, `CRR-008`, `API-REV-004`
+- Triggering finding IDs: `CR-005`
 
 Branch `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3060fe3960`, not merged since.
 
@@ -43,9 +43,30 @@ Branch `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3
 | `e9437ab056`, `86e523ce7b` | Step 6 (IR-004): the message box |
 | `3c7e207605` | **Step 7 (IR-005):** Stop on Antigravity; unit cases, web probe updates, docs; the architecture review's ARCH-REV-009 documents |
 | `755e444c2a` (ticket commits follow it) | IR-005: one e2e expectation (queued notice), two probes, evidence, this package |
-| `277699671a` (ticket commits follow it) | **IR-006:** TR-001; unit cases and one doc paragraph |
+| `277699671a` | IR-006: TR-001; unit cases and one doc paragraph |
+| `c03c382bc2` (ticket commits follow it) | **IR-007:** CR-005; two notice cases, one test helper, four docs |
 
-`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The last product-code commit is `277699671a`.
+`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The last product-code commit is `c03c382bc2`.
+
+## What IR-007 Changed
+
+Cause, as the reviewer found it: IR-006 returned a notice **combined into** a message, but a notice that waits **as** a message has no preface to return. Its `forwarded` fact told the notice service the agent had heard it. Reproduced on the real server for both notices before the fix (`IMP-55`): the reviewer read the tool list path; it did fail.
+
+| File | Change |
+| --- | --- |
+| `input/agent-run-input-contract.ts` (**shared**) | The `forwarded` lifecycle fact gets the optional `interruptedBeforeDelivery` |
+| `input/agent-run-input-admission-state.ts` (**shared**) | One line: the fact carries the dispatch result's flag |
+| `skill-update-notices/services/skill-update-notice-service.ts`, `tool-list-updates/services/tool-list-update-service.ts` | `forwarded` with the flag settles as not delivered: the change stays pending |
+| Tests | One case per service through a real `AgentRun` (`tests/helpers/stoppable-agent-run.ts`, new); the AGY Stop case also checks what the sender is told |
+| Docs | `agent_execution.md`, `skill_update_notices.md`, `tool_list_updates.md`, `antigravity_cli_runtime.md` |
+
+For the review:
+
+- **The fact is still sent, with the flag.** I did not drop `forwarded` for such an input. Every sender keeps the order it knows, so none can be left with a notice in flight (your warning). Only the two services that record what the agent was told read the flag.
+- The other readers of the fact need no change: the command registry records forwarded, then the interruption; the unsent-failure observer publishes nothing for an interrupted input; the Model Router's request ends as stopped either way.
+- The background task notice service also settles on `forwarded` and does not read the flag: only AutoByteus runs post such notices, and nothing there sets it.
+- The conversation gets the notice row twice (the cut-off turn's and the retold one). It did before IR-006 too: 2 rows on `73534c596d` sources as with the fix (`IMP-55`).
+- `agent_execution.md`'s list of when a preface is returned had missed IR-006's case; it names it now.
 
 ## What IR-006 Changed
 
@@ -102,7 +123,7 @@ The reopened program uses the run's Agent Tools session as before: `replaceForRu
 - Architecture risk: `High`
 - Design classification section: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale: step 7 changes the lifecycle of an Antigravity run (program, run and queue no longer end together) and what `terminate` promises to the registry and to a Team member's stop. IR-006 adds a field to the input contract every runtime uses.
+- Evidence and rationale: step 7 changes the lifecycle of an Antigravity run (program, run and queue no longer end together) and what `terminate` promises to the registry and to a Team member's stop. IR-006 and IR-007 each add an optional field to the input contract every runtime uses.
 - Selected route: `Code Reviewer`
 - Lightweight implementation self-review: `Not Applicable`
 - New design impact or escalation trigger: `None`
@@ -127,6 +148,7 @@ The reopened program uses the run's Agent Tools session as before: `replaceForRu
 
 ## Key Files Or Areas
 
+- Platform notices (IR-007): the two notice services; `tests/helpers/stoppable-agent-run.ts`
 - Antigravity (IR-005): the three sources above; `tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts` (new in IR-005; 21 cases with a real `AgentRun` since IR-006); `agy-agent-run-backend-factory.test.ts` (+2 cases: the reopening); `tests/helpers/agy-program-opener-stub.ts` (new)
 - Shared admission: `autobyteus-server-ts/src/agent-execution/{domain/agent-run.ts, input/, backends/shared/unread-message-watch.ts}`
 - ACP and Grok: `backends/acp/`, `backends/grok/`; Claude: `backends/claude/session/`, `src/runtime-management/claude/client/`
@@ -147,6 +169,7 @@ Sizes in non-empty lines (limit 500): `agy-agent-run-backend.ts` 361 (IR-006), `
 Stop on Antigravity (IR-005):
 
 - A release while the conversation reopens ends the claimed message "cancelled" and says nothing, like the messages behind it (`FU-020`).
+- A notice cut off before delivery leaves its row in that turn although the program never got it, and shows it again when it is told (unchanged since before IR-006).
 - A Stop that cannot confirm the program's end: `TURN_INTERRUPTED` has already shown the run idle, and the run then turns `ended`, so the shown status stays idle until the next event. Waiting messages end with an error.
 - Background tasks stopped by a Stop still read "Stopped: the run ended", though the run lives. The web's wording is unchanged.
 - While the conversation reopens (about 2 s on real `agy`) there is no turn yet, so a Stop then does nothing, as during a restore before.
@@ -177,7 +200,7 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 - Dead code found elsewhere, added to `follow-ups.md`: none by me (FU-003 is the designer's).
 - Shared structures remain tight: `Yes`. IR-006's field sits beside `undeliveredRetryAsStart` in the flat result type and follows its "only with `forwarded: …`" convention; splitting the type into variants would touch every backend.
 - Deviations from a design principle: `None`
-- IR-006 added no dead code; the new flag and field are each read in one place.
+- IR-006 and IR-007 added no dead code. The result's flag is read by `AgentRun` and the input state, the fact's by the two notice services.
 - File size guardrails: `Yes` (sizes above)
 
 ## Persisted Data Transition Check (When Applicable)
@@ -187,7 +210,7 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 ## Environment Or Dependency Notes
 
 - macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, agy 1.6.4. Load 7 to 70 from other work. Server test runs need `env -i`: the host application's variables (`AUTO_UPDATE_AGENT_RUNTIMES`) fail one unrelated update-notification file.
-- `origin/personal` is at `b3cce7c033` (fetched 2026-12-25), 377 commits past the base. Not merged. It changes no Antigravity backend file, nor `agent-run.ts` or `input/`. A trial merge (`git merge-tree`) of `277699671a` conflicts in two files, as before:
+- `origin/personal` is at `5e77d09f71` (fetched 2026-12-25), 378 commits past the base. Not merged. It changes no Antigravity backend file, nor `agent-run.ts`, `input/` or the two notice services' folders. A trial merge (`git merge-tree`) of `c03c382bc2` conflicts in two files, as before:
   - `claude-session.ts`: autobyteus-687 moved the open-process state to `openProcessStateOf` and records billing on the `system init` frame. Keep that, keep this ticket's `this.commandBackgrounding.processOpened()` before it, and do not bring back the `cancel_queued` warning there: this ticket moved it to `ClaudeSessionProcess`.
   - `docs/design-cases.md`: Cases 64 and 65 need new numbers.
 - The five untracked `dist/` folders in the worktree are build output and are not committed.
@@ -196,6 +219,30 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 - Rule conflict: the implementation skill leaves E2E to API/E2E, while `TESTING.md` asks to run the affected callers of a changed behavior in every layer. I ran existing E2E files and browser probes; I updated expectations that stated the old behavior and added no E2E case to the suite. The Team-member check is a probe in this ticket.
 
 ## Test Impact Plan
+
+### IR-007 (CR-005: a waiting notice whose start is cancelled)
+
+Written after the first source edit, not before it.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `skills` | The skill notice service | — |
+| `mcp-and-tool-lists` | The tool list notice service | — |
+| `agent-runs` | The input state and the lifecycle fact, used by every runtime | 3, 4 |
+| `antigravity-runtime` | The only runtime that sets the flag; its Stop case | 4 |
+| `others` | Every ticket | — |
+
+Searched: `git grep` over the server tests for `"forwarded"` and `interruptedBeforeDelivery`: 20 files. 12 are unit files (in the whole run, `IMP-59`) and 1 is this round's helper. Of the 5 integration files, 4 ran (the two notice files, `IMP-58`; the AutoByteus append and the Codex rejection-logging files, `IMP-61`) and the Codex backend-factory file is live-gated, not run. Of the 2 E2E files, the Claude streaming-lifecycle one is live-gated, not run, and `remote-delegation-two-server` matches only its HTTP forwarding. Only the Antigravity backend sets the flag, so the two files not run see unchanged facts.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | State |
+| --- | --- | --- | --- | --- |
+| `skill-update-notice-service.integration.test.ts`: a waiting notice cut off before its text is told again; later ones still go out | skills | Add | AC-016; the notice feature's "a failed delivery keeps the change pending" | Done (`IMP-56`) |
+| `tool-list-update-service.integration.test.ts`: the same | mcp-and-tool-lists | Add | the same | Done (`IMP-56`) |
+| `agy-stop-keeps-the-run.test.ts`, the Stop-before-text case: also what the sender is told | antigravity-runtime | Needs Update | AC-016 | Done (`IMP-56`) |
+| `probes/review-agy-notice-own-input.e2e.test.ts.txt`; mine adds the tool list | skills, mcp-and-tool-lists | Add (probe) | the same | Fail before, pass after (`IMP-55`) |
+| `agy-skill-update-notice-transport`, `agy-skill-definition-changes-transport`, `tool-list-reopen-failure`, `agy-stop-waiting-messages`, `agy-interrupt-resend-transport` e2e; `native-skill-notice-history` | several | Still Valid | preserved | Ran (`IMP-58`) |
+
+Because the input state is on every run's path, the whole server `test:unit` and the typecheck run.
 
 ### IR-006 (TR-001: ending the agent while the conversation reopens)
 
@@ -266,6 +313,18 @@ Picked groups: `agent-runs`, `claude-runtime`, `acp-runtime`, `grok-runtime`, `a
 
 Each row is the latest run of its check. Every log names its command, commit and environment in its header. Step 7 changes only the three Antigravity sources, so rows of checks that run no Antigravity backend stand. IR-006 changes what happens only when an Antigravity start meets a Stop or `terminate` before its text is written; no other runtime sets the new field, so their runs pass the changed `AgentRun` line with the value they passed before. Earlier rows stand, except server unit, typecheck and build, the Stop E2E files and the guards, rerun below.
 
+IR-007. It changes a lifecycle fact only for an input the Antigravity backend marks `interruptedBeforeDelivery`, and only the two notice services read the mark, so earlier rows stand (`IMP-53` among them: the backend is unchanged). Rerun or new:
+
+| Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
+| --- | --- | --- | --- | --- | --- |
+| IMP-55 | The reviewer's probe and mine (skill and tool list), real server and WebSocket, scripted `agy` | before: services and input state as in `a9ce06a6b6`; after: `c03c382bc2` | the whole notice journey of CR-005 | Lost before; told after, for both | `evidence/IMP-55-notice-own-input-real-server.log`; "nextInputToldTheAgent" false, then true |
+| IMP-56 | The two new cases and the AGY Stop file, with three parts of the fix removed in turn | `c03c382bc2` | the fact and both services | `Pass`; each removal is caught | `evidence/IMP-56-notice-cases-mutants.log`; "75 passed (75)", then 1, 1 and 3 failed |
+| IMP-57 | Server `typecheck` and `build` | tree committed as `c03c382bc2` | source, tests, built server | `Pass` | `evidence/IMP-57-typecheck-build.log`; "[typecheck] PASS" |
+| IMP-58 | Five scripted end-to-end files and the two notice integration folders | `c03c382bc2` | notices and Stop on the real server | `Pass`: 68 passed, 1 skipped (GitHub-gated) | `evidence/IMP-58-e2e-notices-and-stop.log`; "8 passed (8)" |
+| IMP-59 | Whole server `test:unit` under `env -i` | `c03c382bc2` | server unit and architecture | `Pass` | `evidence/IMP-59-server-unit.log`; "11703 passed \| 9 skipped", no failure |
+| IMP-60 | `check:test-catalog`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check:module-cycles --ticket`, `git diff --check` | `c03c382bc2` with this round's documents | repository guards | `Pass` | `evidence/IMP-60-guards.log`; "3729 test files in 65 groups … OK", "no new reciprocal folder pair (exit 0)" |
+| IMP-61 | Two more integration files that read the forwarded state (AutoByteus append, Codex rejection logging) | `c03c382bc2` | runtimes that never set the flag | `Pass`, 8 of 8 | `evidence/IMP-61-fact-readers-integration.log`; "8 passed (8)" |
+
 IR-006:
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
@@ -313,10 +372,11 @@ Earlier rounds, still standing:
 
 - `IMP-11` is replaced by `IMP-39`, `IMP-29` by `IMP-43`, `IMP-33` and `IMP-34` by `IMP-42`.
 - Base merged this round: `No`
-- Not run: live provider suites and the live-gated E2E (the Antigravity live suites among them), the whole server integration suite after step 7, the other scripted-AGY E2E files and the browser probes after IR-006, the whole web suite after `86e523ce7b` (only probe files changed), a member Stop during the reopening on a built node (unit only), the app window, the packaged app, a real phone, WSL.
+- Not run: live provider suites and the live-gated E2E (the Antigravity live suites among them), the whole server integration suite after step 7, the other scripted-AGY E2E files and the browser probes after IR-006, CR-005's notice journey on real `agy`, the whole web suite after `86e523ce7b` (only probe files changed), a member Stop during the reopening on a built node (unit only), the app window, the packaged app, a real phone, WSL.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
+- IR-007: `Not Applicable`; no web source changed.
 - IR-006: `Not Applicable`; no web source changed. The stream carries no `ERROR` frame for the journey (`IMP-53`), so the red box has nothing to show; not rendered again by me.
 - IR-005: `Not Applicable` for new UI; no web product source changed. The rendered behavior at Stop was run in the desktop renderer and the phone page (`IMP-42`); `IMP-42-SDD-20-after-stop.png` shows both waiting messages answered in order, the agent Idle, no error.
 - IR-004 (the message box): checked in the desktop renderer (1440×900) and the phone page (390×844) for a standalone agent, a Team member and an Org member: button and Enter states, "Sending", a refused send, the queued tray, "Stopping…" (`IMP-31`). One look to know about, by design: a refused message and its error stand above messages still marked "Queued". Not exercised in the rendered surface: an upload or a skill-tag-only draft while working, compaction recovery, a real provider runtime, a real phone's keyboard, the packaged app.
@@ -334,6 +394,7 @@ Passed on from CRR-007, for API/E2E's next round (not mine):
 From IR-006: a Team member stopped from the settings panel while its conversation reopens now ends the claimed message silently (`FU-020`'s release path).
 
 - `J4-TERM`: `probes/impl-agy-terminate-live.mjs` is the same journey on a built node without the app, at three delays.
+- From IR-007: a skill or tool list change while an Antigravity agent works, Stop, Terminate while it reopens, then "continue": the agent hears the change. On real `agy` not tried.
 - A member stopped from the settings panel right after a chat Stop, with a message waiting: unit only so far.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required

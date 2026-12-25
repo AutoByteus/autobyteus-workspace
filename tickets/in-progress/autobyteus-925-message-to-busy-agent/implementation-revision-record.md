@@ -10,6 +10,7 @@
 | IR-004 | Architecture reviewer, `design-review-report.md`, round 7 (Pass on SR-011): step 6, the message box | `N/A` (DEC-009, DEC-011, DEC-012) | `Design change implemented` | `SR-009`, `SR-010`, `SR-011`, `ARCH-REV-007`, `API-REV-002` | Step 6 complete; to source review |
 | IR-005 | Architecture reviewer, `design-review-report.md` (ARCH-REV-009 Pass on SR-012, SR-013): step 7, Stop on Antigravity | `CR-003` | `Design change implemented` | `SR-012`, `SR-013`, `ARCH-REV-009`, `CRR-005`, `API-REV-003` | Step 7 complete; to source review |
 | IR-006 | Code reviewer, `api-e2e-test-review-report.md` (CRR-007 Fail, test-code review after API/E2E round 4) | `TR-001` | `Local Fix` | `CRR-007`, `CRR-006`, `API-REV-004` | Fix complete; to source review |
+| IR-007 | Code reviewer, `code-review-report.md`, round 7 (CRR-008 Fail, source review of IR-006) | `CR-005` | `Local Fix` | `CRR-008`, `CRR-007`, `API-REV-004` | Fix complete; to source review |
 
 ## Revision Entries
 
@@ -153,3 +154,27 @@
 - Next recipient or routing: Code Reviewer; then API/E2E with `TR-002` and `TR-003`.
 - Remaining limitations or risks: a release during the reopening ends the message "cancelled" without a notice
   (`FU-020`).
+
+### IR-007 — A notice cut off before delivery stays pending
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 7 (CRR-008).
+- Triggering finding IDs: `CR-005`.
+- Classification: `Local Fix`.
+- Prior authoritative result: CRR-008 Fail on IR-006 (TR-001 resolved).
+- Current authoritative result: fix complete. See `implementation-handoff.md`.
+- Related solution revision IDs: `N/A`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-007`, `CRR-008`, `API-REV-004`
+- Why this revision is recorded: IR-006 made a skill or tool list notice that waited as its own message count as told
+  although the program never got it.
+- Approved behavior or requirement IDs affected: the notice feature's "a failed delivery keeps the change pending";
+  `AC-016` (TR-001 stays fixed).
+- Implementation delta: the `forwarded` lifecycle fact carries `interruptedBeforeDelivery`
+  (`agent-run-input-contract.ts`, one line of `agent-run-input-admission-state.ts`); the skill and tool list notice
+  services keep the change pending when it does.
+- Changed files or areas: commit `c03c382bc2` (four source files, three test files, one new test helper, four docs),
+  and ticket documents after it (evidence, one probe, this package).
+- Local validation and result: `IMP-55` to `IMP-61` in the handoff.
+- Next recipient or routing: Code Reviewer; then API/E2E with `TR-002` and `TR-003`.
+- Remaining limitations or risks: the cut-off turn keeps its notice row, so the conversation shows the notice twice, as
+  before IR-006. Not tried on real `agy`.
