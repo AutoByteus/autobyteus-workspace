@@ -13,6 +13,10 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { getModelCatalogService } from "../../../../src/llm-management/services/model-catalog-service.js";
 import { getCodexAppServerClientManager } from "../../../../src/runtime-management/codex/client/codex-app-server-client-manager.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+import type { TokenUsageRunSummaryGraphql } from "../../../../src/api/graphql/types/token-usage-stats.js";
+import type { TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
+import { onlyRuntimeModel, tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 
 // Opt-in real-runtime token usage through the Studio server (public GraphQL + agent WebSocket).
@@ -35,49 +39,14 @@ type RuntimeSpec = {
   expectedIngestionKind: string;
   resolveModelIdentifier: () => Promise<string>;
   llmConfig?: Record<string, unknown> | null;
-  /** The API cost statuses the runtime's turn may report: a local model has no API bill. */
-  expectedApiCostStatuses: readonly string[];
+  /** What may be known of the price of the runtime's turn: a local model has no API bill. */
+  expectedPriceStatuses: readonly string[];
 };
-const PROVIDER_API_COST_STATUSES = ["estimated", "price_missing", "partial_price_missing"] as const;
+const PROVIDER_PRICE_STATUSES = ["priced", "no_price", "partly_priced"] as const;
 
 type WsMessage = {
   type: string;
   payload: Record<string, unknown>;
-};
-
-type RunSummary = {
-  runId: string;
-  grossInputTokens: number;
-  standardInputTokens: number;
-  cacheReadInputTokens: number;
-  outputTokens: number;
-  billableOutputTokens: number;
-  totalTokens: number;
-  reasoningOutputTokens: number;
-  cacheState: string;
-  estimatedApiReasoningOutputCost: number | null;
-  estimatedApiTotalCost: number | null;
-  currency: string | null;
-  apiCostStatus: string;
-  latestPromptTokens: number | null;
-  effectiveContextWindowTokens: number | null;
-  contextWindowUsagePercent: number | null;
-  contextCompactionThresholdTokens: number | null;
-  latestModelIdentifier: string | null;
-  latestRuntimeKind: string | null;
-  usageReportCount: number;
-  revision: number;
-};
-
-type UsageStatisticsRow = {
-  llmModel: string;
-  promptTokens: number;
-  assistantTokens: number;
-  reasoningTokens: number;
-  reasoningCost: number | null;
-  totalCost: number | null;
-  currency: string | null;
-  apiCostStatus: string;
 };
 
 const wait = (ms: number): Promise<void> =>
@@ -273,7 +242,7 @@ const resolveAutoByteusLmStudioQwenModelIdentifier = async (): Promise<string> =
  * (input + cache read + cache creation, probes P2/P4), never the turn's sum; Codex reports its own
  * `last.totalTokens`, which never exceeds the cumulative total.
  */
-const expectRuntimeContextReading = (runtimeKind: RuntimeKindUnderTest, payload: Record<string, unknown>): void => {
+const expectRuntimeContextReading = (runtimeKind: RuntimeKindUnderTest, payload: TokenUsageUpdatedPayload): void => {
   const prompt = asNumber(payload.latest_prompt_tokens);
   const window = asNumber(payload.effective_context_window_tokens);
   const percent = asNumber(payload.context_window_usage_percent);
@@ -306,6 +275,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
   let testDataDir: string | null = null;
   const createdWorkspaceRoots = new Set<string>();
   const createdRunIds = new Set<string>();
+  const recordedUsage = watchRecordedUsage();
 
   beforeAll(async () => {
     testDataDir = await mkdtemp(path.join(os.tmpdir(), "runtime-token-usage-e2e-"));
@@ -326,6 +296,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
   });
 
   afterAll(async () => {
+    recordedUsage.stop();
     const runIds = Array.from(createdRunIds);
     if (runIds.length > 0) {
       await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
@@ -465,65 +436,13 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
     expect(result.terminateAgentRun.success).toBe(true);
   };
 
-  const getRunSummary = async (runId: string): Promise<RunSummary> => {
-    const query = `
-      query RunTokenUsage($runId: String!) {
-        getAgentRunTokenUsageSummary(runId: $runId) {
-          runId
-          grossInputTokens
-          standardInputTokens
-          cacheReadInputTokens
-          outputTokens
-          billableOutputTokens
-          totalTokens
-          reasoningOutputTokens
-          cacheState
-          estimatedApiReasoningOutputCost
-          estimatedApiTotalCost
-          currency
-          apiCostStatus
-          latestPromptTokens
-          effectiveContextWindowTokens
-          contextWindowUsagePercent
-          contextCompactionThresholdTokens
-          latestModelIdentifier
-          latestRuntimeKind
-          usageReportCount
-          revision
-        }
-      }
-    `;
-    const result = await execGraphql<{ getAgentRunTokenUsageSummary: RunSummary }>(query, { runId });
-    return result.getAgentRunTokenUsageSummary;
-  };
+  const getRunSummary = (runId: string): Promise<TokenUsageRunSummaryGraphql> => tokenUsageQueries(execGraphql).summaryOf(runId);
 
-  const queryStatistics = async (startTime: Date, endTime: Date): Promise<UsageStatisticsRow[]> => {
-    const query = `
-      query RuntimeTokenUsageStats($startTime: DateTime!, $endTime: DateTime!) {
-        usageStatisticsInPeriod(startTime: $startTime, endTime: $endTime) {
-          llmModel
-          promptTokens
-          assistantTokens
-          reasoningTokens
-          reasoningCost
-          totalCost
-          currency
-          apiCostStatus
-        }
-      }
-    `;
-    const result = await execGraphql<{ usageStatisticsInPeriod: UsageStatisticsRow[] }>(query, {
-      startTime,
-      endTime,
-    });
-    return result.usageStatisticsInPeriod;
-  };
-
-  const waitForPersistedRunSummary = async (runId: string): Promise<RunSummary> =>
+  const waitForPersistedRunSummary = async (runId: string): Promise<TokenUsageRunSummaryGraphql> =>
     waitForCondition(
       async () => {
         const summary = await getRunSummary(runId);
-        return summary.usageReportCount > 0 && summary.totalTokens > 0 ? summary : null;
+        return summary.modelCallCount > 0 && summary.outputTokens > 0 ? summary : null;
       },
       `persisted token usage summary for run '${runId}'`,
       GRAPHQL_PERSISTENCE_TIMEOUT_MS,
@@ -557,7 +476,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
       expectedIngestionKind: "autobyteus_llm_phase",
       resolveModelIdentifier: resolveAutoByteusLmStudioQwenModelIdentifier,
       llmConfig: null,
-      expectedApiCostStatuses: ["local_no_api_bill"],
+      expectedPriceStatuses: ["local"],
     },
     {
       id: "codex-app-server",
@@ -565,7 +484,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
       expectedIngestionKind: "codex_thread_token_usage",
       resolveModelIdentifier: () => fetchRuntimeModelIdentifier("codex_app_server", chooseCodexModelIdentifier),
       llmConfig: { reasoning_effort: "medium" },
-      expectedApiCostStatuses: PROVIDER_API_COST_STATUSES,
+      expectedPriceStatuses: PROVIDER_PRICE_STATUSES,
     },
     {
       id: "claude-agent-sdk",
@@ -575,7 +494,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
       expectedIngestionKind: "claude_sdk_call",
       resolveModelIdentifier: () => fetchRuntimeModelIdentifier("claude_agent_sdk", chooseClaudeModelIdentifier),
       llmConfig: null,
-      expectedApiCostStatuses: PROVIDER_API_COST_STATUSES,
+      expectedPriceStatuses: PROVIDER_PRICE_STATUSES,
     },
   ];
 
@@ -594,8 +513,8 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
         }
 
         const agentDefinitionId = await createAgentDefinition(spec.id);
-        // usageStatisticsInPeriod selects runs by creation time, so the window opens before the run is created.
-        const usageWindowStart = new Date(Date.now() - 1_000);
+        const today = () => new Date().toISOString().slice(0, 10);
+        const startDate = today();
         const runId = await createAgentRun({
           agentDefinitionId,
           llmModelIdentifier,
@@ -621,39 +540,24 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
             30_000,
           );
 
-          const tokenUsageMessage = await waitForMessageAfter(
+          const isCall = (usage: TokenUsageUpdatedPayload) =>
+            usage.ingestion_kind === spec.expectedIngestionKind && (usage.accounting_total_tokens ?? 0) > 0;
+          await waitForMessageAfter(
             messages,
             runStartIndex,
-            (message) => {
-              if (message.type !== "TOKEN_USAGE_UPDATED") return false;
-              if (message.payload.run_id !== runId) return false;
-              if (message.payload.runtime_kind !== spec.runtimeKind) return false;
-              if (message.payload.ingestion_kind !== spec.expectedIngestionKind) return false;
-              const totalTokens = asNumber(message.payload.accounting_total_tokens) ?? asNumber(message.payload.reported_total_tokens);
-              return totalTokens !== null && totalTokens > 0;
-            },
+            (message) => message.type === "TOKEN_USAGE_UPDATED" && message.payload.reports_model_call === true
+              && recordedUsage.of(runId).some(isCall),
             `${spec.id} TOKEN_USAGE_UPDATED`,
           );
 
-          expect(tokenUsageMessage.payload).toMatchObject({
-            run_id: runId,
-            runtime_kind: spec.runtimeKind,
-            ingestion_kind: spec.expectedIngestionKind,
-          });
-          expect(tokenUsageMessage.payload).toHaveProperty("latest_prompt_tokens");
-          expect(tokenUsageMessage.payload).toHaveProperty("input_token_semantic");
-          expect(tokenUsageMessage.payload).toHaveProperty("cache_state");
-          expect(asNumber(tokenUsageMessage.payload.reported_input_tokens)).not.toBeNull();
-          expect(asNumber(tokenUsageMessage.payload.reported_output_tokens)).not.toBeNull();
-          expect(asNumber(tokenUsageMessage.payload.accounting_input_tokens)).toBeGreaterThan(0);
-          expect(asNumber(tokenUsageMessage.payload.accounting_output_tokens)).toBeGreaterThan(0);
-          expect(asNumber(tokenUsageMessage.payload.accounting_total_tokens)).toBeGreaterThan(0);
-          expect(tokenUsageMessage.payload.reports_model_call).toBe(true);
-          expectRuntimeContextReading(spec.runtimeKind, tokenUsageMessage.payload);
-          const emittedModelIdentifier = typeof tokenUsageMessage.payload.model_identifier === "string" &&
-            tokenUsageMessage.payload.model_identifier.trim().length > 0
-            ? tokenUsageMessage.payload.model_identifier
-            : llmModelIdentifier;
+          const call = recordedUsage.of(runId).find(isCall)!;
+          expect(call).toMatchObject({ runtime_kind: spec.runtimeKind, reports_model_call: true });
+          expect(call.reported_input_tokens).not.toBeNull();
+          expect(call.reported_output_tokens).not.toBeNull();
+          expect(call.accounting_input_tokens).toBeGreaterThan(0);
+          expect(call.accounting_output_tokens).toBeGreaterThan(0);
+          expectRuntimeContextReading(spec.runtimeKind, call);
+          const emittedModelIdentifier = call.model_identifier?.trim() || llmModelIdentifier;
 
           await waitForMessageAfter(
             messages,
@@ -672,32 +576,19 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
           expect(summary.standardInputTokens).toBeGreaterThanOrEqual(0);
           expect(summary.cacheReadInputTokens).toBeGreaterThanOrEqual(0);
           expect(summary.outputTokens).toBeGreaterThan(0);
-          expect(summary.billableOutputTokens).toBeGreaterThanOrEqual(summary.outputTokens);
-          expect(summary.totalTokens).toBeGreaterThan(0);
           expect(summary.reasoningOutputTokens).toBeGreaterThanOrEqual(0);
-          expect(summary.usageReportCount).toBeGreaterThan(0);
-          const lastCall = [...messages.slice(runStartIndex)].reverse().find((message) =>
-            message.type === "TOKEN_USAGE_UPDATED" && message.payload.run_id === runId
-            && message.payload.reports_model_call === true);
+          expect(summary.modelCallCount).toBeGreaterThan(0);
           // The meter keeps the runtime's own reading for the latest model call.
-          expect(summary.latestPromptTokens).toBe(asNumber(lastCall?.payload.latest_prompt_tokens));
+          const lastCall = recordedUsage.of(runId).filter((usage) => usage.reports_model_call).at(-1);
+          expect(summary.latestPromptTokens).toBe(lastCall?.latest_prompt_tokens);
           expect(["positive", "zero_reported", "not_reported", "unsupported_or_local", "unknown"]).toContain(summary.cacheState);
-          expect(spec.expectedApiCostStatuses).toContain(summary.apiCostStatus);
+          const model = onlyRuntimeModel(summary);
+          expect(spec.expectedPriceStatuses).toContain(model.priceStatus);
 
-          const usageWindowEnd = new Date(Date.now() + 5_000);
-          const statistics = await queryStatistics(usageWindowStart, usageWindowEnd);
-          expect(statistics).toEqual(expect.arrayContaining([
-            expect.objectContaining({
-              llmModel: emittedModelIdentifier,
-              promptTokens: expect.any(Number),
-              assistantTokens: expect.any(Number),
-              apiCostStatus: summary.apiCostStatus,
-            }),
-          ]));
-          const runtimeStats = statistics.find((row) => row.llmModel === emittedModelIdentifier);
-          expect(runtimeStats?.promptTokens).toBeGreaterThan(0);
-          expect(runtimeStats?.assistantTokens).toBeGreaterThan(0);
-          expect(runtimeStats?.reasoningTokens).toBeGreaterThanOrEqual(0);
+          const { rows } = await tokenUsageQueries(execGraphql).runsInPeriod(startDate, today());
+          expect(rows.find((row) => row.runId === runId)?.figures).toMatchObject({
+            grossInputTokens: summary.grossInputTokens, outputTokens: summary.outputTokens, runtimeModels: summary.runtimeModels,
+          });
         } finally {
           socket.close();
           await app.close();
@@ -732,7 +623,7 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
         await waitForMessageAfter(messages, start,
           (message) => message.type === "AGENT_COMMAND_ACK" && message.payload.accepted === true, "SEND_MESSAGE accepted", 30_000);
         const firstCall = await waitForMessageAfter(messages, start, (message) => message.type === "TOKEN_USAGE_UPDATED"
-          && message.payload.run_id === runId && message.payload.ingestion_kind === "claude_sdk_call", "first live Claude call");
+          && message.payload.reports_model_call === true, "first live Claude call");
         // Live: the first call is published while the turn is still running (AC-003).
         const firstCallIndex = messages.indexOf(firstCall);
         expect(messages.slice(start, firstCallIndex).some((message) =>
@@ -741,50 +632,48 @@ runRealRuntimeTokenUsageE2e("real runtime token usage GraphQL e2e", () => {
         await waitForMessageAfter(messages, start,
           (message) => message.type === "AGENT_STATUS" && message.payload.status === "idle", "AGENT_STATUS idle");
         const turn = messages.slice(start);
-        const calls = turn.filter((message) => message.type === "TOKEN_USAGE_UPDATED" && message.payload.run_id === runId
-          && message.payload.ingestion_kind === "claude_sdk_call");
-        const results = turn.filter((message) => message.type === "TOKEN_USAGE_UPDATED" && message.payload.run_id === runId
-          && message.payload.ingestion_kind === "claude_sdk_result");
+        const usages = recordedUsage.withFrames(runId, turn).map(({ frame, usage }) => ({ index: turn.indexOf(frame), usage }));
+        const calls = usages.filter(({ usage }) => usage.ingestion_kind === "claude_sdk_call");
+        const results = usages.filter(({ usage }) => usage.ingestion_kind === "claude_sdk_result");
         const idleIndex = turn.findIndex((message) => message.type === "AGENT_STATUS" && message.payload.status === "idle");
-        const resultIndex = results.length ? turn.indexOf(results[0]!) : -1;
-        console.info("[claude multi-call] calls:", JSON.stringify(calls.map((call) => ({
-          index: turn.indexOf(call), model: call.payload.model_identifier, input: call.payload.reported_input_tokens,
-          cacheRead: call.payload.cache_read_input_tokens, cacheCreation: call.payload.cache_creation_input_tokens,
-          output: call.payload.reported_output_tokens, prompt: call.payload.latest_prompt_tokens,
-          window: call.payload.effective_context_window_tokens, threshold: call.payload.context_compaction_threshold_tokens,
-          summary: (call.payload.run_summary_after_event as Record<string, unknown> | undefined)?.usage_report_count ?? null,
-        }))), "result:", JSON.stringify(results.map((result) => ({ index: turn.indexOf(result),
-          accounting: result.payload.accounting_total_tokens, flags: result.payload.quality_flags,
-          modelUsage: result.payload.claude_sdk_model_usage ?? null }))), "idleIndex:", idleIndex,
+        const resultIndex = results[0]?.index ?? -1;
+        console.info("[claude multi-call] calls:", JSON.stringify(calls.map(({ index, usage }) => ({
+          index, model: usage.model_identifier, input: usage.reported_input_tokens,
+          cacheRead: usage.cache_read_input_tokens, cacheCreation: usage.cache_creation_input_tokens,
+          output: usage.reported_output_tokens, prompt: usage.latest_prompt_tokens,
+          window: usage.effective_context_window_tokens, threshold: usage.context_compaction_threshold_tokens,
+          count: usage.run_summary_after_event?.model_call_count ?? null,
+        }))), "result:", JSON.stringify(results.map(({ index, usage }) => ({ index, accounting: usage.accounting_total_tokens,
+          flags: usage.quality_flags, modelUsage: usage.claude_sdk_model_usage ?? null }))), "idleIndex:", idleIndex,
           "midTurnSummary:", JSON.stringify(midTurnSummary));
 
         expect(calls.length).toBeGreaterThanOrEqual(3);
         for (const call of calls) {
-          expect(call.payload.reports_model_call).toBe(true);
-          expectRuntimeContextReading("claude_agent_sdk", call.payload);
+          expect(call.usage.reports_model_call).toBe(true);
+          expectRuntimeContextReading("claude_agent_sdk", call.usage);
         }
         // Every call reaches the meter before the turn's result (D-10) and before the run goes idle.
         expect(results).toHaveLength(1);
-        expect(results[0]!.payload.reports_model_call).toBe(false);
-        expect(Math.max(...calls.map((call) => turn.indexOf(call)))).toBeLessThan(resultIndex);
+        expect(results[0]!.usage.reports_model_call).toBe(false);
+        expect(Math.max(...calls.map((call) => call.index))).toBeLessThan(resultIndex);
         expect(resultIndex).toBeLessThan(idleIndex);
-        expect(midTurnSummary.usageReportCount).toBeGreaterThanOrEqual(1);
+        expect(midTurnSummary.modelCallCount).toBeGreaterThanOrEqual(1);
         expect(midTurnSummary.latestRuntimeKind).toBe("claude_agent_sdk");
         expect(midTurnSummary.latestModelIdentifier).toBeTruthy();
 
         const summary = await waitForPersistedRunSummary(runId);
         const lastCall = calls.at(-1)!;
-        const callPrompts = calls.map((call) => asNumber(call.payload.latest_prompt_tokens)!);
-        expect(summary.usageReportCount).toBe(calls.length);
+        const callPrompts = calls.map((call) => call.usage.latest_prompt_tokens!);
+        expect(summary.modelCallCount).toBe(calls.length);
         expect(summary.latestRuntimeKind).toBe("claude_agent_sdk");
         // The latest call's own context, not a sum over the turn's calls (AC-001).
-        expect(summary.latestPromptTokens).toBe(asNumber(lastCall.payload.latest_prompt_tokens));
+        expect(summary.latestPromptTokens).toBe(lastCall.usage.latest_prompt_tokens);
         expect(summary.latestPromptTokens!).toBeLessThan(callPrompts.reduce((a, b) => a + b, 0));
-        expect(summary.contextCompactionThresholdTokens).toBe(lastCall.payload.context_compaction_threshold_tokens ?? null);
+        expect(summary.contextCompactionThresholdTokens).toBe(lastCall.usage.context_compaction_threshold_tokens);
         // Totals = every call + the result's remainder (the result carries the SDK modelUsage delta).
-        const callTotal = calls.reduce((total, call) => total + (asNumber(call.payload.accounting_total_tokens) ?? 0), 0);
-        expect(summary.totalTokens).toBe(callTotal + (asNumber(results[0]!.payload.accounting_total_tokens) ?? 0));
-        expect(results[0]!.payload.quality_flags).not.toContain("claude_sdk_live_exceeds_cumulative");
+        const callTotal = calls.reduce((total, call) => total + (call.usage.accounting_total_tokens ?? 0), 0);
+        expect(summary.grossInputTokens + summary.outputTokens).toBe(callTotal + (results[0]!.usage.accounting_total_tokens ?? 0));
+        expect(results[0]!.usage.quality_flags).not.toContain("claude_sdk_live_exceeds_cumulative");
       } finally {
         socket.close();
         await app.close();

@@ -19,7 +19,6 @@ const units = (unit: { kind: "agent_team" | "agent"; runId: string } | null) => 
     teamMembers: () => teamMembers as never,
     agentViews: agentViews as never,
     metadata: { readMetadata: vi.fn(async () => ({ memoryDir: "/memory/agents/writer-unit" })) } as never,
-    tokenUsage: {} as never,
     fileChanges: () => ({}) as never,
   });
   return { views, teamMembers, agentViews };
@@ -28,7 +27,7 @@ const units = (unit: { kind: "agent_team" | "agent"; runId: string } | null) => 
 const service = (input: { units?: OrgUnitMemberViews; location?: unknown; agentViews?: unknown }) =>
   new AgentOrgMemberRunViewProjectionService({ peerRunOf: () => null, memoryDir: "/memory",
     agentRunViewProjectionService: (input.agentViews ?? { getHistoryFromMetadata: vi.fn(async () => WINDOW) }) as never,
-    locations: { findAgent: vi.fn(async () => input.location ?? null) } as never, tokenUsage: {} as never, units: input.units });
+    locations: { findAgent: vi.fn(async () => input.location ?? null) } as never,  units: input.units });
 
 describe("AgentOrgMemberRunViewProjectionService, a member's own stream (autobyteus-688 C-6)", () => {
   it("a container Org's Team unit member: read through the Team member reads", async () => {

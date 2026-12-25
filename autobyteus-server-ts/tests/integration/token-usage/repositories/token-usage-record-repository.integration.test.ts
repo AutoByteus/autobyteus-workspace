@@ -12,6 +12,14 @@ import {
   createCurrentTokenUsageTestHarness,
 } from "../../../helpers/token-usage-run-record-fixtures.js";
 
+type Repository = ReturnType<typeof createCurrentTokenUsageTestHarness>["repository"];
+/** The run as it is stored, with its calls and gross input over all its rows. */
+const stored = async (repository: Repository, runId: string) => {
+  const [run] = await repository.listByRunIds([runId]);
+  const { record, rows } = run!;
+  return { record, rows, calls: rows.reduce((sum, row) => sum + row.modelCallCount, 0n),
+    input: rows.reduce((sum, row) => sum + row.tokenTotals.accounting_input_tokens, 0n) };
+};
 const runIds = new Set<string>();
 const remember = (runId: string): string => {
   runIds.add(runId);
@@ -52,16 +60,22 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
       }),
     )));
 
-    const record = await repository.getByRunId(runId);
-    expect(record).not.toBeNull();
+    const { record, rows, calls, input } = await stored(repository, runId);
     expect(await rootPrismaClient.tokenUsageRunRecord.count({ where: { runId } })).toBe(1);
     expect(record!.revision).toBe(25n);
-    expect(record!.usageReportCount).toBe(25n);
-    expect(record!.tokenTotals.accounting_input_tokens).toBe(25n);
-    expect(record!.tokenTotals.accounting_output_tokens).toBe(25n);
+    expect([rows.length, calls, input]).toEqual([25, 25n, 25n]);
     expect(record!.latestPromptTokens).toBe(24n);
     expect(record!.latestModelIdentifier).toBe("model-24");
     expect(record!.latestObservation.ordinal).toBe(25n);
+  });
+
+  it("keeps how many tokens of a row have no price when its model gets one between two calls (API-F-002)", async () => {
+    const runId = remember("current-repository-price-added");
+    const { accumulator, repository } = createCurrentTokenUsageTestHarness(rootPrismaClient);
+    const call = (totalCost: number | null) => buildCurrentTokenUsagePayload({ runId, inputTokens: 250_000, outputTokens: 9_000, totalCost });
+    await accumulator.recordObservation(call(null));
+    await accumulator.recordObservation(call(0.4));
+    expect((await stored(repository, runId)).rows).toMatchObject([{ unpricedTokens: 259_000n, costTotals: { estimated_api_total_cost: 0.4 } }]);
   });
 
   it("reconciles cumulative advancement, suppresses exact replay, and records non-subtracting regression", async () => {
@@ -88,13 +102,12 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
     await accumulator.recordObservation(finalPayload);
     await accumulator.recordObservation(observation("cumulative-regression", 180));
 
-    const record = await repository.getByRunId(runId);
-    expect(record).not.toBeNull();
-    expect(record!.tokenTotals.accounting_input_tokens).toBe(210n);
+    const { record, calls, input } = await stored(repository, runId);
+    expect(input).toBe(210n);
     expect(record!.snapshotSeriesState).toHaveLength(1);
     expect(record!.snapshotSeriesState[0]!.sourceTokens.accounting_input_tokens).toBe(210n);
     expect(record!.qualityFlags).toContain("cumulative_snapshot_regressed");
-    expect(record!.usageReportCount).toBe(4n);
+    expect(calls).toBe(4n);
     expect(record!.revision).toBe(4n);
   });
 
@@ -118,8 +131,7 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
     for (let series = 0; series < MAX_CUMULATIVE_SERIES_PER_RUN; series += 1) {
       await accumulator.recordObservation(cumulative(series, "initial", 100 + series));
     }
-    const beforeOverflow = await repository.getByRunId(runId);
-    const beforeTotal = beforeOverflow!.tokenTotals.accounting_input_tokens;
+    const { input: beforeTotal } = await stored(repository, runId);
 
     const ninthBaseline = await accumulator.recordObservation(cumulative(8, "baseline", 500));
     expect(ninthBaseline.accounting_input_tokens).toBeNull();
@@ -142,11 +154,11 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
       }));
     }
 
-    const record = await repository.getByRunId(runId);
+    const { record, input } = await stored(repository, runId);
     const encoded = await rootPrismaClient.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId } });
     expect(record!.snapshotSeriesState).toHaveLength(MAX_CUMULATIVE_SERIES_PER_RUN);
     expect(record!.recentIdempotencyDigests).toHaveLength(MAX_RECENT_IDEMPOTENCY_DIGESTS);
-    expect(record!.tokenTotals.accounting_input_tokens).toBe(beforeTotal + 25n + 11n + 80n);
+    expect(input).toBe(beforeTotal + 25n + 11n + 80n);
     expect(record!.qualityFlags).toContain("cumulative_series_checkpoint_evicted");
     expect(Buffer.byteLength(encoded.snapshotSeriesStateJson)).toBeLessThanOrEqual(MAX_SNAPSHOT_SERIES_STATE_BYTES);
     expect(Buffer.byteLength(encoded.recentIdempotencyDigestsJson)).toBeLessThanOrEqual(MAX_RECENT_IDEMPOTENCY_STATE_BYTES);
@@ -154,33 +166,26 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
     expect(encoded.recentIdempotencyDigestsJson).not.toContain("direct-idem");
   });
 
-  it("selects runs by creation time with first-observation fallback and returns the current record once", async () => {
-    const inRangeCreated = remember("range-created");
-    const fallbackCreated = remember("range-fallback");
-    const outOfRange = remember("range-outside");
+  it("lists the runs that had usage on a UTC day of the period, each once, whenever they were created", async () => {
+    const [active, early, late] = ["days-active", "days-early", "days-late"].map(remember);
     const { accumulator, repository } = createCurrentTokenUsageTestHarness(rootPrismaClient);
+    const usageAt = (runId: string, observedAt: string) => accumulator.recordObservation(buildCurrentTokenUsagePayload({ runId, observedAt, runCreatedAt: "2031-01-01T00:00:00.000Z" }));
+    await usageAt(active!, "2031-08-10T00:00:00.000Z");
+    await usageAt(active!, "2031-08-11T23:59:59.999Z");
+    await usageAt(early!, "2031-08-09T23:59:59.999Z");
+    await usageAt(late!, "2031-08-12T00:00:00.000Z");
 
-    await accumulator.recordObservation(buildCurrentTokenUsagePayload({
-      runId: inRangeCreated,
-      runCreatedAt: "2026-08-10T00:00:00.000Z",
-      observedAt: "2026-08-30T00:00:00.000Z",
-    }));
-    await accumulator.recordObservation(buildCurrentTokenUsagePayload({
-      runId: fallbackCreated,
-      runCreatedAt: null,
-      observedAt: "2026-08-11T00:00:00.000Z",
-    }));
-    await accumulator.recordObservation(buildCurrentTokenUsagePayload({
-      runId: outOfRange,
-      runCreatedAt: "2026-07-01T00:00:00.000Z",
-      observedAt: "2026-08-12T00:00:00.000Z",
-    }));
+    expect(await repository.listRunIdsWithUsage({ startDay: new Date("2031-08-10T00:00:00.000Z"), endDayExclusive: new Date("2031-08-12T00:00:00.000Z") }))
+      .toEqual([active]);
+  });
 
-    const records = await repository.listRunsCreatedInRange({
-      startDate: new Date("2026-08-09T00:00:00.000Z"),
-      endDate: new Date("2026-08-12T23:59:59.999Z"),
-    });
-    expect(records.map((record) => record.runId).sort()).toEqual([inRangeCreated, fallbackCreated].sort());
-    expect(records.every((record) => record.usageReportCount === 1n)).toBe(true);
+  it("finds a Team's agents, and leaves out a run without a record", async () => {
+    const [writer, reviewer, alone] = ["team-writer", "team-reviewer", "team-none"].map(remember);
+    const { accumulator, repository } = createCurrentTokenUsageTestHarness(rootPrismaClient);
+    for (const runId of [writer!, reviewer!]) await accumulator.recordObservation(buildCurrentTokenUsagePayload({ runId, rootTeamRunId: "repository-team" }));
+    await accumulator.recordObservation(buildCurrentTokenUsagePayload({ runId: alone! }));
+    const idsOf = (runs: Awaited<ReturnType<Repository["listByRunIds"]>>) => runs.map(({ record }) => record.runId).sort();
+    expect(idsOf(await repository.listByRootTeamRunIds(["repository-team", " repository-team "]))).toEqual([reviewer, writer]);
+    expect(idsOf(await repository.listByRunIds([alone!, writer!, writer!, "never-reported"]))).toEqual([alone, writer]);
   });
 });

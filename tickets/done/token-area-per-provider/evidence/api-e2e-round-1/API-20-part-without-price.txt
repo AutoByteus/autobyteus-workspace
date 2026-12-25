@@ -1,0 +1,19 @@
+# API-20, stored usage by model and price after the journey; 2026-12-24 15:07:32
+# commit cbac7983b4 (code 5932b76a2f), packaged app of API-40, macOS 26.6 arm64; read-only sqlite3 queries on the isolated instance's database after the app was stopped
+## daily records (read by Analytics)
+model_identifier|price|tokens|cost|records
+claude-sonnet-4-6|no price|1036000||1
+gemini-3.8-flash|priced|1295000|1.10625|2
+gemini-3.8-flash-low|no price|1813000||1
+gemini-3.8-flash-low|priced|259000|0.22125|1
+## tokens without a price, all daily records
+2849000
+## the Team's rows
+run_id|calls|tokens|cost|status|input_price
+team_lead_3eacb8c13b9a4720b9daaa13956067e1|2|518000|0.22125|{"status":"mixed"}|{"status":"partial_missing","price_per_million":0.75}
+team_mate_fd0ea3865cfe42078523e77720ceb8c3|2|518000||{"status":"single","value":"price_missing"}|{"status":"missing","price_per_million":null}
+## what the pages said, copied from the screenshots API-20-6, 7, 8, 9
+Token tab of /lead: $0.22 Billing unknown · 2 calls · Uncached input 500,000 $0.75 $0.19 · Output 18,000 $3.75 $0.03
+Team total: 1M 36K $0.22 Billing unknown
+Analytics: 1.04M tokens have no price
+Run details: Report Team 1M 36K $0.22 Billing unknown; opened /lead: Uncached input 500,000 $0.75 $0.19

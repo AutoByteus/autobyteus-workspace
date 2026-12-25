@@ -14,7 +14,7 @@ export type E2eStudioApplicationApiServiceOverrides = Partial<StudioServices>;
  * from a run), over a tree with no delegation: the production composition builds them over its `DelegationIndex`; an
  * in-process suite that starts no delegated run reads none. A suite that does passes its own.
  */
-const NO_DELEGATIONS = Object.freeze({ childrenOf: () => [], subtreeOf: () => [], openChildrenOf: () => [], peerChildrenOf: () => [], agentsOf: async () => [],
+const NO_DELEGATIONS = Object.freeze({ childrenOf: () => [], subtreeOf: () => [], subtreeOfAgent: () => [], openChildrenOf: () => [], peerChildrenOf: () => [], agentsOf: async () => [],
   collaborationTreeOf: () => ({ rows: () => [] }) as never });
 const NO_DELEGATIONS_RUN_AGENTS = new DelegatedRunAgentsReader(NO_DELEGATIONS);
 /** A run's tree (SR-084) over the same empty delegation tree: a suite that reads trees passes its own run files. */

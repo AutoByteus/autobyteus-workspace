@@ -1,10 +1,17 @@
 import { asObject, asString, logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import type { ClaudeSdkContextUsage } from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
+import { claudeModelId } from "../../../domain/claude-sdk-usage.js";
+import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
 import type { ModelCallThroughput } from "../../../domain/model-call-throughput.js";
 
 const countOf = (value: unknown): number | null =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+
+const modelIdOf = (value: unknown): string | null => {
+  const name = asString(value);
+  return name ? claudeModelId(name) : null;
+};
 
 type OpenMessage = Readonly<{
   id: string;
@@ -19,6 +26,8 @@ export type ClaudeCallUsageTrackerInput = Readonly<{
   runId: string;
   getSessionId(): string;
   getActiveTurnId(): string | null;
+  /** How the open process pays its calls. */
+  getBilling(): Billing;
   /** The open process's SDK context read (`ClaudeSdkStreamingSession.readContextUsage`). */
   readContextUsage(): Promise<ClaudeSdkContextUsage | null>;
   emitEvent(event: ClaudeSessionEvent): void;
@@ -65,7 +74,7 @@ export class ClaudeCallUsageTracker {
       const cacheCreation = asObject(asObject(message?.usage)?.cache_creation);
       this.openMessage = id ? {
         id,
-        model: asString(message?.model),
+        model: modelIdOf(message?.model),
         cacheCreation5m: countOf(cacheCreation?.ephemeral_5m_input_tokens),
         cacheCreation1h: countOf(cacheCreation?.ephemeral_1h_input_tokens),
         startedAtMs: receivedAtMs,
@@ -110,6 +119,7 @@ export class ClaudeCallUsageTracker {
         model_identifier: message.model,
         model_value: message.model,
         claude_sdk_session_id: sessionId,
+        billing: this.input.getBilling(),
         input_token_semantic: "base_excludes_cache",
         reported_input_tokens: input,
         reported_output_tokens: output,

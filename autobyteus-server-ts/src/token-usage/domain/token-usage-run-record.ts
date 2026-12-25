@@ -1,7 +1,5 @@
-import type { TokenUsageApiCostStatus, TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
-import type { CacheState } from "./token-usage-component-basis.js";
+import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
 import type { DistinctValueSummary } from "./token-usage-distinct-value-summary.js";
-import type { TokenUsageCostTotals, TokenUsagePricingSummary, TokenUsageTokenTotals } from "./token-usage-accounting-summary.js";
 import type {
   AdmissionMarker,
   RecentTokenUsageIdentityDigest,
@@ -17,6 +15,7 @@ export interface TokenUsageIdentitySummary {
   rootTeamRunIds: DistinctValueSummary<string>;
 }
 
+/** A run's identity, latest reading and reconciliation state. Its usage and cost are in its runtime-model rows. */
 export interface TokenUsageRunRecord {
   runId: string;
   revision: bigint;
@@ -34,13 +33,6 @@ export interface TokenUsageRunRecord {
   firstObservedAt: Date;
   latestObservedAt: Date;
   latestObservation: AdmissionMarker;
-  usageReportCount: bigint;
-  tokenTotals: TokenUsageTokenTotals;
-  costTotals: TokenUsageCostTotals;
-  cacheState: CacheState;
-  currency: string | null;
-  apiCostStatus: TokenUsageApiCostStatus;
-  pricingSummary: TokenUsagePricingSummary;
   qualityFlags: string[];
   latestRuntimeKind: string | null;
   latestModelProvider: string | null;

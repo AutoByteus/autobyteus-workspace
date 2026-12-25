@@ -1,0 +1,53 @@
+# check: IMP-54, the extensions repository from a fresh clone: tests, the package, and each part of the change broken in turn
+# command: git clone --no-hardlinks --branch codex/autobyteus-834-shared-file-system <worktree> <scratch>/clone; npm test;
+#          node scripts/pack.mjs shared-file-system --expect-version 1.0.0; python3 -I probes/build-sr015/mutate.py <clone> <logs> (one change at a time, restored after)
+# commit: extensions fc0bbf5
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-24
+
+== npm test (summary lines)
+# tests 175
+# pass 175
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 43999.1905
+== pack
+dist/shared-file-system-1.0.0.tar.gz 13e43a0da19aec7bae590f6cd5d2db0287004909d682b5027027ce291bfe092e
+== mutations: CAUGHT means the named tests failed with that part broken
+ 1 CAUGHT [1] a folder that stays stops drop
+       - a folder macOS keeps umount from is taken away by the disk service, before the stream ends
+       - a folder neither way takes away is said, and Disconnect stays there to press again
+       - after "Don’t Allow", Disconnect ends the connection; Connect again says why it waits and goes on by itself
+       - after "Don’t Allow", Turn off and on keep the connection; a later start removes a folder that was left
+       - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+ 2 CAUGHT [1] not taken up again
+       - a folder neither way takes away is said, and Disconnect stays there to press again
+       - an opening that answers late, after a Disconnect failed, does not undo what was taken up again
+       - an opening that fails late, after a Disconnect failed, does not undo what was taken up again
+ 3 CAUGHT [1] taken up though turned off
+       - turned off while an unmount that fails is still going on, a connection is not taken up again
+ 4 CAUGHT [1] the stream stays at take up
+       - a folder neither way takes away is said, and Disconnect stays there to press again
+ 5 CAUGHT [1] a refused mount not marked
+       - after "Don’t Allow", Disconnect ends the connection; Connect again says why it waits and goes on by itself
+       - after "Don’t Allow", Turn off and on keep the connection; a later start removes a folder that was left
+       - what a killed node left mounted is unmounted before anything is connected again
+ 6 CAUGHT [1] a refused mount not remembered
+       - after "Don’t Allow", Disconnect ends the connection; Connect again says why it waits and goes on by itself
+ 7 CAUGHT [1] refusal forgotten at the stream
+       - after "Don’t Allow", Disconnect ends the connection; Connect again says why it waits and goes on by itself
+ 8 CAUGHT [1] a log line at each try
+       - after "Don’t Allow", Disconnect ends the connection; Connect again says why it waits and goes on by itself
+ 9 CAUGHT [1] the old loop releases
+       - an opening that answers late, after a Disconnect failed, does not undo what was taken up again
+10 CAUGHT [1] the old loop handles its late error
+       - an opening that fails late, after a Disconnect failed, does not undo what was taken up again
+11 CAUGHT [1] a record error leaves the loop
+       - a refused mount that cannot be recorded still answers the Connect
+12 CAUGHT [1] a mount judged by its name only
+       - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+13 CAUGHT [1] page: no button beside Connecting
+       - the page has Disconnect beside “Connecting…” for a connection, not during the user’s own first Connect
+14 CAUGHT [1] page: button during own Connect
+       - the page has Disconnect beside “Connecting…” for a connection, not during the user’s own first Connect

@@ -1,0 +1,40 @@
+# check: E38
+# command: fresh Don't Allow; AutoByteus menu -> Quit (timed to the unmount); start as before; the row; Disconnect
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:40 CET
+
+22:40:35.031 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+1798152029183 dont-allow-click
+## quit from the menu
+quit pressed 1798152037947
+processes gone within 2 polls
+1798152038722 not-mounted folder mode 555 doors=1 36040
+1798152038799 not-mounted folder mode 555 doors=0 
+0
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:40 projects
+## start
+1798152050135 projectsNot allowed by macOS | /Volumes/autobyteus-files/projects | (sentence) | Disconnect
+## mount watcher
+1798152044224 not-mounted folder mode 555 doors=1 36713
+1798152044384 mounted #20 folder doors=1 36713
+## extension log
+2026-12-24T22:40:44.128Z start: starting
+2026-12-24T22:40:44.146Z start: started
+## Disconnect after the restart
+22:41:15.589 pressed 1798152075431 answered +224 ms
+22:41:15.590 ["Shared from other computers","projects","office · 9 GB free","Connect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder"]
+1798152075537 not-mounted folder mode 555 doors=1 36713
+1798152075613 not-mounted folder mode 555 doors=0 
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:40 projects
+2026-12-24 22:40:38.587 E  kernel[0:1b03f] [com.apple.sandbox.reporting:violation] System Policy: umount(36450) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:40:38.642 Df diskarbitrationd[118:1aba3] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:41:15.428 E  kernel[0:1bdf1] [com.apple.sandbox.reporting:violation] System Policy: umount(37652) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:41:15.476 Df diskarbitrationd[118:1b05f] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:41:15.599 E  kernel[0:1b40c] [com.apple.sandbox.reporting:violation] System Policy: AutoByteus(36652) deny(1) file-write-unlink /Volumes/autobyteus-files/projects

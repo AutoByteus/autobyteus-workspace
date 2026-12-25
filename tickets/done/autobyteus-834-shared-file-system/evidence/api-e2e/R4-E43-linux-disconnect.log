@@ -1,0 +1,32 @@
+# check: E43
+# command: released Linux node (e834-b) paired with the storage node: install, connect, compare hashes, Disconnect timed inside the machine
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:41 CET
+
+22:41:34 pair {"state":"paired","peer":{"nodeId":"srv_ti8NZezzwIvyS9YJBLz84jxgaCDotdzR","name":"office","address":"http://192.168.64.1:18800","paired":true,"relation":"own"}}
+22:41:34 one setup step shown; running it
+22:41:36 connected {"nodeId":"srv_ti8NZezzwIvyS9YJBLz84jxgaCDotdzR","computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected","used":true,"disk":"cloudimg-rootfs","freeBytes":8576299008,"sizeBytes":18253459456,"failure":null}
+22:41:36 total 2956
+-rw-r--r-- 1 admin admin      19 Dec 24 22:19 before.txt
+-rw-r--r-- 1 admin admin 3000000 Dec 24 22:19 blob.bin
+-rw-r--r-- 1 admin admin      12 Dec 24 22:25 from-mac.txt
+-rw-r--r-- 1 admin admin      18 Dec 23 15:42 laptop.txt
+-rw-r--r-- 1 admin admin      12 Dec 23 15:41 office.txt
+drwxr-xr-x 3 admin admin    4096 Dec 23 15:41 repo
+-rw-r--r-- 1 admin admin       6 Dec 23 15:41 unseen.txt
+92151a58db0271e5
+22:41:36 storage 92151a58db0271e5
+total 2956
+-rw-r--r-- 1 admin admin      19 22:19:13 before.txt
+-rw-r--r-- 1 admin admin 3000000 22:19:13 blob.bin
+-rw-r--r-- 1 admin admin      12 22:25:44 from-mac.txt
+-rw-r--r-- 1 admin admin      18 15:42:03 laptop.txt
+-rw-r--r-- 1 admin admin      12 15:41:49 office.txt
+drwxr-xr-x 3 admin admin    4096 15:41:48 repo
+-rw-r--r-- 1 admin admin       6 15:41:53 unseen.txt
+22:41:36 disconnect answered +59 ms, mount gone +20 ms {"output":{}}
+.
+..
+.skills
+0

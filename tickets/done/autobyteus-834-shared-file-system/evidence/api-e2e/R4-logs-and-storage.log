@@ -1,0 +1,21 @@
+# check: logs-and-storage
+# command: count-only searches of the logs for a mounted token and file names; storage files
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:49 CET
+
+## Mac (node logs and extension log)
+files: 3, bytes: 134714
+token in a mount source: 0
+file names before.txt|blob.bin: 0
+extension log lines 'unmounting failed': 
+0
+1
+## storage computer
+files: 3, bytes: 34601
+file names before.txt|blob.bin: 0
+mount tokens: 0
+## storage files (size, time of last change, first 16 of sha256)
+before.txt 19 2026-12-24 22:19:13.35176 be3f2561b47301e8
+blob.bin 3000000 2026-12-24 22:19:13. 92151a58db0271e5
+from-mac.txt 12 2026-12-24 22:25:44.19531 a90af76e1fdb703a

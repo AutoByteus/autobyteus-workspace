@@ -1,6 +1,7 @@
 import {
-  agentTokenUsageRunSummarySchema, agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema,
+  agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema,
   jsonValueSchema,
+  type AgentTokenUsageUpdate,
   type JsonValue,
 } from "@autobyteus/agent-presentation-contracts";
 import {
@@ -8,7 +9,7 @@ import {
   type AgentRunEvent,
   type AgentRunStatusHint,
 } from "../../../agent-execution/domain/agent-run-event.js";
-import type { AgentPresentationEvent, AgentPresentationTokenUsageDetails, UntimedAgentPresentationEvent } from "./agent-presentation-event.js";
+import type { AgentPresentationEvent, UntimedAgentPresentationEvent } from "./agent-presentation-event.js";
 import type { CollaborationMemberExecutionIdentity } from "../domain/root-execution-identity.js";
 import { backgroundTasksRunningOf, normalizeAgentApiStatus } from "../../../agent-execution/domain/agent-status-payload.js";
 import { isAgentSegmentType } from "../../../agent-execution/domain/agent-segment.js";
@@ -19,8 +20,7 @@ import type {
   AgentRunFileChangeSourceTool,
   AgentRunFileChangeStatus,
 } from "../../../agent-execution/domain/agent-run-file-change.js";
-import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domain/agent-run-token-usage.js";
-import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
+import { tokenUsageUpdateOf } from "../../../agent-execution/domain/token-usage-update.js";
 import { parseBackgroundTaskUpdatedPayload } from "../../../agent-execution/domain/agent-background-task.js";
 import { readSwitchProposalPayload } from "../../../agent-execution/domain/switch-proposal-payload.js";
 import { readKeyProblem } from "autobyteus-ts/secrets/key-problem.js";
@@ -161,107 +161,15 @@ const fileChange = (event: AgentRunEvent): PresentationFileChangeDetails => {
   });
 };
 
-const tokenRunSummary = (
-  payload: Record<string, unknown>,
-  expectedIdentity: CollaborationMemberExecutionIdentity,
-): Omit<TokenUsageRunSummaryPayload, "root_team_run_id"> | null => {
-  const value = Object.prototype.hasOwnProperty.call(payload, "run_summary_after_event")
-    ? payload.run_summary_after_event
-    : payload.runSummaryAfterEvent;
-  if (value === null) return null;
-  if (!isRecord(value)) throw new Error("run_summary_after_event is invalid");
-  const { root_team_run_id: rootTeamRunId, ...rootNeutral } = value;
-  if (expectedIdentity.root.rootSubjectKind === "agent_team") {
-    if (rootTeamRunId !== expectedIdentity.root.rootRunId) throw new Error("run_summary_after_event root_team_run_id is invalid");
-  } else if (rootTeamRunId !== null) {
-    // AgentOrg and Agent roots attribute usage by AgentRun; no Team root is claimed.
-    throw new Error(`${expectedIdentity.root.rootSubjectKind} token summary must not claim a Team root`);
+const tokenUsage = (payload: Record<string, unknown>, { agentRunId, root }: CollaborationMemberExecutionIdentity): AgentTokenUsageUpdate => {
+  const claimedRoot = text(payload.root_team_run_id);
+  // AgentOrg and Agent roots attribute usage by AgentRun; no Team root is claimed.
+  if (claimedRoot !== (root.rootSubjectKind === "agent_team" ? root.rootRunId : null)) {
+    throw new Error(`root_team_run_id does not match the ${root.rootSubjectKind} execution`);
   }
-  const summary = agentTokenUsageRunSummarySchema.parse(rootNeutral) as Omit<TokenUsageRunSummaryPayload, "root_team_run_id">;
-  if (summary.run_id !== expectedIdentity.agentRunId) throw new Error("run_summary_after_event run_id is invalid");
-  return summary;
-};
-
-const token = (payload: Record<string, unknown>, expectedIdentity: CollaborationMemberExecutionIdentity): AgentPresentationTokenUsageDetails => {
-  if (required(raw(payload, "run_id", "runId"), "run_id") !== expectedIdentity.agentRunId) {
-    throw new Error("run_id does not match the AgentRun event");
-  }
-  const claimedRoot = raw(payload, "root_team_run_id", "rootTeamRunId");
-  if (expectedIdentity.root.rootSubjectKind === "agent_team" && required(claimedRoot, "root_team_run_id") !== expectedIdentity.root.rootRunId) {
-    throw new Error("root_team_run_id does not match the TeamRun execution");
-  }
-  if (expectedIdentity.root.rootSubjectKind !== "agent_team" && claimedRoot !== null && claimedRoot !== undefined) {
-    throw new Error(`${expectedIdentity.root.rootSubjectKind} token usage must not claim a Team root`);
-  }
-  return Object.freeze({
-  usageEventId: required(raw(payload, "usage_event_id", "usageEventId"), "usage_event_id"),
-  idempotencyKey: required(raw(payload, "idempotency_key", "idempotencyKey"), "idempotency_key"),
-  observedAt: required(raw(payload, "observed_at", "observedAt"), "observed_at"),
-  turnId: text(raw(payload, "turn_id", "turnId")),
-  llmCallId: text(raw(payload, "llm_call_id", "llmCallId")),
-  modelProvider: text(raw(payload, "model_provider", "modelProvider")),
-  modelIdentifier: text(raw(payload, "model_identifier", "modelIdentifier")),
-  modelValue: text(raw(payload, "model_value", "modelValue")),
-  usageScope: (() => {
-    const value = raw(payload, "usage_scope", "usageScope");
-    if (value !== "per_call" && value !== "per_turn" && value !== "cumulative_snapshot") throw new Error("usage_scope is invalid");
-    return value;
-  })(),
-  inputTokenSemantic: (() => {
-    const value = raw(payload, "input_token_semantic", "inputTokenSemantic");
-    if (value !== "gross_includes_cache" && value !== "base_excludes_cache" && value !== "unknown") throw new Error("input_token_semantic is invalid");
-    return value;
-  })(),
-  standardInputTokens: number(raw(payload, "standard_input_tokens", "standardInputTokens")),
-  cacheMissInputTokens: number(raw(payload, "cache_miss_input_tokens", "cacheMissInputTokens")),
-  cacheReadInputTokens: number(raw(payload, "cache_read_input_tokens", "cacheReadInputTokens")),
-  cacheCreationInputTokens: number(raw(payload, "cache_creation_input_tokens", "cacheCreationInputTokens")),
-  cacheCreation5mInputTokens: number(raw(payload, "cache_creation_5m_input_tokens", "cacheCreation5mInputTokens")),
-  cacheCreation1hInputTokens: number(raw(payload, "cache_creation_1h_input_tokens", "cacheCreation1hInputTokens")),
-  cacheState: (() => {
-    const value = raw(payload, "cache_state", "cacheState");
-    if (value !== "positive" && value !== "zero_reported" && value !== "not_reported" && value !== "unsupported_or_local" && value !== "unknown") throw new Error("cache_state is invalid");
-    return value;
-  })(),
-  reasoningOutputTokens: number(raw(payload, "reasoning_output_tokens", "reasoningOutputTokens")),
-  billableOutputTokens: number(raw(payload, "billable_output_tokens", "billableOutputTokens")),
-  meterDeltaInputTokens: number(raw(payload, "meter_delta_input_tokens", "meterDeltaInputTokens")),
-  meterDeltaOutputTokens: number(raw(payload, "meter_delta_output_tokens", "meterDeltaOutputTokens")),
-  meterDeltaTotalTokens: number(raw(payload, "meter_delta_total_tokens", "meterDeltaTotalTokens")),
-  inputPricePerMillion: number(raw(payload, "input_price_per_million", "inputPricePerMillion")),
-  outputPricePerMillion: number(raw(payload, "output_price_per_million", "outputPricePerMillion")),
-  cachedInputReadPricePerMillion: number(raw(payload, "cached_input_read_price_per_million", "cachedInputReadPricePerMillion")),
-  cachedInputWritePricePerMillion: number(raw(payload, "cached_input_write_price_per_million", "cachedInputWritePricePerMillion")),
-  cachedInputWrite5mPricePerMillion: number(raw(payload, "cached_input_write_5m_price_per_million", "cachedInputWrite5mPricePerMillion")),
-  cachedInputWrite1hPricePerMillion: number(raw(payload, "cached_input_write_1h_price_per_million", "cachedInputWrite1hPricePerMillion")),
-  estimatedApiInputCost: number(raw(payload, "estimated_api_input_cost", "estimatedApiInputCost")),
-  estimatedApiStandardInputCost: number(raw(payload, "estimated_api_standard_input_cost", "estimatedApiStandardInputCost")),
-  estimatedApiCacheReadInputCost: number(raw(payload, "estimated_api_cache_read_input_cost", "estimatedApiCacheReadInputCost")),
-  estimatedApiCacheCreationInputCost: number(raw(payload, "estimated_api_cache_creation_input_cost", "estimatedApiCacheCreationInputCost")),
-  estimatedApiCacheCreation5mInputCost: number(raw(payload, "estimated_api_cache_creation_5m_input_cost", "estimatedApiCacheCreation5mInputCost")),
-  estimatedApiCacheCreation1hInputCost: number(raw(payload, "estimated_api_cache_creation_1h_input_cost", "estimatedApiCacheCreation1hInputCost")),
-  estimatedApiOutputCost: number(raw(payload, "estimated_api_output_cost", "estimatedApiOutputCost")),
-  estimatedApiReasoningOutputCost: number(raw(payload, "estimated_api_reasoning_output_cost", "estimatedApiReasoningOutputCost")),
-  estimatedApiTotalCost: number(raw(payload, "estimated_api_total_cost", "estimatedApiTotalCost")),
-  currency: text(payload.currency),
-  apiCostStatus: (() => {
-    const value = raw(payload, "api_cost_status", "apiCostStatus");
-    if (value !== "estimated" && value !== "price_missing" && value !== "partial_price_missing" && value !== "mixed" && value !== "local_no_api_bill") throw new Error("api_cost_status is invalid");
-    return value;
-  })(),
-  missingPriceDimensions: strings(raw(payload, "missing_price_dimensions", "missingPriceDimensions")),
-  pricingPolicyKey: text(raw(payload, "pricing_policy_key", "pricingPolicyKey")),
-  selectedPricingTierId: text(raw(payload, "selected_pricing_tier_id", "selectedPricingTierId")),
-  latestPromptTokens: number(raw(payload, "latest_prompt_tokens", "latestPromptTokens")),
-  effectiveContextWindowTokens: number(raw(payload, "effective_context_window_tokens", "effectiveContextWindowTokens")),
-  contextWindowUsagePercent: number(raw(payload, "context_window_usage_percent", "contextWindowUsagePercent")),
-  contextCompactionThresholdTokens: number(raw(payload, "context_compaction_threshold_tokens", "contextCompactionThresholdTokens")),
-  reportsModelCall: raw(payload, "reports_model_call", "reportsModelCall") === true,
-  // Already accepted (or nulled) by the run's canonical payload builder.
-  outputThroughput: (raw(payload, "output_throughput", "outputThroughput") ?? null) as ModelCallThroughput | null,
-  runSummaryAfterEvent: tokenRunSummary(payload, expectedIdentity),
-  qualityFlags: strings(raw(payload, "quality_flags", "qualityFlags")),
-  });
+  const update = tokenUsageUpdateOf(payload);
+  if (update.run_id !== agentRunId) throw new Error("run_id does not match the AgentRun event");
+  return update;
 };
 
 export class AgentRunPresentationAdapter {
@@ -357,7 +265,7 @@ export class AgentRunPresentationAdapter {
       case AgentRunEventType.TOKEN_USAGE_UPDATED: {
         const identity = this.resolveIdentityByAgentRunId(event.runId);
         if (!identity) throw new Error("run_id does not resolve in the active collaboration root");
-        return correlated({ eventType: "TOKEN_USAGE_UPDATED", details: token(p, identity), statusHint: hint });
+        return correlated({ eventType: "TOKEN_USAGE_UPDATED", details: tokenUsage(p, identity), statusHint: hint });
       }
       case AgentRunEventType.ASSISTANT_COMPLETE:
         return correlated({ eventType: "ASSISTANT_COMPLETE", details: { content: typeof p.content === "string" ? p.content : null, reasoning: typeof p.reasoning === "string" ? p.reasoning : null, usage: json(p.usage), imageUrls: strings(raw(p, "image_urls", "imageUrls")), audioUrls: strings(raw(p, "audio_urls", "audioUrls")), videoUrls: strings(raw(p, "video_urls", "videoUrls")) }, statusHint: hint });

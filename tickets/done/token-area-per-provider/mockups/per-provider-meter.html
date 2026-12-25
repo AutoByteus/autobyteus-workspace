@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Token Meter — per provider (mock-up, synthesized data)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8fafc;margin:0;padding:24px;color:#0f172a;width:760px}
+  h1{font-size:20px;margin:0}.sub{color:#475569;font-size:14px;margin:4px 0 16px}
+  .tag{display:inline-block;font-size:11px;background:#fef3c7;color:#92400e;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px}
+  .k{font-size:11px;letter-spacing:.08em;color:#64748b;font-weight:600}
+  .big{font-size:28px;font-weight:650;margin:6px 0 2px}.big small{font-size:12px;color:#64748b;font-weight:500}
+  .line{font-size:13px;color:#475569;margin-top:4px}.blue{color:#1d4ed8}.amber{color:#b45309}.sky{color:#0369a1}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-top:12px}
+  .panel h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 10px}
+  th{font-size:11px;color:#64748b;text-align:right;font-weight:600;padding:6px 4px;border-bottom:1px solid #e2e8f0}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:8px 4px;border-bottom:1px solid #f1f5f9;text-align:right;vertical-align:top}
+  .p{font-weight:600}.m{font-size:12px;color:#64748b}
+  .badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-top:3px}
+  .api{background:#ecfdf5;color:#047857}.subs{background:#e0f2fe;color:#0369a1}.none{background:#fef3c7;color:#92400e}
+  tfoot td{font-weight:650;border-top:1px solid #e2e8f0;border-bottom:none}
+</style></head><body>
+<h1>Token Meter <span class="tag">MOCK-UP · synthesized data</span></h1>
+<p class="sub">Tokens are measured by each runtime. Cost is estimated from AutoByteus price lists.</p>
+
+<div class="cards">
+  <div class="card"><div class="k">GROSS INPUT</div><div class="big">22.80M <small>tokens</small></div>
+    <div class="line blue">Cache hit 84.9%</div><div class="line">3 providers</div></div>
+  <div class="card"><div class="k">OUTPUT</div><div class="big">145.0K <small>tokens</small></div>
+    <div class="line blue">Thinking 41,210 tokens</div><div class="line">3 providers</div></div>
+  <div class="card" style="background:#eff6ff;border-color:#bfdbfe"><div class="k">ESTIMATED COST</div><div class="big">$4.19</div>
+    <div class="line">billed by API key</div>
+    <div class="line sky">+ $1.28 at API prices on a subscription (not billed per token)</div>
+    <div class="line amber">2.31M tokens have no price</div></div>
+</div>
+
+<div class="panel">
+  <h2>By provider</h2>
+  <p class="hint">In the order this run first used them. Each row has its own price list.</p>
+  <table>
+    <thead><tr><th>Runtime · model</th><th>Input</th><th>Cache hit</th><th>Output</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td><div class="p">Claude Agent SDK</div><div class="m">claude-sonnet-5-5 · 42 calls</div><span class="badge api">API key</span></td>
+        <td>12,400,000</td><td>96.1%</td><td>84,200</td><td>$4.19</td></tr>
+      <tr><td><div class="p">Codex</div><div class="m">gpt-6.1-terra · 37 calls · now</div><span class="badge subs">ChatGPT subscription</span></td>
+        <td>8,100,000</td><td>92.0%</td><td>51,000</td><td>$1.28<div class="m">at API prices, not billed</div></td></tr>
+      <tr><td><div class="p">Antigravity</div><div class="m">gemini-4-neon-medium · 9 calls</div><span class="badge none">no price</span></td>
+        <td>2,300,000</td><td>—</td><td>9,800</td><td><span class="amber">No price</span><div class="m">model not in price list</div></td></tr>
+    </tbody>
+    <tfoot><tr><td>All providers</td><td>22,800,000</td><td>84.9%</td><td>145,000</td><td>$4.19 billed</td></tr></tfoot>
+  </table>
+</div>
+<div class="panel"><h2>Input breakdown <span class="m" style="font-weight:400">· click a provider row to see its own breakdown and unit prices</span></h2>
+  <table><tbody>
+    <tr><td>Uncached / full-price input</td><td>3,432,000 tok</td></tr>
+    <tr><td>Cache hits / discounted input</td><td>19,368,000 tok</td></tr>
+    <tr><td>Cache writes (5 min / 1 h)</td><td>0 / 0 tok</td></tr>
+  </tbody></table></div>
+</body></html>

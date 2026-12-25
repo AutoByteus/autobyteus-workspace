@@ -4,6 +4,8 @@ import { expect, it, vi } from "vitest";
 import { AcpAgentProcess } from "../../../src/runtime-management/acp/acp-agent-process.js";
 import type { startGrokLocalModel } from "../../support/grok-local-model.js";
 import { agentStreamFramesOf, contentTextOf, waitConnected, type AgentStreamFrame } from "./agent-stream-frames.js";
+import type { TokenUsageUpdatedPayload } from "../../../src/agent-execution/domain/agent-run-token-usage.js";
+import { watchRecordedUsage } from "./recorded-usage.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 
 type Model = Awaited<ReturnType<typeof startGrokLocalModel>>;
@@ -12,7 +14,7 @@ type Fixture = {
   start: () => Promise<string>;
   model: () => Model;
   host: () => string;
-  tokens: (run: string, calls: number, counted: number, unified: boolean) => Promise<void>;
+  tokens: (run: string, calls: number, unified: boolean) => Promise<void>;
   stop: (run: string) => Promise<void>;
 };
 
@@ -66,13 +68,14 @@ function stream(socket: WebSocket, run: string) {
 type Client = ReturnType<typeof stream>;
 // Expected model calls for each prompt within each Studio turn. A cancelled request with no response contributes none.
 type Calls = number[][];
-function usage(t: Client, unified: boolean, calls: Calls) {
+function usage(t: Client, recorded: TokenUsageUpdatedPayload[], unified: boolean, calls: Calls) {
   expectClosed(t.frames);
   expect(t.ofType("TURN_STARTED")).toHaveLength(calls.length);
   for (const [index, prompts] of calls.entries()) {
-    const reports = t.turn(index).filter(f => f.type === "TOKEN_USAGE_UPDATED");
+    const turnId = t.ofType("TURN_STARTED")[index]!.payload.turn_id;
+    const reports = recorded.filter(r => r.turn_id === turnId);
     const expected = prompts.flatMap(n => unified ? [120 * n] : Array(n).fill(120));
-    expect(reports.map(r => r.payload.reported_total_tokens), "usage of turn " + index).toEqual(expected);
+    expect(reports.map(r => r.reported_total_tokens), "usage of turn " + index).toEqual(expected);
   }
   expect(t.ofType("ERROR")).toEqual([]);
   expect(t.ofType("TURN_FAILED")).toEqual([]);
@@ -82,6 +85,7 @@ function usage(t: Client, unified: boolean, calls: Calls) {
 export function providerTurns(fixture: Fixture) {
   const { unified } = fixture;
   const scenario = async (act: (t: Client, m: Model) => Promise<Calls>) => {
+    const recordedUsage = watchRecordedUsage();
     const spawn = vi.spyOn(AcpAgentProcess, "spawn");
     const { run, owned } = await fixture.start().then(run => ({ run, owned: spawn.mock.results.at(-1)!.value as AcpAgentProcess }))
       .finally(() => spawn.mockRestore());
@@ -97,9 +101,10 @@ export function providerTurns(fixture: Fixture) {
       await t.finish(calls.length);
       expect(contentTextOf(t.turn(calls.length - 1))).toContain("RESUMED");
       const total = calls.flat().reduce((a, b) => a + b, 0);
-      await fixture.tokens(run, total, unified ? 0 : total, unified);
-      usage(t, unified, calls);
+      await fixture.tokens(run, total, unified);
+      usage(t, recordedUsage.of(run), unified, calls);
     } finally {
+      recordedUsage.stop();
       // A broken end signal can wedge termination too. Never leak a CLI on a failed assertion.
       let forced = false;
       const emergency = setTimeout(() => { forced = true; void owned.stop(); }, 6000);

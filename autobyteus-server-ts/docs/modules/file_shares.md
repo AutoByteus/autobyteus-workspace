@@ -88,6 +88,15 @@ of a share do not apply to other network folders.
 - macOS makes `._` files on the shared folder.
 - SQLite's WAL mode is not available in a share.
 - A disk that is shared cannot be ejected until sharing stops.
+- A folder on a network drive cannot be shared; share a folder on a disk of the computer itself.
+- On a Mac whose user answered "Don't Allow" when macOS asked about network volumes, a connected folder cannot be used
+  until it is allowed under System Settings → Privacy & Security → Files & Folders → AutoByteus; it then goes on by
+  itself. The connection can still be ended. The unmount can take about 5 s, or about 15 s when another program on the
+  Mac does not answer macOS's disk service.
+- A connection that has ended can leave its folder under `/Volumes/autobyteus-files`, empty and locked: Turn off, Remove
+  and quit only unmount it, and on a refused Mac macOS may also keep Disconnect from removing it. Nothing can be saved
+  in it; a later connection of that name uses it again.
+- A Files panel that was opened while macOS refused access shows the folder only after the window is reloaded.
 - A program inside the folder when AutoByteus crashes can wait up to a minute on Linux.
 - Locks between computers only by lock files.
 - A run that was working on a connected computer while the extension there was turned off, updated or disconnected keeps

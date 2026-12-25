@@ -1,0 +1,17 @@
+# E44 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# E44, signed app's page on the Mac. Mounts:
+//admin@192.168.64.1:4450/office on /Users/admin/j/smbmnt (smbfs, nodev, nosuid, mounted by admin)
+localhost:/Users/admin/j/nfsexp on /Users/admin/j/nfsmnt (nfs)
+/dev/disk8s1 on /Volumes/e834vol (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by admin)
+20:26:52.296 "netcase" /Users/admin/j/smbmnt/project | name: Your other computers see it at /Volumes/autobyteus-files/netcase. | folder: /Users/admin/j/smbmnt/project is on a network drive. Choose a folder on a disk of this computer. | failed: -
+20:26:55.583 "netcase" /Users/admin/j/nfsmnt/project | name: Your other computers see it at /Volumes/autobyteus-files/netcase. | folder: /Users/admin/j/nfsmnt/project is on a network drive. Choose a folder on a disk of this computer. | failed: -
+20:26:58.849 "netcase" /Users/admin/link-to-smb | name: Your other computers see it at /Volumes/autobyteus-files/netcase. | folder: /Users/admin/link-to-smb is on a network drive. Choose a folder on a disk of this computer. | failed: -
+20:27:02.115 "netcase" /Users/admin/j/smbmnt | name: Your other computers see it at /Volumes/autobyteus-files/netcase. | folder: /Users/admin/j/smbmnt is on a network drive. Choose a folder on a disk of this computer. | failed: -
+20:27:05.402 "projects" /Users/admin/j/nfsmnt/project | name: office already shares a folder named projects. Choose another name. | folder: /Users/admin/j/nfsmnt/project is on a network drive. Choose a folder on a disk of this computer. | failed: -
+20:27:17.475 "netcase" /Users/admin/j/smbmnt/project | name: 你的其他电脑会在 /Volumes/autobyteus-files/netcase 看到它。 | folder: /Users/admin/j/smbmnt/project 位于网络磁盘上。请选择这台电脑的磁盘上的文件夹。 | failed: -
+20:27:20.747 "netcase" /Users/admin/j/nfsmnt/project | name: 你的其他电脑会在 /Volumes/autobyteus-files/netcase 看到它。 | folder: /Users/admin/j/nfsmnt/project 位于网络磁盘上。请选择这台电脑的磁盘上的文件夹。 | failed: -
+20:27:24.017 "netcase" /Users/admin/link-to-smb | name: 你的其他电脑会在 /Volumes/autobyteus-files/netcase 看到它。 | folder: /Users/admin/link-to-smb 位于网络磁盘上。请选择这台电脑的磁盘上的文件夹。 | failed: -
+20:27:27.295 "netcase" /Users/admin/j/smbmnt | name: 你的其他电脑会在 /Volumes/autobyteus-files/netcase 看到它。 | folder: /Users/admin/j/smbmnt 位于网络磁盘上。请选择这台电脑的磁盘上的文件夹。 | failed: -
+20:27:30.570 "projects" /Users/admin/j/nfsmnt/project | name: office 已经共享了一个名为 projects 的文件夹。请换一个名称。 | folder: /Users/admin/j/nfsmnt/project 位于网络磁盘上。请选择这台电脑的磁盘上的文件夹。 | failed: -
+20:27:41.503 ["Shared from other computers","projectsNot allowed by macOS","/Volumes/autobyteus-files/projects","Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.","Disconnect","Shared from this computer","Name","imagecase","Folder","/Volumes/e834vol/project","Free space","41 MB free of 42 MB on e834vol","Path on your computers","/Volumes/autobyteus-files/imagecase"]
+20:27:45.479 ["Shared from other computers","projectsNot allowed by macOS","/Volumes/autobyteus-files/projects","Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.","Disconnect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder","Browse…"]
