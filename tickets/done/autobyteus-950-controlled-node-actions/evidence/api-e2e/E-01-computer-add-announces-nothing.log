@@ -1,0 +1,17 @@
+# E-01: AC-011 durable test. Worktree HEAD 3cf9a4473e plus this test. 2026-12-25 18:58 UTC
+$ pnpm exec vitest run composables/__tests__/computers/useControlledComputerNodes.spec.ts --maxWorkers=1
+ ✓ composables/__tests__/computers/useControlledComputerNodes.spec.ts (4 tests) 4ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+# The same with a fault put into composables/useControlledComputerNodes.ts (then restored): the app's own add calls showMoved
+ 1 file changed, 1 insertion(+)
+   ✓ useControlledComputerNodes.forget > removes the entry of the computer's node through the list's own removal, and no other 1ms
+   ✓ useControlledComputerNodes.forget > does nothing when this desktop has no entry for that node 0ms
+   ✓ useControlledComputerNodes.forget > a removal that fails is logged; the Delete or Remove it follows is not failed by it 1ms
+   × useControlledComputerNodes.follow > a computer the app adds by itself announces no move, also one that was paired before 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+restored; git diff of the source file: []

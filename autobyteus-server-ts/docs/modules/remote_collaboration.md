@@ -42,7 +42,8 @@ later slices.
   and `provider`, the network provider extension that machine is on (e.g. `private-network-tailscale`; autobyteus-737:
   written with `machine` at pairing from the provider that is on). A pair made over a routed provider's VPN (Your VPN,
   autobyteus-736) has `provider` alone, with `machine` and `account` `null`; all three are `null` when paired by plain
-  address. `relation`, `own` or `teammate` (never control); `computer: true` on a node's record of a computer with
+  address. `relation`, `own` or `teammate` (never control; who may be admitted to extensions and shared files goes by
+  `own`, computers excluded); `computer: true` on a node's record of a computer with
   AutoByteus it created (autobyteus-739; it changes no route or permission, it labels the peer and lets the node's
   start sweep remove it, [Computers](./computers.md)). A record without `publicKey` (a pair made before node
   keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
@@ -95,6 +96,11 @@ later slices.
   same node, and only then stores B (`teammate`). When A does not take the acceptance, B removes its record again.
   Reject (`rejectPairRequest`) sends `pair-rejected` (A shows "declined"); Cancel (`cancelPairRequest`) drops A's
   outstanding request, so a later acceptance is refused (`outstandingPairRequests`).
+- **A node this app controls is `own` (autobyteus-950).** A pair made by a request says `teammate` on both nodes,
+  also when one app later controls both (the owner added the other computer with its access code). The Nodes page
+  corrects it: reading a listed, paired node with this app's owner access, it asks both nodes `markPeerNodeOwn(nodeId)`
+  for each other, where the record says `teammate`. `PeerDirectory.markOwn` changes `relation` only; a record that is
+  `own`, or made before node keys, is answered unchanged. There is no way back to `teammate` except a new pair.
 - **Key rule (CR-001).** A pair never replaces a key this node holds: a pair request for a `nodeId` held with
   another key is refused `PEER_KEY_CONFLICT` (409, "Unpair it first"), with or without a grant, before any pending
   request is made; `PeerDirectory.savePairedPeer` refuses it too, so A's save, Accept and computers with AutoByteus cannot replace a
@@ -120,7 +126,7 @@ later slices.
   A leftover `published-agents.json` from a development build is neither read nor written.
 - GraphQL: `peerNodes`, `pendingPairRequests`, `outstandingPairRequests`, `createPairingGrant`, `pairWithNode`,
   `acceptPairRequest`, `rejectPairRequest`, `cancelPairRequest`, `renamePeerNode`, `changePeerAddress`,
-  `unpairPeerNode`, `peerNodeOffer(nodeId)` (autobyteus-267) and `peerNodeAvailability(nodeId)` (one-nodes-tab); every
+  `unpairPeerNode`, `markPeerNodeOwn` (autobyteus-950), `peerNodeOffer(nodeId)` (autobyteus-267) and `peerNodeAvailability(nodeId)` (one-nodes-tab); every
   change is an owner action (a phone is refused). The web's Nodes → Manage Nodes tab uses them on this node and,
   from the window, on the other node of a row: pairing two nodes the app controls is one confirmation (a grant there,
   Pair here; no node writes another node's peers).

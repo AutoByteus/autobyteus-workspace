@@ -48,6 +48,16 @@ export const ChangePeerAddress = gql`
   ${PeerNodeFields}
 `
 
+/** autobyteus-950: on a node this app controls, its peer that this app controls too is a node of the same owner. */
+export const MarkPeerNodeOwn = gql`
+  mutation MarkPeerNodeOwn($nodeId: String!) {
+    markPeerNodeOwn(nodeId: $nodeId) {
+      ...PeerNodeFields
+    }
+  }
+  ${PeerNodeFields}
+`
+
 /** autobyteus-661 contract §2: Unpair; the other node is told when it can be reached. */
 export const UnpairPeerNode = gql`
   mutation UnpairPeerNode($nodeId: String!) {

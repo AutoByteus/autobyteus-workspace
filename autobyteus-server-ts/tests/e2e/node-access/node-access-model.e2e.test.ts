@@ -520,6 +520,12 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
     expect(await inject({ method: "GET", url: "/rest/node-access/owner-credentials", headers: await signedHeaders(PEER_A, "GET", "/rest/node-access/owner-credentials", null) }))
       .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    // autobyteus-950 QR-001: a teammate's node cannot make itself one of the owner's.
+    const mark = JSON.stringify({ query: `mutation { markPeerNodeOwn(nodeId: "${PEER_B.nodeId}") { relation } }` });
+    expect(await inject({ method: "POST", url: "/graphql", payload: mark, headers: await signedHeaders(PEER_B, "POST", "/graphql", mark) }))
+      .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    const peers = await graphql("{ peerNodes { nodeId relation } }", {}, { credential: started.ownerCredential });
+    expect(peers.body.data.peerNodes).toEqual(expect.arrayContaining([{ nodeId: PEER_B.nodeId, relation: "teammate" }]));
   });
 
   it("NAS-36 a request signed for another node, presented to this node, gets 401", async () => {

@@ -1,0 +1,30 @@
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+J-07 (AC-004, AC-005, AC-013): the controlled node is off. Three runs of one journey, packaged apps at HEAD.
+Run 1 stopped after the Unpair because my script looked the row up by name, which becomes its address (FU-005).
+
+== run 1: off; Open/Remove; Remove question; Unpair question
+b is off; row: workshop-pc | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | Connection details | Open | Remove | Not reachable. Nothing answers at that address and port. Check again
+  Open 1 · Remove 1 · alerts [] · records [["lab-pc:teammate","workshop-pc:own"],["studio-mac:own"]]
+Remove, paired, asked: Remove workshop-pc from this AutoByteus? | You lose control of it, and the pairing ends. | To add it again, you need a new access code. | Cancel | Remove
+Unpair asks: Unpair workshop-pc? | Agents on the two nodes stop working together. | You still control it. Pair it again when it answers. | Unpair | Cancel
+
+== run 2: the same page after the Unpair click; Remove of the unpaired row
+seen after the click:
+  +0ms workshop-pc | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Open | Remove | Unpair workshop-pc? | Agents on the two nodes stop working together. | You still control it. Pair it again when it answers. | Unpair | Cancel | Not reachable. Nothing answers at that address and port. Check again
+  +23ms workshop-pc | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Unpairing… | Open | Remove
+  +55ms 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Unpairing… | Open | Remove
+  +57ms 127.0.0.1 | 127.0.0.1:60749 | Version | Auto-update | Pairing | Not paired | Pair | Open | Remove
+  +59ms 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Not paired | Pair | Open | Remove | Not reachable. Nothing answers at that address and port. Check again
+row now: 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Not paired | Pair | Open | Remove | Not reachable. Nothing answers at that address and port. Check again | alerts [] · records [["lab-pc:teammate"],["studio-mac:own"]]
+Remove, not paired, asked: Remove 127.0.0.1 from this AutoByteus? | You lose control of it. | To add it again, you need a new access code. | Cancel | Remove
+after Remove the dialog says: Remove 127.0.0.1 from this AutoByteus? | ✓ | Remove 127.0.0.1 from your list | ✗ | Revoke this app's access on 127.0.0.1 | Nothing answers at that address and port. | Not everything could be done. What was done stays done. | Close
+row left: 0 · address still listed: false · records [["lab-pc:teammate"],["studio-mac:own"]]
+
+== run 3: node back, added again, paired, off again, Remove of the paired row
+b is back and added again; its record of this node is still there: true
+  row: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | 127.0.0.1 has paired with this node. Pair here too so agents on both nodes can work together. · records [["lab-pc:teammate"],["studio-mac:own"]]
+  after Pair: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove · records [["lab-pc:teammate","127.0.0.1:own"],["studio-mac:own"]]
+b off again, paired; row: 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | Connection details | Open | Remove | Not reachable. Nothing answers at that address and port. Check again
+Remove, paired, asked: Remove 127.0.0.1 from this AutoByteus? | You lose control of it, and the pairing ends. | To add it again, you need a new access code. | Cancel | Remove
+after Remove the dialog says: Remove 127.0.0.1 from this AutoByteus? | ✓ | Remove 127.0.0.1 from this node | ✗ | Remove this node from 127.0.0.1 | Nothing answers at that address and port. | ✓ | Remove 127.0.0.1 from your list | ✗ | Revoke this app's access on 127.0.0.1 | Nothing answers at that address and port. | Removed here. 127.0.0.1 could not be reached, so this node is still registered there. | Close
+row left: 0 · records [["lab-pc:teammate"],["studio-mac:own"]]

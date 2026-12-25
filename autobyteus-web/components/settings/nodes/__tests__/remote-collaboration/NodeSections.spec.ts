@@ -1,12 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 
-const h = vi.hoisted(() => ({ list: null as any, add: null as any }))
+const h = vi.hoisted(() => ({ list: null as any, add: null as any, computers: { refresh: vi.fn() } }))
 vi.mock('~/stores/nodeListStore', () => ({ useNodeListStore: () => h.list }))
 vi.mock('~/stores/nodeChangeDialogStore', () => ({ useNodeChangeDialogStore: () => ({ cancel: vi.fn(), request: vi.fn(), preparing: null }) }))
+vi.mock('~/stores/managedComputersStore', async (original) => ({ ...(await original<object>()), useManagedComputersStore: () => h.computers }))
 vi.mock('~/composables/useAddWithAccessCode', () => ({ useAddWithAccessCode: () => ({ add: (...args: unknown[]) => h.add(...args) }) }))
 
 import LocalNetworkFoundCard from '../../LocalNetworkFoundCard.vue'
@@ -37,7 +38,11 @@ describe('Manage Nodes sections', () => {
     h.list = reactive({ rows: [ctrl(), teammate()], currentNode: { baseUrl: 'http://localhost:29695' }, open: vi.fn(), close: vi.fn(), askAll: vi.fn() })
     network = usePrivateNetworkNodesStore()
     h.add = vi.fn(async () => ({ ok: true }))
+    h.computers.refresh.mockClear()
+    // A desktop window (it can keep node credentials); a test without it is a browser window.
+    window.electronAPI = { getNodeAccessStates: vi.fn(async () => ({})), onNodeAccessChanged: vi.fn() } as never
   })
+  afterEach(() => { delete (window as { electronAPI?: unknown }).electronAPI })
 
   it('UIS-006/007 each node in one section: a desktop entry is controlled, a peer only is paired; requests by address listed with Paired nodes', async () => {
     let request = 0
@@ -50,8 +55,8 @@ describe('Manage Nodes sections', () => {
     expect(wrapper.get('[data-testid="node-list"]').find('[data-testid="row-studio"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="paired-list"]').find('[data-testid="row-bob-box"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="node-list"]').find('[data-testid="row-bob-box"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="pair-request-192.168.2.60:29695"]').text()).toContain('Waiting for its owner to accept')
-    expect(wrapper.get('[data-testid="pair-request-declined-192.168.2.61:29695"]').text()).toBe('Its owner declined.')
+    expect(wrapper.get('[data-testid="pair-request-192.168.2.60:29695"]').text()).toContain('Waiting to be accepted on that node')
+    expect(wrapper.get('[data-testid="pair-request-declined-192.168.2.61:29695"]').text()).toBe('Declined on that node.')
     const cancel = vi.spyOn(network, 'cancel').mockResolvedValue()
     await wrapper.get('[data-testid="pair-request-cancel-192.168.2.60:29695"]').trigger('click')
     expect(cancel).toHaveBeenCalledWith('192.168.2.60:29695')
@@ -61,7 +66,28 @@ describe('Manage Nodes sections', () => {
     h.list.rows = []
     const wrapper = mount(NodeList, { global: { stubs } })
     expect(wrapper.get('[data-testid="node-list-empty"]').text()).toBe('No nodes yet. Add one above with its access code.')
-    expect(wrapper.find('[data-testid="paired-list-empty"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="paired-list-empty"]').text()).toBe('No other paired nodes.')
+  })
+
+  it('autobyteus-950 REQ-006: each list has its column headings and says what its nodes are; this computer\'s window asks for its computers once (DS-006)', () => {
+    const wrapper = mount(NodeList, { global: { stubs } })
+    const controlled = wrapper.get('[data-testid="node-list-card"]')
+    const paired = wrapper.get('[data-testid="paired-list-card"]')
+    expect(controlled.text()).toContain('You can open, change and update these nodes.')
+    expect(controlled.findAll('.nl-columns span').map((cell) => cell.text())).toEqual(['Node', 'Version', '', 'Pairing'])
+    expect(paired.text()).toContain('You don’t control these nodes. Their agents and this node’s agents can work together.')
+    expect(paired.findAll('.nl-columns span').map((cell) => cell.text())).toEqual(['Node', 'Owner', 'Agents'])
+    expect(h.computers.refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('autobyteus-950 REQ-013: a browser window says what it cannot do, and not that he does not control the nodes', () => {
+    delete (window as { electronAPI?: unknown }).electronAPI
+    h.list.rows = [teammate()]
+    const wrapper = mount(NodeList, { global: { stubs } })
+    expect(wrapper.get('[data-testid="node-list-empty"]').text()).toBe('The nodes you control are listed in the AutoByteus app.')
+    const paired = wrapper.get('[data-testid="paired-list-card"]').text()
+    expect(paired).toContain('Their agents and this node’s agents can work together. Open and change nodes in the AutoByteus app.')
+    expect(paired).not.toContain('You don’t control these nodes.')
   })
 
   it('D-5 Pair by address: format, this node, a controlled node and a paired node are named; another address is asked', async () => {

@@ -1,5 +1,5 @@
 <template>
-  <!-- private-network-661 (D-5, REQ-008): pair with someone else's node by its plain address; its owner accepts. Same band as
+  <!-- private-network-661 (D-5, REQ-008): pair with a node this app does not control, by its plain address; it is accepted on that node. Same band as
        "Add a node" above the Controlled nodes list. -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="pair-by-address" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ t('nodes.pairByAddress.title') }}</h4>

@@ -46,7 +46,7 @@ describe('NodeServerUpdate', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     useAppUpdateStore().currentVersion = '1.5.12'
-    h.list = { reachedAddressOf: vi.fn(() => ADDRESS) }
+    h.list = { reachedAddressOf: vi.fn(() => ADDRESS), views: {} }
     posts.length = 0
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
       if (init?.method === 'POST') {
@@ -58,36 +58,40 @@ describe('NodeServerUpdate', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
-  it('DEC-018: a node older than this app shows its version, "Update to <version>" and "Same version as this app"', async () => {
+  it('DEC-018: a node older than this app shows its version and "Update to <version>", whose tooltip says "Same version as this app"', async () => {
     const wrapper = await mountLine(available('1.5.11-beta.4'))
-    expect(text(wrapper)).toBe('Server 1.5.11-beta.4 Update to 1.5.12 Same version as this app')
+    expect(text(wrapper)).toBe('1.5.11-beta.4 Update to 1.5.12')
+    // autobyteus-950: the column's heading says it is the server's version; the tooltip says it in full.
+    expect(find(wrapper, 'node-server-version').attributes('title')).toBe('Server 1.5.11-beta.4')
+    expect(find(wrapper, 'node-server-update').attributes()).toMatchObject({ title: 'Same version as this app', 'aria-label': 'Update to 1.5.12: studio' })
   })
 
   it('the same version: the version only', async () => {
-    expect(text(await mountLine(available('1.5.12')))).toBe('Server 1.5.12')
+    expect(text(await mountLine(available('1.5.12')))).toBe('1.5.12')
   })
 
   it('a node newer than this app: no button, "Newer than this app. Update this app."', async () => {
     const wrapper = await mountLine(available('1.5.13'))
-    expect(text(wrapper)).toBe('Server 1.5.13 Newer than this app. Update this app.')
+    expect(text(wrapper)).toBe('1.5.13 Newer than this app. Update this app.')
     expect(find(wrapper, 'node-server-update').exists()).toBe(false)
   })
 
-  it('no starter and no version (a development server): "Server version unknown", no button', async () => {
+  it('no starter and no version (a development server): "Unknown", no button', async () => {
     const wrapper = await mountLine({ inPlaceUpdate: 'unavailable', version: null })
-    expect(text(wrapper)).toBe('Server version unknown')
+    expect(text(wrapper)).toBe('Unknown')
+    expect(find(wrapper, 'node-server-version').attributes('title')).toBe('Server version unknown')
   })
 
   // autobyteus-685 E3-2: a desktop app's embedded server answers its version; it still cannot update in place.
-  it('a desktop app\'s node (no starter, its version): "Server <version>", no button and no update hint', async () => {
+  it('a desktop app\'s node (no starter, its version): the version, no button and no update hint', async () => {
     const wrapper = await mountLine({ inPlaceUpdate: 'unavailable', version: '1.5.11-beta.4' })
-    expect(text(wrapper)).toBe('Server 1.5.11-beta.4')
+    expect(text(wrapper)).toBe('1.5.11-beta.4')
     expect(find(wrapper, 'node-server-update').exists()).toBe(false)
   })
 
-  it('N-4: a starter that does not answer: "Server version unknown" and the message, no button', async () => {
+  it('N-4: a starter that does not answer: "Unknown" and the message, no button', async () => {
     const wrapper = await mountLine({ inPlaceUpdate: 'error', version: null, message: "The node's starter did not answer: timeout" })
-    expect(text(wrapper)).toBe('Server version unknown')
+    expect(text(wrapper)).toBe('Unknown')
     expect(find(wrapper, 'node-server-notice').text()).toBe("The node's starter did not answer: timeout")
   })
 
@@ -100,7 +104,7 @@ describe('NodeServerUpdate', () => {
 
   it('a running update shows its step, also one started from the host command', async () => {
     const wrapper = await mountLine(available('1.5.11', { update: { ...idle, state: 'running', targetVersion: '1.5.12', step: 'downloading' } }))
-    expect(text(wrapper)).toBe('Server 1.5.11 Downloading 1.5.12…')
+    expect(text(wrapper)).toBe('1.5.11 Downloading 1.5.12…')
     expect(find(wrapper, 'node-server-update').exists()).toBe(false)
   })
 
@@ -128,7 +132,7 @@ describe('NodeServerUpdate', () => {
     answers = [available('1.5.12', { update: { ...idle, state: 'succeeded', targetVersion: '1.5.12', step: 'confirming', message: 'Updated to 1.5.12.' } })]
     await useNodeServerUpdateStore().refresh(B)
     await flushPromises()
-    expect(text(wrapper)).toBe('Server 1.5.12')
+    expect(text(wrapper)).toBe('1.5.12')
     expect(find(wrapper, 'node-server-notice').text()).toBe('Updated to 1.5.12.')
   })
 
@@ -138,11 +142,16 @@ describe('NodeServerUpdate', () => {
     expect(find(failed, 'node-server-update').exists()).toBe(true)
   })
 
-  it('a node this window does not reach shows nothing', async () => {
+  it('a node this window does not reach shows "–", read as "Unknown"; while its row is being checked, nothing', async () => {
     h.list.reachedAddressOf = vi.fn(() => null)
     const wrapper = mount(Row)
     await flushPromises()
     expect(wrapper.find('[data-testid^="node-server"]').exists()).toBe(false)
+    expect(wrapper.text()).toBe('–Unknown')
+    h.list.views = { [B]: { checking: true } }
+    const checking = mount(Row)
+    await flushPromises()
+    expect(checking.text()).toBe('')
   })
 
   it('363 DS-002: only the cell asks the node, so a row with both parts asks it once; unmounting the cell stops it', async () => {

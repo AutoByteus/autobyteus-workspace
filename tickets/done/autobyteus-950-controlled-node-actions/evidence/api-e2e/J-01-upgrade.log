@@ -1,0 +1,19 @@
+J-01: the installed release 1.5.21-beta.9 (a copy), then the build of this worktree (HEAD 3cf9a4473e), same data.
+Two isolated instances: studio-mac (this computer, A) and workshop-pc (the other, B); server ports 60699 and 60749.
+
+1. Old release: Pair by address on A, Accept on B; then Add node with B's access code on A.
+   The row under Controlled nodes read: workshop-pc | 127.0.0.1:60749 | Paired | Unpair | Teammate · peer only | 1 Agent
+   Open buttons in the row: 0. Remove buttons: 0. (J-01-a-old-release-controlled.png)
+   records A then: [('workshop-pc', 'teammate')]
+   records B then: [('studio-mac', 'teammate')]
+
+2. Both apps stopped; A started on the new build, B still off. Nodes page opened.
+   Row: Open 1, Remove 1, 'Paired Unpair', 'Not reachable. Nothing answers at that address and port. Check again';
+   'Teammate' nowhere on the page; no alert; A's peers.json byte-identical to the old release's. (J-01-b-updated-other-off.png)
+   The app's node list after the update equals the one before: True · [('Embedded Node', 'embedded'), ('127.0.0.1', 'remote')]
+
+3. B started on the new build; 'Check again' clicked on A's row. (J-01-c-updated-both-on.png)
+   Row: version 1.5.21-beta.9, 'Paired Unpair', '1 Agent', Open, Remove; 'Teammate' nowhere. No auto-update switch:
+   another desktop's node cannot update in place. Pending and outstanding pair requests on both nodes: none.
+   record A: fields changed since the old release: ['relation']; relation teammate -> own
+   record B: fields changed since the old release: ['relation']; relation teammate -> own

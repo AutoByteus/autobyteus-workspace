@@ -898,3 +898,12 @@ Principle 8 (no behavior by absence); see also Principle 10 (one owner per fact)
 - **How it grew:** the rule is older than the hiding of applications' runs (autobyteus-732). That change was right by itself, but nobody asked who read a meaning into a missing row. Teams, and runs opened from their delegator, each got an exception when it showed there.
 - **The fix adopted:** the list decides only about the runs it holds. Any other open run is told by its own stream, which also reports its end.
 - **How to notice it:** when a list gets a filter or a limit, look for every reader that acts on what is *not* in it. And when a rule gets its second exception, check the rule.
+
+### Case 71: A Record Of How It Began, Read As What It Is (autobyteus-950)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a pairing record keeps whose node the other one is: `own` for a one-click pair of two nodes the app controls, `teammate` for a pair the other owner accepted. The Nodes page hid Open and Remove on a teammate's node.
+- **What it missed:** the user can gain control afterwards. He paired his own second computer by request, then added it with its access code. The record still said `teammate`, so the computer he controlled had no Open and no Remove, and the two could not use shared folders.
+- **The fix:** what the app may do follows control, not the record. When the page reads a node it controls, a record that says `teammate` is corrected on both nodes.
+- **Notice it by:** for a stored fact, list every later event that can make it untrue, and in every order. Check that a button's rule asks its own question ("do I control it?"), not a similar one ("whose is it?").

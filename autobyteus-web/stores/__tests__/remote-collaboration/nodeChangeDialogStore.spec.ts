@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 const h = vi.hoisted(() => ({
-  list: { changeSubjectOf: vi.fn(), askAgain: vi.fn(), askAll: vi.fn(), setUnfinishedStep: vi.fn() },
+  list: { changeSubjectOf: vi.fn(), rowByKey: vi.fn(), askAgain: vi.fn(), askAll: vi.fn(), setUnfinishedStep: vi.fn(), pairingEnded: vi.fn(), endMoved: vi.fn() },
+  peers: { unpair: vi.fn() },
   connector: { plan: vi.fn(), run: vi.fn() },
 }))
 vi.mock('~/stores/nodeListStore', () => ({ useNodeListStore: () => h.list }))
+vi.mock('~/stores/remoteCollaborationStore', () => ({ useRemoteCollaborationStore: () => h.peers }))
 vi.mock('~/services/nodeCollaboration/windowNodeCollaborationConnector', () => ({ useNodeCollaborationConnector: () => h.connector }))
 
 import { useNodeChangeDialogStore } from '../../nodeChangeDialogStore'
@@ -14,6 +16,9 @@ import { useNodeChangeDialogStore } from '../../nodeChangeDialogStore'
 
 const subject = { target: { rowKey: 'srv_b', name: '8003', nodeId: 'srv_b', entryIds: ['d1'], windowAddress: 'http://localhost:8003' },
   here: { name: 'Embedded Node', nodeId: 'srv_a', windowAddress: 'http://127.0.0.1:29695' } }
+/** The row of a node this app controls, and of one it does not. */
+const controlled = { key: 'srv_b', nodeId: 'srv_b', entryIds: ['d1'] }
+const pairedOnly = { key: 'srv_b', nodeId: 'srv_b', entryIds: [] as string[] }
 const planOf = (kind: string, steps: Array<{ id: string; status: string; error?: unknown }>) =>
   ({ kind, target: subject.target, here: subject.here, steps, phase: 'confirm', candidates: { here: [], there: [] } })
 
@@ -23,13 +28,14 @@ describe('nodeChangeDialogStore', () => {
     vi.clearAllMocks()
     vi.useFakeTimers()
     h.list.changeSubjectOf.mockReturnValue(subject)
+    h.list.rowByKey.mockReturnValue(controlled)
   })
 
   it('opens a plan with steps; a plan with nothing to do or a node that cannot be read asks the row again', async () => {
     const store = useNodeChangeDialogStore()
-    h.connector.plan.mockResolvedValueOnce(planOf('connect', [{ id: 'pair', status: 'todo' }]))
-    await store.request('connect', 'srv_b')
-    expect(store.plan?.kind).toBe('connect')
+    h.connector.plan.mockResolvedValueOnce(planOf('finish', [{ id: 'pair', status: 'todo' }]))
+    await store.request('finish', 'srv_b')
+    expect(store.plan?.kind).toBe('finish')
     store.cancel()
     h.connector.plan.mockResolvedValueOnce(planOf('finish', []))
     await store.request('finish', 'srv_b')
@@ -39,11 +45,11 @@ describe('nodeChangeDialogStore', () => {
     expect(h.list.askAgain).toHaveBeenCalledTimes(2)
   })
 
-  it('a connect run that stopped keeps its failed step on the row; a run that finished clears it and closes after a moment', async () => {
+  it('a finish run that stopped keeps its failed step on the row; a run that finished clears it and closes after a moment', async () => {
     const store = useNodeChangeDialogStore()
     const error = { code: 'PEER_UNREACHABLE', message: 'x' }
-    h.connector.plan.mockResolvedValueOnce(planOf('connect', [{ id: 'turnOnThere', status: 'todo' }]))
-    await store.request('connect', 'srv_b')
+    h.connector.plan.mockResolvedValueOnce(planOf('finish', [{ id: 'turnOnThere', status: 'todo' }]))
+    await store.request('finish', 'srv_b')
     h.connector.run.mockImplementationOnce(async (plan: any) => { plan.steps[0].status = 'failed'; plan.steps[0].error = error; plan.phase = 'failed' })
     await store.confirm()
     expect(h.list.setUnfinishedStep).toHaveBeenLastCalledWith('srv_b', { id: 'turnOnThere', status: 'failed', error })
@@ -57,7 +63,7 @@ describe('nodeChangeDialogStore', () => {
     expect(store.plan).toBeNull()
   })
 
-  it('extensions-ui-516 TR-011/TR-019: Pair and Unpair on a row run their plan with no confirmation; Pairing… while it runs', async () => {
+  it('extensions-ui-516 TR-011: Pair on a row runs its plan with no confirmation; "pairing" while it runs', async () => {
     const store = useNodeChangeDialogStore()
     const connect = planOf('connect', [{ id: 'pair', status: 'todo' }])
     let release!: () => void
@@ -66,19 +72,93 @@ describe('nodeChangeDialogStore', () => {
     const running = store.pairDirect('srv_b')
     await vi.advanceTimersByTimeAsync(0)
     expect(store.pairing).toEqual(['srv_b'])
+    expect(store.changeOf('srv_b')).toBe('pairing')
     expect(store.plan).toBeNull()
     release()
     await running
-    expect(store.pairing).toEqual([])
+    expect([store.pairing, store.changeOf('srv_b')]).toEqual([[], null])
     expect(h.list.setUnfinishedStep).toHaveBeenCalledWith('srv_b', null)
-    h.connector.plan.mockResolvedValueOnce(planOf('disconnect', [{ id: 'unpair', status: 'todo' }]))
-    h.connector.run.mockResolvedValueOnce(undefined)
-    await store.unpairDirect('srv_b')
-    expect(h.connector.plan).toHaveBeenLastCalledWith('disconnect', subject.target, subject.here)
-    expect(store.plan).toBeNull()
     h.connector.plan.mockRejectedValueOnce(new Error('down'))
     await store.pairDirect('srv_b')
     expect(h.list.askAgain).toHaveBeenCalledWith('srv_b')
+    expect(h.list.pairingEnded).not.toHaveBeenCalled()
+  })
+
+  describe('autobyteus-950 AC-005 AC-013 Unpair', () => {
+    const disconnect = () => planOf('disconnect', [{ id: 'unpairThere', status: 'todo' }, { id: 'unpairHere', status: 'todo' }])
+
+    it('of a controlled node runs on both sides without a dialog; done, what was answered before is dropped', async () => {
+      const store = useNodeChangeDialogStore()
+      let release!: () => void
+      h.connector.plan.mockResolvedValueOnce(disconnect())
+      h.connector.run.mockImplementationOnce((plan: any) => new Promise<void>((resolve) => { release = () => { plan.phase = 'done'; resolve() } }))
+      const running = store.unpair('srv_b')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(store.changeOf('srv_b')).toBe('unpairing')
+      // The row's "You now control …" ends as Unpair starts.
+      expect(h.list.endMoved).toHaveBeenCalledWith('srv_b')
+      // A second click while it runs does nothing.
+      await store.unpair('srv_b')
+      expect(h.connector.plan).toHaveBeenCalledTimes(1)
+      expect(h.list.pairingEnded).not.toHaveBeenCalled()
+      release()
+      await running
+      expect(h.connector.plan).toHaveBeenLastCalledWith('disconnect', subject.target, subject.here)
+      expect(h.list.setUnfinishedStep).toHaveBeenCalledWith('srv_b', null)
+      expect(h.list.pairingEnded).toHaveBeenCalledWith('srv_b')
+      expect(h.list.askAgain).not.toHaveBeenCalled()
+      expect([store.changeOf('srv_b'), store.plan]).toEqual([null, null])
+      expect(h.peers.unpair).not.toHaveBeenCalled()
+    })
+
+    it('that the other node refuses or does not answer asks the row again, which says what it then finds', async () => {
+      const store = useNodeChangeDialogStore()
+      h.connector.plan.mockResolvedValueOnce(disconnect())
+      h.connector.run.mockImplementationOnce(async (plan: any) => { plan.steps[0].status = 'failed'; plan.phase = 'failed' })
+      await store.unpair('srv_b')
+      // A node that cannot be read, and a plan with nothing to do.
+      h.connector.plan.mockRejectedValueOnce(new Error('down'))
+      await store.unpair('srv_b')
+      h.connector.plan.mockResolvedValueOnce(planOf('disconnect', []))
+      await store.unpair('srv_b')
+      expect(h.list.askAgain).toHaveBeenCalledTimes(3)
+      expect(h.list.pairingEnded).not.toHaveBeenCalled()
+      expect(store.changeOf('srv_b')).toBeNull()
+    })
+
+    it('AC-015 of a node this app does not control removes this node\'s record, which tells the other; refused, the row is asked again', async () => {
+      const store = useNodeChangeDialogStore()
+      h.list.rowByKey.mockReturnValue(pairedOnly)
+      h.peers.unpair.mockResolvedValueOnce(undefined)
+      await store.unpair('srv_b')
+      expect(h.peers.unpair).toHaveBeenCalledWith('srv_b')
+      expect(h.list.pairingEnded).toHaveBeenCalledWith('srv_b')
+      expect(h.connector.plan).not.toHaveBeenCalled()
+      h.list.pairingEnded.mockClear()
+      h.peers.unpair.mockRejectedValueOnce(new Error('refused'))
+      await store.unpair('srv_b')
+      expect(h.list.askAgain).toHaveBeenCalledWith('srv_b')
+      expect(h.list.pairingEnded).not.toHaveBeenCalled()
+      expect(store.changeOf('srv_b')).toBeNull()
+    })
+
+    it('AC-013 Remove and finishing a pair count as a running change of their row only while they run', async () => {
+      const store = useNodeChangeDialogStore()
+      for (const [kind, change] of [['remove', 'removing'], ['finish', 'pairing']] as const) {
+        h.connector.plan.mockResolvedValueOnce(planOf(kind, [{ id: 'step', status: 'todo' }]))
+        await store.request(kind, 'srv_b')
+        expect(store.changeOf('srv_b')).toBeNull()
+        let release!: () => void
+        h.connector.run.mockImplementationOnce((plan: any) => { plan.phase = 'running'; return new Promise<void>((resolve) => { release = () => { plan.phase = 'done'; resolve() } }) })
+        const running = store.confirm()
+        await vi.advanceTimersByTimeAsync(0)
+        expect([store.changeOf('srv_b'), store.changeOf('another')]).toEqual([change, null])
+        release()
+        await vi.advanceTimersByTimeAsync(700)
+        await running
+        expect(store.changeOf('srv_b')).toBeNull()
+      }
+    })
   })
 
   it('autobyteus-944 AC-011 a pair over a refused local network waits on its row: Allow repeats the control with a new plan, Cancel changes nothing', async () => {

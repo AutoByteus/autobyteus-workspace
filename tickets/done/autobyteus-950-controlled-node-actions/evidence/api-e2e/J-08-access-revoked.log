@@ -1,0 +1,23 @@
+# J-08 (AC-004, AC-005): the other node revoked this app; Unpair then Remove, and again Remove while paired.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+start: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | records [["lab-pc:teammate","127.0.0.1:own"],["studio-mac:own"]]
+revoked on the other node: 3 entries of this app
+the other node revoked this app
+row: 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | Needs connecting. Paste an access code from 127.0.0.1. How to get one | Connect | Open 1 · Remove 1 · alerts [] · records [["lab-pc:teammate","127.0.0.1:own"],["studio-mac:own"]]
+Unpair asks: Unpair 127.0.0.1? | Agents on the two nodes stop working together. | It stays in your list. Connect it before you pair it again. | Unpair | Cancel
+  +0ms 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Open | Remove | Unpair 127.0.0.1? | Agents on the two nodes stop working together. | It stays in your list. Connect it before you pair it again. | Unpair | Cancel | Needs connecting. Paste an access code from 127.0.0.1. How to get one | Connect
+  +24ms 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Unpairing… | Open | Remove | Needs connecting. Paste an access code from 127.0.0.1. How to get one | Connect
+  +61ms 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Not paired | Open | Remove | Needs connecting. Paste an access code from 127.0.0.1. How to get one | Connect
+  alerts [] · records [["lab-pc:teammate"],[]]
+Remove asked: Remove 127.0.0.1 from this AutoByteus? | It leaves your list. | To add it again, you need a new access code. | Cancel | Remove
+after Remove the dialog closed by itself
+row left: 0 · records [["lab-pc:teammate"],[]]
+added: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | records [["lab-pc:teammate"],[]]
+paired: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | records [["lab-pc:teammate","127.0.0.1:own"],["Embedded Node:own"]]
+revoked on the other node: 1 entries of this app
+the other node revoked this app
+row: 127.0.0.1 | 127.0.0.1:60749 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | Needs connecting. Paste an access code from 127.0.0.1. How to get one | Connect | Open 1 · Remove 1 · alerts [] · records [["lab-pc:teammate","127.0.0.1:own"],["Embedded Node:own"]]
+Remove asked: Remove 127.0.0.1 from this AutoByteus? | It leaves your list, and the pairing ends. | To add it again, you need a new access code. | Cancel | Remove
+after Remove the dialog says: Remove 127.0.0.1 from this AutoByteus? | ✓ | Remove 127.0.0.1 from this node | ✗ | Remove this node from 127.0.0.1 | Nothing answers at that address and port. | ✓ | Remove 127.0.0.1 from your list | ✓ | Revoke this app's access on 127.0.0.1 | Removed here. 127.0.0.1 could not be reached, so this node is still registered there. | Close
+row left: 0 · records [["lab-pc:teammate"],[]]

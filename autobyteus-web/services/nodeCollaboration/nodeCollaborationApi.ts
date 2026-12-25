@@ -3,7 +3,7 @@ import type { DocumentNode } from 'graphql'
 import { GetPeerNodeAvailability, GetRemoteCollaborationSettings } from '~/graphql/queries/remoteCollaborationQueries'
 import { GetPrivateNetworkMachines } from '~/graphql/queries/privateNetworkNodesQueries'
 import { privateNetworkMachinesOf, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
-import { ChangePeerAddress, CreatePairingGrant, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
+import { ChangePeerAddress, CreatePairingGrant, MarkPeerNodeOwn, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import { directNodeApolloClient } from '~/services/nodeCollaboration/directNodeApolloClient'
 import { windowFailureReason, type NodeTransportReason } from '~/utils/nodeIdentityProbe'
@@ -32,6 +32,8 @@ export interface NodeCollaborationApi {
    * no private network, or is a node from before it (the pair then goes by plain address).
    */
   privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
+  /** autobyteus-950: on that node, its peer `nodeId` is a node of the same owner (this app controls both). */
+  markPeerOwn(nodeId: string): Promise<PeerNode>
   /** Unpair on that node: it tells this node when it can reach it, and removes the pair there. */
   unpairPeer(nodeId: string): Promise<void>
   changePeerAddress(nodeId: string, address: string): Promise<PeerNode>
@@ -70,6 +72,7 @@ export const createNodeCollaborationApi = (
     createGrant: async ({ forNodeId, nameForAsker, forMachine }) => (await mutate<{ createPairingGrant: { grant: string; expiresAt: string; addresses: string[] } }>(
       CreatePairingGrant, { relation: 'own', forNodeId, forMachine: forMachine ?? null, nameForAsker })).createPairingGrant,
     privateNetworkMachines: () => query(GetPrivateNetworkMachines).then(privateNetworkMachinesOf, () => null),
+    markPeerOwn: async (nodeId) => (await mutate<{ markPeerNodeOwn: PeerNode }>(MarkPeerNodeOwn, { nodeId })).markPeerNodeOwn,
     unpairPeer: async (nodeId) => { await mutate(UnpairPeerNode, { nodeId }) },
     changePeerAddress: async (nodeId, address) => (await mutate<{ changePeerAddress: PeerNode }>(ChangePeerAddress, { nodeId, address })).changePeerAddress,
     peerNodeAvailability: async (nodeId) => {

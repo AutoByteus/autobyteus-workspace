@@ -48,7 +48,7 @@
           @input="onCode"
         >
         <p v-if="codeError" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-code-error">{{ codeError }}</p>
-        <p v-else-if="usedAddress && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ t('nodes.nodeCode.readOk', { address: usedAddress }) }}</p>
+        <p v-else-if="usedAddress && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ pairedName ? t('nodes.nodeCode.readPaired', { name: pairedName }) : t('nodes.nodeCode.readOk', { address: usedAddress }) }}</p>
       </div>
       <button
         type="submit"
@@ -109,6 +109,8 @@ const codeRead = computed(() => {
 /** Where Add would use the code (autobyteus-944): the address in the field, else the code's default one; '' without a
     code, and for an address the code does not name (Add refuses it, so nothing is promised about it). */
 const usedAddress = computed(() => (codeRead.value ? accessCodeAddressFor(codeRead.value, draft.address) ?? '' : ''))
+/** The code is for a node in Paired nodes (autobyteus-950 B-4): said before Add, as its row will move. */
+const pairedName = computed(() => store.rows.find((row) => row.nodeId === codeRead.value?.nodeId && !row.entryIds.length && row.peer?.paired)?.name ?? '')
 /** That address is on the private network, and this computer's node is not (REQ-010, G1). */
 const needsJoin = computed(() => network.needsJoinFor(usedAddress.value))
 
@@ -129,15 +131,18 @@ const adder = useAddWithAccessCode()
 const addWithCode = async (): Promise<void> => {
   busy.value = true
   try {
-    const result = await adder.add(draft.code, { name: draft.name, address: draft.address, onStep: (step) => { codeStep.value = step } })
+    // Without a typed name, a node that was paired keeps the name its row had.
+    const result = await adder.add(draft.code, { name: draft.name, address: draft.address, expectName: pairedName.value || undefined, onStep: (step) => { codeStep.value = step } })
     if (!result.ok) {
       if (result.field === 'duplicate') duplicate.value = result.existing
       else if (result.field === 'address') errors.address = result.message
       else codeError.value = result.message
       return
     }
-    // The node is listed under control, not paired: its row's Pair is the only pairing control (DEC-015).
+    // The node is listed under control; its row's Pair is the only pairing control (DEC-015). A paired node's row moved
+    // here from Paired nodes, and is brought into view.
     reset()
+    if (result.cameFromPaired) store.showMoved(result.nodeId)
   } catch (cause) {
     codeError.value = cause instanceof Error ? cause.message : String(cause)
   } finally {
@@ -158,7 +163,7 @@ const submit = async (): Promise<void> => {
   }
   busy.value = true
   try {
-    const result = await store.addNode({ address: draft.address, name: draft.name, collaborate: false })
+    const result = await store.addNode({ address: draft.address, name: draft.name })
     if (result.ok) {
       // Success is silent: the row appears and is highlighted; the form is ready for the next node.
       reset()

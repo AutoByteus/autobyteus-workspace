@@ -36,7 +36,7 @@ const MODES = ['setup', 'off', 'notReady', 'joined', 'vpnOffer', 'vpnSeveral', '
 /** Your VPN's This node line for each VPN mode (`private-network-card-<mode>`; in use: the switch row). */
 const VPN_LINES = { vpnOffer: 'vpnOffer', vpnSeveral: 'vpnOffer', vpnChanged: 'vpnOffer', vpnOff: 'notReady', noVpn: 'setup' };
 /** The parts that switch between stacked and side by side, by their scoped class. */
-const SPLITS = ['pn-split', 'lnf-split', 'pba-split', 'ncp-split', 'nl-split', 'vf-split'];
+const SPLITS = ['pn-split', 'lnf-split', 'pba-split', 'ncp-split', 'vf-split'];
 
 const evidence = { startedAt: new Date().toISOString(), result: 'Fail', cases: [], failures: [], browserErrors: [] };
 await fs.mkdir(outputDir, { recursive: true });
@@ -111,6 +111,14 @@ try {
               ? [{ text: text.slice(0, 60), width: Math.round(box.width), card: Math.round(cardBox.width) }] : [];
           }),
           directions: Object.fromEntries(splits.map((cls) => [cls, [...new Set([...root.querySelectorAll(`.${cls}`)].map((el) => getComputedStyle(el).flexDirection))]])),
+          // autobyteus-950: the two node lists are tables by their card's width (from 44rem), stacked below it: the rows' and
+          // the outgoing requests' column counts, whether the headings show, and the paired list's card width.
+          table: {
+            cardRem: Math.round(root.querySelector('[data-testid="paired-list-card"]').clientWidth / rem * 10) / 10,
+            requests: [...new Set([...root.querySelectorAll('.nl-request')].map((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length))],
+            rows: [...new Set([...root.querySelectorAll('.nr-grid')].map((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length))],
+            headings: [...root.querySelectorAll('.nl-columns')].map((el) => getComputedStyle(el).display !== 'none'),
+          },
           addColumns: [...root.querySelectorAll('.anp-grid')].map((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
           present: {
             setupLine: root.querySelectorAll('[data-testid^="private-network-card-"]').length,
@@ -119,7 +127,8 @@ try {
             foundLocal: root.querySelectorAll('[data-testid="local-network-found"] li').length,
             pairByAddress: root.querySelectorAll('.pba-split').length,
             accessCode: root.querySelectorAll('[data-testid="node-code"]').length,
-            outgoing: root.querySelectorAll('.nl-split').length,
+            outgoing: root.querySelectorAll('.nl-request').length,
+            rows: root.querySelectorAll('.nr-grid').length,
             vpnLine: [...root.querySelectorAll('[data-testid^="private-network-card-"]')].map((el) => el.dataset.testid),
             vpnOffers: root.querySelectorAll('[data-testid^="own-vpn-offer-"]').length,
             vpnUse: root.querySelectorAll('[data-testid="own-vpn-use"]').length,
@@ -137,6 +146,12 @@ try {
       // API/E2E round 16's rule, where the parts stack (an 800 px window); wide, a short label beside its buttons is the row layout.
       if (narrow && measured.squeezed.length) problems.push(`text squeezed beside a button: ${JSON.stringify(measured.squeezed)}`);
       if (shown.some((direction) => direction !== expectedDirection)) problems.push(`expected every part ${expectedDirection}: ${JSON.stringify(measured.directions)}`);
+      const wideList = measured.table.cardRem >= 44;
+      if (measured.present.rows !== 5) problems.push(`node rows missing: ${measured.present.rows}`);
+      if (measured.table.requests.some((count) => count !== (wideList ? 5 : 1)) || measured.table.rows.some((count) => count !== (wideList ? 5 : 2))
+        || measured.table.headings.some((shownHeading) => shownHeading !== wideList)) {
+        problems.push(`node lists do not follow their card's width: ${JSON.stringify(measured.table)}`);
+      }
       if (mode === 'joined' && (measured.present.requests < 2 || measured.present.foundLocal < 1 || measured.present.outgoing < 2 || measured.present.accessCode !== 1)) {
         problems.push(`joined: parts missing: ${JSON.stringify(measured.present)}`);
       }
