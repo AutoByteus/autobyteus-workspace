@@ -1,22 +1,22 @@
 # Design Review Report
 
-Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`, `T/` = `autobyteus-ts/src/`.
+Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`, `T/` = `autobyteus-ts/src/`.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-003)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-011)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-006)
+- Reviewed Design Spec: `design-spec.md` (SR-011)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001` to `SR-006`
+- Relevant Solution Revision IDs: `SR-001` to `SR-011`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5
-- Trigger: SR-006, the answer to ARCH-REV-004
-- Prior Review Round Reviewed: 4 (`ARCH-REV-004`)
-- Latest Authoritative Round: 5
-- Current-State Evidence Basis: worktree at `aeb1439dd4` (base `3060fe3960`). Round 5 read the difference from `60ba5277f2` in the design documents and compared the corrected sentence with the replay of the seven Grok recordings (`probes/review-grok-end-rule.mjs`, `evidence/review-grok-end-rule.log`); its first half is exactly this rule, and a new run gave the same output. Everything else is carried from rounds 1 to 4. Not run: the repository's tests, the full app, Antigravity, WSL. The step 4 code now being written in the worktree was not reviewed.
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-011, the answer to ARCH-REV-006 (message box, UC-016)
+- Prior Review Round Reviewed: 6 (`ARCH-REV-006`)
+- Latest Authoritative Round: 7
+- Current-State Evidence Basis: worktree at `5dd55bd5b6` (base `3060fe3960`; `autobyteus-web` is unchanged by the ticket so far). Round 7 read every change since `53ff3bcb0d` and tried the new form: I modelled `showFailedSend` and the projector's call in the app's own files for one test run and restored them (`evidence/review-refused-send-sr011.log`). Round 6 had reviewed the message box part (`probes/review-refused-send.spec.ts`, `evidence/review-refused-send.log`). The runtime part is carried from ARCH-REV-005; its implementation was not reviewed here. Not run: the rest of the repository's tests, the full app.
 
 ## Routing Classification Review
 
@@ -53,6 +53,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | UC-013 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-014 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-015 | Passing through | Pass | Pass | Pass | Confirmed | none |
+| UC-016 | Changed | Pass | Pass: DEC-009 by Ryan; `W/services/runSubmission/agentPrimaryAction.ts:29`; `J-CL-composer-while-running.md` | Pass | Confirmed | none |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -100,6 +101,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | DS-007 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-008 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-009 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-010 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-011 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -110,6 +113,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | `Agent` | Pass | Pass | Pass | Pass | Same shape as `appendToActiveTurn` |
 | `BackgroundProcessManager` | Pass | Pass | Pass | Pass | |
 | `AgentRunInputAdmissionState` | Pass | Pass | Pass | Pass | The backend offers and answers; it keeps no queue of its own |
+| `resolveAgentPrimaryAction`, `localUserSubmission` | Pass | Pass | Pass | Pass | The box, the store and New chat ask one rule |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -132,6 +136,9 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | How a moved command ended | `T/tools/terminal/background-process-manager.ts:175` (`own`), the executor's rest of the call | One owner | Pass | None, because `own()` runs only after the rest of the call |
 | "Moved" on Claude | registry, `ClaudeCommandBackgrounding` | Separate owners | Pass | None |
 | A message waiting in an AutoByteus turn | `S/agent-execution/input/agent-run-input-admission-state.ts:162`, `T/agent/turn-input-intake.ts:31`, the watch | Separate owners | Pass | None. A change that touches only one: the turn takes only one message per request, then only the intake changes |
+| When "sending" ends | `W/services/runSubmission/localUserSubmission.ts:139`, `W/services/agentStreaming/agentStreamMessageProjector.ts:132`, `W/services/runStatus/agentRuntimeStatusState.ts:57` | One owner for an accepted send | Pass | None. Each only clears the flag. For a running member nothing else would |
+| Status after a failed send | `failLocalSubmission`, `W/stores/agentTeamRunStore.ts:357` | One owner | Pass | None after the store's call goes |
+| How a failed or refused send is shown | `W/services/runSubmission/localUserSubmission.ts:230`, `agentStreamMessageProjector.ts:147` | One owner, `showFailedSend` in `pendingTray.ts` | Pass | None. The tray already owns when an own send leaves it |
 | One dispatch at a time | `S/agent-execution/domain/agent-run.ts:380,437,439` | One owner, `claimNextInput` | Pass | None. It also closes a small gap of today: `postUserMessage` doesn't check for a running dispatch |
 
 ## Dependency Graph Verdict
@@ -139,6 +146,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 Module graph: `scripts/module-cycles/check.mjs`, base `af7447b019`, type-only imports included, in a throwaway clone with every import planned in SR-003 stubbed, also `agent-run-input-entry.ts` and `AgentRunBackendInputWaiting`. Folder pairs that import each other: 76, 220 and 254 at depth 1, 2 and 3, the same before and after. 0 new pairs, exit 0.
 
 - The new ACP and Grok files join the existing big server group (430 to 432 files) through `acp-agent-session-profile.ts`, as their neighbors do. No new break. The implementer will see this as one "review" line of the check; this is its disposition.
+- SR-010 (web) adds no edge: `AgentStatus` in `localUserSubmission.ts` is imported today as a type and becomes a value, from a file that imports nothing of the app's stores or services. SR-011 adds projector -> `pendingTray.ts`; the projector reaches that file today through its handlers, and `pendingTray.ts` imports only types, the presentation contracts and a utility, so no cycle.
 
 The planned graph is explicit: `Pass`. Edges, their steps and the forbidden shortcuts are listed; collaborators come by constructor; `agentInitialized` is set before any turn can exist.
 
@@ -166,6 +174,7 @@ Claims about imports (the watch imports no runtime; ACP code has no Grok names; 
 | `BackgroundProcessManager.run` outcome, `onMovable` | Pass | Pass | Pass | Low | Pass |
 | `dispatchUserInput` with `{ settled }` | Pass | Pass | Pass | Low | Pass |
 | `keepWaitingInTurn(claim)`, `awaitsResult(claim)` | Pass | Pass | Pass | Low | Pass |
+| `resolveAgentPrimaryAction`, `acceptLocalSubmission`, `failLocalSubmission` (signatures unchanged) | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`
 
@@ -213,6 +222,8 @@ Each domain word keeps one meaning: `Pass`
 | `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
 | `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?` | Pass | Pass | Pass | Pass | Search repeated: no caller in the product. `drainForProviderTurn()` and `pendingSnapshot()` can replace the test reads |
 | Kept: `processState`, `setCachedModuleForTesting` | Pass | N/A | Pass | Pass | Reasons hold: tests watch the CLI process, and tests put in a fake SDK |
+| `handleError` for a refused send in the projector; the row markup in `failLocalSubmission` | Pass | Pass | Pass | Pass | `handleError` stays for `ERROR` frames |
+| `applyOfflineOrTerminalCleanup(…, Error)` in the Team store's send | Pass | Pass | Pass | Pass | The import stays for the Team's stop (`agentTeamRunStore.ts:243`) |
 | Kept: `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult` | Pass | N/A | Pass | Pass | Public methods of the exported `Agent` class; code outside the repository can call them, so they aren't dead in the sense of principle 17. FU-003 is rightly outside this ticket: removing them is a decision about the library and touches mostly other files. The reference of AR-007 is corrected |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -237,7 +248,24 @@ Each domain word keeps one meaning: `Pass`
 
 `Pass`
 
-Walked for the Grok rule of SR-005 and SR-006, with the recorded frames:
+Walked in rounds 6 and 7 for UC-016:
+
+| Case | Result |
+| --- | --- |
+| Point 1, `acceptLocalSubmission` ends "sending" for a running agent | Right and needed. A Team or Org member that is already running gets no `initializing` (`configured-agent-execution-handle.ts:501`) and no repeated status, so nothing else would end it. The accept comes when the message is in the queue, not when it is read |
+| The turn ends between the send and the accept; the agent starts meanwhile; the Team's context was replaced meanwhile | Right: the status has ended "sending" already, or the handle points to the new context |
+| Org member | While its own send is pending the box is read-only (`accessFor`); it comes back at the accept |
+| The two Org tests that keep "sending" until the status | They stay green: the agent isn't Running when the answer comes |
+| Point 2, status after a failed send | Right for every failure that goes through `failLocalSubmission` |
+| A send the node refuses, standalone run or peer run, while a command runs | Right with SR-011 (AR-009 resolved): the message leaves the tray and becomes a row, its error follows as a finished block; the card runs on and shows its success; the turn's later text comes in a new block |
+| The same for an agent that isn't running | The message now stands above its error, as for every other failed send. A better order than today's |
+| A refused `@` or peer send, which has no entry in the tray | Only the error is added; a refused `@` send shows it twice, as today |
+| Point 3, `interruptGeneration` asks only for Running | Right. A second press is refused by `runInterrupt`; the target check stays |
+| Point 4, Enter never stops | Right. Enter twice: the second meets an empty box and does nothing, in the box and in the store |
+| A failed send of a Team or Org member | The text comes back into the box, so the button is Send, and Stop once the box is empty (AR-010 resolved) |
+| `@` mentions, upload, "Stopping…", attachment without text, New chat | As the design says |
+
+Walked in rounds 4 and 5 for the Grok rule of SR-005 and SR-006, with the recorded frames:
 
 | Case | Result |
 | --- | --- |
@@ -278,13 +306,25 @@ Walked in round 2 for SR-003; SR-004 changes none of it:
 - Reachability: `Reachable`. The provider-error path exists and is handled today for Grok's own prompts; I didn't provoke one in a resent prompt.
 - Review consequence / proportionate response: decided at the prompt's own end signal (`AcpTurnPrompts`, DS-007); AR-002 stays resolved with SR-006
 
+### `MP-002` — the node refuses a user's message to a standalone agent that is working
+
+- Related approved requirement or established contract: UC-016, REQ-011, AC-015; the node's refusals of a send (`S/agent-execution/services/agent-run-command-coordinator.ts:63-125`)
+- Relevant use case(s): UC-016
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger or applicable governing contract: the user sends to a working delegated agent run while a Task record on the node can't be read. The fence then refuses input to delegated runs by design (`closed-task-fence.ts`, autobyteus-469 DEC-010), and the run goes on working. Other refusals on the same path: the Task was closed and its Stop isn't done yet; resolving a mention failed; the run no longer accepts input
+- Support evidence: the code above. I didn't provoke the refusal on a real node
+- Forward current or approved target production caller/event path: Enter -> `activeContextStore.send` -> `agentRunStore.sendUserInputAndSubscribe` -> `SEND_MESSAGE` -> `inputRefusal` -> `AGENT_COMMAND_ACK` with `accepted: false` -> `agentStreamMessageProjector.ts:146` -> `handleError` -> `terminalizeOpenToolSegmentsForError`
+- Lifecycle preconditions and material consequence at the claimed point: a turn with an open command. Until now the box could not send in that state, so this never happened
+- Reachability: `Reachable`, rare
+- Review consequence / proportionate response: handled by `showFailedSend` (AR-009 resolved)
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
 
 ## Review Decision
 
-`Pass`. The design is ready for implementation; step 4 can go on with the corrected rule.
+`Pass`. The message box part is ready for implementation; the runtime part stays passed.
 
 ## Findings
 
@@ -306,7 +346,7 @@ None.
 | 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
 | 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
 
-Overall: `10` / 10. Category 11 was checked again for the corrected sentence; the others are carried from ARCH-REV-004.
+Overall: `10` / 10. Categories 5, 6, 10 and 11 were checked again for SR-011; the others are carried from ARCH-REV-006.
 
 ## Classification
 
@@ -318,6 +358,9 @@ Overall: `10` / 10. Category 11 was checked again for the corrected sentence; th
 
 ## Residual Risks
 
+- FU-014 (outside this ticket): a second Enter on a peer node's run before its node answers sends the message twice.
+- For the implementer: two tests of `AgentStreamingService.spec.ts` that send a refusal fail with the new form, only because their fixture has no `pendingMessages`. With the field they pass unchanged.
+- `origin/personal` also changed two of the docs in the plan, `W/docs/agent_execution_architecture.md` and `W/docs/chat.md`. Expect a merge there.
 - Accepted, as the design records it: an empty wake that runs after the settlement and before the message's prompt is taken for the message. Nothing is lost.
 - The rule needs the settlement of a message before the end of its prompt. All recordings show this order. If Grok ever changed it, the turn would stay open until the 300 s idle timeout, which fails the session, as with a missing settlement.
 - `acp-agent-session.ts` has 496 non-empty lines of 500. The new field fits, but not much more.
@@ -330,4 +373,4 @@ Overall: `10` / 10. Category 11 was checked again for the corrected sentence; th
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10`/10
-- Notes: AR-001 to AR-008 are resolved. Rounds 1 to 3 passed the old Grok rule although `grok-both.log` 52.8 already showed a wake announced as `remote-turn-`; the implementer's replay tests found it.
+- Notes: AR-001 to AR-010 are resolved; ARCH-REV-005 stays valid for the runtime part. Five rounds, mine included, had not noticed that the message box can't send to a working agent (UC-016); API/E2E found it

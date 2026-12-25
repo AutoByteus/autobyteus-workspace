@@ -441,6 +441,16 @@ invocation ids. Authoritative lifecycle remains the backend's later
 `TOOL_APPROVED`, `TOOL_DENIED`, `TOOL_EXECUTION_*`, `ERROR`, and status events.
 A visible tool card is not by itself approval authority.
 
+**The composer's one button (autobyteus-925).** While the agent works, the run view's composer shows Stop when there is
+nothing to send, and Send as soon as there is something; Enter only sends and never stops
+(`resolveAgentPrimaryAction`, `AgentUserInputTextArea.vue`). A Stop asks only whether the run is `running`, whatever the
+box holds (`activeContextStore.interruptGeneration`). A message sent to a working agent goes into its running turn:
+"sending" (`submissionPending`) ends once the node has it, because the run may send no further status for hours (the
+standalone `AGENT_COMMAND_ACK`; `acceptLocalSubmission` for Team, Org and held sends). A send that fails, or that the
+node refuses, shows the message and its error as rows of their own (`showFailedSend` in
+`services/agentStreaming/pendingTray.ts`): the running turn's cards are left alone, and a working agent keeps its status,
+its waiting messages and its background task count.
+
 Interrupt dispatch and interrupt result are control traffic, not lifecycle or
 transcript events (autobyteus-533). The composer's Stop, on desktop and phone and
 for every run kind, goes `activeContextStore.interruptGeneration` → `runInterrupt`
@@ -529,7 +539,7 @@ and transport state:
   status and count to text, dot and icon: an `idle` agent with a count above 0 shows "Background task running" /
   "{count} background tasks running" with the active, non-pulsing dot; a Team row shows its agents' sum by
   busy > background > error > idle > offline (`teamActivityOf`). The Stop button and the input read the status
-  word only;
+  word, not the count (with something to send, the button is Send);
 - root team liveness uses `TEAM_RUN_LIFECYCLE { team_run_id, is_active }` and is
   stored as `AgentTeamContext.isActive`;
 - WebSocket connection state is stored separately as `AgentTeamContext.isSubscribed`;

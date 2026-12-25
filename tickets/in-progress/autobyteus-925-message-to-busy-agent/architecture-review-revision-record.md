@@ -11,6 +11,8 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-003 | Round 3 / design revised | SR-004 | Fail | Pass | 9.95; Removal And Legacy 9.5 | AR-006 resolved; AR-007 new (Low) |
 | ARCH-REV-004 | Round 4 / IMP-DI1 | SR-005 | Pass | Fail | 9.8; Design Walk 8 | AR-007 resolved; AR-008 new |
 | ARCH-REV-005 | Round 5 / design revised | SR-006 | Fail | Pass | 10; none below 10 | AR-008 resolved |
+| ARCH-REV-006 | Round 6 / message box added | SR-007 to SR-010 | Pass | Fail | 9.8; Design Walk 8 | AR-009, AR-010 (Low) new |
+| ARCH-REV-007 | Round 7 / design revised | SR-011 | Fail | Pass | 10; none below 10 | AR-009, AR-010 resolved |
 
 ## Revision Entries
 
@@ -125,3 +127,46 @@ None.
 - Score change and the resolved or new findings behind it: 9.8 to 10; category 11 rises to 10 (AR-008)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: an empty wake after a settlement; a settlement after its prompt's end (never seen); Grok's methods and names aren't public; no full-app run; WSL and Antigravity not probed
+
+### ARCH-REV-006 — The message box: a refused message would mark the running command as failed
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 6, SR-010
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; origin API/E2E, J-CL-01
+- Relevant solution revision IDs: `SR-010`; `SR-007` to `SR-009` changed wording and evidence decisions only
+- Prior authoritative decision: `Pass` (ARCH-REV-005)
+- Current authoritative decision: `Fail`, `Design Impact`, for the added part only; the runtime part stays passed
+- What changed in the review result or what baseline was established: the rule of the box, the end of "sending", the kept status, the Stop and the Enter key are right for all run kinds. One path of a failed send is missing. A probe with the app's own code shows its effect and that a small change avoids it.
+
+#### Prior Finding Resolution
+
+`N/A`: no finding was open.
+
+- New or remaining finding IDs: AR-009 (Medium), AR-010 (Low)
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 10 to 9.8; category 11 falls to 8 (AR-009)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the refusal was not provoked on a real node; sending twice to a peer node's agent; repository tests and full app not run
+
+### ARCH-REV-007 — A refused message is shown like every other failed send
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 7, SR-011
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-009, AR-010
+- Relevant solution revision IDs: `SR-011`
+- Prior authoritative decision: `Fail` (ARCH-REV-006)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the designer didn't take my smaller fix (`diagnostic`), because the refused message would stay in the tray as waiting. The reason holds, and the chosen form is better: one owner for all failed sends.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open, Medium | Resolved | `design-spec.md`: DS-011, Ownership Map (`showFailedSend`, `foldAgentFrame`), overlap table, file mapping, removal plan, walk, Guidance 13 and 14 | `evidence/review-refused-send-sr011.log`: the card runs on and ends with success; the message has left the tray |
+| AR-010 | Open, Low | Resolved | `requirements-doc.md` AC-015; Guidance 13; walk | Text read; it matches what the stores do |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.8 to 10; category 11 rises to 10 (AR-009, AR-010)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: a refusal was not provoked on a real node; FU-014; full app not run
