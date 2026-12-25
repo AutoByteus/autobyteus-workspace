@@ -12,6 +12,7 @@
 | CRR-006 | `code-review-report.md` | Implementation review, round 6 / IR-005 | Fail | Pass | CR-003, CR-004 |
 | CRR-007 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-004 | Pass | Fail | TR-001, TR-002, TR-003, CR-004 |
 | CRR-008 | `code-review-report.md` | Implementation review, round 7 / IR-006 | Fail | Fail | CR-005, TR-001, CR-004 |
+| CRR-009 | `code-review-report.md` | Implementation review, round 8 / IR-007 | Fail | Pass | CR-005 |
 
 ## Revision Entries
 
@@ -226,3 +227,31 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 10 to 7; category 10 from 9.5 to 10 (CR-004 was resolved in CRR-007). `Large` / `High` unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the tool-list notice was read in the code, not run; two sentences of `design-spec.md` are outdated since TR-001
+
+### CRR-009 — CR-005 is fixed; the source review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 8
+- Review scope: `Targeted Delta Review` of IR-007
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-005
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-008)
+- Current authoritative result: `Pass`, 10 / 10
+- What changed in the review result and why: the `forwarded` fact now says when the text never reached the program, and both notice services keep such a notice pending.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open (High) | Resolved | IR-007, `c03c382bc2` | Diff and both services read; `IMP-55` (my probe included), `IMP-56` |
+| TR-002, TR-003 | Open (Low) | Open, API/E2E's next round | - | - |
+
+- New or remaining finding IDs: none new. Candidates C-23 to C-25 rejected
+- Material score or classification changes: category 1 from 7 to 10. `Large` / `High` unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the notice journey was not run on real `agy`; two sentences of `design-spec.md` are outdated since TR-001
