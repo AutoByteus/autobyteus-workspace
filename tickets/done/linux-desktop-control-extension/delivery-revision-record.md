@@ -7,6 +7,7 @@
 | DR-001 | `/code_reviewer`, test-code review Pass (CRR-006) | N/A | Blocked, `Design Impact` | `release-deployment-report.md`, `evidence/delivery/` |
 | DR-002 | `/code_reviewer`, ready again after SR-006 (CRR-008) | Blocked, `Design Impact` | Integrated and documented; waiting for the user's desktop check | `docs-sync-report.md`, `release-notes.md`, `handoff-summary.md`, `release-deployment-report.md`, `evidence/delivery/` |
 | DR-003 | `/code_reviewer`, validated on contract version 7 (CRR-010), release by DEC-013 | Waiting for the user's desktop check | Releasing | `handoff-summary.md`, `docs-sync-report.md`, `release-deployment-report.md` |
+| DR-004 | Release run (DEC-013) | Releasing | Released; delivery completed | `release-deployment-report.md`, `handoff-summary.md`, `follow-ups.md`, `evidence/delivery/` |
 
 ## Revision Entries
 
@@ -65,3 +66,17 @@
 - Why recorded: new validated build and a changed release condition
 - Next recipient/action: delivery: finalize, AutoByteus beta, extension package, catalog entry, operator
 - Remaining blockers and untested scope: the user's check after release; AC-011 (after releases); FU-011
+
+### DR-004: released
+
+- Delivery round and trigger: fourth; the release run after DR-003.
+- Prior authoritative result: releasing.
+- Current authoritative result: `Released`: AutoByteus `v1.5.21-beta.8`, `desktop-control` 1.0.0 in the signed catalog,
+  operator update; AC-011 proven on the released versions.
+- Docs sync report: unchanged (`DR-003`)
+- Release/publication/deployment report: `release-deployment-report.md`
+- Verification and finalization state: finalized; AC-007, AC-010, last part of AC-002 `after release, by the user`
+- Terminal return to the Solution Designer: `Eligible`; sent after the last cleanup
+- Why recorded: publication and its triage results
+- Next recipient/action: `/solution_designer` (terminal), `/project_task_manager` (what was released), the user
+- Remaining blockers and untested scope: none blocking; the user's check; FU-011; FU-014
