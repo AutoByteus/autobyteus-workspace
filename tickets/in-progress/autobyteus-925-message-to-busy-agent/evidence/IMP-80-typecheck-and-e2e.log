@@ -1,0 +1,21 @@
+# IMP-80: server typecheck and the scripted E2E files that run through the ACP session, with SR-016 built
+# Command: pnpm -C autobyteus-server-ts typecheck; then env -i PATH HOME=<temp> TMPDIR RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 pnpm exec vitest run <file> --no-watch --maxWorkers=1, one run per file, under caffeinate -i
+# Commit: the tree committed with IR-010 (before the commit); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-80
+# Look for: production errors 0 and the baseline of 760 test-file errors; 11, 3 and 6 passed
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.4s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 37.0s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+## grok-build-runtime-replay
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  106.16s (transform 15.27s, setup 314ms, import 18.49s, tests 86.50s, environment 0ms)
+## grok-build-compaction-replay
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  13.90s (transform 7.72s, setup 191ms, import 10.19s, tests 3.04s, environment 0ms)
+## deepseek-harness-scripted-provider
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  49.79s (transform 8.12s, setup 168ms, import 11.17s, tests 37.99s, environment 0ms)

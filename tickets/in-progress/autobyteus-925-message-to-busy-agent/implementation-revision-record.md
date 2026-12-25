@@ -13,6 +13,7 @@
 | IR-007 | Code reviewer, `code-review-report.md`, round 7 (CRR-008 Fail, source review of IR-006) | `CR-005` | `Local Fix` | `CRR-008`, `CRR-007`, `API-REV-004` | Fix complete; to source review |
 | IR-008 | Delivery engineer, `release-deployment-report.md` (DR-001): merge of `origin/personal` | `DR-001` | `Local Fix` | `SR-014`, `CRR-009`, `CRR-010`, `API-REV-005`, `DR-001` | Base merged and checked; to source review |
 | IR-009 | Architecture reviewer, `design-review-report.md`, round 10 (ARCH-REV-010 Pass on SR-015), after the source review failed (CRR-011) | `CR-006` | `Design Impact` | `SR-015`, `ARCH-REV-010`, `CRR-011` | SR-015 built; `Design Impact` on its counting rule for a stopped or failed turn; to the Solution Designer |
+| IR-010 | Architecture reviewer, `design-review-report.md`, round 11 (ARCH-REV-011 Pass on SR-016) | `CR-006` | `Design change implemented` | `SR-016`, `ARCH-REV-011`, `CRR-011` | Implementation complete; to source review |
 
 ## Revision Entries
 
@@ -233,3 +234,27 @@
 - Next recipient or routing: Solution Designer.
 - Remaining limitations or risks: the open order above; a later Grok that counts the call itself would be counted one
   too high (the real-versions test fails then); a missed message has no usage (DEC-017); no real Grok account was used.
+
+### IR-010 — A stopped or failed Grok 2 turn is counted right after a tool call
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, round 11 (ARCH-REV-011
+  Pass on SR-016). SR-016 answers IR-009's `Design Impact`.
+- Triggering finding IDs: `CR-006`.
+- Classification: `Design change implemented`.
+- Prior authoritative result: IR-009, `Design Impact`.
+- Current authoritative result: implementation complete. See `implementation-handoff.md`, "What IR-010 Changed" and
+  "Checks Run".
+- Related solution revision IDs: `SR-016`
+- Related architecture-review revision IDs: `ARCH-REV-011`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-011`
+- Why this revision is recorded: the counting rule's condition for a stopped or failed turn changed.
+- Approved behavior or requirement IDs affected: `REQ-012`, `AC-017`, `DEC-016`, `DEC-017`.
+- Implementation delta: the running prompt notes that it called a tool; one added call is taken off only in a stopped or
+  failed prompt that called none.
+- Changed files or areas: `backends/acp/` (turn prompts, profile types), `backends/grok/grok-build-usage.ts`, their
+  tests, `grok_build_runtime.md`. Commit `7039a7c840`.
+- Local validation and result: `IMP-78` to `IMP-81`, all pass; real-versions 60 of 60.
+- Next recipient or routing: Code Reviewer.
+- Remaining limitations or risks: two rare orders are counted one too high (DEC-017); a later Grok that counts the call
+  itself would be counted one too high (the real-versions test fails then); a missed message has no usage (DEC-017); no
+  real Grok account was used.

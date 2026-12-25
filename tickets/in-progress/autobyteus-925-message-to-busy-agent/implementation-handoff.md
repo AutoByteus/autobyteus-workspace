@@ -1,51 +1,36 @@
 # Implementation Handoff
 
-**Result of IR-009: `Design Impact`. SR-015 is built and `CR-006` is fixed for a turn that ends normally (`IMP-72`). Its rule is one call short when a turn is stopped or fails after a tool call and a taken message: one real-version case shows it (59 of 60, `IMP-73`, `IMP-76`). To the Solution Designer.**
+**Result of IR-010: `Implementation Complete`. SR-016 is built on SR-015: a Grok 2 turn that took a message is counted with every call whose tokens Grok reports, also when it is stopped or fails after a tool call (`CR-006`). The real-version case that was red is green (60 of 60, `IMP-78`). To source review.**
 
-History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007). IR-006 fixed TR-001, and its source review failed on CR-005 (CRR-008): the fix lost a notice that was a message of its own. IR-007 fixed it (CRR-009 Pass), API/E2E passed (API-REV-005), the test-code review passed (CRR-010), and delivery stopped at the base merge (DR-001). IR-008 merged `origin/personal`; its source review failed on CR-006 (CRR-011): Grok names one call too few for a prompt that took a message, and the shown cost doubled. SR-015 designed the correction (ARCH-REV-010 Pass); IR-009 built it and found an order the rule counts wrong.
+History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007). IR-006 fixed TR-001, and its source review failed on CR-005 (CRR-008): the fix lost a notice that was a message of its own. IR-007 fixed it (CRR-009 Pass), API/E2E passed (API-REV-005), the test-code review passed (CRR-010), and delivery stopped at the base merge (DR-001). IR-008 merged `origin/personal`; its source review failed on CR-006 (CRR-011): Grok names one call too few for a prompt that took a message, and the shown cost doubled. SR-015 designed the correction (ARCH-REV-010 Pass); IR-009 built it and returned a `Design Impact`: the rule was one call short for a stopped or failed turn with a tool call. SR-016 corrected the condition (ARCH-REV-011 Pass), and IR-010 builds it.
 
-## The Design Impact (IR-009)
+## The Design Impact of IR-009 (resolved)
 
-**What is wrong.** DS-013 and Guidance 18: the calls after a finished answer are added, "minus one when `lastUnfinished` and `stopReason` is `cancelled` or `error`". For a prompt that was stopped or failed, Grok 2.0.25 names its tool rounds, at least 1. A finished answer that a message followed is then in neither Grok's number nor, after the subtraction, ours. The subtraction is right only where Grok's "at least 1" stands for that answer: in a prompt without a tool call.
-
-| Turn (measured, real Grok 2.0.25, scripted model, `IMP-76`) | Calls with tokens | Grok names | Shown as designed |
-| --- | --- | --- | --- |
-| tool, answer, message taken, Stop | 2 | 1 | 1 |
-| two tools, answer, message taken, Stop | 3 | 2 | 2 |
-| tool, two messages taken one after the other, Stop | 3 | 1 | 2 |
-| tool, answer, message taken, its call fails | 2 | 1 | 1 |
-
-None of the 28 recorded cases of the design and its review holds a stop or failure with both a tool call and an unfinished added call, so they could not show it.
-
-**Against what.** `REQ-012`: every model call whose tokens Grok reports. It happens when a user's message is taken after an answer in a turn that used a tool, and the turn is then stopped or that call fails. With few calls in the turn the price step can be chosen one step too high, as in `CR-006`.
-
-**A proposal; the decision is yours.** Take the cut call off only when the running prompt has had no tool call. That is right in all 8 new orders (`probes/impl-grok-call-count-rule.py --amended`, `IMP-76`). It cannot differ from the design in any recorded case, as none of those has a stop or failure with both a tool call and an unfinished added call. In code: the running prompt keeps one boolean, set by `agentSent("tool_call")` and passed with the calls, and `callsGrokLeftOut` gets one condition. I have not put it into the product code.
-
-**State of the tree.** The design as written is built and committed (`f1716e09e3`). `grok-build-real-versions` fails "stops a message taken into the running turn as its command ends": 2 calls shown where 3 have their tokens. The test's expectation is right and stays. With a changed rule, the new orders belong in the unit table and `grok_build_runtime.md`'s sentence on Stop and failed calls changes too.
+For a stopped or failed prompt, Grok 2.0.25 names its tool rounds, at least 1, and none of the answers a message followed. SR-015's rule took the cut call off in every such prompt, so a prompt with a tool call showed one call too few (`IMP-76`, 6 of 8 measured orders). SR-016 takes it off only in a prompt without a tool call. Built in IR-010.
 
 ## Upstream Artifact Package
 
 Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/`
 
-- Upstream review applicability and handoff-rule result: independent architecture review selected (Large, High); Pass, ARCH-REV-010 (on SR-015, score 10, no findings).
-- Requirements doc: `requirements-doc.md` (approved baseline SR-015: REQ-012, AC-017, DEC-016, DEC-017, approved within the direction. SR-014 adds a beta release after the merge, DEC-015, and changes no software)
+- Upstream review applicability and handoff-rule result: independent architecture review selected (Large, High); Pass, ARCH-REV-011 (on SR-016, score 10, no findings).
+- Requirements doc: `requirements-doc.md` (approved baseline SR-015: REQ-012, AC-017, DEC-016, DEC-017, approved within the direction; SR-016 changes DEC-016's wording only. SR-014 adds a beta release after the merge, DEC-015, and changes no software)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
 - Design spec: `design-spec.md`
 - Supplemental task artifacts: `probes/`, `evidence/`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering report: `design-review-report.md` (round 10, Pass), after `code-review-report.md` (CRR-011, CR-006). Earlier: `release-deployment-report.md` (DR-001), `code-review-report.md` (CRR-008, CRR-009), `api-e2e-test-review-report.md` (CRR-007), `api-e2e-execution-coverage-report.md`
+- Triggering report: `design-review-report.md` (round 11, Pass on SR-016), after `code-review-report.md` (CRR-011, CR-006). Earlier: `release-deployment-report.md` (DR-001), `code-review-report.md` (CRR-008, CRR-009), `api-e2e-test-review-report.md` (CRR-007), `api-e2e-execution-coverage-report.md`
 
 ## Current Implementation Summary
 
-- Implementation cycle: design change after a failed source review (SR-015), returned as `Design Impact`
+- Implementation cycle: design change for IR-009's `Design Impact` (SR-016)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-009`
-- Related solution revision IDs: `SR-015`
-- Related architecture-review revision IDs: `ARCH-REV-010`
+- Current implementation revision ID: `IR-010`
+- Related solution revision IDs: `SR-015`, `SR-016`
+- Related architecture-review revision IDs: `ARCH-REV-010`, `ARCH-REV-011`
 - Related code-review / API/E2E / delivery revision IDs: `CRR-011`, `API-REV-005`, `DR-001`
-- Triggering finding IDs: `CR-006`. Open: the counting rule of DS-013, above
+- Triggering finding IDs: `CR-006`
 
 Branch `codex/autobyteus-925-message-to-busy-agent`, started on `origin/personal` @ `3060fe3960`; `5e77d09f71` merged in IR-008.
 
@@ -66,8 +51,22 @@ Branch `codex/autobyteus-925-message-to-busy-agent`, started on `origin/personal
 | `c03c382bc2` (ticket commits follow it) | **IR-007:** CR-005; two notice cases, one test helper, four docs |
 | `569d39421b` (ticket commits follow it) | **IR-008:** merge of `origin/personal` `5e77d09f71` (378 commits) |
 | `f1716e09e3` (ticket commits follow it) | **IR-009:** SR-015; the architecture review's ARCH-REV-010 documents and probe (trailing spaces trimmed in two of them) |
+| `7039a7c840` (ticket commits follow it) | **IR-010:** SR-016; the architecture review's ARCH-REV-011 documents and probe |
 
-`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The ticket's last own product-code commit is `f1716e09e3`.
+`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The ticket's last own product-code commit is `7039a7c840`.
+
+## What IR-010 Changed
+
+On top of `f1716e09e3`, one condition of the counting rule.
+
+| File (under `autobyteus-server-ts/`) | Change |
+| --- | --- |
+| `backends/acp/acp-agent-session-profile.ts`, `backends/acp/session/acp-turn-prompts.ts` | `toolCalled` replaces `lastUnfinished`: set by `tool_call`, kept until the prompt ends |
+| `backends/grok/grok-build-usage.ts` | One call is taken off only when some were added, the prompt called no tool, and it was stopped or failed. The comment says what Grok's number holds |
+| Tests | The 8 orders of `IMP-76` and the two `stop-in-…-command-after-taken` cases in the unit table; one session case with a `tool_call` frame and Stop; the renamed flag in the context literals |
+| `docs/modules/grok_build_runtime.md` | Token usage: what Grok's number holds after Stop or an error, and the two rare orders counted one too high |
+
+For the review: the one known exception (a Stop between two tool calls of one unfinished reply, right after a taken message, with no earlier tool call) is not built for and not in the table, as the architecture review asked (DEC-017). `acp-agent-session.ts` is unchanged.
 
 ## What IR-009 Changed
 
@@ -88,7 +87,7 @@ For the review:
 - **A prompt that has ended counts nothing**, also while it waits for a message to settle (the architecture reviewer's note 1).
 - **One accepted error direction**, documented and not built for: a reply with its tool call before its text would be counted one too high (the reviewer's note 3).
 - `acp-agent-session.ts` is at 497 of 500 non-empty lines.
-- One order is still counted one short: The Design Impact, above.
+- One order was counted one short as built here; IR-010, above, corrects it.
 
 ## What IR-008 Changed
 
@@ -185,9 +184,9 @@ The reopened program uses the run's Agent Tools session as before: `replaceForRu
 - Design classification section: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
 - Evidence and rationale: SR-015 is four small source changes in the ACP session and Grok's profile; it adds one field to the context every ACP profile receives and changes what a price is computed from. Unchanged from before: step 7 changes the lifecycle of an Antigravity run (program, run and queue no longer end together) and what `terminate` promises to the registry and to a Team member's stop. IR-006 and IR-007 each add an optional field to the input contract every runtime uses.
-- Selected route: `Solution Designer` (`Design Impact`)
+- Selected route: `Code Reviewer`
 - Lightweight implementation self-review: `Not Applicable`
-- New design impact or escalation trigger: `Yes`, the counting rule of DS-013 (above)
+- New design impact or escalation trigger: `None` (IR-009's is resolved by SR-016)
 
 ## Reviewed Behavior Implementation Trace
 
@@ -203,7 +202,7 @@ The reopened program uses the run's Agent Tools session as before: `replaceForRu
 | UC-009, 010, 016 (Stop on Antigravity, `AC-016`) | Turn ends as interrupted; the waiting messages become turns in order in the same conversation; with nothing waiting the run is idle and the next message works | `AgyAgentRunBackend.interrupt` → `TURN_INTERRUPTED` → `AgentRun` dispatches the next entry → `startTurn` → `openProgram` → the factory's opener (`agy --conversation`) | Built (IR-005): standalone on real `agy` (`IMP-44`); Team member and a teammate's message on scripted `agy` (`IMP-46`). Ending the agent right after Stop shows no error (IR-006; real `agy`, `IMP-53`) |
 | UC-010, 011 (no delivery into a running turn) | A message waits for the turn's end, as today; only Stop on Antigravity differs, above | No delivery path into a running turn for Antigravity, DeepSeek Harness, Grok 1; only shell commands are moved | Kept |
 | UC-015 | `/compact` waits for a turn of its own | `AcpAgentSession.joinTurn` | Built |
-| UC-001, 012 (Grok 2, usage; `REQ-012`, `AC-017`, DS-013) | A turn that took messages counts every call whose tokens Grok reports; the average call chooses the price step | session update and `steer_settled` → `AcpTurnPrompts` → `effectContext.callsAfterAnswer` → `buildGrokBuildTurnUsagePayload` → `model_calls_in_total` → price step, statistics | Built (IR-009): real Grok 2.0.25 through the real server (`IMP-72`). One call short for a stopped or failed turn with a tool call (`IMP-76`) |
+| UC-001, 012 (Grok 2, usage; `REQ-012`, `AC-017`, DS-013) | A turn that took messages counts every call whose tokens Grok reports; the average call chooses the price step | session update and `steer_settled` → `AcpTurnPrompts` → `effectContext.callsAfterAnswer` → `buildGrokBuildTurnUsagePayload` → `model_calls_in_total` → price step, statistics | Built (IR-009, IR-010): real Grok 2.0.25 through the real server (`IMP-72`, `IMP-78`) |
 | UC-016 (`REQ-011`, `AC-015`) | The user sends from the box while the agent works; Stop with an empty box | `AgentUserInputTextArea` → `resolveAgentPrimaryAction` → `activeContextStore.send` → `localUserSubmission` | Built (IR-004) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -229,9 +228,9 @@ Sizes in non-empty lines (limit 500): `agy-agent-run-backend.ts` 361 (IR-006), `
 
 ## Known Risks
 
-Grok's call count (IR-009):
+Grok's call count (IR-009, IR-010):
 
-- **Open:** the stopped or failed turn above.
+- A Stop between two tool calls of one unfinished reply, right after a taken message and with no earlier tool call, counts one too many (DEC-017; named by the architecture review, not measured by me).
 - **A later Grok may count the call itself.** The turn would then be counted one too many and could get the lower price step. `grok-build-real-versions.e2e.test.ts` compares the count with the requests the model received, so it fails with such a version (design's risk).
 - A message that just misses the turn has no usage from Grok at all, so its tokens are in no statistic (DEC-017, accepted). The accepted rarer count differences are in the design and the Grok document.
 - The cases are recorded on a scripted local model. No real Grok account was used.
@@ -264,7 +263,7 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 - Reviewed root-cause classification: `Missing Invariant`
 - Reviewed refactor decision: `Refactor Needed Now` (three small ones; step 7 splits the opener out of the launch)
 - Implementation matched the reviewed assessment: `Yes`
-- If challenged, routed as `Design Impact`: not the assessment; the counting rule of DS-013 (above)
+- If challenged, routed as `Design Impact`: not the assessment; DS-013's counting rule (IR-009), answered by SR-016
 
 ## Legacy / Compatibility Removal Check
 
@@ -291,6 +290,33 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 - Rule conflict: the implementation skill leaves E2E to API/E2E, while `TESTING.md` asks to run the affected callers of a changed behavior in every layer. I ran existing E2E files and browser probes; I updated expectations that stated the old behavior and added no E2E case to the suite. The Team-member check is a probe in this ticket.
 
 ## Test Impact Plan
+
+### IR-010 (SR-016: a stopped or failed Grok 2 turn)
+
+Written before the first source edit.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `grok-runtime` | The builder's one condition; the unit table; the real-versions case that is red | 7 |
+| `acp-runtime` | The turn prompts keep another flag, for every ACP session | 3 |
+| `deepseek-runtime`, `token-usage` | A context literal | 3 |
+| `others` | Every ticket | — |
+
+Searched: `git grep` over server `src`, `tests` and `docs` for `lastUnfinished`, `callsAfterAnswer`, `AcpCallsAfterAnswer` and `NO_CALLS_AFTER_ANSWER`: the three source files that hold the rule, the session's one use (unchanged), and six test files.
+
+Each recorded order was put through the new rule before the edit: the 21 cases of `grok-call-count.log` and the 8 of `IMP-76` give the true number. Of the real-versions scenarios only the red one stops a turn that has both a tool call and a taken message; it becomes 3 of 3.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs |
+| --- | --- | --- | --- |
+| `grok-build-model-call-count.test.ts`: the 8 orders of `IMP-76` and the two `stop-in-…-command-after-taken` cases; the renamed flag | grok-runtime | Add, Needs Update | REQ-012, AC-017 |
+| `acp-join-running-turn.test.ts`: tool, answer, message taken, Stop, through the session (no session case has a tool call yet) | acp-runtime | Add | AC-017 |
+| The five context literals | grok, deepseek, token-usage | Needs Update | — |
+| `grok-build-real-versions.e2e.test.ts` | grok-runtime | Still Valid; red before | AC-017 |
+| Grok replay files, DeepSeek's scripted provider | acp-runtime, grok, deepseek | Still Valid | preserved |
+
+Run order: `grok-build-real-versions` first, as it is what can disprove the rule; then the unit specs that reach the changed files (`vitest related`), typecheck and the three scripted files. The session, the price path and the calls of a turn that ends normally do not change, so `IMP-72` stands.
+
+Done, with one difference: `vitest related --dir tests/unit` matched no file and ran nothing, so the reach was found by searching the unit, architecture and test-support sources for imports of the ACP, Grok and DeepSeek backends, and those folders ran (`IMP-79`).
 
 ### IR-009 (SR-015: the model calls of a Grok 2 turn that took a message)
 
@@ -434,6 +460,17 @@ Picked groups: `agent-runs`, `claude-runtime`, `acp-runtime`, `grok-runtime`, `a
 
 Each row is the latest run of its check. Every log names its command, commit and environment in its header. Step 7 changes only the three Antigravity sources, so rows of checks that run no Antigravity backend stand. IR-006 changes what happens only when an Antigravity start meets a Stop or `terminate` before its text is written; no other runtime sets the new field, so their runs pass the changed `AgentRun` line with the value they passed before. Earlier rows stand, except server unit, typecheck and build, the Stop E2E files and the guards, rerun below.
 
+IR-010, on `7039a7c840`. SR-016 changes one condition and the flag behind it. `IMP-72` (a turn that ends normally), `IMP-75` (the whole unit suite; the specs that reach the change ran again) and `IMP-76` (Grok alone) stand. Replaced: `IMP-73` by `IMP-78` and `IMP-80`, `IMP-74` by `IMP-80`, `IMP-77` by `IMP-81`.
+
+| Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
+| --- | --- | --- | --- | --- | --- |
+| IMP-78 | `grok-build-real-versions` | the tree of `7039a7c840` | real Grok 1.x and 2.0.25 through the real server, among them Stop after a taken message | `Pass`: 60 of 60 | `evidence/IMP-78-grok-real-versions.log`; "60 passed (60)" |
+| IMP-79 | Unit and architecture specs that reach the changed sources; then the new cases against a copy that does not note a tool call | the tree of `7039a7c840` | the rule and its callers | `Pass`: 75 files, 615 tests; the broken copy fails 11 cases | `evidence/IMP-79-unit-and-mutation.log`; "615 passed", "11 failed \| 43 passed" |
+| IMP-80 | Server `typecheck`; two Grok replay files; DeepSeek's scripted provider | the tree of `7039a7c840` | source and tests; the ACP session end to end | `Pass`: production errors 0; 11, 3 and 6 | `evidence/IMP-80-typecheck-and-e2e.log`; "[typecheck] PASS" |
+| IMP-81 | `check:contract-dist`, `check:module-cycles` (both modes), licensing, hygiene, test catalog, `git diff --check` | `7039a7c840` | repository guards | `Pass`; the module-cycle "review" line unchanged | `evidence/IMP-81-gates.log`; "no new reciprocal folder pair (exit 0)" |
+
+Not run in IR-010: the whole server unit suite (see `IMP-75` above), live-gated Grok files (they need a real account), the integration suite, the other E2E files, the web app, the packaged app, WSL.
+
 IR-009, on `f1716e09e3`. SR-015 changes the number of model calls of a Grok 2 turn and adds one field to the context of the ACP profiles. Rows of earlier rounds stand, except these, which the rows below replace: typecheck (`IMP-62`), server unit (`IMP-64`), the Grok versions and DeepSeek files of `IMP-66`, the guards (`IMP-63`).
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
@@ -529,6 +566,7 @@ Earlier rounds, still standing:
 
 ## Frontend Rendered-Result Check (When Applicable)
 
+- IR-010: `Not Applicable`; no web file changed.
 - IR-009: `Not Applicable`; no web file changed. The call count is shown by existing statistics views, checked at the server's GraphQL summary (`IMP-72`), not rendered by me.
 - IR-008: `Not Applicable`; the resolution edited no web file. The merged web app was not rendered by me.
 - IR-007: `Not Applicable`; no web source changed.
@@ -538,7 +576,7 @@ Earlier rounds, still standing:
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-From IR-009: AC-017's journey in the app with a real Grok 2 account: in a long conversation send a message while the agent writes, then read the turn's model calls and cost. `probes/impl-grok-price-step.e2e.test.ts.txt` is the same journey with a scripted model and no account.
+From IR-009 and IR-010: AC-017's journey in the app with a real Grok 2 account: in a long conversation send a message while the agent writes, then read the turn's model calls and cost. Also once with a turn that used a tool, pressing Stop while the agent answers the message. `probes/impl-grok-price-step.e2e.test.ts.txt` runs the first of the two, without Stop, with a scripted model and no account.
 
 From IR-008: if `agy-stop-waiting-messages.e2e.test.ts` is to be steady, its first case should wait for each send's acknowledgment before the next send (`FU-021`; I did not change API/E2E's test). `TESTING.md`'s `conversation-order` check is red on `personal` itself (autobyteus-953 `FU-004`).
 
@@ -552,4 +590,4 @@ From IR-006: a Team member stopped from the settings panel while its conversatio
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-API/E2E passed on `c03c382bc2` (API-REV-005), and delivery's evidence check passed there. It has not run on the merged tree (IR-008) or on IR-009. What each reaches, and what did not run, is under Checks Run. The checks here are implementation checks, not sign-off.
+API/E2E passed on `c03c382bc2` (API-REV-005), and delivery's evidence check passed there. It has not run on the merged tree (IR-008), IR-009 or IR-010. What each reaches, and what did not run, is under Checks Run. The checks here are implementation checks, not sign-off.
