@@ -11,6 +11,7 @@
 | IR-005 | Architecture reviewer, `design-review-report.md` (ARCH-REV-009 Pass on SR-012, SR-013): step 7, Stop on Antigravity | `CR-003` | `Design change implemented` | `SR-012`, `SR-013`, `ARCH-REV-009`, `CRR-005`, `API-REV-003` | Step 7 complete; to source review |
 | IR-006 | Code reviewer, `api-e2e-test-review-report.md` (CRR-007 Fail, test-code review after API/E2E round 4) | `TR-001` | `Local Fix` | `CRR-007`, `CRR-006`, `API-REV-004` | Fix complete; to source review |
 | IR-007 | Code reviewer, `code-review-report.md`, round 7 (CRR-008 Fail, source review of IR-006) | `CR-005` | `Local Fix` | `CRR-008`, `CRR-007`, `API-REV-004` | Fix complete; to source review |
+| IR-008 | Delivery engineer, `release-deployment-report.md` (DR-001): merge of `origin/personal` | `DR-001` | `Local Fix` | `SR-014`, `CRR-009`, `CRR-010`, `API-REV-005`, `DR-001` | Base merged and checked; to source review |
 
 ## Revision Entries
 
@@ -178,3 +179,29 @@
 - Next recipient or routing: Code Reviewer; then API/E2E with `TR-002` and `TR-003`.
 - Remaining limitations or risks: the cut-off turn keeps its notice row, so the conversation shows the notice twice, as
   before IR-006. Not tried on real `agy`.
+
+### IR-008 — Merge of `origin/personal` `5e77d09f71`
+
+- Triggering role, report path, and round: delivery engineer, `release-deployment-report.md` (DR-001).
+- Triggering finding IDs: `DR-001`.
+- Classification: `Local Fix`.
+- Prior authoritative result: CRR-009 Pass, API-REV-005 Pass, CRR-010 Pass on `c03c382bc2`; delivery blocked at the
+  base merge.
+- Current authoritative result: base merged and the rerun plan run. See `implementation-handoff.md`, "What IR-008
+  Changed" and "Checks Run".
+- Related solution revision IDs: `SR-014` (the beta release after the merge; it changes no software).
+- Related architecture-review revision IDs: `N/A`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-009`, `CRR-010`, `API-REV-005`, `DR-001`
+- Why this revision is recorded: 378 base commits met this ticket in two conflicting files and in Grok's usage
+  accounting.
+- Approved behavior or requirement IDs affected: none by the resolution. Two findings from the merged tree are
+  follow-ups: `FU-021` (order of two sends made at once, base code) and `FU-022` (Grok's model-call count for a
+  request that took a message).
+- Implementation delta: `claude-session.ts` (4 hunks, both sides kept), `claude-open-process-state.ts`
+  (`capabilitiesChecked` → `startMessageRead`), `docs/design-cases.md` (this ticket's cases are now 70 to 74). Tests:
+  the Grok provider-turns helper and `grok-build-real-versions` expect Grok's call count.
+- Changed files or areas: the merge commit and the ticket documents after it.
+- Local validation and result: `IMP-62` to `IMP-70` and the web checks in the handoff.
+- Next recipient or routing: Code Reviewer.
+- Remaining limitations or risks: live-gated files and browser probes not run; `conversation-order` is red on the base
+  alone (autobyteus-953 `FU-004`); the first case of `agy-stop-waiting-messages` can fail by `FU-021`.

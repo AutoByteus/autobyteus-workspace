@@ -1,34 +1,34 @@
 # Implementation Handoff
 
-**Result of IR-007: CR-005 is fixed.** A skill or tool list notice that waited as its own message is no longer recorded as told when a Stop or Terminate ends its turn before the program got the text; the next message carries it. TR-001 stays fixed. The fix touches the shared input state (one line, one optional field on the `forwarded` fact) and the two notice services. Ready for source review. Nothing is pushed, merged or released.
+**Result of IR-008: `Implementation Complete`. `origin/personal` `5e77d09f71` is merged (`569d39421b`) and the rerun plan ran. Two things the merged tree showed are follow-ups for your judgment (`FU-021`, `FU-022`); one of them changed a test expectation. To source review.**
 
-History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007). IR-006 fixed TR-001, and its source review failed on CR-005 (CRR-008): the fix lost a notice that was a message of its own.
+History: IR-001 returned a `Design Impact` (Grok's `remote-turn-` ids), answered by SR-005 and SR-006. IR-002 completed the runtime part; CRR-001 passed it. IR-003 fixed API/E2E's BAM-03 (CRR-003 Pass). SR-009 to SR-011 designed the message box; IR-004 built it (CRR-004 Pass). API/E2E round 3 found that Antigravity loses a waiting message at Stop (CR-003, CRR-005 and API-REV-003 Fail). SR-012 and SR-013 designed step 7 (ARCH-REV-009 Pass). IR-005 built it (CRR-006 Pass), API/E2E round 4 passed (API-REV-004), and the test-code review after it failed on TR-001 (CRR-007). IR-006 fixed TR-001, and its source review failed on CR-005 (CRR-008): the fix lost a notice that was a message of its own. IR-007 fixed it (CRR-009 Pass), API/E2E passed (API-REV-005), the test-code review passed (CRR-010), and delivery stopped at the base merge (DR-001).
 
 ## Upstream Artifact Package
 
 Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/`
 
 - Upstream review applicability and handoff-rule result: independent architecture review selected (Large, High); Pass, ARCH-REV-009 (on SR-012 and SR-013, score 10).
-- Requirements doc: `requirements-doc.md` (approved baseline SR-013; AC-016 and the Antigravity wording approved within the direction, DEC-013)
+- Requirements doc: `requirements-doc.md` (approved baseline SR-014; AC-016 and the Antigravity wording approved within the direction, DEC-013. SR-014 adds a beta release after the merge, DEC-015, and changes no software)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
 - Design spec: `design-spec.md`
 - Supplemental task artifacts: `probes/`, `evidence/`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering report: `code-review-report.md` round 7 (CRR-008), with `code-review-revision-record.md`. Earlier: `api-e2e-test-review-report.md` (CRR-007), `design-review-report.md` (round 9), `api-e2e-execution-coverage-report.md`
+- Triggering report: `release-deployment-report.md` (DR-001), with `delivery-revision-record.md`. Earlier: `code-review-report.md` (CRR-008, CRR-009), `api-e2e-test-review-report.md` (CRR-007), `design-review-report.md` (round 9), `api-e2e-execution-coverage-report.md`
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (CR-005)
+- Implementation cycle: `Local Fix` (DR-001, base merge)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-007`
-- Related solution revision IDs: `SR-012`, `SR-013`
+- Current implementation revision ID: `IR-008`
+- Related solution revision IDs: `SR-012`, `SR-013`, `SR-014`
 - Related architecture-review revision IDs: `ARCH-REV-009`
-- Related code-review / API/E2E / delivery revision IDs: `CRR-007`, `CRR-008`, `API-REV-004`
-- Triggering finding IDs: `CR-005`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-009`, `CRR-010`, `API-REV-005`, `DR-001`
+- Triggering finding IDs: `DR-001`
 
-Branch `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3060fe3960`, not merged since.
+Branch `codex/autobyteus-925-message-to-busy-agent`, started on `origin/personal` @ `3060fe3960`; `5e77d09f71` merged in IR-008.
 
 | Commit | Content |
 | --- | --- |
@@ -45,8 +45,28 @@ Branch `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3
 | `755e444c2a` (ticket commits follow it) | IR-005: one e2e expectation (queued notice), two probes, evidence, this package |
 | `277699671a` | IR-006: TR-001; unit cases and one doc paragraph |
 | `c03c382bc2` (ticket commits follow it) | **IR-007:** CR-005; two notice cases, one test helper, four docs |
+| `569d39421b` (ticket commits follow it) | **IR-008:** merge of `origin/personal` `5e77d09f71` (378 commits) |
 
-`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The last product-code commit is `c03c382bc2`.
+`8b759795cb`, `53ca4096da`, `fb3e8c34fd` and `01f3dca144` are API/E2E's tests. The other commits are ticket documents. The ticket's last own product-code commit is `c03c382bc2`.
+
+## What IR-008 Changed
+
+The merge of `origin/personal` `5e77d09f71`, commit `569d39421b`. Two files conflicted (the first and third rows). The others are the only other files I edited.
+
+| File | What changed |
+| --- | --- |
+| `claude/session/claude-session.ts` (4 hunks) | Both sides kept: autobyteus-687's `openProcessStateOf` and billing read from the `system init` frame, after this ticket's `commandBackgrounding.processOpened()`. The base's `cancel_queued` warning is not brought back; it lives in `ClaudeSessionProcess`. 485 non-empty lines |
+| `claude/session/claude-open-process-state.ts` (base file) | `capabilitiesChecked` renamed to `startMessageRead`: without the warning it guards only the one billing read |
+| `docs/design-cases.md` | The base's Cases 64 to 69 stay; this ticket's 64 to 68 are now 70 to 74, with the one reference among them |
+| `tests/e2e/helpers/grok-provider-turns.ts`, `tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts` (both sides changed them) | The usage check expects one model call fewer for each Grok 2 prompt that took a message while it ran; every token is still expected |
+
+No product behavior was decided by the resolution: billing is read once per process as on the base, and commands move as on the ticket.
+
+For the review, the Grok expectation. It is a judgment of mine, and it can be overruled:
+
+- What happens: Grok 2.0.25's turn total counts the tokens of both requests of such a prompt, and names one model call (`IMP-70`). The server records `modelCalls` as Grok reports it (`grok-build-usage.ts`).
+- Why it shows only now: autobyteus-687 (incoming) counts calls from Grok's total, and this ticket is what puts a message into a running prompt. Its scenarios expected the number of requests: 4 of 60 failed on the merged tree.
+- What I did: the expectation follows Grok's figure, and the statistics row is `FU-022`. The requirements do not cover call statistics, and correcting a provider's count would be new behavior. If the count must be right in this ticket, that is a design question for the Solution Designer.
 
 ## What IR-007 Changed
 
@@ -156,7 +176,7 @@ The reopened program uses the run's Agent Tools session as before: `replaceForRu
 - Message box (IR-004): `autobyteus-web/{services/runSubmission/, services/agentStreaming/, components/agentInput/, stores/}`
 - Docs: `agent_execution.md`, `antigravity_cli_runtime.md`, `grok_build_runtime.md`, `GLOSSARY.md`, `autobyteus-ts/docs/terminal_tools.md`, three web docs
 
-Sizes in non-empty lines (limit 500): `agy-agent-run-backend.ts` 361 (IR-006), `agy-agent-run-backend-factory.ts` 234, `agy-background-task-monitor.ts` 112. The backend stays one file (design guidance 15). Earlier rounds, base → now: `agent-run.ts` 481 → 496, `acp-agent-session.ts` 439 → 495, `claude-session.ts` 499 → 494, `agent-run-input-admission-state.ts` 486 → 462.
+Sizes in non-empty lines (limit 500): `agy-agent-run-backend.ts` 361 (IR-006), `agy-agent-run-backend-factory.ts` 234, `agy-background-task-monitor.ts` 112. The backend stays one file (design guidance 15). Earlier rounds, base → now: `agent-run.ts` 481 → 496, `acp-agent-session.ts` 439 → 495, `claude-session.ts` 499 → 494 (485 after the IR-008 merge), `agent-run-input-admission-state.ts` 486 → 462.
 
 ## Important Assumptions
 
@@ -165,6 +185,11 @@ Sizes in non-empty lines (limit 500): `agy-agent-run-backend.ts` 361 (IR-006), `
 - The Claude CLI moves a command on the SDK's `backgroundTasks(toolUseId)`; a CLI with background tasks disabled refuses, and the message waits as before.
 
 ## Known Risks
+
+Seen on the merged tree (IR-008); neither is changed by this round:
+
+- Two messages sent on one standalone run's stream without waiting for the first's acknowledgment can be admitted in reverse order (`FU-021`, `IMP-69`). The send path is base code that neither the ticket nor the merge changes, and the message box and an agent's tool calls wait for each send. The requirements promise the order of sending (UC-013, AC-008), so weigh it: the first case of `agy-stop-waiting-messages.e2e.test.ts` sends two messages that way and failed once in 11 runs.
+- On Grok 2.x the statistics show one model call fewer for a request that brought a message into a running prompt (`FU-022`, above).
 
 Stop on Antigravity (IR-005):
 
@@ -210,9 +235,7 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 ## Environment Or Dependency Notes
 
 - macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, agy 1.6.4. Load 7 to 70 from other work. Server test runs need `env -i`: the host application's variables (`AUTO_UPDATE_AGENT_RUNTIMES`) fail one unrelated update-notification file.
-- `origin/personal` is at `5e77d09f71` (fetched 2026-12-25), 378 commits past the base. Not merged. It changes no Antigravity backend file, nor `agent-run.ts`, `input/` or the two notice services' folders. A trial merge (`git merge-tree`) of `c03c382bc2` conflicts in two files, as before:
-  - `claude-session.ts`: autobyteus-687 moved the open-process state to `openProcessStateOf` and records billing on the `system init` frame. Keep that, keep this ticket's `this.commandBackgrounding.processOpened()` before it, and do not bring back the `cancel_queued` warning there: this ticket moved it to `ClaudeSessionProcess`.
-  - `docs/design-cases.md`: Cases 64 and 65 need new numbers.
+- `origin/personal` @ `5e77d09f71` is merged (IR-008). It changes no Antigravity backend file, nor `agent-run.ts`, `input/` or the two notice services' folders.
 - The five untracked `dist/` folders in the worktree are build output and are not committed.
 - `probes/api-stop-queued-node.mjs` and `send-delivery` `SDD-20`, red before IR-005, are green.
 - `delegated-copy-model-change` DCM-729 (`false`, a Grok member) failed twice and then passed in an unchanged run. It is the race recorded as FU-923-01 in `tickets/done/claude-email-unknown-923/follow-ups.md`; step 7 does not reach it.
@@ -237,6 +260,13 @@ Written before the merge, from `TESTING.md` "After a base refresh" and delivery'
 | 5. Schema changed | Migration tests and the startup E2E files | `TESTING.md` step 5 |
 
 Not planned: live-gated files that need a real model or account (the busy-agent message files on LM Studio, Claude and Codex, the long-turn and Grok live files, the Antigravity live ones); the web browser probes (the base's only changes to the two shared web files are in token usage).
+
+The run matched the plan with two differences: `vitest related` stopped before any test (`ERR_LOAD_URL` on the directory `autobyteus-web/graphql`), so the 48 specs that import one of the two shared files ran instead; and two Grok test files were adapted, after which the server typecheck and `grok-build-real-versions` ran again. Results are under Checks Run.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | State |
+| --- | --- | --- | --- | --- |
+| `grok-provider-turns.ts`, `grok-build-real-versions.e2e.test.ts`: the usage check | grok-runtime | Needs Update: Grok names one call fewer for a prompt that took a message | the incoming usage accounting; `FU-022` | Done, 60 of 60 (`IMP-66`) |
+| `agy-stop-waiting-messages.e2e.test.ts`, first case | antigravity-runtime | Still Valid; can fail by `FU-021`. API/E2E's test, not changed | AC-016 | 1 of 11 runs failed (`IMP-69`) |
 
 ### IR-007 (CR-005: a waiting notice whose start is cancelled)
 
@@ -331,6 +361,26 @@ Picked groups: `agent-runs`, `claude-runtime`, `acp-runtime`, `grok-runtime`, `a
 
 Each row is the latest run of its check. Every log names its command, commit and environment in its header. Step 7 changes only the three Antigravity sources, so rows of checks that run no Antigravity backend stand. IR-006 changes what happens only when an Antigravity start meets a Stop or `terminate` before its text is written; no other runtime sets the new field, so their runs pass the changed `AgentRun` line with the value they passed before. Earlier rows stand, except server unit, typecheck and build, the Stop E2E files and the guards, rerun below.
 
+IR-008, on the merge commit `569d39421b`. All but `IMP-63` ran on the merged tree before it was committed; only the two Grok test files changed after some of them, as noted.
+
+| Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
+| --- | --- | --- | --- | --- | --- |
+| IMP-62 | Frozen install, `test:integration:prepare`, server `typecheck` | `569d39421b` | server source, tests, the built packages | `Pass` | `evidence/IMP-62-merge-build-typecheck.log`; "production errors: 0" |
+| IMP-63 | `check:contract-dist`, `check:module-cycles` (`--ticket` and integrated, against `origin/personal` `5e77d09f71`), licensing, hygiene, test catalog, web boundary and localization guards, `git diff --check` | `569d39421b` | repository guards | `Pass`. One module-cycle "review" line: three files this ticket added join the server's existing cyclic group (433 → 436), as in `IMP-47`; no new folder pair | `evidence/IMP-63-merge-gates.log`; "no new reciprocal folder pair (exit 0)" |
+| IMP-64 | Whole server `test:unit` under `env -i` | `569d39421b` | unit and architecture, among them `claude-session` and the incoming usage and billing cases | `Pass`: 12026 passed, 9 skipped | `evidence/IMP-64-server-unit.log`; "1329 passed \| 5 skipped" |
+| IMP-65 | Eight integration files | `569d39421b` | AutoByteus, Codex logging, the two notice services, background-task notices, app-data migrations | `Pass`, 82 of 82 | `evidence/IMP-65-integration.log`; "82 passed (82)" |
+| IMP-66 | Scripted end-to-end files, one run each | `569d39421b` | Stop, notices, tool list, Claude busy message, Claude billing, DeepSeek, Grok versions, skills | `Pass` but for one ordering case (`IMP-69`). `grok-build-real-versions`: 56 of 60 before the expectation change, 60 of 60 after | `evidence/IMP-66-e2e-touched.log`; "60 passed (60)" |
+| IMP-67 | 27 migration and startup E2E files, one run each | `569d39421b` | the incoming schema and migration with this ticket's server | `Pass`: every file exit 0; cases without their gate or earlier build are skipped | `evidence/IMP-67-e2e-migrations.log` |
+| IMP-68 | `pnpm test:conversation-order` | `569d39421b`, and `5e77d09f71` alone | live and stored conversation order | `Fail`, as on the base alone: 8 of 85 on both (the harness cannot map the base's new usage frame; autobyteus-953 `FU-004`). 85 of 85 with that frame left out for one run | `evidence/IMP-68-conversation-order.log`; "85 passed (85)" |
+| IMP-69 | The failed ordering case ten more times; then with the first message's check held 200 ms | `569d39421b` | the base's send path | 10 of 10 passed; reversed with the delay | `evidence/IMP-69-send-order.log` |
+| IMP-70 | Grok's own usage reports for two scenarios | `569d39421b` | real Grok 2.0.25, scripted model | `modelCalls` one fewer for the prompt that took a message | `evidence/IMP-70-grok-model-calls.log` |
+| IMP-71 | Web specs of the ticket, the 48 specs that import a shared file, `typecheck`, `codegen:check` | `569d39421b` | the merged web app's touched parts | `Pass`: 214 and 570 tests; production type errors 0; generated GraphQL current | `evidence/IMP-71-web.log`; "48 passed (48)" |
+
+What stands from before the merge, because the base changes none of the code it runs: `IMP-44` and `IMP-53` (real `agy`; no Antigravity file), `IMP-26` (native `run_bash`; no `autobyteus-ts` agent or tool file), `IMP-08` (real Grok; no ACP session file, Grok's usage file only), `IMP-31` and `IMP-42` (browser; on the message box's path the base changes only token usage).
+
+- Base merged this round: `Yes`, `origin/personal` `5e77d09f71`; rerun plan above ("IR-008"). Fetched again after the checks: unchanged.
+- Not run in IR-008: live-gated files that need a real model or account (busy-agent messages on LM Studio, Claude, Codex, and their Team-member cases; long-turn; Grok live; the Codex and LM Studio factory integration files; Antigravity live), the web browser probes, the whole server integration suite, the whole web suite, the other E2E files, the app window, the packaged app, a real phone, WSL.
+
 IR-007. It changes a lifecycle fact only for an input the Antigravity backend marks `interruptedBeforeDelivery`, and only the two notice services read the mark, so earlier rows stand (`IMP-53` among them: the backend is unchanged). Rerun or new:
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
@@ -389,11 +439,11 @@ Earlier rounds, still standing:
 | IMP-18, 18b | CR-002 before the fix | `5445e6340c` | the defect | `Fail`, as expected | `evidence/IMP-18-stop-end-before-fix.log`, `IMP-18b…` |
 
 - `IMP-11` is replaced by `IMP-39`, `IMP-29` by `IMP-43`, `IMP-33` and `IMP-34` by `IMP-42`.
-- Base merged this round: `No`
-- Not run: live provider suites and the live-gated E2E (the Antigravity live suites among them), the whole server integration suite after step 7, the other scripted-AGY E2E files and the browser probes after IR-006, CR-005's notice journey on real `agy`, the whole web suite after `86e523ce7b` (only probe files changed), a member Stop during the reopening on a built node (unit only), the app window, the packaged app, a real phone, WSL.
+- Not run before the merge: live provider suites and the live-gated E2E (the Antigravity live suites among them), the whole server integration suite after step 7, the other scripted-AGY E2E files and the browser probes after IR-006, CR-005's notice journey on real `agy`, the whole web suite after `86e523ce7b` (only probe files changed), a member Stop during the reopening on a built node (unit only), the app window, the packaged app, a real phone, WSL.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
+- IR-008: `Not Applicable`; the resolution edited no web file. The merged web app was not rendered by me.
 - IR-007: `Not Applicable`; no web source changed.
 - IR-006: `Not Applicable`; no web source changed. The stream carries no `ERROR` frame for the journey (`IMP-53`), so the red box has nothing to show; not rendered again by me.
 - IR-005: `Not Applicable` for new UI; no web product source changed. The rendered behavior at Stop was run in the desktop renderer and the phone page (`IMP-42`); `IMP-42-SDD-20-after-stop.png` shows both waiting messages answered in order, the agent Idle, no error.
@@ -401,13 +451,9 @@ Earlier rounds, still standing:
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-Passed on from CRR-007, for API/E2E's next round (not mine):
+From IR-008: if `agy-stop-waiting-messages.e2e.test.ts` is to be steady, its first case should wait for each send's acknowledgment before the next send (`FU-021`; I did not change API/E2E's test). `TESTING.md`'s `conversation-order` check is red on `personal` itself (autobyteus-953 `FU-004`).
 
-- `TR-002`: `SDD-20` also accepts outcomes `DEC-013` rejected.
-- `TR-003`: a broken comment line at `autobyteus-busy-agent-message.e2e.test.ts:11`.
-- With TR-001: add a "no `ERROR` frame" check to `E4-STOP-TERM`, and repeat `J4-TERM` (`probes/api-stop-journeys.mjs term`).
-
-`FU-020` stays a follow-up; `CR-004` is resolved.
+`TR-001` to `TR-003` are resolved (CRR-010). `FU-020` stays a follow-up; `CR-004` is resolved. Hints from earlier rounds:
 
 From IR-006: a Team member stopped from the settings panel while its conversation reopens now ends the claimed message silently (`FU-020`'s release path).
 
@@ -417,4 +463,4 @@ From IR-006: a Team member stopped from the settings panel while its conversatio
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-API/E2E runs again after source review. The checks here are implementation checks, not sign-off.
+API/E2E passed on `c03c382bc2` (API-REV-005), and delivery's evidence check passed there. What the merge reaches, and what did not run, is under Checks Run; whether API/E2E runs again is the route's decision after source review. The checks here are implementation checks, not sign-off.
