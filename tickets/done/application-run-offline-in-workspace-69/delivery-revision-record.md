@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E pass, round 1 (`API-REV-001`) | N/A | Integrated and verified; finalization and beta in progress | docs sync report, handoff summary, release report, release notes |
+| DR-002 | Finalization and beta | DR-001 | Delivery completed; iOS TestFlight not uploaded | release report, handoff summary |
 
 ## Revision Entries
 
@@ -23,3 +24,16 @@
 - Why recorded: delivery baseline
 - Next action: merge into `personal`, beta, cleanup
 - Remaining blockers, rollback concerns, or untested scope: packaged desktop app and real provider runtime not run (no shell or runtime code changed)
+
+### DR-002 — Merged, released as v1.5.21-beta.10, cleaned up
+
+- Delivery round and trigger: 2; finalization and the Task's beta
+- Triggering evidence: DR-001; `evidence/DEL-02-release-checks.log`
+- Prior authoritative result: integrated and verified
+- Current authoritative result: merged (`e59e4462f6`), released (`7dfee81983`, `v1.5.21-beta.10`): desktop, Android and Docker published; iOS failed twice on a runner drop and the user judged it does not affect the release; cleaned up
+- Docs sync report / handoff summary / release report: `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`
+- Verification and finalization state: unchanged and complete
+- Terminal return to the Solution Designer: eligible
+- Why recorded: finalization and release outcome
+- Next recipient/action: Solution Designer
+- Remaining blockers, rollback concerns, or untested scope: no blocker; no TestFlight build of `beta.10`; packaged desktop app and a real provider runtime not run before release

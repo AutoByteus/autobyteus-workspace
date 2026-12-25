@@ -17,9 +17,11 @@ An application's agent or Team, opened in the workspace, stays **Running** while
 
 ## Delivery State
 
-- Ticket branch `codex/autobyteus-69-app-run-status`; `origin/personal` `5e77d09f71` merged as `3c80635002`, no conflict.
-- Verified from the evidence; no user check needed (see `release-deployment-report.md`).
-- Release: an AutoByteus **beta**, asked for by the Task ("Delivery Required By The Task" in the requirements doc).
+- Merged into `origin/personal` as `e59e4462f6`; released as **`v1.5.21-beta.10`** (`7dfee81983`).
+- Published: desktop (macOS, Linux, Windows), Android APK, server Docker image and packages. The iOS TestFlight upload failed on GitHub runner drops; the user judged that it does not affect the release.
+- To get the fix: update to `v1.5.21-beta.10` with **Settings > Updates > Receive beta updates** on. An iPhone shows the screens of its node, so it gets the fix with the node.
+- Verified from the evidence; no user check needed.
+- Ticket worktree and local branches removed.
 
 ## Known Limits
 

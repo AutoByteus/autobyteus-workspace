@@ -8,14 +8,14 @@ Merge into `origin/personal`, then an AutoByteus beta. No stable release, no dep
 
 - Release guide path and revision: `RELEASE.md` at `origin/personal` `5e77d09f71`
 - Deviations from the guide and why: `None`
-- Proposed guide fixes, and whether the user agreed: `None`
+- Proposed guide fixes, and whether the user agreed: proposed, not yet asked for approval, not changed. In "Watching The Rollout": "When only the iOS workflow fails on the platform and the release changes nothing under `autobyteus-ios/` or `.github/`, the release counts as successful; record the missing TestFlight upload."
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 - Notes: none
 
 ## Initial Delivery Integration Refresh
@@ -75,25 +75,73 @@ Merge into `origin/personal`, then an AutoByteus beta. No stable release, no dep
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/application-run-offline-in-workspace-69`: `Yes`, with the delivery commit
+- Ticket moved to `tickets/done/application-run-offline-in-workspace-69`: `Yes`, commit `466905965754`
 
 ## Version / Tag / Release Commit
 
-Pending: next beta.
+- Version: `1.5.21-beta.10`
+- Release commit: `7dfee81983` (version bump by `scripts/desktop-release.sh beta`; 82 app-data migrations recorded, 0 new)
+- Tag: `v1.5.21-beta.10` (tag object `b92fc3cf4a`, commit `7dfee81983`)
 
 ## Repository Finalization
 
-Pending.
+- Bootstrap context source: `solution-handoff.md` and the release guide (target `origin/personal`)
+- Ticket branch: `codex/autobyteus-69-app-run-status`
+- Ticket branch commit result: `Completed` (tip `466905965754`)
+- Ticket branch push result: not pushed; the guide pushes only the merged state
+- Finalization target: `origin`, `personal`
+- Target advanced after verification / acceptance: `No` before the merge and before the tag
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/application-run-offline-in-workspace-69` created from `origin/personal` `5e77d09f71`
+- Merge into target result: `e59e4462f6` (`--no-ff`; second parent `466905965754`, same tree as the ticket tip)
+- Push target branch result: `5e77d09f71..e59e4462f6`, then `e59e4462f6..7dfee81983`; Secret Gate passed before each
+- After the release another ticket (autobyteus-950) was merged on top; it is not part of `v1.5.21-beta.10`
+- User's checkout (`~/hdd_drive/autobyteus_org/autobyteus-workspace`): updated to `7dfee81983` after the tag, untracked files untouched; updated again after this record commit (final commit in the completion message)
+- Repository finalization status: `Completed`
+- Blocker: none
+
+## Release Checks Before Tagging
+
+All passed on `e59e4462f6`; details and the printed smoke summary in `evidence/DEL-02-release-checks.log`.
+
+- `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check_secrets.sh v1.5.21-beta.9..HEAD`: pass
+- `release_smoke.py`: `PASS`, all 15 rows (Claude, Codex, Grok 1.x and 2.x, Antigravity, AutoByteus); no waiver
+- Signed-in Grok 2.0.25 turn: 1 passed; plan use at most 80%, on-demand use unchanged
+- Extensions catalog check and applications listing check: pass
+- Desktop signing readiness: pass
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`
 - Method: `Project Release Guide`
-- Result: pending
+- Method reference / command: `bash scripts/desktop-release.sh beta --branch finalize/application-run-offline-in-workspace-69 --no-push`, then push of the branch and the tag
+- Pipelines triggered and their results:
+  - Desktop Release `51837532901`: success
+  - Android APK Release `51837532889`: success
+  - Server Docker Release `51837532790`: success
+  - iOS App Store Connect Release `51837532877`: failed twice on a runner drop; third attempt queued when this was written, not waited for
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| iOS `51837532877`, attempt 1, "Build And Test iOS App" (`160261171135`) | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; 0 steps | `gh run rerun --failed` (the user asked for it) | failed again |
+| Same run, attempt 2 (`160282916890`) | `Platform` | the same line; 0 steps | `gh run rerun --failed` | attempt 3 (`160289098896`) queued |
+
+- iOS decision (the user, 2026-12-25): "From my opinion, the iOS doesn't influence us for the release is successful. The reason is that the iOS, we didn't even change iOS actually." Checked: no file under `.github/` or `autobyteus-ios/` changed since `v1.5.21-beta.9`, no step of the job ever ran, and the iPhone app shows the screens its node serves (only its bundled demo comes from the iOS build). No TestFlight build of `beta.10` is claimed.
+- Published artifacts checked against what the release should produce: GitHub pre-release with 30 files (complete); every `latest*.yml` (20:49 UTC) newer than the six server package files (19:48 UTC) and reading `1.5.21-beta.10`; Android APK and `.sha256`; Docker `autobyteus/autobyteus-server:1.5.21-beta.10` and `:beta` share one digest for `amd64` and `arm64`, `:latest` unchanged. Not published: TestFlight.
+- Release/publication/deployment result: `Partial` by the guide's four-pipeline definition (iOS TestFlight missing); the user judged that this does not affect the release's success, so the TestFlight upload is `Not required` for this ticket
+- Release notes handoff result: `Not required` (a beta has generated notes; no "What you need to do" section in any ticket since `v1.5.21-beta.9`)
+- Blocker: none
 
 ## Post-Finalization Cleanup
 
-Pending.
+- Dedicated ticket worktree path: `~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-69-app-run-status`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (ticket and finalize branches deleted)
+- Remote branch cleanup result: `Not required` (none pushed)
+- Scratch: the implementation's `scratch-69/` removed; delivery's temporary folder removed after this record
+- Blocker: none
 
 ## Release Notes Summary
 
@@ -112,8 +160,9 @@ A listed run that stopped staying `Running`, or an open run not turning `Offline
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (in progress)
-- Applicable release/deployment complete: `No`
-- Applicable safe cleanup complete: `No`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment complete or not required: `Yes` (iOS TestFlight not uploaded, accepted by the user)
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `No`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: with the completion message after this record
