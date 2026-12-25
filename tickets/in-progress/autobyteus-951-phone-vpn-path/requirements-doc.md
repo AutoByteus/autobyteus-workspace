@@ -1,8 +1,8 @@
 # Requirements — autobyteus-951: connecting a phone over AutoByteus VPN
 
 ## Document Status
-- Status: `Ready for Approval`. The direction is the user's (DEC-001). He approved the screens and wording on one condition: that the Solution Designer's own review of them passes (DEC-005). Nothing is built before that review has passed.
-- Current solution revision ID: SR-003
+- Status: `Approved`, 2026-12-25. The user approved the screens and wording on the condition that the Solution Designer's review of them passes (DEC-005). It passed for round 2 (`453cd235` of the design; investigation notes F-16). He has not seen round 2 himself.
+- Current solution revision ID: SR-004
 - Package identifier: `autobyteus-951-phone-vpn-path`
 - Requested by: `/project_task_manager`, from the user's request
 - Requirements owner: Solution Designer. Date: 2026-12-25
@@ -77,5 +77,5 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 ## Data Continuity
 Phones already added keep working without a new code. An unused phone entry may be dropped (REQ-007).
 
-## Open Question For The Design
-How the way from the extension's page to Phone Setup feels like one path and not like two places to search (REQ-002).
+## Screens And Wording
+The design's `ui-ux-spec.md` (ticket `phone-vpn-path-951` of the design repository) is the authority for screens, states and every sentence.
