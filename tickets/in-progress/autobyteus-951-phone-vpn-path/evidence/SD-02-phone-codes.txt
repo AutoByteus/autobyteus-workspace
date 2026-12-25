@@ -1,0 +1,20 @@
+Program at 316b242 (tag vpn-v0.1.0) with probes/phone-codes/program.patch; real WireGuard handshakes on 127.0.0.1
+    probe951_test.go:64: PASS three codes made, none used: one entry               Phone:new:open
+    probe951_test.go:66: PASS the third scanned: on the VPN                        Phone:connected:used
+    probe951_test.go:68: PASS a second phone's code: its own name                  Phone:connected:used,Phone (2):new:open
+    probe951_test.go:70: PASS both on the VPN                                      Phone:connected:used,Phone (2):connected:used
+    probe951_test.go:74: PASS both say Pixel 9, one says it twice                  Pixel 9:connected:used,Pixel 9 (2):connected:used
+    probe951_test.go:76: PASS a third code waits                                   Pixel 9:connected:used,Pixel 9 (2):connected:used,Phone:new:open
+    probe951_test.go:88: PASS expired unused code: entry gone, key refused
+    probe951_test.go:92: PASS the port changes: unused code gone, phones old       Pixel 9:old:used,Pixel 9 (2):old:used
+    probe951_test.go:100: PASS new code for one: same device, still old until it is scanned
+    probe951_test.go:110: PASS it is back: connected and used
+--- PASS: TestProbe951 (4.20s)
+    probe951_test.go:121: 262 characters, 65 rows, answer 4711 bytes
+--- PASS: TestProbe951Drawing (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	4.475s
+
+The drawing, in a sandboxed frame with the node's page policy (serve.cjs, shot.cjs), read back by macOS's QR reader (read.swift), 208 px wide, at 1x and 2x:
+qr1.png 1 SAME TEXT
+qr2.png 1 SAME TEXT

@@ -23,6 +23,15 @@
 | F-12 | A link that opens an extension's settings can lose them: `open()` resets the whole store, `openPages` too, when the window's binding revision is new. Read in the code, not reproduced | `extensionsStore.ts` `open()`, `ExtensionsManager.vue`; found by the designer |
 | F-13 | The one-tap offer needs Phone access on, which is off on a new node | `private-network-phones.ts` `isJustAdded` |
 | F-14 | WireGuard asks for a name after the scan on both systems: "Please name the scanned tunnel" (iPhone), "Import Tunnel from QR Code" with "Tunnel Name" (Android) | the string files of WireGuard's own app repositories, read 2026-12-25 |
+| F-17 | The server part already tells core about a device: `ctx.privateNetwork.deviceRemoved(id)`, bound to the calling extension | `server-part-host.ts:34,253`; `private-network-composition.ts:84` |
+| F-18 | Trial of the program with real WireGuard handshakes: three codes made and one used leave one phone; an ended code's key is refused; a changed port drops an unused phone; two phones never get one name | `evidence/SD-02-phone-codes.txt`, `probes/phone-codes/` |
+| F-19 | A phone's configuration has about 262 characters: 65 rows, about 5 KB. Drawn in a sandboxed frame with the node's page policy, 208 px wide, macOS's QR reader reads back the same text at 1x and 2x | the same |
+| F-20 | After "New code" the program calls the phone up to date at once (`knows`), although it still has the old code; the page shows the link and the panel only for "Old address" | `ts:server/sessions.go` `rekeyLocked`; `ext:ui/page.js` lines 134 to 147 |
+| F-21 | An extension's update is offered when the catalog's version is higher; nothing updates by itself. An extension for a newer contract is not offered to an older AutoByteus | `docs/modules/extensions.md` |
+| F-22 | Cause of F-12: Phone Setup reads the extension list with `refresh()`, which does not note the window's node; the next `open()` takes that for another node and resets | `extensionsStore.ts` |
+| F-23 | Pasted or shared text that is no pairing link opens "Type an address" with that text in the field: a WireGuard key would be shown | `NodeConnectionFlow.kt`, `.swift`, `connect` |
+| F-24 | The phone knows of a saved computer only its address, no way to connect. `10.x` and `172.16-31.x` are used by home networks and by other VPNs | `SavedNodeEntry.kt`, `.swift` |
+| F-25 | autobyteus-952's branch holds documents only (`558e1474c3`); no other open work touches this ticket's files. `personal` has contract version 7, so ours is 8 | `git`, 2026-12-25 |
 
 ## Unknown
 Nothing that blocks this scope. F-7's open points belong to FU-001: the user chose to keep the WireGuard app (DEC-001). A test of sleep and network change was started and stopped at his word; it gave no result.
@@ -30,4 +39,5 @@ Nothing that blocks this scope. F-7's open points belong to FU-001: the user cho
 ## Supplements
 | File | Purpose | Status |
 | --- | --- | --- |
-| `evidence/SD-01-wireguard-inside-the-app.txt`, `probes/` | proof for F-7 | current |
+| `evidence/SD-01-wireguard-inside-the-app.txt`, `probes/*.txt` | proof for F-7 | current |
+| `evidence/SD-02-phone-codes.txt`, `probes/phone-codes/` | the data contract's trial (F-18, F-19). With its patch the program's own tests that read `qrText` fail, as expected | current |
