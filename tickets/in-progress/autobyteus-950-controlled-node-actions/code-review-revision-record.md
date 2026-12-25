@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1; IR-001 and IR-002 | N/A | Fail (9.7; category 4: 8) | CR-001, CR-002, CR-003 |
+| CRR-002 | `code-review-report.md` | Implementation review, round 2; IR-003 | Fail | Pass (10) | CR-001, CR-002, CR-003 (resolved) |
 
 ## Revision Entries
 
@@ -32,3 +33,32 @@ None
 - Material score or classification changes: `N/A`
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: packaged apps, a second machine and a real computer made With AutoByteus are for API/E2E.
+
+### CRR-002 — The three findings are resolved
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 2
+- Review scope: `Targeted Delta Review` (`3fdc190de9..190c94563e`)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, IR-003; CR-001 to CR-003
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002 (AR-003 item 4)
+- Relevant implementation revision IDs: IR-003 (`9349ea771f`, `be2cd9294d`, `60bd785259`)
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: each finding was checked in the current code. Categories 4 and 10 go to 10; the others are carried from CRR-001.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, Medium | Resolved | IR-003, `9349ea771f` | `nodeListStore.ts:210` `endMoved`, called at `nodeChangeDialogStore.ts:120`; no other store writes `movedFromPaired`. The dialog spec checks the call, the list spec that one row's line ends and another's stays. The IR-001 entry carries the correction |
+| CR-002 | Open, Low | Resolved | IR-003, `9349ea771f` | The three comments say what `GLOSSARY.md` says; a fourth in `privateNetworkNodesStore.ts` too. What is left ("someone else's node") is in the Found lists, which are out of scope, and in the test network's own persons |
+| CR-003 | Open, Low | Resolved | IR-003, `9349ea771f` | "No agents shared"; "When nodes are asked" compared with every caller of `askAll` and `askAgain` |
+
+- New or remaining finding IDs: None. The implementer's own question about `arrivedKey` is candidate C-8, rejected with its reason.
+- Material score or classification changes: category 4 from 8 to 10, category 10 from 9.2 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: as CRR-001; and the author address of the branch's commits, for delivery before a push.
