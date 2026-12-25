@@ -901,7 +901,7 @@ Principle 10 (one owner per fact); ownership boundaries.
 
 ### Case 71: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003)
 
-Data contracts; `DESIGN.md` rule 9.
+Principle 3 (data contract first); `DESIGN.md` rule 9.
 
 - **The design said:** an extension declares its tools in "exactly the format of an application's `agentTools`", read by the applications' parser.
 - **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
