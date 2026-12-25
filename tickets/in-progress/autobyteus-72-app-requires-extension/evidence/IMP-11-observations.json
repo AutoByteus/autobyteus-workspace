@@ -1,0 +1,271 @@
+{
+ "_header": {
+  "check": "IMP-11",
+  "command": "node IMP-11-rendered-check.mjs --repo=<worktree> --output-dir=<new folder>",
+  "commit": "fa83edf982",
+  "environment": "Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022; Google Chrome 151; nuxt dev; two test nodes; signed stand-in catalog; fake Codex CLI",
+  "date": "2026-12-25"
+ },
+ "notInstalledEn": {
+  "title": "Computer Desk needs Computer Engine",
+  "lines": [
+   "Computer Engine isn't installed on this computer. Install it in Settings → Extensions"
+  ],
+  "links": [
+   {
+    "text": "Install it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "You can still use the rest of Computer Desk.",
+  "checkAgain": 1
+ },
+ "enterEnabledWhileMissing": true,
+ "notInstalledZh": {
+  "title": "Computer Desk 需要 电脑引擎",
+  "lines": [
+   "这台电脑上尚未安装 电脑引擎。在 设置 → 扩展 中安装"
+  ],
+  "links": [
+   {
+    "text": "在 设置 → 扩展 中安装",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "Computer Desk 的其他功能仍可使用。",
+  "checkAgain": 1
+ },
+ "severalEn": {
+  "title": "Several Needs needs Computer Engine, Newer Thing, and Elsewhere Thing",
+  "lines": [
+   "Computer Engine isn't installed on this computer. Install it in Settings → Extensions",
+   "Newer Thing needs a newer AutoByteus. Update AutoByteus",
+   "Elsewhere Thing isn't available on this computer."
+  ],
+  "links": [
+   {
+    "text": "Install it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   },
+   {
+    "text": "Update AutoByteus",
+    "to": "/settings?section=updates"
+   }
+  ],
+  "effect": "You can still use the rest of Several Needs.",
+  "checkAgain": 1
+ },
+ "severalZh": {
+  "title": "Several Needs 需要 电脑引擎、Newer Thing和Elsewhere Thing",
+  "lines": [
+   "这台电脑上尚未安装 电脑引擎。在 设置 → 扩展 中安装",
+   "Newer Thing 需要更新版本的 AutoByteus。更新 AutoByteus",
+   "Elsewhere Thing 在这台电脑上不可用。"
+  ],
+  "links": [
+   {
+    "text": "在 设置 → 扩展 中安装",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   },
+   {
+    "text": "更新 AutoByteus",
+    "to": "/settings?section=updates"
+   }
+  ],
+  "effect": "Several Needs 的其他功能仍可使用。",
+  "checkAgain": 1
+ },
+ "sendWhileNotInstalled": "Computer Engine is not installed (AutoByteus Settings → Extensions).",
+ "configurePanel": {
+  "title": "Computer Desk needs Computer Engine",
+  "lines": [
+   "Computer Engine isn't installed on this computer. Install it in Settings → Extensions"
+  ],
+  "links": [
+   {
+    "text": "Install it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "You can still use the rest of Computer Desk.",
+  "checkAgain": 1
+ },
+ "configurePanelNoticeIsFirst": "application-required-extensions-notice",
+ "afterPanelLinkClick": {
+  "url": "/settings?section=extensions&extension=computer-engine",
+  "visited": [
+   "/applications/<application-id>?view=app",
+   "/settings?section=extensions&extension=computer-engine"
+  ]
+ },
+ "settingsUrl": "/settings?section=extensions&extension=computer-engine",
+ "cardInViewNotInstalled": {
+  "top": 236,
+  "height": 108,
+  "viewport": 720,
+  "scrolled": 724
+ },
+ "installButtonInView": true,
+ "afterPollsWithoutScrolling": {
+  "top": 960,
+  "height": 108,
+  "viewport": 720,
+  "scrolled": 0
+ },
+ "backWhileInstalling": {
+  "url": "/applications/<application-id>",
+  "panelOpen": false,
+  "notice": {
+   "title": "Computer Desk needs Computer Engine",
+   "lines": [
+    "Computer Engine isn't ready yet. See it in Settings → Extensions"
+   ],
+   "links": [
+    {
+     "text": "See it in Settings → Extensions",
+     "to": "/settings?section=extensions&extension=computer-engine"
+    }
+   ],
+   "effect": "You can still use the rest of Computer Desk.",
+   "checkAgain": 1
+  }
+ },
+ "noticeOnReturn": {
+  "title": "Computer Desk needs Computer Engine",
+  "lines": [
+   "Computer Engine isn't ready yet. See it in Settings → Extensions"
+  ],
+  "links": [
+   {
+    "text": "See it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "You can still use the rest of Computer Desk.",
+  "checkAgain": 1
+ },
+ "installing": {
+  "title": "Computer Desk needs Computer Engine",
+  "lines": [
+   "Computer Engine isn't ready yet. See it in Settings → Extensions"
+  ],
+  "links": [
+   {
+    "text": "See it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "You can still use the rest of Computer Desk.",
+  "checkAgain": 1
+ },
+ "focusAfterCheckAgainStays": "application-required-extensions-check-again",
+ "noticeAfterInstallAndCheckAgain": null,
+ "severalAfterInstall": {
+  "title": "Several Needs needs Computer Engine, Newer Thing, and Elsewhere Thing",
+  "lines": [
+   "Newer Thing needs a newer AutoByteus. Update AutoByteus",
+   "Elsewhere Thing isn't available on this computer."
+  ],
+  "links": [
+   {
+    "text": "Update AutoByteus",
+    "to": "/settings?section=updates"
+   }
+  ],
+  "effect": "You can still use the rest of Several Needs.",
+  "checkAgain": 1
+ },
+ "unsavedSettingKept": "unsaved words",
+ "focusAfterNoticeRemoved": "application-configure-panel",
+ "escClosesPanelAfterNoticeRemoved": true,
+ "sendWhenReady": "Sent.",
+ "off": {
+  "title": "Several Needs needs Computer Engine, Newer Thing, and Elsewhere Thing",
+  "lines": [
+   "Computer Engine is turned off. Turn it on in Settings → Extensions",
+   "Newer Thing needs a newer AutoByteus. Update AutoByteus",
+   "Elsewhere Thing isn't available on this computer."
+  ],
+  "links": [
+   {
+    "text": "Turn it on in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   },
+   {
+    "text": "Update AutoByteus",
+    "to": "/settings?section=updates"
+   }
+  ],
+  "effect": "You can still use the rest of Several Needs.",
+  "checkAgain": 1
+ },
+ "cardInViewOff": {
+  "top": 0,
+  "height": 395,
+  "viewport": 720,
+  "scrolled": 960
+ },
+ "cardInViewInstalled": {
+  "top": -153,
+  "height": 781,
+  "viewport": 720,
+  "scrolled": 1113
+ },
+ "otherNode": {
+  "title": "Computer Desk needs Computer Engine",
+  "lines": [
+   "Computer Engine isn't installed on Office Server. Install it in Settings → Extensions"
+  ],
+  "links": [
+   {
+    "text": "Install it in Settings → Extensions",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "You can still use the rest of Computer Desk.",
+  "checkAgain": 1
+ },
+ "otherNodeZh": {
+  "title": "Computer Desk 需要 电脑引擎",
+  "lines": [
+   "Office Server 上尚未安装 电脑引擎。在 设置 → 扩展 中安装"
+  ],
+  "links": [
+   {
+    "text": "在 设置 → 扩展 中安装",
+    "to": "/settings?section=extensions&extension=computer-engine"
+   }
+  ],
+  "effect": "Computer Desk 的其他功能仍可使用。",
+  "checkAgain": 1
+ },
+ "cardInViewOtherNode": {
+  "top": 188,
+  "height": 108,
+  "viewport": 720,
+  "scrolled": 772,
+  "nodeLine": "Extensions of Office Server · 127.0.0.1:36851"
+ },
+ "narrow": {
+  "title": "Several Needs needs Newer Thing and Elsewhere Thing",
+  "lines": [
+   "Newer Thing needs a newer AutoByteus. Update AutoByteus",
+   "Elsewhere Thing isn't available on this computer."
+  ],
+  "links": [
+   {
+    "text": "Update AutoByteus",
+    "to": "/settings?section=updates"
+   }
+  ],
+  "effect": "You can still use the rest of Several Needs.",
+  "checkAgain": 1
+ },
+ "narrowOverflow": {
+  "scrollWidth": 306,
+  "clientWidth": 306,
+  "documentWidth": 390
+ },
+ "result": "completed",
+ "browserErrors": []
+}
