@@ -92,8 +92,10 @@ of a share do not apply to other network folders.
 - On a Mac whose user answered "Don't Allow" when macOS asked about network volumes, a connected folder cannot be used
   until it is allowed under System Settings → Privacy & Security → Files & Folders → AutoByteus; it then goes on by
   itself. The connection can still be ended. The unmount can take about 5 s, or about 15 s when another program on the
-  Mac does not answer macOS's disk service, and an empty, locked folder can stay until a later start or until the
-  extension is installed again.
+  Mac does not answer macOS's disk service.
+- A connection that has ended can leave its folder under `/Volumes/autobyteus-files`, empty and locked: Turn off, Remove
+  and quit only unmount it, and on a refused Mac macOS may also keep Disconnect from removing it. Nothing can be saved
+  in it; a later connection of that name uses it again.
 - A Files panel that was opened while macOS refused access shows the folder only after the window is reloaded.
 - A program inside the folder when AutoByteus crashes can wait up to a minute on Linux.
 - Locks between computers only by lock files.
