@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1; IR-001 and IR-002 | N/A | Fail (9.7; category 4: 8) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation review, round 2; IR-003 | Fail | Pass (10) | CR-001, CR-002, CR-003 (resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Test-code review, round 1; API-REV-001 | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -62,3 +63,28 @@ None
 - Material score or classification changes: category 4 from 8 to 10, category 10 from 9.2 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: as CRR-001; and the author address of the branch's commits, for delivery before a push.
+
+### CRR-003 — The added test proves what it says
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: one case added to `useControlledComputerNodes.spec.ts` (`d20860b19c`)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, E-01
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `N/A` for this entry point; the source review stays Pass (CRR-002)
+- Current authoritative result: Pass
+- What changed in the review result and why: first test-code review; the case fails with the fault put in and passes without it.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: None
+- Material score or classification changes: `N/A`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as API-REV-001; AC-005's wording for a node that is off; the target branch has moved.
