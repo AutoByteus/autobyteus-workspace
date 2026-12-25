@@ -31,20 +31,21 @@ nodes. The Nodes page looks and reads as the approved UI design.
 - Unpair is one sequence (`nodeChangeDialogStore.unpair`): the question below the row, one state until both nodes are
   done, then the result without an answer from before the change.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: one text; see the revision record)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: SR-001 to SR-004 (SR-004 is the one built)
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: SR-001 to SR-004 (SR-004 is the one built, with its correction DEC-007)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
 - Related code-review revision IDs: `N/A`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`. AR-001 to AR-003 are settled as the report resolves them (see the revision record).
+- Triggering finding IDs: DEC-007 (Solution Designer). AR-001 to AR-003 are settled as the report resolves them (see the
+  revision record).
 
 Git: branch `codex/autobyteus-950-controlled-node-actions`, base `19397e0ec8`. `origin/personal` `5e77d09f71` is merged in
 (`447dbf5e41`, no file changed on both sides) and was still the tip when last fetched on 2026-12-25. Source commits:
-`b465174ae8` (record correction, written for SR-002, unchanged by SR-004) and `ab07820624` (everything else). Later
-commits hold ticket files only. Nothing is pushed or released.
+`b465174ae8` (record correction, written for SR-002, unchanged by SR-004), `ab07820624` (everything else) and
+`c862383ffd` (DEC-007). Later commits hold ticket files only. Nothing is pushed or released.
 
 ## Routing Classification (Mandatory)
 
@@ -70,7 +71,7 @@ commits hold ticket files only. Nothing is pushed or released.
 | UC-005 | Unpair: two lines, both sides, then the result | `NodeUnpairQuestion` -> `dialog.unpair` -> connector plan or peer store -> `pairingEnded` or `askAgain` | Built; two servers, refusal included |
 | UC-006 | Extensions work between two controlled nodes | unchanged `isOwnUserNode` on a true record | Two servers |
 | UC-007 | A node not controlled keeps its record, has no Open or Remove | `ownerOf`, `mayTakeControl` (`nodeRowStatus`); nothing writes | Built; component, store, server tests |
-| UC-008 | One-click Pair, Pair again, Remove, allow network, code with several addresses | as before, in the new row | Preserved; one-click integration and specs |
+| UC-008 | One-click Pair, Pair again, Remove, allow network, code with several addresses | as before, in the new row | Preserved; one-click integration and specs. The local-network question keeps autobyteus-944's sentence (DEC-007) |
 | UC-009 | Control on a paired row | `NodeTakeControl` -> `add(expectNodeId)` with `hold`/`release` -> `showMoved` | Built; component tests, two servers (used and good code) |
 | UC-010 | Add node says beforehand that the node will move | `AddNodePanel` hint, `showMoved` | Built; component tests |
 | UC-011 | Columns, each fact once | `NodeList`, `NodeRow` and parts | Built; render check, probes |
@@ -96,15 +97,12 @@ commits hold ticket files only. Nothing is pushed or released.
 ## Important Assumptions
 
 - DEC-003 (accepted in review): a colleague's node the user controls with a code also becomes `own`.
+- DEC-007: `nodes.localNetwork.allowPairBody` is autobyteus-944's sentence in both languages, not line 216 of the UI spec.
 - Where the design spec and the reference differ, the design spec decides. One case: which lines Remove shows for a node
   that needs connecting goes by the first entry's access state.
 
 ## Known Risks
 
-- **One text for the Solution Designer to check.** `nodes.localNetwork.allowPairBody` now reads "…the other node’s answer
-  comes back here…", as the approved UI spec says (line 216). `autobyteus-944` (`fb94197a58`, 2026-12-24) had changed the
-  same sentence to "…the other node connects back here…". The design repository's text descends from the wording before
-  944, so this may be an unintended revert. I followed the approved spec; changing it back is one line per language.
 - R-1: a node that cannot be read stays `teammate` in its own record until the next reading. Its row is right meanwhile.
 - R-2 (a node that answers but refuses the Unpair) is now run against two built servers (IMP-60, AC-013).
 - autobyteus-952 changes the notes in the same rows.
@@ -229,8 +227,11 @@ Environment for all: macOS (Darwin 25.6.0 arm64), Node 22, pnpm 10.28.2, `env -i
 | IMP-70 | `node …/remote-nodes-page-probe.mjs` | `ab07820624` | page in a browser against real servers | UC-005, 008, 015 | Pass | `IMP-70-remote-nodes-page-probe.log` | `remote-nodes-page probe: Pass` |
 | IMP-71 | `node …/node-vocabulary-probe.mjs` | `ab07820624` | page over released data | — | Pass | `IMP-71-node-vocabulary-probe.log` | `result Pass`, NVP-01 to 05 |
 | IMP-72 | `TESTING.md` fresh-start build: clone, hygiene, licensing, frozen install, `build:electron:mac -- --arm64`, engine and terminal checks | `ab07820624` | clean build with the changed generated file | — | Pass | `IMP-72-fresh-start-build.log` | `step: frozen install passed`; `step: packaged terminal runtime verified`; `FRESH_START_OK` |
+| IMP-74 | the IMP-50 spec files; web `guard:localization-boundary`, `audit:localization-literals` | `c862383ffd` | the changed text and every spec of the picked web groups | UC-008, DEC-007 | Pass | `IMP-74-wording-fix.log` | `Tests  465 passed (465)`; `Passed with zero unresolved findings` |
 
 - Base merged this round: merged before the first SR-004 source change (`447dbf5e41`); every check above ran after it.
+- After IR-002: one message string per language and one assertion changed. IMP-74 reruns what reads them. The other rows
+  stand on `ab07820624`; no probe, picture or build step reads that sentence.
 - Not run, and why: `nodes-docker-address-probe.mjs` (Docker daemon not running, see above; it is updated); live-gated
   server suites (4 files skipped in IMP-63); Electron tests (no Electron change); anything in a packaged app, on a second
   machine or on the user's nodes.
