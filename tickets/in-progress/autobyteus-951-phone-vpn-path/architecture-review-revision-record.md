@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first review | SR-005 | N/A | Fail (Design Impact) | 9.4; 7 (category 3) | AR-001 to AR-004 |
 | ARCH-REV-002 | Round 2, answers to round 1 | SR-006 | Fail | Fail (Design Impact) | 9.8; 8 (category 11) | AR-001 to AR-004 resolved; AR-005 new (Medium) |
+| ARCH-REV-003 | Round 3, answer to round 2 | SR-007 | Fail | Pass | 10; 10 | AR-005 resolved |
 
 ## Revision Entries
 
@@ -53,3 +54,25 @@ None
 - Score change and the resolved or new findings behind it: 9.4 to 9.8. Categories 3, 4 and 6 to 10; category 11 from 10 to 8 (AR-005)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: as in the report
+
+### ARCH-REV-003 — The iPhone's scanner no longer leaves a look without an end
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 3, `SR-007`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-architecture-review.md`; AR-005
+- Relevant solution revision IDs: `SR-007`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the last open finding is resolved. The designer's own choice, that an answer already on the screen stays when the scanner closes, is sound: no look is waiting below it.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (Medium) | Resolved | SR-007: "The iPhone's scanner lies over the screen", one row of the walk | each way the scanner closes in the code (closed by the user, camera problem, code, demo) has its rule, and one owner, the coordinator, that ends the look and starts it again |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 9.8 to 10; category 11 from 8 to 10 (AR-005)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the phone apps were read, not run; the real WireGuard app is first tried in validation

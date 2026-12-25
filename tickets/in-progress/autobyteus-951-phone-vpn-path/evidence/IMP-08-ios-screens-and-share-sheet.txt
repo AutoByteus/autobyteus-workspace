@@ -1,0 +1,44 @@
+IMP-08  iPhone: the new screens in the simulator, and what the share sheet keeps (AC-006, AC-007, AC-008)
+Commit: 30295e2fcf. Date: 2026-12-26.
+Environment: macOS 26.7.5, Xcode 26.1.1, simulator iPhone 17 (iOS 26.1) made for this ticket, camera
+allowed, run under env -i. The simulator shares the Mac's network; this Mac has no 10.94.x interface.
+
+Command: probes/ios-phone-screens/run.sh <udid> <out> <run name> [tests] (see its header). It starts
+probes/ios-phone-screens/stand-in.py (a computer on the VPN that answers, is slow or stays silent, and the
+pages Safari shares) and autobyteus-ios/scripts/fake-mobile-server.py (a node). The configuration is made
+up: PrivateKey = placeholder, Endpoint in 203.0.113.0/24.
+
+Screens: 15 of 15 passed (Executed 15 tests, with 0 failures; ** TEST SUCCEEDED **)
+  01 WireGuard code while off the VPN          09 home network address, other address
+  02 on the VPN the computer offers itself     10 offer with saved nodes has "Your nodes"
+  03 looking, then "one more code"             11 two connections with one name say their way
+  04 scanner over "looking": it looks again    12 scanner over the list's look
+  05 back from another app: asks again         13 a scanned WireGuard code
+  06 back while the scanner is open: waits     14 WireGuard code scanned from Switch node, over a page
+  07 Tailscale address, off the VPN            15 Connect on the offer opens the node
+  08 Tailscale address, on the VPN, no offer
+  Stand-in: nothing was asked while the scanner was open. "asked later-b #3" 1798240382.497 comes after the
+  scanner's message was closed at 1798240381.917.
+  Pictures: IMP-08-ios-screens-1.png, IMP-08-ios-screens-2.png. They match the ui-ux-spec's iPhone pictures.
+
+Share sheet (Safari, navigator.share): 4 of 4 passed
+  A  sharing the made-up configuration shows only "This code is for the WireGuard app. Scan it there and
+     turn on its switch.", with no preview (IMP-08-ios-share-sheet.png)
+  B  the app, opened afterwards, kept nothing
+  C  control: sharing an address is kept
+  D  the app uses that address
+
+  The app group's store, read through the preferences service (defaults read):
+    right after sharing the configuration:
+      { "autobyteus.migrations.saved-node-display-name-placeholder" = done; }
+    right after sharing an address (control):
+      { "autobyteus.migrations.saved-node-display-name-placeholder" = done;
+        "autobyteus.pending-shared-input" = {length = 105, ...}; }
+    after the app took the address:
+      { "autobyteus.migrations.saved-node-display-name-placeholder" = done; }
+  Unified log of the app and the share extension: 35523 lines (1387 from the share extension), 0 with
+  "PrivateKey", "10.94.0.3" or "203.0.113.7".
+
+Not rendered on iOS: the "can't reach" screen for a VPN address off the VPN (the simulator would have to
+connect to 10.94.x); CantReachReasonTests covers its words, and the Android screen was rendered (IMP-06).
+Not exercised: a real camera, the real WireGuard app, a real device, the iPad layout.

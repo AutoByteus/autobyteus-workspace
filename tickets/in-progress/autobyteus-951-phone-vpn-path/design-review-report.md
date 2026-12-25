@@ -1,6 +1,6 @@
 # Design Review Report: connecting a phone over AutoByteus VPN (autobyteus-951)
 
-**Result: Fail (Design Impact), 9.8 / 10.** AR-001 to AR-004 are resolved. One new Medium finding, AR-005, comes from the new rule "The end of a look": on the iPhone, opening the scanner ends the look and nothing starts it again, so closing the scanner leaves the list on "Looking for your computer on the VPN…".
+**Result: Pass, 10 / 10.** AR-005 is resolved: on the iPhone nothing changes under the open scanner, and closing it without a code starts the look again. No finding is open.
 
 ## Review Round Meta
 
@@ -9,14 +9,14 @@
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
 - Supplemental Task Artifacts Reviewed: `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/`, merged `cc9e01d7`), `evidence/SD-02-phone-codes.txt`, `probes/phone-codes/program.patch`, `follow-ups.md`, `handoff-architecture-review.md`
-- Relevant Solution Revision IDs: `SR-006`, `SR-005`, `SR-004`
+- Relevant Solution Revision IDs: `SR-007`, `SR-006`, `SR-005`, `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: `2`
-- Trigger: `SR-006`, the answers to ARCH-REV-001
-- Prior Review Round Reviewed: `1` (`ARCH-REV-001`)
-- Latest Authoritative Round: `2`
-- Current-State Evidence Basis: branch at `1356f41dfe` (documents only since `f6e7ad4146`; the whole difference read). Round 2 redrew DS-4, DS-5 and DS-7 against `AppShellCoordinator.swift`, `StartViewController.swift`, `AddedNodeOffer` and `MainActivity.kt`; the rest is carried from round 1: program at `316b242`; extensions at `3fead52`. Run by me in round 1: the module-cycle checker on the current code and with one planned edge, in a throwaway clone; a Chromium probe of scrolling from a sandboxed frame. Not run: the phone apps, the trial of the program (read, with its recorded output), a real WireGuard app.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: `3`
+- Trigger: `SR-007`, the answer to ARCH-REV-002
+- Prior Review Round Reviewed: `2` (`ARCH-REV-002`)
+- Latest Authoritative Round: `3`
+- Current-State Evidence Basis: branch at `5d49ccd301` (documents only since `f6e7ad4146`; each round's whole difference read). Round 3 walked the scanner's rule against `AppShellCoordinator.swift`, `QRCodeScannerViewController.swift` and `SceneDelegate.swift`. Round 2 redrew DS-4, DS-5 and DS-7 against `AppShellCoordinator.swift`, `StartViewController.swift`, `AddedNodeOffer` and `MainActivity.kt`; the rest is carried from round 1: program at `316b242`; extensions at `3fead52`. Run by me in round 1: the module-cycle checker on the current code and with one planned edge, in a throwaway clone; a Chromium probe of scrolling from a sandboxed frame. Not run: the phone apps, the trial of the program (read, with its recorded output), a real WireGuard app.
 
 `ios/` = `autobyteus-ios/`, `android/` = `autobyteus-android/app/src/main/java/org/autobyteus/mobile/`, `web/` = `autobyteus-web/`, `node/` = `autobyteus-server-ts/src/`.
 
@@ -35,7 +35,7 @@
 | 1. Contract version 8, both version mixes | Holds. Root `DESIGN.md` rule 9 asks for a new version: 1.1.0 on an older app would find no `phoneAdded`. The stable release supports contracts 1 to 4 only, so 1.0.0 (contract 6) exists on betas only, as D-7 says. The older app shows "Needs a newer AutoByteus" and keeps 1.0.0; the new app with 1.0.0 shows D-7's sentence and never calls `addPhone` |
 | 2. Is a phone's offer still only that phone's? | Yes. The window belongs to one provider and one device. `added-phone` is answered only when the caller's address is, by the program's own word, that device, Phone access is on and the provider is still the active one. The device id is used, never the IP address alone, so a reused address opens nothing. A paired phone gets no new window. An extension that names a wrong device opens a window nobody can use |
 | 3. When an unused phone is dropped, and "old" | Holds. The watch notes handshakes first and drops afterwards, so a phone that has just connected is never dropped; one that ever connected is never dropped. A renewed phone keeps `lastSeenAt`, so it can't be taken for an unused one. Member lists carry no phones, so nobody else has to be told |
-| 4. The phone apps and the key | Holds since SR-006 for scan, paste, share and link, on both apps. The new rule for the end of a look has one gap: AR-005 |
+| 4. The phone apps and the key | Holds since SR-006 for scan, paste, share and link, on both apps. The end of a look, and its new start after the iPhone's scanner, hold since SR-007 |
 
 ## Use Cases And Behavior Basis
 
@@ -53,8 +53,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass (DS-1, 2, 3) | Confirmed | None |
 | UC-002 | Changed | Pass | Pass | Pass (DS-3, 7) | Confirmed | None |
-| UC-003 | Changed | Pass | Pass | Pass (DS-4), except closing the iPhone's scanner | Needs Correction | AR-005 |
-| UC-004 | Changed | Pass | Pass | Pass (DS-5); the same scanner | Needs Correction | AR-005 |
+| UC-003 | Changed | Pass | Pass | Pass (DS-4) | Confirmed | None |
+| UC-004 | Changed | Pass | Pass | Pass (DS-5) | Confirmed | None |
 | UC-005 | Changed | Pass | Pass | Pass (DS-1) | Confirmed | None |
 | UC-006 | Changed | Pass | Pass | Pass (DS-1, 7) | Confirmed | None |
 | UC-007 | Changed | Pass | Pass | Pass (DS-6) | Confirmed | None |
@@ -226,7 +226,7 @@ Derived consumers of a changed structure listed with a decision for each: `Pass`
 
 ## Design Walk Verdict
 
-`Fail` for one walk, AR-005. The paths of the phone apps were walked again in round 2; the others are carried from ARCH-REV-001.
+`Pass`. The paths of the phone apps were walked again in rounds 2 and 3; the others are carried from ARCH-REV-001.
 
 | Path | Result |
 | --- | --- |
@@ -237,7 +237,11 @@ Derived consumers of a changed structure listed with a decision for each: `Pass`
 | UC-003: on the VPN without an offer, against not on the VPN | Pass |
 | The user leaves while the app looks: back, opens a saved computer, taps the offer | Pass, both apps: the change of screen ends the look before the next one, or `connect`, begins |
 | Scanner opened while the app looks, then closed without a code, Android | Pass: `closeScanner` draws the list again, and the list looks again |
-| The same on the iPhone, from the list and from the guide's "Looking" screen | **Fail**: AR-005 |
+| The same on the iPhone, from the list and from the guide's "Looking" screen | Pass: the look starts again when the scanner closes |
+| iPhone, no camera: message, "Open Settings", back | Pass: the look starts when the message closes, and again on the return, as today |
+| iPhone, scanner closed over an answer ("One more code to scan", "Can't reach") | Pass: the answer stays; nothing is waiting below it |
+| iPhone, another app and back while the scanner is open | Pass: the return is kept until the scanner closes; a code or the demo replaces the screen and drops it |
+| iPhone, scanner opened over the open page | Pass: no look runs there and none starts |
 | UC-004, UC-009: old Tailscale entry, another VPN's address, a refusal that is an answer | Pass |
 | UC-005: port never proven, changed in the panel | Pass |
 | UC-006: renewed, not scanned, closed, opened again | Pass |
@@ -280,7 +284,7 @@ Derived consumers of a changed structure listed with a decision for each: `Pass`
 - Forward path: `lookForAddedNode` → `.looking` on the screen → `presentScanner` → by the new rule `addedNodes.cancel()`, which raises the generation and reports nothing → close → `presenter.dismiss` (`AppShellCoordinator.swift:224`), which shows the same screen again and starts nothing
 - Lifecycle preconditions and material consequence: the screen below was never replaced. It keeps the spinner and "Looking for your computer on the VPN…", and the offer never comes, until the app goes to the background and back. Today the look goes on under the scanner and ends after 3 seconds
 - Reachability: `Reachable` (read in the code, not run)
-- Review consequence: AR-005
+- Review consequence: AR-005, resolved in SR-007
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -288,20 +292,11 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-005 (Medium; Design Walk): on the iPhone, closing the scanner leaves "Looking" on the screen
-
-- **Type and scope:** `Design Impact`, `Within Approved Scope`; changes no approved behavior.
-- **Protects:** UC-001, UC-003, UC-004, REQ-004; the offer on the node list as it works today.
-- **Problem:** "The end of a look" ends the look when the iPhone's coordinator opens the scanner. The scanner lies over the screen there; it does not replace it. When it is closed without a code, or because the camera is not available, the list or the "Looking" screen is back as it was, with a look that will never answer. No rule says who looks again. Android has no such gap: its scanner replaces the screen and `closeScanner` draws the list anew.
-- **Evidence:** `ios/AutoByteusMobile/AppShellCoordinator.swift:220-230`; `cancel()` in `ios/AutoByteusMobileCore/AddedNodeOffer.swift`; `ios/AutoByteusMobile/Start/StartViewController.swift:145-150`. Premise MP-003.
-- **Required update:** complete the rule for the iPhone. The coordinator, which ends the look when it opens the scanner, also starts it again when the scanner closes without a result (close button, camera problem) and the screen below is the node list or a guide screen: the list looks again, the guide asks the same question again. Add this to the walk. In the same sentence, say what "Back from another app" does while the scanner lies on top: nothing until it closes, otherwise the guide or the repeated attempt would replace the screen and close the scanner under the user's hand.
-- **Why proportionate:** one call in the place that already ends the look; it is what Android does today.
-
-AR-001 to AR-004 are resolved; see the revision record.
+None. AR-001 to AR-005 are resolved; see the revision record.
 
 ## Review Scorecard
 
@@ -309,38 +304,38 @@ AR-001 to AR-004 are resolved; see the revision record.
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 (carried from ARCH-REV-001) | None |
 | 2 | `Data Contract And Persisted Data` | 10 (carried from ARCH-REV-001) | None |
-| 3 | `Data-Flow Spines` | 10 | None |
-| 4 | `Boundary Encapsulation` | 10 | None |
+| 3 | `Data-Flow Spines` | 10 (carried from ARCH-REV-002) | None |
+| 4 | `Boundary Encapsulation` | 10 (carried from ARCH-REV-002) | None |
 | 5 | `Ownership Overlap And Reuse` | 10 (carried from ARCH-REV-001) | None |
-| 6 | `Dependency Graph` | 10 | None |
-| 7 | `Interface Boundaries` | 10 | None |
+| 6 | `Dependency Graph` | 10 (carried from ARCH-REV-002) | None |
+| 7 | `Interface Boundaries` | 10 (carried from ARCH-REV-002) | None |
 | 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | None |
-| 9 | `Owner-To-File Mapping` | 10 | None |
+| 9 | `Owner-To-File Mapping` | 10 (carried from ARCH-REV-002) | None |
 | 10 | `Removal And Legacy` | 10 (carried from ARCH-REV-001) | None |
-| 11 | `Design Walk` | 8 | AR-005 (Medium) |
+| 11 | `Design Walk` | 10 | None |
 
-Overall: 9.8 / 10. Pass bar: 9.5 in every category.
+Overall: 10 / 10. Pass bar: 9.5 in every category.
 
 ## Classification
 
-`Design Impact`
+`N/A`: the design passes.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; then `/solution_designer` for information.
 
 ## Residual Risks
 
 Not findings.
 
-- **"Unless the look itself causes the change":** a look reports "Looking" at once, inside the call. A plain cancel in `setRoot` or `leaveCurrentScreen` would end the look that has just begun. Tests of the guide should cover that first step.
+- **The look's own "Looking":** it is reported inside the call, so a plain cancel in `setRoot` or `leaveCurrentScreen` would end the look that has just begun. The design asks for a test.
 - **A renewed code with a changed address** goes on waiting for up to 30 minutes; accepted in the design.
 - **The real WireGuard app** has not been part of any trial; AC-001, AC-003 and AC-008 cover it on the emulator.
 - **The iPhone's share sheet** is best tried once with a made-up configuration in the simulator: the sheet's own code has no test of its own today, only `SharedTextAction` has.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8 / 10; `Design Walk` 8 (AR-005)
-- Notes: only the iPhone part of "The end of a look" and its walk need another look, unless something else changes.
+- Score: overall 10 / 10; no category below 10
+- Notes: ready for implementation.

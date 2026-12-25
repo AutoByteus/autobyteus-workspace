@@ -1,0 +1,31 @@
+IMP-07  iPhone: unit tests of the core, and the existing screen tests
+Commit: 30295e2fcf. The runs are from 2026-12-25 23:53 and 23:56, before the commit; of the files in
+it, only autobyteus-ios/README.md was changed after them (checked by file time).
+Environment: macOS 26.7.5, Xcode 26.1.1, simulator iPhone 17 (iOS 26.1) made for this ticket, run under
+env -i. Demo web content built first: autobyteus-ios/scripts/prepare-demo-web.sh --build (exit 0),
+then scripts/generate-project.sh.
+
+Commands (from the repository root; <udid> is the simulator):
+  xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile \
+    -destination "platform=iOS Simulator,id=<udid>" -only-testing:AutoByteusMobileCoreTests test
+  (in autobyteus-ios, with python3 scripts/fake-mobile-server.py --port 29876 running)
+  xcodebuild -project AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=<udid>" \
+    -only-testing:AutoByteusMobileUITests -skip-testing:AutoByteusMobileUITests/DemoIPadUITests \
+    -skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests \
+    -skip-testing:AutoByteusMobileUITests/ApplicationsRealNodeUITests \
+    -skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests \
+    -skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests \
+    AUTOBYTEUS_TEST_NODE_URL=http://127.0.0.1:29876/mobile AUTOBYTEUS_SMOKE_TESTS_REQUIRED=1 test
+
+Core tests (all targets built, no warning in a file this ticket changed):
+  Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.820 (16.895) seconds
+  ** TEST SUCCEEDED **
+  Skipped: AuthorizedMediaLoaderTests testPlaysAtOnceSeeksByRangeReopensFromTheCacheAndFetchesAChangedFileAgain
+  (a media test; this ticket does not touch media).
+
+Existing screen tests:
+  Executed 10 tests, with 0 failures (0 unexpected) in 143.159 (143.168) seconds
+  ** TEST SUCCEEDED **
+  Not run: the iPad layout tests, the native media player tests, and the three suites that need a real node.
+
+Release contract check: python3 autobyteus-ios/scripts/ios-release-contract-check.py  -> passed.

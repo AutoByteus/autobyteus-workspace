@@ -1,0 +1,12 @@
+IMP-02  Extension private-network-autobyteus 1.1.0 (contract 8)
+Repository: AutoByteus/autobyteus-extensions, branch codex/autobyteus-951-phone-vpn-path, commit 10787ec.
+Date: 2026-12-25. Environment: macOS 26.7.5, Node v22.23.1.
+
+Command: npm test
+  # tests 251   # pass 250   # fail 0   # skipped 1
+  The skip: "a portal without the app registry is too old for it" runs /usr/bin/python3.
+Command: node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.0  -> OK
+gitleaks on the staged change: clean.
+Rendered: ui/index.html loaded in a host page that answers its calls with made-up data (address
+203.0.113.7, made-up code pattern), looked at in the browser. Not a real program or node.
+Placeholders: the program's release checksums read 'not-released-yet' until vpn-v0.2.0 exists.
