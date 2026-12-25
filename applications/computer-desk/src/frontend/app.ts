@@ -3,6 +3,7 @@ import {
   startApplication,
   type ApplicationClient,
   type ApplicationComputer,
+  type ApplicationRequiredExtensionState,
 } from "@autobyteus/application-frontend-sdk";
 // Types only: the page's backend calls are checked against the backend's handlers.
 import type backend from "../backend/index.js";
@@ -19,6 +20,15 @@ const END_MESSAGES: Record<ComputerScreenEndReason, string> = {
   "not-available": "This computer's screen is not available (it is not ready, or it is gone).",
   "too-many-screens": "AutoByteus shows 4 screens at a time. Close another screen and try again.",
   "connection-failed": "The screen could not be reached.",
+};
+
+/** Said after an extension's name when the agent's computers cannot be had yet. */
+const EXTENSION_GAPS: Record<Exclude<ApplicationRequiredExtensionState, "ready">, string> = {
+  notInstalled: "is not installed (AutoByteus Settings → Extensions).",
+  off: "is turned off (AutoByteus Settings → Extensions).",
+  notReady: "is not ready (AutoByteus Settings → Extensions).",
+  needsNewerAutoByteus: "needs a newer AutoByteus.",
+  notAvailable: "is not available here.",
 };
 
 const LAYOUT = `
@@ -160,12 +170,29 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
     }
   };
 
+  // What keeps the agent from having a computer, or null. A list that cannot be read does not stop the question.
+  const missingExtensions = async (): Promise<string | null> => {
+    try {
+      const gaps = (await client.requiredExtensions.list()).flatMap(({ name, state }) =>
+        state === "ready" ? [] : [`${name} ${EXTENSION_GAPS[state]}`]);
+      return gaps.join(" ") || null;
+    } catch {
+      return null;
+    }
+  };
+
   root.querySelector<HTMLFormElement>("[data-ask]")!.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
     const text = (form.elements.namedItem("text") as HTMLTextAreaElement).value.trim();
     if (!text) return;
     askStatus.textContent = "Sending…";
+    // Read now, not when the page starts: the user may have installed it while the page stayed open.
+    const missing = await missingExtensions();
+    if (missing) {
+      askStatus.textContent = missing;
+      return;
+    }
     try {
       await client.backend.command("ask", { text });
       form.reset();

@@ -72,6 +72,10 @@ export type ExtensionItem = Readonly<{
   failureMessage: string | null;
 }>;
 
+/** The one rule of "this extension can be used now": installed, turned on and ready. */
+export const isExtensionReady = (item: ExtensionItem): boolean =>
+  item.state === "installed" && item.enabled === true && item.ready === true;
+
 export type ExtensionList = Readonly<{
   catalog: SignedListStatus;
   /** This node's `<os>-<cpu>`: the card names it when an extension has no build for it. */

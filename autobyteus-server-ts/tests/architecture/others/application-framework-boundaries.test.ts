@@ -1609,7 +1609,8 @@ describe("application framework architecture boundaries", () => {
     // ApplicationRemoveDialog (moved from Settings), ApplicationFolderRow; − ApplicationTeamMemberOverrideItem;
     // autobyteus-816: + ApplicationUnavailableCard, ApplicationRefusalInfo.
     // autobyteus-39 (app chat voice): + ApplicationMicrophoneNotice.
-    expect(result.vueFiles).toHaveLength(34);
+    // autobyteus-72 (required extensions): + ApplicationRequiredExtensionsNotice.
+    expect(result.vueFiles).toHaveLength(35);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);

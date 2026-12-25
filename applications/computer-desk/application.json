@@ -11,6 +11,7 @@
   "backend": {
     "bundleManifest": "backend/bundle.json"
   },
+  "requiredExtensions": ["computer-engine"],
   "executionResourceSlots": [
     {
       "slotKey": "deskAgent",

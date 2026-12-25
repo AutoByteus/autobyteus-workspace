@@ -523,6 +523,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
+- **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
+  `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
+  launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,
+  `needsNewerAutoByteus`, `notAvailable`.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
   signed with AutoByteus's applications listing key and published on the release `listing` of
   `AutoByteus/autobyteus-applications`; shown on the Applications page as the applications available to install.

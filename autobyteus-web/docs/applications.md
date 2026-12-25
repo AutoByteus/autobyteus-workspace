@@ -289,6 +289,23 @@ node's half, what a saved setup actually launches (a changed team, a model's Thi
 Antigravity or Grok), is
 `autobyteus-server-ts/tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
+### Required extensions (autobyteus-72)
+
+An application may declare `requiredExtensions` in its `application.json`. `useApplicationRequiredExtensions` reads
+`GET /rest/applications/:applicationId/required-extensions` when the notice appears and when its application changes;
+`ApplicationRequiredExtensionsNotice.vue` shows the words `applicationRequiredExtensionsNotice.ts` builds, and renders
+nothing while every one is `ready`.
+
+- **Where:** first in the setup panel (the page before entry and the Configure panel of an entered application) and first
+  in the phone's Configure screen, outside the setup's own loading and error states.
+- **What:** "<app> needs <extensions>", one sentence per extension that is not ready, "You can still use the rest of
+  <app>." and **Check again** (absent when every one named is not available). A failed first read shows nothing (an older
+  node); a failed Check again keeps the notice and says so.
+- **Whose computer:** "this computer", or the node's name in another node's window and on the phone.
+- **The way there:** a link to Settings → Extensions on that extension, or to updating AutoByteus
+  (`utils/autobyteusUpdateLink.ts`) when it needs a newer one. The phone has no Settings, so it has the words only.
+- It only informs: the launch configuration view, `applicationSetupGate.ts` and Enter do not know about extensions.
+
 ### Application settings (autobyteus-37)
 
 An application may declare its own configuration fields (`configurationFields[]` in `application.json`). The panel shows them in a

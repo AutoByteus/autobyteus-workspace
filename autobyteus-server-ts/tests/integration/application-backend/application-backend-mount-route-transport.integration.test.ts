@@ -181,6 +181,7 @@ describe("Application backend mount route transport integration", () => {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle: { awaitReady: async () => undefined } as never,
         computers: {} as never,
+        requiredExtensions: {} as never,
         agentConversations: {} as never,
       });
     }, { prefix: "/rest" });
