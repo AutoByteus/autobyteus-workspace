@@ -18,3 +18,4 @@
 | 2026-12-25 19:43 | API-16 | Completed | Pass | 10/10. Next: API-14 gates, confirmation run of the final probe, report. |
 | 2026-12-25 19:43 | UOR-001..006 | Started | | Confirmation run of the committed probe (a538da59b5); output scratch-69-api/run6 |
 | 2026-12-25 19:52 | UOR-001..006 | Completed | Pass | Confirmation run 6/6, evidence/UOR-confirm-run.log. |
+| 2026-12-25 19:53 | API-14 | Completed | Pass | All five gates on 4ef312673a; report and revision record written. Next: commit, rerun secret gate, clean up scratch, hand off. |

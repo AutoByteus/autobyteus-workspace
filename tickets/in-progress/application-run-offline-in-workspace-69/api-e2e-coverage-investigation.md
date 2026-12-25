@@ -14,7 +14,7 @@
 - Code Review Report / Revision Record: `N/A — not applicable` (direct route)
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (after the first completed result)
-- Current API/E2E Revision ID: `N/A`
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: implementation complete (IR-001); the Solution Designer asked on 2026-12-25 to continue the round
 - Prior Investigation Reviewed: none
@@ -157,8 +157,11 @@ No durable browser coverage opens an unlisted run. Decision: `Add Durable Covera
 | API-11 | UC-001 | Passed | node away for a minute, unlisted run open | `Temporary Probe` | restart the node after 60 s down; time until the view shows the node's state | a measurement of a fixed schedule, too slow to keep |
 | API-13 | REQ-005 (phone) | No user sequence | production phone bundle | `Existing Test` | `build:mobile-web`, `test:e2e:mobile-shell --cases=MSP-02,MSP-12,MSP-20` | |
 | API-14 | — | No user sequence | repository gates | `Existing Test` | `check:test-catalog`, hygiene, licensing, `check:module-cycles --ticket`, secret gate | on my commit |
+| API-15 | — | No user sequence | the new probe itself | `Temporary Probe` | refused output folder, empty case filter, Ctrl+C during a case | added during execution: the durable probe must clean up when it fails or is interrupted |
+| API-16 | — | No user sequence | server E2E on the changed fixture | `Existing Test` | `vitest run` on `application-run-deletion` and `application-run-control` E2E | added during execution: many server tests build the fixture that gained a query |
 
 - Test progress log needed: `Yes`
+- As executed, API-11 killed the node and kept it down 90 s, and added a run with the run listed for comparison (the report's deviations).
 
 ### Reality Checks
 
@@ -167,7 +170,7 @@ No durable browser coverage opens an unlisted run. Decision: `Add Durable Covera
 | UOR-001 | An application starts its agent; the user opens it from Agent activity and leaves it open; the application sends a follow-up; the user visits another page and returns; the application stops its run; the user opens the ended run | The user watching his application work; the application does its job | none | waits for four list reads each time, as real use does | Passed | |
 | UOR-002 | An application's Team works and the user has it open; the Team's connection drops while the page can still read the list; the application stops the Team meanwhile; the connection returns | A blip or a node restart is normal; after a longer one the list answers before the stream retries (up to 30 s apart); applications stop finished Teams | one: the Team ends during the loss | refuses the Team socket for four list reads (about 20 s), within the real retry wait | Passed | |
 | UOR-003 | The user's working-then-idle run is open; six more runs of that agent start in that folder; he types a follow-up in the open view; later the run is stopped from another window | A scheduled or often delegated agent; he keeps watching and answering | none | nothing held | Passed | |
-| API-11 | The node is updated or restarted while an application's working agent is open | The user, updating his node | none | node kept down 60 s; a real update takes longer | Passed | |
+| API-11 | The node goes away (a crash, an update) while an application's working agent is open, and comes back | The user's node | none | node killed and kept down 90 s, so the stream's retry is at its longest step | Passed | |
 
 No phone case is added: the phone reads the complete history, cannot open an application's run while the setting is off, and reads the list only on its list screen, so an unlisted open run is reachable there only through a desktop setting change followed by a browser Forward. That sequence fails the reality check.
 
