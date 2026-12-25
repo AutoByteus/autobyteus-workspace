@@ -178,25 +178,28 @@ Clean clone of `1a5c8b4`: `npm test` 194 pass, 0 fail; `scripts/pack.mjs private
 
 `SUPPORTED_CONTRACT_VERSIONS` on `origin/personal` `a03b3c7ab9`, read right before the merge: 1 to 5. Ours adds 6.
 
-### 4. AutoByteus beta `v1.5.21-beta.7` — partial: the iOS upload is waiting
+### 4. AutoByteus beta `v1.5.21-beta.7` — `Completed`
 
 | Workflow | Run | Result |
 | --- | --- | --- |
 | Desktop Release | 51697565039 | success |
 | Android APK Release | 51697565213 | success |
 | Server Docker Release | 51697565152 | success |
-| iOS App Store Connect Release | 51697565123 | not done: attempt 4 queued |
+| iOS App Store Connect Release | 51697565123 | success on attempt 8: build 1.5.21 (430) uploaded |
 | Docker launcher access code (Windows), on the `personal` push | 51697559337 | success |
 
 The ticket-branch push also ran "Application SDK Release" (51697554200): its verification only, nothing published.
 
-iOS failures, both the platform's, triaged from the logs before each rerun of the failed job:
+iOS failures, all the platform's, triaged from the log or the job's message before each rerun of the failed job:
 - Attempt 1: `DemoUITests.testTheDemoOpensATeamAMemberAndAnOrg`, `Failed to terminate org.autobyteus.mobile` at
   `DemoUITests.swift:140` (the simulator; the same line failed the same way on `beta.5`). The build and 106 unit tests
   had passed; nothing was archived or uploaded.
 - Attempt 2: "The job was not acquired by Runner of type hosted even after multiple attempts", 0 steps.
-- Attempt 3: the build and tests passed; the archive and upload job got no `xcode-27` runner in 15 minutes and was
-  cancelled with the same message, 0 steps. GitHub's status page showed no incident. Attempt 4 is queued.
+- Attempts 3 to 7: the build and tests passed on attempt 3; the archive and upload job then got no `xcode-27` runner
+  in 15 minutes five times in a row and was cancelled with the same message, 0 steps. GitHub's status page showed no
+  incident; other projects report the same for `xcode-27`.
+- Attempt 8 got a runner: archived, exported and uploaded to App Store Connect ("UPLOAD SUCCEEDED with no errors").
+  Apple's processing and the build's appearance in TestFlight were not checked.
 
 Published: 30 assets (as `beta.6`), prerelease, `latest*.yml` newer than the server packages, "Latest" still `v1.5.20`;
 Docker `autobyteus/autobyteus-server:1.5.21-beta.7` and `:beta` are one image (`sha256:d08461c0020a`, amd64 and arm64),
@@ -249,8 +252,8 @@ Test machines of delivery's own, deleted afterwards; no catalog or program overr
 
 - VPN program (`autobyteus-network`), `main`: `c0ab487` to `316b242`.
 - `autobyteus-extensions`, `main`: `e971730` to `3dc7559`.
-- `autobyteus-workspace-superrepo`, `personal`: `a03b3c7ab9` to `7a89634bf0`, and again after this record is pushed (the
-  commit is in the terminal message). Its uncommitted changes are unchanged.
+- `autobyteus-workspace-superrepo`, `personal`: `a03b3c7ab9` to `7a89634bf0`, then `1786c35703`, and again after this
+  record is pushed (the commit is in the terminal message). Its uncommitted changes are unchanged.
 
 ## Release Notes Summary
 
@@ -274,7 +277,7 @@ app-data migration is in this ticket's change. Published tags are never moved.
 
 - Verification complete: `Yes` (user-only checks open, above)
 - Repository finalization complete: `Yes`
-- Applicable release/deployment/rollout complete or not required: `No` (the iOS upload to TestFlight)
+- Applicable release/deployment/rollout complete or not required: `Yes`
 - Applicable safe cleanup complete or not required: `Yes`
-- Unresolved blocker: GitHub has not yet given the iOS upload job a runner
-- Successful terminal package eligible for return: `No`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`

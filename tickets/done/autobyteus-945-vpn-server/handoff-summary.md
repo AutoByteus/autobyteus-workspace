@@ -8,7 +8,7 @@
 - Integrated: workspace `83958f1eb6` (with `origin/personal` `250b265b04`), extensions `72fe959` (with `origin/main`
   `e971730`), program `316b242` (its `main` had not moved)
 - Released: VPN program `vpn-v0.1.0`; AutoByteus beta `v1.5.21-beta.7`; package `private-network-autobyteus` 1.0.0,
-  its catalog entry and the catalog. The iOS upload to TestFlight is not done yet. No stable release. Runs and checks: `release-deployment-report.md`
+  its catalog entry and the catalog. The iOS build 1.5.21 (430) is uploaded to App Store Connect. No stable release. Runs and checks: `release-deployment-report.md`
 
 ## What Changes For A User
 
