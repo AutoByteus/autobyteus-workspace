@@ -29,7 +29,7 @@ release itself.
 
 ## Follow-ups
 
-`follow-ups.md`, `FU-001` to `FU-014`; delivery adds none so far. `FU-003` and `FU-004` (urgent, also on the base) were
+`follow-ups.md`, `FU-001` to `FU-014`; delivery adds none. The one test failure delivery saw is `FU-004`. `FU-003` and `FU-004` (urgent, also on the base) were
 sent on 2026-12-24.
 
 ## Not Released On Purpose

@@ -46,6 +46,9 @@ Merged `250b265b04` into `fcc4a04f74` (validated code `9040f2c0ea`). Files chang
 Extensions: merged `origin/main` `e971730` into `209cd1f` (`72fe959`, no conflict; only `README.md` on both sides);
 `npm test` under `env -i`: 194 pass, 0 fail. Program: its `main` had not moved.
 
+Before the cut `origin/personal` moved to `a03b3c7ab9`: one commit that changes only another ticket's records, so
+nothing reruns. `SUPPORTED_CONTRACT_VERSIONS` there is still 1 to 5, so this ticket's 6 stands (`SR-016`).
+
 What stands: everything else of API-REV-002 and CRR-007, including the Android, iOS, launcher and fresh-start results
 (the base changed none of those paths).
 
@@ -98,13 +101,42 @@ review entries, one new edge inside an existing group (`utils/phoneAccess/ownNet
 
 ## Version / Tag / Release Commit
 
-Pending.
+- VPN program: `vpn-v0.1.0` at `316b242` (`AutoByteus/autobyteus-tailscale`).
+- AutoByteus beta and the extension package: pending.
 
 ## Repository Finalization
 
-Pending.
+- Bootstrap context source: the ticket's investigation notes and design spec ("Release order").
+- **Program** (`AutoByteus/autobyteus-tailscale`): ticket branch `316b242` pushed to `main` by fast-forward
+  (`c0ab487..316b242`). `Completed`.
+- **Extensions** (`AutoByteus/autobyteus-extensions`): pins committed on the ticket branch (`1a5c8b4`), gitleaks over
+  `origin/main..HEAD` clean, ticket branch pushed, merged `--no-ff` off fresh `main` (`c368313`, parents `e971730` and
+  `1a5c8b4`, tree equal to the ticket branch), pushed to `main`. `Completed`.
+- **Workspace**: pending.
+- Commit identity: delivery commits are `Delivery Engineer <delivery-engineer@localhost>`. Commits the other roles made
+  carry this computer's default git address, as earlier work on these repositories does (a fact already recorded for
+  the user to decide, `autobyteus-944`'s `FU-001`); history was not rewritten.
 
 ## Release / Publication / Deployment
+
+### 1. VPN program `vpn-v0.1.0` — `Completed`
+
+- CI on `main` `316b242`: run 51695084989, success (macOS, Ubuntu, Windows, every platform built).
+- Release: `release.yml` run 51695932522 (`program=autobyteus-vpn`, `version=0.1.0`, `publish=true`), success.
+- Published: five archives and `SHA256SUMS`; downloaded and checked (`shasum -c` all OK); each archive holds the program,
+  `THIRD_PARTY_NOTICES.txt` and `README.md`; the macOS arm64 and Linux x64 programs report `vcs.revision`
+  `316b24243cdc7d1f9ffaf8aa8971b41a1388790e`, `vcs.modified=false`. The repository's "Latest" is still Tailscale's
+  `v0.2.0`.
+
+### 2. Pins — `Completed`
+
+`PROGRAM_SHA256` filled from the published `SHA256SUMS` (`1a5c8b4`); the test now requires a real pin per platform.
+Clean clone of `1a5c8b4`: `npm test` 194 pass, 0 fail; `scripts/pack.mjs private-network-autobyteus --expect-version
+1.0.0` builds `server/`, `ui/`, `extension.json`. In the worktree run one `computer-engine` test failed once
+(`a stop during a start cancels it`, the known intermittent `FU-004`, not this ticket's code); its file then passed
+86 of 86.
+
+### 3 onwards — AutoByteus beta, package, catalog, published checks
 
 Pending.
 
