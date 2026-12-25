@@ -47,7 +47,8 @@ let nextToken = 1
  * Manage Nodes: one list of nodes, each once (one-nodes-tab DS-001, DS-002, DS-004). The rows join the desktop's
  * entries (`nodeStore`) with this node's peers (`remoteCollaborationStore`) by node ID; neither list is changed by
  * joining them. A row's node is asked when the tab opens, when it is added and on Check again (DEC-708); nothing polls. Each ask takes a token per row, and an answer whose token is no longer current
- * is ignored. It keeps each row's unfinished step (a connect or finish run that stopped; TR-704/705/712) and runs the
+ * is ignored. Asking a node it controls also corrects a pair that says `teammate` (autobyteus-950, through the
+ * connector). It keeps each row's unfinished step (a connect or finish run that stopped; TR-704/705/712) and runs the
  * changes that have no confirmation (rename, change address) through the connector; the change dialog uses it.
  */
 export const useNodeListStore = defineStore('nodeList', () => {
@@ -157,6 +158,12 @@ export const useNodeListStore = defineStore('nodeList', () => {
       return null
     })
     if (!update(key, token, { remote })) return
+    // autobyteus-950: a node read with this app's access, listed here and paired, is the owner's own, whatever made the
+    // pair. The records are corrected beside the row, which does not wait for it.
+    if (remote && row.entryIds.length && row.peer && thisNodeId.value) {
+      void useNodeCollaborationConnector().markOwn({ nodeId: row.peer.nodeId, hereId: thisNodeId.value, windowAddress: address },
+        { here: row.peer, there: remote.peers.find((peer) => peer.nodeId === thisNodeId.value) })
+    }
     await offerAsked
     const offer = row.nodeId ? offers.peers[row.nodeId] : undefined
     if (!remote || offer?.phase !== 'available' || !thisNodeId.value) { update(key, token, { availability: null }); return }

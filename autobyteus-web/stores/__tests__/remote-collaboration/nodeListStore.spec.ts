@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({
   nodeStore: null as any,
   peers: null as any,
   offers: null as any,
-  connector: { plan: vi.fn(), run: vi.fn() },
+  connector: { plan: vi.fn(), run: vi.fn(), markOwn: vi.fn(async () => undefined) },
 }))
 
 vi.mock('~/utils/nodeIdentityProbe', async (original) => ({
@@ -265,5 +265,38 @@ describe('nodeListStore', () => {
     await store.open()
     await flush()
     expect(store.canOpen(NAS)).toBe(false)
+  })
+
+  const asTeammate = (record: ReturnType<typeof peer>) => ({ ...record, relation: 'teammate' as const })
+
+  it('autobyteus-950 AC-003 AC-007 reading a controlled, paired node hands both records to the connector; a paired node this app does not control is left', async () => {
+    h.peers.peers = [asTeammate(peer(D1, 'docker', 'http://localhost:8001')), asTeammate(peer(NAS, 'nas', 'http://192.168.2.55:29695'))]
+    h.remote.set('http://localhost:8001', { peers: [asTeammate(peer(A, 'electron', 'http://host.docker.internal:29695'))] })
+    // NAS has no desktop entry: it answers and is read, and stays a teammate's.
+    h.probes.set('http://192.168.2.55:29695', { ok: true, nodeId: NAS })
+    h.remote.set('http://192.168.2.55:29695', { peers: [asTeammate(peer(A, 'mac', 'http://192.0.2.1:29695'))] })
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(h.connector.markOwn.mock.calls).toEqual([[{ nodeId: D1, hereId: A, windowAddress: 'http://localhost:8001' },
+      { here: expect.objectContaining({ nodeId: D1, relation: 'teammate' }), there: expect.objectContaining({ nodeId: A, relation: 'teammate' }) }]])
+  })
+
+  it('autobyteus-950 AC-004 a controlled node that is off or cannot be read is corrected by the next reading that succeeds', async () => {
+    h.nodeStore.nodes[1].nodeId = D1
+    h.peers.peers = [asTeammate(peer(D1, 'docker', 'http://localhost:8001'))]
+    h.probes.delete('http://localhost:8001')
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    h.probes.set('http://localhost:8001', { ok: true, nodeId: D1 })
+    h.refusedCredential.add('http://localhost:8001')
+    store.askAgain(D1)
+    await flush()
+    expect(h.connector.markOwn).not.toHaveBeenCalled()
+    h.refusedCredential.delete('http://localhost:8001')
+    store.askAgain(D1)
+    await flush()
+    expect(h.connector.markOwn).toHaveBeenCalledTimes(1)
   })
 })

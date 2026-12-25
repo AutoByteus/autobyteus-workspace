@@ -242,7 +242,7 @@ import { causeText, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionEr
  * with Unpair, Open, Remove; its server version and in-place update (nodes this AutoByteus controls); one line; details.
  */
 const props = defineProps<{ row: NodeRow }>()
-// The node's server version is an owner read: a node this desktop has no key for, or someone else's, cannot answer it.
+// The node's server version is an owner read: a node this desktop has no key for, or does not control, cannot answer it.
 const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value && ownerActions.value)
 const emit = defineEmits<{ guide: [] }>()
 
@@ -268,9 +268,11 @@ const privateMark = computed(() => {
   return {
     // autobyteus-736 (UI/UX spec own-vpn-736, Solution Designer C4): a pair over Your VPN has no machine but records its provider.
     via: peer.machine || peer.provider ? 'network' as const : 'address' as const,
-    // CR-T6-006: whose node it is is the pairing record's fact (contract §1), never this desktop's list. A paired record
-    // always has it (pairing saves it); only a pair made before node keys has none, and that is `legacy` below, not here.
-    role: peer.relation,
+    // autobyteus-950: a node this desktop controls is the owner's own, whatever the record says (the page corrects the
+    // record when it reads the node). For any other node the record says whose it is, never this list (CR-T6-006): a
+    // paired record always has it (pairing saves it); only a pair made before node keys has none, and that is `legacy`
+    // below, not here.
+    role: ownerActions.value ? 'own' as const : peer.relation,
     account: peer.account,
   }
 })
@@ -295,14 +297,13 @@ const legacy = computed(() => {
     phase: dialog.pairing.includes(props.row.key) || checkingAllow.value || phase === 'reaching' ? 'pairing' as const : phase === 'waiting' ? 'waiting' as const : null,
   }
 })
-/** Someone else's node (paired, or paired before node keys). */
-const teammate = computed(() => privateMark.value?.role === 'teammate' || legacy.value?.role === 'teammate')
 /**
- * Open, the server version and Remove are owner actions: this desktop controls the node (its entry is in this desktop's
- * list), and it is not someone else's. An own node paired here but not in this list gets none (CR-T6-006).
+ * Open, the server version and Remove are owner actions. They follow control alone: this desktop controls the node (its
+ * entry is in this desktop's list), whatever the pairing record says (autobyteus-950). A node paired here but not in
+ * this list gets none (CR-T6-006).
  */
-const ownerActions = computed(() => !teammate.value && (props.row.isEmbedded || props.row.entryIds.length > 0))
-/** Unpair's question: someone else's node names its account (never the owner's: no "you's"); a node not in this list leaves it. */
+const ownerActions = computed(() => props.row.entryIds.length > 0)
+/** Unpair's question: a node in this list stays in it. Another one leaves it, and a teammate's names its account (never the owner's: no "you's"). */
 const unpairText = computed(() => {
   const name = props.row.name
   if (privateMark.value?.role === 'teammate') {

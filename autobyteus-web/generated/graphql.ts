@@ -2048,6 +2048,7 @@ export type Mutation = {
   indexProjectTasks: Scalars['Boolean']['output'];
   installExtension?: Maybe<ExtensionItemGql>;
   installListedApplication: ApplicationListing;
+  markPeerNodeOwn: PeerNodeGql;
   markUpdateNotificationsRead: Array<UpdateNotification>;
   moveFileOrFolder: Scalars['String']['output'];
   moveMcpSecretsToVault: MoveMcpSecretsToVaultResult;
@@ -2463,6 +2464,11 @@ export type MutationInstallExtensionArgs = {
 
 export type MutationInstallListedApplicationArgs = {
   listingId: Scalars['String']['input'];
+};
+
+
+export type MutationMarkPeerNodeOwnArgs = {
+  nodeId: Scalars['String']['input'];
 };
 
 
@@ -5824,6 +5830,13 @@ export type ChangePeerAddressMutationVariables = Exact<{
 
 
 export type ChangePeerAddressMutation = { __typename?: 'Mutation', changePeerAddress: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } };
+
+export type MarkPeerNodeOwnMutationVariables = Exact<{
+  nodeId: Scalars['String']['input'];
+}>;
+
+
+export type MarkPeerNodeOwnMutation = { __typename?: 'Mutation', markPeerNodeOwn: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } };
 
 export type UnpairPeerNodeMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -11464,6 +11477,35 @@ export function useChangePeerAddressMutation(options: VueApolloComposable.UseMut
   return VueApolloComposable.useMutation<ChangePeerAddressMutation, ChangePeerAddressMutationVariables>(ChangePeerAddressDocument, options);
 }
 export type ChangePeerAddressMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<ChangePeerAddressMutation, ChangePeerAddressMutationVariables>;
+export const MarkPeerNodeOwnDocument = gql`
+    mutation MarkPeerNodeOwn($nodeId: String!) {
+  markPeerNodeOwn(nodeId: $nodeId) {
+    ...PeerNodeFields
+  }
+}
+    ${PeerNodeFieldsFragmentDoc}`;
+
+/**
+ * __useMarkPeerNodeOwnMutation__
+ *
+ * To run a mutation, you first call `useMarkPeerNodeOwnMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useMarkPeerNodeOwnMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useMarkPeerNodeOwnMutation({
+ *   variables: {
+ *     nodeId: // value for 'nodeId'
+ *   },
+ * });
+ */
+export function useMarkPeerNodeOwnMutation(options: VueApolloComposable.UseMutationOptions<MarkPeerNodeOwnMutation, MarkPeerNodeOwnMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<MarkPeerNodeOwnMutation, MarkPeerNodeOwnMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<MarkPeerNodeOwnMutation, MarkPeerNodeOwnMutationVariables>(MarkPeerNodeOwnDocument, options);
+}
+export type MarkPeerNodeOwnMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<MarkPeerNodeOwnMutation, MarkPeerNodeOwnMutationVariables>;
 export const UnpairPeerNodeDocument = gql`
     mutation UnpairPeerNode($nodeId: String!) {
   unpairPeerNode(nodeId: $nodeId)

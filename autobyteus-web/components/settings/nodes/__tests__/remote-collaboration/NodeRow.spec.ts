@@ -266,6 +266,38 @@ describe('NodeRow', () => {
     expect(controlled.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
   })
 
+  // autobyteus-950: paired by a request the other owner accepted (`teammate` on both), then added with its access code.
+  it('autobyteus-950 AC-001 AC-005 a controlled node whose pair says teammate has Open, Remove and its server version, is no teammate, and Unpair keeps it in the list', async () => {
+    const wrapper = mountRow(row({ peer: { ...peer, relation: 'teammate' } }), settled())
+    expect(get(wrapper, 'node-paired').text()).toContain('Agents on both nodes can work together.')
+    expect(get(wrapper, 'node-paired').text()).not.toContain('Teammate')
+    expect(get(wrapper, 'node-open').attributes('aria-label')).toBe('Open studio in its own window')
+    expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'NodeServerUpdate' }).exists()).toBe(true)
+    await get(wrapper, 'node-unpair').trigger('click')
+    expect(get(wrapper, 'node-unpair-confirm').text()).toContain('It stays in your Nodes list, and you can pair it again.')
+  })
+
+  it('autobyteus-950 AC-004 such a node that does not answer, or needs connecting, keeps Open and Remove', async () => {
+    const record = { ...peer, relation: 'teammate' as const, account: 'carol@example.com' }
+    const away = mountRow(row({ peer: record }), settled({ reachable: false, out: { state: 'unreachable' }, offers: null,
+      line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'offline' } }))
+    expect(away.find(`[data-testid="node-open-${B}"]`).exists()).toBe(true)
+    expect(get(away, 'node-paired').text()).not.toContain('Teammate')
+    await get(away, 'node-remove').trigger('click')
+    expect(h.dialog.request).toHaveBeenCalledWith('remove', B)
+
+    useNodeAccessStore().states = { 'remote-1': 'needs_connecting' }
+    try {
+      const refused = mountRow(row({ peer: record }), settled())
+      expect(refused.find(`[data-testid="node-open-${B}"]`).exists()).toBe(true)
+      expect(refused.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
+      expect(get(refused, 'node-paired').text()).not.toContain('Teammate')
+    } finally {
+      useNodeAccessStore().states = {}
+    }
+  })
+
   it('D-3 a pairing made before node keys: Pair again (own node: one click), no fixing line', async () => {
     const wrapper = mountRow(row({ peer: { ...peer, paired: false } }), settled({ line: { kind: 'notRegisteredThere', tone: 'warn', fix: 'pairAgain' } }))
     expect(get(wrapper, 'node-legacy-mark').text()).toBe('Paired before the update')
