@@ -1,0 +1,22 @@
+Check: IMP-01
+Command: pnpm -C autobyteus-web test:nuxt stores/__tests__/run-history/runHistoryReconcileUnlistedRuns.spec.ts --run --maxWorkers=2
+Commit: a3f36b60ab (source unchanged), plus the new spec
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+   × the run list refresh and open runs the list does not hold (autobyteus-69) > keeps the status and the stream of an unlisted run (stream connected) 13ms
+     → expected 'offline' to be 'running' // Object.is equality
+   × the run list refresh and open runs the list does not hold (autobyteus-69) > keeps the status and the stream of an unlisted run (stream reconnecting) 3ms
+     → expected 'offline' to be 'running' // Object.is equality
+   × the run list refresh and open runs the list does not hold (autobyteus-69) > keeps a working run live when it drops out of the list after it was listed 3ms
+     → expected 'offline' to be 'running' // Object.is equality
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > keeps the statuses of an unlisted Team and of its members (stream connected) 9ms
+   × the run list refresh and open runs the list does not hold (autobyteus-69) > keeps the statuses of an unlisted Team and of its members (stream not connected) 5ms
+     → expected false to be true // Object.is equality
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > shows a listed run that is not active as Offline, keeps an error an error, and closes the streams 2ms
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > shows a listed Team that is not active and has no connected stream as Offline, keeping a member error 3ms
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > leaves a listed Team that is not active to its connected stream (autobyteus-461 SR-045) 3ms
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > leaves a delegated run opened from its delegator alone, also when the list holds it as not active 2ms
+   ✓ the run list refresh and open runs the list does not hold (autobyteus-69) > leaves a new, not yet started run alone 2ms
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed (10)

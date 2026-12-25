@@ -22,7 +22,7 @@ const directory = async (input: { identity?: string; inContainer?: boolean; prob
   const store = new PeerStore({ getAppDataDir: () => dir });
   const probe = { fetchNodeId: vi.fn(input.probe ?? (async () => input.identity ?? B)) };
   const peers = new PeerDirectory({ store, probe, ownNodeId: async () => SELF, runsInContainer: () => input.inContainer ?? false, now: () => new Date(T0) });
-  return { dir, file: path.join(dir, "remote-collaboration", "peers.json"), probe, peers };
+  return { dir, file: path.join(dir, "remote-collaboration", "peers.json"), probe, peers, store };
 };
 const paired = (overrides: Partial<Parameters<PeerDirectory["savePairedPeer"]>[0]> = {}) => ({
   nodeId: B, name: "docker", publicKey: KEY_B, address: "http://localhost:29700", machine: null, account: null, provider: null, relation: "own" as const, ...overrides,
@@ -112,6 +112,35 @@ describe("PeerDirectory", () => {
     await expect(f.peers.peerKey(B)).resolves.toBeNull();
     expect(revoked).toHaveBeenCalledWith(expect.objectContaining({ kind: "peer", id: B, refusal: expect.objectContaining({ code: "PEER_UNPAIRED" }) }));
     await expect(f.peers.remove(B)).rejects.toMatchObject({ code: "PEER_NOT_FOUND" });
+  });
+
+  it("autobyteus-950 AC-003 markOwn turns a teammate record into own and changes nothing else, on disk and after a new read", async () => {
+    const f = await directory();
+    await f.peers.savePairedPeer(paired({ name: "laptop", machine: "nKxQ7-stable", account: "bob@example.com", provider: "private-network-tailscale",
+      relation: "teammate", computer: true }));
+    const before = (await readJson(f.file)).peers[0];
+    await expect(f.peers.markOwn(B)).resolves.toMatchObject({ nodeId: B, name: "laptop", relation: "own", computer: true, addedAt: T0, paired: true });
+    expect((await readJson(f.file)).peers).toEqual([{ ...before, relation: "own" }]);
+    await expect(f.peers.peerKey(B)).resolves.toEqual({ publicKey: KEY_B, provider: "private-network-tailscale", machine: "nKxQ7-stable" });
+    const again = new PeerDirectory({ store: new PeerStore({ getAppDataDir: () => f.dir }), probe: f.probe, ownNodeId: async () => SELF,
+      runsInContainer: () => false });
+    await expect(again.findByNodeId(B)).resolves.toMatchObject({ relation: "own" });
+  });
+
+  it("autobyteus-950 markOwn writes nothing for an own record or a pair made before node keys, and refuses an unknown node", async () => {
+    const own = await directory();
+    await own.peers.savePairedPeer(paired());
+    const written = vi.spyOn(own.store, "write");
+    await expect(own.peers.markOwn(B)).resolves.toMatchObject({ relation: "own" });
+    await expect(own.peers.markOwn("srv_unknown")).rejects.toMatchObject({ code: "PEER_NOT_FOUND" });
+    expect(written).not.toHaveBeenCalled();
+
+    const old = await directory();
+    await fs.mkdir(path.dirname(old.file), { recursive: true });
+    await fs.writeFile(old.file, JSON.stringify({ peers: [{ nodeId: B, name: "nas", address: "http://localhost:8001", addedAt: T0 }] }));
+    const untouched = vi.spyOn(old.store, "write");
+    await expect(old.peers.markOwn(B)).resolves.toMatchObject({ relation: null, paired: false });
+    expect(untouched).not.toHaveBeenCalled();
   });
 
   it("one-nodes-tab TR-711: changes a plain-address peer's address only when the same node answers there; a private-network peer's is fixed", async () => {

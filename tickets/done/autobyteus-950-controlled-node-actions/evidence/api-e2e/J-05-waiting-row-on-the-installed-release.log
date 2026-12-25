@@ -1,0 +1,7 @@
+Outside this ticket: a 'waiting to be accepted' row stays after the request was accepted, when the user had left the Nodes
+page meanwhile. Reproduced on the installed release 1.5.21-beta.9 (two isolated instances), same steps as seen on HEAD in J-05.
+
+left the Nodes page while the request waits
+accepted on the other node; both hold the pair
+server: outstanding {"outstandingPairRequests":[]}
+paired card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | 127.0.0.1:62037 | Waiting for its owner to accept | Cancel | old-peer | 127.0.0.1:62037 | Paired | Unpair | Teammate · peer only | 1 Agent

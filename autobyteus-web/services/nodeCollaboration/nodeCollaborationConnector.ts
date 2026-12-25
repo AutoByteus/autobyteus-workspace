@@ -33,6 +33,8 @@ export interface NodeCollaborationConnectorDependencies {
     /** PC-F2: this node's machine and its network's machines, from this node's server now; `null` when not joined. */
     privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
     renamePeer(nodeId: string, name: string): Promise<unknown>
+    /** autobyteus-950: this node's record of that peer says `own`. */
+    markPeerOwn(nodeId: string): Promise<unknown>
     /** Unpair here (the other node is told when this node can reach it). */
     unpairPeer(nodeId: string): Promise<void>
     changePeerAddress(nodeId: string, address: string): Promise<unknown>
@@ -226,8 +228,26 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     }
   }
 
+  /**
+   * autobyteus-950: this app controls both nodes, so each is a node of the other's owner, although a pair made by a
+   * request says `teammate` on both. Each side that says so is corrected by itself; a side that cannot be written now
+   * keeps its record until the row is read again. Only whose node it is changes, so nothing asks to be confirmed.
+   */
+  const markOwn = async (pair: { nodeId: string; hereId: string; windowAddress: string },
+    records: { here?: PeerNode | null; there?: PeerNode | null }): Promise<void> => {
+    const correct = async (record: PeerNode | null | undefined, write: () => Promise<unknown>): Promise<void> => {
+      if (!record?.paired || record.relation !== 'teammate') return
+      try { await write() } catch { /* the row does not depend on it */ }
+    }
+    await Promise.all([
+      correct(records.here, () => deps.here.markPeerOwn(pair.nodeId)),
+      correct(records.there, () => deps.there(pair.windowAddress).markPeerOwn(pair.hereId)),
+    ])
+  }
+
   return {
     registrationName,
+    markOwn,
 
     plan(kind: NodeChangePlanKind, target: NodeChangeTarget, here: NodeChangeHere, input: { name?: string; address?: string } = {}): Promise<NodeChangePlan> {
       switch (kind) {

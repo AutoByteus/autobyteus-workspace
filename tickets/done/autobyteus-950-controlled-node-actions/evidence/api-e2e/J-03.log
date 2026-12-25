@@ -1,0 +1,10 @@
+# J-03 (AC-002): a controlled, unpaired node asks; this app accepts. Packaged app, isolated instances studio-mac (A) and workshop-pc (B).
+The last line of the script (a query with a wrong field name) failed after every check above it had printed; cut here.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+start: controlled, unpaired: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | records [["lab-pc:teammate"],[]]
+this app is asked: Asking to pair | Accept a node to let agents on both nodes work together. Pairing never gives control of either node. | workshop-pc at 127.0.0.1:60749 wants to pair | If you accept, its agents can work with the agents this node shares. | Reject | Accept
+J-03 (node asked, app accepted) row on this app: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove
+  in Controlled true · in Paired 0 · Open 1 · Remove 1 · "Teammate" in page false · records [["lab-pc:teammate","workshop-pc:own"],["studio-mac:own"]]
+  Paired nodes card: l of either node. | Node | Owner | Agents | 127.0.0.1:60749 | Waiting to be accepted on that node | Cancel | 127.0.0.1:61281 | Waiting to be accepted on that node | Cancel | lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair
+  the other node's window, its Paired nodes: de | Pair | The request is accepted on that node. Pairing never gives control of either node. | Node | Owner | Agents | studio-mac | 127.0.0.1:60699 | Owner | You | Agents | 1 Agent | Control | Unpair

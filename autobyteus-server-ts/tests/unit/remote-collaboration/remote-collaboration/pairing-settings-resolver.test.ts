@@ -55,4 +55,16 @@ describe("pairing GraphQL (autobyteus-661)", () => {
     await expect(new RemoteCollaborationSettingsResolver().pairWithNode("http://localhost:8001", null, "g", null, null, null))
       .rejects.toMatchObject({ message: "No.", extensions: { code: "PEER_PAIRING_REFUSED", ...details } });
   });
+
+  it("autobyteus-950: markPeerNodeOwn answers the peer as it is now; an unknown node is PEER_NOT_FOUND", async () => {
+    const markOwn = vi.fn()
+      .mockResolvedValueOnce(PEER)
+      .mockRejectedValueOnce(new RemoteCollaborationSettingsError("PEER_NOT_FOUND", "No peer node 'srv_x' is paired."));
+    bound = { peers: { markOwn } } as unknown as RemoteCollaborationServices;
+    bindProcessRemoteCollaboration(bound);
+    const resolver = new RemoteCollaborationSettingsResolver();
+    await expect(resolver.markPeerNodeOwn("srv_b")).resolves.toEqual(PEER);
+    expect(markOwn).toHaveBeenCalledWith("srv_b");
+    await expect(resolver.markPeerNodeOwn("srv_x")).rejects.toMatchObject({ extensions: { code: "PEER_NOT_FOUND" } });
+  });
 });

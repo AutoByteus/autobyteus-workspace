@@ -888,3 +888,22 @@ Principle 19 (the design walk).
 - **Why the tests missed it:** the stand-in for macOS in the test suite refused exactly the one call the design knew about.
 - **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
 - **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.
+
+### Case 70: Missing From A List Read As Stopped (autobyteus-69)
+
+Principle 8 (no behavior by absence); see also Principle 10 (one owner per fact).
+
+- **The design said:** after each read of the run list, the page brings its open runs in line with it: a run that is not listed as active has stopped, so its stream is closed and it reads Offline.
+- **What it missed:** the list leaves runs out for other reasons: an application's runs are hidden by default, and only the newest six per agent and folder are read. Such a run went Offline a few seconds after it was opened, while it worked, and got no more messages.
+- **How it grew:** the rule is older than the hiding of applications' runs (autobyteus-732). That change was right by itself, but nobody asked who read a meaning into a missing row. Teams, and runs opened from their delegator, each got an exception when it showed there.
+- **The fix adopted:** the list decides only about the runs it holds. Any other open run is told by its own stream, which also reports its end.
+- **How to notice it:** when a list gets a filter or a limit, look for every reader that acts on what is *not* in it. And when a rule gets its second exception, check the rule.
+
+### Case 71: A Record Of How It Began, Read As What It Is (autobyteus-950)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a pairing record keeps whose node the other one is: `own` for a one-click pair of two nodes the app controls, `teammate` for a pair the other owner accepted. The Nodes page hid Open and Remove on a teammate's node.
+- **What it missed:** the user can gain control afterwards. He paired his own second computer by request, then added it with its access code. The record still said `teammate`, so the computer he controlled had no Open and no Remove, and the two could not use shared folders.
+- **The fix:** what the app may do follows control, not the record. When the page reads a node it controls, a record that says `teammate` is corrected on both nodes.
+- **Notice it by:** for a stored fact, list every later event that can make it untrue, and in every order. Check that a button's rule asks its own question ("do I control it?"), not a similar one ("whose is it?").

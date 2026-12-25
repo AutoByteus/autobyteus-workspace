@@ -1,4 +1,7 @@
-/** Whose node a peer is (contract §1): `own` (this person's) or `teammate` (someone else's). Never grants control. */
+/**
+ * What a peer record says (contract §1): `own` (your node: paired by the app that controls both, or a node your app
+ * controls) or `teammate` (peer only; the pair alone does not say whose node it is). Never grants control.
+ */
 export type PeerRelation = "own" | "teammate";
 
 /**

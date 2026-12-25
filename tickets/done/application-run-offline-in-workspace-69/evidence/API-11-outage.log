@@ -1,0 +1,25 @@
+# Case: API-11 - how long an open run can show a stale status after a node outage (a measurement, no assertion).
+# Commit: b462f7bc0b (production = f1fa395666).
+# Command (env -i, scratch HOME/TMPDIR): node tickets/in-progress/application-run-offline-in-workspace-69/probes/app-run-status-outage.mjs --output-dir=<fresh> [--shown]
+# Environment: Linux 7.0.0-48-generic, Node v22.23.2, Google Chrome 151.0.7922.173 ; scripted Antigravity CLI; node killed with SIGKILL, down 90 s.
+# Date: 2026-12-25 19:26 CET
+
+## Run not in the list (the path this ticket changes)
+  t=13s before | view Running | node null
+  t=13s node killed | view None | node null
+  t=18s down | view Running | node null
+  t=107s node healthy again | view Running | node null
+  t=108s after | view Running | node {"live": true, "activity": "DONE"}
+  t=135s after | view Idle | node {"live": true, "activity": "DONE"}
+  stream opens at t=[1, 14, 16, 20, 28, 44, 74, 104, 134]
+  listed by the node: not recorded (setting off) | seconds from healthy node to the view showing its state: 27.6
+
+## Run in the list (--shown: 'Show application runs' on; unchanged path, comparison)
+  t=13s before | view Running | node null
+  t=13s node killed | view None | node null
+  t=18s down | view Running | node null
+  t=107s node healthy again | view Running | node null
+  t=108s after | view Offline | node {"live": true, "activity": "DONE"} | spinners 1
+  t=110s after | view Idle | node {"live": true, "activity": "DONE"} | spinners 1
+  stream opens at t=[14, 16, 20, 28, 44, 74, 104, 110]
+  listed by the node: True | seconds from healthy node to the view showing its state: 2.7

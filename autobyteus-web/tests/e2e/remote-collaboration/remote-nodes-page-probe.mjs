@@ -21,20 +21,21 @@
 // - MN-02 (UXJ-014, TR-011): Pair on gamma's row: one click, no dialog; both sides hold each other; "Paired".
 // - MN-03 (UXJ-018, TR-019): Unpair beta: the confirmation below the row; both sides drop each other; beta stays in
 //   Controlled nodes with Pair.
-// - MN-04 (UXJ-015, TR-014): Accept carol's request: Asking to pair goes; carol is under Paired nodes as someone else's
-//   node (no Open, no Remove); both sides hold each other.
-// - MN-05 (661 D-5): Pair by address with erin: "Waiting for its owner to accept"; erin's owner accepts on erin; the row
+// - MN-04 (UXJ-015, TR-014): Accept carol's request: Asking to pair goes; carol is under Paired nodes, not controlled
+//   (no Open, no Remove); both sides hold each other.
+// - MN-05 (661 D-5): Pair by address with erin: "Waiting to be accepted on that node"; erin's owner accepts on erin; the row
 //   becomes erin under Paired nodes.
-// - MN-06 (UXJ-018, TR-020): Remove gamma: "Remove gamma from this AutoByteus?", gives up control, "It is unpaired
-//   first."; gamma leaves the list and both sides drop each other. autobyteus-685 E3-1: every step done (the dialog
+// - MN-06 (UXJ-018, TR-020): Remove gamma: "Remove gamma from this AutoByteus?", in two lines what is lost and what
+//   adding it again takes (autobyteus-950); gamma leaves the list and both sides drop each other. autobyteus-685 E3-1: every step done (the dialog
 //   closes with no failed step), and neither node keeps any record of the other.
 // - MN-E3-2 (autobyteus-685 E3-2): beta, started as a desktop app starts its server (AUTOBYTEUS_RELEASE_VERSION),
-//   shows "Server <version>" with no update button; gamma, with no version, "Server version unknown".
+//   shows its version (tooltip "Server <version>") with no update button; gamma, with no version, "Unknown".
 // - MN-07 (UIS-010): the Docker Guide's access-code command and the connect steps.
 // - MN-08 (REQ-503): the window never asks another node for an offer; every offer query goes to alpha.
-// - MN-P (autobyteus-654 DEC-002 with 661's paired line): the compact row at two window widths, three Display sizes, en and zh-CN;
-//   no sentence squeezed into a narrow column beside a button (under 40% of its card's width; 661 F-PC-01); one Pair per
-//   unpaired controlled row (661 UI-001).
+// - MN-P (autobyteus-950, the row's table): two window widths, three Display sizes, en and zh-CN: by the Nodes card's width
+//   columns from 44rem (the cells under their headings), stacked below it; no sideways scroll; no sentence squeezed into a
+//   narrow column beside a button (under 40% of its card's width; 661 F-PC-01); one Pair per unpaired controlled row
+//   (661 UI-001).
 // - MN-C2 (autobyteus-685 C-2 / 654 FU-005's coverage, on 661's add form): the add band lays out by the Controlled nodes
 //   card's width (one column, two from 36rem, one line from 56rem) at every window width from 800 to 2560 px, three
 //   Display sizes, en and zh-CN; nothing clipped or overflowing; each input shows its whole placeholder.
@@ -292,7 +293,7 @@ try {
     await waitFor('beta unpaired on both sides', async () => !(await holds(alpha, beta)) && !(await holds(beta, alpha)), 30_000);
     await waitFor('beta shows Pair again', async () => (await page.locator(`[data-testid="node-pair-${beta.nodeId}"]`).count()) === 1, 30_000);
     await shot('MN-03-beta-unpaired');
-    expect(confirmText?.startsWith('Unpair beta? Agents here stop working with it. It stays in your Nodes list, and you can pair it again.'), `confirm: ${confirmText}`);
+    expect(confirmText?.startsWith('Unpair beta? Agents on the two nodes stop working together. You still control it and can pair it again.'), `confirm: ${confirmText}`);
     expect((await keysIn('node-list')).includes(beta.nodeId), 'beta stays under Controlled nodes');
     return { confirmText };
   });
@@ -318,25 +319,27 @@ try {
     await accept(erin, request.id, 'Embedded Node');
     await waitFor('erin under Paired nodes', async () => (await keysIn('paired-list')).includes(erin.nodeId), 30_000);
     await shot('MN-05-erin-paired-by-address');
-    expect(waiting?.includes('Waiting for its owner to accept'), `waiting: ${waiting}`);
+    expect(waiting?.includes('Waiting to be accepted on that node'), `waiting: ${waiting}`);
     expect(await holds(alpha, erin), 'alpha holds erin');
     expect(await waitingRow.count() === 0, 'the request row is gone');
     return { waiting };
   });
 
   // autobyteus-685 E3-2: a desktop app's node (beta, started with its app's release) shows its server version, with no
-  // update button (it cannot update in place); a node with no version given (gamma) keeps "Server version unknown".
+  // update button (it cannot update in place); a node with no version given (gamma) keeps "Unknown". The words that name
+  // it the server's version are the cell's tooltip (autobyteus-950).
   await runCase('MN-E3-2', async () => {
     const versionOf = (key) => page.locator(`[data-testid="node-server-version-${key}"]`);
     await waitFor('the server cells', async () => (await versionOf(beta.nodeId).count()) > 0 && (await versionOf(gamma.nodeId).count()) > 0, 30_000);
-    await waitFor("beta's version", async () => (await text(versionOf(beta.nodeId))) === `Server ${DESKTOP_RELEASE}`, 20_000).catch(() => undefined);
+    await waitFor("beta's version", async () => (await text(versionOf(beta.nodeId))) === DESKTOP_RELEASE, 20_000).catch(() => undefined);
     const cells = { beta: await text(versionOf(beta.nodeId)), gamma: await text(versionOf(gamma.nodeId)),
+      betaTitle: await versionOf(beta.nodeId).getAttribute('title'),
       betaUpdateButton: await page.locator(`[data-testid="node-server-update-${beta.nodeId}"]`).count() };
     await row(beta.nodeId).scrollIntoViewIfNeeded();
     await shot('MN-E3-2-desktop-node-version');
-    assert(cells.beta === `Server ${DESKTOP_RELEASE}`, `beta shows its server version: ${JSON.stringify(cells)}`);
+    assert(cells.beta === DESKTOP_RELEASE && cells.betaTitle === `Server ${DESKTOP_RELEASE}`, `beta shows its server version: ${JSON.stringify(cells)}`);
     assert(cells.betaUpdateButton === 0, `no update button for a desktop app's node: ${JSON.stringify(cells)}`);
-    assert(cells.gamma === 'Server version unknown', `a node with no version keeps the honest text: ${JSON.stringify(cells)}`);
+    assert(cells.gamma === 'Unknown', `a node with no version keeps the honest text: ${JSON.stringify(cells)}`);
     return cells;
   });
 
@@ -361,8 +364,8 @@ try {
     assert(failedSummary === null, `every step done, no failed step (E3-1): ${failedSummary}`);
     assert(!after.alphaRecordOfGamma && !after.gammaRecordOfAlpha, `no record on either side (E3-1): ${JSON.stringify(after)}`);
     expect(dialogText?.includes('Remove gamma from this AutoByteus?'), `title: ${dialogText}`);
-    expect(dialogText?.includes('This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first.'), `lead: ${dialogText}`);
-    expect(dialogText?.includes('The node and its data are not touched.'), `note: ${dialogText}`);
+    expect(dialogText?.includes('You lose control of it, and the pairing ends.'), `what is lost: ${dialogText}`);
+    expect(dialogText?.includes('To add it again, you need a new access code.'), `what adding it again takes: ${dialogText}`);
     assert(!after.alphaHasGamma && !after.gammaHasAlpha && !after.entry, `gamma after: ${JSON.stringify(after)}`);
     return { dialogText, after };
   });
@@ -384,11 +387,10 @@ try {
     return { offerHosts, totalRequests: evidence.requests.length };
   });
 
-  // autobyteus-654 P (DEC-002: the compact two-column row), with 661's paired line, on the rows the cases above left (both
-  // lists): the smallest and a very wide window, the three Display sizes, English and Chinese. Asserted: from the md width
-  // (48rem of the Nodes card) the two-column grid with the paired line under the name, below it the stacked rows; never a
-  // sideways scroll; no text of 40+ characters using less than 40% of its card's width (661 F-PC-01); exactly one Pair on
-  // each unpaired controlled row (661 UI-001).
+  // autobyteus-950 P (the row's table), on the rows the cases above left (both lists): the smallest and a very wide window,
+  // the three Display sizes, English and Chinese. Asserted: from 44rem of the Nodes card the five columns, the pairing cell
+  // under its heading, below it the stacked rows with no headings; never a sideways scroll; no text of 40+ characters using
+  // less than 40% of its card's width (661 F-PC-01); exactly one Pair on each unpaired controlled row (661 UI-001).
   await runCase('MN-P', async () => {
     const original = page.viewportSize();
     const nodesUrl = `${frontendUrl}/nodes?nodeTab=manage`;
@@ -410,8 +412,16 @@ try {
               const grids = [...document.querySelectorAll('[data-testid^="node-row-"] .nr-grid')];
               return {
                 cardRem: card ? card.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : null,
-                areas: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateAreas))],
+                tracks: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length))],
                 rows: grids.length,
+                headings: [...document.querySelectorAll('.nl-columns')].map((el) => getComputedStyle(el).display !== 'none'),
+                // In the table the pairing (or agents) cell starts where its heading does, in both lists.
+                offHeading: [...document.querySelectorAll('.nl-table')].flatMap((table) => {
+                  const heading = table.querySelector('.nl-columns > :last-child');
+                  if (!heading || getComputedStyle(heading.parentElement).display === 'none') return [];
+                  return [...table.querySelectorAll('.nr-pairing')].map((cell) => Math.abs(cell.getBoundingClientRect().left - heading.getBoundingClientRect().left))
+                    .filter((off) => off > 1);
+                }),
                 sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
                 // autobyteus-661 UI-001: an unpaired controlled row has exactly one Pair (its own; the line has no second one).
                 pairsPerUnpairedRow: [...document.querySelectorAll('[data-testid="node-list"] [data-testid^="node-row-"]')]
@@ -433,16 +443,16 @@ try {
                 }),
               };
             });
-            const wide = measured.cardRem !== null && measured.cardRem >= 48;
-            const expected = !wide ? '"name actions" "paired paired" "server server" "offer offer" "collab collab"'
-              : '"name name collab actions" "paired paired paired paired" "server offer offer offer"';
-            const ok = measured.areas.length === 1 && measured.areas[0] === expected && !measured.sideways && measured.rows >= 3;
+            const wide = measured.cardRem !== null && measured.cardRem >= 44;
+            const expected = wide ? 5 : 2;
+            const ok = measured.tracks.length === 1 && measured.tracks[0] === expected && !measured.sideways && measured.rows >= 3
+              && measured.headings.length > 0 && measured.headings.every((shown) => shown === wide) && measured.offHeading.length === 0;
             facts.push({ widthName, size, locale, ...measured, wide, ok });
-            expect(ok, `${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected}`);
+            expect(ok, `${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected} columns`);
             expect(measured.squeezed.length === 0, `${widthName} ${size} ${locale}: text squeezed beside a button: ${JSON.stringify(measured.squeezed)}`);
             expect(measured.pairsPerUnpairedRow.length > 0 && measured.pairsPerUnpairedRow.every((count) => count === 1),
               `${widthName} ${size} ${locale}: one Pair per unpaired controlled row (UI-001): ${JSON.stringify(measured.pairsPerUnpairedRow)}`);
-            await shot(`MN-P-compact-${widthName}-${size}-${locale}`);
+            await shot(`MN-P-rows-${widthName}-${size}-${locale}`);
           }
         }
       }

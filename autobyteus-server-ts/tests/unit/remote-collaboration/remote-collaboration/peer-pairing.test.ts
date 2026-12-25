@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NodeKeyPeerVerifier } from "../../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import type { PeerPairingAnswer, PeerPairingClient } from "../../../../src/remote-collaboration/channel/peer-pairing-client.js";
 import type { NetworkMachine, PeerRoute } from "../../../../src/remote-collaboration/channel/peer-connector.js";
@@ -278,6 +278,17 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     await a.pairing.pair({ address: b.address, grant: b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId }).grant });
     await expect(a.peers.list()).resolves.toEqual([expect.objectContaining({ nodeId: b.nodeId, name: "nas", address: b.address, paired: true })]);
     expect(await signedRequestWorks(b, a)).toBe(true);
+  });
+
+  it("autobyteus-950 AC-015 unpairing a pair made before node keys removes this node's record and sends nothing", async () => {
+    const a = await makeNode("alpha"); const b = await makeNode("beta");
+    await fs.mkdir(path.dirname(a.file), { recursive: true });
+    await fs.writeFile(a.file, JSON.stringify({ peers: [{ nodeId: b.nodeId, name: "nas", address: b.address, addedAt: "2026-10-01T09:00:00.000Z" }] }));
+    const reached = vi.spyOn(network, "get");
+    await expect(a.pairing.unpair(b.nodeId)).resolves.toBeUndefined();
+    expect(reached).not.toHaveBeenCalled();
+    reached.mockRestore();
+    await expect(a.peers.list()).resolves.toEqual([]);
   });
 });
 

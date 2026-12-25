@@ -8,6 +8,7 @@ import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
+import { useRemoteCollaborationStore } from '~/stores/remoteCollaborationStore'
 
 /**
  * autobyteus-661 REQ-021 (extensions-ui-516 TR-012, TR-016): adding a node with its access code. The code is checked
@@ -39,7 +40,7 @@ describe('useAddWithAccessCode', () => {
     useAddWithAccessCode().add(text, { onStep: (step) => steps.push(step), ...options })
 
   it('adds the node at the code\'s address and exchanges the setup code inside; steps say what happens', async () => {
-    await expect(add(code(), { name: 'studio' })).resolves.toEqual({ ok: true, nodeId: NODE, name: 'studio' })
+    await expect(add(code(), { name: 'studio' })).resolves.toEqual({ ok: true, nodeId: NODE, name: 'studio', cameFromPaired: false })
     expect(h.probe).toHaveBeenCalledWith('http://192.168.2.31:8001')
     expect(nodeStore.addRemoteNode).toHaveBeenCalledWith({ name: 'studio', baseUrl: 'http://192.168.2.31:8001', nodeId: NODE })
     expect(access.connect).toHaveBeenCalledWith('remote-9', 'made-up-setup-code')
@@ -115,5 +116,44 @@ describe('useAddWithAccessCode', () => {
       expect(result).toEqual({ ok: false, field: 'code', message: text })
       expect(JSON.stringify(result)).not.toContain('fetch failed')
     }
+  })
+
+  describe('autobyteus-950 DS-004: a paired node stays in Paired nodes until it accepted the code', () => {
+    /** The node paired with this node and not listed: a row of Paired nodes. The entry is real in the store while it exists. */
+    const paired = () => {
+      useRemoteCollaborationStore().peers = [{ nodeId: NODE, name: 'studio', address: 'http://192.0.2.31:29695', machine: null, account: null, provider: null,
+        relation: 'teammate', computer: false, addedAt: 'x', paired: true }]
+      vi.mocked(nodeStore.addRemoteNode).mockImplementation(async (input) => {
+        const entry = { id: 'remote-9', name: input.name, baseUrl: input.baseUrl, nodeId: input.nodeId, nodeType: 'remote', createdAt: 'x', updatedAt: 'x' }
+        nodeStore.nodes.push(entry as never)
+        return entry as never
+      })
+      vi.mocked(nodeStore.removeRemoteNode).mockImplementation(async (id) => { nodeStore.nodes = nodeStore.nodes.filter((entry) => entry.id !== id); return null })
+    }
+    const entriesShown = () => useNodeListStore().rows.filter((row) => row.nodeId === NODE).map((row) => row.entryIds)
+
+    it('AC-009 AC-010 while the code is exchanged the row has no entry; accepted, it has one and the result says it came from Paired nodes', async () => {
+      paired()
+      let during: string[][] = []
+      access.connect = vi.fn(async () => { during = entriesShown(); return { ok: true, states: {} } }) as never
+      await expect(add(code(), { expectNodeId: NODE, expectName: 'studio' })).resolves.toEqual({ ok: true, nodeId: NODE, name: 'studio', cameFromPaired: true })
+      expect(during).toEqual([[]])
+      expect(entriesShown()).toEqual([['remote-9']])
+      expect(useNodeListStore().askAgain).toHaveBeenCalledWith(NODE)
+      // The composable does not announce the move: the calling form does (AC-011).
+      expect(useNodeListStore().arrivedKey).toBeNull()
+    })
+
+    it('AC-009 a refused code leaves the row where it is, with no entry left; an exchange that throws releases the node too', async () => {
+      paired()
+      access.connect = vi.fn(async () => ({ ok: false, code: 'NODE_SETUP_CODE_INVALID', message: 'x' })) as never
+      await expect(add(code())).resolves.toMatchObject({ ok: false, field: 'code' })
+      expect(nodeStore.nodes.some((entry) => entry.nodeId === NODE)).toBe(false)
+      expect(entriesShown()).toEqual([[]])
+      access.connect = vi.fn(async () => { throw new Error('the desktop failed') }) as never
+      await expect(add(code())).rejects.toThrow('the desktop failed')
+      // Released: the entry that stayed is shown again, and its row says what the node needs.
+      expect(entriesShown()).toEqual([['remote-9']])
+    })
   })
 })
