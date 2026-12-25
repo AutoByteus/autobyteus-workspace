@@ -76,3 +76,8 @@ MSP-72-1 observations (run 2):
  },
  "extensionOperations": 0
 }
+
+Run 3 (after the case gained the too-new extension, AC-004 (c) on the phone): MSP-72-1 alone, commit 101533ba23.
+  MSP-72-1 Pass; "needsNewer": title "Phone Newer needs Newer Thing", line "Newer Thing needs a newer AutoByteus on Apps Test Node. Update AutoByteus there first.", "links": 0.
+  The browser errors of the run are the known 401 answers for /favicon.ico.
+  The three API-11-MSP-72-1-*.png screenshots are from this run.

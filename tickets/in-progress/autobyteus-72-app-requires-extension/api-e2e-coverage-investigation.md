@@ -15,7 +15,7 @@
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` until the first result
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: `/code_reviewer`, CRR-001 Pass; source at `fa83edf982`, head `d93e3a7f34`, base `1ef51a4a18`
 - Prior Investigation Reviewed: `N/A`
@@ -159,12 +159,13 @@ Union, after reading the Test Impact Plan:
 | API-08 | UC-001, 002, 003, 005, 006; AC-002, 004, 005, 008, 009, 010; QR-002 | `Passed` | built server over HTTP | `Durable` | new `server/tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts` | no built-node proof of the routes, states and refusals |
 | API-09 | UC-007 | `Passed` | browser, built node | `Existing Test` | the seven probes above | a new request on the panel could break them |
 | API-10 | UC-002, 003, 004, 008; AC-003 to 007, 010 | `Passed` | browser, built node, desktop window | `Durable` | new `web/tests/e2e/app-config/application-required-extensions-probe.mjs` | the user's path has no durable case |
-| API-11 | UC-005; AC-008 | `Passed` | phone bundle, paired phone | `Durable` | new phone case `MSP-72-1` | TESTING.md requires it |
+| API-11 | UC-005; AC-008 | `Passed` | phone bundle, paired phone | `Durable` | new phone case `MSP-72-1` (the needs-newer wording, AC-004 (c), added in execution) | TESTING.md requires it |
 | API-12 | UC-002, 006, 008; AC-004 (b), 005, 006, 009 | `Passed` | published catalog, real Computer Engine, sample application | `Journey` | install the real engine on a test node, watch the page, the sample's Send and the link through not installed → installing → ready → off → removed | the implementer used a stand-in only; needs a live system, not suited to CI |
 | API-13 | build | `Passed` | fresh clone | `Temporary Probe` | SDK workflow `verify` steps; Linux x64 desktop build | build inputs changed |
 | API-14 | UC-002, 004, 008; AC-003, 004 (c, e), 006 | `Passed` | packaged desktop app, two nodes | `Journey` | isolated instance of the API-13 build; configuration page, panel, link; a second node's own window | real shell; not suited to CI |
 | API-15 | UC-002; AC-010 | `Passed` | released older node | `Journey` | that node's window in the new app; import of a package with the key | the upgrade order users really have |
 | API-16 | catalog, cycles, typecheck, secrets | `Passed` | repository | `Existing Test` | `check:test-catalog`, `check:module-cycles --ticket`, server typecheck, `check_secrets.sh` | my tests are new files |
+| API-17 | UC-001, 006; AC-011 | `Passed` | developer documentation | `Temporary Probe` | read the "Required extensions" section (added in execution) | AC-011 had no case |
 
 - Test progress log needed: `Yes`
 
@@ -183,7 +184,7 @@ Union, after reading the Test Impact Plan:
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
 | --- | --- | --- |
 | API-08 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts` | manifest, routes, states, phone and page access on a built node |
-| API-10 | `autobyteus-web/tests/e2e/app-config/application-required-extensions-probe.mjs` (+ `test:e2e:application-required-extensions`) | notice → Settings → back, which unit tests cannot drive |
+| API-10 | `autobyteus-web/tests/e2e/app-config/application-required-extensions-probe.mjs` (+ `test:e2e:application-required-extensions`; cases a to g, g added in execution) | notice → Settings → back, which unit tests cannot drive |
 | API-11 | `autobyteus-web/tests/e2e/phone/…` case `MSP-72-1` | phone behavior on the phone bundle |
 
 ## Durable Coverage To Update
@@ -206,7 +207,7 @@ None.
 ## Live Environment And Fixture Plan
 
 - Real Computer Engine: `/dev/kvm` readable by this user, QEMU present, 345 GB free. Node data root under
-  `/home/ryan-ai/hdd_drive/ab72/` (data root at most 69 bytes). One heavy run at a time.
+  `/var/tmp/ar72/` (SSD; planned on the HDD, moved because it was saturated; data root at most 69 bytes). One heavy run at a time.
 - Evidence: state per route, DOM and screenshots, node log excerpts; no credentials or pairing values.
 - Owned: processes, virtual machine, Xvnc, scratch folders; removed afterwards.
 
@@ -215,7 +216,7 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Follow-Up |
 | --- | --- | --- | --- | --- |
 | Real phone or iPad | emulation covers a text notice without links | negligible | `No` | none |
-| macOS and Windows desktop | not available; no platform-specific code changed | low: same renderer | `No` | release CI builds them |
+| macOS, Windows and Linux arm64 desktop; the workflows' publish steps | not available; no platform-specific code changed | low: same renderer | `No` | release CI builds them |
 | Live model run of the sample | the sample's agent is unchanged; only its Send guard is new | negligible | `No` | none |
 
 ## Ambiguities Or Reroute Triggers
