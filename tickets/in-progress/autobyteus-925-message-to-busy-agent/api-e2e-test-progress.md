@@ -77,3 +77,31 @@
 | 2026-12-24 17:13:35 | R2-R-07 | Completed | Pass | catalog, licensing, artifact hygiene, module cycles (same one review line) |
 | 2026-12-24 17:15:17 | R2-J-AB | Completed | Pass | as R2-J-AB-04-1 to -3 and R2-J-AB-05 |
 | 2026-12-24 17:15:17 | R2-TYPECHECK | Completed | Pass | narrower check of the two changed test files (load 30): 0 errors |
+| 2026-12-25 07:49:04 | R3-J3-CL-A | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CL-A.md |
+| 2026-12-25 07:49:04 | R3-J3-CL-B | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CL-B.md |
+| 2026-12-25 07:49:04 | R3-J3-CL-C | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CL-C.md |
+| 2026-12-25 07:49:04 | R3-J3-CX-A | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CX-A.md |
+| 2026-12-25 07:49:04 | R3-J3-CX-B | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CX-B.md |
+| 2026-12-25 07:49:04 | R3-J3-CX-C | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-CX-C.md |
+| 2026-12-25 07:49:04 | R3-J3-GK-A | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-GK-A.md |
+| 2026-12-25 07:49:04 | R3-J3-GK-B | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-GK-B.md |
+| 2026-12-25 07:49:04 | R3-J3-GK-C | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-GK-C.md |
+| 2026-12-25 07:49:04 | R3-J3-AB-A | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-AB-A.md |
+| 2026-12-25 07:49:04 | R3-J3-AB-B | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-AB-B.md |
+| 2026-12-25 07:49:04 | R3-J3-AB-C | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-AB-C.md |
+| 2026-12-25 07:49:04 | R3-J3-TEAM | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-TEAM.md |
+| 2026-12-25 07:49:04 | R3-J3-ORG | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-ORG.md |
+| 2026-12-25 07:49:04 | R3-J3-MENTION | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-MENTION.md |
+| 2026-12-25 07:49:04 | R3-J3-REFUSE | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-REFUSE.md |
+| 2026-12-25 07:49:04 | R3-J3-UC010 | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-UC010.md |
+| 2026-12-25 07:49:04 | R3-J3-PHONE | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-PHONE.md |
+| 2026-12-25 07:49:04 | R3-J3-LOSS | Completed | Pass | recorded after the fact; run time is in the case record: evidence/api-e2e/R3/R3-J3-LOSS.md |
+| 2026-12-25 07:49:04 | R3-J3-STOPQ-AGY | Completed | Fail | recorded after the fact; run time is in the case record: waiting message lost on Stop (evidence/api-e2e/R3/R3-J3-STOPQ-AGY.md) |
+| 2026-12-25 07:49:04 | R3-J3-STOPQ-DS | Completed | Pass | recorded after the fact; run time is in the case record: waiting message kept, run as next turn |
+| 2026-12-25 07:49:04 | R3-J3-STOPQ-NODE | Completed | Fail | same socket sequence on the ticket node and on base 3060fe3960: both lose it (R3-STOPQ-node-{ticket,base}.log) |
+| 2026-12-25 08:19:52 | SDD-18 | Completed | Pass | three-case run at load 16 |
+| 2026-12-25 08:19:52 | SDD-19 | Completed | Pass | same run |
+| 2026-12-25 08:19:52 | SDD-20 | Completed | Fail | both waiting messages lost on Stop (R3-SDD-18-19-20.log) |
+| 2026-12-25 08:19:52 | R3-GUARD | Completed | Pass | catalog, licensing, hygiene, module cycles (R3-GUARD.log); secrets after the commit |
+| 2026-12-25 08:19:52 | R3-SEND-DELIVERY-ALL | Started |  | the whole send-delivery probe with the three new cases |
+| 2026-12-25 08:27:16 | R3-SEND-DELIVERY-ALL | Completed | Fail | 19 Pass; SDD-20 Fail (the defect) |

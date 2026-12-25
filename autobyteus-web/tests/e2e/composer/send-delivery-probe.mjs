@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A message the user sends is never lost silently, in the real desktop renderer against a real node (autobyteus-540
-// REQ-001…REQ-004, AC-002…AC-004, QR-001).
+// REQ-001…REQ-004, AC-002…AC-004, QR-001), and the message box sends to a working run without stopping it
+// (autobyteus-925 REQ-011, AC-015).
 //
 // Stack (probe-owned, removed in `finally`): a built node (`autobyteus-server-ts/dist/app.js`) on a temp data root and HOME,
 // with the scripted Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`: `HOLD_TURN` keeps a turn running until it is
@@ -53,6 +54,11 @@
 //   SDD-11 (agent)  AC-003 (b), design residual  The message reached the node for a run a Stop took offline and the path
 //          dropped before the answer: the rebind's snapshot comes before the run is active (no input state), so text (b)
 //          and the text back; the node then runs the message and it shows once.
+//   SDD-18 (agent), SDD-19 (team)  autobyteus-925 AC-015, REQ-011: the run works (a held turn). Empty box: Stop, and Enter
+//          does nothing. Text typed: Send; Enter sends one message, the button a second; no Stop is sent, the box is empty
+//          after each, the run stays Running and each message shows once. The button with an empty box then sends one Stop.
+//   SDD-20 (agent)  autobyteus-925 REQ-008, UC-010: two messages wait for the held turn's end (this runtime reads them
+//          only then) and the user presses Stop: neither is lost; each stays in the conversation or comes back into the box.
 // Every notice is checked for run ids and internal words (`SESSION_NOT_READY`, stream, session, socket).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build`; Chrome.
@@ -335,9 +341,73 @@ try {
     return details;
   };
 
+  /**
+   * A held turn is running; the user sends two messages from the box, Enter for the first and the button for the second
+   * (autobyteus-925 AC-015). Returns the frame counter since before them and their markers.
+   */
+  const twoWhileWorking = async (target, id) => {
+    await dismiss();
+    await textarea().fill('');
+    await wake(id);
+    const since = Date.now();
+    await typeAndSend(`HOLD_TURN work-${id}`);
+    await held(since);
+    await sleep(1000);
+    const from = wire.log.length;
+    const up = (type) => wire.since(from).filter((f) => f.dir === 'up' && f.type === type && f.url === target.path).length;
+    const state = async () => {
+      const v = await view();
+      return { label: await label(), status: v.status, draft: v.draft, notice: v.notice, sends: up('SEND_MESSAGE'), stops: up('INTERRUPT_GENERATION') };
+    };
+
+    await textarea().focus();
+    await page.keyboard.press('Enter');
+    await sleep(1500);
+    const emptyEnter = await state();
+    assert(emptyEnter.label === STOP && emptyEnter.status === 'Running' && emptyEnter.sends === 0 && emptyEnter.stops === 0,
+      'empty box: Stop; Enter sends nothing and stops nothing', emptyEnter);
+
+    const first = `first-${id}-${tag}`; const second = `second-${id}-${tag}`;
+    const typed = async (text) => {
+      await textarea().pressSequentially(text);
+      await until('the button is Send', async () => (await label()) === SEND && primary().isEnabled(), 10_000);
+    };
+    const sent = (count) => until(`message ${count} sent, the box empty`, async () => up('SEND_MESSAGE') === count && (await view()).draft === '' && (await label()) === STOP, 10_000);
+    await typed(`PLAIN ${first}`);
+    await page.keyboard.press('Enter');
+    await sent(1);
+    await typed(`PLAIN ${second}`);
+    await primary().click();
+    await sent(2);
+    await sleep(2000);
+    return { from, up, state, first, second, emptyEnter };
+  };
+  /** The user's Stop: the button with the empty box. */
+  const pressStop = async (up) => {
+    await primary().click();
+    await until('one Stop sent, the run no longer working', async () => up('INTERRUPT_GENERATION') === 1 && ![STOP, STOPPING].includes(await label()), 30_000);
+  };
+  const sendWhileWorking = async (target, id) => {
+    const { from, up, state, first, second, emptyEnter } = await twoWhileWorking(target, id);
+    const working = { ...(await state()), shown: [(await view(first)).count, (await view(second)).count] };
+    // A standalone agent's stream answers each message; a Team's answers only a refusal (an ERROR).
+    const answers = wire.since(from).filter((f) => f.dir === 'node' && f.type === 'AGENT_COMMAND_ACK' && f.url === target.path)
+      .map((f) => ({ state: f.state, code: f.code }));
+    const errors = wire.since(from).filter((f) => f.dir === 'down' && f.type === 'ERROR' && f.url === target.path).map((f) => f.code);
+    await shot(`${id}-two-messages-while-working`);
+    assert(working.label === STOP && working.status === 'Running' && working.stops === 0 && !working.notice,
+      'the run keeps working: Stop, Running, no Stop sent, no notice', { working, answers });
+    assert(working.shown[0] === 1 && working.shown[1] === 1, 'each message shows once', { working, answers });
+    assert(!errors.length && answers.every((a) => !a.code) && (target.kind === 'team' || answers.length === 2),
+      'the node took both messages', { working, answers, errors });
+    await pressStop(up);
+    await stopRun();
+    return { emptyEnter, working, answers };
+  };
+
   for (const kind of ['agent', 'team']) {
     const target = targets[kind];
-    const ids = kind === 'agent' ? ['SDD-01', 'SDD-03', 'SDD-04', 'SDD-05', 'SDD-06', 'SDD-13', 'SDD-07', 'SDD-10', 'SDD-11'] : ['SDD-02', 'SDD-08', 'SDD-12', 'SDD-09', 'SDD-14', 'SDD-15', 'SDD-16', 'SDD-17'];
+    const ids = kind === 'agent' ? ['SDD-01', 'SDD-03', 'SDD-04', 'SDD-05', 'SDD-06', 'SDD-13', 'SDD-07', 'SDD-10', 'SDD-11', 'SDD-18', 'SDD-20'] : ['SDD-02', 'SDD-08', 'SDD-12', 'SDD-09', 'SDD-14', 'SDD-15', 'SDD-16', 'SDD-17', 'SDD-19'];
     if (selected && !ids.some((id) => selected.has(id))) continue;
     await open(target);
     // The first message starts the run's runtime.
@@ -558,6 +628,22 @@ try {
         assert(v.count === 1, 'the node had the message: it shows once (with (b), after its draft came back: design risk)', details);
         return details;
       });
+
+      await runCase('SDD-18', () => sendWhileWorking(target, 'SDD-18'));
+
+      await runCase('SDD-20', async () => {
+        const { from, up, state, first, second } = await twoWhileWorking(target, 'SDD-20');
+        await pressStop(up);
+        await sleep(8000);
+        const after = { ...(await state()), shown: [(await view(first)).count, (await view(second)).count] };
+        const errors = wire.since(from).filter((f) => f.dir === 'down' && f.type === 'ERROR' && f.url === target.path).map((f) => `${f.code}: ${f.message}`);
+        await shot('SDD-20-after-stop');
+        const details = { after, errors };
+        await stopRun();
+        assert([first, second].every((marker, i) => after.shown[i] >= 1 || String(after.draft).includes(marker)),
+          'neither waiting message is lost: each stays in the conversation or comes back into the box', details);
+        return details;
+      });
     } else {
       await runCase('SDD-08', async () => {
         const marker = `team-lost-${tag}`;
@@ -768,6 +854,13 @@ try {
         } finally {
           await page.unroute(graphql, handler);
         }
+      });
+
+      await runCase('SDD-19', async () => {
+        // The cases before may leave the other member focused; the probe's Team target is its coordinator.
+        const lead = page.locator(`[data-test="workspace-team-member-${target.teamRunId}-/lead"]`).first();
+        if ((await lead.getAttribute('aria-current').catch(() => null)) !== 'true') { await lead.click(); await sleep(1_500); }
+        return sendWhileWorking(target, 'SDD-19');
       });
     }
   }

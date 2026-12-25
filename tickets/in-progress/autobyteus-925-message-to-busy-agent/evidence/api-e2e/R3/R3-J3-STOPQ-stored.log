@@ -1,0 +1,15 @@
+# Stored traces of the Stop-with-a-waiting-message runs
+# Command: python3 -I (lists, for every run of the instance that was given './job.sh 100', its runtime and stored user and assistant rows)
+# Commit: d1b4e0f508   Environment: isolated app iso-54823-953d   Date: 2026-12-25T07:43:56Z
+# Look for: whether the waiting message ('What is 17 + 25?') was stored at all (antigravity_cli), and in which turn (deepseek_harness).
+
+== box_engineer_8806630c173d44ad97966af1267ad806 runtime deepseek_harness
+  turn …9b72abbebf seq 1 user      Run this command in the foreground and wait for it: `./job.sh 100` When it ends, tell me its last line.
+  turn …9b72abbebf seq 2 assistant I'll run that command now and wait for it to finish.
+  turn …136fa2529b seq 1 user      What is 17 + 25? Answer now. Your command stays valid.
+  turn …136fa2529b seq 3 assistant 42. (The `./job.sh 100` run was aborted, so it has no last line yet — tell me when to rerun it.)
+  rows that hold "What is 17 + 25": 1
+
+== box_engineer_f277af0208764585b5695a3228fbc09a runtime antigravity_cli
+  turn …2753f21452 seq 1 user      Run this command in the foreground and wait for it: `./job.sh 100` When it ends, tell me its last line.
+  rows that hold "What is 17 + 25": 0

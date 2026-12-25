@@ -1,0 +1,35 @@
+# Repository guards, autobyteus-925 API/E2E round 3
+# Commit: d1b4e0f508 plus this round's uncommitted files
+# Environment: macOS arm64
+# Date: 2026-12-25T07:51:32Z
+# Commands: pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket
+# Look for: each command's last line and exit code
+
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3727 test files in 65 groups, 717 folder lines; OK
+exit 0
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10268
+exit 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129966
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+$ pnpm check:module-cycles --ticket
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:3 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts:21 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

@@ -3,22 +3,27 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 2; code review pass (`CRR-003`) after `IR-003`, and the Solution Designer's evidence decision
-  `DEC-011` (`SR-009`)
-- Prior round reviewed: 1 (`API-REV-001`, `Fail`)
+- Round and trigger: 3; source review pass of the message box (`CRR-004`, `IR-004`, `UC-016`)
+- Prior round reviewed: 2 (`API-REV-002`, `Blocked` on `DEC-009`; Ryan has since decided it)
 - Base merged since the prior round: `No`
 - Deviations from the investigation's plan, and why:
-  - Round 2: `BAM-03P` (round 1's two race probes) rerun, added during the round.
-  - Round 2: `TYPECHECK` ran over the two changed test files, not the whole server gate, because the machine's load was
-    30 (other agents' runs).
-  - Round 1 (still true): `G-05` added; `J-CL-01` (sending from the message box) could not be done (`DEC-009`), so every
-    journey sends the user's second message over the app's own WebSocket; `J-GK-C` added; `J-CX-03` repeats `J-CX-02`
-    at `medium`; `J-AB-04` repeats `J-AB-03` with a second model; `L-02`, `L-04` split by outcome; `L-03` is the run of
-    `G-01`.
+  - Round 3: `J3-STOPQ`, `SDD-20` and `J3-STOPQ-NODE` were added during the run: the first run of `SDD-18` lost both
+    queued messages on Stop. `J3-STOPQ-NODE` ran before its row was written.
+  - Round 3: the group pick was not independent (the handoff's Test Impact Plan was opened first). The progress rows of
+    the journeys were written after the runs, from the case records.
+  - Round 3, order of steps inside a journey: on Claude and Grok the "Enter on an empty box does nothing" step ran after
+    both sends, on Codex before message 1; Codex got the picture first and was asked for the last line afterwards,
+    because it does not wake when a command ends.
+  - Round 3: first attempts that failed on a mistake of my own script are kept in `evidence/api-e2e/R3/superseded/`
+    (what each got wrong is in `API-REV-003`); none was a product failure.
+  - Round 2: `BAM-03P` (round 1's two race probes) rerun, added during the round; `TYPECHECK` ran over the two changed
+    test files only, because the machine's load was 30.
+  - Round 1: `G-05` added; `J-CL-01` could not be done then; `J-GK-C` added; `J-CX-03` repeats `J-CX-02` at `medium`;
+    `J-AB-04` repeats `J-AB-03` with a second model; `L-02`, `L-04` split by outcome; `L-03` is the run of `G-01`.
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/api-e2e/`
-  (round 2 files start with `R2-`)
+  (round 2 files start with `R2-`, round 3 files are in `R3/`)
 
 ## Routing Classification
 
@@ -26,13 +31,14 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: `Required` once the round can pass; not requested while it is `Blocked`
+- Proportional test-code review decision: `Required` once the round passes; not requested on this `Fail`
 
 ## Tested Builds And Environments
 
 Round 1 tested product code `9d872a16cd` (commit `3d220edb44`). `IR-003` changed two native files (last product commit
 `c59a10fcf9`); round 2 tested `a95655a730` and `5ae44b9ac7`, which differ in documents only. No product file changed
-during either round.
+during either round. Round 3 tested `d1b4e0f508` (last product commit `e9437ab056`, `autobyteus-web` only; no `src`
+file of `autobyteus-server-ts` or `autobyteus-ts` changed since `c59a10fcf9`, so their runtime results stand).
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
@@ -41,6 +47,10 @@ during either round.
 | ENV-3 | `3d220edb44` | same | Isolated desktop app built from the worktree (instance `iso-51747-2df7`): Claude `claude-sonnet-5-6`; Codex `gpt-6.1-terra`; Grok 4.7 (CLI 2.0.25); AutoByteus `gpt-5.4-mini` and `gpt-6.1-terra` | Own data and ports; provider keys for AutoByteus from the test vault's sharing node |
 | ENV-4 | `a95655a730`, `5ae44b9ac7` plus round 2's two test files | same | Server built from the worktree (`R2-BUILD.log`); Grok 2.0.25 and 1.0.116 | `env -i`, temporary HOME, scripted or local models; `R2-L-02` real HOME |
 | ENV-5 | `a95655a730` build | same | Isolated desktop app built from the worktree (instance `iso-57670-62f4`): AutoByteus `gpt-6.1-terra` `medium`; headless Chrome 390x844 through Phone Access | Own data and ports; provider key from the test vault's sharing node |
+| ENV-6 | `d1b4e0f508` | same | Isolated desktop app built from the worktree (instance `iso-49185-ae6f`): Claude Code 2.1.357 `sonnet`; codex-cli 0.180.0 `gpt-6.1-terra` `medium`; Grok 2.0.25 `grok-4.7`; AutoByteus `gpt-6.1-terra` `medium`; Antigravity CLI 1.6.4 `gemini-4-carbon-high`; phone size: headless Chrome 390x844 with touch through Phone Access | Own data and ports; provider keys from the test vault's sharing node; input typed and clicked through the window |
+| ENV-7 | `d1b4e0f508` | same | A second isolated app from the same build (instance `iso-54823-953d`): Antigravity; DeepSeek Harness `deepseek-v4-flash` | Same |
+| ENV-8 | `d1b4e0f508` and base `3060fe3960` | same | Server built from each checkout (the base in a temporary worktree, removed); scripted Antigravity CLI | Temporary data root and HOME; no model, no keys |
+| ENV-9 | `d1b4e0f508` plus the three new probe cases | same | `send-delivery-probe.mjs`: built node, `nuxt dev`, headless Chrome, scripted Antigravity CLI | No model, no keys |
 
 ## Cases
 
@@ -94,7 +104,7 @@ Evidence paths are inside the evidence folder.
 | L-04 | Preserved | Claude live suites: self-turn input, interrupt-resume, background task | each with `RUN_CLAUDE_E2E=1` | ENV-2 | Pass | `L-live-suites.log` | "9 passed (9)", "9 passed (9)", "12 passed (12)" | |
 | L-04b | Preserved | `claude-team-member-background-task.e2e.test.ts` | same | ENV-2 | Fail | `L-live-suites.log` | time-out waiting for member frames | Out of scope: broken on the base, `FU-007` |
 | L-04c | Preserved | `claude-agent-streaming-session-lifecycle.e2e.test.ts` | same | ENV-2 | Not Tested | `L-live-suites.log` | "1 skipped" | The vault's Anthropic key is over its limit until 2027-01-01 |
-| J-CL-01 | UC-001; AC-001 (the user's send) | App, Claude: type while the command runs and press Enter | Chat view | ENV-3 | Not Tested | `J-CL/J-CL-composer-while-running.md`, `J-CL/J-CL-composer-running-only-stop.png`, `J-CL/J-CL-composer-enter-stopped-run.png` | only a Stop button while Running; Enter stopped the run and the command, the text stayed in the box | No way to send from the box while the agent works. Requirement gap, `DEC-009` open (Solution Designer) |
+| J-CL-01 | UC-001; AC-001 (the user's send) | App, Claude: type while the command runs and press Enter | Chat view | ENV-3 | Not Tested | `J-CL/J-CL-composer-while-running.md`, `J-CL/J-CL-composer-running-only-stop.png`, `J-CL/J-CL-composer-enter-stopped-run.png` | only a Stop button while Running; Enter stopped the run and the command, the text stayed in the box | Round 1: no way to send from the box (`DEC-009`). Done in round 3 by `J3-CL-A` |
 | J-CL-02 | AC-001, 004, 011 | App, Claude | 150 s command; message 10 s or more in | ENV-3 | Pass | `J-CL/J-CL-02-answer-while-command-runs.md`, `-answer.png`, `-card-result.png`, `-panel-running.png` | message 14:45:05.764, moved 14:45:08.921, answer 14:45:10.257, same turn; ALL-DONE-CL2 14:47:09; `startedAt 2026-12-24T14:44:31.558Z` | Message over the app's own connection |
 | J-CL-03 | AC-002 | App, Claude: a second chat sends with `send_message_to` | as AC-001 | ENV-3 | Pass | `J-CL/J-CL-03-message-from-agent.md`, `-chat.png` | moved after 3.3 s, answer 5.0 s, same turn; command ran on | |
 | J-CL-04 | AC-003, 011 (phone) | App, Claude; phone-size page through Phone Access | "count to 5, not 300" | ENV-3 | Pass | `J-CL/J-CL-04-input-changed.md`, `-chat.png`, `-phone-activity.png`, `-phone-probe.md` | TaskStop 14:51:47.566, count-to-5 ran, one turn, no process left; phone "Started 02:50 PM" (real start 14:50:52) | Phone page at a private origin that the test browser forwards to the node, as the repo's phone probe does |
@@ -115,71 +125,92 @@ Evidence paths are inside the evidence folder.
 | J-AB-03 | AC-003 | App, AutoByteus `gpt-5.4-mini` | "count to 5, not 300" | ENV-3 | Fail | `J-AB/J-AB-03-input-changed-mini.md` | the model ran count-to-5 beside the old command and did not stop it | Model behaviour: the note offered `kill -- -20416` and said not to start a command using the same files. `J-AB-04` |
 | J-AB-04 | AC-003; **REQ-005** | App, AutoByteus `gpt-6.1-terra` `medium`, 3 runs | 300 s command; 65 s after it starts, "count to 5, not 300" | ENV-5 | **Pass** | `R2-J-AB/J-AB-04-input-changed.md`, `R2-J-AB/J-AB-04-run3-chat.png` | each run: one turn, `platform notices: 0`, `backgroundTasksEnded` in the stop call\'s result, `ALL-DONE-AB4Rn`, no process left; run 3 stops and reruns in one call | Round 1: `Fail`, a second turn (`J-AB/J-AB-04-input-changed-second-turn.md`) |
 | J-AB-05 | UC-014; AC-011 | App, AutoByteus: phone-size Activity page through Phone Access | open the Activity page of `J-AB-04` run 3 | ENV-5 | Pass | `R2-J-AB/J-AB-05-phone-activity.md`, `-phone-activity.png` | "Stopped", "signal SIGTERM", "Started 05:07 PM": real start 17:07:55, moved 17:09:03 | The open part of `AC-011` |
+| R3-R-01 to 04 | All | Implementer's web suite, typechecks and probes (`IMP-28` to `IMP-35`); all round 1 and 2 runtime results | Reused | ENV-9 and earlier | Pass | `implementation-handoff.md` | | Web checks ran at `86e523ce7b`, documents only since. One known red in the web suite, `FU-015` |
+| J3-CL-A | UC-016, UC-001; AC-001, 004, 015; REQ-011 | App, Claude, message box | `probes/api-box-journeys.mjs a claude`: 150 s command; Enter, then picture and button; empty box | ENV-6 | **Pass** | `R3/R3-J3-CL-A.md`, `-1-` to `-4-*.png` | 18 of 18; answer 5.2 s after Enter, same turn, command running; `JOB FINISHED 150` | |
+| J3-CX-A | same | App, Codex, message box | `... a codex` | ENV-6 | **Pass** | `R3/R3-J3-CX-A.md`, `.png` | 19 of 19; answers 2.0 s and 3.2 s after the sends; full output asked afterwards | |
+| J3-GK-A | same | App, Grok 2, message box | `... a grok` | ENV-6 | **Pass** | `R3/R3-J3-GK-A.md`, `.png` | 18 of 18; command moved 3.1 s after Enter; answer 16.6 s after Enter | Grok made its own tool calls before it answered |
+| J3-AB-A | same | App, AutoByteus, message box | `... a autobyteus` | ENV-6 | **Pass** | `R3/R3-J3-AB-A.md`, `.png` | 19 of 19; answer 7.4 s after Enter | |
+| J3-CL-B, -CX-B, -GK-B, -AB-B | UC-005, UC-016; AC-003, 015 | App, four runtimes, message box | `... b <runtime>`: 300 s command; "count to 5" with Enter | ENV-6 | **Pass** | `R3/R3-J3-{CL,CX,GK,AB}-B.md`, `-end.png` | each 7 of 7; first command's processes gone 4.5, 2.6, 9.7, 5.7 s after Enter; `JOB FINISHED 5`; no Stop, one turn | Grok's first run: 15.0 s (superseded for a counting mistake of mine) |
+| J3-CL-C, -CX-C, -GK-C, -AB-C | UC-016; AC-015; REQ-011, 008 | App, four runtimes | `... c <runtime>`: draft, delete, empty Enter, Stop, type and Enter during "Stopping…" | ENV-6 | **Pass** | `R3/R3-J3-{CL,CX,GK,AB}-C.md`, `-stopped.png` | Claude, Grok, AutoByteus 6 of 6, Codex 5 of 5; one Stop; no send during "Stopping…", text stays | On Codex the command goes on after Stop (`FU-016`) |
+| J3-TEAM | UC-016; AC-015 | App, AutoByteus Team member | `... team`: Enter, then button, 1 s apart; Stop | ENV-6 | **Pass** | `R3/R3-J3-TEAM.md`, `.png` | 13 of 13; both answered in the running turn | |
+| J3-ORG | UC-016; AC-015 | App, AutoByteus Org member | `... org` | ENV-6 | **Pass** | `R3/R3-J3-ORG.md`, `.png` | 13 of 13 | |
+| J3-PHONE | UC-016; AC-015; REQ-011 | Phone-size page, AutoByteus | `... phone` | ENV-6 | **Pass** | `R3/R3-J3-PHONE.md`, `.png` | 9 of 9; taps and Enter | Browser at phone size, not a device |
+| J3-LOSS | UC-016; AC-015 boundary | Same page, link to the node cut | `... phone` | ENV-6 | **Pass** | `R3/R3-J3-LOSS.md`, `R3-J3-LOSS-1-not-delivered.png`, `-2-*.png` | 12 of 12; "Your message was not sent: not connected to the node…", text back, Send, command running; sent again after reconnect | |
+| J3-REFUSE | UC-016; AC-015 boundary | App, AutoByteus: nine mentions, the node's limit is eight | `... refuse` | ENV-6 | **Pass** | `R3/R3-J3-REFUSE.md`, `R3-J3-REFUSE-1-refused.png`, `-2-*.png` | 10 of 10; `COLLABORATOR_MENTION_INVALID`, message and errors shown, agent Running, command running, next message answered | Two error rows, one above and one below the message (known) |
+| J3-MENTION | UC-016; REQ-011 | App, AutoByteus: one mention to a working run | `... mention` | ENV-6 | **Pass** | `R3/R3-J3-MENTION.md`, `-sent.png` | 4 of 4; accepted, answered in the running turn | |
+| J3-UC010 | UC-010, UC-016; AC-012 | App, real Antigravity | `... queued` | ENV-6 | **Pass** | `R3/R3-J3-UC010.md`, `.png` | 6 of 6; "Queued", delivered after the turn | |
+| J3-STOPQ-DS | UC-009, 010, 016; REQ-010, 008 | App, DeepSeek Harness: queued message, then Stop | `... stopq deepseek` | ENV-7 | **Pass** | `R3/R3-J3-STOPQ-DS.md`, `.png`, `R3-J3-STOPQ-stored.log` | 5 of 5; the message runs as the next turn | |
+| J3-STOPQ-AGY | UC-009, 010, 016; **REQ-010**, REQ-008 | App, real Antigravity: queued message, then Stop | `... stopq antigravity` | ENV-7 | **Fail** | `R3/R3-J3-STOPQ-AGY.md`, `R3-J3-STOPQ-AGY-1-queued.png`, `-2-after-stop.png`, `R3-J3-STOPQ-stored.log` | the message leaves the conversation, the box is empty, nothing is stored; `AGENT_RUN_NOT_ACCEPTING_INPUT` | See Preliminary Classification |
+| J3-STOPQ-NODE | UC-009, 010; REQ-010 | Built node of this commit and of the base; same socket messages | `node probes/api-stop-queued-node.mjs <repo dir>` | ENV-8 | **Fail** (both) | `R3/R3-STOPQ-node-ticket.log`, `R3-STOPQ-node-base.log` | "RESULT waiting message LOST" in both | The node's loss is older than this ticket |
+| SDD-18 | UC-016; AC-015, REQ-011 (standalone agent) | Built node, scripted Antigravity CLI, desktop renderer | `test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20`, then the whole probe | ENV-9 | **Pass** | `R3/R3-SDD-18-19-20.log`, `R3-SDD-18.png` | two sends, 0 Stops, each message shown once, both accepted; empty box: Enter sends nothing | |
+| SDD-19 | UC-016; AC-015 (Team member) | Same | same run | ENV-9 | **Pass** | `R3/R3-SDD-18-19-20.log`, `R3-SDD-19.png` | two sends, 0 Stops, each shown once | |
+| SDD-20 | UC-009, 010, 016; **REQ-010**, REQ-008 | Same: two messages waiting, then Stop | same run | ENV-9 | **Fail** | `R3/R3-SDD-18-19-20.log`, `R3-SDD-20-after-stop.png` | `"shown": [0, 0]`, box empty, two `AGENT_RUN_NOT_ACCEPTING_INPUT` | Stays red until the loss is fixed or the owner changes the expected behavior |
+| SDD-01 to 17 | autobyteus-540 and 541 send delivery | The cases that were in the probe before I added to it | the whole probe | ENV-9 | **Pass** | `R3/R3-send-delivery-all.log` | 17 of 17; with `SDD-18` and `19`, 19 `Pass` and only `SDD-20` `Fail` | |
+| R3-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `scripts/check_secrets.sh origin/personal..HEAD` | ENV-9 | Pass | `R3/R3-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | |
 
 ## Acceptance-Criteria Proof
 
-"The user's send" means typing into the app's message box while the agent works. The app cannot do that today
-(`J-CL-01`, `DEC-009` open with Ryan). `DEC-011`: the same message over the app's own connection, in the real app, proves
-what the agent does with it; the send from the box stays required and `Not Proven`, and is not an accepted risk.
+"Box" is the app's own message box. Since round 3 the user's send is proven through it.
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | BAM-01, BCM-01, G-01, J-CL-02, J-CX-01, J-GK-01, J-AB-01 | **Not Proven** (the send from the message box only) | What the agent does with the message is proven on all four runtimes (`DEC-011`). Not provable until the box can send (`DEC-009`). Codex: the command ran to its end, but its card never shows the output (`FU-011`) |
+| AC-001 | Yes | J3-CL-A, J3-CX-A, J3-GK-A, J3-AB-A; BAM-01, BCM-01, G-01, J-CL-02, J-CX-01, J-GK-01, J-AB-01 | Proven | On Grok the answer came 16.6 s after Enter ("about 15 s"): the command was moved after 3.1 s and the model made its own tool calls first. On Codex the card of the command stays `executing` (`FU-011`) |
 | AC-002 | Yes | BAM-02, L-01, J-CL-03, J-CX-03, J-GK-02, J-AB-02 | Proven | Codex at `low` effort once did not answer (`J-CX-02`, `FU-009`) |
-| AC-003 | Yes | BCM-03, J-CL-04, J-CX-04, J-GK-03, J-AB-04, BAM-03 | **Not Proven** (the send from the message box only) | What the agent does is proven on all four runtimes (`DEC-011`): it stops the first command and runs the adjusted one, on AutoByteus now in one turn (`gpt-6.1-terra`; `gpt-5.4-mini` did not stop the old command in round 1, `J-AB-03`) |
-| AC-004 | Yes | BAM-01, BCM-01, G-01, J-CL-02, J-GK-01, J-AB-01 | Proven | |
-| AC-005 | Yes | BAM-04, BCM-04, G-05; R-02 (`unread-message-watch.test.ts`, controlled clock, the timer all three share) | Proven | |
+| AC-003 | Yes | J3-CL-B, J3-CX-B, J3-GK-B, J3-AB-B; BCM-03, BAM-03, J-CL-04, J-CX-04, J-GK-03, J-AB-04 | Proven | `gpt-5.4-mini` did not stop the old command in round 1 (`J-AB-03`) |
+| AC-004 | Yes | J3-CL-A, J3-GK-A, J3-AB-A; BAM-01, BCM-01, G-01, J-CL-02, J-GK-01, J-AB-01 | Proven | |
+| AC-005 | Yes | BAM-04, BCM-04, G-05; R-02 | Proven | |
 | AC-006 | Yes | BAM-05, BCM-02, J-CL-05 | Proven | |
 | AC-007 | Yes | G-01, J-GK-04 | Proven | |
-| AC-008 | Yes | BAM-06, BCM-02, G-01; R-02 (hand-over to the next turn) | Proven | The Grok live model answered only the last of two joined messages (`L-02`) |
-| AC-009 | Yes | R-02 (replay of recorded frames), G-01, J-GK-05 | Proven | |
+| AC-008 | Yes | BAM-06, BCM-02, G-01; R-02 | Proven | The Grok live model answered only the last of two joined messages (`L-02`) |
+| AC-009 | Yes | R-02, G-01, J-GK-05 | Proven | |
 | AC-010 | Yes | BAM-07, BCM-05, G-02, J-GK-06 | Proven | |
-| AC-011 | No (REQ-009 is `Should`) | J-CL-02, J-CL-04, J-GK-01, J-AB-01, J-AB-05 | Proven | Claude: card, panel, start time, phone page. Grok: card. AutoByteus: card, panel, recorded real start, phone page |
-| AC-012 | Yes | G-01 (Grok 1.x real CLI), R-02 (`/compact` on Grok 2; input held while a turn runs), E-02 (Antigravity, DeepSeek), R-06 | Proven | Live Antigravity was not run |
+| AC-011 | No (REQ-009 is `Should`) | J-CL-02, J-CL-04, J-GK-01, J-AB-01, J-AB-05 | Proven | |
+| AC-012 | Yes | G-01, R-02, E-02, R-06, J3-UC010 (real Antigravity) | Proven | Delivery after the turn. What Stop does to a waiting message is the row below |
 | AC-013 | Yes | BAM-08, BCM-06, G-02 | Proven | |
 | AC-014 | No | D-01 | Proven | |
-| AC-015 | — | — | N/A | `Proposed`, waits for `DEC-009`; not part of the approved basis |
+| AC-015 | Yes | J3-*-A, J3-*-C, J3-TEAM, J3-ORG, J3-PHONE, J3-LOSS, J3-REFUSE; SDD-18, SDD-19 | Proven | The refusal used is the mention limit; a refusal because a Task is closing cannot be sent by hand |
+| REQ-010, "never lost" (`UC-010`; no AC covers Stop) | Yes | J3-STOPQ-AGY, J3-STOPQ-NODE, SDD-20 | **Fail** | On Antigravity a message that waits for the turn's end is lost when the user presses Stop |
 
 ## Validation Confidence Scorecard (Mandatory)
 
+Round 3.
+
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 50% | 50% | AC proof above | The user's send from the message box (part of AC-001, AC-003) cannot be done. Everything else is proven | Ryan's answer to `DEC-009` |
-| Changed-boundary execution directness | 90% | 95% | BAM, BCM, G, J | Only negligible | — |
-| Cross-boundary integration realism and mock gap | 75% | 90% | J and L with real models; BCM and G with real CLIs; J-AB-04 three times | Few runs per real model; how a model reacts to the note varies (`J-AB-03`, `J-CX-02`) | More real-model runs |
-| Environment, configuration, identity, and fixture fidelity | 85% | 90% | Source builds of the app | macOS only; not a packaged release; WSL not run | A WSL machine |
-| Failure, edge-case, lifecycle, and recovery evidence | 95% | 95% | BAM-03, 03P, 03Q, 07, 10; BCM-05, 07, 08; G-02, 03P, 04, 05; J-AB-04 | Accepted limits only: a stop that does not name the process group leaves the end to a notice; a command that ignores the signal stays listed as running | — |
-| User-surface, browser, and desktop-shell confidence | 40% | 75% | J cases, J-AB-05 | No send from the message box; the Codex card stays `executing` (`FU-011`) | `DEC-009` |
-| Durable regression coverage quality and relevance | 90% | 95% | New AutoByteus and Claude suites; Grok versions suite 59 of 59 | `LT90` not run with its live model | When the key limit resets |
+| Requirement and acceptance-criteria proof | 50% | 50% | AC proof above | All AC are proven; REQ-010 "never lost" fails on Antigravity at Stop | The fix, then `J3-STOPQ-AGY` and `SDD-20` again |
+| Changed-boundary execution directness | 90% | 95% | J3 journeys through the real box in the built app; SDD-18, 19 | Only negligible | - |
+| Cross-boundary integration realism and mock gap | 75% | 90% | Real models on six runtimes; base comparison | One run per journey and runtime | More runs |
+| Environment, configuration, identity, and fixture fidelity | 85% | 90% | Source build of the app; real CLIs | macOS only; not a packaged release; phone size is a browser | A device; a WSL machine |
+| Failure, edge-case, lifecycle, and recovery evidence | 50% | 50% | J3-C, J3-LOSS, J3-REFUSE pass; J3-STOPQ-AGY, SDD-20 fail | The lost message. Peer-node runs not tried from the box (`FU-014`) | The fix |
+| User-surface, browser, and desktop-shell confidence | 75% | 75% | J3 journeys, desktop and phone size | A typed message disappears on one runtime at Stop; the Codex card stays `executing` (`FU-011`) | The fix |
+| Durable regression coverage quality and relevance | 90% | 95% | SDD-18, 19, 20; round 1 and 2 suites | `SDD-20` stays red until the fix; `LT90` not run with its live model | The fix; the key limit's reset |
 
-- Overall post-repository confidence: 75%
-- Overall final confidence: 84%
+- Overall post-repository confidence: 74%
+- Overall final confidence: 78%
 - Calculation method: simple average of the seven categories
-- Every critical acceptance criterion directly proven: `No` (AC-001, AC-003: the send from the message box)
-- Any final applicable category below `90%`: `Yes`: requirement proof, user surface; both only for the message box
+- Every critical acceptance criterion directly proven: `Yes`; one Must requirement (REQ-010) fails
+- Any final applicable category below `90%`: `Yes`: requirement proof, failure evidence, user surface
 - Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: the message box (`DEC-009`).
+- Confidence-limiting residual risks: the lost message.
 
 ## Broader Validation Decision (Mandatory)
 
-- Decision: `Required` (done; round 2 repeated the parts `IR-003` touches)
-- Execution mode: `Project Desktop Validation` (isolated app), `Live API` (live suites), phone-size `Browser` page
-- Confidence gap or residual risk it addresses, and the expected gain: the in-app criteria, real models' reaction to
-  the note, and what the user sees.
-- Browser validation needed, and why or why not: only for the phone's Activity page (AC-011).
+- Decision: `Required` (done)
+- Execution mode: `Project Desktop Validation` (isolated app), phone-size `Browser` page, built-node probes
+- Confidence gap or residual risk it addresses, and the expected gain: the durable probe runs a scripted CLI; the box
+  against real runtimes, run kinds and the phone needed the app.
+- Browser validation needed, and why or why not: only for the phone-size page.
 - If `Not Required`: `N/A`
 - If `Blocked`: `N/A`
 
 ## Desktop Application Validation
 
-- Approach executed, and any deviation from the investigation's plan: one isolated instance built from the worktree,
-  driven over its own CDP port, four runtimes. The user's message went over the app's own WebSocket, not the message
-  box (`DEC-009`).
-- Round 2: a second isolated instance built from the worktree for `J-AB-04` and `J-AB-05`.
-- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: `J-*`; no shell
+- Approach executed, and any deviation from the investigation's plan: isolated instances built from the worktree, driven
+  over their own CDP port with typed keys and clicks. Round 3: `iso-49185-ae6f` and `iso-54823-953d`.
+- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: `J-*`, `J3-*`; no shell
   behavior changed.
-- Effect on any already-running desktop application: `None`. I used my own instance only.
-- Behavior not directly proven and its confidence consequence: the user's send from the message box.
+- Effect on any already-running desktop application: `None`. I used my own instances only.
+- Behavior not directly proven and its confidence consequence: a send from the box to a run on another node.
 
 ## Persisted-Data Transition Checks
 
@@ -197,33 +228,35 @@ what the agent does with it; the send from the box stays required and `Not Prove
 ## Durable Coverage Changed In The Codebase
 
 - Repository-resident durable coverage added, updated, or removed this round: `Yes`
-- Commits: round 1 `8b759795cb`, `53ca4096da`; round 2 `fb3e8c34fd`. Paths under `autobyteus-server-ts/tests/`.
+- Commits: round 1 `8b759795cb`, `53ca4096da`; round 2 `fb3e8c34fd` (paths under `autobyteus-server-ts/tests/`);
+  round 3: the commit that holds this report (`autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs`).
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
+| `autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs` (round 3) | Added three cases: two sends to a working standalone agent and to a working Team member; Stop with two messages waiting | SDD-18, SDD-19, SDD-20 | |
 | `e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts` (gate `RUN_NATIVE_BUSY_MESSAGE_E2E=1`) | Added | BAM-01 to 10 | |
 | `e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts` (gate `RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1`) | Added | BCM-01 to 08 | |
 | `e2e/helpers/grok-busy-messages.ts` | Added | G-01, G-02, G-05 | |
 | `e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts` | Updated (calls the helper) | G-01 | |
 | `support/grok-local-model.ts` | Updated (parallel tool calls) | G-01 | |
-| `helpers/outside-request-guard.ts` | Updated (two scripted gates) | — | |
+| `helpers/outside-request-guard.ts` | Updated (two scripted gates) | - | |
 | `e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts` | Updated | L-01 | |
 | `e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts` | Updated (`LT90-E2E-002`, `004`) | U-01 | |
-| `e2e/helpers/grok-provider-turns.ts` (round 2) | Updated: four 2.x cases expect a joined message inside the running turn, one usage report, and the note's own turn; the goal case has a script Grok completes | G-04 | |
-| `e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts` (round 2) | Updated: the `AC-022` case no longer requires one reply per joined message | L-02 | |
+| `e2e/helpers/grok-provider-turns.ts` | Updated: four 2.x cases expect a joined message inside the running turn | G-04 | |
+| `e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts` | Updated: the `AC-022` case no longer requires one reply per joined message | L-02 | |
 
-- Added or updated paths attached for proportional test-code review: `Not Applicable` while the round is `Blocked`
+- Added or updated paths attached for proportional test-code review: `Not Applicable` on a `Fail`
 - Diff or repository evidence supplied for removed paths: `N/A`, none removed
 
 ## Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
-| Models in BAM, BCM, G | Scripted model; scripted Anthropic server; local model | Exact steps and timing; no account | A real model's choices: covered by `J-*`, `L-*` |
+| Models in BAM, BCM, G | Scripted model; scripted Anthropic server; local model | Exact steps and timing; no account | A real model's choices: covered by `J-*`, `J3-*`, `L-*` |
 | A slow non-shell tool | The test delays the tool's own dispatch by about 8 s (BAM-08, BCM-06, Grok MCP case) | A long call on demand | None material |
 | api.anthropic.com in U-01 | Temporary stand-in | The vault's key is over its limit | `LT90` not run on a real model |
-| The user's send in `J-*` | The app's own WebSocket (`target.interaction.send`) | The message box cannot send (`DEC-009`) | The box is not proven |
-| The phone's network | The browser forwards a private origin to the node | No phone | Not a real device |
+| Antigravity CLI in SDD-18 to 20 and J3-STOPQ-NODE | Scripted CLI (`HOLD_TURN`) | A turn that runs until it is stopped, without an account | The loss is also shown on the real CLI (`J3-STOPQ-AGY`) |
+| The phone's network and link loss (J3-PHONE, J3-LOSS) | The browser forwards a private origin to the node; the forwarder is stopped to cut the link | No phone | Not a real device |
 
 ## Temporary Methods And Cleanup
 
@@ -240,29 +273,49 @@ what the agent does with it; the send from the box stays required and `Not Prove
 | Round 2: temporary `BAM-03Q` and Grok goal cases and logging | Yes | Removed | Not committed |
 | Round 2: isolated app `iso-57670-62f4`, its data root and chats | Yes | Phone device revoked, Phone Access off, instance stopped | Data root removed; ports released. Three other instances on this computer were not touched |
 | Round 2: sharing node, `/private/tmp/api925`, temporary folders | Yes | Process killed; folders deleted | Port `29780` free |
+| Round 3: isolated apps `iso-49185-ae6f`, `iso-54823-953d`, their data, agents and chats | Yes | Phone devices revoked, Phone Access off, both stopped | Data roots removed. Other instances on this computer were not touched |
+| Round 3: sharing node on port 29780 | Yes | Process stopped | Port free |
+| Round 3: temporary base worktree `/private/tmp/api925r3/base` | Yes | `git worktree remove` | Gone |
+| Round 3: `/private/tmp/api925r3` | Yes | Deleted after the last run | Gone |
+| Round 3: built app in `autobyteus-web/electron-dist` and the five `dist/` folders | Yes | Left in the worktree, not committed | Removed with the worktree |
+| Round 3: session logs the real CLIs wrote in their own homes | Yes | Left, as after any use; no CLI configuration edited | - |
 
 ## Preliminary Classification (On `Fail`)
 
-`N/A`: no case fails in round 2. Round 1's failure (`BAM-03`, REQ-005 on AutoByteus) is resolved by `IR-003`.
+- **Failing cases:** `J3-STOPQ-AGY` (real Antigravity, app), `SDD-20` (scripted CLI, desktop renderer),
+  `J3-STOPQ-NODE` (built node, this commit and the base). Requirement: `REQ-010` and `UC-010` ("never lost"); `UC-016`
+  (the box sends to a working agent); `REQ-008` and `UC-009` cover Stop with a waiting message but name only Claude,
+  Grok and AutoByteus.
+- **Reality check:** `J3-STOPQ, SDD-20` in the investigation: the user's follow-up shows "Queued" on a runtime that
+  reads it only after the turn; he presses Stop so that the agent gets to it now, or because it does the wrong thing.
+  No coincidence. Nothing held or timed by the test.
+- **Expected:** the waiting message is not lost: it starts the next turn, or stays in the conversation, or comes back
+  into the box. Which of these is not decided for this runtime.
+- **Observed:** the run goes offline, the node hands the waiting message to the stopped backend, the backend refuses it
+  (`AGENT_RUN_NOT_ACCEPTING_INPUT`, "AGY is unavailable or already running a turn."), and the message is gone from the
+  conversation, not in the box and not stored.
+- **What the ticket changed:** the node does the same on the base `3060fe3960`. Before this ticket the box could not send
+  to a working agent (Enter stopped the run and the text stayed), so a user could not lose a typed message this way.
+  Codex, Claude, Grok 2 and AutoByteus do not queue it here; DeepSeek Harness keeps it (`J3-STOPQ-DS`). Grok 1.x from
+  the box was not tried.
+- **Where to look:** `agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts` (the refusal) and the
+  dispatch of queued input after an interrupt in `agent-execution/domain/agent-run.ts`.
+- **Classification (preliminary):** `Design Impact`, with a `Requirement Gap` part (what Stop does with the waiting
+  message on these runtimes). Recommended owner: Solution Designer, after failure-origin review.
 
-Two round 1 cases keep a `Fail` that is out of scope: `J-CX-02` (Codex at `low` effort, `FU-009`), `L-02b`/`L-02c`/`L-04b`
-(Grok's own tool choice, and live cases broken on the base: `FU-007`, `FU-008`). `J-AB-03` is a model's choice, repeated
-with a second model (`J-AB-04`).
+Earlier rounds: round 1's `BAM-03` was fixed by `IR-003`. `J-CX-02` (`FU-009`), `L-02b`, `L-02c`, `L-04b` (`FU-007`,
+`FU-008`) keep a `Fail` that is out of scope. `J-AB-03` is a model's choice, repeated with a second model.
 
 ## Latest Authoritative Result
 
-- Result: **`Blocked`** on one prerequisite only the user can give: Ryan's answer to `DEC-009` (how the user sends a
-  message while the agent works). As `DEC-011` directs, the round ends here and does not go to delivery.
-- Everything else: every other check passes.
-- Criteria not proven (IDs, with `DEC-*`): AC-001 and AC-003, the part "the user sends from the message box"
-  (`DEC-009` open; `DEC-011`: required, not an accepted risk)
-- Evidence decisions requested: round 1's was answered by `DEC-011`; none open
-- How work resumes: on yes, the message box change comes through design and implementation, and a new round covers
-  `AC-015` and what that change touches; then the proportional test-code review of the durable tests is requested with
-  that round's pass. On no, the Solution Designer revises the criteria and says what counts as passed.
-- Next recipient: `get_handoff_rules` has no rule for `Blocked`. The result goes to `/solution_designer`, who gave the
-  decision and holds `DEC-009`. No delivery handoff.
-- Notes: WSL, Linux, Windows and live Antigravity were not run by anyone. `LT90` with its live model and the Claude
-  streaming-lifecycle suite wait for the vault's Anthropic key limit (2027-01-01). Read from the code, not run: if the
-  agent stops a moved command and starts a long command in the same call, and another message moves that call, the
-  stopped command's end is told by a notice, as for any background task.
+- Result: **`Fail`** (round 3): on Antigravity, a message sent from the box while the agent works is lost if the user
+  presses Stop before the turn ends (`J3-STOPQ-AGY`, `SDD-20`).
+- Everything else: `AC-001` to `AC-015` are proven; `AC-015` in the app on Claude, Codex, Grok 2 and AutoByteus, with a
+  Team member, an Org member and at phone size.
+- Criteria not proven (IDs, with `DEC-*`): none
+- Evidence decisions requested: none open
+- How work resumes: the failure's origin and owner are decided by failure-origin review; a new round reruns
+  `J3-STOPQ-AGY` and `SDD-20` and what the fix touches, then asks for the proportional test-code review.
+- Next recipient: `/code_reviewer` (failure-origin review).
+- Notes: WSL, Linux and Windows were not run by anyone. `LT90` with its live model and the Claude streaming-lifecycle
+  suite wait for the vault's Anthropic key limit (2027-01-01).

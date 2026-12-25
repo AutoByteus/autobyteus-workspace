@@ -4,22 +4,22 @@
 
 All paths are in this folder unless stated.
 
-- Requirements Doc: `requirements-doc.md` (`SR-003`, approved)
+- Requirements Doc: `requirements-doc.md` (`SR-011`; `SR-010` added `UC-016`, `REQ-011`, `AC-015`, approved by Ryan, `DEC-009`)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
 - Design Spec: `design-spec.md` (`SR-006`)
 - Supplemental Task Artifacts: `probes/`, `evidence/` (design probes and implementation checks)
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (`IR-003`)
+- Implementation Handoff: `implementation-handoff.md` (`IR-004`)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (Pass, `CRR-003`, round 3; no open finding)
+- Code Review Report: `code-review-report.md` (Pass, `CRR-004`; no open finding)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `N/A` · Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `API-REV-001` (round 1, `Fail`)
-- Current Investigation Round: 2 (see `Round 2` below; the other sections are round 1's plan and still hold)
-- Trigger: code review pass from `/code_reviewer` after `IR-003`; `task_size=Large`, `architectural_risk=High`
+- Current API/E2E Revision ID: `API-REV-002` (round 2, `Blocked` on `DEC-009`)
+- Current Investigation Round: 3 (see `Round 3` at the end; round 1's and round 2's plans still hold for the runtime part)
+- Trigger: code review pass from `/code_reviewer` after `IR-004` (the message box); `task_size=Large`, `architectural_risk=High`
 - Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
@@ -360,3 +360,81 @@ stop command that the result gives it (`CRR-003`, C-07).
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: the Claude loopback suite depends on the CLI accepting a background move with an API key; the first run
   shows it.
+
+## Round 3 (after `IR-004`)
+
+Written before anything ran in this round.
+
+**What changed since round 2's tested product code (`c59a10fcf9` -> `d1b4e0f508`):** `autobyteus-web` only (the message
+box's primary action and Enter key, the local state of a send, the refused-send rows). No `src` file of
+`autobyteus-server-ts` or `autobyteus-ts` changed. `UC-016`, `REQ-011`, `AC-015` are new.
+
+**Group pick.** This round I opened the handoff's Test Impact Plan before writing a pick, so the pick below is not
+independent. From the diff: `composer`, `streaming`, `agent-runs`, `teams`, `orgs`, `phone`, `conversation-view` (the new
+rows), `collaboration` (mentions), `others`.
+
+**Reused**
+
+| Case ID | Result Reused | Why It Still Holds |
+| --- | --- | --- |
+| R3-R-01 | `IMP-28`, `IMP-28b`, `IMP-29`: whole web suite (one known red, `FU-015`), conversation order | Ran at `86e523ce7b`; only documents and tickets changed since |
+| R3-R-02 | `IMP-30`: web typechecks | Same |
+| R3-R-03 | `IMP-31` probe (4 of 4), `IMP-32` org and phone MSP cases, `IMP-33` stop-generation 9 of 9 and send-delivery 17 of 17, `IMP-34` MSP-80 to 88, `IMP-35` guards | Same. send-delivery is rerun anyway, since I add cases to it |
+| R3-R-04 | All round 1 and 2 runtime results (`BAM-*`, `BCM-*`, `G-*`, `J-AB-*`, `J-CL-*`, `J-CX-*`, `J-GK-*`, `L-*`) | No server or `autobyteus-ts` source changed |
+
+**Durable coverage decision.** Unit tests hold the rules with a mocked stream. The two browser probes of the composer
+send only to an idle run or lose the message on the way; none sends two messages from the box to a working run and checks
+that the turn goes on. `Add Durable Coverage`: `SDD-18` (standalone agent) and `SDD-19` (Team member) in
+`autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs` (built node, scripted Antigravity CLI, real desktop renderer,
+no model).
+
+**Cases.** "Box" means the app's own message box, typed and pressed through the window's input, never a script's send.
+The app is one isolated instance built from this worktree.
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| J3-CL-A, J3-CX-A, J3-GK-A, J3-AB-A | UC-016, UC-001 / AC-001, AC-015, REQ-011 | UC-016, as written | App; Claude, Codex, Grok 2, AutoByteus | Journey | 150 s command; 10 s in: empty box shows Stop; type the `AC-001` text, Enter; box empty; Enter again on the empty box; answer within about 15 s in the same turn, command still running; command ends with its full output | `AC-015`'s evidence column |
+| J3-*-A2 (second message of the same run) | UC-016 / AC-015 | Passed | Same | Journey | attach a picture that shows a code word, type the question, press the button | The box can now attach a file to a busy agent; each runtime carries files its own way |
+| J3-CL-B, J3-CX-B, J3-GK-B, J3-AB-B | UC-005, UC-016 / AC-003, AC-015 | UC-005, as written | Same | Journey | 300 s command; from the box: the input changed, count to 5; the first command's processes are gone, the adjusted one runs | Completes `AC-003` from the box |
+| J3-CL-C, J3-CX-C, J3-GK-C, J3-AB-C | UC-016 / AC-015, REQ-011, REQ-008 | UC-016, as written | Same | Journey | 120 s command; draft shows Send, delete it: Stop; Enter does nothing; press Stop; type and press Enter while it shows "Stopping..."; the turn stops, the text stays | The Stop half of `AC-015` |
+| J3-TEAM, J3-ORG | UC-016 / AC-015 | UC-016, as written | App; AutoByteus Team member, Org member | Journey | two messages right after each other (Enter, then button) to the working member; Stop half | Named run kinds |
+| J3-PHONE | UC-016 / AC-015, REQ-011 | UC-016, as written | Phone-size page through Phone Access; AutoByteus | Journey | the `AC-015` steps with taps | "The same on desktop and phone" |
+| J3-LOSS | UC-016 (alternative) / AC-015 | UC-016, as written | Same page; the phone's link to the node is cut | Journey | the link drops while the command runs; send; text back with a notice; agent still shown working; empty box: Stop; link back; send again | A send that fails |
+| J3-REFUSE | UC-016 / AC-015 (boundary) | Passed | App; AutoByteus standalone | Journey | while the command runs, one message that mentions nine agents (the node's limit is eight) | A refusal from a real node |
+| J3-MENTION | UC-016 with `@` / REQ-011 | UC-016, as written | Same | Journey | while the command runs, one message that mentions one agent | The held send of a mention to a working run |
+| J3-UC010 | UC-010, UC-016 / AC-012 | UC-010, as written | App; Antigravity, if the instance offers it | Journey | send from the box while its command runs: shown as queued, delivered after the turn | These runtimes can now be sent to mid-turn from the box |
+| J3-STOPQ (added during the run) | UC-016, UC-010, UC-009 / REQ-008 | Passed | App: the runtimes that queue a message (Antigravity, DeepSeek Harness); then base build | Journey | while a command runs, send a message from the box (shown as queued), then press Stop with the empty box; the message must not be lost. Same steps on a node built from the base, over the socket, to tell what the ticket changed | Found by `SDD-18`: both queued messages disappeared after Stop |
+| SDD-20 (added during the run) | UC-016, UC-010, UC-009 / REQ-008 | Passed | Built node, scripted CLI, desktop renderer | Durable | two messages queued from the box, then Stop: each stays in the conversation or comes back into the box | Locks the outcome of `J3-STOPQ` |
+| J3-STOPQ-NODE (added during the run) | UC-010, UC-009 / REQ-010 | No user sequence | Built node of this commit and of the base `3060fe3960`; scripted Antigravity CLI | Temporary Probe | `probes/api-stop-queued-node.mjs <repo dir>`: the `J3-STOPQ` messages over the socket | A comparison of two builds: whether the node's loss is new in this ticket |
+| SDD-18, SDD-19 | UC-016 / AC-015, REQ-011 | UC-016, as written | Built node, scripted CLI, desktop renderer | Durable | held turn; empty box Stop; Enter does nothing (no frame); Enter sends; button sends; two `SEND_MESSAGE`, no Stop frame, box empty, status stays; empty box Stop stops | Regression lock, both run kinds |
+| SDD-01 to 17 (rerun) | autobyteus-540, 541 | No user sequence | Built node, scripted CLI, desktop renderer | Existing Test | the whole probe after my edit | I changed the probe file they are in |
+| R3-GUARD | - | No user sequence | Repository guards | Existing Test | secrets, test catalog, licensing, artifact hygiene, module cycles | My files change what they check |
+
+**Reality checks**
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| J3-*-A2 | While a long command runs, the user attaches a screenshot and asks about it | A user who saw something (an error, a design) and wants the agent to look without losing the running build | None | The command takes 150 s, as builds and test runs do | Passed | |
+| J3-STOPQ, SDD-20 | The agent runs a long command; the user types a follow-up, which shows "Queued" because this runtime reads it only after the turn; the user presses Stop so the agent gets to it now, or because the agent is doing the wrong thing | A user of Antigravity or DeepSeek who sees "Queued" and will not wait for the command | None | The command takes 60 s or more; nothing is held or timed | Passed | |
+| J3-REFUSE | While a command runs, the user writes one message that addresses nine agents and sends it | A user with many agents who asks a group of them to join a review | None | Nothing held. The trigger is rare: it is chosen because it is the one refusal the box reaches without a race. The behavior under test, a send the node refuses, is named in `AC-015` | Passed | |
+
+**Not tested**
+
+| Behavior | Reason | Risk |
+| --- | --- | --- |
+| A run on another node (peer run) from the box | `AC-015` names the standalone agent, the Team member and the Org member; no peer file changed; it needs a second node | The held send of a peer run is covered by unit tests only; `FU-014` |
+| Refusal because a Task is being closed | The node stops the Task's runs in the same step that refuses them, so the refusal cannot be sent by hand | None beyond `J3-REFUSE`, the same page path |
+| Android, iOS apps | Not affected | - |
+
+- Order: durable case first run alone when the load allows; then the app journeys, one heavy run at a time.
+- Models: Claude `sonnet` (Sonnet 5.6), Codex `gpt-6.1-terra` medium, Grok `grok-4.7`, AutoByteus `gpt-6.1-terra` medium,
+  Antigravity `gemini-4-carbon-high`.
+- `J3-STOPQ-NODE` was run before its row was written; it repeats the `J3-STOPQ` sequence.
+
+**Found while running round 3**
+
+| Finding | Classification (preliminary) | Sent To | Answer |
+| --- | --- | --- | --- |
+| Stop loses a message that waits for an Antigravity turn's end: it leaves the conversation, does not return to the box and is stored nowhere. The node does the same on the base `3060fe3960`; before this ticket the box could not send to a working agent. `REQ-010` and `UC-010` say such a message is never lost; `REQ-008` and `UC-009` do not say what Stop does with it on these runtimes, and the design keeps Antigravity on the old shared path | `Design Impact`, with a `Requirement Gap` part (what Stop does with the waiting message) | `code_reviewer` (failure-origin review) | Pending |
+| On Codex, Stop ends the turn but the foreground command keeps running (`J3-CX-C`) | Follow-up, not this ticket: no Codex source changed | `FU-016` | - |
+

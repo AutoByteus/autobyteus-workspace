@@ -8,6 +8,7 @@ The coverage investigation and execution coverage report are the current truth.
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code reviewer / `code-review-report.md` / round 1 | `SR-008`, `IR-002`, `CRR-001` | N/A | Fail / 76% |
 | API-REV-002 | Code reviewer / `code-review-report.md` / round 2; Solution Designer / `DEC-011` | `SR-009`, `IR-003`, `CRR-003` | Fail / 76% | Blocked (`DEC-009`) / 84% |
+| API-REV-003 | Code reviewer / `code-review-report.md` / round 3 (message box) | `SR-010`, `SR-011`, `IR-004`, `CRR-004` | Blocked (`DEC-009`) / 84% | Fail / 78% |
 
 ## Revision Entries
 
@@ -69,3 +70,43 @@ None.
 - Recommended owner: `N/A`; `solution_designer` holds `DEC-009`
 - Remaining risks, blocked evidence, or untested scope: the user's send from the message box (AC-001, AC-003); WSL,
   Linux, Windows, live Antigravity; `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)
+
+### API-REV-003 — The message box works; Stop loses a waiting message on Antigravity
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (Pass, `CRR-004`), round 3
+- Triggering finding or case IDs: `IR-004` / `UC-016` / `AC-015`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `SR-010`,
+  `SR-011`, `IR-004`, `CRR-004`
+- Why this baseline or coverage/execution revision was recorded: third completed result
+- Coverage decisions or durable test paths changed: `autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs`, three
+  cases added (`SDD-18`, `SDD-19`, `SDD-20`); ticket probes `probes/api-box-journeys.mjs`,
+  `probes/api-stop-queued-node.mjs`
+- Cases added, changed, removed, or rechecked: added `J3-*`, `SDD-18` to `20`; round 1 and 2 runtime results reused
+  (no server or `autobyteus-ts` source changed). `J-CL-01` (round 1, `Not Tested`) is done by `J3-CL-A`
+- Commands, environment, fixture, or broader-validation delta: two isolated apps with typed input, a phone-size page,
+  built nodes of this commit and of the base
+
+#### Prior Failure Resolution
+
+| Failure | Resolution | Evidence |
+| --- | --- | --- |
+| Round 2's `Blocked`: no send from the message box (`AC-001`, `AC-003`) | Resolved by `DEC-009` and `IR-004` | `J3-*-A`, `J3-*-B` on four runtimes |
+
+#### Superseded Runs
+
+First attempts that failed because of my own script, kept in `evidence/api-e2e/R3/superseded/`; none was a product
+failure. What was wrong: `CL-A` counted the turn end that arrives with the answer as a turn before it; `AB-A` read the
+last line before the reply to the end notice; `CX-A` pressed the empty-box Enter after the run had gone idle, and in the
+second attempt attached the picture after Codex had answered and ended its turn; `GK-B` looked for tool cards in rows cut
+at 300 characters; `GK-C` and `CX-C` counted the Codex run's leftover `job.sh`; `REFUSE` recorded the mention run's
+frames with its own.
+
+- Canonical artifacts and sections updated: investigation (Round 3), report, progress log, `follow-ups.md` (`FU-016`),
+  this record
+- Prior result and confidence (`N/A` for `API-REV-001`): `Blocked`, 84%
+- Current result and confidence: `Fail`, 78%
+- New or remaining failure IDs: `J3-STOPQ-AGY`, `SDD-20` (`J3-STOPQ-NODE`): `REQ-010` "never lost" at Stop
+- Recommended owner: `solution_designer` (`Design Impact` with a `Requirement Gap` part), after failure-origin review
+- Remaining risks, blocked evidence, or untested scope: a send from the box to a run on another node (`FU-014`); Grok
+  1.x from the box at Stop; Codex's command goes on after Stop (`FU-016`); WSL, Linux, Windows; `LT90` with its live
+  model and the Claude streaming-lifecycle suite (vault key limit)
