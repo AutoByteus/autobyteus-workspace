@@ -1,7 +1,15 @@
 # Launcher desired container configuration: the config hash, the docker run arguments and the
 # storage text, which all name the same volumes and mounts.
 
-# This computer's Tailscale IPv4 address, from the first Tailscale CLI found, when it answers; nothing otherwise.
+# True when this computer has the address now: the system lets a socket bind to it. Nothing listens, so Windows asks no
+# firewall question.
+function Test-ComputerHasAddress([string]$Address) {
+  $socket = [System.Net.Sockets.Socket]::new([System.Net.Sockets.AddressFamily]::InterNetwork, [System.Net.Sockets.SocketType]::Stream, [System.Net.Sockets.ProtocolType]::Tcp)
+  try { $socket.Bind([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Parse($Address), 0)); return $true } catch { return $false } finally { $socket.Dispose() }
+}
+
+# This computer's Tailscale IPv4 address: what the first Tailscale CLI found answers, while this computer has it (the CLI
+# names the address while Tailscale is off too); nothing otherwise.
 function Get-HostTailscaleAddress {
   $candidates = @('tailscale', '/Applications/Tailscale.app/Contents/MacOS/Tailscale')
   if ($env:ProgramFiles) { $candidates += (Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe') }
@@ -9,13 +17,13 @@ function Get-HostTailscaleAddress {
     if (-not $candidate -or -not (Get-Command $candidate -ErrorAction SilentlyContinue)) { continue }
     $answer = & $candidate ip -4 2>$null
     $address = ([string](@($answer)[0])).Trim()
-    if ($LASTEXITCODE -eq 0 -and $address -match '^100\.\d+\.\d+\.\d+$') { return $address }
+    if ($LASTEXITCODE -eq 0 -and $address -match '^100\.\d+\.\d+\.\d+$' -and (Test-ComputerHasAddress $address)) { return $address }
     return $null
   }
   $null
 }
 
-# Where the node's port is published (node access model NA-4): this computer, and its Tailscale address when present;
+# Where the node's port is published (node access model NA-4): this computer, and its Tailscale address while it has it;
 # every address with --allow-local-network. A container cannot tell this computer from the local network, so the
 # published addresses are the node's network admission.
 function Get-PublishAddresses($State) {

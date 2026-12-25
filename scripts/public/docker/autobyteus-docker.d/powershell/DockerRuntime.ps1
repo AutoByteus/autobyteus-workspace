@@ -209,7 +209,15 @@ function New-NodeState([string]$NodeName, [string]$ContainerName, [string]$Image
   $state
 }
 
+# Docker refuses to publish on an address that this computer, or the machine Docker runs on, does not have, in these
+# words (macOS, Linux, Windows). No other port helps then. Docker's message may have been wrapped on the way here.
+function Test-MissingAddressFailure([string]$Output) {
+  ($Output -replace '\r?\n', '') -match "can't assign requested address|cannot assign requested address|requested address is not valid in its context"
+}
+
+# A taken port: another port helps.
 function Test-BindFailure([string]$Output) {
+  if (Test-MissingAddressFailure $Output) { return $false }
   $Output -match 'port is already allocated|bind: address already in use|Ports are not available|address already in use|Bind for'
 }
 
@@ -362,7 +370,8 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
       $state = $null
       continue
     }
-    Fail-Launcher "docker run failed: $output"
+    $cause = if (Test-MissingAddressFailure $output) { "`nThis computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first." } else { '' }
+    Fail-Launcher "docker run failed: $("$output".TrimEnd())$cause`n$NodeName has no container now. Its named volumes are kept: run the same command again to start it."
   }
 }
 

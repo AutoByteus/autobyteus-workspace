@@ -1,18 +1,26 @@
 # Launcher desired configuration, exact argument construction and the storage text.
 
-# This computer's Tailscale IPv4 address, from the first Tailscale CLI found, when it answers; nothing otherwise.
+# True when one of this computer's network interfaces has the address now (Linux: ip; macOS: ifconfig).
+computer_has_address() {
+  local listing
+  listing="$( { ip -4 addr show || true; ifconfig || true; } 2>/dev/null )"
+  grep -Eq "inet (addr:)?${1//./\\.}([/ ]|\$)" <<<"$listing"
+}
+
+# This computer's Tailscale IPv4 address: what the first Tailscale CLI found answers, while a network interface has it
+# (the CLI names the address while Tailscale is off too); nothing otherwise.
 host_tailscale_address() {
   local cli address
   for cli in tailscale /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
     command -v "$cli" >/dev/null 2>&1 || continue
     address="$("$cli" ip -4 2>/dev/null | head -n 1 | tr -d '[:space:]')" || address=""
-    [[ "$address" =~ ^100\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && printf '%s\n' "$address"
+    if [[ "$address" =~ ^100\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && computer_has_address "$address"; then printf '%s\n' "$address"; fi
     return 0
   done
   return 0
 }
 
-# Where the node's port is published (node access model NA-4): this computer, and its Tailscale address when present;
+# Where the node's port is published (node access model NA-4): this computer, and its Tailscale address while it has it;
 # every address with --allow-local-network. A container cannot tell this computer from the local network, so the
 # published addresses are the node's network admission.
 publish_addresses() {
