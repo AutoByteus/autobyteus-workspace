@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E failure origin, round 2 / API-REV-001 | Pass | Fail | CR-002, CR-001 |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3 / IR-003 | Fail | Pass | CR-002, CR-001 |
 | CRR-004 | `code-review-report.md` | Implementation review, round 4 / IR-004 | Pass | Pass | None |
+| CRR-005 | `code-review-report.md` | API/E2E failure origin, round 5 / API-REV-003 | Pass | Fail | CR-003 |
 
 ## Revision Entries
 
@@ -115,3 +116,28 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: none; `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the box is not yet run on Claude, Codex and Grok 2 (AC-015); no real node refusal; WSL not run; the merge conflicts in `claude-session.ts` and `docs/design-cases.md`
+
+### CRR-005 — Stop on Antigravity loses a waiting message
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E failure-origin review, round 5
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; `J3-STOPQ-AGY`, `SDD-20`, `J3-STOPQ-NODE`
+- Relevant solution revision IDs: SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-004)
+- Current authoritative result: `Fail`, `Requirement Gap`, Solution Designer
+- What changed in the review result and why: API/E2E showed that a message waiting on Antigravity is lost at Stop. I confirmed the case as real use and traced the cause: Stop ends the run for good, the queue then offers the message to the ended backend, and its refusal removes the message. The base does the same; the message box exposes it.
+- Supported product scenario / material-premise basis changes: SC-6 added; UC-010 on Antigravity is `Contradicted` at Stop
+
+#### Prior Finding Resolution
+
+None open. CR-001 and CR-002 stay resolved.
+
+- New or remaining finding IDs: CR-003 (High, category 1)
+- Material score or classification changes: category 1 from 10 to 7; overall 9.7. `Large` / `High` unchanged
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: a teammate's waiting message at that Stop and Grok 1.x were read in the code, not run

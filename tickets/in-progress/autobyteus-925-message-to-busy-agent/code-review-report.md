@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 5). The source audit below is round 4's `Implementation Review`; round 5 changes only what it names
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (approved, SR-011; UC-016 approved by Ryan, DEC-009)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -16,18 +16,21 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-004 (message box); IR-002, IR-003 (runtime part)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 4
-- Review Scope: `Full Re-Audit`. The change adds a new behavior (UC-016) in files no finding had touched, so every check and the scorecard ran again on it. The runtime part's source is unchanged since `c59a10fcf9` (checked with `git diff`); its evidence from rounds 1 to 3 is carried
-- Trigger: `/implementation_engineer`, IR-004 (plan step 6, the message box)
-- Prior Review Round Reviewed: 3 (CRR-003, Pass)
-- Latest Authoritative Round: 4
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 5
+- Review Scope: `N/A` (failure-origin round). Round 4 was a `Full Re-Audit`
+- Trigger: `/api_e2e_engineer`, API-REV-003, `Fail`
+- Prior Review Round Reviewed: 4 (CRR-004, Pass)
+- Latest Authoritative Round: 5
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
-- Relevant API/E2E Revision IDs: API-REV-002
+- Relevant API/E2E Revision IDs: API-REV-003
 - Delivery fields: `N/A`
-- Failing Case IDs: `N/A`
+- Failing Case IDs: `J3-STOPQ-AGY`, `SDD-20`, `J3-STOPQ-NODE` (UC-010, REQ-010 "never lost"; reached through UC-016, REQ-011)
+- Exact Failing Commands / Execution Mode: `node probes/api-box-journeys.mjs stopq antigravity` (app, real Antigravity); `pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20`; `node probes/api-stop-queued-node.mjs <repo dir>` (this commit and the base)
+- Failure Evidence Paths: `evidence/api-e2e/R3/R3-J3-STOPQ-AGY.md`, `-1-queued.png`, `-2-after-stop.png`, `R3-J3-STOPQ-stored.log`, `R3-STOPQ-node-ticket.log`, `R3-STOPQ-node-base.log`, `R3-SDD-18-19-20.log`
+- Reality check of the failing cases: valid. The user writes a correction to a working Antigravity agent. It shows "Queued", because this runtime reads it only after the turn. He wants the agent to act on it now, or stop the wrong work, so he presses Stop. He acts on what he sees; there is no coincidence. The real run held nothing: a 100 s command, Stop 0.8 s after the send, and any later Stop in that turn meets the same state
 
 All paths without a root are in this ticket's folder. `S` is `autobyteus-server-ts/src`, `B` is `S/agent-execution/backends`, `T` is `autobyteus-ts/src`, `W` is `autobyteus-web`.
 
@@ -46,7 +49,8 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 - Round 3: `git diff 5445e6340c..4617f48d45`, product, tests and docs read whole; IMP-18 to IMP-27.
 - Round 4: `git diff a95655a730..42fcf0b2d6`: the seven web source files and their callers read whole (all four send paths, the Stop, the frame fold), all changed specs, both browser cases, three docs, IMP-28 to IMP-35 with screenshots. Commit `fb3e8c34fd` (API/E2E's Grok tests) belongs to the later test-code review.
 - What I ran in round 3: `probes/review-stop-forms.mjs` (`evidence/review-stop-forms.log`).
-- What I ran in round 4: `probes/review-refused-mid-text.spec.ts`, a refusal while the answer is being written (`evidence/review-refused-mid-text.log`, Pass); no recorded test covers it. I did not repeat recorded checks.
+- What I ran in round 4: `probes/review-refused-mid-text.spec.ts`, a refusal while the answer is being written (`evidence/review-refused-mid-text.log`, Pass). I did not repeat recorded checks.
+- Round 5: the failure evidence, `agy-agent-run-backend.ts`, `agent-run.ts`, the input admission state, the interrupt state, and the `interrupt` of the other backends. I ran nothing: the recorded frames match the code step by step.
 - What I ran myself in round 1: `configured-skill-on-demand-loading.e2e.test.ts` (4 of 4 pass, at `9d872a16cd`), because the diff changes it and no recorded run contains it; `git merge-tree` with `origin/personal` @ `13324d3376`; sizes, imports and dead-name searches. I did not repeat recorded checks.
 - Explicit exclusions: the running app, live providers and WSL.
 
@@ -55,9 +59,9 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 - Approved requirements basis understood: a message to an agent that waits for a long shell command is read within 6 s in the same turn, and the command keeps running. The app's message box sends to a working agent when there is something to send, and offers Stop when there is not; Enter only sends. Codex, Antigravity, DeepSeek Harness and Grok 1 stay as they are.
 - Design spec's use cases and production paths verified against the implementation: Yes
 - Design review report and round confirmed: Yes, round 7
-- Behavior-basis status: `Confirmed`
+- Behavior-basis status: `Contradicted` for UC-010 on Antigravity: "never lost" does not hold at Stop, and the requirements do not say what Stop does with a message waiting there
 - Changed or newly discovered behavior: none
-- Remaining material ambiguity: none
+- Remaining material ambiguity: what becomes of a waiting message when Stop ends an Antigravity run (CR-003)
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Behavior |
 | --- | --- | --- | --- |
@@ -67,7 +71,7 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | UC-007 | Confirmed | Claude: `PreToolUse` hook refuses while `movedForUnread`. AutoByteus: `run_bash` returns `not_started` until `messagesTaken()` before the next model request (`T/agent/loop/llm-phase.ts:237`) | - |
 | UC-008 | Confirmed | Every open `run_terminal_command` call gets its own request (`B/acp/session/acp-running-turn-delivery.ts:61`) | - |
 | UC-009 | Confirmed | Claude and Grok: the message ends with the turn; Grok's resent prompt is cancelled in the stopping turn. AutoByteus: the closed intake refuses it and it starts the next turn. The watch is cleared at Stop on all three | - |
-| UC-010 | Confirmed | Antigravity, DeepSeek Harness and Codex never answer `{ settled }`, so the admission walks as before. Grok 1 or an unreadable version gives no `runningTurnMessages` | - |
+| UC-010 | Contradicted on Antigravity at Stop, CR-003 | Antigravity, DeepSeek Harness and Codex never answer `{ settled }`, so the admission walks as before. Grok 1 or an unreadable version gives no `runningTurnMessages` | A waiting message is lost when Stop ends the run (API-REV-003). DeepSeek Harness keeps it and runs it next |
 | UC-011 | Confirmed | Only `Bash`, `run_terminal_command` and `run_bash` are moved | - |
 | UC-012 | Confirmed | `AcpTurnPrompts` keeps Grok's prompts in the turn while a message is expected, and uses up only a message settled as `runs_next` (AR-008) | - |
 | UC-013 | Confirmed | `waiting_in_turn` frees the claim. The walk skips it in the active turn only and stops at it in any other turn, so the order holds for refusals and Stop | - |
@@ -84,6 +88,7 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | SC-3 | UC-012 | User | User | Message as Grok finishes | Composer | Explicit Edge | `steer_settled` → `remote-turn-` prompt | Answered once, same turn | Seven recordings | Supported Explicit Edge Scenario | Use |
 | SC-4 | UC-016 | User | User | Write to a working agent, or stop it | Message box, desktop and phone | Normal | As the use-case table | Sent into the turn; empty box stops | Ryan, DEC-009; J-CL-01; IMP-31 | Supported Normal Scenario | Use |
 | SC-5 | UC-016 | User | User | The node refuses that message (its Task is being closed) | Message box | Explicit Edge | Refusal → `showFailedSend` | Error shown, turn untouched | AR-009; AC-015 | Supported Explicit Edge Scenario | Use |
+| SC-6 | UC-009, 010, 016 | User | User | Correct a working Antigravity agent, then stop it so that it acts on the correction | Message box, then Stop | Normal | Send → queued → Stop → the run ends | The message is not lost | REQ-010; J3-STOPQ-AGY | Supported Normal Scenario | Use |
 | CT-1 | TESTING.md, "Using the test catalog" | Contract | Implementation Engineer | The plan names every group whose tests the change touches | Handoff | - | API/E2E works from the union of both picks | - | `TESTING.md:172` | Contract | Use |
 
 ### Candidate Finding And Mechanism Gate
@@ -102,13 +107,14 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | C-11 | A status that arrives while a held (mention) send waits for its answer enables Send again; a second press would send twice | SC-4 | Needs a mention that takes seconds, a status in that time, and a second press on a text the user has just sent | A repeated send | `applyLiveAgentStatusEvent`; design DS-011, "as today" | `Reject` | - | Three things must meet; unchanged rule |
 | C-12 | A held send refused for another reason than `COLLABORATOR_ADD_FAILED` shows its error twice (standalone) | SC-5 | A mention in a message the node then refuses | One error too many; the message is shown and nothing is lost | Projector and `failLocalSubmission`, the same on the base | `Reject` | - | Accepted in the design's walk; unchanged by this ticket |
 | C-13 | A failed Team send puts its text over a draft typed while it was on its way | SC-5 | The user types in the milliseconds before a refusal | The new letters are lost | `agentTeamRunStore.ts`, catch; the same on the base | `Reject` | - | A coincidence in an answer of under 0.3 s (`IMP-31`) |
+| C-14 | Stop on Antigravity loses the messages that wait for the turn's end | SC-6, REQ-010 | See the reality check above; no coincidence | The text is gone from the page, the box and the stored conversation | R3 evidence; `agy-agent-run-backend.ts:111, 140` | `Promote` | This ticket: REQ-010 is in scope and fails, and the ticket's message box exposes the old loss to every user | CR-003 |
 | C-05 | The Test Impact Plan lists three groups as unaffected whose tests the change edits | CT-1 | The plan's author, on every ticket | See CR-001 | See CR-001 | `Promote` | This ticket | CR-001, resolved in round 3 |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Pass | Use-case table, rounds 1 to 3. UC-016 traced for standalone, Team, Org and peer runs, with accepted, refused, not delivered, held, uploading and "Stopping…". `failLocalSubmission` makes the message a row before the status cleanup, which would drop a listed tray entry; a spec holds that order | None |
+| Runtime correctness | 1 | Fail (round 5) | Rounds 1 to 4 as recorded, UC-016 traced for standalone, Team, Org and peer runs. UC-010 on Antigravity fails at Stop | CR-003 |
 | Matches approved supplemental artifacts | 1 | Pass | Frames and order match `evidence/grok-names-*.log`, `claude-hooks-*.log`; `IMP-08` on the real CLI | None |
 | Data contract followed | 2 | Pass | `AgentRunBackendInputWaiting`, `RunningCommandMoved`, `CommandNotStarted`, `BackgroundTaskStart.stopCommand?`, `mayBeResentMessage`: each has the writer and reader the design names | None |
 | Persisted-data decision followed | 2 | Pass | `Not Affected`; no stored shape changes | None |
@@ -185,7 +191,7 @@ New or reclassified premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | - |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-003 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | - |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | - |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | - |
@@ -197,11 +203,26 @@ New or reclassified premises: None.
 | 10 | `Cleanup Completeness` | 10 | - |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: `10.0` / 10. Every category was scored again for the message box; no finding is open.
+Overall: `9.7` / 10. Round 5 changes category 1 only; the others are carried from CRR-004.
 
 ## Findings
 
-No open finding. Round 4 raised none.
+### CR-003 — High, category 1: on Antigravity, Stop loses the messages that wait for the turn's end
+
+- Protects: REQ-010 and UC-010 ("never lost, in order"); scenario SC-6; candidate C-14.
+- Problem: the user's message shows "Queued". He presses Stop. The message leaves the conversation, the box stays empty, nothing is stored, and the page shows only "AGY is unavailable or already running a turn."
+- Cause, read in the code and matched with the recorded frames:
+  1. Antigravity's Stop ends its process. `interrupt` sets the backend inactive for good (`agy-agent-run-backend.ts:138-150`); the next message normally starts a new run instance (`antigravity_cli_runtime.md:135-136`, "until it is started again").
+  2. The waiting message lives only in the queue of the old `AgentRun`. When the turn's end is published, `claimNextInput` (`agent-run.ts:357`) takes it as the next turn's start. It does not ask whether the backend is still active.
+  3. The backend refuses it (`agy-agent-run-backend.ts:111`) without saying that nothing was delivered. `applyDispatchResult` then ends the entry as failed and removes it (`agent-run-input-admission-state.ts`).
+  4. The page drops the entry with the next input state and shows only the error. Nothing puts the text back.
+- Only Antigravity among the backends sets itself inactive on Stop; the others keep the run and its queue. Grok 1.x uses the same ACP backend as DeepSeek Harness, which keeps the message; it was not run.
+- Old or new: the node behaves the same on the base. New is the way in: before, Enter in the box stopped the agent and kept the text. By the code, a teammate's message waiting there meets the same end; not run.
+- Not decided: what should happen. REQ-008 and UC-009 say it only for Claude, Grok and AutoByteus. The choices are: it starts the next turn on a new run instance; it stays in the conversation as not delivered; or it comes back into the box.
+- Required action:
+  1. Decide the behavior of Stop with a waiting message on a runtime whose Stop ends the run, and give it an acceptance criterion.
+  2. Then design it at the owner of the queue. Two traps: marking the refusal `undeliveredRetryAsStart` alone would claim and refuse the same message again and again, because the backend never becomes active; and a fix only in the page does not cover a teammate's message.
+- Classification and owner: `Requirement Gap`, Solution Designer; the design changes with it.
 
 ### Resolved in round 3
 
@@ -214,15 +235,23 @@ No open finding. Round 4 raised none.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: None. `FU-016` (Codex, API/E2E) is rightly outside this ticket: no Codex source changes
 
 ## Classification
 
-`N/A`, the review passes. `Large` / `High` stay right for the whole ticket.
+`Requirement Gap`, Solution Designer (CR-003). `Large` / `High` stay right.
+
+I chose it over the proposed `Design Impact` because the intended result comes first: "never lost" is approved, but not which form it takes at this Stop. The design follows from that answer. Both go to the same owner.
+
+### Failure origin (round 5)
+
+- Origin: a pre-existing loss that this change exposes, not a defect the implementation added. The implementation follows the design, which leaves Antigravity "unchanged".
+- It is this ticket's, not a follow-up: an in-scope requirement fails, and the new message box makes it reachable for every user.
+- A gap of my reviews: yes, it could be seen in the source. In round 4 I traced a send and a Stop, each for itself, and called UC-010 "as before". I did not follow a waiting message through Stop on the runtimes that queue. Lines 111 and 140 of the Antigravity backend show the end.
 
 ## Recommended Recipient
 
-`/api_e2e_engineer`
+`/solution_designer`
 
 ## Residual Risks
 
@@ -230,7 +259,7 @@ No open finding. Round 4 raised none.
 - The accepted limits C-07 and C-08.
 - `design-spec.md:578` still describes the first mechanism ("watches the shell's pid"). Its promise holds; `terminal_tools.md` has the current rule.
 - No real node refusal was provoked. The tests and `IMP-31` make the refused answer on the page's side, in each stream's own shape.
-- AC-015 asks for the box on Claude, Codex and Grok 2 as well. So far it ran on AutoByteus only.
+- AC-015 is now proven on Claude, Codex, Grok 2 and AutoByteus (API-REV-003).
 - FU-013 (Enter of an input method) and FU-014 (peer run) stay follow-ups: both behave the same for an idle agent. For a working agent the old Enter was worse, because it stopped the agent.
 - Grok's extension methods are not a public contract (RSK-001). Only 2.0.25 was run.
 - `acp-agent-session.ts` (495) and `agent-run.ts` (496) have room for about five lines. The next addition to either needs its own file.
@@ -238,11 +267,11 @@ No open finding. Round 4 raised none.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`, round 4 (`Full Re-Audit`)
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail`
+- Review Entry Point: `API/E2E Failure-Origin Review`, round 5
+- Supported Product Scenario Gate: `Pass` (the failing scenario is supported)
 - Material-Premise Gate: `Pass`
-- Score: overall `10.0` / 10; no category below 10
-- Failure Origin: `N/A`
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: `task_size=Large`, `architectural_risk=High`, unchanged.
+- Score: overall `9.7` / 10; category 1 is `7` (CR-003)
+- Failure Origin: pre-existing loss on Antigravity's Stop, exposed by the message box; the behavior is not decided
+- Recommended Recipient: `/solution_designer`
+- Notes: `task_size=Large`, `architectural_risk=High`, unchanged. `SDD-20` stays as the test of this case.
