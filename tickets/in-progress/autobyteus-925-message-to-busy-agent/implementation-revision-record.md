@@ -9,6 +9,7 @@
 | IR-003 | Code reviewer, `code-review-report.md`, round 2 (failure origin of API/E2E round 1) | `CR-002`, `CR-001` | `Local Fix` | `CRR-002`, `CRR-001`, `API-REV-001` | Fix complete; to source review |
 | IR-004 | Architecture reviewer, `design-review-report.md`, round 7 (Pass on SR-011): step 6, the message box | `N/A` (DEC-009, DEC-011, DEC-012) | `Design change implemented` | `SR-009`, `SR-010`, `SR-011`, `ARCH-REV-007`, `API-REV-002` | Step 6 complete; to source review |
 | IR-005 | Architecture reviewer, `design-review-report.md` (ARCH-REV-009 Pass on SR-012, SR-013): step 7, Stop on Antigravity | `CR-003` | `Design change implemented` | `SR-012`, `SR-013`, `ARCH-REV-009`, `CRR-005`, `API-REV-003` | Step 7 complete; to source review |
+| IR-006 | Code reviewer, `api-e2e-test-review-report.md` (CRR-007 Fail, test-code review after API/E2E round 4) | `TR-001` | `Local Fix` | `CRR-007`, `CRR-006`, `API-REV-004` | Fix complete; to source review |
 
 ## Revision Entries
 
@@ -130,3 +131,25 @@
   passed on real `agy` for a standalone agent and on scripted `agy` for a Team member and a teammate's message.
 - Next recipient or routing: Code Reviewer; API/E2E runs again after it.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
+
+### IR-006 — Ending the agent while the conversation reopens shows no error
+
+- Triggering role, report path, and round: code reviewer, `api-e2e-test-review-report.md`, CRR-007.
+- Triggering finding IDs: `TR-001` (recorded by API/E2E as `FU-019`, overruled by the review).
+- Classification: `Local Fix`.
+- Prior authoritative result: CRR-007 Fail on IR-005 (CRR-006 source review and API-REV-004 had passed).
+- Current authoritative result: fix complete. See `implementation-handoff.md`.
+- Related solution revision IDs: `N/A`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-006`, `CRR-007`, `API-REV-004`
+- Why this revision is recorded: a waiting message whose start the user cancelled showed an internal protocol error.
+- Approved behavior or requirement IDs affected: `AC-016`, `UC-009` on Antigravity.
+- Implementation delta: `agy-agent-run-backend.ts` answers a start cancelled by Stop or `terminate` as forwarded and
+  `interruptedBeforeDelivery`, or as cancelled when no turn was published; a new optional field in the shared
+  `agent-run-input-contract.ts`; one line of the shared `agent-run.ts` returns a combined notice.
+- Changed files or areas: commit `277699671a` (three source files, the unit file of Stop cases, one doc), and ticket
+  documents after it (evidence, the real-`agy` Terminate probe, this package).
+- Local validation and result: `IMP-48` to `IMP-54` in the handoff.
+- Next recipient or routing: Code Reviewer; then API/E2E with `TR-002` and `TR-003`.
+- Remaining limitations or risks: a release during the reopening ends the message "cancelled" without a notice
+  (`FU-020`).

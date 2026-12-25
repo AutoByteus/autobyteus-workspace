@@ -1,0 +1,16 @@
+# IMP-50: server typecheck and build
+# Command: env -i PATH HOME=<temp> pnpm typecheck; pnpm build (autobyteus-server-ts)
+# Commit: the tree committed as 277699671a
+# Environment: macOS arm64, Node v22.23.1; Date: 2026-12-25; Check ID: IMP-50
+
+## typecheck (exit 0)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.4s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 32.4s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## build (exit 0)
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
