@@ -20,25 +20,27 @@ const tuple = (values) => values.map((value) => {
   if (value == null) return 'N;';
   return `S${Buffer.byteLength(value, 'utf8')}:${value};`;
 }).join('');
-const opaqueKey = (subject, values) => `v1:${createHash('sha256')
-  .update(`token-usage-analytics:${subject}:v1;${tuple(values)}`)
-  .digest('hex')}`;
+const digest = (text) => `v1:${createHash('sha256').update(text).digest('hex')}`;
+const opaqueKey = (subject, values) => digest(`token-usage-analytics:${subject}:v1;${tuple(values)}`);
+/** The identity of a run's row, as the server writes it (`runtimeModelKey`). */
+const runtimeModelKey = (identity) => digest(`token-usage-runtime-model:v1;${tuple([
+  identity.runtimeKind, identity.modelProvider, identity.providerName, identity.modelIdentifier, null, identity.billing, identity.keyId ?? null])}`);
 
 const pricingSummary = ({ status, currency, missing = [] }) => ({
   currencies: currency ? single(currency) : unknown(),
-  apiCostStatuses: single(status),
+  apiCostStatuses: status === 'mixed' ? { status: 'mixed' } : single(status),
   pricingPolicyKeys: status === 'estimated' ? single(`e2e-${currency.toLowerCase()}-policy`) : unknown(),
   selectedPricingTierIds: unknown(),
   missingPriceDimensions: missing,
   unitPrices: Object.fromEntries(UNIT_PRICE_FIELDS.map((field) => [field, {
     status: status === 'local_no_api_bill'
       ? 'local_no_api_bill'
-      : missing.includes(field)
+      : missing.includes(`${field}_price`)
         ? 'missing'
-        : status === 'estimated'
+        : status === 'estimated' || status === 'partial_price_missing'
           ? 'single'
           : 'not_applicable',
-    price_per_million: status === 'estimated' && !missing.includes(field) ? 1 : null,
+    price_per_million: ['estimated', 'partial_price_missing'].includes(status) && !missing.includes(`${field}_price`) ? 1 : null,
   }])),
 });
 
@@ -96,7 +98,7 @@ const facetData = ({
   missing = [],
 }) => ({
   bucketStart,
-  facetKey: opaqueKey('fixture-facet', [identity.key, cacheState, status, currency, missing.join(',')]),
+  facetKey: opaqueKey('fixture-facet', [identity.key, identity.billing, identity.keyId ?? null, cacheState, status, currency, missing.join(',')]),
   identityKey: opaqueKey('identity', [identity.runtimeKind, identity.modelProvider, identity.providerName, identity.modelIdentifier, null]),
   providerKey: opaqueKey('provider', [identity.modelProvider, identity.providerName]),
   modelKey: opaqueKey('model', [identity.modelIdentifier, null]),
@@ -105,6 +107,8 @@ const facetData = ({
   providerName: identity.providerName,
   modelIdentifier: identity.modelIdentifier,
   modelValue: null,
+  billing: identity.billing,
+  keyId: identity.keyId ?? null,
   cacheState,
   pricingSummaryJson: JSON.stringify(pricingSummary({ status, currency, missing })),
   ...tokenFields({ input, output, standard, cacheRead, cacheWrite, reasoning }),
@@ -134,6 +138,8 @@ const runRecordData = ({
   inputCost,
   outputCost,
   totalCost,
+  status = 'estimated',
+  missing = [],
 }) => ({
   runId,
   revision: 1n,
@@ -157,8 +163,8 @@ const runRecordData = ({
   ...costFields({ inputCost, outputCost, totalCost }),
   cacheState: cacheRead > 0 ? 'positive' : 'zero_reported',
   currency: 'USD',
-  apiCostStatus: 'estimated',
-  pricingSummaryJson: JSON.stringify(pricingSummary({ status: 'estimated', currency: 'USD' })),
+  apiCostStatus: status,
+  pricingSummaryJson: JSON.stringify(pricingSummary({ status, currency: 'USD', missing })),
   qualityFlagsJson: '[]',
   latestRuntimeKind: runtimeKind,
   latestModelProvider: modelProvider,
@@ -177,6 +183,18 @@ const runRecordData = ({
   contextWindowUsagePercent: 0.2,
   snapshotSeriesStateJson: '[]',
   recentIdempotencyDigestsJson: '[]',
+});
+
+/** The run's one row, with all of its record's usage. `unpricedTokens` null: nobody knows how many tokens had no price. */
+const runRowData = (record, identity, unpricedTokens) => ({
+  unpricedTokens,
+  runId: record.runId, runtimeModelKey: runtimeModelKey(identity), runtimeKind: identity.runtimeKind, modelProvider: identity.modelProvider,
+  providerName: identity.providerName, modelIdentifier: identity.modelIdentifier, billing: identity.billing, keyId: identity.keyId ?? null,
+  firstObservedAt: record.firstObservedAt, modelCallCount: record.usageReportCount, cacheState: record.cacheState, pricingSummaryJson: record.pricingSummaryJson,
+  ...Object.fromEntries(['accountingInputTokens', 'accountingOutputTokens', 'standardInputTokens', 'cacheReadInputTokens', 'cacheCreationInputTokens',
+    'cacheCreation5mInputTokens', 'cacheCreation1hInputTokens', 'reasoningOutputTokens', 'estimatedApiInputCost', 'estimatedApiStandardInputCost',
+    'estimatedApiCacheReadInputCost', 'estimatedApiCacheCreationInputCost', 'estimatedApiCacheCreation5mInputCost', 'estimatedApiCacheCreation1hInputCost',
+    'estimatedApiOutputCost', 'estimatedApiReasoningOutputCost', 'estimatedApiTotalCost'].map((name) => [name, record[name]])),
 });
 
 /**
@@ -211,18 +229,19 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
   const plan = tokenStatisticsFixturePlan(now);
   const { today, monthStart, dayOfMonth, coverageStart, fixtureDays } = plan;
 
+  // Who paid: a key of no Key Vault, a subscription, nobody (a local model), and a runtime that cannot tell.
   const identities = {
-    complete: { key: 'complete', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'OpenAI E2E', modelIdentifier: 'gpt-e2e-complete' },
-    partial: { key: 'partial', runtimeKind: 'claude_agent_sdk', modelProvider: 'ANTHROPIC', providerName: 'Partial E2E', modelIdentifier: 'claude-e2e-partial' },
-    eur: { key: 'eur', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'Euro E2E', modelIdentifier: 'gpt-e2e-eur' },
-    local: { key: 'local', runtimeKind: 'ollama', modelProvider: 'OLLAMA', providerName: 'Local E2E', modelIdentifier: 'local-e2e' },
-    zero: { key: 'zero', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'Zero Cache E2E', modelIdentifier: 'gpt-e2e-zero-cache' },
-    notReported: { key: 'not-reported', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'No Cache Report E2E', modelIdentifier: 'gpt-e2e-no-cache-report' },
-    unknown: { key: 'unknown', runtimeKind: 'custom_runtime', modelProvider: 'CUSTOM', providerName: 'Unknown Cache E2E', modelIdentifier: 'custom-e2e-unknown-cache' },
+    complete: { key: 'complete', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'OpenAI E2E', modelIdentifier: 'gpt-e2e-complete', billing: 'per_token' },
+    partial: { key: 'partial', runtimeKind: 'claude_agent_sdk', modelProvider: 'ANTHROPIC', providerName: 'Partial E2E', modelIdentifier: 'claude-e2e-partial', billing: 'per_token' },
+    subscription: { key: 'subscription', runtimeKind: 'codex_app_server', modelProvider: 'OPENAI', providerName: 'Subscription E2E', modelIdentifier: 'gpt-e2e-subscription', billing: 'subscription' },
+    local: { key: 'local', runtimeKind: 'autobyteus', modelProvider: 'OLLAMA', providerName: 'Local E2E', modelIdentifier: 'local-e2e', billing: 'local' },
+    zero: { key: 'zero', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'Zero Cache E2E', modelIdentifier: 'gpt-e2e-zero-cache', billing: 'per_token' },
+    notReported: { key: 'not-reported', runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'No Cache Report E2E', modelIdentifier: 'gpt-e2e-no-cache-report', billing: 'per_token' },
+    unknown: { key: 'unknown', runtimeKind: 'antigravity_cli', modelProvider: 'CUSTOM', providerName: 'Unknown Cache E2E', modelIdentifier: 'custom-e2e-unknown-cache', billing: 'unknown' },
   };
 
   try {
-    await prisma.tokenUsageAnalyticsCoverage.create({ data: { id: 1, coverageStart } });
+    await prisma.tokenUsageAnalyticsCoverage.create({ data: { id: 1, coverageStart, billingRecordedFrom: coverageStart } });
     for (let index = 0; index < fixtureDays; index += 1) {
       const bucketStart = addDays(coverageStart, index);
       await prisma.tokenUsageAnalyticsDailyFacet.create({ data: facetData({
@@ -256,17 +275,17 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
         inputCost: priced ? 0.01 : null,
         outputCost: priced ? 0.02 : null,
         totalCost: priced ? 0.03 : null,
-        missing: priced ? [] : ['standard_input', 'output'],
+        missing: priced ? [] : ['standard_input_price', 'output_price'],
       }) });
     }
 
     const singleDay = plan.singleDay;
     const additional = [
-      facetData({ bucketStart: singleDay, identity: identities.eur, input: 300, output: 60, standard: 300, cacheState: 'not_reported', status: 'estimated', currency: 'EUR', inputCost: 0.02, outputCost: 0.01, totalCost: 0.03 }),
-      facetData({ bucketStart: singleDay, identity: identities.local, input: 400, output: 80, standard: 400, cacheState: 'unsupported_or_local', status: 'local_no_api_bill', currency: null, inputCost: 0, outputCost: 0, totalCost: 0 }),
+      facetData({ bucketStart: singleDay, identity: identities.subscription, input: 300, output: 60, standard: 300, cacheState: 'not_reported', status: 'estimated', currency: 'USD', inputCost: 0.50, outputCost: 0.75, totalCost: 1.25 }),
+      facetData({ bucketStart: singleDay, identity: identities.local, input: 400, output: 80, standard: 400, cacheState: 'unsupported_or_local', status: 'local_no_api_bill', currency: null, inputCost: null, outputCost: null, totalCost: null }),
       facetData({ bucketStart: singleDay, identity: identities.zero, input: 500, output: 100, standard: 500, cacheState: 'zero_reported', status: 'estimated', currency: 'USD', inputCost: 0.01, outputCost: 0.01, totalCost: 0.02 }),
       facetData({ bucketStart: singleDay, identity: identities.notReported, input: 500, output: 100, standard: 500, cacheState: 'not_reported', status: 'estimated', currency: 'USD', inputCost: 0.01, outputCost: 0.01, totalCost: 0.02 }),
-      facetData({ bucketStart: singleDay, identity: identities.unknown, input: 500, output: 100, standard: 500, cacheState: 'unknown', status: 'price_missing', currency: null, inputCost: null, outputCost: null, totalCost: null, missing: ['standard_input', 'output'] }),
+      facetData({ bucketStart: singleDay, identity: identities.unknown, input: 500, output: 100, standard: 500, cacheState: 'unknown', status: 'price_missing', currency: null, inputCost: null, outputCost: null, totalCost: null, missing: ['standard_input_price', 'output_price'] }),
     ];
     for (const data of additional) await prisma.tokenUsageAnalyticsDailyFacet.create({ data });
 
@@ -274,11 +293,25 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
     const createdAt = addDays(today, -4);
     const observedAt = addDays(today, -1);
     const runs = [
-      runRecordData({ runId: 'e2e-team-member-a', rootTeamRunId: teamRunId, teamName: 'E2E Product Team', agentName: 'Researcher', memberDisplayName: '/researcher', runSummary: 'Evidence review', createdAt, observedAt, runtimeKind: 'codex_app_server', modelProvider: 'OPENAI', providerName: 'OpenAI E2E', modelIdentifier: 'gpt-e2e-complete', input: 900, output: 300, standard: 500, cacheRead: 400, reasoning: 80, inputCost: 0.20, outputCost: 0.30, totalCost: 0.50 }),
-      runRecordData({ runId: 'e2e-team-member-b', rootTeamRunId: teamRunId, teamName: 'E2E Product Team', agentName: 'Writer', memberDisplayName: '/writer', runSummary: 'Validation report', createdAt, observedAt, runtimeKind: 'claude_agent_sdk', modelProvider: 'ANTHROPIC', providerName: 'Anthropic', modelIdentifier: 'claude-e2e-partial', input: 600, output: 200, standard: 500, cacheRead: 100, reasoning: 40, inputCost: 0.10, outputCost: 0.20, totalCost: 0.30 }),
-      runRecordData({ runId: 'e2e-standalone', agentName: 'Standalone Assistant', runSummary: 'Fallback creation evidence', createdAt: null, observedAt: addDays(today, -5), runtimeKind: 'autobyteus', modelProvider: 'OPENAI', providerName: 'OpenAI E2E', modelIdentifier: 'gpt-e2e-complete', input: 300, output: 100, standard: 250, cacheRead: 50, reasoning: 20, inputCost: 0.05, outputCost: 0.05, totalCost: 0.10 }),
+      [identities.subscription, { runId: 'e2e-team-member-a', rootTeamRunId: teamRunId, teamName: 'E2E Product Team', agentName: 'Researcher', memberDisplayName: '/researcher', runSummary: 'Evidence review', createdAt, observedAt, input: 900, output: 300, standard: 500, cacheRead: 400, reasoning: 80, inputCost: 0.20, outputCost: 0.30, totalCost: 0.50 }],
+      [identities.partial, { runId: 'e2e-team-member-b', rootTeamRunId: teamRunId, teamName: 'E2E Product Team', agentName: 'Writer', memberDisplayName: '/writer', runSummary: 'Validation report', createdAt, observedAt, input: 600, output: 200, standard: 500, cacheRead: 100, reasoning: 40, inputCost: 0.10, outputCost: 0.20, totalCost: 0.30, status: 'partial_price_missing', missing: ['cache_read_input_price'] }, 100n],
+      [identities.complete, { runId: 'e2e-standalone', agentName: 'Standalone Assistant', runSummary: 'Fallback creation evidence', createdAt: null, observedAt: addDays(today, -5), input: 300, output: 100, standard: 250, cacheRead: 50, reasoning: 20, inputCost: 0.05, outputCost: 0.05, totalCost: 0.10 }],
     ];
-    for (const data of runs) await prisma.tokenUsageRunRecord.create({ data });
+    // The third entry is the row's count of tokens without a price: 0 unless it says something else.
+    // Runs whose billed cost is empty: a subscription, and runs that nobody knows who paid (all usage from before billing was recorded).
+    const usedOn = { createdAt: null, observedAt: addDays(today, -5), input: 200, output: 50, standard: 200, cacheRead: 0, reasoning: 0 };
+    runs.push(
+      [identities.unknown, { ...usedOn, runId: 'e2e-unknown-small', agentName: 'Unknown billing, small', runSummary: null, inputCost: 0.03, outputCost: 0.04, totalCost: 0.07, status: 'mixed' }, null],
+      [identities.unknown, { ...usedOn, runId: 'e2e-unknown-large', agentName: 'Unknown billing, large', runSummary: null, inputCost: 4, outputCost: 5.02, totalCost: 9.02 }],
+      [identities.subscription, { ...usedOn, runId: 'e2e-subscription', agentName: 'Subscription only', runSummary: null, inputCost: 1.2, outputCost: 1.2, totalCost: 2.4 }],
+    );
+    for (const [identity, run, unpricedTokens = 0n] of runs) {
+      const record = runRecordData({ ...identity, ...run });
+      await prisma.tokenUsageRunRecord.create({ data: record });
+      await prisma.tokenUsageRunRuntimeModel.create({ data: runRowData(record, identity, unpricedTokens) });
+      // Each run was used on one day.
+      await prisma.tokenUsageRunDay.create({ data: { runId: run.runId, day: run.observedAt } });
+    }
 
     return {
       now: today.toISOString(),
@@ -291,8 +324,12 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
       thisMonthCoverage: plan.thisMonthCoverage,
       lastMonthCoverage: plan.lastMonthCoverage,
       identities,
+      /** The day of the Team's usage, and a later day without usage. */
+      teamUseDay: observedAt.toISOString().slice(0, 10),
       runRange: { start: addDays(today, -7).toISOString().slice(0, 10), end: today.toISOString().slice(0, 10) },
       teamRunId,
+      /** Runs by estimated cost, the highest first: billed amounts, then a subscription's, then unknown billing. */
+      runsByCost: ['E2E Product Team', 'Standalone Assistant', 'Subscription only', 'Unknown billing, large', 'Unknown billing, small'],
     };
   } finally {
     await prisma.$disconnect();

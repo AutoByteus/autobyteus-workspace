@@ -9,6 +9,7 @@ or changing provider-specific request-shaping behavior.
 | Surface | Catalog / Metadata Source | Runtime / Request-Shape Owner | Notes |
 | --- | --- | --- | --- |
 | LLM API models | `src/llm/supported-model-definitions.ts` (sole ordered aggregate), `src/llm/anthropic-supported-model-definitions.ts` (Anthropic rows), and `src/llm/supported-model-pricing.ts` (shared pricing constructor) | Provider adapters under `src/llm/api/` | Each definition owns static numeric limits, multimodal capabilities, and provenance; `LLMFactory` explicitly maps resolved runtime fields. The Anthropic sublist is inserted once at its original aggregate position, not registered independently. |
+| Prices of models that only an agent runtime offers | `src/llm/price-only-models.ts` | `src/llm/llm-model-pricing.ts` (the catalog first, then this list) | A price or `no_public_price`, with its official page and the day it was read. Nothing here can be chosen for a run. A model that joins the catalog leaves this list. |
 | LLM static metadata | `staticMetadata` on each supported definition, with helpers in `src/llm/supported-model-static-metadata.ts` | `src/llm/metadata/model-metadata-resolver.ts` and `src/llm/metadata/openai-compatible-endpoint-model-metadata.ts` | Built-ins resolve live values over static definitions field-by-field. Custom endpoints resolve advertised live values, exact built-in-value inference, then unknown. `activeContextTokens` remains dynamic and is not resolved here. |
 | LLM media capability/recovery | `src/llm/multimodal-capabilities.ts`, `src/llm/utils/media-input-sanitizer.ts`, `src/llm/utils/image-fit/` | `LLMRequestAssembler`, `LlmPhaseSummaryPort`, `LlmPhase`, and `MemoryManager` | Capability filtering, empty-media validation and fitting images to model-declared send limits apply only to the provider-facing copy. Image fitting adds no retry or compaction trigger. |
 | Gemini LLM runtime names | `src/utils/gemini-model-mapping.ts` | `GeminiLLM` | Add API-key and Vertex mappings when Gemini LLM provider values differ or need explicit identity coverage. |
@@ -402,22 +403,16 @@ is available.
 
 The direct OpenAI API and Codex app-server are separate token-usage source
 contracts. The direct Responses/compatible path above can normalize a reported
-`cache_write_tokens` quantity. By contrast, the Codex app-server protocol
-verified on 2026-07-10 exposes total, input, cached-input, output, and reasoning
-token counts, but no cache-write count. Codex `cachedInputTokens` is a cache-read
+`cache_write_tokens` quantity. The Codex app-server reports total, input,
+cached-input, output and reasoning token counts and, in newer versions,
+`cacheWriteInputTokens`, a part of the input. The server's Codex runtime adapter
+maps it to cache creation at the general cache-write price (autobyteus-687; see the
+server's `docs/modules/token_usage.md`). Codex `cachedInputTokens` is a cache-read
 quantity only; the uncached remainder must not be relabeled as cache creation.
 
-For current Codex events, `cache_creation_input_tokens` therefore stays
-unknown/null. A trusted GPT-5.6 cache-write unit price alone must not create a
-write token count, cost, or frontend row. Source-field conclusions must use the
-upstream `tokenUsage` object and retained `raw_usage_json`; enriched
-`raw_event_json` may contain AutoByteus-added canonical reconciliation metadata
-with a null write value and is not proof that Codex emitted such a field.
-
-Re-generate the supported Codex protocol before adding a future write mapping.
-If an official field appears, review its `total`/`last` cumulative semantics at
-the Codex runtime adapter boundary instead of adding speculative aliases or
-reusing the direct OpenAI normalizer.
+A Codex version that does not report writes leaves `cache_creation_input_tokens`
+unknown/null. A cache-write unit price alone must not create a write token count,
+cost, or frontend row. Do not reuse the direct OpenAI normalizer for Codex.
 
 ### DeepSeek V4
 

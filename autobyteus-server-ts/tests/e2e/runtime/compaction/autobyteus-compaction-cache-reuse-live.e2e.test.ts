@@ -55,6 +55,8 @@ import {
   type RunSession,
   type WsMessage,
 } from "../../helpers/native-runtime-live-harness.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import { tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
 import { localImportSecretIdForAlias } from "../../../../src/secret-management/provisioning/local-import-credential-alias-registry.js";
 import { requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { COMPACTION_SUMMARY_HEADINGS } from "autobyteus-ts/memory/compaction/compaction-summary-parser.js";
@@ -122,8 +124,6 @@ const blockEntries = (body: Json): string[] => (Array.isArray(body.messages) ? b
 const isPrefixOf = (shorter: string[], longer: string[]) => shorter.length <= longer.length && shorter.every((entry, index) => entry === longer[index]);
 const cacheShare = (call: CapturedCall) => call.usage && call.usage.inputTotal > 0 ? call.usage.cacheRead / call.usage.inputTotal : null;
 const compactionFrames = (frames: WsMessage[]) => frames.filter((frame) => frame.type.startsWith("COMPACTION_"));
-const compactionUsageFrames = (frames: WsMessage[]) => frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" && frame.payload.ingestion_kind === "autobyteus_compaction");
-const num = (value: unknown) => typeof value === "number" ? value : null;
 /**
  * The strict preserved-thinking check is a sub-field of the request's `thinking` parameter, so it applies exactly when the
  * request carries one (Opus does; a model that thinks without a `thinking` parameter, e.g. Sonnet 5, cannot be checked).
@@ -153,15 +153,15 @@ const geminiSystemText = (body: Json): string | null => {
 describeLive("AutoByteus native compaction on the agent's own model with a cached summary request (live)", () => {
   const harness = new NativeRuntimeLiveHarness({ evidenceDir: EVIDENCE_DIR, stepTimeoutMs: STEP_TIMEOUT_MS, tempPrefix: "compaction-cache-e2e",
     strictAnthropicThinking: true, writeBodies: true });
+  const recordedUsage = watchRecordedUsage();
+  const compactionUsage = (runId: string) => recordedUsage.of(runId).filter((usage) => usage.ingestion_kind === "autobyteus_compaction");
   let auditorDefinitionId = "";
   let chatDefinitionId = "";
   const changedSettings = new Set<string>();
 
   const setSetting = async (key: string, value: string) => { changedSettings.add(key); return harness.updateServerSetting(key, value); };
   const clearSettings = async () => { for (const key of changedSettings) await harness.deleteServerSetting(key); changedSettings.clear(); };
-  const runSummary = async (runId: string) => (await harness.gql<{ getAgentRunTokenUsageSummary: Json }>(
-    `query($id: String!) { getAgentRunTokenUsageSummary(runId: $id) { usageReportCount standardInputTokens cacheReadInputTokens
-      cacheCreationInputTokens outputTokens estimatedApiTotalCost apiCostStatus cacheState } }`, { id: runId })).getAgentRunTokenUsageSummary;
+  const runSummary = (runId: string) => tokenUsageQueries((source, variables) => harness.gql(source, variables)).summaryOf(runId);
   /** One user send: ends at TURN_COMPLETED (then idle), or fails fast on a blocked compaction or an error status. */
   const runTurn = async (session: RunSession, phase: string, content: string): Promise<{ error: WsMessage | null; frames: WsMessage[] }> => {
     const from = session.frames.length;
@@ -194,7 +194,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
   }, 300_000);
 
   afterEach(async (context) => { await clearSettings(); await harness.finishCase(context); });
-  afterAll(async () => { await clearSettings(); await harness.stop(); }, 180_000);
+  afterAll(async () => { recordedUsage.stop(); await clearSettings(); await harness.stop(); }, 180_000);
 
   /**
    * T1 and T2 build a thinking tool-cycle history above ~17.6K tokens under the default settings; Settings then lowers the
@@ -241,7 +241,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     const { summaryCalls, first: cached, lastBefore, after } = compactionView(["CCR1-T3", "CCR1-T4"]);
     const allFrames = session.frames;
     const statuses = compactionFrames(allFrames);
-    const meterFrames = compactionUsageFrames(allFrames);
+    const meterCalls = compactionUsage(session.runId);
     const summary = await runSummary(session.runId);
     const okCalls = harness.calls.filter((call) => call.phase.startsWith("CCR1-") && call.status === 200 && call.usage);
     harness.recordCase("CCR-E2E-001", {
@@ -251,7 +251,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
       lastAgentCallBefore: lastBefore ? { ...harness.summarize(lastBefore), thinkingBlocks: thinkingBlocks(lastBefore.body) } : null,
       firstAgentCallAfter: after[0] ? harness.summarize(after[0]) : null,
       compactionFrames: statuses.map((frame) => ({ type: frame.type, ...frame.payload })),
-      meterFrames: meterFrames.map((frame) => frame.payload), runSummary: summary, providerCalls: okCalls.length,
+      meterCalls, runSummary: summary, providerCalls: okCalls.length,
     });
     turnOk("T4", t4);
     expect(cached, "a summary request was sent").toBeDefined();
@@ -280,10 +280,10 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     expect(blockEntries(after[0]!.body).length, "the compacted context is smaller").toBeLessThan(blockEntries(lastBefore!.body).length);
     assertNoInstructionEcho(after, "CCR-E2E-001");
     // AC-007: the compaction call is metered with the provider's cache read; the run summary equals the provider usage.
-    expect(meterFrames.length).toBe(1);
-    expect(num(meterFrames[0]!.payload.cache_read_input_tokens), "meter cache read = provider cache read").toBe(cached!.usage!.cacheRead);
+    expect(meterCalls.length).toBe(1);
+    expect(meterCalls[0]!.cache_read_input_tokens, "meter cache read = provider cache read").toBe(cached!.usage!.cacheRead);
     const providerRead = okCalls.reduce((sum, call) => sum + call.usage!.cacheRead, 0);
-    expect(summary.usageReportCount, "every provider call (agent + compaction) is metered").toBe(okCalls.length);
+    expect(summary.modelCallCount, "every provider call (agent + compaction) is metered").toBe(okCalls.length);
     expect(summary.cacheReadInputTokens).toBe(providerRead);
     await harness.stopRun(session);
   }, CASE_TIMEOUT_MS);
@@ -346,7 +346,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     const summaryCalls = t3Calls.filter((call) => summaryRequestMode(call.body) !== null);
     const agentCalls = t3Calls.filter((call) => summaryRequestMode(call.body) === null);
     const statuses = compactionFrames(session.frames);
-    const meterFrames = compactionUsageFrames(session.frames);
+    const meterCalls = compactionUsage(session.runId);
     const answer = t3.frames.filter((frame) => frame.type === "SEGMENT_CONTENT").map((frame) => String(frame.payload.delta ?? "")).join("");
     harness.recordCase("CCR-E2E-003", {
       modes: summaryCalls.map((call) => summaryRequestMode(call.body)),
@@ -354,7 +354,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
         mode: summaryRequestMode(call.body), systemInstruction: geminiSystemText(call.body)?.slice(0, 120) ?? null })),
       agentSystemInstructions: [...new Set(agentCalls.map((call) => geminiSystemText(call.body)))].map((text) => text?.slice(0, 200) ?? null),
       compactionFrames: statuses.map((frame) => ({ type: frame.type, ...frame.payload })),
-      meterFrames: meterFrames.map((frame) => frame.payload), agentCalls: agentCalls.map((call) => harness.summarize(call)), answer: answer.slice(0, 200),
+      meterCalls, agentCalls: agentCalls.map((call) => harness.summarize(call)), answer: answer.slice(0, 200),
     });
     turnOk("T6", t3);
     expect(answer, "the agent still knows the facts after compaction").toContain("4900");
@@ -363,7 +363,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     expect(summaryCalls.map((call) => summaryRequestMode(call.body)), "Gemini uses only the transcript summary request").toEqual(summaryCalls.map(() => "transcript"));
     expect(statuses.some((frame) => frame.payload.phase === "completed"), "compaction completed").toBe(true);
     harness.assertAccepted(agentCalls, "T3 agent calls");
-    expect(meterFrames.length, "compaction calls are metered").toBe(summaryCalls.filter((call) => call.status === 200).length);
+    expect(meterCalls.length, "compaction calls are metered").toBe(summaryCalls.filter((call) => call.status === 200).length);
     // AC-010: Gemini takes its system prompt from the request's leading SYSTEM message(s). A normal agent request carries
     // the agent's own system prompt, unchanged across the run; the cached summary request extends that same request;
     // a transcript fallback request (if one is needed) carries the summary prompt instead.

@@ -1,0 +1,52 @@
+# check: IMP-50, the built parts joined on a real Mac: network drive refused; unmounting when umount is refused
+# command: bash probes/build-sr013/mac-vm.sh /Users/admin/sr013 (inside the VM; join-mac.mjs under env -i)
+# commit: file server 3842a84 (fs-new), base 80d22c0 (fs-base); extensions b56bb72 (server/index.mjs)
+# environment: VM mac-c, macOS 26.6.2 arm64, System Integrity Protection off: the refusal is stood in (see join-mac.mjs); real NFS mounts, real diskutil
+# date: 2026-12-24
+
+macOS 26.6.2, node v24.21.0
+== the network drive
+127.0.0.1:/System/Volumes/Data/Users/admin/sr013/export on /Users/admin/sr013/nas (nfs)
+== delivery's N1-B with the program without and with the change: check <folder>
+-- /Users/admin/sr013/nas/data
+base: autobyteus-file-server: diskutil did not describe a volume: exit status 1
+new:  {"refused":{"code":"networkDrive","path":"/Users/admin/sr013/nas/data"}}
+-- /Users/admin/sr013/nas
+base: {"refused":{"code":"wholeDisk","path":"/Users/admin/sr013/nas","example":"/Users/admin/sr013/nas/shared"}}
+new:  {"refused":{"code":"networkDrive","path":"/Users/admin/sr013/nas"}}
+-- /Users/admin/Documents
+base: {"exists":true,"disk":"Macintosh HD","freeBytes":13757673472,"sizeBytes":49475674112,"volume":"a19fe379-be62-4297-9a39-3934cc88214b"}
+new:  {"exists":true,"disk":"Macintosh HD","freeBytes":13757673472,"sizeBytes":49475674112,"volume":"a19fe379-be62-4297-9a39-3934cc88214b"}
+== a folder on a network drive, through the page’s action
+  the drive: 127.0.0.1:/System/Volumes/Data/Users/admin/sr013/export on /Users/admin/sr013/nas (nfs)
+  share      -> {"refused":{"folder":{"code":"networkDrive","path":"/Users/admin/sr013/nas/data"}}}
+  checkFolder-> {"refused":{"folder":{"code":"networkDrive","path":"/Users/admin/sr013/nas/data"}}}
+  share      -> {"refused":{"folder":{"code":"networkDrive","path":"/Users/admin/sr013/nas"}}}
+  checkFolder-> {"refused":{"folder":{"code":"networkDrive","path":"/Users/admin/sr013/nas"}}}
+== sharing a folder of this computer, and connecting
+== allowed: Disconnect
+  on the storing side: "written through the mount\n"
+  disconnect: mount gone after 74 ms, returned after 75 ms
+  entry: gone
+== refused, round 1: Disconnect
+  row: notAllowedHere
+  disconnect: mount gone after 63 ms, returned after 299 ms
+  entry: gone
+== refused, round 2: Disconnect
+  row: notAllowedHere
+  disconnect: mount gone after 148 ms, returned after 318 ms
+  entry: gone
+== refused, round 3: Disconnect
+  row: notAllowedHere
+  disconnect: mount gone after 125 ms, returned after 311 ms
+  entry: gone
+== refused: Turn off
+  turn off: mount gone after 126 ms, returned after 293 ms
+== refused, and the storing computer away: Disconnect (no stream is left to unmount under)
+  disconnect: mount gone after 1282 ms, returned after 1359 ms
+  entry: gone
+== for comparison, umount refused without the Mac saying so (the stream ends first): Disconnect
+  disconnect: mount gone after 5214 ms, returned after 5353 ms
+== done
+exit 0
+left mounted by the run: 0

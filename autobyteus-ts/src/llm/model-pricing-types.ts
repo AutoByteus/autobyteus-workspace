@@ -48,6 +48,8 @@ export type ModelPricingInfo = {
   };
   missing_reason?:
     | 'model_not_found'
+    /** The model is known, and its provider publishes no price for it. */
+    | 'no_public_price'
     | 'pricing_config_absent'
     | 'constructor_default_zero'
     | 'placeholder_price'

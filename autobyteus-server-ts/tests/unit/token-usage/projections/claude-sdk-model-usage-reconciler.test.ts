@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildClaudeTokenUsageEvent } from '../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js';
 import { createTokenUsageUpdatedPayload } from '../../../../src/agent-execution/domain/agent-run-token-usage.js';
-import { foldTokenUsageObservation } from '../../../../src/token-usage/projections/token-usage-run-fold.js';
-import type { TokenUsageRunRecord } from '../../../../src/token-usage/domain/token-usage-run-record.js';
+import { foldInto, type StoredUsageRun } from '../../../helpers/folded-token-usage-run.js';
 import type { ResolvedTokenPricingPolicy } from '../../../../src/token-usage/pricing/token-pricing-policy.js';
 
 const opus = 'claude-opus-5-5[1m]';
@@ -41,8 +40,8 @@ const observation = (input: {
   })!;
   return createTokenUsageUpdatedPayload({ runId: 'sdk-run', payload: event.params });
 };
-const fold = (current: TokenUsageRunRecord | null, payload: ReturnType<typeof observation>, policy: ResolvedTokenPricingPolicy | null = price) =>
-  foldTokenUsageObservation({ current, payload, pricingPolicy: policy });
+const fold = (run: StoredUsageRun | null, payload: ReturnType<typeof observation>, policy: ResolvedTokenPricingPolicy | null = price) =>
+  foldInto(run, payload, policy);
 
 const opusRow = (inputTokens: number, extras: Record<string, unknown> = {}) => row(inputTokens,
   { canonicalModel: 'claude-opus-5-5', ...extras });
@@ -60,18 +59,18 @@ describe('Claude SDK selected-only configured-price fold', () => {
     expect(JSON.parse(first.record!.claudeSdkUsageStateJson!).latestSelectedRawModelId).toBe(opus);
     // The result is reconciliation only: no model call, no context reading (D-3).
     expect(first.authoritativePayload.reports_model_call).toBe(false);
-    expect(first.record!.usageReportCount).toBe(0n);
+    expect(first.calls).toBe(0n);
     expect(first.record!.latestPromptTokens).toBeNull();
     expect(first.record!.claudeSdkUsageStateJson).toContain(haiku);
     expect(first.record!.claudeSdkUsageStateJson).not.toContain("costUSD");
     const secondPayload = observation({ resultId: 'two', rows: {
       [opus]: opusRow(120, { costUSD: 0 }), [haiku]: row(70),
     } });
-    const second = fold(first.record, secondPayload);
+    const second = fold(first, secondPayload);
     expect(second.authoritativePayload.standard_input_tokens).toBe(20);
     expect(second.authoritativePayload.estimated_api_total_cost).toBeCloseTo(20 * 10 / 1e6, 9);
-    expect(second.record!.tokenTotals.accounting_input_tokens).toBe(125n);
-    expect(fold(second.record, secondPayload).kind).toBe('SUPPRESSED');
+    expect(second.tokens.accounting_input_tokens).toBe(125n);
+    expect(fold(second, secondPayload).kind).toBe('SUPPRESSED');
     expect(second.authoritativePayload.missing_price_dimensions).toEqual([]);
   });
 
@@ -95,11 +94,11 @@ describe('Claude SDK selected-only configured-price fold', () => {
       rows: { [haiku]: row(50), [opus]: opusRow(100) } }));
     expect(unresolved.authoritativePayload.accounting_input_tokens).toBeNull();
     expect(unresolved.authoritativePayload.estimated_api_total_cost).toBeNull();
-    const old: TokenUsageRunRecord = { ...unresolved.record!, claudeSdkUsageStateJson: null, usageReportCount: 1n };
+    const old = { rows: [], record: { ...unresolved.record!, claudeSdkUsageStateJson: null } };
     const resumed = fold(old, observation({ resultId: 'legacy', rows: { [opus]: opusRow(100) } }));
     expect(resumed.authoritativePayload.accounting_input_tokens).toBeNull();
     expect(resumed.authoritativePayload.quality_flags).toContain('claude_sdk_selected_legacy_resume_baselined');
-    const next = fold(resumed.record, observation({ resultId: 'next', rows: { [opus]: opusRow(105) } }));
+    const next = fold(resumed, observation({ resultId: 'next', rows: { [opus]: opusRow(105) } }));
     expect(next.authoritativePayload.standard_input_tokens).toBe(5);
     expect(next.authoritativePayload.estimated_api_total_cost).toBeCloseTo(5 * 10 / 1e6, 9);
   });
@@ -115,25 +114,25 @@ describe('Claude SDK selected-only configured-price fold', () => {
 
   it('baselines a reset in one checkpoint, then prices each selected post-reset advance once', () => {
     const first = fold(null, observation({ resultId: 'base', queryKind: 'create', rows: { [opus]: opusRow(100) } }));
-    const regressed = fold(first.record, observation({ resultId: 'regress', rows: { [opus]: opusRow(90) } }));
+    const regressed = fold(first, observation({ resultId: 'regress', rows: { [opus]: opusRow(90) } }));
     expect(regressed.authoritativePayload.accounting_input_tokens).toBeNull();
     expect(regressed.authoritativePayload.estimated_api_total_cost).toBeNull();
     expect(regressed.authoritativePayload.quality_flags).toContain('claude_sdk_selected_regressed');
     const resetState = JSON.parse(regressed.record!.claudeSdkUsageStateJson!);
     expect(resetState.checkpoints).toHaveLength(1);
     expect(resetState.checkpoints[0].inputTokens).toBe(90);
-    const afterReset = fold(regressed.record, observation({ resultId: 'post-reset-95', rows: { [opus]: opusRow(95) } }));
+    const afterReset = fold(regressed, observation({ resultId: 'post-reset-95', rows: { [opus]: opusRow(95) } }));
     expect(afterReset.authoritativePayload.standard_input_tokens).toBe(5);
     expect(afterReset.authoritativePayload.estimated_api_total_cost).toBeCloseTo(5 * 10 / 1e6, 9);
     expect(JSON.parse(afterReset.record!.claudeSdkUsageStateJson!).checkpoints).toHaveLength(1);
-    const next = fold(afterReset.record, observation({ resultId: 'post-reset-105', rows: { [opus]: opusRow(105) } }));
+    const next = fold(afterReset, observation({ resultId: 'post-reset-105', rows: { [opus]: opusRow(105) } }));
     expect(next.authoritativePayload.standard_input_tokens).toBe(10);
     expect(next.authoritativePayload.estimated_api_total_cost).toBeCloseTo(10 * 10 / 1e6, 9);
-    expect(next.record!.tokenTotals.standard_input_tokens).toBe(115n);
-    expect(next.record!.costTotals.estimated_api_total_cost).toBeCloseTo(
+    expect(next.tokens.standard_input_tokens).toBe(115n);
+    expect(next.costs.estimated_api_total_cost).toBeCloseTo(
       first.authoritativePayload.estimated_api_total_cost! + 15 * 10 / 1e6, 9);
     expect(JSON.parse(next.record!.claudeSdkUsageStateJson!).checkpoints).toHaveLength(1);
-    expect(fold(next.record, observation({ resultId: 'post-reset-105', rows: { [opus]: opusRow(105) } })).kind)
+    expect(fold(next, observation({ resultId: 'post-reset-105', rows: { [opus]: opusRow(105) } })).kind)
       .toBe('SUPPRESSED');
   });
 

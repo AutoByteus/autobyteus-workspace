@@ -72,8 +72,10 @@ Persistence is subsystem-owned rather than selected through a global mode.
 
 - Token usage has separate lifetime and observation-time projections.
   - `TokenUsageRunStore` / `TokenUsageRunAccumulator` keep the lifetime authority
-    as one cumulative `token_usage_run_records` row per canonical AgentRun ID.
-  - A `CHANGED` fold saves that row and increments the matching compact UTC daily
+    as one `token_usage_run_runtime_models` row per AgentRun and runtime model
+    (runtime, model, who paid, key), beside one `token_usage_run_records` row per
+    AgentRun with its identity, latest readings and fold state.
+  - A `CHANGED` fold saves those rows and increments the matching compact UTC daily
     analytics facet inside the same SQLite transaction; suppressed observations
     advance neither projection and any facet failure rolls back both.
   - `TokenUsageAnalyticsProvider` reads the daily projection plus immutable

@@ -1,0 +1,35 @@
+# check: IMP-51, a folder on a network drive on Linux, without and with the change
+# command: bash probes/build-sr013/linux-vm.sh /home/admin/sr013 (inside the VM)
+# commit: file server 3842a84 (fs-new), base 80d22c0 (fs-base), both linux/arm64
+# environment: throwaway clone of linux-c with nfs-kernel-server installed, deleted after; Ubuntu 24.04.5, kernel 7.0.0
+# date: 2026-12-24
+
+Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic
+== the mounts, as /proc/self/mountinfo names them
+/home/admin/sr013/nas nfs4
+/mnt/sr013nas nfs4
+== check <folder>, without and with the change
+-- /home/admin/sr013/nas/data
+base: {"exists":true,"disk":"nas","freeBytes":8918138880,"sizeBytes":18253611008,"volume":"nfs4:00"}
+new:  {"refused":{"code":"networkDrive","path":"/home/admin/sr013/nas/data"}}
+-- /home/admin/sr013/nas
+base: {"refused":{"code":"wholeDisk","path":"/home/admin/sr013/nas","example":"/home/admin/sr013/nas/shared"}}
+new:  {"refused":{"code":"networkDrive","path":"/home/admin/sr013/nas"}}
+-- /home/admin/sr013/nas/new/shared
+base: {"exists":false,"disk":"nas","freeBytes":8918138880,"sizeBytes":18253611008,"volume":"nfs4:00"}
+new:  {"refused":{"code":"networkDrive","path":"/home/admin/sr013/nas/new/shared"}}
+-- /mnt/sr013nas/data
+base: {"exists":true,"disk":"sr013nas","freeBytes":8918138880,"sizeBytes":18253611008,"volume":"nfs4:00"}
+new:  {"refused":{"code":"networkDrive","path":"/mnt/sr013nas/data"}}
+-- /mnt/sr013nas
+base: {"refused":{"code":"wholeDisk","path":"/mnt/sr013nas","example":"/mnt/sr013nas/shared"}}
+new:  {"refused":{"code":"networkDrive","path":"/mnt/sr013nas"}}
+-- /home/admin/sr013/link-to-nas
+base: {"exists":true,"disk":"nas","freeBytes":8918138880,"sizeBytes":18253611008,"volume":"nfs4:00"}
+new:  {"refused":{"code":"networkDrive","path":"/home/admin/sr013/link-to-nas"}}
+-- /home/admin/sr013/local
+base: {"exists":true,"disk":"cloudimg-rootfs","freeBytes":8917893120,"sizeBytes":18253459456,"volume":"60322c3c-151a-47ca-8f89-0d7ebf943c55"}
+new:  {"exists":true,"disk":"cloudimg-rootfs","freeBytes":8917893120,"sizeBytes":18253459456,"volume":"60322c3c-151a-47ca-8f89-0d7ebf943c55"}
+== the disks offered (new)
+[]
+left mounted by the run: 0

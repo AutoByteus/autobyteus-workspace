@@ -237,7 +237,6 @@ describe("org member file-change reads name the org run and member", () => {
       memoryDir,
       agentRunViewProjectionService: {} as never,
       locations,
-      tokenUsage: {} as never,
       runFileChangeProjectionService: fileChangeReader(live),
     });
     return { views, read, live, workspaces, addresses, agentRunIds, app: await routes({ agentOrgMemberViews: views }) };

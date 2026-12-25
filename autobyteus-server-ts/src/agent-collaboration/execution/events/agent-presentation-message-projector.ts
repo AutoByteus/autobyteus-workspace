@@ -1,39 +1,6 @@
 import { agentPresentationMessageSchema, type AgentPresentationMessage } from "@autobyteus/agent-presentation-contracts";
-import type { AgentPresentationEvent, AgentPresentationTokenUsageDetails } from "./agent-presentation-event.js";
+import type { AgentPresentationEvent } from "./agent-presentation-event.js";
 import { serverTimeOf } from "../../../agent-execution/domain/agent-run-event.js";
-
-const tokenPayload = (details: AgentPresentationTokenUsageDetails) => ({
-  usage_event_id: details.usageEventId, idempotency_key: details.idempotencyKey, observed_at: details.observedAt,
-  turn_id: details.turnId, llm_call_id: details.llmCallId, model_provider: details.modelProvider,
-  model_identifier: details.modelIdentifier, model_value: details.modelValue, usage_scope: details.usageScope,
-  input_token_semantic: details.inputTokenSemantic, standard_input_tokens: details.standardInputTokens,
-  cache_miss_input_tokens: details.cacheMissInputTokens, cache_read_input_tokens: details.cacheReadInputTokens,
-  cache_creation_input_tokens: details.cacheCreationInputTokens, cache_creation_5m_input_tokens: details.cacheCreation5mInputTokens,
-  cache_creation_1h_input_tokens: details.cacheCreation1hInputTokens, cache_state: details.cacheState,
-  reasoning_output_tokens: details.reasoningOutputTokens, billable_output_tokens: details.billableOutputTokens,
-  meter_delta_input_tokens: details.meterDeltaInputTokens, meter_delta_output_tokens: details.meterDeltaOutputTokens,
-  meter_delta_total_tokens: details.meterDeltaTotalTokens, input_price_per_million: details.inputPricePerMillion,
-  output_price_per_million: details.outputPricePerMillion, cached_input_read_price_per_million: details.cachedInputReadPricePerMillion,
-  cached_input_write_price_per_million: details.cachedInputWritePricePerMillion,
-  cached_input_write_5m_price_per_million: details.cachedInputWrite5mPricePerMillion,
-  cached_input_write_1h_price_per_million: details.cachedInputWrite1hPricePerMillion,
-  estimated_api_input_cost: details.estimatedApiInputCost, estimated_api_standard_input_cost: details.estimatedApiStandardInputCost,
-  estimated_api_cache_read_input_cost: details.estimatedApiCacheReadInputCost,
-  estimated_api_cache_creation_input_cost: details.estimatedApiCacheCreationInputCost,
-  estimated_api_cache_creation_5m_input_cost: details.estimatedApiCacheCreation5mInputCost,
-  estimated_api_cache_creation_1h_input_cost: details.estimatedApiCacheCreation1hInputCost,
-  estimated_api_output_cost: details.estimatedApiOutputCost,
-  estimated_api_reasoning_output_cost: details.estimatedApiReasoningOutputCost,
-  estimated_api_total_cost: details.estimatedApiTotalCost, currency: details.currency,
-  api_cost_status: details.apiCostStatus, missing_price_dimensions: [...details.missingPriceDimensions],
-  pricing_policy_key: details.pricingPolicyKey, selected_pricing_tier_id: details.selectedPricingTierId,
-  latest_prompt_tokens: details.latestPromptTokens, effective_context_window_tokens: details.effectiveContextWindowTokens,
-  context_window_usage_percent: details.contextWindowUsagePercent,
-  context_compaction_threshold_tokens: details.contextCompactionThresholdTokens, reports_model_call: details.reportsModelCall,
-  output_throughput: details.outputThroughput,
-  run_summary_after_event: details.runSummaryAfterEvent,
-  quality_flags: [...details.qualityFlags],
-});
 
 const parse = (value: AgentPresentationMessage): AgentPresentationMessage => agentPresentationMessageSchema.parse(value);
 
@@ -68,7 +35,7 @@ export const projectAgentPresentationMessage = (event: AgentPresentationEvent): 
       trigger: event.details.trigger, pre_tokens: event.details.preTokens, rotation_eligible: event.details.rotationEligible,
       occurred_at: serverTimeOf(event),
     } });
-    case "TOKEN_USAGE_UPDATED": return parse({ type, payload: tokenPayload(event.details) });
+    case "TOKEN_USAGE_UPDATED": return parse({ type, payload: event.details });
     case "ASSISTANT_COMPLETE": return parse({ type, payload: { content: event.details.content, reasoning: event.details.reasoning, usage: event.details.usage, image_urls: [...event.details.imageUrls], audio_urls: [...event.details.audioUrls], video_urls: [...event.details.videoUrls] } });
     case "TOOL_APPROVAL_REQUESTED": return parse({ type, payload: { invocation_id: event.details.invocationId, tool_name: event.details.toolName, turn_id: event.details.turnId, arguments: event.details.arguments, occurred_at: serverTimeOf(event) } });
     case "TOOL_APPROVED": return parse({ type, payload: { invocation_id: event.details.invocationId, tool_name: event.details.toolName, turn_id: event.details.turnId, reason: event.details.reason, occurred_at: serverTimeOf(event) } });

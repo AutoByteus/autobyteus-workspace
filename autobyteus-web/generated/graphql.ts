@@ -3266,10 +3266,10 @@ export type Query = {
   getAgentOrgExecutionCheckpoint: AgentOrgExecutionCheckpointPayload;
   getAgentOrgMemberFileChanges: Array<RunFileChangeEntryObject>;
   getAgentOrgMemberRunMemoryView: AgentMemoryView;
-  getAgentOrgMemberTokenUsageSummary: TokenUsageRunSummaryGraphql;
   getAgentOrgRootHistory?: Maybe<AgentOrgRootHistoryObject>;
   getAgentOrgRunConfig: AgentOrgRunConfigObject;
   getAgentOrgRunInspection: Scalars['JSON']['output'];
+  getAgentOrgRunTokenUsage: TeamTokenUsageGraphql;
   getAgentRunMemoryView: AgentMemoryView;
   getAgentRunResumeConfig: RunResumeConfigPayload;
   getAgentRunTokenUsageSummary: TokenUsageRunSummaryGraphql;
@@ -3281,13 +3281,11 @@ export type Query = {
   getRunFileChanges: Array<RunFileChangeEntryObject>;
   getSecretVaultStatus: SecretVaultStatus;
   getServerSettings: Array<ServerSetting>;
-  getStandaloneRunTokenUsageSummary: TokenUsageRunSummaryGraphql;
   getTeamMemberFileChanges: Array<RunFileChangeEntryObject>;
   getTeamMemberRunMemoryView: AgentMemoryView;
-  getTeamMemberTokenUsageSummary: TokenUsageRunSummaryGraphql;
   getTeamRunExecutionCheckpoint: TeamRunExecutionCheckpointPayload;
   getTeamRunResumeConfig: TeamRunResumeConfigPayload;
-  getTeamRunTokenUsageSummary: TokenUsageRunSummaryGraphql;
+  getTeamRunTokenUsage: TeamTokenUsageGraphql;
   githubConnection: GitHubConnection;
   globalSemanticMemoryFolder: SemanticMemoryFolderState;
   health: HealthStatus;
@@ -3354,11 +3352,9 @@ export type Query = {
   tokenUsageTaskStatisticsInPeriod: TokenUsageTaskStatisticsResultGraphql;
   tools: Array<ToolDefinitionDetail>;
   toolsGroupedByCategory: Array<ToolCategoryGroup>;
-  totalCostInPeriod?: Maybe<Scalars['Float']['output']>;
   updateAutomationSettings: UpdateAutomationSettings;
   updateChecksCapability: UpdateChecksCapability;
   updateNotifications: Array<UpdateNotification>;
-  usageStatisticsInPeriod: Array<UsageStatistics>;
   workspaceMetadata: WorkspaceMetadata;
   workspaceRunHistory: WorkspaceRunHistoryGroupObject;
   workspaces: Array<WorkspaceMetadata>;
@@ -3516,13 +3512,6 @@ export type QueryGetAgentOrgMemberRunMemoryViewArgs = {
 };
 
 
-export type QueryGetAgentOrgMemberTokenUsageSummaryArgs = {
-  agentRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
-  orgRunId: Scalars['String']['input'];
-};
-
-
 export type QueryGetAgentOrgRootHistoryArgs = {
   orgRunId: Scalars['String']['input'];
 };
@@ -3534,6 +3523,11 @@ export type QueryGetAgentOrgRunConfigArgs = {
 
 
 export type QueryGetAgentOrgRunInspectionArgs = {
+  orgRunId: Scalars['String']['input'];
+};
+
+
+export type QueryGetAgentOrgRunTokenUsageArgs = {
   orgRunId: Scalars['String']['input'];
 };
 
@@ -3565,11 +3559,6 @@ export type QueryGetRunFileChangesArgs = {
 };
 
 
-export type QueryGetStandaloneRunTokenUsageSummaryArgs = {
-  runId: Scalars['String']['input'];
-};
-
-
 export type QueryGetTeamMemberFileChangesArgs = {
   agentRunId: Scalars['String']['input'];
   teamRunId: Scalars['String']['input'];
@@ -3589,12 +3578,6 @@ export type QueryGetTeamMemberRunMemoryViewArgs = {
 };
 
 
-export type QueryGetTeamMemberTokenUsageSummaryArgs = {
-  agentRunId: Scalars['String']['input'];
-  teamRunId: Scalars['String']['input'];
-};
-
-
 export type QueryGetTeamRunExecutionCheckpointArgs = {
   teamRunId: Scalars['String']['input'];
 };
@@ -3605,7 +3588,7 @@ export type QueryGetTeamRunResumeConfigArgs = {
 };
 
 
-export type QueryGetTeamRunTokenUsageSummaryArgs = {
+export type QueryGetTeamRunTokenUsageArgs = {
   teamRunId: Scalars['String']['input'];
 };
 
@@ -3820,8 +3803,8 @@ export type QueryTokenUsageAnalyticsArgs = {
 
 
 export type QueryTokenUsageTaskStatisticsInPeriodArgs = {
-  endTime: Scalars['DateTime']['input'];
-  startTime: Scalars['DateTime']['input'];
+  endDate: Scalars['String']['input'];
+  startDate: Scalars['String']['input'];
 };
 
 
@@ -3833,18 +3816,6 @@ export type QueryToolsArgs = {
 
 export type QueryToolsGroupedByCategoryArgs = {
   origin: ToolOriginEnum;
-};
-
-
-export type QueryTotalCostInPeriodArgs = {
-  endTime: Scalars['DateTime']['input'];
-  startTime: Scalars['DateTime']['input'];
-};
-
-
-export type QueryUsageStatisticsInPeriodArgs = {
-  endTime: Scalars['DateTime']['input'];
-  startTime: Scalars['DateTime']['input'];
 };
 
 
@@ -4052,6 +4023,39 @@ export type RuntimeCurrentModelDescriptorObject = {
   __typename?: 'RuntimeCurrentModelDescriptorObject';
   identifier: Scalars['String']['output'];
   model?: Maybe<ModelDetail>;
+};
+
+export type RuntimeModelUsageGraphql = {
+  __typename?: 'RuntimeModelUsageGraphql';
+  billing: Scalars['String']['output'];
+  cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
+  cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
+  cacheCreationInputTokens: Scalars['SafeInt']['output'];
+  cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
+  cacheReadInputTokens: Scalars['SafeInt']['output'];
+  cacheState: Scalars['String']['output'];
+  estimatedApiCacheCreation1hInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiCacheCreation5mInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiCacheCreationInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiCacheReadInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiOutputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiReasoningOutputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiStandardInputCost?: Maybe<Scalars['Float']['output']>;
+  estimatedApiTotalCost?: Maybe<Scalars['Float']['output']>;
+  grossInputTokens: Scalars['SafeInt']['output'];
+  key?: Maybe<UsageKeyGraphql>;
+  missingPriceReasons: Array<Scalars['String']['output']>;
+  modelCallCount: Scalars['SafeInt']['output'];
+  modelDisplayName?: Maybe<Scalars['String']['output']>;
+  outputTokens: Scalars['SafeInt']['output'];
+  priceStatus: Scalars['String']['output'];
+  reasoningOutputTokens: Scalars['SafeInt']['output'];
+  runtimeKind?: Maybe<Scalars['String']['output']>;
+  runtimeModelKey: Scalars['String']['output'];
+  standardInputTokens: Scalars['SafeInt']['output'];
+  unitPrices: UsageUnitPricesGraphql;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
 };
 
 export type SecretVaultStatus = {
@@ -4331,6 +4335,12 @@ export type TeamScopeModelOptionsObject = {
   unavailableReason?: Maybe<Scalars['String']['output']>;
 };
 
+export type TeamTokenUsageGraphql = {
+  __typename?: 'TeamTokenUsageGraphql';
+  agents: Array<TokenUsageRunSummaryGraphql>;
+  total: TokenUsageRunSummaryGraphql;
+};
+
 export type TerminateAgentRunResult = {
   __typename?: 'TerminateAgentRunResult';
   code?: Maybe<Scalars['String']['output']>;
@@ -4367,36 +4377,25 @@ export type TokenUsageAnalyticsAppliedRangeGraphql = {
   startTime: Scalars['String']['output'];
 };
 
-export type TokenUsageAnalyticsBreakdownRowGraphql = {
-  __typename?: 'TokenUsageAnalyticsBreakdownRowGraphql';
-  aggregate: TokenUsageCostSummaryAggregateGraphql;
-  costQuality: TokenUsageAnalyticsCostQualityGraphql;
-  identityKey: Scalars['String']['output'];
-  modelDisplayName: Scalars['String']['output'];
-  modelIdentifier?: Maybe<Scalars['String']['output']>;
-  modelKey: Scalars['String']['output'];
-  modelProvider?: Maybe<Scalars['String']['output']>;
-  modelValue?: Maybe<Scalars['String']['output']>;
-  providerDisplayName: Scalars['String']['output'];
-  providerKey: Scalars['String']['output'];
-  providerName?: Maybe<Scalars['String']['output']>;
-  rowKey: Scalars['String']['output'];
-  runtimeKind: Scalars['String']['output'];
-};
-
 export type TokenUsageAnalyticsBucketGraphql = {
   __typename?: 'TokenUsageAnalyticsBucketGraphql';
-  aggregate: TokenUsageCostSummaryAggregateGraphql;
+  billedCost?: Maybe<Scalars['Float']['output']>;
   bucketEndExclusive: Scalars['String']['output'];
   bucketStart: Scalars['String']['output'];
-  costQuality: TokenUsageAnalyticsCostQualityGraphql;
-};
-
-export type TokenUsageAnalyticsCostQualityGraphql = {
-  __typename?: 'TokenUsageAnalyticsCostQualityGraphql';
-  currency?: Maybe<Scalars['String']['output']>;
-  kind: Scalars['String']['output'];
-  missingPriceDimensions: Array<Scalars['String']['output']>;
+  cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
+  cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
+  cacheCreationInputTokens: Scalars['SafeInt']['output'];
+  cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
+  cacheReadInputTokens: Scalars['SafeInt']['output'];
+  cacheState: Scalars['String']['output'];
+  grossInputTokens: Scalars['SafeInt']['output'];
+  modelCallCount: Scalars['SafeInt']['output'];
+  otherCost?: Maybe<Scalars['Float']['output']>;
+  outputTokens: Scalars['SafeInt']['output'];
+  reasoningOutputTokens: Scalars['SafeInt']['output'];
+  standardInputTokens: Scalars['SafeInt']['output'];
+  unbilledApiPriceCost?: Maybe<Scalars['Float']['output']>;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
 };
 
 export type TokenUsageAnalyticsCoverageGraphql = {
@@ -4405,10 +4404,30 @@ export type TokenUsageAnalyticsCoverageGraphql = {
   status: Scalars['String']['output'];
 };
 
+export type TokenUsageAnalyticsFiguresGraphql = {
+  __typename?: 'TokenUsageAnalyticsFiguresGraphql';
+  billedCost?: Maybe<Scalars['Float']['output']>;
+  cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
+  cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
+  cacheCreationInputTokens: Scalars['SafeInt']['output'];
+  cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
+  cacheReadInputTokens: Scalars['SafeInt']['output'];
+  cacheState: Scalars['String']['output'];
+  grossInputTokens: Scalars['SafeInt']['output'];
+  modelCallCount: Scalars['SafeInt']['output'];
+  otherCost?: Maybe<Scalars['Float']['output']>;
+  outputTokens: Scalars['SafeInt']['output'];
+  reasoningOutputTokens: Scalars['SafeInt']['output'];
+  runtimeModels: Array<TokenUsageAnalyticsRowGraphql>;
+  standardInputTokens: Scalars['SafeInt']['output'];
+  unbilledApiPriceCost?: Maybe<Scalars['Float']['output']>;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
+};
+
 export type TokenUsageAnalyticsFilterOptionsGraphql = {
   __typename?: 'TokenUsageAnalyticsFilterOptionsGraphql';
-  models: Array<TokenUsageAnalyticsModelOptionGraphql>;
-  providers: Array<TokenUsageAnalyticsProviderOptionGraphql>;
+  models: Array<TokenUsageAnalyticsOptionGraphql>;
+  providers: Array<TokenUsageAnalyticsOptionGraphql>;
   runtimeKinds: Array<Scalars['String']['output']>;
 };
 
@@ -4421,59 +4440,32 @@ export type TokenUsageAnalyticsInputGraphql = {
   startTime: Scalars['DateTime']['input'];
 };
 
-export type TokenUsageAnalyticsModelOptionGraphql = {
-  __typename?: 'TokenUsageAnalyticsModelOptionGraphql';
+export type TokenUsageAnalyticsOptionGraphql = {
+  __typename?: 'TokenUsageAnalyticsOptionGraphql';
   displayName: Scalars['String']['output'];
   key: Scalars['String']['output'];
-  modelIdentifier?: Maybe<Scalars['String']['output']>;
-  modelValue?: Maybe<Scalars['String']['output']>;
-};
-
-export type TokenUsageAnalyticsProviderOptionGraphql = {
-  __typename?: 'TokenUsageAnalyticsProviderOptionGraphql';
-  displayName: Scalars['String']['output'];
-  key: Scalars['String']['output'];
-  modelProvider?: Maybe<Scalars['String']['output']>;
-  providerName?: Maybe<Scalars['String']['output']>;
-};
-
-export type TokenUsageAnalyticsRangeGraphql = {
-  __typename?: 'TokenUsageAnalyticsRangeGraphql';
-  endTimeExclusive: Scalars['String']['output'];
-  startTime: Scalars['String']['output'];
 };
 
 export type TokenUsageAnalyticsResultGraphql = {
   __typename?: 'TokenUsageAnalyticsResultGraphql';
-  activeDayCount: Scalars['Int']['output'];
   appliedFilters: TokenUsageAnalyticsAppliedFiltersGraphql;
   appliedRange: TokenUsageAnalyticsAppliedRangeGraphql;
-  breakdownRows: Array<TokenUsageAnalyticsBreakdownRowGraphql>;
-  comparisonAggregate?: Maybe<TokenUsageCostSummaryAggregateGraphql>;
-  comparisonBuckets: Array<TokenUsageAnalyticsBucketGraphql>;
-  comparisonCostQuality?: Maybe<TokenUsageAnalyticsCostQualityGraphql>;
-  comparisonCoverage?: Maybe<TokenUsageAnalyticsCoverageGraphql>;
-  comparisonRange?: Maybe<TokenUsageAnalyticsRangeGraphql>;
+  countsFrom?: Maybe<Scalars['String']['output']>;
   coverage: TokenUsageAnalyticsCoverageGraphql;
+  figures: TokenUsageAnalyticsFiguresGraphql;
   filterOptions: TokenUsageAnalyticsFilterOptionsGraphql;
-  selectedAggregate: TokenUsageCostSummaryAggregateGraphql;
-  selectedCostQuality: TokenUsageAnalyticsCostQualityGraphql;
   trendBuckets: Array<TokenUsageAnalyticsBucketGraphql>;
 };
 
-export type TokenUsageCostSummaryAggregateGraphql = {
-  __typename?: 'TokenUsageCostSummaryAggregateGraphql';
-  apiCostStatus: Scalars['String']['output'];
-  billableOutputTokens: Scalars['SafeInt']['output'];
+export type TokenUsageAnalyticsRowGraphql = {
+  __typename?: 'TokenUsageAnalyticsRowGraphql';
+  billing: Scalars['String']['output'];
   cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
   cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
-  cacheCreationInputTokenRate?: Maybe<Scalars['Float']['output']>;
   cacheCreationInputTokens: Scalars['SafeInt']['output'];
-  cacheMissInputTokens: Scalars['SafeInt']['output'];
   cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
   cacheReadInputTokens: Scalars['SafeInt']['output'];
   cacheState: Scalars['String']['output'];
-  currency?: Maybe<Scalars['String']['output']>;
   estimatedApiCacheCreation1hInputCost?: Maybe<Scalars['Float']['output']>;
   estimatedApiCacheCreation5mInputCost?: Maybe<Scalars['Float']['output']>;
   estimatedApiCacheCreationInputCost?: Maybe<Scalars['Float']['output']>;
@@ -4484,113 +4476,71 @@ export type TokenUsageCostSummaryAggregateGraphql = {
   estimatedApiStandardInputCost?: Maybe<Scalars['Float']['output']>;
   estimatedApiTotalCost?: Maybe<Scalars['Float']['output']>;
   grossInputTokens: Scalars['SafeInt']['output'];
-  missingPriceDimensions: Array<Scalars['String']['output']>;
-  observedModelIdentifiers: Array<Scalars['String']['output']>;
-  observedModelProviders: Array<Scalars['String']['output']>;
-  observedRuntimeKinds: Array<Scalars['String']['output']>;
+  key?: Maybe<UsageKeyGraphql>;
+  missingPriceReasons: Array<Scalars['String']['output']>;
+  modelCallCount: Scalars['SafeInt']['output'];
+  modelDisplayName?: Maybe<Scalars['String']['output']>;
+  modelKey: Scalars['String']['output'];
   outputTokens: Scalars['SafeInt']['output'];
-  pricingPolicyKey?: Maybe<Scalars['String']['output']>;
+  priceStatus: Scalars['String']['output'];
+  providerDisplayName: Scalars['String']['output'];
   reasoningOutputTokens: Scalars['SafeInt']['output'];
-  selectedPricingTierId?: Maybe<Scalars['String']['output']>;
-  standardInputTokenRate?: Maybe<Scalars['Float']['output']>;
+  runtimeKind?: Maybe<Scalars['String']['output']>;
+  runtimeModelKey: Scalars['String']['output'];
   standardInputTokens: Scalars['SafeInt']['output'];
-  totalTokens: Scalars['SafeInt']['output'];
-  unitPrices: TokenUsageUnitPricesGraphql;
-  updatedAt?: Maybe<Scalars['String']['output']>;
-  usageReportCount: Scalars['Int']['output'];
+  unitPrices: UsageUnitPricesGraphql;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
 };
 
 export type TokenUsageRunSummaryGraphql = {
   __typename?: 'TokenUsageRunSummaryGraphql';
-  agentDefinitionId?: Maybe<Scalars['String']['output']>;
-  apiCostStatus: Scalars['String']['output'];
-  billableOutputTokens: Scalars['SafeInt']['output'];
+  billedCost?: Maybe<Scalars['Float']['output']>;
   cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
   cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
-  cacheCreationInputTokenRate?: Maybe<Scalars['Float']['output']>;
   cacheCreationInputTokens: Scalars['SafeInt']['output'];
-  cacheMissInputTokens: Scalars['SafeInt']['output'];
   cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
   cacheReadInputTokens: Scalars['SafeInt']['output'];
   cacheState: Scalars['String']['output'];
   contextCompactionThresholdTokens?: Maybe<Scalars['SafeInt']['output']>;
   contextWindowUsagePercent?: Maybe<Scalars['Float']['output']>;
-  currency?: Maybe<Scalars['String']['output']>;
+  delegatedRunCount: Scalars['SafeInt']['output'];
   effectiveContextWindowTokens?: Maybe<Scalars['SafeInt']['output']>;
-  estimatedApiCacheCreation1hInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiCacheCreation5mInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiCacheCreationInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiCacheReadInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiOutputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiReasoningOutputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiStandardInputCost?: Maybe<Scalars['Float']['output']>;
-  estimatedApiTotalCost?: Maybe<Scalars['Float']['output']>;
   grossInputTokens: Scalars['SafeInt']['output'];
   hasCacheWriteRateAssumption: Scalars['Boolean']['output'];
   latestModelIdentifier?: Maybe<Scalars['String']['output']>;
   latestModelProvider?: Maybe<Scalars['String']['output']>;
   latestPromptTokens?: Maybe<Scalars['SafeInt']['output']>;
   latestRuntimeKind?: Maybe<Scalars['String']['output']>;
-  latestSelectedRawModelId?: Maybe<Scalars['String']['output']>;
-  missingPriceDimensions: Array<Scalars['String']['output']>;
-  observedModelIdentifiers: Array<Scalars['String']['output']>;
-  observedModelProviders: Array<Scalars['String']['output']>;
-  observedRuntimeKinds: Array<Scalars['String']['output']>;
+  modelCallCount: Scalars['SafeInt']['output'];
+  otherCost?: Maybe<Scalars['Float']['output']>;
   outputTokens: Scalars['SafeInt']['output'];
-  pricingPolicyKey?: Maybe<Scalars['String']['output']>;
   reasoningOutputTokens: Scalars['SafeInt']['output'];
   revision: Scalars['SafeInt']['output'];
-  rootTeamRunId?: Maybe<Scalars['String']['output']>;
   runId: Scalars['String']['output'];
-  selectedPricingTierId?: Maybe<Scalars['String']['output']>;
-  standardInputTokenRate?: Maybe<Scalars['Float']['output']>;
+  runtimeModels: Array<RuntimeModelUsageGraphql>;
   standardInputTokens: Scalars['SafeInt']['output'];
-  totalTokens: Scalars['SafeInt']['output'];
-  unitPrices: TokenUsageUnitPricesGraphql;
-  updatedAt?: Maybe<Scalars['String']['output']>;
-  usageReportCount: Scalars['Int']['output'];
-  workspaceId?: Maybe<Scalars['String']['output']>;
+  unbilledApiPriceCost?: Maybe<Scalars['Float']['output']>;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
 };
 
 export type TokenUsageTaskStatisticsResultGraphql = {
   __typename?: 'TokenUsageTaskStatisticsResultGraphql';
+  countsFrom?: Maybe<Scalars['String']['output']>;
   rows: Array<TokenUsageTaskStatisticsRowGraphql>;
 };
 
 export type TokenUsageTaskStatisticsRowGraphql = {
   __typename?: 'TokenUsageTaskStatisticsRowGraphql';
-  aggregate: TokenUsageCostSummaryAggregateGraphql;
   children: Array<TokenUsageTaskStatisticsRowGraphql>;
   createdAt: Scalars['String']['output'];
   createdTimeSource: Scalars['String']['output'];
   displayName: Scalars['String']['output'];
-  modelDisplayNames: Array<Scalars['String']['output']>;
-  models: Array<Scalars['String']['output']>;
+  figures: UsageFiguresGraphql;
   rootTeamRunId?: Maybe<Scalars['String']['output']>;
   rowId: Scalars['String']['output'];
   rowKind: Scalars['String']['output'];
   runId?: Maybe<Scalars['String']['output']>;
-  runtimeKinds: Array<Scalars['String']['output']>;
   summary?: Maybe<Scalars['String']['output']>;
-  taskId?: Maybe<Scalars['String']['output']>;
-};
-
-export type TokenUsageUnitPriceSummaryGraphql = {
-  __typename?: 'TokenUsageUnitPriceSummaryGraphql';
-  pricePerMillion?: Maybe<Scalars['Float']['output']>;
-  status: Scalars['String']['output'];
-};
-
-export type TokenUsageUnitPricesGraphql = {
-  __typename?: 'TokenUsageUnitPricesGraphql';
-  cacheCreation1hInput: TokenUsageUnitPriceSummaryGraphql;
-  cacheCreation5mInput: TokenUsageUnitPriceSummaryGraphql;
-  cacheCreationInput: TokenUsageUnitPriceSummaryGraphql;
-  cacheReadInput: TokenUsageUnitPriceSummaryGraphql;
-  output: TokenUsageUnitPriceSummaryGraphql;
-  reasoningOutput: TokenUsageUnitPriceSummaryGraphql;
-  standardInput: TokenUsageUnitPriceSummaryGraphql;
 };
 
 export type ToolArgumentSchema = {
@@ -4847,31 +4797,48 @@ export type UpdateTeamRunSelectionsResult = {
   success: Scalars['Boolean']['output'];
 };
 
-export type UsageStatistics = {
-  __typename?: 'UsageStatistics';
-  aggregate: TokenUsageCostSummaryAggregateGraphql;
-  apiCostStatus: Scalars['String']['output'];
-  assistantCost?: Maybe<Scalars['Float']['output']>;
-  assistantTokens: Scalars['SafeInt']['output'];
+export type UsageFiguresGraphql = {
+  __typename?: 'UsageFiguresGraphql';
+  billedCost?: Maybe<Scalars['Float']['output']>;
+  cacheCreation1hInputTokens: Scalars['SafeInt']['output'];
+  cacheCreation5mInputTokens: Scalars['SafeInt']['output'];
   cacheCreationInputTokens: Scalars['SafeInt']['output'];
   cacheReadInputTokenRate?: Maybe<Scalars['Float']['output']>;
   cacheReadInputTokens: Scalars['SafeInt']['output'];
   cacheState: Scalars['String']['output'];
-  currency?: Maybe<Scalars['String']['output']>;
-  inputCost?: Maybe<Scalars['Float']['output']>;
-  inputTokens: Scalars['SafeInt']['output'];
-  llmModel: Scalars['String']['output'];
-  modelDisplayName: Scalars['String']['output'];
-  outputCost?: Maybe<Scalars['Float']['output']>;
+  grossInputTokens: Scalars['SafeInt']['output'];
+  modelCallCount: Scalars['SafeInt']['output'];
+  otherCost?: Maybe<Scalars['Float']['output']>;
   outputTokens: Scalars['SafeInt']['output'];
-  promptCost?: Maybe<Scalars['Float']['output']>;
-  promptTokens: Scalars['SafeInt']['output'];
-  reasoningCost?: Maybe<Scalars['Float']['output']>;
-  reasoningTokens: Scalars['SafeInt']['output'];
-  runtimeKind: Scalars['String']['output'];
-  thinkingCost?: Maybe<Scalars['Float']['output']>;
-  thinkingTokens: Scalars['SafeInt']['output'];
-  totalCost?: Maybe<Scalars['Float']['output']>;
+  reasoningOutputTokens: Scalars['SafeInt']['output'];
+  runtimeModels: Array<RuntimeModelUsageGraphql>;
+  standardInputTokens: Scalars['SafeInt']['output'];
+  unbilledApiPriceCost?: Maybe<Scalars['Float']['output']>;
+  unpricedTokens?: Maybe<Scalars['SafeInt']['output']>;
+};
+
+export type UsageKeyGraphql = {
+  __typename?: 'UsageKeyGraphql';
+  id: Scalars['String']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  state: Scalars['String']['output'];
+};
+
+export type UsageUnitPriceGraphql = {
+  __typename?: 'UsageUnitPriceGraphql';
+  pricePerMillion?: Maybe<Scalars['Float']['output']>;
+  status: Scalars['String']['output'];
+};
+
+export type UsageUnitPricesGraphql = {
+  __typename?: 'UsageUnitPricesGraphql';
+  cacheCreation1hInput: UsageUnitPriceGraphql;
+  cacheCreation5mInput: UsageUnitPriceGraphql;
+  cacheCreationInput: UsageUnitPriceGraphql;
+  cacheReadInput: UsageUnitPriceGraphql;
+  output: UsageUnitPriceGraphql;
+  reasoningOutput: UsageUnitPriceGraphql;
+  standardInput: UsageUnitPriceGraphql;
 };
 
 export type VpnChoiceGql = {
@@ -6672,72 +6639,47 @@ export type SwitchProposalQueryVariables = Exact<{
 
 export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, askMsLeft?: number | null, proposedBy?: string | null, reason?: string | null, revision: number, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null, routerFailure?: { __typename?: 'SwitchRouterFailure', code: string, detail?: string | null } | null } };
 
+export type TokenUsageAnalyticsRowFieldsFragment = { __typename?: 'TokenUsageAnalyticsRowGraphql', providerDisplayName: string, modelKey: string, runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } };
+
 export type GetTokenUsageAnalyticsQueryVariables = Exact<{
   input: TokenUsageAnalyticsInputGraphql;
 }>;
 
 
-export type GetTokenUsageAnalyticsQuery = { __typename?: 'Query', tokenUsageAnalytics: { __typename?: 'TokenUsageAnalyticsResultGraphql', activeDayCount: number, appliedRange: { __typename?: 'TokenUsageAnalyticsAppliedRangeGraphql', preset: string, startTime: string, endTimeExclusive: string, granularity: string }, comparisonRange?: { __typename?: 'TokenUsageAnalyticsRangeGraphql', startTime: string, endTimeExclusive: string } | null, coverage: { __typename?: 'TokenUsageAnalyticsCoverageGraphql', status: string, coverageStart: string }, comparisonCoverage?: { __typename?: 'TokenUsageAnalyticsCoverageGraphql', status: string, coverageStart: string } | null, appliedFilters: { __typename?: 'TokenUsageAnalyticsAppliedFiltersGraphql', runtimeKind?: string | null, providerKey?: string | null, modelKey?: string | null }, selectedAggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> }, selectedCostQuality: { __typename?: 'TokenUsageAnalyticsCostQualityGraphql', kind: string, currency?: string | null, missingPriceDimensions: Array<string> }, comparisonAggregate?: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } | null, comparisonCostQuality?: { __typename?: 'TokenUsageAnalyticsCostQualityGraphql', kind: string, currency?: string | null, missingPriceDimensions: Array<string> } | null, trendBuckets: Array<{ __typename?: 'TokenUsageAnalyticsBucketGraphql', bucketStart: string, bucketEndExclusive: string, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> }, costQuality: { __typename?: 'TokenUsageAnalyticsCostQualityGraphql', kind: string, currency?: string | null, missingPriceDimensions: Array<string> } }>, comparisonBuckets: Array<{ __typename?: 'TokenUsageAnalyticsBucketGraphql', bucketStart: string, bucketEndExclusive: string, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> }, costQuality: { __typename?: 'TokenUsageAnalyticsCostQualityGraphql', kind: string, currency?: string | null, missingPriceDimensions: Array<string> } }>, breakdownRows: Array<{ __typename?: 'TokenUsageAnalyticsBreakdownRowGraphql', rowKey: string, identityKey: string, providerKey: string, modelKey: string, runtimeKind: string, modelProvider?: string | null, providerName?: string | null, providerDisplayName: string, modelIdentifier?: string | null, modelValue?: string | null, modelDisplayName: string, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> }, costQuality: { __typename?: 'TokenUsageAnalyticsCostQualityGraphql', kind: string, currency?: string | null, missingPriceDimensions: Array<string> } }>, filterOptions: { __typename?: 'TokenUsageAnalyticsFilterOptionsGraphql', runtimeKinds: Array<string>, providers: Array<{ __typename?: 'TokenUsageAnalyticsProviderOptionGraphql', key: string, modelProvider?: string | null, providerName?: string | null, displayName: string }>, models: Array<{ __typename?: 'TokenUsageAnalyticsModelOptionGraphql', key: string, modelIdentifier?: string | null, modelValue?: string | null, displayName: string }> } } };
+export type GetTokenUsageAnalyticsQuery = { __typename?: 'Query', tokenUsageAnalytics: { __typename?: 'TokenUsageAnalyticsResultGraphql', countsFrom?: string | null, appliedRange: { __typename?: 'TokenUsageAnalyticsAppliedRangeGraphql', startTime: string, endTimeExclusive: string }, coverage: { __typename?: 'TokenUsageAnalyticsCoverageGraphql', status: string, coverageStart: string }, appliedFilters: { __typename?: 'TokenUsageAnalyticsAppliedFiltersGraphql', runtimeKind?: string | null, providerKey?: string | null, modelKey?: string | null }, figures: { __typename?: 'TokenUsageAnalyticsFiguresGraphql', grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, runtimeModels: Array<{ __typename?: 'TokenUsageAnalyticsRowGraphql', providerDisplayName: string, modelKey: string, runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> }, trendBuckets: Array<{ __typename?: 'TokenUsageAnalyticsBucketGraphql', bucketStart: string, bucketEndExclusive: string, grossInputTokens: number, outputTokens: number, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null }>, filterOptions: { __typename?: 'TokenUsageAnalyticsFilterOptionsGraphql', runtimeKinds: Array<string>, providers: Array<{ __typename?: 'TokenUsageAnalyticsOptionGraphql', key: string, displayName: string }>, models: Array<{ __typename?: 'TokenUsageAnalyticsOptionGraphql', key: string, displayName: string }> } } };
 
-export type TokenUsageCostSummaryAggregateFieldsFragment = { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> };
-
-export type TokenUsageRunSummaryFieldsFragment = { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } };
+export type TokenUsageRunSummaryFieldsFragment = { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> };
 
 export type GetAgentRunTokenUsageSummaryQueryVariables = Exact<{
   runId: Scalars['String']['input'];
 }>;
 
 
-export type GetAgentRunTokenUsageSummaryQuery = { __typename?: 'Query', getAgentRunTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } } };
+export type GetAgentRunTokenUsageSummaryQuery = { __typename?: 'Query', getAgentRunTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> } };
 
-export type GetStandaloneRunTokenUsageSummaryQueryVariables = Exact<{
-  runId: Scalars['String']['input'];
-}>;
-
-
-export type GetStandaloneRunTokenUsageSummaryQuery = { __typename?: 'Query', getStandaloneRunTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } } };
-
-export type GetTeamRunTokenUsageSummaryQueryVariables = Exact<{
+export type GetTeamRunTokenUsageQueryVariables = Exact<{
   teamRunId: Scalars['String']['input'];
 }>;
 
 
-export type GetTeamRunTokenUsageSummaryQuery = { __typename?: 'Query', getTeamRunTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } } };
+export type GetTeamRunTokenUsageQuery = { __typename?: 'Query', getTeamRunTokenUsage: { __typename?: 'TeamTokenUsageGraphql', total: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> }, agents: Array<{ __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> }> } };
 
-export type GetTeamMemberTokenUsageSummaryQueryVariables = Exact<{
-  teamRunId: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
-}>;
-
-
-export type GetTeamMemberTokenUsageSummaryQuery = { __typename?: 'Query', getTeamMemberTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } } };
-
-export type GetAgentOrgMemberTokenUsageSummaryQueryVariables = Exact<{
+export type GetAgentOrgRunTokenUsageQueryVariables = Exact<{
   orgRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
 }>;
 
 
-export type GetAgentOrgMemberTokenUsageSummaryQuery = { __typename?: 'Query', getAgentOrgMemberTokenUsageSummary: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, rootTeamRunId?: string | null, agentDefinitionId?: string | null, workspaceId?: string | null, grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestModelProvider?: string | null, latestModelIdentifier?: string | null, latestRuntimeKind?: string | null, latestSelectedRawModelId?: string | null, hasCacheWriteRateAssumption: boolean, usageReportCount: number, revision: number, updatedAt?: string | null, unitPrices: { __typename?: 'TokenUsageUnitPricesGraphql', standardInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'TokenUsageUnitPriceSummaryGraphql', status: string, pricePerMillion?: number | null } } } };
+export type GetAgentOrgRunTokenUsageQuery = { __typename?: 'Query', getAgentOrgRunTokenUsage: { __typename?: 'TeamTokenUsageGraphql', total: { __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> }, agents: Array<{ __typename?: 'TokenUsageRunSummaryGraphql', runId: string, delegatedRunCount: number, grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, latestPromptTokens?: number | null, effectiveContextWindowTokens?: number | null, contextWindowUsagePercent?: number | null, contextCompactionThresholdTokens?: number | null, latestRuntimeKind?: string | null, hasCacheWriteRateAssumption: boolean, revision: number, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> }> } };
 
-export type TokenUsageTaskStatisticsRowFieldsFragment = { __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } };
+export type TokenUsageTaskStatisticsRowFieldsFragment = { __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, figures: { __typename?: 'UsageFiguresGraphql', grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> } };
 
 export type GetTokenUsageTaskStatisticsInPeriodQueryVariables = Exact<{
-  startTime: Scalars['DateTime']['input'];
-  endTime: Scalars['DateTime']['input'];
+  startDate: Scalars['String']['input'];
+  endDate: Scalars['String']['input'];
 }>;
 
 
-export type GetTokenUsageTaskStatisticsInPeriodQuery = { __typename?: 'Query', tokenUsageTaskStatisticsInPeriod: { __typename?: 'TokenUsageTaskStatisticsResultGraphql', rows: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, taskId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, models: Array<string>, modelDisplayNames: Array<string>, runtimeKinds: Array<string>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }>, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }> } };
-
-export type GetUsageStatisticsInPeriodQueryVariables = Exact<{
-  startTime: Scalars['DateTime']['input'];
-  endTime: Scalars['DateTime']['input'];
-}>;
-
-
-export type GetUsageStatisticsInPeriodQuery = { __typename?: 'Query', usageStatisticsInPeriod: Array<{ __typename?: 'UsageStatistics', runtimeKind: string, llmModel: string, modelDisplayName: string, inputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, outputTokens: number, thinkingTokens: number, inputCost?: number | null, outputCost?: number | null, thinkingCost?: number | null, totalCost?: number | null, currency?: string | null, apiCostStatus: string, aggregate: { __typename?: 'TokenUsageCostSummaryAggregateGraphql', grossInputTokens: number, standardInputTokens: number, cacheMissInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, billableOutputTokens: number, totalTokens: number, cacheReadInputTokenRate?: number | null, standardInputTokenRate?: number | null, cacheCreationInputTokenRate?: number | null, cacheState: string, estimatedApiInputCost?: number | null, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, currency?: string | null, apiCostStatus: string, missingPriceDimensions: Array<string>, pricingPolicyKey?: string | null, selectedPricingTierId?: string | null, usageReportCount: number, updatedAt?: string | null, observedRuntimeKinds: Array<string>, observedModelIdentifiers: Array<string>, observedModelProviders: Array<string> } }> };
+export type GetTokenUsageTaskStatisticsInPeriodQuery = { __typename?: 'Query', tokenUsageTaskStatisticsInPeriod: { __typename?: 'TokenUsageTaskStatisticsResultGraphql', countsFrom?: string | null, rows: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, children: Array<{ __typename?: 'TokenUsageTaskStatisticsRowGraphql', rowId: string, rowKind: string, runId?: string | null, rootTeamRunId?: string | null, displayName: string, summary?: string | null, createdAt: string, createdTimeSource: string, figures: { __typename?: 'UsageFiguresGraphql', grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> } }>, figures: { __typename?: 'UsageFiguresGraphql', grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> } }> } };
 
 export type GetToolsQueryVariables = Exact<{
   origin?: InputMaybe<ToolOriginEnum>;
@@ -6753,6 +6695,10 @@ export type GetToolsGroupedByCategoryQueryVariables = Exact<{
 
 
 export type GetToolsGroupedByCategoryQuery = { __typename?: 'Query', toolsGroupedByCategory: Array<{ __typename: 'ToolCategoryGroup', categoryName: string, tools: Array<{ __typename: 'ToolDefinitionDetail', name: string, description: string, origin: ToolOriginEnum, category: string, argumentSchema?: { __typename: 'ToolArgumentSchema', parameters: Array<{ __typename: 'ToolParameterDefinition', name: string, paramType: ToolParameterTypeEnum, description: string, required: boolean, defaultValue?: string | null, enumValues?: Array<string> | null, jsonSchema?: any | null }> } | null }> }> };
+
+export type RuntimeModelUsageFieldsFragment = { __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } };
+
+export type UsageFiguresFieldsFragment = { __typename?: 'UsageFiguresGraphql', grossInputTokens: number, outputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, billedCost?: number | null, unbilledApiPriceCost?: number | null, otherCost?: number | null, unpricedTokens?: number | null, runtimeModels: Array<{ __typename?: 'RuntimeModelUsageGraphql', runtimeModelKey: string, runtimeKind?: string | null, modelDisplayName?: string | null, billing: string, modelCallCount: number, grossInputTokens: number, standardInputTokens: number, cacheReadInputTokens: number, cacheCreationInputTokens: number, cacheCreation5mInputTokens: number, cacheCreation1hInputTokens: number, outputTokens: number, reasoningOutputTokens: number, cacheReadInputTokenRate?: number | null, cacheState: string, estimatedApiStandardInputCost?: number | null, estimatedApiCacheReadInputCost?: number | null, estimatedApiCacheCreationInputCost?: number | null, estimatedApiCacheCreation5mInputCost?: number | null, estimatedApiCacheCreation1hInputCost?: number | null, estimatedApiOutputCost?: number | null, estimatedApiReasoningOutputCost?: number | null, estimatedApiTotalCost?: number | null, priceStatus: string, unpricedTokens?: number | null, missingPriceReasons: Array<string>, key?: { __typename?: 'UsageKeyGraphql', id: string, label?: string | null, state: string } | null, unitPrices: { __typename?: 'UsageUnitPricesGraphql', standardInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheReadInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreationInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation5mInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, cacheCreation1hInput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, output: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null }, reasoningOutput: { __typename?: 'UsageUnitPriceGraphql', status: string, pricePerMillion?: number | null } } }> };
 
 export type GetAllWorkspacesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7565,28 +7511,30 @@ export const RunModelOptionsFieldsFragmentDoc = gql`
   }
 }
     `;
-export const TokenUsageRunSummaryFieldsFragmentDoc = gql`
-    fragment TokenUsageRunSummaryFields on TokenUsageRunSummaryGraphql {
-  runId
-  rootTeamRunId
-  agentDefinitionId
-  workspaceId
+export const TokenUsageAnalyticsRowFieldsFragmentDoc = gql`
+    fragment TokenUsageAnalyticsRowFields on TokenUsageAnalyticsRowGraphql {
+  providerDisplayName
+  modelKey
+  runtimeModelKey
+  runtimeKind
+  modelDisplayName
+  billing
+  key {
+    id
+    label
+    state
+  }
+  modelCallCount
   grossInputTokens
   standardInputTokens
-  cacheMissInputTokens
   cacheReadInputTokens
   cacheCreationInputTokens
   cacheCreation5mInputTokens
   cacheCreation1hInputTokens
   outputTokens
   reasoningOutputTokens
-  billableOutputTokens
-  totalTokens
   cacheReadInputTokenRate
-  standardInputTokenRate
-  cacheCreationInputTokenRate
   cacheState
-  estimatedApiInputCost
   estimatedApiStandardInputCost
   estimatedApiCacheReadInputCost
   estimatedApiCacheCreationInputCost
@@ -7595,11 +7543,9 @@ export const TokenUsageRunSummaryFieldsFragmentDoc = gql`
   estimatedApiOutputCost
   estimatedApiReasoningOutputCost
   estimatedApiTotalCost
-  currency
-  apiCostStatus
-  missingPriceDimensions
-  pricingPolicyKey
-  selectedPricingTierId
+  priceStatus
+  unpricedTokens
+  missingPriceReasons
   unitPrices {
     standardInput {
       status
@@ -7630,38 +7576,30 @@ export const TokenUsageRunSummaryFieldsFragmentDoc = gql`
       pricePerMillion
     }
   }
-  latestPromptTokens
-  effectiveContextWindowTokens
-  contextWindowUsagePercent
-  contextCompactionThresholdTokens
-  latestModelProvider
-  latestModelIdentifier
-  latestRuntimeKind
-  latestSelectedRawModelId
-  hasCacheWriteRateAssumption
-  usageReportCount
-  revision
-  updatedAt
 }
     `;
-export const TokenUsageCostSummaryAggregateFieldsFragmentDoc = gql`
-    fragment TokenUsageCostSummaryAggregateFields on TokenUsageCostSummaryAggregateGraphql {
+export const RuntimeModelUsageFieldsFragmentDoc = gql`
+    fragment RuntimeModelUsageFields on RuntimeModelUsageGraphql {
+  runtimeModelKey
+  runtimeKind
+  modelDisplayName
+  billing
+  key {
+    id
+    label
+    state
+  }
+  modelCallCount
   grossInputTokens
   standardInputTokens
-  cacheMissInputTokens
   cacheReadInputTokens
   cacheCreationInputTokens
   cacheCreation5mInputTokens
   cacheCreation1hInputTokens
   outputTokens
   reasoningOutputTokens
-  billableOutputTokens
-  totalTokens
   cacheReadInputTokenRate
-  standardInputTokenRate
-  cacheCreationInputTokenRate
   cacheState
-  estimatedApiInputCost
   estimatedApiStandardInputCost
   estimatedApiCacheReadInputCost
   estimatedApiCacheCreationInputCost
@@ -7670,37 +7608,95 @@ export const TokenUsageCostSummaryAggregateFieldsFragmentDoc = gql`
   estimatedApiOutputCost
   estimatedApiReasoningOutputCost
   estimatedApiTotalCost
-  currency
-  apiCostStatus
-  missingPriceDimensions
-  pricingPolicyKey
-  selectedPricingTierId
-  usageReportCount
-  updatedAt
-  observedRuntimeKinds
-  observedModelIdentifiers
-  observedModelProviders
+  priceStatus
+  unpricedTokens
+  missingPriceReasons
+  unitPrices {
+    standardInput {
+      status
+      pricePerMillion
+    }
+    cacheReadInput {
+      status
+      pricePerMillion
+    }
+    cacheCreationInput {
+      status
+      pricePerMillion
+    }
+    cacheCreation5mInput {
+      status
+      pricePerMillion
+    }
+    cacheCreation1hInput {
+      status
+      pricePerMillion
+    }
+    output {
+      status
+      pricePerMillion
+    }
+    reasoningOutput {
+      status
+      pricePerMillion
+    }
+  }
 }
     `;
+export const TokenUsageRunSummaryFieldsFragmentDoc = gql`
+    fragment TokenUsageRunSummaryFields on TokenUsageRunSummaryGraphql {
+  runId
+  delegatedRunCount
+  grossInputTokens
+  outputTokens
+  cacheReadInputTokenRate
+  cacheState
+  billedCost
+  unbilledApiPriceCost
+  otherCost
+  unpricedTokens
+  runtimeModels {
+    ...RuntimeModelUsageFields
+  }
+  latestPromptTokens
+  effectiveContextWindowTokens
+  contextWindowUsagePercent
+  contextCompactionThresholdTokens
+  latestRuntimeKind
+  hasCacheWriteRateAssumption
+  revision
+}
+    ${RuntimeModelUsageFieldsFragmentDoc}`;
+export const UsageFiguresFieldsFragmentDoc = gql`
+    fragment UsageFiguresFields on UsageFiguresGraphql {
+  grossInputTokens
+  outputTokens
+  cacheReadInputTokenRate
+  cacheState
+  billedCost
+  unbilledApiPriceCost
+  otherCost
+  unpricedTokens
+  runtimeModels {
+    ...RuntimeModelUsageFields
+  }
+}
+    ${RuntimeModelUsageFieldsFragmentDoc}`;
 export const TokenUsageTaskStatisticsRowFieldsFragmentDoc = gql`
     fragment TokenUsageTaskStatisticsRowFields on TokenUsageTaskStatisticsRowGraphql {
   rowId
   rowKind
   runId
-  taskId
   rootTeamRunId
   displayName
   summary
   createdAt
   createdTimeSource
-  models
-  modelDisplayNames
-  runtimeKinds
-  aggregate {
-    ...TokenUsageCostSummaryAggregateFields
+  figures {
+    ...UsageFiguresFields
   }
 }
-    ${TokenUsageCostSummaryAggregateFieldsFragmentDoc}`;
+    ${UsageFiguresFieldsFragmentDoc}`;
 export const SkillSourceFieldsFragmentDoc = gql`
     fragment SkillSourceFields on SkillSource {
   sourceId
@@ -16150,20 +16146,10 @@ export const GetTokenUsageAnalyticsDocument = gql`
     query GetTokenUsageAnalytics($input: TokenUsageAnalyticsInputGraphql!) {
   tokenUsageAnalytics(input: $input) {
     appliedRange {
-      preset
-      startTime
-      endTimeExclusive
-      granularity
-    }
-    comparisonRange {
       startTime
       endTimeExclusive
     }
     coverage {
-      status
-      coverageStart
-    }
-    comparisonCoverage {
       status
       coverageStart
     }
@@ -16172,86 +16158,44 @@ export const GetTokenUsageAnalyticsDocument = gql`
       providerKey
       modelKey
     }
-    selectedAggregate {
-      ...TokenUsageCostSummaryAggregateFields
+    countsFrom
+    figures {
+      grossInputTokens
+      outputTokens
+      cacheReadInputTokenRate
+      cacheState
+      billedCost
+      unbilledApiPriceCost
+      otherCost
+      unpricedTokens
+      runtimeModels {
+        ...TokenUsageAnalyticsRowFields
+      }
     }
-    selectedCostQuality {
-      kind
-      currency
-      missingPriceDimensions
-    }
-    comparisonAggregate {
-      ...TokenUsageCostSummaryAggregateFields
-    }
-    comparisonCostQuality {
-      kind
-      currency
-      missingPriceDimensions
-    }
-    activeDayCount
     trendBuckets {
       bucketStart
       bucketEndExclusive
-      aggregate {
-        ...TokenUsageCostSummaryAggregateFields
-      }
-      costQuality {
-        kind
-        currency
-        missingPriceDimensions
-      }
-    }
-    comparisonBuckets {
-      bucketStart
-      bucketEndExclusive
-      aggregate {
-        ...TokenUsageCostSummaryAggregateFields
-      }
-      costQuality {
-        kind
-        currency
-        missingPriceDimensions
-      }
-    }
-    breakdownRows {
-      rowKey
-      identityKey
-      providerKey
-      modelKey
-      runtimeKind
-      modelProvider
-      providerName
-      providerDisplayName
-      modelIdentifier
-      modelValue
-      modelDisplayName
-      aggregate {
-        ...TokenUsageCostSummaryAggregateFields
-      }
-      costQuality {
-        kind
-        currency
-        missingPriceDimensions
-      }
+      grossInputTokens
+      outputTokens
+      billedCost
+      unbilledApiPriceCost
+      otherCost
+      unpricedTokens
     }
     filterOptions {
       runtimeKinds
       providers {
         key
-        modelProvider
-        providerName
         displayName
       }
       models {
         key
-        modelIdentifier
-        modelValue
         displayName
       }
     }
   }
 }
-    ${TokenUsageCostSummaryAggregateFieldsFragmentDoc}`;
+    ${TokenUsageAnalyticsRowFieldsFragmentDoc}`;
 
 /**
  * __useGetTokenUsageAnalyticsQuery__
@@ -16305,152 +16249,84 @@ export function useGetAgentRunTokenUsageSummaryLazyQuery(variables?: GetAgentRun
   return VueApolloComposable.useLazyQuery<GetAgentRunTokenUsageSummaryQuery, GetAgentRunTokenUsageSummaryQueryVariables>(GetAgentRunTokenUsageSummaryDocument, variables, options);
 }
 export type GetAgentRunTokenUsageSummaryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentRunTokenUsageSummaryQuery, GetAgentRunTokenUsageSummaryQueryVariables>;
-export const GetStandaloneRunTokenUsageSummaryDocument = gql`
-    query GetStandaloneRunTokenUsageSummary($runId: String!) {
-  getStandaloneRunTokenUsageSummary(runId: $runId) {
-    ...TokenUsageRunSummaryFields
+export const GetTeamRunTokenUsageDocument = gql`
+    query GetTeamRunTokenUsage($teamRunId: String!) {
+  getTeamRunTokenUsage(teamRunId: $teamRunId) {
+    total {
+      ...TokenUsageRunSummaryFields
+    }
+    agents {
+      ...TokenUsageRunSummaryFields
+    }
   }
 }
     ${TokenUsageRunSummaryFieldsFragmentDoc}`;
 
 /**
- * __useGetStandaloneRunTokenUsageSummaryQuery__
+ * __useGetTeamRunTokenUsageQuery__
  *
- * To run a query within a Vue component, call `useGetStandaloneRunTokenUsageSummaryQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetStandaloneRunTokenUsageSummaryQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useGetTeamRunTokenUsageQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetTeamRunTokenUsageQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param variables that will be passed into the query
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useGetStandaloneRunTokenUsageSummaryQuery({
- *   runId: // value for 'runId'
- * });
- */
-export function useGetStandaloneRunTokenUsageSummaryQuery(variables: GetStandaloneRunTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetStandaloneRunTokenUsageSummaryQueryVariables> | ReactiveFunction<GetStandaloneRunTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>(GetStandaloneRunTokenUsageSummaryDocument, variables, options);
-}
-export function useGetStandaloneRunTokenUsageSummaryLazyQuery(variables?: GetStandaloneRunTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetStandaloneRunTokenUsageSummaryQueryVariables> | ReactiveFunction<GetStandaloneRunTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>(GetStandaloneRunTokenUsageSummaryDocument, variables, options);
-}
-export type GetStandaloneRunTokenUsageSummaryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetStandaloneRunTokenUsageSummaryQuery, GetStandaloneRunTokenUsageSummaryQueryVariables>;
-export const GetTeamRunTokenUsageSummaryDocument = gql`
-    query GetTeamRunTokenUsageSummary($teamRunId: String!) {
-  getTeamRunTokenUsageSummary(teamRunId: $teamRunId) {
-    ...TokenUsageRunSummaryFields
-  }
-}
-    ${TokenUsageRunSummaryFieldsFragmentDoc}`;
-
-/**
- * __useGetTeamRunTokenUsageSummaryQuery__
- *
- * To run a query within a Vue component, call `useGetTeamRunTokenUsageSummaryQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetTeamRunTokenUsageSummaryQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetTeamRunTokenUsageSummaryQuery({
+ * const { result, loading, error } = useGetTeamRunTokenUsageQuery({
  *   teamRunId: // value for 'teamRunId'
  * });
  */
-export function useGetTeamRunTokenUsageSummaryQuery(variables: GetTeamRunTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetTeamRunTokenUsageSummaryQueryVariables> | ReactiveFunction<GetTeamRunTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>(GetTeamRunTokenUsageSummaryDocument, variables, options);
+export function useGetTeamRunTokenUsageQuery(variables: GetTeamRunTokenUsageQueryVariables | VueCompositionApi.Ref<GetTeamRunTokenUsageQueryVariables> | ReactiveFunction<GetTeamRunTokenUsageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>(GetTeamRunTokenUsageDocument, variables, options);
 }
-export function useGetTeamRunTokenUsageSummaryLazyQuery(variables?: GetTeamRunTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetTeamRunTokenUsageSummaryQueryVariables> | ReactiveFunction<GetTeamRunTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>(GetTeamRunTokenUsageSummaryDocument, variables, options);
+export function useGetTeamRunTokenUsageLazyQuery(variables?: GetTeamRunTokenUsageQueryVariables | VueCompositionApi.Ref<GetTeamRunTokenUsageQueryVariables> | ReactiveFunction<GetTeamRunTokenUsageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>(GetTeamRunTokenUsageDocument, variables, options);
 }
-export type GetTeamRunTokenUsageSummaryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamRunTokenUsageSummaryQuery, GetTeamRunTokenUsageSummaryQueryVariables>;
-export const GetTeamMemberTokenUsageSummaryDocument = gql`
-    query GetTeamMemberTokenUsageSummary($teamRunId: String!, $agentRunId: String!) {
-  getTeamMemberTokenUsageSummary(teamRunId: $teamRunId, agentRunId: $agentRunId) {
-    ...TokenUsageRunSummaryFields
+export type GetTeamRunTokenUsageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamRunTokenUsageQuery, GetTeamRunTokenUsageQueryVariables>;
+export const GetAgentOrgRunTokenUsageDocument = gql`
+    query GetAgentOrgRunTokenUsage($orgRunId: String!) {
+  getAgentOrgRunTokenUsage(orgRunId: $orgRunId) {
+    total {
+      ...TokenUsageRunSummaryFields
+    }
+    agents {
+      ...TokenUsageRunSummaryFields
+    }
   }
 }
     ${TokenUsageRunSummaryFieldsFragmentDoc}`;
 
 /**
- * __useGetTeamMemberTokenUsageSummaryQuery__
+ * __useGetAgentOrgRunTokenUsageQuery__
  *
- * To run a query within a Vue component, call `useGetTeamMemberTokenUsageSummaryQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetTeamMemberTokenUsageSummaryQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useGetAgentOrgRunTokenUsageQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentOrgRunTokenUsageQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param variables that will be passed into the query
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useGetTeamMemberTokenUsageSummaryQuery({
- *   teamRunId: // value for 'teamRunId'
- *   agentRunId: // value for 'agentRunId'
- * });
- */
-export function useGetTeamMemberTokenUsageSummaryQuery(variables: GetTeamMemberTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetTeamMemberTokenUsageSummaryQueryVariables> | ReactiveFunction<GetTeamMemberTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>(GetTeamMemberTokenUsageSummaryDocument, variables, options);
-}
-export function useGetTeamMemberTokenUsageSummaryLazyQuery(variables?: GetTeamMemberTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetTeamMemberTokenUsageSummaryQueryVariables> | ReactiveFunction<GetTeamMemberTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>(GetTeamMemberTokenUsageSummaryDocument, variables, options);
-}
-export type GetTeamMemberTokenUsageSummaryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamMemberTokenUsageSummaryQuery, GetTeamMemberTokenUsageSummaryQueryVariables>;
-export const GetAgentOrgMemberTokenUsageSummaryDocument = gql`
-    query GetAgentOrgMemberTokenUsageSummary($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-  getAgentOrgMemberTokenUsageSummary(
-    orgRunId: $orgRunId
-    memberAddress: $memberAddress
-    agentRunId: $agentRunId
-  ) {
-    ...TokenUsageRunSummaryFields
-  }
-}
-    ${TokenUsageRunSummaryFieldsFragmentDoc}`;
-
-/**
- * __useGetAgentOrgMemberTokenUsageSummaryQuery__
- *
- * To run a query within a Vue component, call `useGetAgentOrgMemberTokenUsageSummaryQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetAgentOrgMemberTokenUsageSummaryQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetAgentOrgMemberTokenUsageSummaryQuery({
+ * const { result, loading, error } = useGetAgentOrgRunTokenUsageQuery({
  *   orgRunId: // value for 'orgRunId'
- *   memberAddress: // value for 'memberAddress'
- *   agentRunId: // value for 'agentRunId'
  * });
  */
-export function useGetAgentOrgMemberTokenUsageSummaryQuery(variables: GetAgentOrgMemberTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberTokenUsageSummaryQueryVariables> | ReactiveFunction<GetAgentOrgMemberTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>(GetAgentOrgMemberTokenUsageSummaryDocument, variables, options);
+export function useGetAgentOrgRunTokenUsageQuery(variables: GetAgentOrgRunTokenUsageQueryVariables | VueCompositionApi.Ref<GetAgentOrgRunTokenUsageQueryVariables> | ReactiveFunction<GetAgentOrgRunTokenUsageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>(GetAgentOrgRunTokenUsageDocument, variables, options);
 }
-export function useGetAgentOrgMemberTokenUsageSummaryLazyQuery(variables?: GetAgentOrgMemberTokenUsageSummaryQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberTokenUsageSummaryQueryVariables> | ReactiveFunction<GetAgentOrgMemberTokenUsageSummaryQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>(GetAgentOrgMemberTokenUsageSummaryDocument, variables, options);
+export function useGetAgentOrgRunTokenUsageLazyQuery(variables?: GetAgentOrgRunTokenUsageQueryVariables | VueCompositionApi.Ref<GetAgentOrgRunTokenUsageQueryVariables> | ReactiveFunction<GetAgentOrgRunTokenUsageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>(GetAgentOrgRunTokenUsageDocument, variables, options);
 }
-export type GetAgentOrgMemberTokenUsageSummaryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgMemberTokenUsageSummaryQuery, GetAgentOrgMemberTokenUsageSummaryQueryVariables>;
+export type GetAgentOrgRunTokenUsageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgRunTokenUsageQuery, GetAgentOrgRunTokenUsageQueryVariables>;
 export const GetTokenUsageTaskStatisticsInPeriodDocument = gql`
-    query GetTokenUsageTaskStatisticsInPeriod($startTime: DateTime!, $endTime: DateTime!) {
-  tokenUsageTaskStatisticsInPeriod(startTime: $startTime, endTime: $endTime) {
+    query GetTokenUsageTaskStatisticsInPeriod($startDate: String!, $endDate: String!) {
+  tokenUsageTaskStatisticsInPeriod(startDate: $startDate, endDate: $endDate) {
+    countsFrom
     rows {
       ...TokenUsageTaskStatisticsRowFields
       children {
         ...TokenUsageTaskStatisticsRowFields
-        children {
-          ...TokenUsageTaskStatisticsRowFields
-          children {
-            ...TokenUsageTaskStatisticsRowFields
-            children {
-              ...TokenUsageTaskStatisticsRowFields
-              children {
-                ...TokenUsageTaskStatisticsRowFields
-              }
-            }
-          }
-        }
       }
     }
   }
@@ -16469,8 +16345,8 @@ export const GetTokenUsageTaskStatisticsInPeriodDocument = gql`
  *
  * @example
  * const { result, loading, error } = useGetTokenUsageTaskStatisticsInPeriodQuery({
- *   startTime: // value for 'startTime'
- *   endTime: // value for 'endTime'
+ *   startDate: // value for 'startDate'
+ *   endDate: // value for 'endDate'
  * });
  */
 export function useGetTokenUsageTaskStatisticsInPeriodQuery(variables: GetTokenUsageTaskStatisticsInPeriodQueryVariables | VueCompositionApi.Ref<GetTokenUsageTaskStatisticsInPeriodQueryVariables> | ReactiveFunction<GetTokenUsageTaskStatisticsInPeriodQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTokenUsageTaskStatisticsInPeriodQuery, GetTokenUsageTaskStatisticsInPeriodQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTokenUsageTaskStatisticsInPeriodQuery, GetTokenUsageTaskStatisticsInPeriodQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTokenUsageTaskStatisticsInPeriodQuery, GetTokenUsageTaskStatisticsInPeriodQueryVariables>> = {}) {
@@ -16480,55 +16356,6 @@ export function useGetTokenUsageTaskStatisticsInPeriodLazyQuery(variables?: GetT
   return VueApolloComposable.useLazyQuery<GetTokenUsageTaskStatisticsInPeriodQuery, GetTokenUsageTaskStatisticsInPeriodQueryVariables>(GetTokenUsageTaskStatisticsInPeriodDocument, variables, options);
 }
 export type GetTokenUsageTaskStatisticsInPeriodQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTokenUsageTaskStatisticsInPeriodQuery, GetTokenUsageTaskStatisticsInPeriodQueryVariables>;
-export const GetUsageStatisticsInPeriodDocument = gql`
-    query GetUsageStatisticsInPeriod($startTime: DateTime!, $endTime: DateTime!) {
-  usageStatisticsInPeriod(startTime: $startTime, endTime: $endTime) {
-    runtimeKind
-    llmModel
-    modelDisplayName
-    inputTokens
-    cacheReadInputTokens
-    cacheCreationInputTokens
-    cacheReadInputTokenRate
-    cacheState
-    outputTokens
-    thinkingTokens
-    inputCost
-    outputCost
-    thinkingCost
-    totalCost
-    currency
-    apiCostStatus
-    aggregate {
-      ...TokenUsageCostSummaryAggregateFields
-    }
-  }
-}
-    ${TokenUsageCostSummaryAggregateFieldsFragmentDoc}`;
-
-/**
- * __useGetUsageStatisticsInPeriodQuery__
- *
- * To run a query within a Vue component, call `useGetUsageStatisticsInPeriodQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetUsageStatisticsInPeriodQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetUsageStatisticsInPeriodQuery({
- *   startTime: // value for 'startTime'
- *   endTime: // value for 'endTime'
- * });
- */
-export function useGetUsageStatisticsInPeriodQuery(variables: GetUsageStatisticsInPeriodQueryVariables | VueCompositionApi.Ref<GetUsageStatisticsInPeriodQueryVariables> | ReactiveFunction<GetUsageStatisticsInPeriodQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>(GetUsageStatisticsInPeriodDocument, variables, options);
-}
-export function useGetUsageStatisticsInPeriodLazyQuery(variables?: GetUsageStatisticsInPeriodQueryVariables | VueCompositionApi.Ref<GetUsageStatisticsInPeriodQueryVariables> | ReactiveFunction<GetUsageStatisticsInPeriodQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>(GetUsageStatisticsInPeriodDocument, variables, options);
-}
-export type GetUsageStatisticsInPeriodQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetUsageStatisticsInPeriodQuery, GetUsageStatisticsInPeriodQueryVariables>;
 export const GetToolsDocument = gql`
     query GetTools($origin: ToolOriginEnum, $sourceServerId: String) {
   tools(origin: $origin, sourceServerId: $sourceServerId) {

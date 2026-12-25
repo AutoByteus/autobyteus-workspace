@@ -262,13 +262,11 @@ estimates must never be used as persisted paid-provider accounting.
 
 Direct OpenAI API observations and Codex app-server token notifications are
 different source contracts. The direct Responses path can map a documented
-`cache_write_tokens` quantity, but the Codex protocol verified on 2026-07-10
-exposes cached reads and no write count. Codex cache creation must remain
-unknown/null; do not infer it from gross input minus cached reads, and do not
-produce a write cost merely because catalog pricing contains a trusted write
-rate. Any future Codex write field requires generated-protocol verification and
-an explicit runtime-adapter mapping review with its cumulative `total`/`last`
-semantics. Do not route Codex raw events through the direct OpenAI normalizer.
+`cache_write_tokens` quantity; the server's Codex runtime adapter maps Codex's own
+`cacheWriteInputTokens` (autobyteus-687). A Codex version that does not report it
+leaves cache creation unknown/null; do not infer it from gross input minus cached
+reads, and do not produce a write cost merely because catalog pricing contains a
+trusted write rate. Do not route Codex raw events through the direct OpenAI normalizer.
 
 `BaseLLM` still supports optional extensions that hook into the request/response
 lifecycle, but token accounting must not depend on an auto-registered extension

@@ -1,10 +1,10 @@
 import { getLlmProviderDisplayName, isBuiltInLlmProviderId } from "autobyteus-ts/llm/provider-display-names.js";
 import { LLMProvider } from "autobyteus-ts/llm/providers.js";
-import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
-import {
-  normalizeTokenUsageModelIdentifier,
-  normalizeTokenUsageRuntimeKind,
-} from "./token-usage-cost-summary-aggregate.js";
+import type { RuntimeModelIdentity } from "../domain/runtime-model.js";
+
+/** Only AutoByteus's own runtime calls custom providers; the other runtimes name their models themselves. */
+export const isAutobyteusRuntime = ({ runtimeKind }: Pick<RuntimeModelIdentity, "runtimeKind">): boolean =>
+  runtimeKind?.trim().toLowerCase() === "autobyteus";
 
 const COMPOSITE_MODEL_PREFIX = "openai-compatible:";
 const COMPOSITE_MODEL_PATTERN = /^openai-compatible:([^:]+):(.+)$/;
@@ -25,11 +25,6 @@ export const EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT: TokenUsageModelDisplayCont
   customProviderNames: new Map(),
   providerMapLoadFailed: false,
 };
-
-export interface TokenUsageModelDisplayEntry {
-  modelIdentifier: string;
-  modelDisplayName: string;
-}
 
 const compact = (value: string | null | undefined): string | null => {
   const normalized = value?.trim();
@@ -83,21 +78,24 @@ const resolveProviderLabel = (
   return UNKNOWN_PROVIDER;
 };
 
+type ProviderIdentity = Pick<RuntimeModelIdentity, "modelProvider" | "providerName" | "modelIdentifier" | "modelValue">;
+type ModelIdentity = ProviderIdentity & Pick<RuntimeModelIdentity, "runtimeKind">;
+
 export const resolveTokenUsageProviderDisplayName = (
-  event: Pick<TokenUsageUpdatedPayload, "model_provider" | "provider_name" | "model_identifier" | "model_value">,
+  identity: ProviderIdentity,
   context: TokenUsageModelDisplayContext = EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT,
 ): string => {
-  const composite = parseTokenUsageCompositeModelValue(event.model_identifier)
-    ?? parseTokenUsageCompositeModelValue(event.model_value);
-  return resolveProviderLabel(composite?.providerId ?? null, event.model_provider, event.provider_name, context);
+  const composite = parseTokenUsageCompositeModelValue(identity.modelIdentifier)
+    ?? parseTokenUsageCompositeModelValue(identity.modelValue);
+  return resolveProviderLabel(composite?.providerId ?? null, identity.modelProvider, identity.providerName, context);
 };
 
 const resolveAutobyteusDisplayName = (
-  event: Pick<TokenUsageUpdatedPayload, "model_provider" | "provider_name" | "model_identifier" | "model_value">,
+  identity: ProviderIdentity,
   context: TokenUsageModelDisplayContext,
 ): string => {
-  const modelIdentifier = compact(event.model_identifier);
-  const modelValue = compact(event.model_value);
+  const modelIdentifier = compact(identity.modelIdentifier);
+  const modelValue = compact(identity.modelValue);
   const rawComposite = parseTokenUsageCompositeModelValue(modelIdentifier);
   const valueComposite = parseTokenUsageCompositeModelValue(modelValue);
   const rawIsMalformedComposite = hasCompositeMarker(modelIdentifier) && !rawComposite;
@@ -105,8 +103,8 @@ const resolveAutobyteusDisplayName = (
 
   let providerId: string | null = rawComposite?.providerId ?? null;
   let modelName: string | null = null;
-  let providerForDisplay = event.model_provider;
-  let providerNameForDisplay = event.provider_name;
+  let providerForDisplay = identity.modelProvider;
+  let providerNameForDisplay = identity.providerName;
 
   if (valueIsMalformedComposite) {
     if (rawComposite) {
@@ -142,31 +140,18 @@ const resolveAutobyteusDisplayName = (
     modelName = modelIdentifier;
   }
 
+  // A provider of the catalog is known from its model; a custom one is what tells two equal model names apart.
+  if (modelName && !providerId && isBuiltInLlmProviderId(compact(providerForDisplay)?.toUpperCase() ?? "")) return modelName;
   const providerLabel = resolveProviderLabel(providerId, providerForDisplay, providerNameForDisplay, context);
   return `${providerLabel}:${modelName ?? UNKNOWN_MODEL}`;
 };
 
+/** A runtime model's name as it is shown; null for earlier usage of several runtimes or models, which has none. */
 export const resolveTokenUsageModelDisplayName = (
-  event: Pick<TokenUsageUpdatedPayload, "runtime_kind" | "model_provider" | "provider_name" | "model_identifier" | "model_value">,
+  identity: ModelIdentity,
   context: TokenUsageModelDisplayContext = EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT,
-): string => {
-  if (normalizeTokenUsageRuntimeKind(event.runtime_kind).trim().toLowerCase() !== "autobyteus") {
-    return normalizeTokenUsageModelIdentifier(event);
-  }
-  return resolveAutobyteusDisplayName(event, context);
-};
-
-export const buildTokenUsageModelDisplayEntries = (
-  events: TokenUsageUpdatedPayload[],
-  context: TokenUsageModelDisplayContext = EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT,
-): TokenUsageModelDisplayEntry[] => {
-  const modelIdentifiers = Array.from(new Set(events.map((event) => normalizeTokenUsageModelIdentifier(event)))).sort();
-  return modelIdentifiers.map((modelIdentifier) => {
-    const matchingEvents = events.filter((event) => normalizeTokenUsageModelIdentifier(event) === modelIdentifier);
-    const runtimeKinds = new Set(matchingEvents.map((event) => normalizeTokenUsageRuntimeKind(event.runtime_kind).trim().toLowerCase()));
-    const modelDisplayName = runtimeKinds.size === 1 && matchingEvents[0]
-      ? resolveTokenUsageModelDisplayName(matchingEvents[0], context)
-      : modelIdentifier;
-    return { modelIdentifier, modelDisplayName: modelDisplayName || modelIdentifier };
-  });
+): string | null => {
+  const model = compact(identity.modelIdentifier) ?? compact(identity.modelValue);
+  if (!compact(identity.runtimeKind) && !model) return null;
+  return isAutobyteusRuntime(identity) ? resolveAutobyteusDisplayName(identity, context) : model ?? UNKNOWN_MODEL;
 };

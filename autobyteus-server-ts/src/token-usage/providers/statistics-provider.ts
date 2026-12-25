@@ -1,99 +1,45 @@
-import type {
-  TokenUsageRuntimeModelStatisticsRow,
-  TokenUsageTaskStatisticsResult,
-} from "../domain/statistics-models.js";
-import type { TokenUsageRunRecord } from "../domain/token-usage-run-record.js";
-import { distinctValueLabel } from "../domain/token-usage-distinct-value-summary.js";
-import { buildTokenUsageRunAggregate } from "../projections/token-usage-run-aggregate.js";
+import type { TokenUsageTaskStatisticsResult } from "../domain/statistics-models.js";
+import { countsFrom } from "../services/token-usage-analytics-range-policy.js";
 import { TokenUsageTaskStatisticsTreeBuilder } from "./task-statistics-tree-builder.js";
+import { TokenUsageDisplayNames } from "./token-usage-display-names.js";
 import { TokenUsageRunStore } from "./token-usage-run-store.js";
-import {
-  EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT,
-  resolveTokenUsageModelDisplayName,
-  type TokenUsageModelDisplayContext,
-} from "../projections/token-usage-model-display-projection.js";
-import {
-  getCustomLlmProviderStore,
-  type CustomLlmProviderStore,
-} from "../../llm-management/llm-providers/stores/custom-llm-provider-store.js";
 
-type RecordGroups = Map<string, TokenUsageRunRecord[]>;
-const label = (record: TokenUsageRunRecord, field: "runtimeKinds" | "modelIdentifiers"): string =>
-  distinctValueLabel(record.identitySummary[field]);
-const modelLabel = (record: TokenUsageRunRecord): string => record.identitySummary.modelIdentifiers.status === "unknown"
-  ? distinctValueLabel(record.identitySummary.modelValues)
-  : label(record, "modelIdentifiers");
-const displayIdentity = (record: TokenUsageRunRecord) => ({
-  runtime_kind: label(record, "runtimeKinds"),
-  model_provider: record.identitySummary.modelProviders.status === "single"
-    ? record.identitySummary.modelProviders.value : null,
-  provider_name: record.identitySummary.providerNames.status === "single"
-    ? record.identitySummary.providerNames.value : null,
-  model_identifier: modelLabel(record),
-  model_value: record.identitySummary.modelValues.status === "single"
-    ? record.identitySummary.modelValues.value : null,
-});
+const DAY_MS = 86_400_000;
 
-export class TokenUsageStatisticsProvider {
+const utcDay = (date: string, field: string): Date => {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00.000Z`) : null;
+  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) {
+    throw new Error(`TOKEN_USAGE_STATISTICS_DATE_INVALID:${field}`);
+  }
+  return day;
+};
+
+/**
+ * The runs that had usage in a period, each with the figures of its whole life. A Team is listed when any member had
+ * usage in the period, and then whole, so its figures are those of its page.
+ */
+export class RunUsageStatisticsProvider {
   constructor(
-    private readonly store = new TokenUsageRunStore(),
-    private readonly taskTreeBuilder = new TokenUsageTaskStatisticsTreeBuilder(),
-    private readonly customProviderStore: Pick<CustomLlmProviderStore, "listProviders"> = getCustomLlmProviderStore(),
+    private readonly store: Pick<TokenUsageRunStore, "listRunIdsWithUsage" | "listRuns" | "listTeamRuns" | "billingRecordedFrom"> = new TokenUsageRunStore(),
+    private readonly displayNames = new TokenUsageDisplayNames(),
+    private readonly treeBuilder = new TokenUsageTaskStatisticsTreeBuilder(),
   ) {}
 
-  private async loadDisplayContext(records: TokenUsageRunRecord[]): Promise<TokenUsageModelDisplayContext> {
-    const needsProviderLookup = records.some((record) => {
-      const identity = displayIdentity(record);
-      return identity.runtime_kind.trim().toLowerCase() === "autobyteus" && !identity.provider_name?.trim();
-    });
-    if (!needsProviderLookup) return EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT;
-    try {
-      const providers = await this.customProviderStore.listProviders();
-      return {
-        customProviderNames: new Map(providers.map((provider) => [provider.id, provider.name] as const)),
-        providerMapLoadFailed: false,
-      };
-    } catch {
-      return { ...EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT, providerMapLoadFailed: true };
-    }
-  }
-
-  async getTotalCost(startDate: Date, endDate: Date): Promise<number | null> {
-    const records = await this.store.listRunsCreatedInRange(startDate, endDate);
-    return buildTokenUsageRunAggregate(records).estimated_api_total_cost;
-  }
-
-  async getTaskStatisticsInPeriod(startDate: Date, endDate: Date): Promise<TokenUsageTaskStatisticsResult> {
-    const records = await this.store.listRunsCreatedInRange(startDate, endDate);
-    return { rows: this.taskTreeBuilder.buildRows(records, await this.loadDisplayContext(records)) };
-  }
-
-  async getStatisticsPerRuntimeModel(startDate: Date, endDate: Date): Promise<TokenUsageRuntimeModelStatisticsRow[]> {
-    const records = await this.store.listRunsCreatedInRange(startDate, endDate);
-    const displayContext = await this.loadDisplayContext(records);
-    const groups: RecordGroups = new Map();
-    for (const record of records) {
-      const key = `${label(record, "runtimeKinds")}\u0000${modelLabel(record)}`;
-      groups.set(key, [...(groups.get(key) ?? []), record]);
-    }
-    return [...groups.entries()].map(([key, rows]) => {
-      const [runtimeKind = "Unknown", modelIdentifier = "Unknown"] = key.split("\u0000");
-      const identities = rows.map(displayIdentity);
-      const identity = identities.every((candidate) => JSON.stringify(candidate) === JSON.stringify(identities[0]))
-        ? identities[0] ?? null
-        : null;
-      return {
-        rowId: `runtime-model:${runtimeKind}:${modelIdentifier}`,
-        runtimeKind,
-        modelIdentifier,
-        modelDisplayName: identity
-          ? resolveTokenUsageModelDisplayName(identity, displayContext)
-          : modelIdentifier,
-        aggregate: buildTokenUsageRunAggregate(rows),
-      };
-    }).sort((left, right) =>
-      (right.aggregate.estimated_api_total_cost ?? -1) - (left.aggregate.estimated_api_total_cost ?? -1) ||
-      left.runtimeKind.localeCompare(right.runtimeKind) ||
-      left.modelIdentifier.localeCompare(right.modelIdentifier));
+  /** Both dates are UTC days (`YYYY-MM-DD`) and belong to the period. */
+  async getRunsInPeriod(startDate: string, endDate: string): Promise<TokenUsageTaskStatisticsResult> {
+    const startDay = utcDay(startDate, "startDate");
+    const endDayExclusive = new Date(utcDay(endDate, "endDate").getTime() + DAY_MS);
+    if (startDay >= endDayExclusive) throw new Error("TOKEN_USAGE_STATISTICS_PERIOD_INVALID");
+    const active = await this.store.listRuns(await this.store.listRunIdsWithUsage({ startDay, endDayExclusive }));
+    const teamRunIds = [...new Set(active.flatMap(({ record }) => record.rootTeamRunId ?? []))];
+    const runs = [
+      ...active.filter(({ record }) => !record.rootTeamRunId),
+      ...await this.store.listTeamRuns(teamRunIds),
+    ].filter(({ rows }) => rows.length > 0);
+    const names = await this.displayNames.namesOf(runs.flatMap(({ rows }) => rows.map(({ identity }) => identity)));
+    return {
+      rows: this.treeBuilder.buildRows(runs, names),
+      countsFrom: countsFrom(startDay, await this.store.billingRecordedFrom()),
+    };
   }
 }

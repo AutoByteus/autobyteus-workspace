@@ -6,7 +6,7 @@ import { testClaudeEnv } from "../../helpers/test-owned-claude.js";
  * AutoByteus adds ENABLE_PROMPT_CACHING_1H=1 to every Claude Code child unless the server setting
  * CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE is "false" or the variable is already set. Claude Code ranks that variable
  * below every user choice (promptCacheTtl settings, CLAUDE_CODE_PROMPT_CACHE_TTL, FORCE_PROMPT_CACHING_5M). Each case
- * reads the cache-write buckets Anthropic reports for every main-loop call (TOKEN_USAGE_UPDATED
+ * reads the cache-write buckets Anthropic reports for every main-loop call (the recorded usage report's
  * cache_creation_5m/1h_input_tokens), and, where the platform shows it, ENABLE_PROMPT_CACHING_1H in the spawned CLI's
  * environment (process table; only that variable is read, never a key).
  *
@@ -58,6 +58,7 @@ import { LIVE_STRICT_GATE } from "../../../../../test-support/test-vault/live-pr
 import { classifyProviderAccessError } from "../../../../../test-support/test-vault/provider-access-classification.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 
 const ENABLED = process.env.RUN_CLAUDE_PROMPT_CACHE_E2E === "1";
 const describeLive = ENABLED ? describe : describe.skip;
@@ -87,8 +88,6 @@ type Call = {
 type CliEnvObservation = { pid: number; executable: string; oneHourVariable: string | null };
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const num = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
-const numOrNull = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
 /**
  * ENABLE_PROMPT_CACHING_1H of every Claude CLI process below this test process, or null when the platform does not
@@ -130,6 +129,7 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   let app: FastifyInstance | null = null;
   let mainUrl: URL;
   let agentDefinitionId = "";
+  const recordedUsage = watchRecordedUsage();
 
   const gql = async <T>(query: string, variables?: Json): Promise<T> => {
     const response = await fetch(new URL("/graphql", mainUrl), { method: "POST",
@@ -207,21 +207,21 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   /** Sends one message and returns the turn's main-loop calls once the run is idle again. */
   const turn = async (run: Awaited<ReturnType<typeof startRun>>, content: string): Promise<Call[]> => {
     const from = run.messages.length;
+    const reportsBefore = recordedUsage.of(run.runId).length;
     sendE2eSendMessageCommand(run.socket, { content });
     await waitFor(run.messages, from, (message) => message.type === "AGENT_COMMAND_ACK" && message.payload.accepted === true,
       "SEND_MESSAGE accepted", 30_000);
     await waitFor(run.messages, from, (message) => message.type === "AGENT_STATUS" && message.payload.status === "idle", "idle");
-    return run.messages.slice(from)
-      .filter((message) => message.type === "TOKEN_USAGE_UPDATED" && message.payload.run_id === run.runId
-        && message.payload.ingestion_kind === "claude_sdk_call")
-      .map(({ payload }) => ({
-        model: typeof payload.model_identifier === "string" ? payload.model_identifier : null,
-        input: num(payload.reported_input_tokens),
-        cacheRead: num(payload.cache_read_input_tokens),
-        cacheCreation: num(payload.cache_creation_input_tokens),
-        cacheCreation5m: numOrNull(payload.cache_creation_5m_input_tokens),
-        cacheCreation1h: numOrNull(payload.cache_creation_1h_input_tokens),
-        output: num(payload.reported_output_tokens),
+    return recordedUsage.of(run.runId).slice(reportsBefore)
+      .filter((report) => report.ingestion_kind === "claude_sdk_call")
+      .map((report) => ({
+        model: report.model_identifier,
+        input: report.reported_input_tokens ?? 0,
+        cacheRead: report.cache_read_input_tokens ?? 0,
+        cacheCreation: report.cache_creation_input_tokens ?? 0,
+        cacheCreation5m: report.cache_creation_5m_input_tokens,
+        cacheCreation1h: report.cache_creation_1h_input_tokens,
+        output: report.reported_output_tokens ?? 0,
       }));
   };
 
@@ -290,6 +290,7 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   }, 120_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     if (runIds.size) await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: [...runIds] } } });
     if (app) await app.close();
     await closeLiveServerVault();
