@@ -4,6 +4,7 @@
 # (one JSON file per container). Every path ends with `exit`, so the launcher's $LASTEXITCODE is always set.
 #   FAKE_ACCESS_CODE_OLDER=1   the node predates access codes: the access-code client exits 3.
 #   FAKE_UDP_BUSY=<port>       the computer's UDP port is taken (autobyteus-945): the launcher's check of it fails.
+#   FAKE_RUN_REFUSAL=<text>    every run of a node's container is refused with this text (autobyteus-953).
 # Volumes are files in FAKE_DOCKER_ROOT\volumes: `run -v <name>:…` creates one, `volume inspect` finds it (autobyteus-623).
 $root = $env:FAKE_DOCKER_ROOT
 if (-not $root) { [Console]::Error.WriteLine('FAKE_DOCKER_ROOT is not set'); exit 1 }
@@ -76,6 +77,8 @@ switch ($command) {
       exit 0
     }
     Add-Content -Path (Join-Path $root 'run-args.txt') -Value ($args -join ' | ')
+    # On the output stream, as the port check above.
+    if ($env:FAKE_RUN_REFUSAL) { Write-Output "docker: Error response from daemon: $($env:FAKE_RUN_REFUSAL)"; exit 125 }
     $name = 'unnamed'; $meta = [ordered]@{ launcher = 'server-docker'; nodeName = ''; configHash = ''; state = ''; udpPort = '' }
     for ($i = 1; $i -lt $args.Count; $i++) {
       if ($args[$i] -eq '--name') { $name = [string]$args[$i + 1]; $i++ }
