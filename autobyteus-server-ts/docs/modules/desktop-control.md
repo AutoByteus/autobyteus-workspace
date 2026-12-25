@@ -45,5 +45,7 @@ answer strictly. `composeDesktopControl` builds it in the studio and binds it fo
 The work journal writes one line per call; typed text appears only as a character count. As for every tool, the
 conversation in the run history holds the calls with their arguments.
 
-Server tests: `tests/unit/desktop-control/`, `tests/unit/agent-tools/desktop-control/`. The desktop itself is tested
-with the extension, in a GNOME test desktop (`autobyteus-extensions`, `tests/desktop-control-live/`).
+Server tests: `tests/unit/desktop-control/`, `tests/unit/agent-tools/desktop-control/`,
+`tests/integration/desktop-control/` (an application's run is refused) and `tests/e2e/desktop-control/` (the six tools on
+a built node, with a stand-in extension). The desktop itself is tested with the extension, in a GNOME test desktop
+(`autobyteus-extensions`, `tests/desktop-control-live/`).

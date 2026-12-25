@@ -1,43 +1,13 @@
 # Delivery / Release / Deployment Report: Desktop Control (autobyteus-60)
 
-Status: **Blocked, `Design Impact`**. Nothing was merged, pushed, released or deployed. Route: `/solution_designer`.
-Task size `Large`, architectural risk `High`, reviewed route (unchanged). Delivery revision: `DR-001`.
-
-## The finding: contract version 5 is already taken
-
-autobyteus-834 (Shared File System) was merged while this ticket was in validation. It is in `v1.5.21-beta.4` and
-`beta.5`, and it took **extension contract version 5**. This ticket also uses version 5, for the role `desktop-control`.
-
-- On beta.4 and beta.5 a Desktop Control package with `contractVersion: 5` counts as supported, but its role reads as
-  none. It would install and show as on, and no agent would have the tools.
-  Proof: `evidence/delivery/DR-001-contract-version-probe.log` (the released parser on the real `extension.json`;
-  beta.4 has the same supported versions and roles).
-- That breaks AC-011 ("a node on an older version shows 'Needs a newer AutoByteus'") and is the case the design
-  rejected (Backward-Compatibility Rejection Log, "Role under contract version 4").
-- Publishing the catalog entry as built would put this on every beta.4/beta.5 node that installs it.
-
-**The next number is also contested.** `origin/codex/autobyteus-945-vpn-server` (unmerged, 62 commits ahead of
-`personal`, last commit 2026-12-24 20:22) already uses **version 6** for owner-run private networks
-(`SUPPORTED_CONTRACT_VERSIONS [1..6]`, `OWNER_RUN_CONTRACT_VERSION = 6`). Versions are cumulative ("6 is 5 plus …"), so
-the two tickets need one agreed order.
-
-**Delivery's recommendation (the decision is the Solution Designer's):** Desktop Control takes **6**, since it is
-validated and likely to merge first, and autobyteus-945 is told now, through the Project Task Manager, to take 7. If 945
-merges first instead, Desktop Control takes 7. Decide before implementation resolves the merge.
-
-Where "5" is written for this ticket:
-
-- Documents: `design-spec.md` (Data Contract, mapping, sequence, rejection log), `requirements-doc.md` DEC-009.
-- Core: `extension-description.ts`, `docs/modules/extensions.md`, `extension-availability.test.ts`,
-  `desktop-control-tools-built-server.e2e.test.ts`.
-- Extensions: `desktop-control/extension.json`, `server/index.mjs` header, `scripts/lib/extension-package.mjs`
-  (role rule; also decide whether "pack all of `server/`" moves with it), `scripts/pack.mjs` header, `README.md`,
-  `DESIGN.md`, `tests/desktop-control.test.mjs`, `tests/pack-and-catalog.test.mjs`.
+Status at `DR-002`: **waiting for the user's desktop check.** Nothing was merged into a target, pushed, released or
+deployed. `DR-001` (contract version 5 already taken) is resolved by SR-006: Desktop Control is version 6.
+Task size `Large`, architectural risk `High`, reviewed route.
 
 ## Release / Publication / Deployment Scope
 
-Planned (REQ-013, DEC-009): AutoByteus beta, then the public `desktop-control` package and its catalog entry, then the
-agents commit. None of it started.
+REQ-013, DEC-009: AutoByteus beta, then the public `desktop-control` package and its catalog entry, then the agents
+commit; AC-011 after that. None started.
 
 ## Project Release Guide
 
@@ -47,126 +17,110 @@ agents commit. None of it started.
 
 ## Handoff Summary
 
-- Handoff summary artifact: not written; there is no integrated state yet
-- Handoff summary status: `Blocked`
+- Handoff summary artifact: `handoff-summary.md`
+- Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
-| Repository | Ticket head | Base validated on | Base now | New on the base |
+| Repository | Validated head | Base it had | Base now | Merge |
 | --- | --- | --- | --- | --- |
-| core | `b01742bebb` (product code `62359603f4`) | `3060fe3960` | `674938a23c` | 81 commits: autobyteus-834, -944, -59, betas 3 to 5 |
-| extensions | `1b917e5` | `16d283b` | `b3ec7c6` | 9 commits: autobyteus-834 |
-| agents | `f0de009` | `3342df0` | `3342df0` | none |
+| core | `9d998ef8f0` (product code `6efea588d4`) | `674938a23c` | `250b265b04` | `4b5efb5136` |
+| extensions | `72e6baf` | `b3ec7c6` | `e971730062` | `b5d0e8cbb4` |
+| agents | `f0de009` | `3342df0` | `3342df0` | not needed |
 
-- Base advanced since bootstrap: `Yes` (core, extensions)
-- New base commits integrated into the ticket branch: `No`
-- Local checkpoint commit result: `Not needed` (the candidate is fully committed and was not touched)
-- Integration method: trial merge only (`git merge-tree --write-tree`), no ref or worktree changed
-- Integration result: `Blocked`
-- Post-integration verification result: `Blocked`
-- Delivery edits started only after integrated state was current: no docs or product edits made
-- Handoff state current with latest tracked remote base: `No`
-
-Conflicts:
-
-- core (8): `autobyteus-server-ts/docs/modules/extensions.md`, `src/compositions/build-studio-server.ts`,
-  `src/extensions/domain/extension-availability.ts`, `src/extensions/domain/extension-description.ts`,
-  `tests/e2e/computers/computer-engine-live.e2e.test.ts`, `tests/unit/extensions/extension-availability.test.ts`,
-  `tests/unit/extensions/extension-manager.test.ts`, `autobyteus-web/types/extensions.ts`
-- extensions (2): `README.md`, `scripts/lib/extension-package.mjs`
-
-Besides the version number they are two features added at the same places: keep both (both roles, both "needs this
-computer" entries). `releaseRemoteCollaboration` is now `async` on the base; `desktopControl.release()` goes inside it.
-`extension-manager.ts` merges by itself (537 lines, base 538, no growth). `server-part-host.ts` merges by itself.
-The 834 cross-node calls reach only a `fromOwnNode` export, which Desktop Control does not have.
-
-### Rerun plan for the merge (implementation records the plan it runs)
-
-1. Cheap gates (`TESTING.md`, "Cheap gates and whole suites"): web and server typecheck; web `codegen:check` (the base
-   changed GraphQL operations); `check:contract-dist` only if a contract package changed; licensing; artifact hygiene;
-   `check:test-catalog`; `check:module-cycles` against the current `origin/personal`.
-2. Resolved by hand: `extension-availability.test.ts`, `extension-manager.test.ts`, the desktop-control composition and
-   built-server tests (API-D02, API-D01), the web extension specs; `computer-engine-live` only has to compile (gated).
-   Extensions repository: `npm test`, and pack `desktop-control` and `shared-file-system`.
-3. This ticket's tests whose code the base changed (`server-part-host.ts`, `extension-manager.ts`,
-   `build-studio-server.ts`): `extension-parts.test.ts`, `extension-manager.test.ts`, API-D01, API-D02, API-R02, API-R03.
-4. Incoming tests that use code this ticket changed: `extension-own-nodes-role.test.ts`,
-   `voice-input-availability.test.ts`, `extensions-routes.test.ts`, `extension-channel*.test.ts`,
-   `studio-start-declares-mcp-startup-load.test.ts`, `file-shares-composition.test.ts`, the web `ExtensionsManager`,
-   `ExtensionCard`, `ExtensionDialogs`, `extensionPageBridge` and `extensionsStore` specs; extensions
-   `tests/shared-file-system.test.mjs`.
-
-Stands: the session program and its live suite (IMP-16) and the desktop journeys that do not depend on the version
-number. API/E2E judges which of its own cases the new number reaches.
+- Base advanced since the validated state: `Yes`
+- New base commits integrated into the ticket branch: `Yes`
+- Local checkpoint commit result: `Not needed` (the candidate was fully committed)
+- Integration method: `Merge`; no conflict
+- Integration result: `Completed`
+- Rerun plan for the integrated base commits:
+  1. Cheap gates: install, prebuild, build, server and web typecheck, `codegen:check`, `check:contract-dist`,
+     licensing, hygiene, `check:test-catalog`, `check:module-cycles` against `origin/personal` `250b265b04`: pass.
+  2. Files resolved by hand: none.
+  3. This ticket's tests whose code the base changed: no ticket test imports a changed file;
+     `build-studio-server.ts` imports two changed collaboration files, so API-D01 and API-D02 reran: 8 of 8.
+  4. Incoming tests that import code this ticket changed: none.
+  - Extensions (the base changed Shared File System and the catalog): `npm test` 223 of 223; both packs.
+  - Stands: everything else, including the live suite and the installed-app journeys.
+  - Commands and result lines: `evidence/delivery/DR-002-rerun-after-refresh.log`
+- Post-integration verification result: `Passed`
+- Delivery edits started only after integrated state was current: `Yes`
+- Handoff state current with latest tracked remote base: `Yes`, at the time above; fetched again before the merge
+- Note: an application restart (update to 1.5.21-beta.6) cut off the first API-D01/D02 run. Nothing was left behind;
+  the two files were run again.
 
 ## Verification
 
-Final verification happens on the integrated state. A first audit of the validated tree found the lines the execution
-report cites for AC-001 to AC-006, AC-008 and AC-009; no evidence gap to send back for that tree.
+- Evidence judged: `Sufficient` for everything that can be proven without the user
 
-- Evidence judged: not final (the tree will change)
-- AC-007, AC-010, last part of AC-002: `User Check`, on the final build, with him present. Delivery arranges it after
-  the reworked package returns.
-- AC-011: delivery, after the releases.
+| Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
+| --- | --- | --- | --- |
+| AC-001 | V10, V13, E01, E09, P08 | Install on the virtual desktop, container and missing-package texts | `Proven` |
+| AC-002 | `API-V02-starts-round3.log`, `API-V05-…`, V10 | One stored app id over six starts and an update; no prompt after restart | `Proven`, last part `User Check` |
+| AC-003 | `API-E03-E04-round3.log`, `API-V03-…` | Exact German and Chinese text; one press | `Proven` |
+| AC-004 | `API-E08-cancel-and-incomplete.log` | Card says what was left off; nothing stored | `Proven` |
+| AC-005 | API-D01, D02 (rerun here) | Refused for an agent without the tools and for applications | `Proven` |
+| AC-006 | `API-V04-…`, E04, E07 | Stop holds across a restart until Resume | `Proven` |
+| AC-007 | `API-V04-…` (virtual desktop) | Real lock, held and mid-turn | `User Check` |
+| AC-008 | V07, V10 | After Remove: no grant, record, app file or folder | `Proven` |
+| AC-009 | `API-E05c-clean-round3.log`, D01 | File modes, deletion, logs | `Proven` |
+| AC-010 | `API-V03-…`, `API-V10-…` | The Operator's click-and-type task on a virtual desktop | `User Check` |
+| AC-011 | `API-V08-…` | Beta.5 shows "Needs a newer AutoByteus", no Install | After the releases |
+
 - More evidence requested: `None`
+- User check needed: `Yes`. AC-007, AC-010 and the last part of AC-002 name the user's own desktop with him present, and
+  only he may answer its prompt.
+- User check reference: pending
 
 ## Release Decision
 
-- Decision: `Beta` (AutoByteus), then the extension package and catalog entry; **not executed**
+- Decision: `Beta` (AutoByteus), then the extension package and catalog entry; **held until the desktop check**
 - Decided by: the user, DEC-009 (the Solution Designer chose beta)
 
 ## Docs Sync Result
 
-Not started (blocked). No docs sync report yet.
+- Docs sync artifact: `docs-sync-report.md`
+- Docs sync result: `Updated`
+- Docs updated: `docs/modules/extensions.md`, `docs/modules/desktop-control.md`, `autobyteus-web/docs/settings.md`
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/`: `No`
+- Ticket moved to `tickets/done/`: `No` (after verification)
 
 ## Repository Finalization
 
 - Finalization target: `origin/personal` (core); `main` (extensions, agents)
-- Ticket branches pushed: `No`. Targets updated: `No`. Status: `Blocked`
+- Ticket branches pushed: `No`. Targets updated: `No`. Status: not started
 - User's checkouts: not touched
-- Before any merge into `origin/personal`: tell the Project Task Manager (DEC-009)
-
-## Checks made now on the unpushed commits
-
-- Secret Gate (gitleaks 8.30.1): pass; core 37 commits, extensions 4, agents 1
-- Core artifact hygiene and licensing on the ticket head: pass
-- The 69 pictures in the core ticket commits show only the Docker test desktop, the virtual machine, or rendered pages;
-  none shows a real desktop
+- Before the merge: tell the Project Task Manager; fetch and check contract number 6 again (autobyteus-945 uses it too)
 
 ## Release / Publication / Deployment
 
-- Applicable: `Yes`. Result: `Blocked`. No pipeline triggered. Release notes: not written yet.
+- Applicable: `Yes`. Result: not started. No pipeline triggered
+- Release notes: `release-notes.md` written
 
 ## Post-Finalization Cleanup
 
 Not started. To remove when the ticket is done: the three ticket worktrees, and the powered-off test machine at
-`/var/tmp/ab60-vm-round2` (8.2 GB, kept by API/E2E for another round).
+`/var/tmp/ab60-vm-round2` (kept by API/E2E).
 
-## Escalation / Reroute
+## Environment Or Persisted-Data Transition Notes
 
-- Classification: `Design Impact`
-- Recommended recipient: `/solution_designer`
-- Why final handoff could not complete: the latest base uses the contract version this ticket uses
-
-## Note for follow-ups
-
-FU-006 (status line in English only): contract version 5 from autobyteus-834 added `messageTranslations`, so a
-translated status line is now possible. The row can be updated when the follow-ups are sent.
+- Approved persisted-data decision: `Not Affected`
+- Delivery action required: `None`
 
 ## Safety
 
-Nothing was run on the user's desktop or against his application.
+Every check ran with a clean environment and a throwaway home. Nothing opened a prompt, took a picture or sent input on
+the user's desktop; no app file was written into his applications folder.
 
 ## Final Status
 
-- Verification complete: `No`
+- Verification complete: `No` (the user's desktop check)
 - Repository finalization complete: `No`
 - Release/deployment complete: `No`
-- Unresolved blocker: contract version 5 is taken by autobyteus-834
+- Unresolved blocker: the user's desktop check
 - Successful terminal package eligible for return: `No`
+- Terminal package sent to the Solution Designer: `No`

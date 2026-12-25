@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 5)
+## The extension contract (versions 1 to 6)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -28,6 +28,7 @@ without specifying where to mount them. No version-3 Computer Engine package was
 **Version 4** (autobyteus-808) changes the role's `start` input. Each entry in `hostFolders` must include its
 `mountPoint`. The node sends AutoByteus-Shared, the folders the user added and the node's computers folder.
 Older apps show "Needs a newer AutoByteus" before Install rather than sending an incompatible request.
+
 **Version 5** (autobyteus-834) adds the [`shared-file-system` role](#the-role-shared-file-system): calls between the
 owner's own nodes, `ctx.sharesChanged`, `ctx.shortDir` for this role, the server part's `fromOwnNode`, the status fields
 `messageTranslations` and `turnOffWarning`, and the page bridge's `ownComputer`, `nodeName`, `pickFolder`,

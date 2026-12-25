@@ -519,6 +519,19 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (`ExtensionDialogs.vue`). Server side:
   [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#shared-file-system-shared-file-system) and
   [file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md).
+- **Extensions → Desktop Control** (`ExtensionCard.vue`, autobyteus-60; not in a group): lets agents see and operate the
+  desktop of the user signed in on this computer (Linux x64, GNOME on Wayland; extension contract 6, so an older
+  AutoByteus shows "Needs a newer AutoByteus"). The card holds the extension's own page. **Allow control** opens the
+  desktop's own window, where the user turns on "Allow Remote Interaction" (off at first) and keeps "Allow Clipboard
+  Access" and "Remember This Selection"; anything left off is named on the card. While an agent uses the screen the card
+  names it and offers **Stop**, as the desktop's own sign in the top bar does; after a stop no agent reconnects until
+  **Resume**. Control also ends after 2 minutes without use and when the screen locks. **Forget permission** and
+  **Remove** revoke the permission. A missing system package is named with its install command and **Check again**;
+  another or too old desktop reads "Not available on this desktop", and a node in a container "Not available on this
+  node". Only agents whose definition lists the desktop tools can use it (the Computer Use Operator does), never an
+  application's agents. Server side:
+  [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#the-role-desktop-control) and
+  [desktop-control.md](../../autobyteus-server-ts/docs/modules/desktop-control.md).
 - **Extensions → Computer Engine** (`ExtensionCard.vue`, autobyteus-770; not in a group, like Voice Input): the
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
