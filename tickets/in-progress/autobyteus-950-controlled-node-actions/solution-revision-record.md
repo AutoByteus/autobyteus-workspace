@@ -54,3 +54,11 @@ The integrated design (`504f8957`) was checked against the approved commit; path
 Review result for SR-004: ARCH-REV-002, Pass (9.9). Three Low findings, AR-001 to AR-003, are settled in `design-review-report.md`; the build follows them. Sent to implementation by the reviewer.
 
 **Correction during implementation (2026-12-25).** DEC-007: one text of the UI/UX specification is not taken, because it would undo a deliberate change of autobyteus-944. Found by the Implementation Engineer. No change of behavior or design; no new review of the design.
+
+### SR-005: two decisions at delivery
+
+- Trigger: Delivery Engineer, DR-001 `Blocked` (2026-12-25): the author address of the unpushed commits holds the computer's name; and AC-005's words do not fit a node that is off.
+- DEC-008: AC-005's words corrected. No change of behavior, design or code. The evidence (J-06, J-07) already proves the corrected words.
+- DEC-009: neutral author and committer on this branch before the push, within the Task's direction. Not decided here: the identity for later commits and the commits already published.
+- Approval: Solution Designer, within the direction, 2026-12-25; user informed in the Solution Designer's conversation.
+- Design, review and tests: unchanged. Next action: Delivery Engineer finalizes; no release.

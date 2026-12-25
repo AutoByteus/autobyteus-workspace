@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved` (SR-004)
+- Status: `Approved` (SR-005)
 - Package: `autobyteus-950-controlled-node-actions`; Task autobyteus-950
 - Requested by: `/project_task_manager` (for the user)
 - Approval, two parts:
@@ -86,7 +86,7 @@ The owner, in a desktop window of this computer's node, in a desktop window of a
 | AC-002 | 001 to 003 | 002 | A controlled, unpaired node; it sends the pair request, this app accepts; and the reverse | Same as AC-001 | Two apps or two built servers |
 | AC-003 | 003 | 001, 003 | A record that says `teammate` on both nodes, this app controls the other; the Nodes page opens | Both records say `own`; name, address, machine, account, provider and key are unchanged; no pair request is sent | Two built servers |
 | AC-004 | 001, 004 | 004 | As AC-003, but the node is off, or its access was revoked | Open and Remove are there; no error is shown; Remove removes the entry | Component and store tests |
-| AC-005 | 002, 010 | 005 | Unpair on a controlled row; also one that needs connecting, and one that does not answer | The two lines U gives for that case; both records are gone; the row stays and shows "Not paired Pair" at once | Component and store tests; running page |
+| AC-005 | 002, 010 | 005 | Unpair on a controlled row; also one that needs connecting, and one that does not answer | The two lines U gives for that case; both records are gone (a node that does not answer keeps its own until the two are paired again, DEC-008); the row stays and shows "Not paired Pair" at once | Component and store tests; running page |
 | AC-006 | 003 | 006 | The state of AC-003, before and after | An extension call between the nodes is refused before and accepted after, both ways | Two built servers |
 | AC-007 | 005, 007 | 007 | A paired node without an entry in this app: by request without an account; with another person's account; with the own account; with the own account not known | Owner "–", the account, "You", the account; no Open, no Remove; its record and the refusal of extension calls are unchanged | Component, store and server tests |
 | AC-008 | 008 | 009 | The four rows of AC-007 | Control on all but the one whose account is known to be another person's. That row never shows it, also not for a moment while the page loads. No Control in a browser | Component test |
@@ -121,6 +121,8 @@ Existing pairings stay; only `relation` changes, and only where this app control
 | DEC-005 | In another node's window, Remove stays on a computer made here | That window cannot know it; nothing new is built for this rare case | Solution Designer |
 | DEC-006 | Only Add node and Control on a row announce the move and take the focus | The app also adds computers made here by itself; that must not interrupt him | Solution Designer |
 | DEC-007 | Not taken from U: its words for "Allow the local network". The sentence of autobyteus-944 stays, in both languages: "… the other node connects back here. …" | U's line comes from the text before autobyteus-944. That ticket changed it on purpose: a one-click Pair has no answer that comes back, and the sentence must be true for both. UC-008 is preserved | Solution Designer |
+| DEC-008 | AC-005's words corrected for a node that does not answer: this node's record goes, the other node keeps its own until the two are paired again | A node that is off cannot be told. UC-005, AC-013 and the question's own text already said so; the behavior is older than this ticket and unchanged | Solution Designer, user informed |
+| DEC-009 | The unpushed commits of this branch get a neutral author and committer (`<role>@localhost`) before the first push | The Task's limit, "keep his real addresses, computer names and account out of it", and QR-002. Content does not change. It covers this branch only: the identity to configure for all commits, and what is already published, stay the user's decision | Solution Designer, user informed |
 
 No decision waits for the user.
 
