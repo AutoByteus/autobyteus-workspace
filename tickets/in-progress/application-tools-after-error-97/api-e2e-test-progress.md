@@ -55,3 +55,6 @@
 | 2026-12-26 18:31 | API-26 | Started | - | bin/web.sh, after the API-20 rerun |
 | 2026-12-26 18:35 | API-20 | Completed | Pass | failed turn shown with its reason, status Error, next message answered, Idle; API-20-studio-web.log and screenshots |
 | 2026-12-26 18:35 | API-26 | Completed | Pass | control at base shows the fault: status stays Running, no failed turn, next message Queued; API-26-studio-web-base.log and screenshots |
+| 2026-12-26 18:35 | API-23 | Started | - | catalog, licensing, hygiene, module cycles (--ticket), server typecheck on 6a1aa0c622 |
+| 2026-12-26 18:37 | API-23 | Completed | Pass | catalog, licensing, hygiene, module cycles (one finding, accepted by code review), server typecheck (0 production errors, test errors at baseline 760); API-23-gates.log |
+| 2026-12-26 18:41 | API-23 | Checkpoint | - | round complete: result Fail (API-25); report and revision record written; scratch cleaned |

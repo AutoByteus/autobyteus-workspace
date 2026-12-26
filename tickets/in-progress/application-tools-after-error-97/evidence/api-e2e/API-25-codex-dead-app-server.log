@@ -1,4 +1,4 @@
-# API-25: after the Codex app-server process dies at rest, the next message is refused for good (real Codex 0.180.0, stand-in provider), 2026-12-26 17:57
+# API-25: after the Codex app-server process dies at rest, the next message is refused on every retry (real Codex 0.180.0, stand-in provider), 2026-12-26 17:57
 # probes/parts/gone-probe.mjs, one fresh node per attempt, CLI run without the recorder wrapper. Temporary console line before the unsubscribe condition in
 # dist/.../codex/thread/codex-thread-manager.js, restored by checksum. base = the ticket's 6 changed runtime files at a7fef927d4.
 [HEAD node 1] [16:51:28.228] worked-before: killed [2838041]; sends ["accepted"]
@@ -86,3 +86,15 @@ CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
   pid 2821503 ppid 2821502 pgrp 2821192 git remote-https plugins.git plugins.git
   pid 2821504 ppid 2821503 pgrp 2821192 git-remote-https plugins.git plugins.git
   pid 2821508 ppid 2821502 pgrp 2821192 git --shallow-file shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 2821502 on
+
+# How narrow the trigger is: two variants that did NOT reproduce it (result lines recovered from the session transcript; their output files were not kept). Times are UTC.
+# 1) The CLI started with one idle child of its own in its process group (a `sleep`, runtime-host flag ab97-lingering-child), 16:48-16:49:
+[head] [16:48:20.427] worked-before: sends ["accepted"]
+[head] [16:48:31.186] first-turn-failed: sends ["accepted"]
+[head] [16:48:43.118] worked-before: sends ["accepted"]
+[base] [16:49:06.958] worked-before: sends ["accepted"]
+# 2) Two runs sharing one app-server, which dies (parts/gone-shared.mjs), 16:50:
+[head] [16:50:38.554] run a: sends ["accepted"]; [head] run b: sends ["accepted"]
+[base] [16:50:56.143] run a: sends ["accepted"]; [base] run b: sends ["accepted"]
+# Also seen: with several attempts on one node, the refusal came on the first attempt after start (while the plugin fetch listed below ran); later attempts on that node were accepted.
+# Not established: how often a user's installation meets this, and whether the application's Stop or a node restart clears a refused run.
