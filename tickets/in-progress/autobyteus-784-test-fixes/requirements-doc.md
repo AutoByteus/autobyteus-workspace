@@ -98,6 +98,13 @@ These are decided here; every other assertion stays as it is.
 | Composer menus U03, side menu | Its `bottom` style is exactly −5 px, and its measured bottom edge is 5 px below its row's | The measured edge, as before; `top` still unset. The style's number depended on the side menu being inside the row | AR-002 |
 | Diagram BR-002, BR-008 | — | Same checks, after the viewer has settled and the focus is back | D-1 |
 | Extensions R3 | — | Same checks; the click waits until the settings frame stands still | D-5 |
+| Primary navigation B-005, a second change | The phone's list leaves out Applications | It includes Applications | Implementation, IR-001: autobyteus-781 put Applications on the phone; hidden behind B-001 (R-1) |
+| Every probe repaired with the shell helper | Requests nobody stubbed failed only as browser errors, or not at all | A request that neither the helper nor the probe knows is named, and the probe fails | Implementation, IR-001: REQ-005, REQ-006 |
+| Interrupt result, sidebar dock, fresh-run auto approval | An operation the probe didn't know was listed or refused by the probe | The same, through the helper's list, which also covers REST addresses and sockets | Implementation, IR-001 |
+| Agent team detail, closing check | Its server was asked for nothing but `/rest/health` | Nothing went unanswered; the window's four questions are the helper's | Implementation, IR-001 |
+| Run expand motion, Org draft retention | An unknown GraphQL operation got an empty answer (and in run expand motion any other socket was accepted) | It is named, and the probe fails | Implementation, IR-001: AR-008 |
+| Team group icon | A read the probe didn't know was left waiting and reported by nobody | It is named; the run tree and the resume configuration of an opened row are still left waiting on purpose | Implementation, IR-001 |
+| Composer mention, primary navigation, every case | Only an uncaught page error failed them; a console error did not | A console error fails them too | Implementation, IR-001: AC-005 |
 
 ## Acceptance Criteria
 
