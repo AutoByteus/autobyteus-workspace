@@ -893,6 +893,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/extensions/`
   - `autobyteus-web/tests/e2e/extensions/`
   - `autobyteus-web/tests/integration/extensions/`
+  - `autobyteus-web/utils/__tests__/extensions/`
   - `autobyteus-web/utils/integrations/`
 
 ### `llm-providers`: LLM providers and model routing

@@ -16,11 +16,12 @@
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `API-REV-002`
-- Current Investigation Round: 2
-- Trigger: code review pass `CRR-004` (round 3), 2026-12-26: both bases merged, this ticket's part is now contract
-  version 9 (beta 13 had published its own version 8). Round 1: `CRR-002`
-- Prior Investigation Reviewed: round 1 (this file)
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3
+- Trigger: delivery's release failure, 2026-12-26: the release job of the extension package
+  `private-network-autobyteus-v1.1.0` (autobyteus-extensions `dbd64c6a`, run 51891634812) failed twice at its Test step.
+  Rounds 1 and 2: `CRR-002`, `CRR-004`
+- Prior Investigation Reviewed: rounds 1 and 2 (this file)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -30,6 +31,25 @@ notices the phone and offers one next step. An unused code leaves no phone and n
 port was never reached from outside, the page says so. Both phone apps recognise a scanned WireGuard code and give
 advice that fits the saved connection's kind of address. The extension contract goes to version 9 (extension 1.1.0,
 program `vpn-v0.2.0`; version 8 is the base's: extensions bring agent tools and skills). The UI spec is binding for every state and sentence. The task ends with a beta release.
+
+## Round 3: The Extension Release Failed At Its Test Step
+
+The runner runs `npm test` on a fresh clone with the newest Node 22 (22.24.0); the suite had passed before release on
+22.23.1. The error ("Cannot destructure property 'socket' of 'parser.deref(...)'") comes from Node's HTTP client.
+Guideline read: `TESTING.md`, `RELEASE.md` of autobyteus-extensions; `.github/workflows/release-extension.yml`
+(checkout, Node 22, `npm test`, `node scripts/pack.mjs <id> --expect-version <v>`, publish; no install step).
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-50 | AC-012 (release of the parts) | No user sequence | the release job's Test step | Build proof, reproduce | fresh clone of `dbd64c6a`, `npm test` with Node 22.24.0 on Linux and macOS; compare 22.23.1 and main before the ticket | find the cause from a fresh start |
+| API-51 | AC-012 | No user sequence | the same step, with the fix and its guard | Build proof | the same on the fix; the guard with the old order put back | the fix, and a check that fails before merge |
+| API-52 | AC-012 | No user sequence | the release job's Pack step | Build proof | pack 1.1.1, diff against 1.1.0 | same package under the next version |
+| API-53 | — | No user sequence | the same suite on main before the ticket (`8c817ef`) | Measurement | 15 full runs, test 177 alone 30 times | did this ticket cause the second failing test |
+
+Durable coverage: `tests/private-network-autobyteus.test.mjs` `Needs Update` (one test faked `setTimeout` before a
+download; add a guard that refuses it on every Node version). Extensions `TESTING.md`: the rule, and the release job's
+newer Node. No product code changes. `private-network-autobyteus/extension.json`: version 1.1.0 → 1.1.1, because the
+1.1.0 tag is pushed and is never moved.
 
 ## Round 2: After The Base Merge And Contract Version 9
 

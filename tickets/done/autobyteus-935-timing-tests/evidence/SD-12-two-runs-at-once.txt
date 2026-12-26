@@ -1,0 +1,28 @@
+The stop-during-start tests of computer-engine, two processes at once, 0.3 s apart
+## one sleep value for all
+pair 1 a: # pass 2 # fail 1 
+pair 1 b: # pass 2 # fail 1 
+pair 2 a: # pass 2 # fail 1 
+pair 2 b: # pass 2 # fail 1 
+pair 3 a: # pass 2 # fail 1 
+pair 3 b: # pass 2 # fail 1 
+pair 4 a: # pass 2 # fail 1 
+pair 4 b: # pass 2 # fail 1 
+pair 5 a: # pass 2 # fail 1 
+pair 5 b: # pass 3 # fail 0 
+## a value of its own for each test process
+pair 1 a: # pass 3 # fail 0 
+pair 1 b: # pass 3 # fail 0 
+pair 2 a: # pass 3 # fail 0 
+pair 2 b: # pass 3 # fail 0 
+pair 3 a: # pass 3 # fail 0 
+pair 3 b: # pass 3 # fail 0 
+pair 4 a: # pass 3 # fail 0 
+pair 4 b: # pass 3 # fail 0 
+pair 5 a: # pass 3 # fail 0 
+pair 5 b: # pass 3 # fail 0 
+## whole file, twice at once
+# pass 87
+# fail 0
+# pass 87
+# fail 0

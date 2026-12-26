@@ -1,0 +1,18 @@
+import fs from "node:fs/promises"; import os from "node:os"; import path from "node:path";
+import { expect, it } from "vitest";
+import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { CATALOG_URL, describeTestExtension, TEST_PLATFORM, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
+it("an AutoByteus without the field lists, installs and updates an extension that has it", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "p-")); const web = new TestWeb(); const publisher = new TestCatalogPublisher(web);
+  (globalThis as any).__extensionTest = {};
+  const requires = { desktop: [{ name: "GNOME", session: "wayland", minVersion: "48" }] };
+  publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ contractVersion: 8 }))]);
+  const m = composeExtensions({ dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true, runsInContainer: false, catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch } as any);
+  const settled = async () => { for (let i = 0; i < 300; i++) { const s = (await m.list({ refreshCatalog: false })).extensions[0]; if (s.state === "installed" || s.state === "failed") return s; await new Promise((r) => setTimeout(r, 10)); } throw new Error("timeout"); };
+  await m.list({ refreshCatalog: true }); await m.install("hello"); expect((await settled()).installedVersion).toBe("1.0.0");
+  publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ contractVersion: 8, version: "1.0.1", requires }))]);
+  expect((await m.list({ refreshCatalog: true })).extensions[0].update).toBe("available");
+  await m.update("hello"); expect(await settled()).toMatchObject({ state: "installed", installedVersion: "1.0.1" });
+  await m.remove("hello"); await m.install("hello"); expect(await settled()).toMatchObject({ state: "installed", installedVersion: "1.0.1" });
+  await m.stopAll(); await fs.rm(root, { recursive: true });
+});

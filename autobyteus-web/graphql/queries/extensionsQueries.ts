@@ -9,6 +9,7 @@ export const ExtensionItemFields = gql`
     platforms
     agentTools
     agentSkills
+    requiredDesktops { name session minVersion }
     provides
     networkKind
     state
@@ -40,6 +41,7 @@ export const GetExtensions = gql`
     extensions(refreshCatalog: $refreshCatalog) {
       catalog
       platform
+      userDesktop { name version session }
       extensions { ...ExtensionItemFields }
     }
   }

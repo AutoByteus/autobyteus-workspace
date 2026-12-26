@@ -1,0 +1,19 @@
+# check: IMP-07
+# command: git diff --name-only <base> HEAD; git diff --check; gitleaks git --log-opts=<base>..HEAD; git tag --points-at HEAD; git fetch
+# commit: 7665027a22 (autobyteus-extensions, base ae4dba9), 6a26edb60b (autobyteus-tailscale, base 00d00b5)
+# environment: macOS (Darwin 25.6.0 arm64), git 2.50.1, gitleaks 8.30.1
+# date: 2026-12-26 10:50
+
+== autobyteus-extensions, changed files
+computer-engine/server/index.mjs
+shared-file-system/server/index.mjs
+tests/computer-engine.test.mjs
+tests/private-network-own-vpn.test.mjs
+tests/private-network-tailscale.test.mjs
+tests/shared-file-system.test.mjs
+tests/voice-input.test.mjs
+DESIGN.md, TESTING.md, RELEASE.md, README.md, catalog.json, */extension.json, .github: 0 changed
+tags on HEAD: 0; origin/main ae4dba9a29; git diff --check: clean; gitleaks: 6 commits scanned no leaks found
+== autobyteus-tailscale, changed files
+internal/program/program.go
+tags on HEAD: 0; origin/main 00d00b5272; git diff --check: clean; gitleaks: 1 commits scanned no leaks found

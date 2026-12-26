@@ -1,0 +1,9 @@
+Base ae4dba9 + probes/forced-delay-connection-record.patch, macOS arm64, Node v22.23.1,  6:50  up 12:34, 7 users, load averages: 34.01 26.18 19.28
+# DIAG row {"nodeId":"c1","computer":"Office Mac","name":"projects","path":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sfs-Qu91uG/c2/Volumes/autobyteus-files/projects","state":"available","used":false,"disk":"BigDisk","freeBytes":1000,"sizeBytes":2000,"failure":null} file [{"nodeId":"c1","nodeName":"Office Mac","name":"projects","ended":false}] logs []
+not ok 1 - a folder neither way takes away is said, and Disconnect stays there to press again
+  error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+# DIAG row {"nodeId":"c3","computer":"Office Mac","name":"projects","path":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sfs-Qu91uG/c4/Volumes/autobyteus-files/projects","state":"available","used":false,"disk":"BigDisk","freeBytes":1000,"sizeBytes":2000,"failure":null} file [{"nodeId":"c3","nodeName":"Office Mac","name":"projects","ended":false}] logs []
+not ok 2 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+  error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+# pass 0
+# fail 2

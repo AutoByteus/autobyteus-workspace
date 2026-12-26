@@ -1,0 +1,19 @@
+Final prototype (probes/prototype.patch) on ae4dba9, whole suite, jitter seeds 1-40, 300 s limit each, macOS arm64, Node v22.23.1
+seed 1 exit 0: # pass 261 # fail 0  load { 9.79 10.12 13.24 }
+seed 2 exit 0: # pass 261 # fail 0  load { 10.50 9.94 12.68 }
+seed 3 exit 0: # pass 261 # fail 0  load { 8.20 9.39 12.07 }
+seed 4 exit 0: # pass 261 # fail 0  load { 9.11 9.44 11.68 }
+seed 5 exit 0: # pass 261 # fail 0  load { 11.41 9.97 11.54 }
+seed 6 exit 0: # pass 261 # fail 0  load { 8.07 9.07 10.92 }
+seed 7 exit 0: # pass 261 # fail 0  load { 21.31 12.72 12.03 }
+seed 8 exit 0: # pass 261 # fail 0  load { 38.87 23.08 16.35 }
+seed 9 exit 0: # pass 261 # fail 0  load { 29.97 24.08 17.69 }
+seed 10 exit 0: # pass 261 # fail 0  load { 20.88 25.33 19.36 }
+seed 11 exit 1: # pass 260 # fail 1  load { 9.25 19.05 17.73 }
+not ok 241 - stop aborts start before listening; no stale late start after a provider change
+seed 12 exit 0: # pass 261 # fail 0  load { 8.41 15.10 16.33 }
+seed 13 exit 0: # pass 261 # fail 0  load { 8.75 12.49 15.05 }
+seed 14 exit 0: # pass 261 # fail 0  load { 8.13 11.03 14.10 }
+seed 15 exit 0: # pass 261 # fail 0  load { 9.80 10.95 13.63 }
+seed 16 exit 0: # pass 261 # fail 0  load { 8.41 10.00 12.85 }
+Stopped after seed 16. Seed 11 is explained and repaired: SD-11.

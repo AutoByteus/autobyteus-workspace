@@ -39,3 +39,8 @@ Scratch (cleared at reboot): /private/tmp/951-api.4DpvA9
 | 2026-12-26 03:02:15 | API-20 | Started |  | round 2: fresh merged node, add a phone |
 | 2026-12-26 03:05:16 | API-20 | Completed | Pass | merged node lists the real phone: connected, then paired; page moved on 2.0 s after the switch |
 | 2026-12-26 03:07:08 | CLEANUP-R2 | Completed | Pass | nodes, emulator stopped; scratch and SDK dist deleted; only the user's VPN listens |
+| 2026-12-26 06:15:00 | API-50 | Completed | Fail | release Test step reproduced on dbd64c6a (row written after the run) |
+| 2026-12-26 06:15:00 | API-51 | Completed | Pass | fix d2067fe: Linux 261/261, guard fails the old order (row written after the run) |
+| 2026-12-26 06:15:00 | API-52 | Completed | Pass | pack 1.1.1: differs from 1.1.0 in the version line only (row written after the run) |
+| 2026-12-26 06:15:00 | API-53 | Completed | Fail | also on main 8c817ef: test 177 1 of 15 full runs, 0 of 30 alone; FU-007, FU-008 (row written after the run) |
+| 2026-12-26 06:14:00 | CLEANUP-R3 | Completed | Pass | VM and scratch folder deleted |

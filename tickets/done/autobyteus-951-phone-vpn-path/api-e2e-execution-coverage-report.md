@@ -3,20 +3,19 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 2, code review pass `CRR-004` (round 3): both bases merged, this ticket's part is contract version 9
-- Prior round reviewed: 1 (`API-REV-001`, `Pass` 95%, commit `4c5ab924de`)
-- Base merged since the prior round: `Yes` — AutoByteus `1b482c607b` (base `422c4228d3`, tag `v1.5.21-beta.13`), extension
-  `1689baa`, program unchanged. Rerun plan: `implementation-handoff.md`, Checks Run; its reach over my journeys is in the
-  investigation, "Round 2"
+- Round and trigger: 3, delivery's release failure: the release job of `private-network-autobyteus-v1.1.0`
+  (autobyteus-extensions `dbd64c6a`) failed at its Test step. Investigation, "Round 3"
+- Prior round reviewed: 2 (`API-REV-002`, `Pass` 95%)
+- Base merged since the prior round: `No` — the ticket is merged and tagged; extension `origin/main` is `dbd64c6a`
 - Deviations from the investigation's plan, and why:
-  - Round 2: the application restarted (update to beta 13) while the fresh node of API-20 was starting; no step had run.
-    I deleted that data folder and started again. My emulator survived.
-  - Round 1: API-40's first-time user was `gpt-5.5` in my own loop with exactly two screen tools, not a Claude Code CLI
-    (the test vault's Anthropic key is over its usage limit until 2027-01-01). API-32 was added during the round.
-    API-28's computer code had its made-up local address rewritten to 127.0.0.1, so no packet could leave this Mac.
-- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-951-phone-vpn-path/tickets/in-progress/autobyteus-951-phone-vpn-path/evidence` (files named `API-*`; round 2's have `-r2-`)
+  - Round 3: my runtime was replaced after the runs of API-53 finished in the VM and before I read them. I read their
+    logs afterwards; nothing was rerun for that. Round 3's progress rows were also written after its runs.
+  - Round 2: the application restarted while the fresh node of API-20 was starting; I started that step again.
+  - Round 1: API-40's first-time user was `gpt-5.5` in my own loop (the test vault's Anthropic key was over its limit);
+    API-28's computer code had its made-up local address rewritten to 127.0.0.1.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-951-phone-vpn-path/tickets/done/autobyteus-951-phone-vpn-path/evidence` (files named `API-*`; round 3's are `API-50`–`API-53`)
 
 ## Routing Classification
 
@@ -24,7 +23,7 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: `Not Applicable` — no durable test was added, changed or removed by API/E2E
+- Proportional test-code review decision: `Required` — round 3 changed one durable test file (below)
 
 ## Tested Builds And Environments
 
@@ -34,6 +33,8 @@
 | ENV-2 (round 1, this ticket before the merge) | AutoByteus `8438cb6123`, extension `a2e9622` (1.1.0, contract 8), program `00d00b5` | same | node from the worktree; debug APK of this branch; app 1.5.20 where named | same; second node ("Spare Mac") for API-28, third for API-40 |
 | ENV-3 (round 2, previous release) | AutoByteus tag `v1.5.21-beta.13` (`422c4228d3`, the newest release), extension 1.0.0 as released (checksum equal to the public catalog's), program `vpn-v0.1.0` | same | node built from a fresh clone; same browser and emulator setup (new AVD); AutoByteus 1.5.21-beta.13 release APK | same as ENV-1; VPN UDP 52995 |
 | ENV-4 (round 2, merged) | AutoByteus `0d040ee112` (product code of merge `1b482c607b`), extension `1689baa` (1.1.0, contract 9), program `00d00b5` | same | node built from the worktree; debug APK of this branch (app sources unchanged by the merge) | API-11/12 on ENV-3's data; API-20 on a fresh data folder, VPN UDP 52996 |
+| ENV-5 (round 3) | autobyteus-extensions `dbd64c6a`, fix `d2067fe`, main before the ticket `8c817ef` | Ubuntu 24.04.5 arm64 VM (no host folders, no forwarded ports) | Node 22.24.0 (undici 6.29.2), checksum-verified | fresh clones from a git bundle; the runner itself is x64 |
+| ENV-6 (round 3) | the same commits | macOS 26, arm64 | Node 22.24.0 and 22.23.1 (undici 6.27.0) | fresh clones, `env -i`, own HOME and TMPDIR |
 
 The node and the phone talked over real WireGuard: the emulator's WireGuard app to the real program on this Mac (UDP, spare
 port, address `10.0.2.2` = the host as seen from the emulator).
@@ -65,6 +66,10 @@ port, address `10.0.2.2` = the host as seen from the emulator).
 | API-31 | UC-009; AC-010 | Phone Setup | widths 1440, 1000, 800, 390 | ENV-2 | `Pass` | `API-29-31-phone-setup.txt`, `API-31-phone-setup-{1440,1000,800,390}.png` | switch beside the title, or under the subtitle and aligned; page overflow 0 | other tabs: `IMP-04`; run in round 1, stands: the code it exercises is unchanged by the merge |
 | API-32 | UC-002; UIS-003 row 3 | Phone Setup | Revoke in "Connected phones", then that phone's WireGuard off | ENV-2 | `Pass` | `API-32-revoked-phone.txt`, `API-32-revoked-phone.png` | "… is not on your VPN now. Turn on the switch in WireGuard on it." | as the spec is written; the advice cannot help a revoked phone: FU-005; run in round 1, stands: the code it exercises is unchanged by the merge |
 | API-40 | UC-001–004; AC-009 | whole path | clean model, two screen tools, "Connect your phone"; clean node; phone with an old saved connection | ENV-2 | `Pass` | `API-40-first-time-user.txt`, `API-40-offer.png`, `API-40-phone-connected.png`, `API-40-computer-after.png` | 4 min 28 s; one camera scan (`wireguard-code` in WireGuard); tap "Connect to Home Mac" | a model, one run. The phone had no Tailscale app: with one, its first tap "Open Tailscale" would have opened it, and what follows then was not observed; run in round 1, stands: the code it exercises is unchanged by the merge |
+| API-50 | AC-012 | release job, Test step | `npm test` on a fresh clone of `dbd64c6a` | ENV-5, ENV-6 | `Fail` (reproduced; the reason for the round) | `API-50-release-failure-reproduced.txt` | `parser.deref`, `not ok 4`, exit status 1; 10 of 10 with forced collections | test code, not the product: see the file's mechanism probe |
+| API-51 | AC-012 | release job, Test step | `npm test` on a fresh clone of `d2067fe`; guard with the old order | ENV-5, ENV-6 | `Pass` | `API-51-fix-verified.txt` | 261 of 261 (Linux), 4 of 4 runs and one more with exit status 0; the guard fails only test 17 on both Node versions | |
+| API-52 | AC-012 | release job, Pack step | `node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.1` | ENV-6 | `Pass` | `API-52-package-1.1.1.txt` | 6 files; only the version line differs from 1.1.0 | Publish step not run: needs the tag and the repository's token |
+| API-53 | — | the suite on main before the ticket | 15 full runs of `8c817ef`; test 177 alone 30 times | ENV-5 | `Fail` on the base (pre-existing; not this change) | `API-53-timing-dependent-tests.txt` | base run 7: `not ok 164 - a stop during start leaves no program running` | out of scope: FU-007, FU-008 |
 
 Seen during the run and not defects of this change:
 
@@ -90,7 +95,7 @@ Seen during the run and not defects of this change:
 | AC-009 | Yes | API-40 | `Proven` | one observed run with a model, as the criterion's method asks |
 | AC-010 | Yes | API-31, API-04 | `Proven` | |
 | AC-011 | Yes | — | `Only The User Can Check` | his own phone, network and VPN; I may not use them |
-| AC-012 | No | — | `Not Proven` | after publishing; Delivery's |
+| AC-012 | No | API-50–52 (the package's release steps before publishing) | `Not Proven` | after publishing; Delivery's |
 
 ## Validation Confidence Scorecard (Mandatory)
 
@@ -113,6 +118,21 @@ Seen during the run and not defects of this change:
 - Confidence-limiting residual risks: no real phone, iPhone on a VPN, or network from outside; the release's own program
   pins and catalog (placeholders until release).
 
+Round 3, the release fix only (the product code is unchanged, so the table above stands for it):
+
+| Confidence Category | Score | What Supports It | Residual Uncertainty |
+| --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | the job's Test and Pack commands pass on the fix (API-51, 52) | Publish runs only on the pushed tag |
+| Changed-boundary execution directness | 100% | the job's own commands, the runner's Node, Linux | — |
+| Cross-boundary integration realism and mock gap | 95% | the real HTTP client and test runner; probe of the mechanism | — |
+| Environment fidelity | 90% | Ubuntu 24.04 and Node 22.24.0 | arm64 VM, the runner is x64 |
+| Failure, edge-case, lifecycle, and recovery evidence | 95% | forced collections: 10 of 10 failed before, 0 of 10 after | — |
+| User-surface, browser, and desktop-shell confidence | N/A | no product code or page changed | — |
+| Durable regression coverage quality and relevance | 95% | the guard fails the old order on 22.23.1 and 22.24.0 | it covers this test file only; `TESTING.md` states the rule for new ones |
+
+- Round 3 overall: 95% (simple average of the six applicable categories)
+- Release risk that is not the fix's: tests that already fail now and then on main can fail the job again (FU-007, FU-008)
+
 Not tested, and why:
 
 - iPhone's "Turn on the switch in WireGuard." screen: it needs a saved VPN address, which a simulator sharing this Mac's
@@ -127,6 +147,8 @@ Not tested, and why:
 - Confidence gap it addresses: the implementation's tests mock the program, the phone apps or the browser; the joined run did not scan by camera, time the step, use the released app, update an installed extension or render a joined computer
 - Round 2: `Required` for two things no check had done at contract 9: the merged node reading a real phone's state, and
   the update from extension 1.0.0 to 1.1.0 with a paired phone (API-10, 11, 12, 20)
+- Round 3: `Required` — the job runs on Linux with a newer Node than the one the suite had passed on; run in a throwaway
+  Ubuntu VM with that Node (API-50, API-51). No browser or app run: no product code changed
 - Browser validation needed: yes — the changed surfaces are pages (sandboxed extension page, Phone Setup) and the links between them
 
 ## Desktop Application Validation (When Applicable)
@@ -152,7 +174,11 @@ Not tested, and why:
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, or removed this round: `No`
+- Repository-resident durable coverage added, updated, or removed this round: `Yes`, in autobyteus-extensions, branch
+  `codex/autobyteus-951-release-test` (local, not pushed):
+  - `561784c` — `tests/private-network-autobyteus.test.mjs` updated (download before faking timers; a guard that refuses
+    the other order on every Node version); `TESTING.md` states the rule and the release job's newer Node
+  - `d2067fe` — `private-network-autobyteus/extension.json` version 1.1.0 → 1.1.1 (not a test; the 1.1.0 tag is never moved)
 
 ## Dependencies Mocked Or Emulated
 
@@ -175,6 +201,8 @@ Not tested, and why:
 | round 2: untracked `autobyteus-application-backend-sdk/dist`, `autobyteus-application-sdk-contracts/dist` (from my server build) | Yes | deleted | gone |
 | round 2: scratch folder (beta 13 clone, node data, AVD, downloads, codes) | Yes | deleted | gone |
 | the user's AutoByteus and VPN | No | not touched | still listening on its own port |
+| round 3: VM `rel` (Lima, inside the scratch folder) | Yes | `limactl delete -f rel` | deleted, no instance left |
+| round 3: scratch folder `/private/tmp/951-rel.E7HPTV` (Node and Lima downloads, clones, logs) | Yes | deleted | gone, no process left |
 
 One slip in round 1: while preparing API-40 a stray `pbcopy` in one of my commands replaced the Mac's clipboard with the
 letter "x". It could not be restored; nothing else of the user's was changed.
@@ -184,10 +212,12 @@ Chrome loaded public web pages when the first-time user pressed "Open Tailscale"
 
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 2, contract version 9)
+- Result: `Pass` (round 3, the release fix, extensions `d2067fe`). The released commit `dbd64c6a` fails (API-50,
+  reproduced); the fix turns the job's Test and Pack steps green. The product is unchanged, so rounds 1 and 2 stand
+- Origin, for the reviewer to confirm: test code. The test order is older than this ticket; the ticket's longer test
+  file makes it fail in a normal run
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-011 (only the user); AC-012 (Delivery, after publishing)
 - Evidence decisions requested: `None`
-- Preliminary classification and recommended owner: N/A
-- Next recipient from `get_handoff_rules`: `/code_reviewer`
-- Notes: round 2 found nothing new. Follow-ups FU-004 and FU-005 from round 1 stand. Release step still open: the
-  program's checksums in the extension are placeholders (CG-5).
+- Preliminary classification and recommended owner: `Local Fix`, test code; already applied by API/E2E
+- Next recipient from `get_handoff_rules`: `/code_reviewer`, then `/delivery_engineer`
+- Notes: publish as 1.1.1. Tests that also fail on main can fail the release job now and then: FU-007, FU-008

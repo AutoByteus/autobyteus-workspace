@@ -1,0 +1,15 @@
+# check: IMP-08
+# command: probes/implementation-lifecycle-stop.sh <extensions worktree> <work> a5235791ac 7665027a22 (the lifecycle stop test, six cases at once)
+# commit: a5235791ac ("without-wait") and 7665027a22 ("with-wait") of autobyteus-extensions
+# environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1; each case in its own copy (git archive)
+# date: 2026-12-26 10:48, load 9.88 13.02 15.06
+
+"kills-nothing": the stop kills no process group (must fail). "late-sleep": the scripted sleep starts 0.2 s late.
+Without the wait, late sleep + kills-nothing PASSES: the check "the group is gone" saw a program not yet started.
+
+engine-lifecycle-late-sleep-kills-nothing-with-wait: exit 1, # pass 0 # fail 1  "timed out waiting for the start's process group gone"
+engine-lifecycle-late-sleep-kills-nothing-without-wait: exit 0, # pass 1 # fail 0
+engine-lifecycle-late-sleep-with-wait: exit 0, # pass 1 # fail 0
+engine-lifecycle-late-sleep-without-wait: exit 0, # pass 1 # fail 0
+engine-lifecycle-stop-kills-nothing-with-wait: exit 1, # pass 0 # fail 1  "timed out waiting for the start's process group gone"
+engine-lifecycle-stop-kills-nothing-without-wait: exit 1, # pass 0 # fail 1  "timed out waiting for the start's process group gone"

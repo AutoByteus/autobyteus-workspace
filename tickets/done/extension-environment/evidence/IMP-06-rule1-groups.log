@@ -1,0 +1,39 @@
+Check: IMP-06
+Command: pnpm -C autobyteus-server-ts test:integration:prepare; vitest run of the server unit and integration files of migrations, file-explorer, collaboration, user-files, server-lifecycle, app-runtime, remote-collaboration (env -i); then the failed files again with a longer limit
+Commit: 576623eb15
+Environment: Linux x64 (kernel 7.0), Node 22.23.2
+Date: 2026-12-26
+
+== first run, Vitest's default 5 s limit
+ Test Files  9 failed | 431 passed | 2 skipped (442)
+      Tests  33 failed | 3435 passed | 3 skipped (3471)
+   Duration  1345.75s (transform 22.70s, setup 29.69s, import 179.34s, tests 1041.05s, environment 48ms)
+exit 1
+
+ ❯ tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts (13 tests | 1 failed) 16593ms
+ ❯ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts (4 tests | 4 failed) 20468ms
+ ❯ tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts (16 tests | 16 failed) 378207ms
+ ❯ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests | 1 failed) 9082ms
+ ❯ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts (5 tests | 1 failed) 20793ms
+ ❯ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts (8 tests | 6 failed) 40119ms
+ ❯ tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts (1 test | 1 failed) 5100ms
+ ❯ tests/unit/startup/migrations/token-usage-runtime-models-migration.test.ts (2 tests | 2 failed) 10918ms
+ ❯ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts (2 tests | 1 failed) 8975ms
+
+errors by kind: 29 x 'Test timed out in 5000ms', 4 x 'ENOTEMPTY' while cleaning up after one
+
+== those 9 files, --testTimeout=60000 --hookTimeout=60000
+ FAIL  tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts > earlier usage as one row of its run (autobyteus-687 M-1) > shape 9: a Claude model has its one name; two names of it in one record cannot be told from two models
+Error: Test timed out in 60000ms.
+ FAIL  tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts > earlier usage as one row of its run (autobyteus-687 M-1) > more records than one read holds all get their row; a second run and a run that already has rows change nothing
+Error: Test timed out in 60000ms.
+ Test Files  1 failed | 8 passed (9)
+      Tests  2 failed | 53 passed (55)
+exit 1
+
+== the two left, --testTimeout=600000
+     ✓ shape 9: a Claude model has its one name; two names of it in one record cannot be told from two models  80745ms
+     ✓ more records than one read holds all get their row; a second run and a run that already has rows change nothing  61911ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 14 skipped (16)
+exit 0
