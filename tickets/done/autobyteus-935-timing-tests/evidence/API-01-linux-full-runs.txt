@@ -1,0 +1,38 @@
+# check: API-01
+# command: probes/api-series.sh <clone> … head full 30 (npm test, 30 in a row)
+# commit: ext 7665027a22 (base ae4dba9)
+# environment: Lima VM (vz) on this Mac: Ubuntu 24.04.5 arm64, kernel 6.8.0-155, 4 CPU, 8 GiB, no mounts; Node v22.24.0 from nodejs.org (SHASUMS256 checked); fresh clone
+# date: 2026-12-26 11:20, recorded by api_e2e_engineer
+
+series head: clone 7665027, node v22.24.0, Linux aarch64, started 2026-12-26 11:05:34, load 0.16
+head run 1: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 24 s | left behind 0 | load 0.90
+head run 2: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 19 s | left behind 0 | load 1.60
+head run 3: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 22 s | left behind 0 | load 1.87
+head run 4: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 26 s | left behind 0 | load 2.56
+head run 5: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 23 s | left behind 0 | load 2.59
+head run 6: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 26 s | left behind 0 | load 3.00
+head run 7: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 23 s | left behind 0 | load 3.26
+head run 8: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 27 s | left behind 0 | load 3.46
+head run 9: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 23 s | left behind 0 | load 3.23
+head run 10: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 29 s | left behind 0 | load 4.50
+head run 11: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 24 s | left behind 0 | load 3.58
+head run 12: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 22 s | left behind 0 | load 3.54
+head run 13: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 18 s | left behind 0 | load 2.72
+head run 14: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 17 s | left behind 0 | load 2.57
+head run 15: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 16 s | left behind 0 | load 2.10
+head run 16: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 20 s | left behind 0 | load 2.01
+head run 17: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 51 s | left behind 0 | load 6.17
+head run 18: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 57 s | left behind 0 | load 8.14
+head run 19: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 34 s | left behind 0 | load 8.68
+head run 20: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 50 s | left behind 0 | load 7.96
+head run 21: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 68 s | left behind 0 | load 11.13
+head run 22: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 44 s | left behind 0 | load 10.66
+head run 23: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 23 s | left behind 0 | load 8.78
+head run 24: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 18 s | left behind 0 | load 6.62
+head run 25: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 16 s | left behind 0 | load 5.52
+head run 26: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 17 s | left behind 0 | load 5.09
+head run 27: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 18 s | left behind 0 | load 4.21
+head run 28: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 17 s | left behind 0 | load 3.09
+head run 29: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 17 s | left behind 0 | load 2.68
+head run 30: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 16 s | left behind 0 | load 2.51
+series head: ended 2026-12-26 11:20:01, load 2.51

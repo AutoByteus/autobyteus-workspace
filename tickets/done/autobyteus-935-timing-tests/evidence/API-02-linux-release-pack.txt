@@ -1,0 +1,16 @@
+# check: API-02
+# command: git clone; node scripts/pack.mjs <id> --expect-version <its version> for computer-engine and shared-file-system; sha256sum -c (release-extension.yml)
+# commit: ext 7665027a22, fresh clone
+# environment: Lima VM on this Mac: Ubuntu 24.04.5 arm64, 4 CPU, 8 GiB; Node v22.24.0; the Linux test series ran beside it
+# date: 2026-12-26 11:12, recorded by api_e2e_engineer
+
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+7665027 test(computer-engine): the lifecycle stop waits for the program it stops (autobyteus-935)
+dist/computer-engine-1.0.0.tar.gz 46fd64c8daf811f47caa4799c0acf9fd4ea94bf19e4d1d0c223e23ec65b2fbdf
+pack computer-engine 1.0.0 exit 0
+dist/shared-file-system-1.0.0.tar.gz 87d49c74262d8282fec2ba52000395d11319cf561e961ca5a8e50f1a3c6582f3
+pack shared-file-system 1.0.0 exit 0
+computer-engine-1.0.0.tar.gz: OK
+shared-file-system-1.0.0.tar.gz: OK
+sha256sum -c exit 0
+git status after: 0 changed files

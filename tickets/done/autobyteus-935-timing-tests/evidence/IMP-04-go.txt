@@ -1,0 +1,31 @@
+# check: IMP-04
+# command: probes/implementation-go-checks.sh <autobyteus-tailscale worktree> <work>
+# commit: 6a26edb60b (autobyteus-tailscale), base 00d00b5
+# environment: macOS (Darwin 25.6.0 arm64), go1.27.4 darwin/arm64
+# date: 2026-12-26 10:27 to 10:36, load 8.63 15.73 15.35 at the start
+
+"go-old-order-late-ready": the base with 300 ms between the watch and ready (must fail).
+"go-new-order-instant-watch": the change with 300 ms after the watch starts (must pass).
+"-timeout 30m" only keeps Go's own 10 minute limit from ending the 30 runs.
+
+== go-old-order-late-ready: go test ./internal/program -run TestSignInMachinesRelayAndHandOver -count=3
+--- FAIL: TestSignInMachinesRelayAndHandOver (5.34s)
+    program_test.go:305: the first line is the ready event, not "status"
+--- FAIL: TestSignInMachinesRelayAndHandOver (5.34s)
+    program_test.go:305: the first line is the ready event, not "status"
+--- FAIL: TestSignInMachinesRelayAndHandOver (5.32s)
+    program_test.go:305: the first line is the ready event, not "status"
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/program	16.519s
+== go-new-order-instant-watch: go test ./internal/program -run TestSignInMachinesRelayAndHandOver -count=3
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	37.030s
+== the change: go test ./internal/program -run TestSignInMachinesRelayAndHandOver -count=30 -timeout 30m
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	364.836s
+exit 0
+== the change: go test ./internal/program ./cmd/autobyteus-tailscale -count=1
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	90.759s
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	31.599s
+exit 0
+== gofmt -l . and go vet ./...
+vet ok
+end, 10:36, load 11.83 17.15 16.21

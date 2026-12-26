@@ -1,0 +1,28 @@
+# check: API-03
+# command: probes/api-series.sh <clone> … jitter probes/jitter.mjs, seeds 1 2 3 4 5 6 7 8 9 10 101 102 103 104 105 106 107 108 109 110
+# commit: ext 7665027a22 (base ae4dba9)
+# environment: Lima VM (vz) on this Mac: Ubuntu 24.04.5 arm64, kernel 6.8.0-155, 4 CPU, 8 GiB, no mounts; Node v22.24.0 from nodejs.org (SHASUMS256 checked); fresh clone
+# date: 2026-12-26 11:57, recorded by api_e2e_engineer
+
+series head-jitter: clone 7665027, node v22.24.0, Linux aarch64, started 2026-12-26 11:20:01, load 2.51
+head-jitter seed 1: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 112 s | left behind 0 | load 1.02
+head-jitter seed 2: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 113 s | left behind 0 | load 0.58
+head-jitter seed 3: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 110 s | left behind 0 | load 0.51
+head-jitter seed 4: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 107 s | left behind 0 | load 0.19
+head-jitter seed 5: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 109 s | left behind 0 | load 0.35
+head-jitter seed 6: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 105 s | left behind 0 | load 0.27
+head-jitter seed 7: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 103 s | left behind 0 | load 0.24
+head-jitter seed 8: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 107 s | left behind 0 | load 0.14
+head-jitter seed 9: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 107 s | left behind 0 | load 0.05
+head-jitter seed 10: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 112 s | left behind 0 | load 0.18
+head-jitter seed 101: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 109 s | left behind 0 | load 0.42
+head-jitter seed 102: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 109 s | left behind 0 | load 0.16
+head-jitter seed 103: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 114 s | left behind 0 | load 0.29
+head-jitter seed 104: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 115 s | left behind 0 | load 0.32
+head-jitter seed 105: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 111 s | left behind 0 | load 0.32
+head-jitter seed 106: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 110 s | left behind 0 | load 0.44
+head-jitter seed 107: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 106 s | left behind 0 | load 0.43
+head-jitter seed 108: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 105 s | left behind 0 | load 0.28
+head-jitter seed 109: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 113 s | left behind 0 | load 0.27
+head-jitter seed 110: exit 0 | tests 262 pass 262 fail 0 cancelled 0 skipped 0 | 121 s | left behind 0 | load 1.04
+series head-jitter: ended 2026-12-26 11:57:20, load 1.04
