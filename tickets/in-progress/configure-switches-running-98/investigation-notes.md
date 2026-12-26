@@ -6,9 +6,9 @@
 - Workspace root: the ticket worktree; repository mode `Git`
 - Task branch: `codex/autobyteus-98-configure-switches-running`; base `origin/personal` at `a7fef927d4`; finalization target `origin/personal`
 - Bootstrap result: passed; `Blocker: None`
-- Current solution revision ID: `SR-001`
-- Authorities read, 2026-12-26: `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `handoff.md`
-- Status: requirements phase complete; architecture phase not started
+- Current solution revision ID: `SR-002`
+- Authorities read, 2026-12-26: `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `handoff.md`; for the design: `design-principles.md`, `DESIGN.md`, design cases 42, 53, 58, Data Migration Guideline sections 1 to 4
+- Status: requirements and architecture phases complete
 
 ## Initial Request And Clarifications
 
@@ -40,3 +40,14 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 ## Supplemental Artifact Inventory
 
 `None`
+
+## Architecture Investigation (2026-12-26, all `Read` at `a7fef927d4`; nothing was built or run)
+
+- The user's answer of 2026-12-26 (requirements, Approved by) adds: a pick in the chat is saved in Configure.
+- What the code showed, with the decision each finding supports, is in `design-spec.md`, Architecture Investigation Evidence. In addition:
+  - Five application manifests on this computer were read: each has one slot, no agent twice. No name or content of them is used here.
+  - `application-agent-server-frame-parser.ts` and `application-agent-event-validator.ts` of the SDK refuse unknown close reasons and events, so a new page message would break chats built with today's SDK.
+  - The page's session holds the IDs of unanswered inputs (`pendingRequestIds`); a close while one is open shows a false send error.
+  - An agent binding becomes FAILED when a turn fails; its observer then ends, so "at rest" must also be told for FAILED.
+  - `teamExecution.switchMemberRuntime` needs a live Team; `updateSelections` does not.
+- To be proved by the implementation first: a bound run nobody has spoken in switches runtime without an input (design, Change Sequence step 2).

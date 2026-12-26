@@ -10,3 +10,14 @@
 - Approval: open; DEC-001, DEC-002, DEC-003 are the user's
 - Classification and handoff: `N/A`
 - Next action: the user's answers, then architecture design
+
+## SR-002 (2026-12-26): approved requirements and design
+
+- Trigger: the user's answer, 2026-12-26
+- Prior result: SR-001, open for approval
+- Requirements: Approved by the user. DEC-001 to DEC-003 decided as recommended. New: a pick in a chat is saved in Configure (UC-009 changed, REQ-010, AC-012, AC-013, DEC-007, DEC-008); DEC-009 on open chats; REQ-004, 005, 006, 007, 009 and AC-004 made precise. autobyteus-844 REQ-010 and AC-013 are replaced
+- Design: `design-spec.md`, first version; Medium, High risk
+- Follow-ups: FU-001
+- Intended behavior changed: `Yes`, by the user
+- Classification: `Architecture Design Complete`
+- Next action: independent architecture review

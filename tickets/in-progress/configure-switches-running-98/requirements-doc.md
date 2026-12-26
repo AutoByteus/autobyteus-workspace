@@ -2,21 +2,23 @@
 
 ## Document Status
 
-- Status: `Ready for Approval`
-- Current solution revision ID: `SR-001`
+- Status: `Approved`
+- Current solution revision ID: `SR-002`
 - Package identifier: `configure-switches-running-98`
 - Request / ticket: autobyteus-98, Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
-- Approved by and reference: open. DEC-001 to DEC-003 are the user's (the Task: "To settle with the user"); asked in the Solution Designer's conversation, 2026-12-26
-- Exact approved requirements baseline: `None yet`
+- Approved by and reference: the user, 2026-12-26, in the Solution Designer's conversation, answering DEC-001 to DEC-003. His words: "when I click the bot [...] the chat component has the wrong [runtime] and the model. And that area should automatically reflect the saved one [...] it will be a platform notice that [...] [runtime] switch [...] If we had picked another model by hand in the chat, it should also switch [...] to make it more consistent, I think we need to make the application also synchronize that to the application configuration." Read back to him the same day as: yes to all three recommendations, plus that a pick in the chat is saved in Configure. DEC-007 to DEC-009 follow from it and are the Solution Designer's
+- Exact approved requirements baseline: this document, SR-002
 - Behavior-defining supplements: `None`
 
 ## Problem And Desired Outcome
 
 - Problem: saving another runtime or model in an application's Configure changes only what new conversations start with. A conversation that already exists goes on with its old model until it is switched by hand in its chat, for a team one member at a time.
 - Desired outcome (the user, 2026-12-26): after he saves, the application's existing agents and agent teams do a runtime switch to the saved runtime and model and continue their conversations, as a runtime switch does elsewhere in AutoByteus.
+- Also (the user, 2026-12-26): a model picked in a chat is saved in Configure, so that Configure and the chats never disagree.
+- The rule in one line: an application's agent, or a member of its team, has one runtime and model; it can be changed in Configure or in a chat, and all its conversations follow.
 - Success: in a test AutoByteus, for a single agent and for a team, the next answer in an existing conversation comes from the newly saved runtime and model, in the same conversation, with what was said before known to it.
 
 ## Use Cases
@@ -25,13 +27,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | User | A person saves another runtime, model or model setting for an application's agent; its conversations are not working | Save -> every existing conversation of that agent is switched -> its chat shows the new model -> the next message is answered by it, in the same conversation | UC-006 | Changed | Reaches new conversations only (autobyteus-86, C2, C3) | As in the steps | Supported Normal Scenario: the user's report |
 | UC-002 | User | The same for a team: its shared runtime and model, or those of single members | Every member whose runtime, model or setting this Save changed is switched, in every existing conversation of that team; the others stay | UC-006 | Changed | As UC-001 | As in the steps | Supported Normal Scenario: the user names agent teams |
-| UC-003 | User | He saves while an agent is working | DEC-001 | Nothing of the work is lost | New | The agent keeps its model for good | DEC-001 | Supported Normal Scenario: applications' agents work in the background |
-| UC-004 | User | He saves; one conversation had been put on another model by hand in its chat | DEC-002 | — | New | The pick stays (autobyteus-844 REQ-010) | DEC-002 | Supported Normal Scenario: the picker is in the chat's header |
+| UC-003 | User | He saves while an agent is working | It finishes on its old model, then switches by itself | Nothing of the work is lost | New | The agent keeps its model for good | As in the steps | Supported Normal Scenario: applications' agents work in the background |
+| UC-004 | User | He saves; one conversation had been put on another model by hand in its chat | It switches too | — | New | The pick stays (autobyteus-844 REQ-010) | As in the steps | Supported Normal Scenario: the picker is in the chat's header |
 | UC-005 | User | "Reset to defaults" in Configure, while the saved choice differs from the application's own | As UC-001 to UC-004, to the application's own runtime and model | UC-006 | Changed | New conversations only | As in the steps | Supported Normal Scenario: the button is Configure's |
 | UC-006 | User | A conversation cannot be switched (for example the new runtime refuses, or the write fails) | It goes on with its old model; Configure says how many could not be switched and why; the others are switched | — | New | — | As in the steps | Supported: a refused switch exists today (844 UC-006) |
 | UC-007 | System | AutoByteus restarts while a switch waits for an agent to finish | The switch still happens | — | New | — | As in the steps | Supported Normal Scenario: updates restart AutoByteus |
 | UC-008 | User | An existing conversation nobody has spoken in yet (the application opened it with its chat) | Its first message runs on the newly saved model | — | Changed | Stays on the old model (autobyteus-86, FU-002; read, not reproduced) | As in the steps | Supported Normal Scenario: open the chat, then Configure |
-| UC-009 | User | He picks another model at the top of a chat | That conversation only; Configure is unchanged; the pick stays until the next Save that changes this agent's runtime or model | As 844 | Passing through | autobyteus-86, C4 | Same as current | Supported Normal Scenario |
+| UC-009 | User | He picks another model in a chat: at its top, or with "Switch and continue" after a failed answer | This conversation switches at once, as today; the pick is saved in Configure for that agent or team member; the agent's other conversations follow as after a Save | The pick is refused or the agent is working: nothing changes, Configure included | Changed | autobyteus-86, C4; Configure is not changed (844 REQ-010) | As in the steps | Supported Normal Scenario: the user, 2026-12-26 |
 | UC-010 | User | He saves only another folder | New conversations use it; existing ones keep theirs and are not switched | — | Passing through | autobyteus-86, API-10 | Same as current | Supported Normal Scenario |
 | UC-011 | User | He saves the application's own Settings fields | As today | — | Passing through | autobyteus-86, UC-003 | Same as current | Supported Normal Scenario |
 | UC-012 | Contract | An application that is already installed, built with an older SDK | Its conversations are switched too, and its chat goes on working; the application gets no end of a run it did not ask for | — | Preserved | — | As in the steps | autobyteus-844 QR-001 |
@@ -41,13 +43,14 @@
 | Scenario | Validity | Why It Is Not A Use Case | Evidence |
 | --- | --- | --- | --- |
 | After the update, conversations that already differ from Configure are aligned without a Save | Technically possible | Nobody saved anything, and a pick by hand cannot be told from an old conversation | DEC-006 |
+| AutoByteus itself switches a conversation after a usage limit (Model Routing) | Not a person's choice | It stays that conversation's; Configure is not changed (DEC-008) | GLOSSARY, automatic runtime switch |
 | An update of the application brings another default model | Unsupported here | No Save by the user | — |
 
 ## Scope Guardrail (Mandatory)
 
 ### In Scope
 
-UC-001 to UC-008: what saving an agent's or team's runtime, model and model settings in Configure does to the application's existing conversations, and what Configure says about it (computer and phone, English and Simplified Chinese).
+UC-001 to UC-009: what saving an agent's or team's runtime, model and model settings in Configure does to the application's existing conversations, and what Configure says about it (computer and phone, English and Simplified Chinese), and saving a chat's pick in Configure.
 
 ### Out Of Scope
 
@@ -61,7 +64,7 @@ UC-001 to UC-008: what saving an agent's or team's runtime, model and model sett
 
 ### Preserved Behavior Boundary
 
-UC-009 to UC-012. New conversations start on Configure's values. autobyteus-844 REQ-010 stays in its first half: a pick in a chat never changes Configure.
+UC-010 to UC-012. New conversations start on Configure's values. A pick is refused while the agent works, and a pick or a switch sends nothing to the agent, as in autobyteus-844. autobyteus-844 REQ-010 and its AC-013 are replaced: a pick now changes Configure.
 
 ### Prerequisites
 
@@ -75,19 +78,18 @@ UC-009 to UC-012. New conversations start on Configure's values. autobyteus-844 
 
 ## Requirements
 
-Written with the recommended answers to DEC-001 to DEC-003.
-
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision Reference |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | A Save that changes the runtime, model or model settings of an application's agent switches every existing conversation of that agent to them, the ones at rest included. Nothing is sent to the agent; the conversation, its history and its folder stay, and the new model continues from what was done before. | UC-001, UC-005, UC-008 | Must | The user's request | The switch of one conversation exists (`switchModel`, 844) | Task, DEC-004 |
 | REQ-002 | For a team this holds for each member whose runtime, model or settings the Save changed. Other members keep working and keep their model. | UC-002, UC-005 | Must | The user names teams | A member's switch in a live team exists (844) | Task, DEC-004 |
 | REQ-003 | An agent that is working finishes what it is doing on its old model and is then switched, without anybody doing anything. In a team each member is switched when it has finished itself. | UC-003 | Must | No work is cut off | The switch already tells `WORKING` | DEC-001 |
-| REQ-004 | The Save also switches a conversation whose model was picked by hand in its chat. A pick made after the Save stays, also when the Save's switch was still waiting. | UC-004, UC-009 | Must | The last choice counts | — | DEC-002 |
-| REQ-005 | Save switches without a question. Above the agents and teams Configure always says: **"New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. Their folder stays."** Chinese likewise. It replaces autobyteus-86's sentence. | UC-001 to UC-004, UC-010 | Must | autobyteus-86: he must be able to tell | — | DEC-003 |
-| REQ-006 | After Save, Configure says what happened: how many conversations switched, how many will when their agent has finished, and how many could not, with the reason. With no existing conversation it says "Saved." as today. | UC-001 to UC-003, UC-006 | Must | A failure must not be silent | — | DEC-003, DEC-005 |
-| REQ-007 | The chat's header shows the new model once the conversation is switched, also in a chat that is open at the time. | UC-001, UC-002, UC-012 | Must | "still shows the old model" was his report | The chat reads its page again when its connection closes | — |
+| REQ-004 | The Save also switches a conversation whose model was picked by hand in its chat. A pick made after the Save counts, also when the Save's switch was still waiting. | UC-004, UC-009 | Must | The last choice counts | — | DEC-002 |
+| REQ-005 | Save switches without a question. Above the agents and teams Configure always says: **"New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder."** Chinese: **"新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。"** It replaces autobyteus-86's sentence. | UC-001 to UC-004, UC-009, UC-010 | Must | autobyteus-86: he must be able to tell | — | DEC-003 |
+| REQ-006 | After Save, Configure says what happened: how many conversations switched, how many will when their agent has finished, and how many could not, with the reason; those are tried again with their next message. With no existing conversation it says "Saved." as today. | UC-001 to UC-003, UC-006 | Must | A failure must not be silent | — | DEC-003, DEC-005 |
+| REQ-007 | The chat's header shows the new model once the conversation is switched, also in a chat that is open at the time. In a team whose other members are still working, an open chat shows it at the end of its next answer. The row "Agent runtime changed" shows in the chat as elsewhere in AutoByteus: for a team member with its next message. | UC-001, UC-002, UC-012 | Must | "still shows the old model" was his report | The chat reads its page again when its connection closes | — |
 | REQ-008 | A switch that waits survives a restart of AutoByteus. | UC-007 | Must | Updates restart it | — | — |
-| REQ-009 | An installed application needs no update, and its backend is not told that a run ended. | UC-012 | Must | An application can take that for the end of its work | An account change replaces a live run without it (autobyteus-498) | — |
+| REQ-010 | A model picked in a chat (UC-009) is saved in Configure for that agent, or for that member of the team, with its model settings; the folder and the other members' choices stay. The agent's other conversations then follow as after a Save. The person sees the pick's result as soon as his conversation is switched. | UC-009 | Must | "to make it more consistent" | The pick and the Save both exist | The user, 2026-12-26; DEC-007, DEC-008 |
+| REQ-009 | An installed application needs no update, and its backend is not told that a run ended. The exception is a run that had already failed, which the application was told: it is ended, and opened again by the next message, as a pick in the chat does today. | UC-012 | Must | An application can take that for the end of its work | An account change replaces a live run without it (autobyteus-498) | — |
 
 ## Acceptance Criteria
 
@@ -96,13 +98,15 @@ Written with the recommended answers to DEC-001 to DEC-003.
 | AC-001 | REQ-001, REQ-007 | UC-001 | Test AutoByteus, invented application, a conversation on runtime A; save runtime B; send a message | The open chat's header names B's model without a reload; the answer comes from B, in the same conversation, with the hand-over; "Agent runtime changed" is in the chat | A new conversation; the old model answers | Real node, web app and Chrome, two scripted runtimes |
 | AC-002 | REQ-002 | UC-002 | A team of two; save another runtime for one member, then for the whole team | First only that member's next answer is on it, then both | The other member restarted or switched | As AC-001 |
 | AC-003 | REQ-003 | UC-003 | Save while an agent works; in a team, while one member works | The running answer completes on the old model; the switch follows by itself; the next message is on the new model | A cut-off answer; a switch that never comes | As AC-001, with a turn held open |
-| AC-004 | REQ-004 | UC-004, UC-009 | Pick C by hand, then save B; then pick C again | B after the Save; C after the later pick; Configure shows B throughout | — | As AC-001 |
+| AC-004 | REQ-004 | UC-004, UC-009 | Pick C by hand, then save B; then pick C again | C, then B, then C, and Configure shows the same each time | — | As AC-001 |
 | AC-005 | REQ-001, REQ-002 | UC-010 | Save only another folder | No conversation switches or restarts | — | As AC-001 |
 | AC-006 | REQ-006 | UC-006 | One of two conversations cannot be switched | The other is switched; Configure names one failure with its reason; the failed one still answers on its old model | A silent failure; a lost conversation | Service test and one rendered page |
 | AC-007 | REQ-008 | UC-007 | Restart while a switch waits | After the restart the conversation answers on the new model | — | Real node, restarted |
 | AC-008 | REQ-001 | UC-008 | Open the chat, send nothing, save B, send the first message | B answers | — | As AC-001 |
 | AC-009 | REQ-009 | UC-012 | An application built with the released SDK, whose backend records the run events it is told | It is told no end of the run; its chat sends and receives afterwards | — | As AC-001 |
 | AC-010 | REQ-005, REQ-006 | UC-001 | Configure on the application page, in the entered application and on the phone, in both languages | The texts of REQ-005 and REQ-006 | autobyteus-86's sentence remains anywhere | Component tests and rendered pages |
+| AC-012 | REQ-010 | UC-009 | Two conversations of one agent; pick another model in one. The same for a member of a team of two. | Configure shows the pick (for the team: for that member only) with the folder unchanged; the other conversation answers on it too; a new conversation starts on it | Configure still shows the old model; the other member switched | As AC-001 |
+| AC-013 | REQ-010 | UC-009 | A pick that is refused | Configure and the other conversations are unchanged | — | Service test |
 | AC-011 | REQ-001 | UC-005 | "Reset to defaults" after AC-001 | The conversation answers on the application's own model | — | As AC-001 |
 
 ## Delivery Conditions (from the Task)
@@ -128,12 +132,15 @@ Written with the recommended answers to DEC-001 to DEC-003.
 
 | Decision ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Decision Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | An agent is working when he saves | Its work can take long | A: it finishes, then it switches. B: it is stopped at once and goes on on the new model | **A.** Nothing half done is cut off, and an agent stopped by a usage limit is no longer working, so it switches at once. The price: a long job ends on the old model. | User | `Needs user` |
-| DEC-002 | A conversation has a model picked by hand | It is overridden or stays behind | A: Save switches it too. B: it keeps the pick | **A.** One rule: the last choice counts. With B an old pick would look like the fault he reported. | User | `Needs user` |
-| DEC-003 | Does it just switch, or say first what will be switched? | One more step at each Save | A: just switch; Configure says beforehand what Save does and afterwards what it did. B: a question with a list before each Save | **A.** He asked for "switches automatically"; nothing is lost by a switch, and saving the old model again undoes it. | User | `Needs user` |
+| DEC-001 | An agent is working when he saves | Its work can take long | A: it finishes, then it switches. B: it is stopped at once and goes on on the new model | **A.** Nothing half done is cut off, and an agent stopped by a usage limit is no longer working, so it switches at once. The price: a long job ends on the old model. | User | Decided: A (the user, 2026-12-26) |
+| DEC-002 | A conversation has a model picked by hand | It is overridden or stays behind | A: Save switches it too. B: it keeps the pick | **A.** One rule: the last choice counts. With B an old pick would look like the fault he reported. | User | Decided: A (the user, 2026-12-26) |
+| DEC-003 | Does it just switch, or say first what will be switched? | One more step at each Save | A: just switch; Configure says beforehand what Save does and afterwards what it did. B: a question with a list before each Save | **A.** He asked for "switches automatically"; nothing is lost by a switch, and saving the old model again undoes it. | User | Decided: A (the user, 2026-12-26) |
 | DEC-004 | Which conversations and which changes? | — | Only live ones / all | All, also those at rest: a person continuing one expects the saved model. Only agents and members whose runtime, model or model settings this Save changed; "Reset to defaults" counts as a Save. | Solution Designer | Decided |
 | DEC-005 | A conversation that cannot be switched | — | Undo the Save / keep it | The Save stays and the conversation goes on with its old model; Configure says so. | Solution Designer | Decided |
-| DEC-006 | Conversations that already differ when the update arrives | He has such a one | Align at the update / leave | Leave: nothing was saved, and picks by hand would be lost. He switches it in its chat, or saves another model and then this one. | Solution Designer | Decided, user informed |
+| DEC-006 | Conversations that already differ when the update arrives | He has such a one | Align at the update / leave | Leave: nothing was saved, and picks by hand would be lost. He picks the model in its chat once; from then on both agree. | Solution Designer | Decided, user informed |
+| DEC-007 | A pick in a chat is saved in Configure: also for the agent's other conversations? | Otherwise Configure would show a model that those conversations do not run on | Only Configure and new conversations / the others too | The others too: the same rule as a Save. It is what makes the two always agree. | Solution Designer, within the user's direction | Decided, user informed |
+| DEC-008 | Which picks? | — | — | Every pick of a person in the application's chat, "Switch and continue" included; not a switch AutoByteus makes itself after a usage limit. A conversation whose agent Configure does not list keeps its pick to itself. | Solution Designer | Decided |
+| DEC-009 | An open chat in an application built with today's SDK | Its header is read again only at certain moments | Change the SDK, so every application has to be rebuilt / let AutoByteus make the open chat read again | The second: it reaches the applications he has now. The one gap (REQ-007, a team that is still working) is a follow-up for the next SDK. | Solution Designer | Decided, user informed |
 
 ## Traceability
 
@@ -143,7 +150,8 @@ Written with the recommended answers to DEC-001 to DEC-003.
 | REQ-002 | UC-002, UC-005 | AC-002, AC-005 |
 | REQ-003 | UC-003 | AC-003 |
 | REQ-004 | UC-004, UC-009 | AC-004 |
-| REQ-005 | UC-001 to UC-004, UC-010 | AC-010 |
+| REQ-010 | UC-009 | AC-004, AC-012, AC-013 |
+| REQ-005 | UC-001 to UC-004, UC-009, UC-010 | AC-010 |
 | REQ-006 | UC-001 to UC-003, UC-006 | AC-006, AC-010 |
 | REQ-007 | UC-001, UC-002, UC-012 | AC-001 |
 | REQ-008 | UC-007 | AC-007 |
@@ -152,4 +160,4 @@ Written with the recommended answers to DEC-001 to DEC-003.
 ## Readiness Check
 
 - Use cases, scope, traceability complete: `Yes`
-- Remaining blocker: the user's answers to DEC-001, DEC-002, DEC-003
+- Remaining blocker: `None`
