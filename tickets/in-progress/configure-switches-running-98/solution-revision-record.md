@@ -73,3 +73,14 @@
 - Intended behavior changed: `No` for what the user approved; a fault outside applications is cured with it. Within the direction, the user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 4, on this difference; the implementation goes on with everything else
+
+## SR-007 (2026-12-26): answers to ARCH-REV-004
+
+- Trigger: architecture review round 4, Fail on SR-006: AR-008 (`Design Impact`, Medium)
+- Prior result: SR-006; its other parts hold, AR-007 resolved
+- Reality check: a restart of AutoByteus after the router answered with its tool only: ordinary use
+- AR-008: the activity inspector counts a runtime request to the Model Router as it counts a work packet; the untrue sentence in Risks replaced. All other notice senders checked: none is an agent's first input
+- Requirements: unchanged (only the revision name)
+- Intended behavior changed: `No`
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 5, on this difference
