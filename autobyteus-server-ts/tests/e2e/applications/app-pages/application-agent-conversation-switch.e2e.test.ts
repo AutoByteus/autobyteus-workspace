@@ -20,6 +20,11 @@
  *   TM-01b a Team member: a pick taken back before the next message leaves no trace
  *   TM-02 an ended Team is restored for a member switch
  *   PH-01 a paired phone's application page reads the options, changes the model, reopens and continues (autobyteus-782)
+ *   SV-01 a Save in Configure while the agent works waits, and switches it when its turn ends (autobyteus-98)
+ *   SV-02 a Save on a failed agent: it answers on the new model, the binding attached again, its open chat told
+ *   SV-03 a Save on a Team with a failed member: the same for the member
+ *   SV-04 a switch that still waits when AutoByteus restarts is applied when the bindings are resumed
+ *   SV-05 two Saves before any message (A, B, C): C answers, with the hand-over
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -31,6 +36,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import WebSocket from "ws";
+import { encodeApplicationAgentTargetUrl } from "@autobyteus/application-sdk-contracts";
 import {
   builtServerEntry,
   removeOwnedTestRuntime,
@@ -187,21 +194,46 @@ describeIf("An app chat switches runtime and model and continues its failed turn
   const toCodex = { ...CODEX, llmConfig: null };
   const kinds = (entries: Json[]) => entries.map((entry) => entry.kind === "NOTICE" ? `NOTICE:${entry.notice}` : entry.kind);
 
+  let home = "";
+  /** Starts, or starts again, the server on this test's own data. */
+  const startServer = async () => startBuiltTestServer({
+    runtimeRoot,
+    port: await reserveLoopbackPort(),
+    timeoutMs: 240_000,
+    environment: { HOME: home, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin,
+      CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: codexState, CODEX_FAKE_LOG: codexLog, CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT },
+  });
+  const ensureReady = async () => expect((await rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).status).toBe(200);
+  /** Saves (`null`: resets) a slot's launch in Configure; answers what happened to the existing conversations. */
+  const configure = async (slot: "probeAgent" | "probeTeam", launchOverride: Json | null): Promise<Json> => {
+    const answer = await rest(launchOverride ? "PUT" : "DELETE",
+      `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/${slot}`, launchOverride ? { launchOverride } : undefined);
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    return answer.body.conversationSwitches as Json;
+  };
+
+  const chats: WebSocket[] = [];
+  /** A conversation's chat as a page holds it: its own socket. Only a page is told that its conversation was switched. */
+  const openChat = async (bindingId: string, member: string | null = null) => {
+    const target = encodeApplicationAgentTargetUrl({ bindingId, memberAddress: member as never });
+    const socket = new WebSocket(`${server.serverUrl.replace("http", "ws")}/ws${await pagePath()}/agent-communication${target}`);
+    chats.push(socket);
+    const frames: Json[] = [];
+    socket.on("message", (data) => frames.push(JSON.parse(String(data)) as Json));
+    socket.on("error", () => undefined);
+    await waitUntil("the chat to be ready", () => frames, (all) => all.some((frame) => frame.type === "READY"), 30_000);
+    return { turnEnds: () => frames.filter((frame) => frame.type === "EVENT" && frame.event.event.type === "TURN_COMPLETED").length };
+  };
+
   beforeAll(async () => {
     await model.listen();
-    const home = folder("home");
+    home = folder("home");
     const state = folder("codex");
     codexState = path.join(state, "codex-state.json");
     codexLog = path.join(state, "codex-turns.jsonl");
     setCodex("limit");
     runtimeRoot = path.join(testRuntimeRoot, `sw844-${Date.now()}`);
-    server = await startBuiltTestServer({
-      runtimeRoot,
-      port: await reserveLoopbackPort(),
-      timeoutMs: 240_000,
-      environment: { HOME: home, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin,
-        CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: codexState, CODEX_FAKE_LOG: codexLog, CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT },
-    });
+    server = await startServer();
     const models = (await gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))
       .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
     [first, second] = MODEL_KEYS.map((key) => models.find((id: string) => id.startsWith(key)) ?? "");
@@ -213,10 +245,11 @@ describeIf("An app chat switches runtime and model and continues its failed turn
     await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }`, { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
     applicationId = ((await gql("{ listApplications { id localApplicationId } }")).listApplications as Json[])
       .find((application) => application.localApplicationId === CONFIGURATION_PROBE_APPLICATION_ID)!.id as string;
-    expect((await rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).status).toBe(200);
+    await ensureReady();
   }, 420_000);
 
   afterAll(async () => {
+    for (const chat of chats.splice(0)) chat.terminate();
     if (server?.child.exitCode === null) await server.stop().catch(() => server.child.kill("SIGKILL"));
     await model.close();
     if (runtimeRoot) await removeOwnedTestRuntime(runtimeRoot);
@@ -503,6 +536,133 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(continued).toHaveLength(1);
       expect(first.startsWith(continued[0]!.model)).toBe(true);
       expect(continued[0]!.lastUser).toContain(CONTINUE);
+    }, 300_000);
+  });
+
+  describe("a Save in Configure reaches the conversations that could not switch at once (autobyteus-98)", () => {
+    const agentLaunch = (llmModelIdentifier: string) => ({ kind: "AGENT", ...to(llmModelIdentifier) });
+    const teamLaunch = (llmModelIdentifier: string) => ({ kind: "AGENT_TEAM", defaults: to(llmModelIdentifier), memberProfiles: [] });
+    const launchAgent = async (text: string) => await q("launchProbeAgentRun",
+      { launchRequestId: `sv98-${randomBytes(4).toString("hex")}`, text }) as { bindingId: string; agentRunId: string };
+    const modelChanges = async (bindingId: string, member: string | null = null) =>
+      kinds((await read(bindingId, 2, member)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length;
+    /** Sends a message and returns the request that answered it: its model and everything the agent was given. */
+    const answer = async (bindingId: string, text: string) => {
+      await q("sendProbeInput", { bindingId, text });
+      return (await waitUntil(`the request for '${text}'`, () => model.requests.find((entry) => entry.lastUser.includes(text)),
+        (found) => found !== undefined, 60_000))!;
+    };
+    /** A new agent conversation on `first` that is in the middle of a turn, its chat open. */
+    const workingAgent = async (label: string) => {
+      await configure("probeAgent", agentLaunch(first));
+      const run = await launchAgent(`${label} find leads`);
+      await waitUntil("the first answer", () => model.requests.some((entry) => entry.lastUser.includes(`${label} find leads`)), Boolean, 60_000);
+      await waitUntil("the first turn to end", async () => (await read(run.bindingId, 1)).working, (working) => working === false, 30_000);
+      const chat = await openChat(run.bindingId);
+      await q("sendProbeInput", { bindingId: run.bindingId, text: `${label} SLOW please` });
+      await waitUntil("the slow turn to run", async () => (await read(run.bindingId, 1)).working, (working) => working === true, 30_000);
+      return { ...run, chat };
+    };
+
+    it("SV-01: a Save while the agent works waits, and switches it when its turn ends", async () => {
+      const { bindingId, agentRunId, chat } = await workingAgent("SV01");
+
+      const saved = await configure("probeAgent", agentLaunch(second));
+
+      expect(saved.waiting).toBeGreaterThanOrEqual(1);
+      expect(saved.notSwitched).toEqual([]);
+      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(first);
+      await waitUntil("the switch at rest", () => storedLaunch(agentRunId).llmModelIdentifier, (id) => id === second, 60_000);
+      // The open chat is told twice: the slow turn's end, then that the conversation changed.
+      await waitUntil("the open chat to be told", () => chat.turnEnds(), (ends) => ends >= 2, 60_000);
+      expect(await status(bindingId)).toBe("ATTACHED");
+      expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
+      expect(await modelChanges(bindingId)).toBe(1);
+      const next = await answer(bindingId, "SV01 after the switch");
+      expect(second.startsWith(next.model)).toBe(true);
+      expect(next.all).toMatch(HAND_OVER);
+    }, 300_000);
+
+    it("SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told", async () => {
+      setCodex("ok");
+      await configure("probeAgent", null);
+      const { bindingId, agentRunId } = await launchAgent("SV02 find leads");
+      await waitUntil("the first turn to run", () => codexTurns().some((turn) => String(turn.text).includes("SV02 find leads")), Boolean, 60_000);
+      await waitUntil("the first turn to end", async () => (await read(bindingId, 1)).working, (working) => working === false, 30_000);
+      const before = await openChat(bindingId);
+      setCodex("limit");
+      await q("sendProbeInput", { bindingId, text: "SV02 once more" });
+      await waitUntil("the turn to fail", () => status(bindingId), (value) => value === "FAILED");
+      const after = await openChat(bindingId);
+      await sleep(1_000); // whatever the failed turn still sends arrives before the Save
+      const ends = [before.turnEnds(), after.turnEnds()];
+
+      const saved = await configure("probeAgent", agentLaunch(first));
+
+      expect(saved.notSwitched).toEqual([]);
+      expect(saved.switched).toBeGreaterThanOrEqual(1);
+      expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: first });
+      // Attached again, and not ended on the way: a run the app was told had ended would read TERMINATED.
+      expect(await status(bindingId)).toBe("ATTACHED");
+      await waitUntil("both open chats to be told", () => [before.turnEnds(), after.turnEnds()],
+        (now) => now[0]! > ends[0]! && now[1]! > ends[1]!, 30_000);
+      expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(first));
+      expect(await modelChanges(bindingId)).toBe(1);
+      expect(first.startsWith((await answer(bindingId, "SV02 after the Save")).model)).toBe(true);
+    }, 300_000);
+
+    it("SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again", async () => {
+      setCodex("limit");
+      await configure("probeTeam", null);
+      const { bindingId } = await q("launchProbeRun", { launchRequestId: `sv98-team-${randomBytes(4).toString("hex")}`, text: "SV03 find leads" }) as { bindingId: string };
+      await waitUntil("the member's turn to fail", () => status(bindingId), (value) => value === "FAILED");
+      const chat = await openChat(bindingId, MEMBER);
+      const ends = chat.turnEnds();
+
+      const saved = await configure("probeTeam", teamLaunch(first));
+
+      expect(saved.notSwitched).toEqual([]);
+      expect(saved.switched).toBeGreaterThanOrEqual(1);
+      expect(await status(bindingId)).toBe("ATTACHED");
+      await waitUntil("the member's open chat to be told", () => chat.turnEnds(), (now) => now > ends, 30_000);
+      expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(autobyteus(first));
+      expect(first.startsWith((await answer(bindingId, "SV03 after the Save")).model)).toBe(true);
+    }, 300_000);
+
+    it("SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed", async () => {
+      const { bindingId, agentRunId } = await workingAgent("SV04");
+      expect((await configure("probeAgent", agentLaunch(second))).waiting).toBeGreaterThanOrEqual(1);
+
+      // The stop ends the slow turn; nothing is switched while the platform stops.
+      await server.stop();
+      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(first);
+      server = await startServer();
+      await ensureReady();
+
+      await waitUntil("the waiting switch to be applied", () => storedLaunch(agentRunId).llmModelIdentifier, (id) => id === second, 180_000);
+      expect(await status(bindingId)).toBe("ATTACHED");
+      expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
+      expect(second.startsWith((await answer(bindingId, "SV04 after the restart")).model)).toBe(true);
+    }, 600_000);
+
+    it("SV-05: two Saves before any message: only the last model answers, with the hand-over", async () => {
+      setCodex("ok");
+      await configure("probeAgent", null);
+      const { bindingId, agentRunId } = await launchAgent("SV05 find leads");
+      await waitUntil("the first turn to run", () => codexTurns().some((turn) => String(turn.text).includes("SV05 find leads")), Boolean, 60_000);
+      await waitUntil("the first turn to end", async () => (await read(bindingId, 1)).working, (working) => working === false, 30_000);
+
+      expect((await configure("probeAgent", agentLaunch(first))).notSwitched).toEqual([]);
+      expect((await configure("probeAgent", agentLaunch(second))).notSwitched).toEqual([]);
+      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(second);
+
+      const next = await answer(bindingId, "SV05 after two Saves");
+      expect(second.startsWith(next.model)).toBe(true);
+      expect(next.all).toMatch(HAND_OVER);
+      // The hand-over names the journal with the first runtime's work, not the empty one of the pick in between.
+      const [, folder, journal] = /The journals are in (.+)\/\. The previous agent's most recent work is in (work_journal_\d+\.md)\./.exec(next.all)!;
+      expect(fs.readFileSync(path.join(folder!, journal!), "utf8")).toContain("SV05 find leads");
+      expect(await modelChanges(bindingId)).toBe(2);
     }, 300_000);
   });
 });
