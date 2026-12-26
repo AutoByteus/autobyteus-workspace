@@ -212,7 +212,7 @@ describe("RuntimeAccountRestart: the continuing", () => {
     expect(console.info).toHaveBeenCalledWith(`Account change of ${CODEX}: 3 continued, 0 skipped, 0 failed`);
   });
 
-  it("sends a unit of an Org to be woken by its Org's history, a working one and one at the limit alike", async () => {
+  it("sends a unit of an Org to be woken through its Org, a working one and one at the limit alike", async () => {
     switched();
     const h = harness([run("unit", { status: "running" })], { hosts: ["unit"], limited: [limited], orgUnits: ["unit", "team"] });
 
@@ -220,7 +220,7 @@ describe("RuntimeAccountRestart: the continuing", () => {
     await settled();
 
     const org = { rootSubjectKind: "agent_org", rootRunId: "org" };
-    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.root.rootRunId, target.historyRoot]))
+    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.root.rootRunId, target.org]))
       .toEqual([["unit", "unit", org], ["at-limit", "team", org]]);
   });
 
@@ -232,7 +232,7 @@ describe("RuntimeAccountRestart: the continuing", () => {
     await h.restart.restartOutdatedRuns(CODEX);
     await settled();
 
-    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.historyRoot])).toEqual([["working", undefined]]);
+    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.org])).toEqual([["working", undefined]]);
     expect(warn).toHaveBeenCalledExactlyOnceWith("Account change: the Org of agent_team 'team' could not be read: Error: container file unreadable");
   });
 
@@ -281,8 +281,8 @@ describe("composeRuntimeAccountRestart", () => {
     const stop = vi.fn(async (_runId: string) => true);
     composeRuntimeAccountRestart({
       accounts: own.accounts, memoryDir: fs.mkdtempSync(`${own.root}/memory-`), stop,
-      running: { liveRoots: () => [], isOutsideCollaboration: () => false },
-      delegations: { openLocalRuns: () => [] },
+      running: { isOutsideCollaboration: () => false },
+      history: { present: async () => [] },
       containers: { containedInOf: async () => null },
       waker: { wake: vi.fn(async () => []) },
       claims: {} as never,

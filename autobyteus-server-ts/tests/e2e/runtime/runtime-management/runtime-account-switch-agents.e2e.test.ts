@@ -1,6 +1,7 @@
 /**
  * autobyteus-498, autobyteus-959: what happens to an ordinary agent and a Team member when the account of their runtime
- * changes: all are stopped; those that were working, or had stopped at the usage limit, continue by themselves. A real HTTP
+ * changes: all are stopped; those that were working, or had stopped at the usage limit and were not stopped by the person,
+ * continue by themselves. A real HTTP
  * node with stand-in vendor programs and synthetic sign-ins. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts --no-watch
  */
@@ -11,6 +12,8 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getActiveCollaborationRootDirectory } from "../../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
+import { openTurnFailureOf } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { AgentMemoryLocationService } from "../../../../src/agent-memory/services/agent-memory-location-service.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY } from "../../../../src/config/task-execution-idle-shutdown-setting.js";
 import type { AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
@@ -123,6 +126,9 @@ const team = async () => {
     framesOf: (address: string) => frames.filter((frame) => JSON.stringify(frame).includes(idOf(address))),
     liveMembers: () => activeRuns().filter((id) => members.some((member) => member.agentRunId === id)),
     stop: () => node.client.post("mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}", { id: teamRunId }),
+    stopMember: async (address: string) => (await node.client.post(
+      "mutation($teamRunId:String!,$memberRunId:String!){stopTeamRunMember(teamRunId:$teamRunId,memberRunId:$memberRunId){success message}}",
+      { teamRunId, memberRunId: idOf(address) })).data.stopTeamRunMember,
   };
 };
 
@@ -272,6 +278,62 @@ describe("agents at a Switch", () => {
         states.set("release-limit", "");
         limited.socket.terminate(); stoppedByPerson.socket.terminate(); t.socket.terminate();
         await limited.stop(); await stoppedByPerson.stop(); await t.stop();
+      }
+    }), 90_000);
+
+  it("a Team member the person stopped, alone or with a Team he used again, is not continued; his message and his Continue still start it", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const alone = await team();
+      const whole = await team();
+      const control = await singleAgent();
+      const before = noticeCount();
+      const CONTINUE = "Continue the task where it was left off.";
+      const statusOf = (agentRunId: string) => AgentRunManager.getInstance().getActiveRun(agentRunId)?.getStatusSnapshot().status;
+      /** The turn of a member's open failure, as its card in the window has it. */
+      const failedTurnOf = async (teamRunId: string, agentRunId: string) => openTurnFailureOf((await new AgentMemoryLocationService(
+        { memoryDir: appConfigProvider.config.getMemoryDir() }).listRootAgentMemoryDirs({ kind: "agent_team", runId: teamRunId })).get(agentRunId)!)!.turnId;
+      const atLimit = async (send: () => void, seen: () => boolean, what: string) => {
+        states.set("release-limit", "complete");
+        send();
+        await until(seen, what, 15_000);
+      };
+      let again: Awaited<ReturnType<RuntimeAccountsNode["open"]>> | null = null;
+      try {
+        states.set("codex-turn", "holdLimit");
+        await atLimit(() => alone.send("/helper", "limit, then stopped alone"), () => statusOf(alone.idOf("/helper")) === "error", "the member to stop alone");
+        await atLimit(() => whole.send("/helper", "limit, then stopped with its Team"), () => statusOf(whole.idOf("/helper")) === "error", "the member of the Team to stop");
+        await atLimit(() => control.send("limit, not stopped"), () => control.frames.some((f) => f.type === "TURN_FAILED"), "the agent nobody stops");
+        states.set("codex-turn", "complete");
+
+        expect(await alone.stopMember("/helper")).toMatchObject({ success: true });
+        expect((await whole.stop()).data.terminateAgentTeamRun).toMatchObject({ success: true });
+        // The Team is used again through its lead; the member the Stop ended is not started by that.
+        again = await node.open("/ws/agent-team/" + whole.teamRunId);
+        sendE2eSendMessageCommand(again.socket, { agent_run_id: whole.idOf("/lead"), content: "the Team is used again" });
+        await arrivedOnce("the Team is used again", "default", false);
+        await until(() => statusOf(whole.idOf("/lead")) === "idle", "the lead answered");
+
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [continued] = await noticesSince(before, 1); // the one nobody stopped
+        await pause(1_500);
+        expect(noticeCount()).toBe(before + 1);
+        expect(textOf(continued!)).toContain(`/${control.runId}/work_journal/`);
+        expect(alone.liveMembers()).toEqual([]);
+        expect(whole.liveMembers()).toEqual([]);
+
+        // His own message and his Continue still start them.
+        alone.send("/helper", "go on after the stop"); await arrivedOnce("go on after the stop", id, true);
+        const turnId = await failedTurnOf(whole.teamRunId, whole.idOf("/helper"));
+        again.socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { agent_run_id: whole.idOf("/helper"), turn_id: turnId, switch_to: null } }));
+        await until(() => turnsWith(CONTINUE).length === 1, "the stopped member continues at his Continue", 15_000);
+        expect(turnsWith(CONTINUE)[0]!.account).toBe(id);
+        expect(textOf(turnsWith(CONTINUE)[0]!)).toContain(HANDOVER);
+        expect(again.frames.filter((f) => f.type === "CONTINUE_TURN_RESULT").map((f) => f.payload.outcome)).toEqual(["accepted"]);
+        expect(noticeCount()).toBe(before + 1);
+      } finally {
+        states.set("release-limit", "");
+        again?.socket.terminate(); alone.socket.terminate(); whole.socket.terminate(); control.socket.terminate();
+        await alone.stop(); await whole.stop(); await control.stop();
       }
     }), 90_000);
 

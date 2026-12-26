@@ -1,7 +1,8 @@
 /**
- * The stopped runs an account change continues beyond the ones it stopped (autobyteus-959 REQ-005): those whose open
- * failure is the runtime's usage limit and whose conversation is of another account than the one in use. The account file
- * and the traces are real files in each agent's folder; roots, delegated runs and stored facts are doubles.
+ * The stopped runs an account change continues beyond the ones it stopped (autobyteus-959 REQ-005): those of the roots the
+ * history has as present whose open failure is the runtime's usage limit, whose conversation is of another account than
+ * the one in use, and that nobody stopped while that failure was open. The account file, the traces and the Stop's note are
+ * real files in each agent's folder; the history and the stored facts are doubles.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -9,7 +10,6 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LimitStoppedRuns } from "../../../src/restart-resume/limit-stopped-runs.js";
 import type { RootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
-import type { TaskExecutionReference } from "../../../src/agent-collaboration/execution/task/task-execution-reference.js";
 import type { RunRootRef } from "../../../src/model-routing/services/switch-proposals.js";
 import { RunTraceFixture, type FailureFields } from "../../helpers/turn-failure-fakes.js";
 
@@ -39,7 +39,8 @@ const folderOf = (agentRunId: string, conversation: Stored | null = {}, failure:
 };
 
 const finderOf = (input: {
-  loaded?: RootExecutionIdentity[]; delegated?: TaskExecutionReference[];
+  /** The roots the history has as present. */
+  present: RootExecutionIdentity[];
   /** Root run id → its agents' folders. */
   roots: Record<string, Record<string, string>>;
   live?: string[]; applicationOwned?: string[]; unknown?: string[];
@@ -50,8 +51,7 @@ const finderOf = (input: {
     applicationOwned: input.applicationOwned?.includes(agentRunId) ?? false,
   });
   const finder = new LimitStoppedRuns({
-    running: { liveRoots: () => input.loaded ?? [] },
-    delegations: { openLocalRuns: () => input.delegated ?? [] },
+    history: { present: async () => input.present },
     liveRuns: { getActiveRun: (id: string) => (input.live?.includes(id) ? {} : null) as never },
     agentFoldersOf,
     failureFactsOf,
@@ -64,7 +64,7 @@ const finderOf = (input: {
 describe("LimitStoppedRuns", () => {
   it("finds the agent of a standalone root and a member of a Team, each in its place, with the failure to continue", async () => {
     const h = finderOf({
-      loaded: [agentRoot("solo"), teamRoot("team")],
+      present: [agentRoot("solo"), teamRoot("team")],
       roots: { solo: { solo: folderOf("solo") }, team: { member: folderOf("member") } },
     });
 
@@ -75,20 +75,29 @@ describe("LimitStoppedRuns", () => {
     expect(h.failureFactsOf).toHaveBeenCalledWith({ kind: "agent_team", runId: "team" }, "member");
   });
 
-  it("finds delegated runs that are not loaded, looks at each root once, and into no Org container", async () => {
+  it("leaves a run somebody stopped while this failed turn was its last; a note of an earlier turn says nothing", async () => {
+    const stoppedAt = (agentRunId: string, note: string) => {
+      const folder = folderOf(agentRunId);
+      fs.writeFileSync(path.join(folder, "stopped_turn_failure.json"), note);
+      return folder;
+    };
     const h = finderOf({
-      loaded: [teamRoot("loaded"), { rootSubjectKind: "agent_org", rootRunId: "org" }],
-      delegated: [{ teamRunId: "loaded" }, { agentRunId: "copy" }],
-      roots: { loaded: { member: folderOf("member") }, copy: { copy: folderOf("copy") }, org: { manager: folderOf("manager") } },
+      present: [teamRoot("team")],
+      roots: { team: {
+        stopped: stoppedAt("stopped", JSON.stringify({ turnId: "turn-1" })),
+        "stopped-earlier": stoppedAt("stopped-earlier", JSON.stringify({ turnId: "turn-0" })),
+        "note-unreadable": stoppedAt("note-unreadable", "{ not json"),
+        never: folderOf("never"),
+      } },
     });
 
-    await expect(h.find()).resolves.toEqual(["member", "copy"]);
-    expect(h.agentFoldersOf.mock.calls.map(([root]) => root.runId)).toEqual(["loaded", "copy"]);
+    await expect(h.find()).resolves.toEqual(["stopped-earlier", "note-unreadable", "never"]);
+    expect(h.failureFactsOf.mock.calls.map(([, id]) => id)).toEqual(["stopped-earlier", "note-unreadable", "never"]);
   });
 
   it("leaves a run that is live, one the caller continues already, and an application's", async () => {
     const h = finderOf({
-      loaded: [teamRoot("team")],
+      present: [teamRoot("team")],
       roots: { team: {
         live: folderOf("live"), stopped: folderOf("stopped"), "of-an-application": folderOf("of-an-application"),
         "not-held": folderOf("not-held"), found: folderOf("found"),
@@ -101,7 +110,7 @@ describe("LimitStoppedRuns", () => {
 
   it("leaves a conversation on the account in use, of another runtime, or without an account file", async () => {
     const h = finderOf({
-      loaded: [teamRoot("team")],
+      present: [teamRoot("team")],
       roots: { team: {
         "in-use": folderOf("in-use", { accountId: "second", identityId: "new-person" }),
         "same-line-unread-person": folderOf("same-line-unread-person", { accountId: "second" }),
@@ -116,7 +125,7 @@ describe("LimitStoppedRuns", () => {
 
   it("leaves a run that did not fail, one that failed for another reason, and one whose failure is another runtime's", async () => {
     const h = finderOf({
-      loaded: [teamRoot("team")],
+      present: [teamRoot("team")],
       roots: { team: {
         "did-not-fail": folderOf("did-not-fail", {}, null),
         "other-reason": folderOf("other-reason", {}, { errorKind: null }),
@@ -132,7 +141,7 @@ describe("LimitStoppedRuns", () => {
 
   it("logs a root that cannot be read and goes on with the others", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const h = finderOf({ loaded: [teamRoot("broken"), teamRoot("team")], roots: { team: { member: folderOf("member") } } });
+    const h = finderOf({ present: [teamRoot("broken"), teamRoot("team")], roots: { team: { member: folderOf("member") } } });
     h.agentFoldersOf.mockImplementationOnce(async () => { throw new Error("tree unreadable"); });
 
     await expect(h.find()).resolves.toEqual(["member"]);

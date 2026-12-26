@@ -1,4 +1,3 @@
-import type { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
 import { createAgentOrgRootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
@@ -7,6 +6,7 @@ import { AgentRunManager } from "../agent-execution/services/agent-run-manager.j
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
 import { LimitStoppedRuns } from "../restart-resume/limit-stopped-runs.js";
+import type { RootHistory } from "../restart-resume/root-history.js";
 import { RuntimeAccountRestart } from "../restart-resume/runtime-account-restart.js";
 import type { RunWaker } from "../restart-resume/run-waker.js";
 import type { RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
@@ -22,9 +22,10 @@ export const composeRuntimeAccountRestart = (input: Readonly<{
   memoryDir: string;
   /** Stops a run through its owner; `false` when it could not be stopped. */
   stop: (agentRunId: string) => Promise<boolean>;
-  running: Pick<RunningAgents, "liveRoots" | "isOutsideCollaboration">;
-  delegations: Pick<DelegationIndex, "openLocalRuns">;
-  /** The Org containers: a unit's history is its Org's. */
+  running: Pick<RunningAgents, "isOutsideCollaboration">;
+  /** The runs the history has, among which the usage-limit runs are looked for. */
+  history: Pick<RootHistory, "present">;
+  /** The Org containers: a unit is woken through its Org. */
   containers: Pick<OrgContainerPort, "containedInOf">;
   waker: Pick<RunWaker, "wake">;
   claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
@@ -45,7 +46,7 @@ export const composeRuntimeAccountRestart = (input: Readonly<{
       return containedIn ? createAgentOrgRootExecutionIdentity(containedIn.orgRunId) : null;
     },
     limitStopped: new LimitStoppedRuns({
-      running: input.running, delegations: input.delegations, liveRuns,
+      history: input.history, liveRuns,
       agentFoldersOf: (root) => locations.listRootAgentMemoryDirs(root),
       failureFactsOf: facts.of,
       accountInUse: (kind) => input.accounts.environmentOf(kind),

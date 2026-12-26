@@ -18,8 +18,11 @@ export const WAKE_CONCURRENCY = 3;
 /** One stopped run to wake: its root's own agent (`host`) or a member of its root. */
 export type WakeTarget = Readonly<{
   root: RootExecutionIdentity; agentRunId: string; place: CollaborationRunPlace;
-  /** The root whose history says whether this one may be woken, when `root` has none of its own: a unit's Org. */
-  historyRoot?: RootExecutionIdentity;
+  /**
+   * The Org run that holds `root`, a unit. A unit has no history row of its own, so the Org's says whether it may be
+   * woken; and it runs in its Org, which is opened first.
+   */
+  org?: RootExecutionIdentity;
 }>;
 
 /** One run's notice, held while it is posted. */
@@ -45,9 +48,9 @@ export type WakeOutcome = Readonly<{ kind: "resumed"; displayName: string } | { 
  * resumer by autobyteus-959). It does not know why they are woken: the caller names the runs and brings their notices.
  * Runs are woken bottom-up along `delegatedFrom` (a delegated run before the run that delegated to it, autobyteus-461
  * DS-9), at most 3 posts at a time on the node. Each is skipped when it is live, its Task is closed or its root must not
- * be woken; else its root is restored without posting, checked again, and its claimed notice is posted as an input the
- * run admits only as its first (input that reached it first stands). Every failure is logged; one run's failure holds up
- * no other.
+ * be woken; else its root is restored without posting (a unit's Org before the unit), checked again, and its claimed
+ * notice is posted as an input the run admits only as its first (input that reached it first stands). Every failure is
+ * logged; one run's failure holds up no other.
  */
 export class RunWaker {
   private readonly limit: <T>(work: () => Promise<T>) => Promise<T>;
@@ -120,9 +123,13 @@ export class RunWaker {
     try {
       // A cheap pre-filter before restoring; the guards are the re-check after the restore and the first-input rule.
       if (this.dependencies.liveRuns.getActiveRun(target.agentRunId)) return skipped("it is already live (it received new input)");
-      const historyRoot = target.historyRoot ?? target.root;
+      const historyRoot = target.org ?? target.root;
       const before = await this.dependencies.rootRule.refusal(target.root, historyRoot);
       if (before) return skipped(before);
+      // A unit runs in its Org: restored alone it would run where the node does not show the Org as running.
+      if (target.org && !await this.dependencies.rootResolver.resolveOrRestore(target.org)) {
+        return failed("its Org is not on this node");
+      }
       const resolved = await this.dependencies.rootResolver.resolveOrRestore(target.root);
       if (!resolved) return failed("its root is not on this node");
       if (target.place === "host" && resolved.kind !== "agent") return failed("its root is not a standalone root");

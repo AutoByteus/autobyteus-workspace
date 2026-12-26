@@ -255,8 +255,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   sign-in, discarding an unconfirmed Add or reporting the outcome.
   An interrupted Add has a pending marker for cleanup on restart.
 - `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
-  stops the runtime's outdated runs. It answers `workingAgentsStopped` and
-  `agentsNotStopped`; neither undoes the switch.
+  stops the runtime's outdated runs. It answers `agentsNotStopped`, which does
+  not undo the switch. The runs that were working, or had stopped at the usage
+  limit, then continue
+  ([After an account change](restart_resume.md#after-an-account-change)).
   `removeAgentRuntimeAccount` refuses the user's own or active account. It
   stops outdated runs first and refuses while one could not be stopped
   (`ACCOUNT_AGENTS_NOT_STOPPED`). Only then does it sign out and delete the

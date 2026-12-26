@@ -11,7 +11,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { ResolvedRoot } from "../../../src/compositions/collaboration-root-resolver.js";
-import type { RootHistoryState } from "../../../src/restart-resume/root-wake-rule.js";
+import type { RootHistoryState } from "../../../src/restart-resume/root-history.js";
 import { RunningRunRecorder } from "../../../src/restart-resume/running-run-recorder.js";
 import { readRunningRunRecord, runningRunRecordPath, writeRunningRunRecord } from "../../../src/restart-resume/running-run-record.js";
 import { RunningRunRestorer } from "../../../src/restart-resume/running-run-restorer.js";

@@ -1,6 +1,7 @@
 /**
  * autobyteus-498: an Org's units at a Switch (AC-005, AC-006): an Agent directly in the Org and an Agent of a Team in it, each
- * stopped by its own unit while the Org stays open. A real HTTP node with stand-in vendor programs and synthetic sign-ins.
+ * stopped by its own unit while the Org stays open; after a usage limit they are continued, not those of an Org the person
+ * stopped (autobyteus-959). A real HTTP node with stand-in vendor programs and synthetic sign-ins.
  * From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts --no-watch
  */
@@ -74,9 +75,18 @@ const openOrg = async (runtimeKind: string, llmModelIdentifier: string) => {
   const tree = (await gql("query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}", { id: orgRunId })).getAgentOrgRunConfig.executionTree;
   const agents = (tree.rootOrg.members as Node[]).flatMap((one) => one.members ?? [one]);
   const idOf = (address: string) => agents.find((one) => one.address === address)!.agentRunId!;
+  return orgWindow(orgRunId, agents, idOf);
+};
+
+/** A window on an Org run and what a person does in it. */
+const orgWindow = async (orgRunId: string, agents: readonly { agentRunId?: string }[], idOf: (address: string) => string) => {
   const { socket, frames } = await node.open("/ws/agent-org/" + orgRunId);
   return {
-    socket, frames, idOf,
+    orgRunId, socket, frames, idOf,
+    /** Another window on the same Org, as one opened later. */
+    reopen: () => orgWindow(orgRunId, agents, idOf),
+    /** Whether the node shows the Org as running. */
+    isOpen: async () => (await gql("query($id:String!){getAgentOrgRunConfig(orgRunId:$id){isActive}}", { id: orgRunId })).getAgentOrgRunConfig.isActive as boolean,
     liveAgents: () => AgentRunManager.getInstance().listActiveRuns().filter((id) => agents.some((one) => one.agentRunId === id)),
     /** The status the Org's window shows for one of its agents. */
     statusOf: (address: string) => frames.map((frame) => frame.payload.event)
@@ -212,5 +222,62 @@ it("an Org's Agent and its Team's Agent that stopped at the usage limit of the a
     states.set(cli + "-turn", "complete");
     org.socket.terminate();
     await org.stop();
+  }
+}, 120_000);
+
+it("an Org the person stopped and uses again keeps its stopped agent stopped; an Org that stays stopped is not opened (autobyteus-959)", async () => {
+  const [codex] = runtimes;
+  const { cli, kind, model, turns } = codex!;
+  const action = node.actionsFor(kind);
+  const added = await node.login(kind);
+  const used = await openOrg(kind, model);
+  const closed = await openOrg(kind, model);
+  const control = await node.singleAgent(kind, model);
+  const turnsWith = (words: string) => records(turns).filter((turn) => JSON.stringify(turn.text).includes(words));
+  const notices = () => turnsWith("[Platform notice — account change]");
+  const before = notices().length;
+  const atLimit = async (words: string, send: () => void, failed: () => boolean) => {
+    states.set("release-limit", "");
+    send();
+    await until(() => turnsWith(words).length > 0, words + " is in its turn", 20_000);
+    states.set("release-limit", "complete");
+    await until(failed, words + " fails at the limit", 20_000);
+  };
+  let again: Awaited<ReturnType<typeof openOrg>> | null = null;
+  try {
+    states.set(cli + "-turn", "holdLimit");
+    await atLimit("limit in the used Org", () => used.send("/crew/worker", "limit in the used Org"), () => used.statusOf("/crew/worker") === "error");
+    await atLimit("limit in the closed Org", () => closed.send("/direct", "limit in the closed Org"), () => closed.statusOf("/direct") === "error");
+    await atLimit("limit of the control", () => control.send("limit of the control"), () => control.frames.some((f) => f.type === "TURN_FAILED"));
+    states.set(cli + "-turn", "complete");
+    states.set("release-limit", "");
+
+    await used.stop();
+    await closed.stop();
+    again = await used.reopen();
+    again.send("/direct", "the Org is used again"); // another of its agents: the Org is open again
+    await until(() => turnsWith("the Org is used again").length === 1 && again!.statusOf("/direct") === "idle", "the Org is used again", 20_000);
+
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    await until(() => notices().length > before, "the agent nobody stopped continues", 30_000);
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    expect(notices()).toHaveLength(before + 1);
+    expect(JSON.stringify(notices().at(-1)!.text)).toContain(`/${control.runId}/work_journal/`);
+    expect(again.liveAgents()).toEqual([]);
+    expect(closed.liveAgents()).toEqual([]);
+    expect(await closed.isOpen()).toBe(false);
+
+    // His message still starts the agent his Stop ended.
+    again.send("/crew/worker", "go on after the Org's stop");
+    await until(() => turnsWith("go on after the Org's stop").length === 1, "the stopped agent goes on at his message", 20_000);
+    expect(turnsWith("go on after the Org's stop")[0]!.account).toBe(added);
+    await until(() => again!.statusOf("/crew/worker") === "idle", "it answered", 20_000);
+    expect((await action("use", "default")).code).toBeNull();
+    expect((await action("remove", added)).code).toBeNull();
+  } finally {
+    states.set("release-limit", "");
+    states.set(cli + "-turn", "complete");
+    used.socket.terminate(); closed.socket.terminate(); again?.socket.terminate(); control.socket.terminate();
+    await used.stop(); await closed.stop(); await control.stop();
   }
 }, 120_000);

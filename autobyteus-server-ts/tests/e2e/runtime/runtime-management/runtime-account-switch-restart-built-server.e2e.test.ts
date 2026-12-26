@@ -2,7 +2,8 @@
  * autobyteus-498 (AC-005, AC-014; TESTING.md rule 10): the server is restarted between a Switch and the next message, there
  * and back, for each runtime: what was chosen and which account began the conversation are read from disk. autobyteus-959
  * (REQ-005, AC-006): the server is restarted between a usage limit and the Switch, which still continues each run that
- * stopped at it: a single agent, a Team member, a delegated run, an Org's Agent and an Agent of a Team in the Org. The BUILT server
+ * stopped at it: a single agent, a Team member (also of a Team whose coordinator never ran), a delegated run, an Org's Agent
+ * and an Agent of a Team in the Org, whose Org is then open; one the person stopped before the restart stays stopped. The BUILT server
  * (`dist/app.js`) on its own data folder, stand-in vendor programs and synthetic sign-ins. It sends nothing outside the
  * machine: a check reads the vendors' newest versions from the Settings probe's stand-in, loaded into the server; Prisma's
  * own version check is off; the list of extensions is at a closed local port.
@@ -213,7 +214,7 @@ const delegator = async (runtimeKind: string, llmModelIdentifier: string) => {
   };
 };
 
-it("after a restart, a Switch still continues each run that had stopped at the usage limit: a single agent, a Team member, a delegated run, an Org's agents", async () => {
+it("after a restart, a Switch still continues each run that had stopped at the usage limit, and none that the person had stopped", async () => {
   const [codex] = runtimes;
   // The case above added it already when the whole file runs.
   const listed = (await node.row(codex!.kind)).accounts.find((one: { id: string }) => one.id !== "default");
@@ -226,13 +227,19 @@ it("after a restart, a Switch still continues each run that had stopped at the u
   const team = await teamOfTwo(codex!.kind, codex!.model);
   const org = await orgWithTeam(codex!.kind, codex!.model);
   const planner = await delegator(codex!.kind, codex!.model);
+  /** A Team whose coordinator never ran, and a Team and an Org the person is going to stop. */
+  const quiet = await teamOfTwo(codex!.kind, codex!.model);
+  const stoppedTeam = await teamOfTwo(codex!.kind, codex!.model);
+  const stoppedOrg = await orgWithTeam(codex!.kind, codex!.model);
   const teamWindow = await node.open("/ws/agent-team/" + team.teamRunId);
   const orgWindow = await node.open("/ws/agent-org/" + org.orgRunId);
-  await waitConnected(teamWindow.frames);
-  await waitConnected(orgWindow.frames);
-  const toMember = (agentRunId: string, content: string) => sendE2eSendMessageCommand(teamWindow.socket, { agent_run_id: agentRunId, content });
-  const toOrgAgent = (agentRunId: string, content: string) => sendE2eSendMessageCommand(orgWindow.socket,
-    { root_subject_kind: "agent_org", root_run_id: org.orgRunId, target_agent_run_id: agentRunId, command_id: "e2e-" + randomUUID(), content });
+  const quietWindow = await node.open("/ws/agent-team/" + quiet.teamRunId);
+  const stoppedTeamWindow = await node.open("/ws/agent-team/" + stoppedTeam.teamRunId);
+  const stoppedOrgWindow = await node.open("/ws/agent-org/" + stoppedOrg.orgRunId);
+  for (const window of [teamWindow, orgWindow, quietWindow, stoppedTeamWindow, stoppedOrgWindow]) await waitConnected(window.frames);
+  const toMember = (agentRunId: string, content: string, window = teamWindow) => sendE2eSendMessageCommand(window.socket, { agent_run_id: agentRunId, content });
+  const toOrgAgent = (agentRunId: string, content: string, orgRunId = org.orgRunId, window = orgWindow) => sendE2eSendMessageCommand(window.socket,
+    { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId, command_id: "e2e-" + randomUUID(), content });
   /** The message's turn starts and then fails at the account's usage limit, as the run's own window shows it. */
   const atLimit = async (what: string, sendIt: () => void, failed: () => boolean) => {
     states.set("release-limit", "");
@@ -261,9 +268,20 @@ it("after a restart, a Switch still continues each run that had stopped at the u
     statusIn(orgWindow.frames, org.idOf("/direct")));
   await atLimit("limit worker", () => toOrgAgent(org.idOf("/crew/worker"), "limit worker"),
     statusIn(orgWindow.frames, org.idOf("/crew/worker")));
+  await atLimit("limit quiet", () => toMember(quiet.idOf("/helper"), "limit quiet", quietWindow),
+    statusIn(quietWindow.frames, quiet.idOf("/helper")));
+  await atLimit("limit stopped member", () => toMember(stoppedTeam.idOf("/helper"), "limit stopped member", stoppedTeamWindow),
+    statusIn(stoppedTeamWindow.frames, stoppedTeam.idOf("/helper")));
+  await atLimit("limit stopped org", () => toOrgAgent(stoppedOrg.idOf("/direct"), "limit stopped org", stoppedOrg.orgRunId, stoppedOrgWindow),
+    statusIn(stoppedOrgWindow.frames, stoppedOrg.idOf("/direct")));
   states.set("codex-turn", "complete");
   states.set("release-limit", "");
-  solo.socket.terminate(); teamWindow.socket.terminate(); orgWindow.socket.terminate(); planner.socket.terminate();
+  // The person stops one member of a Team, and a whole Org, before the restart.
+  expect((await created("mutation($teamRunId:String!,$memberRunId:String!){stopTeamRunMember(teamRunId:$teamRunId,memberRunId:$memberRunId){success message}}",
+    { teamRunId: stoppedTeam.teamRunId, memberRunId: stoppedTeam.idOf("/helper") })).stopTeamRunMember).toMatchObject({ success: true });
+  expect((await created("mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success message}}", { id: stoppedOrg.orgRunId }))
+    .terminateAgentOrgRun).toMatchObject({ success: true });
+  for (const window of [solo, teamWindow, orgWindow, planner, quietWindow, stoppedTeamWindow, stoppedOrgWindow]) window.socket.terminate();
   expect(notices()).toHaveLength(0);
 
   await restart();
@@ -272,8 +290,11 @@ it("after a restart, a Switch still continues each run that had stopped at the u
   const reopened = [await node.agentWindow(solo.runId), await node.open("/ws/agent-team/" + team.teamRunId), await node.open("/ws/agent-org/" + org.orgRunId)];
   await node.recheck();
   expect(await node.actionsFor(codex!.kind)("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
-  await until(() => notices().length >= 5, "all five continue", 30_000).catch(() => undefined);
+  await until(() => notices().length >= 6, "all six continue", 30_000).catch(() => undefined);
   await pause(2_000);
+  /** Whether the node shows an Org as running: its agents' work is seen, and its Stop reaches it. */
+  const isOpen = async (orgRunId: string) => (await created("query($id:String!){getAgentOrgRunConfig(orgRunId:$id){isActive}}", { id: orgRunId })).getAgentOrgRunConfig.isActive as boolean;
+  const openOrgs = { continued: await isOpen(org.orgRunId), stopped: await isOpen(stoppedOrg.orgRunId) };
 
   reopened.forEach(({ socket }) => socket.terminate());
   /** A run's own notice names its own work journal; a Team member's also names the runs its Team delegated. */
@@ -285,6 +306,11 @@ it("after a restart, a Switch still continues each run that had stopped at the u
     "delegated run": continued(delegated),
     "Org agent": continued(org.idOf("/direct")),
     "Org Team member": continued(org.idOf("/crew/worker")),
-  }, serverSaid).toEqual({ "single agent": 1, "Team member": 1, "delegated run": 1, "Org agent": 1, "Org Team member": 1 });
-  expect(notices().map((turn) => turn.account)).toEqual([added, added, added, added, added]);
+    "member of a Team whose coordinator never ran": continued(quiet.idOf("/helper")),
+    "member the person stopped": continued(stoppedTeam.idOf("/helper")),
+    "agent of an Org the person stopped": continued(stoppedOrg.idOf("/direct")),
+  }, serverSaid).toEqual({ "single agent": 1, "Team member": 1, "delegated run": 1, "Org agent": 1, "Org Team member": 1,
+    "member of a Team whose coordinator never ran": 1, "member the person stopped": 0, "agent of an Org the person stopped": 0 });
+  expect(openOrgs).toEqual({ continued: true, stopped: false });
+  expect(notices().map((turn) => turn.account)).toEqual(Array(6).fill(added));
 }, 300_000);

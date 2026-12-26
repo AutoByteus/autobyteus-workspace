@@ -344,7 +344,7 @@ export const buildStudioServer = async (input: {
     const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
     const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
-      orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
+      orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, containers: taskSide.containers, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),
       availability: (folder) => nodeFileShares.availability(folder) });
     const applicationServices = createStudioApplicationServices({
@@ -398,7 +398,7 @@ export const buildStudioServer = async (input: {
     const { agentRunService } = processRunSupervisor;
     const accountRestart = composeRuntimeAccountRestart({ accounts: runtimeAccounts, memoryDir: input.appConfig.getMemoryDir(),
       stop: async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId),
-      running: running.runningAgents, delegations: taskSide.tree, containers: taskSide.containers, waker: restartResume.waker,
+      running: running.runningAgents, history: restartResume.history, containers: taskSide.containers, waker: restartResume.waker,
       claims: turnFailureClaims });
     agentRuntimeStatus = composeAgentRuntimeStatus({
       restartOutdatedRuns: (kind) => accountRestart.restartOutdatedRuns(kind),

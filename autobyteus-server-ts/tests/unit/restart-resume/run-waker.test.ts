@@ -7,7 +7,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { RootWakeRule, type RootHistoryState } from "../../../src/restart-resume/root-wake-rule.js";
+import type { RootHistoryState } from "../../../src/restart-resume/root-history.js";
+import { RootWakeRule } from "../../../src/restart-resume/root-wake-rule.js";
 import { RunWaker, type WakeNotices, type WakeTarget } from "../../../src/restart-resume/run-waker.js";
 import type { RootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { AgentRunInputOptions } from "../../../src/agent-execution/input/agent-run-input-contract.js";
@@ -144,23 +145,42 @@ describe("RunWaker: restore, check again, post a first-input-only notice", () =>
     expect(console.info).toHaveBeenCalledWith("Wake skipped host run 'deleted' of agent 'deleted': its root is no longer in history");
   });
 
-  it("a unit of an Org is woken by its Org's history, having no row of its own; a stopped Org's unit is not", async () => {
+  it("a unit of an Org is woken by its Org's history, having no row of its own, after its Org was opened; a stopped Org stays closed", async () => {
     const h = harness();
     for (const unit of ["agent:unit", "agent_team:crew", "agent:of-a-stopped-org"]) h.history.set(unit, "gone");
     h.history.set("agent_org:stopped-org", "terminated");
-    const org = (rootRunId: string) => ({ historyRoot: { rootSubjectKind: "agent_org" as const, rootRunId } });
-    // The restore of a unit is by its own run; only the history is the Org's.
+    const of = (rootRunId: string) => ({ org: { rootSubjectKind: "agent_org" as const, rootRunId } });
+    // The restore of a unit is by its own run, after its Org's; only the history is the Org's.
     const restore = h.rootResolver.resolveOrRestore.getMockImplementation()!;
     h.rootResolver.resolveOrRestore.mockImplementation(async (root: RootExecutionIdentity) => {
       for (const unit of ["agent:unit", "agent_team:crew"]) h.history.delete(unit);
       return restore(root);
     });
 
-    await expect(h.count({ ...host("unit"), ...org("org") }, { ...member("crew", "worker"), ...org("org") },
-      { ...host("of-a-stopped-org"), ...org("stopped-org") })).resolves.toEqual({ resumed: 2, skipped: 1, failed: 0 });
+    await expect(h.count({ ...host("unit"), ...of("org") }, { ...member("crew", "worker"), ...of("org") },
+      { ...host("of-a-stopped-org"), ...of("stopped-org") })).resolves.toEqual({ resumed: 2, skipped: 1, failed: 0 });
 
     expect(h.posts.map((post) => post.agentRunId).sort()).toEqual(["unit", "worker"]);
+    for (const unit of ["agent:unit", "agent_team:crew"]) {
+      expect(h.order.indexOf("restore:agent_org:org")).toBeLessThan(h.order.indexOf(`restore:${unit}`));
+    }
+    expect(h.order).not.toContain("restore:agent_org:stopped-org");
     expect(console.info).toHaveBeenCalledWith("Wake skipped host run 'of-a-stopped-org' of agent 'of-a-stopped-org': its root is terminated");
+  });
+
+  it("a unit whose Org is not on this node is not restored by itself: failed, and nobody is told", async () => {
+    const h = harness();
+    h.history.set("agent_org:moved", "present");
+    const restore = h.rootResolver.resolveOrRestore.getMockImplementation()!;
+    h.rootResolver.resolveOrRestore.mockImplementation(async (root: RootExecutionIdentity) =>
+      root.rootSubjectKind === "agent_org" ? null : restore(root));
+
+    await expect(h.count({ ...member("crew", "worker"), org: { rootSubjectKind: "agent_org", rootRunId: "moved" } }))
+      .resolves.toEqual({ resumed: 0, skipped: 0, failed: 1 });
+
+    expect(h.order).toEqual([]);
+    expect(h.settled).toEqual([]);
+    expect(console.warn).toHaveBeenCalledWith("Wake could not resume member run 'worker' of agent_team 'crew': its Org is not on this node");
   });
 
   it("SR-005: a root stopped or archived while it was being restored gets no notice (the check after the restore)", async () => {

@@ -55,7 +55,7 @@ import { buildAgentRunMessageSenderContext } from "../../../../src/agent-communi
 import { PeerRunNodes } from "../../../../src/agent-collaboration/execution/remote/peer-run-nodes.js";
 import { testConnector, testSigner } from "../../../helpers/peer-node-keys.js";
 import { UNUSED_IN_PLACE_SWITCH } from "../../../helpers/runtime-switch-fakes.js";
-import { NO_ROUTED_RUNS, NO_APPLICATION_RUNS_RUNNING } from "../../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_APPLICATION_RUNS_RUNNING, NO_TURN_FAILURE_STOPS } from "../../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-247 in one process (change sequence steps 2 … 5): a standalone run on node A delegates to a shared
@@ -269,7 +269,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
     activeRootDirectory: new ActiveCollaborationRootDirectory(),
   });
   let allocation = 0;
-  const teamRuns = new TeamRunService({ ...NO_ROUTED_RUNS,
+  const teamRuns = new TeamRunService({ ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS,
     agentTeamRunManager: teamManager,
     teamDefinitionService: { getDefinitionById: async (id: string) => id === "studio" ? team : null } as never,
     teamRunHistoryCatalogService: { recordTeamRunCreated: vi.fn(async () => undefined), recordTeamRunRestored: vi.fn(async () => undefined),

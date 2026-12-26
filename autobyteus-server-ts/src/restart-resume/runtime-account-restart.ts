@@ -80,7 +80,7 @@ export class RuntimeAccountRestart {
           console.warn(`Account change of ${kind}: the usage-limit runs could not be found: ${String(error)}`);
           return [] as const;
         });
-      const targets = await Promise.all([...working, ...limited].map((target) => this.withHistoryRoot(target)));
+      const targets = await Promise.all([...working, ...limited].map((target) => this.withOrg(target)));
       if (!targets.length) return;
       const notices = new AccountChangeNotices({ claims: this.dependencies.claims, changedAt });
       const outcomes = await this.dependencies.waker.wake(targets, notices, "Account change");
@@ -91,11 +91,11 @@ export class RuntimeAccountRestart {
     }
   }
 
-  /** A unit of an Org has no history row of its own: the Org's says whether it may be started again. */
-  private async withHistoryRoot(target: AccountChangeTarget): Promise<AccountChangeTarget> {
+  /** A unit of an Org is woken through its Org. */
+  private async withOrg(target: AccountChangeTarget): Promise<AccountChangeTarget> {
     try {
       const org = await this.dependencies.orgHolding(target.root);
-      return org ? Object.freeze({ ...target, historyRoot: org }) : target;
+      return org ? Object.freeze({ ...target, org }) : target;
     } catch (error) {
       console.warn(`Account change: the Org of ${target.root.rootSubjectKind} '${target.root.rootRunId}' could not be read: ${String(error)}`);
       return target;

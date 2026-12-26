@@ -1,8 +1,6 @@
 import type { ClosedTaskEntryFence } from "../agent-collaboration/execution/task/closed-task-fence.js";
 import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
-
-/** A root's stored state, from its history catalog: why a run of that root must not be started again, or `present`. */
-export type RootHistoryState = "present" | "terminated" | "archived" | "gone";
+import type { RootHistoryState } from "./root-history.js";
 
 /**
  * Whether the platform may still start a run of a root by itself (autobyteus-448 REQ-005): not when its Task is closed,

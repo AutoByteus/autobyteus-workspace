@@ -1,12 +1,13 @@
+import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
 import type { ClosedTaskEntryFence } from "../agent-collaboration/execution/task/closed-task-fence.js";
-import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { BusyRunRecorder } from "../restart-resume/busy-run-recorder.js";
 import { busyRunRecordPath } from "../restart-resume/busy-run-record.js";
 import { readReleaseIdentity } from "../restart-resume/release-identity.js";
 import { RestartResumer } from "../restart-resume/restart-resumer.js";
-import { RootWakeRule, type RootHistoryState } from "../restart-resume/root-wake-rule.js";
+import { RootHistory } from "../restart-resume/root-history.js";
+import { RootWakeRule } from "../restart-resume/root-wake-rule.js";
 import { RunWaker } from "../restart-resume/run-waker.js";
 import type { RestartReminderService } from "../restart-resume/restart-reminder-service.js";
 import type { AgentOrgRunHistoryCatalogService } from "../run-history/services/agent-org-run-history-catalog-service.js";
@@ -31,9 +32,9 @@ export type RestartResume = Readonly<{
   runsBack: RunsBackAfterRestart;
   /** The node's one waker (autobyteus-959): the account restart wakes through it too. */
   waker: RunWaker;
+  /** The runs as the history has them (autobyteus-959): the account restart looks for stopped runs among them. */
+  history: RootHistory;
 }>;
-
-type HistoryRow = Readonly<{ terminatedAt?: string | null; archivedAt?: string | null }> | null;
 
 /**
  * Restart resume around the process's runs (autobyteus-285, autobyteus-448): the recorder of this session's live list,
@@ -43,7 +44,7 @@ type HistoryRow = Readonly<{ terminatedAt?: string | null; archivedAt?: string |
  * application's run out by asking `RunningAgents` (autobyteus-80). Runs are woken only through their roots; the
  * resumer delivers through the reminder service.
  * Also the running runs (autobyteus-638): the restorer is built first, then the recorder, which asks it for the runs it
- * has taken and not handled yet (`pending`); both use the same `rootHistory`.
+ * has taken and not handled yet (`pending`); both ask the same `RootHistory`.
  * `runsBack` decides when the two bring their runs back: those in a file share wait for it (autobyteus-834).
  */
 export const composeRestartResume = (input: Readonly<{
@@ -53,7 +54,9 @@ export const composeRestartResume = (input: Readonly<{
   tree: Pick<DelegationIndex, "parentOf">;
   /** DS-15: a run whose Task is closed is not resumed (as base fenced its input). */
   closedTasks: Pick<ClosedTaskEntryFence, "refusal">;
-  orgHistory: Pick<AgentOrgRunHistoryCatalogService, "getCatalogRow">;
+  orgHistory: Pick<AgentOrgRunHistoryCatalogService, "listCatalogRows" | "getCatalogRow">;
+  /** The Org containers: which units a present Org has. */
+  containers: Pick<OrgContainerPort, "placementsOf">;
   /** The pending restart reminders, created early for the notice slot (build-studio-server). */
   reminders: RestartReminderService;
   /** autobyteus-638: which agents run, in which live root (the process `RunningAgents`). */
@@ -65,14 +68,11 @@ export const composeRestartResume = (input: Readonly<{
 }>): RestartResume => {
   const recordPath = busyRunRecordPath(input.appDataDir);
   const liveRuns = AgentRunManager.getInstance();
-  const rootHistory = async (root: RootExecutionIdentity): Promise<RootHistoryState> => {
-    const row: HistoryRow = root.rootSubjectKind === "agent" ? await getAgentRunHistoryCatalogService().getCatalogRow(root.rootRunId)
-      : root.rootSubjectKind === "agent_team" ? await getTeamRunHistoryCatalogService().getCatalogRow(root.rootRunId)
-        : await input.orgHistory.getCatalogRow(root.rootRunId);
-    if (!row) return "gone";
-    if (row.terminatedAt) return "terminated";
-    return row.archivedAt ? "archived" : "present";
-  };
+  const history = new RootHistory({
+    agents: getAgentRunHistoryCatalogService, teams: getTeamRunHistoryCatalogService,
+    orgs: input.orgHistory, containers: input.containers,
+  });
+  const rootHistory = history.stateOf.bind(history);
   const runningRunPath = runningRunRecordPath(input.appDataDir);
   const restorer = new RunningRunRestorer({ recordPath: runningRunPath, rootHistory, runFiles: input.runFiles, running: input.running,
     rootResolver: input.rootResolver });
@@ -85,6 +85,7 @@ export const composeRestartResume = (input: Readonly<{
     recorder: new BusyRunRecorder({ liveRuns, roots: getActiveCollaborationRootDirectory(), running: input.running, recordPath, version: readReleaseIdentity }),
     resumer,
     waker,
+    history,
     runsBack: new RunsBackAfterRestart({ foldersOf: (root) => input.runFiles.foldersOf(root), availability: input.availability, resumer, restorer }),
   });
 };
