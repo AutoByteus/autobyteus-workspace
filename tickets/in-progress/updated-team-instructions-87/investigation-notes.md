@@ -7,9 +7,10 @@
 - Repository mode: Git; branch `fix/autobyteus-87-updated-team-instructions`
 - Base: `origin/personal` at `a7fef927d4`; finalization target `origin/personal`
 - Bootstrap result: done; dependencies installed, server built
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-004
 - Authorities read (requirements gate, 2026-12-26): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; repository `AGENTS.md`, `DESIGN.md`, `TESTING.md` (to the application sections)
-- Investigation status: complete for the requirements; architecture investigation not started
+- Authorities read (design gate, 2026-12-26): `references/design-principles.md`, repository `DESIGN.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` sections 1 to 3
+- Investigation status: complete; architecture findings are in the evidence table of `design-spec.md` and below
 
 ## Initial Request And Clarifications
 
@@ -37,7 +38,7 @@ Server paths are under `autobyteus-server-ts/src`.
 | Grok Build (`_meta.rules` counts at `session/new` only), Antigravity (`agy-agent-run-backend-factory.ts`: "Restore retains the immutable main-agent text") | Keep the first ones: FU-001 |
 | `docs/design/collaboration_model.md` §2.1, `docs/modules/agent_team_execution.md` "Membership Follows The Definition", `docs/modules/prompt_engineering.md` | Document today's rules: application runs keep their members; running sessions are not refreshed |
 | `tickets/done/collaboration-prompt-wording` DEC-017 | The founder chose: a continued conversation follows the agent's latest instructions |
-| autobyteus-98, branch `codex/autobyteus-98-configure-switches-running` at `93c22fc4a9` | Requirements only so far. Same recommended rule: a working agent finishes first, then switches. Same start and stop paths |
+| autobyteus-98, branch `codex/autobyteus-98-configure-switches-running` at `93c22fc4a9`, read again at `462e126f58` | First requirements only; now in implementation. It builds on autobyteus-97. Overlap: `design-spec.md`, Risks |
 
 ## Reproduction
 
@@ -63,7 +64,7 @@ Run: `env -i PATH="$PATH" HOME=<temp folder> TMPDIR=<temp folder> node probes/up
 
 ## Persisted Data And State Facts
 
-- The team run's tree (`team_run_execution_tree.json`) and the application's binding (`__autobyteus_run_bindings`, `…_members`) both hold the members. Both have writers for a changed member list or a whole record; no new field is known to be needed.
+- The team run's tree (`team_run_execution_tree.json`) and the application's binding (`__autobyteus_run_bindings`, `…_members`) both hold the members. Both have writers for a changed member list or a whole record; the architecture phase found one more need: a removed member's run must stay the binding's (`design-spec.md`, Data Contract).
 
 ## Supplemental Artifact Inventory
 
@@ -71,9 +72,15 @@ Run: `env -i PATH="$PATH" HOME=<temp folder> TMPDIR=<temp folder> node probes/up
 | --- | --- | --- | --- |
 | `probes/updated-instructions.mjs` | Solution Designer | Reproduction; start for the built-server test | Current |
 | `evidence/before/result.json` | Solution Designer | Its result at the base | Current |
-| `follow-ups.md` | All roles | FU-001 | Current |
+| `follow-ups.md` | All roles | FU-001, FU-002 | Current |
 
 ## Notes For Architecture Design
 
 - What an agent's start takes from its definition besides the texts (tools, skills) decides what counts as "changed".
 - The binding's members must be written when the tree's change; the ownership, observer and authorization services read them.
+
+## Architecture Findings (SR-004, at `345c4471a4`)
+
+- By reading, not run: Enter during an install, a removed member's artifacts and computers, Remove of a running application (its agents run on: `prepareParticipants` stops the worker only, and nothing ends the bindings).
+- `ApplicationReentryService.recoverParticipants` keeps an application quarantined that was quarantined before a package change, so a failed stop must not go through its preparation.
+- The definition signal is sent after the transition; a restored run reads the definition itself, so the order does not matter for a stopped application.

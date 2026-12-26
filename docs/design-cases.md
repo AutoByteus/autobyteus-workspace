@@ -982,3 +982,13 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
+
+### Case 80: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+
+Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
+
+- **The design said:** the member context builder keeps each team's instruction, so it is read once; a member's handle builds its context once and uses it at every start.
+- **What it missed:** the definition can change while the server runs, and a member starts more than once in one handle. The builder's copy was never cleared, so an updated application's new conversations got the new agent text and members, and the old team text, until AutoByteus restarted. Clearing it would have left the second copy in the handle.
+- **How it was found:** an application was updated in a running server and an agent did not follow its team's new text.
+- **The fix adopted:** neither holds the text. The handle holds a function and calls it at each start; the definition service, which already holds the current definition, is the only holder.
+- **How to notice it:** for each value given to an object when it is made, ask what else can happen to the object later (a stop and a start) and whether the value may have changed by then. For a cache, ask who clears it, and whether its source was slow at all.

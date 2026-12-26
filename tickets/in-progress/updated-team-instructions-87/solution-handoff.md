@@ -1,0 +1,39 @@
+# Solution Handoff
+
+- Package: updated-team-instructions-87 (autobyteus-87, Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`); requested by `/project_task_manager`
+- Classification: `Architecture Design Complete`; `task_size` **Medium**, `architectural_risk` **High** (installing stops live agents; an optional field on a stored record; the member's start sequence loses a state)
+- Current entry: SR-004. Requirements: Approved, baseline SR-003, by the user, 2026-12-26; unchanged by the design. No behavior-defining supplement
+- Route: independent architecture review (`/architecture_reviewer`), by the handoff rules
+
+## What The User Asked For
+
+After he installs a newer version of an application, or edits a team, its agents work with the new instructions, without a restart of AutoByteus. Installing stops the application with its agents; he starts it again and continues his conversations himself. A conversation's team follows the new version's members with the mechanism the platform already has. "I want to make it as simple."
+
+## The Design In Four Lines
+
+1. A team member's text is read each time it starts; two copies of it are removed.
+2. Installing over a running application runs the existing Stop first; a stop that fails refuses the install.
+3. Application Team runs follow their definition (one condition removed); the run reports its members and the binding stores them.
+4. The "Replace …?" question says, while the application runs, that it and its agents stop.
+
+## Workspace
+
+- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions`
+- Branch: `fix/autobyteus-87-updated-team-instructions`, local commits only; base and finalization target `origin/personal`, merged at `402992cdf6`
+- Ticket folder: `tickets/in-progress/updated-team-instructions-87/`
+- `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` are untracked build output: do not commit
+
+## Constraints
+
+- The repository is public: invented applications and texts only. Test-owned instances; the user's running AutoByteus is not touched.
+- Proof on a built server, replacing the package while stopped and while running, and editing a team (AC-001 to AC-005). Reproduction: `probes/updated-instructions.mjs`.
+- Then: merged to `origin/personal`, an AutoByteus beta released, cleaned up, follow-ups sent.
+
+## Open Risks And Uncertainty
+
+- autobyteus-97 (in review) and autobyteus-98 (in implementation) change neighbouring code: `design-spec.md`, Risks. Check both before merging.
+- By reading only: Enter during an install, a removed member's files and computers. UC-013 (Grok Build, Antigravity) stays as it is (FU-001). Removing a running application is FU-002.
+
+## Expected Next
+
+Architecture review of `design-spec.md` against `requirements-doc.md`. On pass, implementation; findings return to the Solution Designer.

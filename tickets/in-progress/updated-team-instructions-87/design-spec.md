@@ -1,0 +1,418 @@
+# Design Spec
+
+## Solution And Approval Basis
+
+- Current solution revision ID: `SR-004`
+- Approved requirements baseline: `requirements-doc.md`, SR-003, approved by the user, 2026-12-26 (DEC-001, DEC-002; the rest within his direction)
+- Behavior-defining supplements: `None`
+- User approval of the design: `Not required`
+- Design status: `Ready`
+- Investigation notes: `investigation-notes.md`
+- Authorities read, 2026-12-26: `references/design-principles.md`; repository `DESIGN.md`; `autobyteus-server-ts/docs/design/data_migration_guideline.md` sections 1 to 3; `references/design-examples.md` example 4 (heading list)
+- Conflicts with project principles: `None`
+
+Server paths are under `autobyteus-server-ts/src/`. `orch/` = `application-orchestration/`.
+
+## Current-State Read
+
+- **Instructions.** `MemberExecutionContextBuilder` keeps each team's text in `summaryCache` for the life of the process. A team member's context, its text included, is built once per member handle (`FlatTeamAgentExecutionHandle.createHandle`), and `ConfiguredAgentExecutionHandle.buildAgentRunConfig` passes that same context at every start. The agent's own text is read at every start. A single agent already builds its context at each start (`standalone-run-agent-handle.ts:91`).
+- **Install.** File replace, Update, Reinstall and Reload all go through `ApplicationPackageCommandService` to `ApplicationCatalogTransitionService.runPackageTransition`. It stops the application's worker only (`ApplicationReentryService.prepareParticipants`). Everything that can be checked beforehand (download, unpack, validation) is done before it. The return to service already honours the user's stop mark.
+- **Stop.** `ApplicationRunControlService.stop` marks the application, holds its events, ends each open binding, removes its computers and stops the worker. It never rejects: a failure is `lastFailure`. Stop and Enter of one application run one after the other.
+- **Members.** A Team run follows its definition live and at its restore. `followsTeamDefinition` leaves out application runs by one condition; nothing else in the mechanism does. The application's binding has its own copy of the members, written at launch only.
+
+## Task Size And Architectural Risk (Mandatory)
+
+- Task size: `Medium`
+- Size rationale: about 14 server files and 3 web files, all inside existing owners; no new file, service or endpoint.
+- Architectural risk: `High`
+- Risk rationale: installing now stops live agents; a stored record gets an optional field and is rewritten when members change; the member handle's start sequence loses a state.
+- Escalation trigger: any need for a new stored record, a change of an `@autobyteus/application-*` package, or a second way to stop an application.
+
+## Architecture Investigation Evidence
+
+`Read` at `345c4471a4`, except the reproduction.
+
+| Source | Observation | Design Decision Supported | Remaining Uncertainty |
+| --- | --- | --- | --- |
+| `probes/updated-instructions.mjs`, `evidence/before/result.json` | Every reported case, on a built server | The start for the built-server test | — |
+| `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` 430–485, 219, 293 | The inner handle already treats "configuration is being prepared" as not stopped, not releasable yet, and checks for a closed root afterwards | The context can be built there; the outer `construction` state is then never pending | — |
+| `orch/services/application-run-control-service.ts`; `application-engine-launcher.ts` `ensureReady`, `stop` | Stop is idempotent; a stop waits for a start under way; an app being replaced refuses host calls (`REENTERING`) | Stop first, then today's transition | — |
+| `orch/services/running-applications-feed.ts` `STATE_OF` | What "running" means to the windows: starting, ready or stopping | One meaning for the node and the question | — |
+| `orch/services/application-reentry-service.ts` `quarantineParticipants`; `recoverParticipants` | A failed preparation quarantines the application, and a later install does not lift that | The stop is done before the preparation: its failure refuses the install and leaves the application as Stop leaves it | — |
+| `application-package-command-service.ts` `installStaged` | The new package is validated before the transition | A broken package is refused with nothing stopped | — |
+| Readers of a binding's members and run lookups (searched) | Address → run: `application-agent-target-authorization-service.ts`, `application-agent-conversation-service.ts`, `postRunInputInternal`. Run → binding: `requireBindingForRun`, `resolveBoundMemberMemoryDir`, `listRunPublishedArtifacts`, `application-run-ownership-service.ts`, the lookup table (rebuilt from the binding records at each recovery), computers' owners through it | A removed member's run must stay the binding's, or its artifacts answer "is not bound", its ownership check throws and its computers lose their owner | — |
+| `run-history/services/team-run-execution-tree-location-service.ts` `listInTree` | Locates former members too | A former member's artifacts are found | — |
+| `domain/application-run-binding-record-codec.ts` | Reads a record without the new field | No migration | — |
+| `agent-team-execution/services/team-flat-execution-callbacks.ts` | A new member of an application's run gets the application context like the others | Its application tools work | Proved by the built-server test |
+| autobyteus-97 and -98 (branches, not merged) | See Risks | Where this change is placed at the merge | — |
+
+## Intended Change
+
+An agent of a team reads the team's text whenever it starts. Installing over a running application first runs the existing Stop. An application's Team run follows its definition like any other, and the binding is told its members by the run's existing lifecycle report.
+
+## Change Scope (Mandatory)
+
+- In scope: UC-001 to UC-006, UC-009, UC-011. Areas: the member handle and its context; the membership planner's scope rule; the team run's lifecycle report; the application's binding record and its readers; the package transition; one question in the window; docs.
+- Derived consumers of the binding's members: `toPublicApplicationAgentBinding` (shows `members` only), the lookup table (members and former members), `__autobyteus_run_binding_members` (members), the readers in the evidence table. Of `ObservedRunLifecycleEvent`: `ApplicationRunObserverService` only.
+- Deliberately left alone: **Remove** (FU-002); `reloadAndReenter`, which repairs one quarantined application; `followsOrgDefinition` (an application cannot start an Org); the Update, Reinstall and Reload buttons, which ask nothing today; the `@autobyteus/application-*` packages.
+- Follow-ups: FU-001, FU-002
+
+## Terminology
+
+`Former member` and `Follows its definition` as in `GLOSSARY.md`; the second entry changes (application runs follow).
+
+## Use Cases And Production Paths (Mandatory)
+
+| UC ID | Status | Current Path | Target Path | Spine IDs |
+| --- | --- | --- | --- | --- |
+| UC-001 | Changed | New run → cached team text | New run → member's start reads the text | DS-001 |
+| UC-002 | Changed | Reopen → restore, no following → cached text | Reopen → restore follows the definition → binding's members → start reads the text | DS-003, DS-001 |
+| UC-003, UC-004 | Changed | Install → worker stopped, agents run on | Install → Stop → install → stays stopped; Enter; UC-002 or UC-001 | DS-002 |
+| UC-005 | Changed | Members unchanged | As UC-002; live, when a team that an application shares with the user is edited | DS-003 |
+| UC-006 | Changed | Cached text | Start reads the text; also for a member stopped alone | DS-001 |
+| UC-007 | Passing through | The open conversation keeps its text | Same: the text is read at a start only | DS-001 |
+| UC-008 | Passing through | Own runs keep members, warned once | The same rule, now for application runs | DS-003 |
+| UC-009 | Changed | As UC-001 to 005 | The same; a returning member keeps its run | DS-003 |
+| UC-010, UC-012 | Passing through | — | Not running, or another application: no Stop | DS-002 |
+| UC-011 | Changed | Rolled back, the old version runs on | Stop fails → refused. Install fails after it → rolled back, still stopped | DS-002 |
+| UC-013 | Passing through | — | Unchanged (FU-001) | DS-001 |
+
+## Relevant Supplemental Task Artifacts
+
+| Artifact Path | Purpose | Related IDs | Relationship | Status |
+| --- | --- | --- | --- | --- |
+| `probes/updated-instructions.mjs` | Reproduction | AC-001, 002, 004, 005 | Implementation turns it green | Current |
+
+## Task Design Health Assessment (Mandatory)
+
+- Change posture: `Bug Fix` (instructions) and `Behavior Change` (install, members)
+- Current design issue found: `Yes`: a second, never updated copy of the team's text, and a value read once for something that starts many times
+- Structural triggers: *second holder of a fact*: fires for the team's text; both copies go. The binding's members are also a copy of the tree's: it is kept, because the application reads its bindings without the run being loaded, and gets one writer after launch. *Duplicated logic*: `collectBindingRunIds` exists three times and would be changed three times; it becomes one function
+- Deliberate deviations: `None`
+- Root cause classification: `Missing Invariant` ("what an agent is told is read when it starts")
+- Refactor needed now: `Yes`, limited: the member handle's `construction` state, and the one function above
+- Evidence and response: evidence table; DS-001, DS-003
+- Rejected: **clearing the cache on the definition signal.** The definition service already answers the current definition from memory; the cache saves nothing, and a member restarted in an open team would keep its old text.
+- Rejected: **the binding's readers ask the team run's tree.** Each needs the run loaded or its file read; more code and a slower path for the same answer.
+- Intentional deferrals: Remove (FU-002)
+
+## Data Contract (Mandatory)
+
+- Contract location: this section
+- Shown to the user: in the message that reports this design; no answer needed
+
+| Record / Message | Stored Where, Or Boundary | Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- | --- | --- |
+| `ApplicationAgentBindingRecord` (existing) | Application's `platform.sqlite`, `__autobyteus_run_bindings.summary_json` | `runtime.members` (existing; `TEAM_RUN`) | The run's **current** members; until now, those at launch | Launch service, then the run observer | Address → run readers; public binding |
+| | | `runtime.formerMemberRunIds?: string[]` (new; `TEAM_RUN`) | Runs of members the definition removed: still this binding's runs. Absent: none | Run observer | `bindingRunIds` |
+| `ObservedRunLifecycleEvent` (existing) | In process | `phase: "MEMBERS"` (new) with `members: {memberAddress, agentRunId}[]` and `formerMemberRunIds: string[]` | The Team run's members now. Sent before `ATTACHED`, and after every membership change | `TeamRunService.observeTeamRunLifecycle` | Run observer |
+
+- The event becomes a union, so the two fields exist on `MEMBERS` and nowhere else.
+- Identities: the binding ID and team run ID never change. A member is its address; a former member is its run ID, as its address may be taken by another.
+- Invariants: `members` and `formerMemberRunIds` name different runs (checked by the codec). `formerMemberRunIds` is written only when not empty. It is not in the public binding.
+- Lifecycle: written when the run is observed and its members differ from the stored ones; a returning member moves back. Status is never touched by it.
+
+```json
+// after a version without /checker and with /editor
+{ "runtime": { "subject": "TEAM_RUN", "teamRunId": "team_1", "definitionId": "…",
+    "members": [ { "memberAddress": "/writer", "displayName": "writer", "agentRunId": "run_w" },
+                 { "memberAddress": "/editor", "displayName": "editor", "agentRunId": "run_e" } ],
+    "formerMemberRunIds": [ "run_c" ] } }
+```
+
+### Data Contract Validation
+
+| UC ID | Flow Step | Reads | Writes | Served? |
+| --- | --- | --- | --- | --- |
+| UC-002, UC-005 | Reopen: restored tree's members | Tree | Members, former runs, lookups, then ATTACHED | Yes |
+| UC-005 | The application writes to `/editor`, to `/checker` | `members` | — | Yes: reached; refused `INVALID_TARGET` |
+| UC-005 | It reads a file `/checker` published | `bindingRunIds`; tree for the folder | — | Yes |
+| UC-009 | `/checker` returns | Tree (same run) | Back in `members`, out of the former runs | Yes |
+| UC-005 | The server restarts | Lookups rebuilt from `bindingRunIds` | — | Yes |
+| UC-008 | Unusable definition | Tree unchanged | Nothing | Yes |
+
+- Checks against real data: `None needed`: records without the field are today's records, read by today's codec.
+
+## Persisted Data / State Transition Decision
+
+- Subject: the binding record in each application's `platform.sqlite`; one row per conversation. The Team run's tree is unchanged in shape; `formerMembers` in an application's tree is new in value only.
+- Decision: `Directly Usable — No Migration`
+- Rationale: an optional field whose absence has a true meaning. Old bindings take their members when they are next observed. An older AutoByteus ignores the field, and reads the former runs as not bound.
+- Checklist of the guideline: 1 need: none; 2 availability: a binding that cannot be read behaves as today; 3 to 8: no migration; 9 evidence: codec test without and with the field; 10 lessons: section 3, compatible changes.
+
+## Data-Flow Spine Inventory
+
+| Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-001 | Primary End-to-End | UC-001, 002, 006, 007 | - | A member's start | The runtime gets the current texts | `ConfiguredAgentExecutionHandle` | The fault |
+| DS-002 | Primary End-to-End | UC-003, 004, 010 to 012 | - | Install, Update, Reinstall, Reload | New version in place, application stopped | `ApplicationCatalogTransitionService` | DEC-002 |
+| DS-003 | Return-Event | UC-002, 005, 008, 009 | A Team run's restore, or a definition change | The run's committed members | The binding and its lookups | `ApplicationRunObserverService` | DEC-001, REQ-005 |
+
+**Area:** the files in the mapping below.
+
+## Primary Execution Spine(s)
+
+- **DS-001:** `input or start → FlatTeamAgentExecutionHandle → ConfiguredAgentExecutionHandle.buildAgentRunConfig → buildMemberExecutionContext callback → MemberExecutionContextBuilder.build → AgentTeamDefinitionService.getDefinitionById → AgentRunConfig → runtime`
+- **DS-002:** `ApplicationPackageCommandService (checked, staged package) → ApplicationCatalogTransitionService → ApplicationRunControlService.stopBeforeReplacement (each application of the package) → ApplicationReentryService.prepareParticipants → swap → commit → recoverParticipants (stop mark kept) → window: page closes by the running feed`
+
+## Return Or Event Spine(s)
+
+- **DS-003:** `AgentTeamRunManager.restoreTeamRun (followStored) or TeamDefinitionChangeListener → TeamMembershipPlanner → committed tree → TeamRunService.observeTeamRunLifecycle: MEMBERS → ApplicationRunObserverService → ApplicationRunBindingStore.persistBinding → ApplicationRunLookupStore.replaceBindingLookups`
+
+## Bounded Local / Internal Spines
+
+`N/A`: no loop or state machine is added.
+
+## Spine Narratives (Mandatory)
+
+| Spine ID | Short Narrative | Main Nodes | Governing Owner | Key Off-Spine Concerns |
+| --- | --- | --- | --- | --- |
+| DS-001 | The member's handle gives the inner handle a function instead of a finished context. The inner handle calls it each time it prepares a start, so team text and handoff wiring are those of that moment. While it waits it counts as preparing, as it does today for the workspace. A failure is a failed start, told as one. | Handles, context builder, definition service | Inner handle | — |
+| DS-002 | For `update` and `reload`, before anything is prepared, each application of the package that is running is stopped as by the user. The first failed stop rejects the install with its reason: nothing is replaced, and the application is as Stop leaves it (Stop again repeats). Then today's transition. The mark keeps the application stopped through the commit and through a rollback. | Command service, transition, run control, reentry | Transition | Serialization per application in run control |
+| DS-003 | A restore follows the definition before the run is observed, so the first report already names the new members. The observer stores them and then handles `ATTACHED`; a reopen resolves only after both. A live change is reported the same way. | Planner, team run service, observer | Observer (the binding's one writer while a run is open) | Lookups follow the record |
+
+## Spine Actors / Main-Line Nodes
+
+As named in the chains above.
+
+## Ownership Map
+
+```text
+ConfiguredAgentExecutionHandle (agent-collaboration/execution/backends/; existing, modified)
+- Decides: when a member starts, and with which configuration
+- Now: holds one finished member context. After: holds `buildMemberExecutionContext`, calls it in buildAgentRunConfig,
+  and checks there that the context names this member
+- Does not own: what the context says (MemberExecutionContextBuilder)
+
+FlatTeamAgentExecutionHandle (agent-team-execution/local/; existing, modified)
+- Creates: the inner handle, now synchronously, when first needed. After: no `construction` promise
+- Keeps: `activationFence` for a member without an inner handle
+
+MemberExecutionContextBuilder (agent-team-execution/services/member-team-context-builder.ts; existing, modified)
+- After: reads the team's text in each build; holds no text
+
+TeamMembershipPlanner (agent-team-execution/membership/; existing, modified)
+- Decides: which runs follow. After: every one but a copy of a configured placement
+
+TeamRunService.observeTeamRunLifecycle (existing, modified)
+- Publishes: the run's lifecycle. After: also its members, from the tree
+
+ApplicationRunObserverService (orch/services/; existing, modified)
+- Holds or writes: the binding while its run is observed. After: also its members and former runs
+- Does not own: who is a member (the Team run's tree)
+
+ApplicationRunControlService (orch/services/; existing, modified)
+- Decides: Enter and Stop, the stop mark. After: also `stopBeforeReplacement`
+- Does not own: when a package is replaced (the transition)
+
+ApplicationCatalogTransitionService (orch/services/; existing, modified)
+- Decides: the order of a package change. After: starts with the stop for `update` and `reload`
+```
+
+## Thin Entry Facades / Public Wrappers
+
+`N/A`: none added.
+
+## Off-Spine Concerns Around The Spine
+
+| Concern | Spine | Serves | Responsibility | Why It Exists | Risk If On Main Line |
+| --- | --- | --- | --- | --- | --- |
+| `bindingRunIds(record)` in `orch/domain/models.ts` | DS-003 | Observer, launch, recovery, ownership, host | Every run that is the binding's: its own, members, former members | Three copies today, two more readers | A reader forgets the former members |
+
+## Existing Capability / Subsystem Reuse Check
+
+| Need | Search Terms | Places | Existing Holder | Decision | If New, Why |
+| --- | --- | --- | --- | --- | --- |
+| Stop an application with its agents | `endRunBinding`, `stopMarks` | Server | `ApplicationRunControlService.stop` | Reuse | — |
+| "Is running" | `RunningApplicationState`, `getStatus` | Server, web | `STATE_OF` in the running feed; `runningApplicationsStore.isRunning` | Reuse: the map is read through one exported function | — |
+| Following members, notices, former members | `followStored`, `formerMembers` | Server | `agent-team-execution/membership/` | Reuse | — |
+| Telling the application platform of a run's change | `ObservedRunLifecycleEvent` | Server | Team lifecycle report | Extend by one phase | — |
+
+## Main Domain Subject Naming Check
+
+| Subject | Name | Natural? | Same Everywhere? | Drift Risk | Action |
+| --- | --- | --- | --- | --- | --- |
+| Removed member's runs | `formerMemberRunIds` | Yes | Yes (`formerMembers` in the tree) | Low | — |
+| Stop before an install | `stopBeforeReplacement` | Yes | Yes ("Replace" in the window and docs) | Low | — |
+
+## Ownership Overlap Check (Mandatory)
+
+| Pass | Item | Owners | Verdict | Reason | What Changes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | The team's text | Definition service; `summaryCache`; the handle's context | One owner | Definition service | Both copies removed |
+| 1 | A run's members | Team run's tree; the binding | Separate owners | The tree decides; the binding is the application's stored view, read without the run. A change to what a member's binding entry shows touches the binding only | One writer, fed by the tree |
+| 1 | Runs of a binding | Three `collect…RunIds`, two inline checks | One owner | `bindingRunIds` | Copies removed |
+| 1 | "Running" | Feed's `STATE_OF`; a new check in run control | One owner | The feed's function | Run control calls it, and adds "has open conversations" for its own question |
+| 2 | All above | — | Nothing new | — | — |
+
+## Ownership Boundaries
+
+The transition never writes the stop mark or ends a run itself. The observer never reads the tree. The team run service knows nothing of bindings.
+
+## Boundary Encapsulation Map
+
+| Boundary | Encapsulates | Callers | Forbidden Bypass | If Too Thin |
+| --- | --- | --- | --- | --- |
+| `ApplicationRunControlService` | Stop marks, order of a stop | Gateway, transition | The transition calling `endRunBinding`, the launcher or the marks | — |
+| `ApplicationRunObserverService` | Binding writes while observed | Launch, recovery, continuation | The team run service or listener writing the binding | — |
+
+## Dependency Rules
+
+| From | To | Used By | Allowed / Forbidden |
+| --- | --- | --- | --- |
+| `application-catalog-transition-service.ts` | `application-run-control-service.ts` (type) | DS-002 | Allowed; given by `build-application-platform-runtime.ts` |
+| `application-run-control-service.ts` | `running-applications-feed.ts` (`runningStateOf`) | DS-002 | Allowed; the feed does not import run control |
+| `agent-team-execution/**` | `application-orchestration/**` | — | Forbidden (as today) |
+
+| Contract | Owner | Imported By | Spine |
+| --- | --- | --- | --- |
+| `ObservedRunLifecycleEvent` | `runtime-management/domain/observed-run-lifecycle-event.ts` | Team run service, observer, gateway | DS-003 |
+
+Collaborators are constructor arguments. Process-wide bindings added: `None`.
+
+## Interface Boundary Mapping
+
+| Interface | Subject | Responsibility | Identity | Notes |
+| --- | --- | --- | --- | --- |
+| `ConfiguredAgentExecutionHandle` option `buildMemberExecutionContext(): Promise<MemberExecutionContext>` | One member | Its context now | — | Replaces `memberExecutionContext`; the name of the existing callback |
+| `ApplicationRunControlService.stopBeforeReplacement(applicationId): Promise<void>` | One application | Stops it if it runs, or rejects with Stop's `lastFailure` | Application ID | In the application's queue. Runs: `runningStateOf(status)` is set, or it has a nonterminal binding. Else nothing, no mark |
+| `runningStateOf(status)` | Engine status | The feed's state, or `null` | — | Today's `STATE_OF` |
+
+## Interface Boundary Check
+
+| Interface | Singular? | Identity Explicit? | Selector Risk | Action |
+| --- | --- | --- | --- | --- |
+| All above | Yes | Yes | Low | — |
+
+## Subsystem / Capability-Area Allocation
+
+| Area | Concerns | Spines | Decision |
+| --- | --- | --- | --- |
+| Agent collaboration, team execution | Fresh context; who follows; members report | DS-001, DS-003 | Extend |
+| Application orchestration | Stop before a replacement; binding's members | DS-002, DS-003 | Extend |
+| Web, Applications page | The question's sentence | DS-002 | Extend |
+
+## Draft File Responsibility Mapping, Final File Responsibility Mapping
+
+Same as the target mapping below; no file is added.
+
+## Reusable Owned Structures Check, Shared Structure Tightness Check
+
+| Structure | File | Why Shared | Redundant? | Must Not Become |
+| --- | --- | --- | --- | --- |
+| `bindingRunIds` | `orch/domain/models.ts` | Five readers of one rule | No | A lookup of anything else |
+
+## Applied Patterns
+
+`None`.
+
+## Target Subsystem / Folder / File Mapping
+
+| Path | Change | Responsibility After | Must Not Contain | Replaced By |
+| --- | --- | --- | --- | --- |
+| `agent-team-execution/services/member-team-context-builder.ts` | Modify | Reads the text at each build | `summaryCache`, `resolveSummary` | `getDefinitionById` |
+| `agent-team-execution/local/flat-team-agent-execution-handle.ts` | Modify | Passes the callback; creates the inner handle synchronously | `construction` | The inner handle's preparing state |
+| `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` | Modify | Builds the context at each start; the identity check moves there | A stored context | — |
+| `agent-team-execution/membership/team-membership-planner.ts` | Modify | Follows unless a copied placement; comment | The application condition | — |
+| `agent-team-execution/services/team-run-service.ts` | Modify | `MEMBERS` before `ATTACHED` and on the `MEMBERSHIP` event | Bindings | — |
+| `runtime-management/domain/observed-run-lifecycle-event.ts` | Modify | Union with `MEMBERS` | — | — |
+| `orch/domain/models.ts`, `orch/domain/application-run-binding-record-codec.ts` | Modify | The field, `bindingRunIds`; decode and check it | The field in the public binding | — |
+| `orch/services/application-run-observer-service.ts` | Modify | Stores the reported members | `collectBindingRunIds` | `bindingRunIds` |
+| `orch/services/application-run-binding-launch-service.ts`, `application-orchestration-recovery-service.ts` | Modify | — | Their copies | `bindingRunIds` |
+| `orch/services/application-run-ownership-service.ts`, `application-orchestration-host-service.ts` | Modify | "Is this run the binding's" by `bindingRunIds`; a bound run other than the binding's own is a member's, present or former, for its folder and artifacts | Checks over `members` for a run ID | `bindingRunIds` |
+| `orch/services/application-run-control-service.ts` | Modify | `stopBeforeReplacement` | — | — |
+| `orch/services/running-applications-feed.ts` | Modify | Exports `runningStateOf` | — | — |
+| `orch/services/application-catalog-transition-service.ts`, `application-platform/runtime/build-application-platform-runtime.ts` | Modify | The stop first, for `update` and `reload` | — | — |
+| `orch/services/application-reentry-service.ts`, `agent-team-execution/membership/*` (others), `application-package-command-service.ts` | Keep | — | — | — |
+| `autobyteus-web/components/applications/ApplicationInstallDialog.vue`, `localization/messages/{en,zh-CN}/applicationsPage.ts` | Modify | The sentence, while an application of that package is running | A stop of its own | — |
+
+Docs, in the same change: `docs/design/collaboration_model.md` §2.1; `docs/modules/agent_team_execution.md` (Membership Follows The Definition, Restore And Persistence); `applications.md` (package lifecycle; Running, Stopping); `application_orchestration.md` (reentry, binding and lookup); `application_listing.md` (file replace, Update, Reinstall); `prompt_engineering.md` (when texts are read); all in `autobyteus-server-ts`; `GLOSSARY.md` (Follows its definition, Former member); `docs/design-cases.md` (Case 80, written with this design); `docs/custom-application-development.md` (a binding's `members` are the current ones; an install stops the application).
+
+## Folder Boundary Check
+
+`N/A`: no folder changes.
+
+## Derived Layering
+
+`N/A`.
+
+## Legacy Removal Policy (Mandatory)
+
+- Obsolete in this scope: the plan below
+- Compatibility wrappers, dual paths or fallbacks kept: `None`
+
+## Removal / Decommission Plan (Mandatory)
+
+| Item | Why Unnecessary | Replaced By | Notes |
+| --- | --- | --- | --- |
+| `summaryCache`, `resolveSummary` | The fault | A read per build | — |
+| `memberExecutionContext` option of the inner handle | Fixed at creation | `buildMemberExecutionContext` | Its tests give a function |
+| `construction` in the member handle, its waits, "Member context construction is pending" and "construction cancelled" | Dead after the change: creation is synchronous | The inner handle's preparing state and closed-root check | `getHandle` still waits for `activationFence` |
+| `tree.applicationBinding === null` in `followsTeamDefinition` | DEC-001 | — | Two unit tests state the old rule |
+| Three `collect…RunIds` | One rule | `bindingRunIds` | — |
+
+## Backward-Compatibility Rejection Log (Mandatory)
+
+| Candidate | Why Considered | Decision | Clean-Cut Replacement |
+| --- | --- | --- | --- |
+| A setting for applications that rely on fixed members | The old rule was documented | Rejected | One rule for every team; no application's code needs to change |
+| Keeping removed members in `members` | Their files stay readable | Rejected | `formerMemberRunIds`; an application would write to a member that is gone |
+
+## Concrete Examples / Shape Guidance
+
+```ts
+// application-run-control-service.ts
+stopBeforeReplacement(applicationId: string): Promise<void> {
+  return this.serialized(applicationId, async () => {
+    const open = await this.dependencies.bindingStore.listNonterminalBindings(applicationId);
+    if (!runningStateOf(this.dependencies.controller.getStatus(applicationId)) && open.length === 0) return;
+    const status = await this.stopNow(applicationId);          // the body of today's stop()
+    if (status.lastFailure) throw new Error(`… could not be stopped, so it was not replaced: ${status.lastFailure}`);
+  });
+}
+```
+
+| Topic | Good | Avoided | Why |
+| --- | --- | --- | --- |
+| Where the stop is | Before `prepareParticipants` | Inside it | A failed preparation quarantines the application |
+| The members report | Its own phase, before `ATTACHED` | Members inside `ATTACHED` | A live change has no `ATTACHED`; one handler serves both |
+
+The window's sentence, after the present text, only while running. English: "It is running. Replacing it stops it and its agents. It starts again the next time you enter it." Chinese: "它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。"
+
+## Change / Refactor Sequence
+
+1. DS-001 with its removals. 2. `bindingRunIds` and the field. 3. `MEMBERS`, the observer, the planner's rule. 4. The stop, the sentence. 5. Docs. Each step leaves a working state.
+
+## Key Tradeoffs
+
+- **A new member's model in an existing conversation** is its agent's own default, else the team run's, both checked: the platform's rule for every team. What Configure has saved for that member counts for new conversations. Giving it to old ones is autobyteus-98's subject.
+- **An application whose program is off but which still has open conversations** (after a restart of AutoByteus) counts as running here, because its agents hold old texts. The question does not mention it then: the window's list has no such application.
+- **A second application in the package that cannot be stopped** leaves the first one stopped. He enters it as usual.
+
+## Risks
+
+- **autobyteus-97** (in review) moves the team's lifecycle report to `agent-team-execution/services/team-run-lifecycle-observer.ts`, builds every event in `runtime-management/domain/observed-run-lifecycle.ts`, and changes the ownership service. Whoever merges second puts `MEMBERS` there. Check that a repeated `ATTACHED` after `FAILED` keeps the stored members.
+- **autobyteus-98** (in implementation) stores waiting switches by binding and member address, and changes the binding store and the continuation service. At the merge check: a waiting switch of a member that left is dropped or never applied, and one saved for an address whose agent changed does not reach the new agent unseen. It takes a quiet member's stop as "used from its next message", which DS-001 serves.
+- An application that stored a member's address and no longer has it gets the existing refusal.
+
+## Design Walk (Mandatory)
+
+| Walk | Result | What Failed And What Changed |
+| --- | --- | --- |
+| UC-001, UC-006, a member stopped alone | Pass | — |
+| UC-002, UC-005 | Fixed | A removed member's files, computers and ownership check would have failed: `formerMemberRunIds` |
+| UC-003, UC-004, Enter pressed during the install | Pass | Enter waits for the stop. If it then starts the old program, the transition stops it, and no agent can start (`REENTERING`). He has entered it, so it is no longer marked stopped |
+| UC-007 | Pass | The text is read at a start only |
+| UC-008 | Pass | The planner's refusal; the binding is not written |
+| UC-009 | Pass | Old → new → old: the member returns with its run, out of the former runs |
+| UC-010, UC-012 | Pass | No stop, no mark |
+| UC-011 | Fixed | The stop inside the preparation would have quarantined the application: moved before it |
+| Server restart with open conversations | Pass | Recovery observes, the restore follows, `MEMBERS` updates the binding |
+| Overlap, dependencies, inventory, removals | Pass | — |
+
+## Guidance For Implementation
+
+- Reproduction to start from: `probes/updated-instructions.mjs` (run command in the investigation notes; the built `dist` in the worktree is from before the last merge: build again).
+- Tests: turn the probe into the built-server test beside `tests/e2e/applications/app-pages/application-run-control.e2e.test.ts` (AC-001 to AC-005); integration for AC-006 and AC-007; codec, observer, planner, builder and handle units; component test of the question.
+- `ApplicationExecutionScope` and the gateway pass the event through unchanged.
+- An implementation that needs more than this reports it instead of adding a mechanism: the user asked for the simplest first version.

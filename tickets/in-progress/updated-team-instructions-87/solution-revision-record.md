@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-013, REQ-001 to REQ-007 | Superseded in part by SR-002 |
 | SR-002 | Requirements | The user's answers, 2026-12-26 | N/A | Ready for Approval | Ready for Approval | UC-003, 004, 006, 007, 010 to 012; REQ-001 to 003, 006 | Approved with SR-003 |
 | SR-003 | Requirements | The user's answer on members, 2026-12-26 | N/A | Ready for Approval | Approved | UC-005, REQ-004, REQ-005 | Requirements approved |
+| SR-004 | Design | SR-003 approved | N/A | Approved, no design | Design Ready | UC-001 to UC-013 | Architecture Design Complete, Medium / High |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -34,3 +35,15 @@
 - Current status: requirements Approved (baseline SR-003); design not started
 - Changed: DEC-001 decided (A). Intended behavior as written in SR-002
 - Next action: architecture phase
+
+### SR-004 — First complete design
+
+- Phase and classification: Design, Initial Baseline
+- Trigger: SR-003 approved
+- Current status: requirements Approved (SR-003, unchanged); `design-spec.md` Ready
+- Result: the team's text is read at every start; the package transition runs the existing Stop first; application Team runs follow their definition with the existing mechanism, and the binding stores the members its run reports
+- Intended behavior changed: No
+- Stored data: one optional field on the binding record; no migration
+- Classification: `task_size` Medium, `architectural_risk` High
+- Follow-ups: FU-002 added
+- Next action: as the handoff rules say
