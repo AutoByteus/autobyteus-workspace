@@ -1,0 +1,23 @@
+Check: IMP-03
+Command: pnpm -C autobyteus-server-ts build; vitest run tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts --reporter=verbose
+Commit: afae71d2d9
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+solo round 1: after the refused turn {"status":"FAILED","lastErrorMessage":null}; journal RUN_STARTED, RUN_FAILED
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-1 single agent: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED
+solo round 1: after the next turn ATTACHED, the same journal
+solo round 2: after the refused turn {"status":"FAILED","lastErrorMessage":null}; journal RUN_STARTED, RUN_FAILED, RUN_FAILED
+solo round 2: after the next turn ATTACHED, the same journal
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (AC-0
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-3 team: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC-001
+pair round 1: after the refused turn {"status":"FAILED","lastErrorMessage":"400 The scripted model refuses this turn."}; journal RUN_STARTED, RUN_FAILED
+pair round 1: after the next turn ATTACHED, the same journal
+pair round 2: after the refused turn {"status":"FAILED","lastErrorMessage":"400 The scripted model refuses this turn."}; journal RUN_STARTED, RUN_FAILED, RUN_FAILED
+pair round 2: after the next turn ATTACHED, the same journal
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003) 416m
+TAE-5: RUN_FAILED journalled; while the helper's model call is held the binding reads {"status":"ATTACHED","lastErrorMessage":null}
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is attached
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
