@@ -1,13 +1,43 @@
 # Code Review Report (autobyteus-97)
 
-**Result: `Pass` · 10/10, no open finding.** CR-001 is resolved: a team member whose program dies in a turn, or whose message fails before it was sent, is told again. A paused compaction is told once per pause. A native turn that an internal error ends is now a failed turn, and the agent takes the next message.
+**Latest result (`CRR-003`, API/E2E failure-origin review): API-25 is a defect of the Codex runtime from before this ticket, not of this change. It is follow-up FU-006, and API/E2E records it as out of scope.** The implementation review stays `Pass`, 10/10 (`CRR-002`); no finding is added or reopened.
+
+## API/E2E Failure-Origin Review (`CRR-003`)
+
+- Trigger: `API-REV-001` (`Fail`), case API-25 (first seen as API-13), commit `c0d8643381`; product code unchanged since `5ba1d1b9ba`. Failed outcome: AC-004, alternate "the run's program is gone: the next message starts it".
+- **Reality check, my own answer:** the Codex program of a failed run crashes or is killed for memory, and the person writes again because he sees the failure. UC-004 names this. One coincidence: another process of the app-server's group must be alive at that moment (here the plugin download of the first seconds). Nothing was held or delayed. Passed.
+- **Approved behavior:** yes, but UC-004 promises the restart "as today". What this ticket adds is that the run then counts as attached.
+- **Origin** (log, code and a probe that shows it every time):
+  1. The app-server ends. `CodexAppServerClient.isGone` still says no, because its process group is not empty yet.
+  2. `codex-thread-manager.ts:131` therefore sends `thread/unsubscribe` to a process that has ended. The request throws, and the cleanup stops before the thread is taken out.
+  3. The run still counts as active with its input closed (`observeRuntimeFailure`). Every message is refused before the start that would retry the cleanup (`retryLeftoverCleanup`).
+- **Correction to the case's condition:** it also needs a second run on the same app-server, that is in the same folder (`lease.isShared()`). The probe's node had one: `runtime-host.mjs` starts `ab97-solo` in that folder first, and the log says `shared: true`. The variant with two runs that did not reproduce it had no other process in the group.
+
+  | Runs in the folder | Other process alive | Messages refused | After a Stop |
+  | --- | --- | --- | --- |
+  | 1 | Yes | No, it recovers | — |
+  | 2 | Yes | Yes, both runs | Cleared |
+  | 2 | No | No, both recover | — |
+
+  Evidence: `evidence/code-review/CRR-003-codex-dead-app-server-probe.*`. It proves the runs stay registered; that messages are then refused is API-25's log.
+- **Not this change:** no file under `agent-execution/backends`, `runtime-management/codex` or `agent-execution/input` changes, and the base fails too. 4 of 6 against 2 of 6 is too few runs to show a difference, and no changed code takes part in the cleanup.
+- **Scope:** follow-up, not a prerequisite. The ticket reaches its goal without it: with real Codex, whenever the program starts again, the message is answered, the tool works and the binding is `ATTACHED` with no error (API-13, first run; HEAD nodes 1 and 4 accepted the message). A Stop clears a stuck run. Not urgent: no data loss, no security risk, no red test. If the Solution Designer reads AC-004 as promising more than today's restart, it becomes a prerequisite of its own, not work in this ticket.
+- **Review gap:** none. The path is outside the change, and the failure needs a process state that reading this change does not show.
+- **Classification:** pre-existing problem, unrelated to this change. Recipient: `/api_e2e_engineer`, to record API-25 as out of scope with FU-006 and complete the round.
+
+Asked by API/E2E as well:
+
+- **AC-006, a single agent's failure without text (FU-005): not overruled.** The base does the same, and the reviewed design keeps it on purpose (`design-spec.md`, walk "UC-006, status before its `ERROR`"). Both reporters give the same result for the logged order. The requirements' "with the error text" says more than is true today for a single Claude Code agent; the Solution Designer can correct that wording with FU-005.
+- **The Codex program ends at rest after a failed turn: a team is told, a single agent is not. No finding.** The binding reads `FAILED` in both and nothing is lost. The design tells a team every error that names no turn; the single agent did not work since its last failure, so it is the same failure.
+
+The sections below are the implementation review of `CRR-002`, unchanged.
 
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
 - Upstream documents (this folder): `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md`, `design-spec.md`, `design-review-report.md`, `architecture-review-revision-record.md`, `implementation-handoff.md`, `implementation-revision-record.md`, `follow-ups.md`; supplement `evidence/reproduction.test.ts.txt`
 - Relevant revision IDs: `SR-001` to `SR-005`, `ARCH-REV-001` to `ARCH-REV-004`, `IR-001`, `IR-002`; API/E2E and delivery `N/A`
-- Code Review Revision Record: `code-review-revision-record.md`; current `CRR-002`
+- Code Review Revision Record: `code-review-revision-record.md`; this review `CRR-002`, current `CRR-003`
 - Current Review Round: 2; prior round: 1 (`CRR-001`, `Fail`); latest authoritative round: 2
 - Review Scope: `Full Re-Audit`. Evidence: IR-002 goes beyond CR-001's file. It changes one value in `autobyteus-ts` that reaches every AutoByteus agent, and adds rules to the team reporter. The other source files are the same as in round 1 (`git diff 27a851b1e5..HEAD`), so their checks were confirmed against the new behavior, not repeated line by line.
 - Trigger: `IR-002`, HEAD `13180e40e5` (code `5ba1d1b9ba`), round delta `8d3a31b915..5ba1d1b9ba`, base `a7fef927d4`
@@ -142,7 +172,7 @@ Overall: 10/10.
 
 ## Follow-ups
 
-Follow-ups this review added: None.
+Added by `CRR-003`: FU-006.
 
 ## Classification And Recipient
 
@@ -159,9 +189,8 @@ Follow-ups this review added: None.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (`CRR-003`)
+- Review Decision: implementation review stays `Pass` (`CRR-002`, 10/10); API-25 is pre-existing and out of scope (FU-006)
 - Supported Product Scenario Gate: `Pass`; Material-Premise Gate: `Pass`
-- Score: 10/10; no category below 10
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: run in this review on `13180e40e5`: `application-native-run-failure-reporting`, `team-run-lifecycle-observer` and `application-tools-after-error` (25 passed), the catalog check, `git diff --check`, the trial merge. The other recorded results (IMP-09 to IMP-17) were reused.
+- Notes: the durable tests TAE-6 to TAE-8 are not reviewed yet; that review follows the passed round.

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / `IR-001` | N/A | `Fail`, 9.7 | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review / `IR-002` | `Fail`, 9.7 | `Pass`, 10 | CR-001 (resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review / `API-REV-001` | `Pass`, 10 | Pre-existing, out of scope; `Pass` stands | None (FU-006) |
 
 ## Revision Entries
 
@@ -50,3 +51,23 @@ None.
 - Material score or classification changes: category 1 from 7 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the paused compaction and the internal-error turn have not run on a real node
+
+### CRR-003 — API-25 is an older defect of the Codex cleanup
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review of API-25
+- Triggering role and report: API/E2E engineer, `api-e2e-execution-coverage-report.md`
+- Relevant revision IDs: `SR-005`; `ARCH-REV-004`; `IR-002`; `API-REV-001`; `DR-*` N/A
+- Prior authoritative result: `CRR-002`, `Pass`
+- Current authoritative result: `Pass` stands; the failure comes from a pre-existing problem unrelated to this change
+- What changed and why: the cleanup asks an app-server that has ended to unsubscribe, when another run shares it and a process of its group is still alive. Shown every time with a scripted app-server; a run alone recovers, and a Stop clears a stuck run.
+- Supported product scenario / material-premise basis changes: none; UC-004's restart is "as today"
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none; follow-up FU-006 added
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: how often a real installation meets it is not measured
