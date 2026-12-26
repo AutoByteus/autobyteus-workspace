@@ -1,0 +1,23 @@
+Check: IMP-13
+Command: node tests/e2e/extensions/extensions-page-probe.mjs --extensions-repo=<git archive of autobyteus-extensions> --skip-server-build (first 9fc4543, then d4108b0)
+Commit: 21093dccaa
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 21:11
+
+== log.txt
+Error: voice runtime pin
+result Fail; evidence /tmp/ab784t/probes/extpage-210256/out/evidence.json
+
+== log.txt
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass R5 A voice surface shows the microphone button: Memory search (V5-01)
+Pass R6 View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)
+Pass R7 Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+Pass R8 Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)
+result Pass; evidence /tmp/ab784t/probes/extpage-main-210325/out/evidence.json
