@@ -62,6 +62,7 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
     await waitFor('Studio reset', async () => (await reset(0).innerText()).includes(email + ' · Studio · Resets at'));
     await shot('ARP-card-active');
     await open();
+    await fakes.set('release-limit', 'complete'); // the platform's own turn on Personal reaches the limit too
     await own.getByTestId('account-switch').click();
     await waitFor('Personal active', async () => (await own.getAttribute('data-active')) === 'true');
     await waitFor('the platform continues the run that stopped at the limit', async () => (await read()).length === 2);
