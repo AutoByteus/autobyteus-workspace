@@ -4,7 +4,7 @@
 
 - Review Round: 1
 - Trigger: API/E2E `Pass`, API-REV-001
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-003): UC-004, UC-006, UC-010; AC-004, AC-006, AC-007
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-003): UC-004, UC-006, UC-010; AC-004, AC-007
 - Investigation Notes, Solution Revision Record, Design Spec, Architecture Review and Implementation Revision Records Reviewed As Context: known from CRR-001, unchanged since
 - Supplemental Task Artifacts Reviewed As Context: `N/A`
 - Original Code Review Report: `code-review-report.md` (CRR-001)
@@ -27,7 +27,7 @@
 | Durable Test Path | Change | Related Use Case / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
 | `autobyteus-server-ts/tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` | `Updated` | UC-006, UC-004, UC-002; AC-004, AC-007 | EXT-01i: a built node started again in another session, then with no desktop | The session variables moved into `nodeEnvironment`; EXT-01a to 01h keep their values |
-| `autobyteus-server-ts/tests/unit/application-platform/application-required-extension-service.test.ts` | `Updated` | UC-010; AC-006 | What an application is told about an extension it needs | One assertion, one option (`platform`) on the local manager builder |
+| `autobyteus-server-ts/tests/unit/application-platform/application-required-extension-service.test.ts` | `Updated` | UC-010 | What an application is told about an extension it needs | One assertion, one option (`platform`) on the local manager builder |
 
 - No durable test file changed: `No`
 
