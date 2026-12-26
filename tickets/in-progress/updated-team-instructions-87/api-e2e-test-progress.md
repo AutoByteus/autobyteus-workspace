@@ -16,3 +16,9 @@
 | 2026-12-27 00:05 | API-10 | Completed | Pass | 8 PASS lines, failures 0 |
 | 2026-12-27 00:05 | API-15 | Started | | build of 305b61e3f5 in the clone, then the new test file against it |
 | 2026-12-27 00:12 | API-15 | Completed | Pass | the new test fails on the pre-fix build: 4 of 4 (formerMembers; tool refused; Stop skipped) |
+| 2026-12-27 00:12 | API-08 | Started | | the two ticket suites, built server; log /tmp/abt87-api-e2e/api08.log |
+| 2026-12-27 00:23 | API-08 | Completed | Pass | 2 files, 9 tests passed |
+| 2026-12-27 00:23 | API-11 | Started | | Org probe on this build, then on the base build as control |
+| 2026-12-27 00:30 | API-11 | Completed | Pass | 4 PASS on this build; base control fails 2 (old team text) |
+| 2026-12-27 00:30 | API-14 | Started | | replace while a scripted AGY turn is held, this build |
+| 2026-12-27 00:33 | API-14 | Completed | Pass | old AGY process gone after replacement; new one after Enter |
