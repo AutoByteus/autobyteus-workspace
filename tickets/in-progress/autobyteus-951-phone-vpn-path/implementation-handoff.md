@@ -203,6 +203,20 @@ Coverage decisions:
 
 - Selected to run: IMP-01 to IMP-11
 
+### Added for CRR-003: the base took contract version 8 (written before the merge)
+
+Merge `origin/personal` `422c4228d3` into `W` and `origin/main` `8c817ef` into `E`; this ticket's part becomes version 9. The base changed no file under `autobyteus-android/` or `autobyteus-ios/`, no lockfile, and nothing of `P`. Its catalog adds `tests/integration/extensions/` to `extensions` and drops the group `desktop-control`.
+
+| Test Path Or Case | Group | Decision | Plan Group | Reason |
+| --- | --- | --- | --- | --- |
+| `…/tests/unit/extensions/`, `…/tests/integration/extensions/`, `…/tests/e2e/extensions/` (live suites stay gated) | `extensions` | Needs Update (`extension-parts.test`) / Still Valid | 2, 4 | description and parts resolved by hand; the version list ends at 9 |
+| `…/tests/unit/private-network/`, `…/tests/e2e/private-network/` | `remote-collaboration` | Needs Update (version 8 → 9) | 3 | the role reads the version; the base changed the package fixtures |
+| web `components/settings/__tests__/extensions/`, `components/settings/extensions/`, `stores/__tests__/extensions/`, `services/extensions/` | `extensions` | Needs Update (store spec, resolved by hand) | 2, 3 | store and manager changed on both sides |
+| web specs elsewhere that reach a changed web source (`vitest related`) | several | Still Valid | 4 | the incoming specs that use the extensions store |
+| web `components/settings/phone/`, `utils/phoneAccess/` | `remote-access`, `phone` | Still Valid | 3 | Phone Setup reads the extensions store |
+| `E` `tests/*.test.mjs` and `pack.mjs` | outside the catalog | Needs Update / Add | 2, 3 | version 9; the pack rules changed on main |
+| New: the released 1.5.21-beta.13 code is given the packed 1.1.0 package and must refuse it | outside the catalog | Add (probe), plus the version pin in `E`'s test | CR-951-03 | D-6: "Needs a newer AutoByteus" |
+
 ## Checks Run
 
 Evidence files are in `T/evidence/`. These are implementation checks, not API/E2E sign-off.
