@@ -149,14 +149,8 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
       );
     }
     const teamProducer = identity.producer;
-    const configuredMember = binding.runtime.members.find(
-      (member) => member.memberAddress === teamProducer.memberAddress,
-    );
-    if (configuredMember && configuredMember.agentRunId !== agentRunId) {
-      throw new Error(
-        `Application Team binding '${bindingId}' does not own configured producer '${agentRunId}' at '${teamProducer.memberAddress}'.`,
-      );
-    }
+    // The Team run says who may send from this address, not the binding's members: a member finishing its turn after
+    // the team changed still may, also when another agent has its address by now (autobyteus-87).
     await this.dependencies.teamExecution.requireLiveTeamMember({
       root: createTeamRootExecutionIdentity(teamProducer.rootTeamRunId),
       memberAddress: teamProducer.memberAddress,

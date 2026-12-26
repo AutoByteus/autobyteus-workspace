@@ -816,8 +816,8 @@ summary at the next contact; an older peer refuses the request).
   `formerMembers` with `leaving: true` ("removed with a live execution, not yet
   stopped"); one without a live execution is written former. A leaving member
   finishes its turn: its own approvals, denials and interrupt still work
-  (`getAgentForOwnCommand`) and the messages it sends are delivered (`maySend`),
-  but it receives nothing (`isCurrentAgent`). `FlatTeamExecutionManager` only
+  (`getAgentForOwnCommand`), the messages it sends are delivered and it keeps its
+  application's tools (`maySend`), but it receives nothing (`isCurrentAgent`). `FlatTeamExecutionManager` only
   stops it when it is quiet (an idle one at once) and reports the stop. The
   committer owns the release step: a locked write that clears the marker, then
   the swap (its context goes), its stopped handle's removal, the run-tree rows

@@ -303,13 +303,14 @@ export class ApplicationOrchestrationHostService {
 
   /**
    * Interrupts the addressed run's current turn (autobyteus-789 DS-F3, the page's Stop): an ATTACHED or FAILED binding of
-   * the app; a team address without a member interrupts each of its members. The run stays open.
+   * the app; a team address without a member interrupts every member at work, which only its Team run knows (also one
+   * finishing its turn after the team changed, autobyteus-87). The run stays open.
    */
   async interruptRun(applicationId: string, address: ApplicationAgentTargetAddress): Promise<void> {
     const { runtime } = await this.dependencies.agentTargetAuthorizationService.authorizeTarget(applicationId, address);
     if (runtime.subject === "AGENT_RUN") return this.dependencies.agentExecution.interruptAgentRun(runtime.agentRunId);
-    await Promise.all(runtime.producers.map((producer) =>
-      this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, producer.agentRunId)));
+    if (runtime.targetAgentRunId === null) return this.dependencies.teamExecution.interruptTeam(runtime.teamRunId);
+    await this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, runtime.targetAgentRunId);
   }
 
   /**

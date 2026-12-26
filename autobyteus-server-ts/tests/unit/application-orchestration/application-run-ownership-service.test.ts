@@ -286,7 +286,7 @@ describe("ApplicationRunOwnershipService", () => {
     });
   });
 
-  it("rejects mismatched or stale Team producer identity without dispatch", async () => {
+  it("rejects a producer of another root without asking, and any other as the Team run judges it", async () => {
     const { service, requireLiveTeamMember } = harness({
       storedBinding: binding({ team: true }),
       requireLiveTeamMember: async () => { throw new Error("Team member is not live."); },
@@ -313,8 +313,7 @@ describe("ApplicationRunOwnershipService", () => {
         memberAddress: "/worker",
         agentRunId: "wrong-member-run",
       },
-    })).rejects.toThrow("does not own configured producer");
-    expect(requireLiveTeamMember).not.toHaveBeenCalled();
+    })).rejects.toThrow("Team member is not live");
 
     await expect(service.requireLiveApplicationToolProducer({
       applicationId: "app-1",
@@ -326,6 +325,6 @@ describe("ApplicationRunOwnershipService", () => {
         agentRunId: "stale-dynamic-run",
       },
     })).rejects.toThrow("Team member is not live");
-    expect(requireLiveTeamMember).toHaveBeenCalledTimes(1);
+    expect(requireLiveTeamMember).toHaveBeenCalledTimes(2);
   });
 });

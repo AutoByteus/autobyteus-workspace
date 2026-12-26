@@ -132,8 +132,9 @@ ATTACHED, the terminal transition service writes TERMINATED.
   and deliver a continuation notice. A second client cannot continue the same failure again. No message is
   replayed, and a committed model change survives a failed continuation.
 - **Interrupt** (`interruptRun`, the page's Stop): the authorized ATTACHED or FAILED binding's run is interrupted through
-  the run's own `interrupt` (team: the root's member command `kind: "interrupt"`, each member for a team address without
-  a member). The run stays open.
+  the run's own `interrupt` (team: the root's member command `kind: "interrupt"`). A team address without a member
+  interrupts every member at work as the Team run knows them (`interruptTeam`): the current ones, and those removed or
+  replaced while working that are finishing their turn (autobyteus-87). The run stays open.
 - **After a replacement** (`takeUpOpenConversationsAgain`, autobyteus-87): reentry asks for the returned application's
   open conversations to be taken up on the version now in place, in two passes, each binding in its queue. First, each
   ATTACHED or FAILED binding whose owner can prepare a quiet end has its observer detached and its run ended. Then each
@@ -364,7 +365,11 @@ The agent tool gateway uses a separate check on the same service:
 to a live binding, `ATTACHED` or `FAILED` (a `FAILED` run can work again, see
 [Run failure and recovery](#run-failure-and-recovery)). A `TERMINATING`,
 `TERMINATED` or `ORPHANED` binding and a team member that is not live are
-refused. The gateway's reader type, `ApplicationAgentToolProducerReader`,
+refused. Which run may act at a member's address is the Team run's answer, not
+the binding's `members`: a member removed or replaced while working keeps the
+application's tools until its turn ends
+([Leaving](./agent_team_execution.md#membership-follows-the-definition), autobyteus-87).
+The gateway's reader type, `ApplicationAgentToolProducerReader`,
 lives beside the route identity in `application-agent-tools/domain/application-agent-tool-route.ts`.
 
 ## Event Ingress, Dispatch, And Published Artifacts
