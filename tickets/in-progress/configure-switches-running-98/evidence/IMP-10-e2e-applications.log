@@ -1,0 +1,97 @@
+Check: IMP-10
+Command: vitest run tests/e2e/applications/{app-pages,app-config} (built server, scripted runtimes); files that did not start within the start limit were rerun alone or in smaller sets
+Commit: 91d6daa465 to fcab35e747
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## e2e-app-1.log
+
+ Test Files  6 failed | 10 passed | 2 skipped (18)
+      Tests  1 failed | 41 passed | 44 skipped (86)
+   Start at  13:59:13
+   Duration  1554.28s (transform 14.14s, setup 2.20s, import 18.28s, tests 4173.38s, environment 2ms)
+
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests | 8 skipped) 240050ms
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (10 tests | 10 skipped) 240048ms
+ ❯ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests | 6 skipped) 240080ms
+ ❯ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests | 4 skipped) 240051ms
+ ✓ tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts (8 tests) 255282ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 301015ms
+ ❯ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests | 1 failed | 10 skipped) 1001247ms
+     × API-26 shared provider keys leave application secrets writable and removable locally 240037ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 234243ms
+ ↓ tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts (1 test | 1 skipped)
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests | 4 skipped) 120149ms
+ ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 204755ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (2 tests) 7201ms
+ ✓ tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 480009ms
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 9248ms
+ ✓ tests/e2e/applications/app-pages/application-run-request.e2e.test.ts (1 test) 195329ms
+ ✓ tests/e2e/applications/app-pages/application-removed-never-started-restart.e2e.test.ts (1 test) 160001ms
+ ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 244668ms
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts > an application deletes its runs, sees its team live, and keeps an attached run across a restart (autobyteus-80)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with shared provider keys > API-26 shared provider keys leave application secrets writable and removable locally
+Error: TEST_SERVER_START_TIMEOUT
+
+## e2e-app-2.log
+
+ Test Files  5 failed | 1 passed (6)
+      Tests  2 failed | 6 passed | 38 skipped (46)
+   Start at  14:38:45
+   Duration  1177.02s (transform 16.84s, setup 956ms, import 21.85s, tests 2136.50s, environment 1ms)
+
+ ❯ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests | 6 skipped) 240061ms
+ ✓ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests) 258670ms
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests | 8 skipped) 240060ms
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (10 tests | 10 skipped) 240061ms
+ ❯ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests | 2 failed | 10 skipped) 1037466ms
+     × API-26 shared provider keys leave application secrets writable and removable locally 293863ms
+     × API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008) 2
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests | 4 skipped) 120178ms
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789)
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with shared provider keys > API-26 shared provider keys leave application secrets writable and removable locally
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with a locked vault > API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a sav
+Error: TEST_SERVER_START_TIMEOUT
+
+## e2e-rest-3.log
+
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Start at  15:05:53
+   Duration  1062.94s (transform 19.02s, setup 520ms, import 24.72s, tests 1001.79s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 478242ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 205834ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 216899ms
+ ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 100811ms
+
+## e2e-switch-5.log
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  15:37:08
+   Duration  194.14s (transform 458ms, setup 482ms, import 97ms, tests 142.60s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (12 tests) 142603ms

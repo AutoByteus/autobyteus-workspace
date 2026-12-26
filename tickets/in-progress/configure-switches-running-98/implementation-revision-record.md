@@ -1,0 +1,44 @@
+# Implementation Revision Record
+
+The current code and `implementation-handoff.md` are the authority. This record only helps locate and review each round.
+
+## Revision Index
+
+| Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
+| --- | --- | --- | --- | --- | --- |
+| IR-001 | `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A (raises DI-01) | `Initial Baseline` | SR-005, ARCH-REV-003 | In progress: steps 1–3, 5, 6, DI-01 and DI-02 done; step 4 waits for autobyteus-97 |
+
+## Revision Entries
+
+### IR-001 — Configure's Save switches existing conversations
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-003.
+- Triggering finding IDs: N/A.
+- Classification: Initial Baseline.
+- Prior authoritative result: N/A.
+- Current authoritative result: in progress; commits `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`; checks in `implementation-handoff.md`. Step 4 waits for autobyteus-97.
+- Related solution revision IDs: SR-005, SR-006, SR-007, SR-008.
+- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-005, ARCH-REV-006.
+- Related code-review, API/E2E and delivery revision IDs: N/A.
+- Why this baseline is recorded: first implementation round.
+- Approved behavior or requirement IDs affected: REQ-001 to REQ-010.
+- Implementation delta, changed files, local validation: see `implementation-handoff.md`.
+- Next recipient or routing: `/code_reviewer` when complete (Medium, High).
+- Remaining limitations or risks: step 4 is not implemented. DI-01 and DI-02 (below) are decided.
+
+#### DI-01 — A conversation nobody has spoken in cannot be resumed
+
+Found by the design's Change Sequence step 2 proof. Evidence: `evidence/IMP-01-unspoken-conversation.md`.
+
+- An unspoken AutoByteus run cannot be restored (it has no working context snapshot). Without any switch, the application's `reopen` of one fails (base behaviour). With this ticket, the way back after a failed start fails too: the binding stays ATTACHED and every message is refused.
+- An unspoken Codex run is restored as a lost session: a model-only switch, and the way back after a failed start, put "The saved Codex App Server session of this run was no longer available…" in the empty chat and send the model a take-over notice over an empty journal. Claude takes the same path; not verified.
+- Trial fix, reverted: `evidence/IMP-01-trial-fix.patch` (16 of 16 probe checks pass with it).
+- Decided in SR-006 / SR-007 (option A, ARCH-REV-005) and implemented in this round: `restoreStarted` starts an unspoken run plainly; the inspector counts Model Routing's request.
+
+#### DI-02 — A pick taken back before the next message is no longer without trace
+
+Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-back.md`.
+
+- autobyteus-844 kept a header switch pending until the next message. A live switch now starts the new runtime at once, so two picks leave two rows, and a pick taken back starts a new session with a hand-over.
+- Sent to the Solution Designer on 2026-12-26, recommending that it is accepted.
+- Decided: option A, accepted (DEC-014, SR-008, `13b9eebab0`). No code change; the SW-04, SW-06 and SW-07 expectations stand. A stopped conversation and a team member keep the re-edit: covered by SW-08 and TM-01b of the switch e2e; `application_orchestration.md` names both behaviours.

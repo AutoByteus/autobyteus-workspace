@@ -1,0 +1,29 @@
+--- a/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
++++ b/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+@@ -304,14 +304,12 @@
+    * failed restore is confirmed released, the run continues in a fresh session of the same runtime and model through the
+    * switch steps, with the lost-session marker; the key holds the lost session, so a retry after a failure part-way finds its
+    * marker and segment. A release that is not confirmed, or a lifecycle built without the switch port, keeps the error.
+-   * A session of another account (autobyteus-498) is renewed the same way; where nothing was said, there is nothing to hand over.
++   * A session of another account (autobyteus-498) is renewed the same way.
+    */
+   private async renewLostSession(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput,
+     failed: AgentRunActivationOperation, lost: SavedRuntimeSessionMissingError): Promise<StandaloneAgentRunActivationResult> {
+     if (!this.switching || (await failed.releasePrivate()).kind !== "released") throw lost;
+     const accountChanged = lost instanceof ConversationOnAnotherAccountError;
+-    if (accountChanged && getAgentConversationActivityInspector()
+-      .inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") return this.activatePrepared(metadata, input);
+     console.warn(accountChanged ? "RUNTIME_ACCOUNT_CHANGED" : "RUNTIME_SESSION_LOST", { runId: metadata.runId, runtimeKind: metadata.runtimeKind, lostPlatformAgentRunId: lost.platformAgentRunId });
+     return this.activateInFreshSession(metadata, input, buildSessionRenewal({ runId: metadata.runId,
+       side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId, accountChanged }));
+@@ -376,6 +374,10 @@
+   private async restoreStarted(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
+     this.tokenUsageReadiness.assertExistingRunRestoreReady();
+     await this.refuseStoredModelNotOffered(metadata);
++    // A run nobody spoke with has no session to resume (Codex keeps no rollout, AutoByteus no snapshot): it starts plain.
++    if (getAgentConversationActivityInspector().inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") {
++      return this.activatePrepared(metadata, input);
++    }
+     const config = await this.buildConfig(metadata, input);
+     let candidate: AgentRunActivationCandidate;
+     if (isExternalProviderRuntimeKind(metadata.runtimeKind)) {

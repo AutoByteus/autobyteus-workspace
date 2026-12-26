@@ -1,0 +1,63 @@
+Check: IMP-13
+Command: check:test-catalog, check:contract-dist, check_licensing, artifact hygiene, web guards, secret gate, check:module-cycles --ticket
+Commit: 91d6daa465
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## null
+
+
+## gate-catalog
+check:test-catalog: 3801 test files in 66 groups, 722 folder lines; OK
+exit 0
+
+## gate-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+
+## gate-licensing
+Licensing is consistent.
+Tracked files scanned: 10443
+exit 0
+
+## gate-hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 132753
+exit 0
+
+## gate-boundary
+[guard:web-boundary] Passed.
+exit 0
+
+## gate-locbound
+[guard:localization-boundary] Passed.
+exit 0
+
+## gate-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+## gate-secrets
+secret gate: PASS (no secrets found)
+exit 0
+
+## gate-cycles
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-activation-candidate.ts  T/V/D 1/0
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts  T
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts  T/V/D 0/1/0  a
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-e
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts  T/V/D 1/0/0  autobyteus-server-ts/s
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts  T/V/D 1/0/0  autob
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts  T/V/D 1/0/0  autobyteus
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continu
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts 
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-confi
+    new edge inside the group: application-orchestration/services -> agent-execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:28 -
+    new edge inside the group: application-platform/execution -> runtime-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts:3 -> autobyteus-server-ts/src/runti
+    new edge inside the group: application-platform/launch-configuration -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configurati
+    new edge inside the group: application-orchestration/services -> agent-execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:28 -
+    new edge inside the group: application-platform/execution -> runtime-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts:3 -> autobyteus-server-ts/src/runti
+    new edge inside the group: application-platform/launch-configuration -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configurati
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
