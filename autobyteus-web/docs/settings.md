@@ -935,9 +935,10 @@ below).
   available, signs in on the line in use.
 - **Switch** changes the account for that runtime on this node. The line
   in use is green when signed in. All agents of that runtime stop. Those
-  that were working, and those that had stopped at the old account's usage
-  limit, then continue by themselves on the selected account; the note says
-  so. An idle agent continues at its next message. Each goes on in a new
+  that were working (in a turn, or with a background task of their own
+  running), and those that had stopped at the old account's usage limit,
+  then continue by themselves on the selected account; the note says so. Any
+  other agent continues at its next message. Each goes on in a new
   session that starts from its work journal. An application's agent is left
   to its application. An agent that could not be stopped is counted in the
   note and keeps the old account until it is stopped; it takes no message
