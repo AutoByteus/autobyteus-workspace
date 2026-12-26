@@ -9,6 +9,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, `IR-001` | N/A | Pass | None |
 | CRR-002 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-001` | Pass (CRR-001) | Not Applicable | CR-001 (`Low`, documents) |
 | CRR-003 | `code-review-report.md` | Implementation Review, `IR-002` (merge of `personal`) | Pass (CRR-001) | Pass | CR-001 still open |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-002` | Not Applicable (CRR-002) | Not Applicable | CR-001 still open |
 
 ## Revision Entries
 
@@ -88,3 +89,30 @@ None.
 - Material score or classification changes: none, overall 9.95
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` for information
 - Remaining risks or uncertainty: no run has used the merged server with a real engine
+
+### CRR-004 — No durable test changed in API/E2E round 2
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, `Pass`, 94%
+- Relevant solution revision IDs: `SR-009`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Not Applicable` (test code, CRR-002); `Pass` (source, CRR-003)
+- Current authoritative result: `Not Applicable`; the source review stays `Pass`
+- What changed in the review result and why: nothing
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Open, `Low` | The documents are unchanged since CRR-003; delivery corrects them |
+
+- New or remaining finding IDs: CR-001
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the journeys not repeated on the merged state; Linux x86_64 (DEC-010)
