@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation review, round 2 / IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
 | CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review / API-REV-001 | `Pass` (CRR-002) | `Pass` | None |
 | CRR-004 | `code-review-report.md` | Implementation review, round 3 / IR-004, base merge | `Pass` (CRR-002) | `Pass` | None |
+| CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review, round 2 / API-REV-002 | `Pass` (CRR-003) | `Pass` | None |
 
 ## Revision Entries
 
@@ -118,3 +119,30 @@ None open.
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: API/E2E's results predate the merge
+
+### CRR-005 — The live test, corrected
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, Round 2;
+  LIVE-01, 02, 04, 05
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: test-code review `Pass` (CRR-003); source review `Pass` (CRR-004), unchanged
+- Current authoritative result: `Pass`
+- What changed in the review result and why: `0b56c6d869` makes the live test run both runtimes in one invocation, ask for
+  what it asserts, and keep the account's connectors away. Round 1 missed the first of these.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as CRR-003; the upgrade and desktop journeys ran before the merge
