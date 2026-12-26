@@ -19,6 +19,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 import { prepareOutputDir, probeOutputDir } from '../fixtures/probe-output-dir.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright-core');
@@ -91,8 +92,9 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }));
   page.on('console', (message) => { if (message.type() === 'error') evidence.browserEvents.push({ type: 'console:error', text: message.text() }); });
-  // The fixture has no backend: GraphQL answers empty, and the shell's change-feed sockets stay quiet.
-  await page.route('**/rest/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+  // The window's own questions are the shared stub's; the ones below are this page's rows'. A request neither
+  // answers is named, and REM-08 fails on it.
+  const shell = await answerAppShell(page);
   // Each delegated worker is on a Task (taskWorkerTasks). While `holdTasks` is set, the answers wait until released, as a
   // slow answer does: the rows are shown first and their Task lines arrive later.
   let holdTasks = false;
@@ -103,9 +105,10 @@ try {
   await page.route('**/graphql', (route) => {
     let payload = {};
     try { payload = route.request().postDataJSON() ?? {}; } catch { payload = {}; }
-    if (payload.operationName !== 'GetTaskWorkerTasks') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: {} }) });
-    }
+    // The rows' definition pictures: these definitions have none.
+    const pictures = { GetAgentDefinitionAvatars: { agentDefinitions: [] }, GetAgentTeamDefinitionAvatars: { agentTeamDefinitions: [] } }[payload.operationName];
+    if (pictures) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: pictures }) });
+    if (payload.operationName !== 'GetTaskWorkerTasks') return route.fallback();
     const { agentRunIds = [], teamRunIds = [] } = payload.variables ?? {};
     const body = JSON.stringify({ data: { taskWorkerTasks: [...agentRunIds.map(taskAnswer('agent')), ...teamRunIds.map(taskAnswer('team'))] } });
     const answer = () => route.fulfill({ status: 200, contentType: 'application/json', body });
@@ -114,7 +117,8 @@ try {
   });
   const releaseTasks = async () => { holdTasks = false; for (const answer of heldTasks.splice(0)) await answer(); };
   await page.routeWebSocket(/\/ws\/projects(\?|$)/, (ws) => { ws.send(JSON.stringify({ type: 'connected' })); });
-  await page.routeWebSocket(/\/ws\/(?!projects)/, () => undefined);
+  // The shown rows' statuses: none change here.
+  await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
   const load = async () => {
     await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.__runExpandMotionProbe) && window.__runExpandMotionProbe.rowCount() > 0, undefined, { timeout: 120_000 });
@@ -234,7 +238,9 @@ try {
     return transitions;
   });
 
-  await runCase('REM-08', 'No browser errors during the cases', async () => {
+  await runCase('REM-08', 'No request went unanswered, and no browser errors during the cases', async () => {
+    evidence.unanswered = shell.unanswered;
+    assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
     assert(evidence.browserEvents.length === 0, 'Browser errors', evidence.browserEvents);
     return { events: 0 };
   });

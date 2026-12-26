@@ -10,6 +10,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(here, '../../..');
@@ -98,6 +99,23 @@ const record = async (id, description, fn) => {
   }
 };
 
+// The whole text is on show (autobyteus-435 REQ-014): the text box and its region cut nothing off, and the card
+// around them holds all of the box.
+const cutOffText = (pre) => pre.evaluate((element) => {
+  const cut = [];
+  for (const node of [element, element.closest('[role="region"]')]) {
+    if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) {
+      cut.push({ tag: node.tagName, clientHeight: node.clientHeight, scrollHeight: node.scrollHeight, clientWidth: node.clientWidth, scrollWidth: node.scrollWidth });
+    }
+  }
+  const box = element.getBoundingClientRect();
+  const card = element.closest('article').getBoundingClientRect();
+  if (box.left < card.left - 1 || box.right > card.right + 1 || box.top < card.top - 1 || box.bottom > card.bottom + 1) {
+    cut.push({ box: box.toJSON(), card: card.toJSON() });
+  }
+  return cut;
+});
+
 await fs.mkdir(outputDir, { recursive: true });
 const evidencePath = path.join(outputDir, 'evidence.json');
 const logPath = path.join(outputDir, 'nuxt.log');
@@ -105,6 +123,7 @@ let fixtureInstalled = false;
 let child;
 let log;
 let browser;
+let shell;
 let result = 'Pass';
 
 try {
@@ -134,27 +153,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   const page = await context.newPage();
-  // The app shell's change feeds (agent package definitions, update notifications) open WebSockets to the bound node:
-  // accept them without a server, so the fixture page supplies every boundary it reaches (TESTING.md, Browser probes).
-  await page.routeWebSocket('ws://127.0.0.1:65534/**', () => {});
-  await page.route('http://127.0.0.1:65534/**', async (route) => {
-    const requestUrl = new URL(route.request().url());
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(requestUrl.pathname.includes('/rest/health') ? { status: 'ok' } : {
-        data: {
-          workspaces: [],
-          agentDefinitions: [],
-          agentTeamDefinitions: [],
-          // Root fields the app shell's run-history and Org loaders query.
-          listWorkspaceRunHistory: [],
-          listCollaborationRootHistory: [],
-          agentOrgDefinitions: [],
-        },
-      }),
-    });
-  });
+  shell = await answerAppShell(page, { navigation: true });
   page.on('console', (message) => evidence.browserEvents.push({ type: `console:${message.type()}`, text: message.text() }));
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }));
   await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
@@ -179,6 +178,13 @@ try {
     assert.equal(await native.getByRole('button').getAttribute('aria-controls'), await native.getByRole('region').getAttribute('id'));
     assert.equal(await native.getByRole('region').getAttribute('aria-labelledby'), await native.locator('article span[id^="system-instruction-title-"]').getAttribute('id'));
 
+    // Shown whole and not a tab stop: Tab leaves the open text out and reaches the next runtime's button.
+    assert.deepEqual(await cutOffText(native.locator('pre')), [], 'Expanded text must be shown whole');
+    await native.getByRole('button').focus();
+    await page.keyboard.press('Tab');
+    const claudeButton = page.locator('[data-runtime="claude_agent_sdk"]').getByRole('button');
+    assert.equal(await claudeButton.evaluate((button) => button === document.activeElement), true, 'The text must not be a tab stop');
+
     const claude = page.locator('[data-runtime="claude_agent_sdk"]');
     await claude.getByRole('button').focus();
     await page.keyboard.press('Enter');
@@ -189,8 +195,6 @@ try {
     assert.equal(await codex.getByRole('button').getAttribute('aria-expanded'), 'true');
 
     const pre = native.locator('pre');
-    await pre.focus();
-    assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'PRE');
     const selection = await pre.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
@@ -213,28 +217,34 @@ try {
       scrollWidth: element.scrollWidth,
       clientHeight: element.clientHeight,
       scrollHeight: element.scrollHeight,
+      overflowX: getComputedStyle(element).overflowX,
       overflowY: getComputedStyle(element).overflowY,
       overflowWrap: getComputedStyle(element).overflowWrap,
     }));
     assert.equal(preMetrics.overflowWrap, 'anywhere');
-    assert.match(preMetrics.overflowY, /auto|scroll/);
+    assert.deepEqual([preMetrics.overflowX, preMetrics.overflowY], ['visible', 'visible'], 'The text must have no scrolling of its own');
+    assert.deepEqual(await cutOffText(codex.locator('pre')), [], 'Nothing of the text may be cut off on desktop');
 
     await page.setViewportSize({ width: 390, height: 844 });
     const mobile = await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(mobile.scrollWidth <= mobile.clientWidth, `Mobile page overflow: ${JSON.stringify(mobile)}`);
+    assert.deepEqual(await cutOffText(codex.locator('pre')), [], 'Nothing of the text may be cut off on mobile');
     await page.screenshot({ path: path.join(outputDir, 'mobile-expanded.png'), fullPage: true });
 
     await page.evaluate(() => { document.documentElement.style.zoom = '200%'; });
     const zoomed = await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(zoomed.scrollWidth <= zoomed.clientWidth, `200% zoom page overflow: ${JSON.stringify(zoomed)}`);
+    assert.deepEqual(await cutOffText(codex.locator('pre')), [], 'Nothing of the text may be cut off at 200% zoom');
     return { desktop, mobile, zoomed, preMetrics };
   });
 
+  assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`);
   const browserErrors = evidence.browserEvents.filter((event) => event.type === 'pageerror' || event.type === 'console:error');
   assert.deepEqual(browserErrors, [], `Browser errors: ${JSON.stringify(browserErrors)}`);
   await context.close();
 } catch (error) {
   result = 'Fail';
+  console.error(error.message);
   if (!evidence.failures.some((failure) => failure.message === error.message)) {
     evidence.failures.push({ id: 'HARNESS', message: error.message, stack: error.stack });
   }
@@ -247,6 +257,8 @@ try {
   catch (error) { result = 'Fail'; evidence.cleanup.log = `failed: ${error.message}`; }
   try { if (fixtureInstalled) await fs.rm(installedPagePath, { force: true }); evidence.cleanup.fixture = fixtureInstalled ? 'removed' : 'not-installed'; }
   catch (error) { result = 'Fail'; evidence.cleanup.fixture = `failed: ${error.message}`; }
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   evidence.result = result;
   evidence.finishedAt = new Date().toISOString();
   evidence.artifacts = { evidencePath, logPath };

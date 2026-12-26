@@ -12,6 +12,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 import { routeTaskWorkerBoundaries } from '../fixtures/task-worker-boundaries.mjs';
 import { historyFramesOf, routeAgentStreams, streamEvidence } from '../fixtures/agent-stream-emulation.mjs';
 
@@ -157,9 +158,9 @@ const graphQlData = (operationName, query, variables = {}) => {
       metadataConfig: { agentDefinitionId: 'sibling-worker-definition', workspaceRootPath: '/sibling-fixture', llmModelIdentifier: 'sibling-model',
         llmConfig: null, autoExecuteTools: false, runtimeKind: 'autobyteus',
         runtimeReference: { runtimeKind: 'autobyteus', sessionId: null, threadId: null, metadata: null } },
-      modelConfigEditability: { editable: false, reason: null } } };
+      modelConfigEditability: { editable: false, reason: null }, application: null } };
   }
-  return {};
+  return null;
 };
 
 await fs.mkdir(outputDir, { recursive: true });
@@ -179,6 +180,7 @@ let nuxtLog;
 let browser;
 let context;
 let page;
+let shell;
 let result = 'Pass';
 
 try {
@@ -215,9 +217,8 @@ try {
   page.on('requestfailed', (request) => evidence.browserEvents.push({
     type: 'requestfailed', text: `${request.method()} ${request.url()} ${request.failure()?.errorText || ''}`,
   }));
-  await page.route('**/rest/health', async (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '{"status":"ok"}',
-  }));
+  // The window's own questions are the shared stub's; it also names what neither it nor this probe answers.
+  shell = await answerAppShell(page);
   await page.route('**/graphql', async (route) => {
     const request = route.request();
     let payload = {};
@@ -226,10 +227,12 @@ try {
     const query = typeof payload.query === 'string' ? payload.query : '';
     const variables = payload.variables ?? {};
     evidence.graphQlOperations.push(operationName || query.slice(0, 60));
+    const data = graphQlData(operationName, query, variables);
+    if (!data) return route.fallback();
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ data: graphQlData(operationName, query, variables) }),
+      body: JSON.stringify({ data }),
     });
   });
 
@@ -250,12 +253,8 @@ try {
   });
   // delegated-copy-task-locator: Task-worker rows read their Task and retain the Projects feed.
   await routeTaskWorkerBoundaries(page);
-  // The definitions change feed the Workspaces shell opens; the fixture has no backend (baseline fix).
-  await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
   // Baseline fix (before 688): the window follows run statuses on /ws/run-status since autobyteus-461 SR-082; none here.
   await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
-  // Baseline fix (autobyteus-290 API/E2E): the window opens the update-notifications stream since autobyteus-210.
-  await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
   await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await page.locator('[data-test="sibling-sidebar-probe"]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => Boolean(window.__siblingSidebarProbe));
@@ -422,6 +421,7 @@ try {
     await selectedConversation('sibling-worker');
     return { retained, empty: await state(page) };
   });
+  assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
   const browserErrors = evidence.browserEvents.filter(event => event.type === 'pageerror'
     // The injected refusal of the Worker's first open (and the selection's own line for it) are expected.
     || (event.type === 'console:error' && !/AgentRun 'sibling-worker' could not be opened|Agent run 'sibling-worker' not found/.test(event.text)));
@@ -453,6 +453,8 @@ try {
     evidence.cleanup.installedFixture = fixtureInstalled ? 'removed' : 'not-installed';
   } catch (error) { result = 'Fail'; evidence.cleanup.installedFixture = `failed: ${error.message}`; }
   evidence.streams = streamEvidence(streams);
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   evidence.result = result;
   evidence.finishedAt = new Date().toISOString();
   evidence.artifacts = {

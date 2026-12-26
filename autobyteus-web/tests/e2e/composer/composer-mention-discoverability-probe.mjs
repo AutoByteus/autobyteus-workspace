@@ -13,6 +13,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i < 0 ? fallback : process.argv[i + 1]; };
 const out = path.resolve(web, arg('output-dir', 'test-results/composer-mention-discoverability'));
@@ -30,6 +31,7 @@ const candidates = [
   { kind: 'agent', definitionId: 'code-reviewer', name: 'Code Reviewer', description: 'Reviews code', memberCount: null, coordinatorName: null },
   { kind: 'agent_team', definitionId: 'product-team', name: 'Product Team', description: '', memberCount: 2, coordinatorName: 'designer' },
 ];
+let shell;
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return json(res, {});
@@ -39,15 +41,17 @@ const server = http.createServer(async (req, res) => {
       evidence.requests.push({ path: req.url, operation: payload.operationName, variables: payload.variables });
       const q = payload.query || '';
       const data = q.includes('collaboratorMentionCandidates') ? { collaboratorMentionCandidates: { availability: 'AVAILABLE', candidates } }
-        : q.includes('serverSettings') ? { serverSettings: [] } : q.includes('workspaces') ? { workspaces: [] } : {};
-      return json(res, { data });
+        : q.includes('serverSettings') ? { serverSettings: [] } : q.includes('workspaces') ? { workspaces: [] } : null;
+      if (!data) shell.unanswered.push(payload.operationName);
+      return json(res, { data: data ?? {} });
     }
     if (req.url === '/rest/context-files/upload') {
       const text = bytes.toString();
       evidence.requests.push({ path: req.url, bytes: bytes.length, multipart: req.headers['content-type'], ownerPresent: text.includes('"draftRunId":"probe-agent"'), contentPresent: text.includes('retained upload proof'), filenamePresent: text.includes('notes.txt') });
       return json(res, { storedFilename: 'ctx_probe__notes.txt', displayName: 'notes.txt', locator: '/rest/drafts/probe-agent/ctx_probe__notes.txt', phase: 'draft' });
     }
-    return json(res, {}, req.url === '/rest/health' ? 200 : 404);
+    shell.unanswered.push(`${req.method} ${req.url}`);
+    return json(res, {}, 404);
   } catch (error) { json(res, { error: error.message }, 500); }
 });
 await fs.mkdir(out, { recursive: true });
@@ -73,6 +77,8 @@ try {
   await poll('Nuxt HTTP ready', async () => (await fetch(url)).ok);
   browser = await chromium.launch({ executablePath: chrome, headless: true }); evidence.browser = browser.version();
   const context = await browser.newContext({ viewport: { width: 1512, height: 952 }, locale: 'en-US' });
+  // The window's own questions are the shared stub's; the page's own go on to this probe's server.
+  shell = await answerAppShell(context, { server: true });
   const page = await context.newPage(); page.setDefaultTimeout(30000);
   page.on('pageerror', e => evidence.pageErrors.push(e.message));
   await page.goto(url); await page.locator('[data-test="mention-probe"] textarea').waitFor();
@@ -186,10 +192,12 @@ try {
     assert(upload?.ownerPresent && upload.contentPresent && upload.filenamePresent && /multipart/.test(upload.multipart), 'Upload request body/owner missing', upload);
     await ta.press('Enter'); await poll('rejected notice state', async () => (await state()).failure?.reason === 'Test admission rejected');
     const rejected = await state();
-    assert(rejected.text === before.text && JSON.stringify(rejected.attachments) === JSON.stringify(before.attachments) && rejected.messages.length === 0, 'Rejected send lost uploaded attachment/draft or posted message', rejected);
+    assert(rejected.text === before.text && JSON.stringify(rejected.attachments) === JSON.stringify(before.attachments) && rejected.messages.length === 0 && rejected.queued.length === 0, 'Rejected send lost uploaded attachment/draft or posted message', rejected);
     assert(rejected.sends[0].focusedRunId === 'probe-agent' && rejected.sends[0].mentions[0].definition_id === 'product-team', 'Send target/DTO mismatch', rejected);
     await click('reject'); await ta.focus(); await ta.press('Enter'); await poll('accept clears', async () => await ta.inputValue() === '');
-    const accepted = await state(); assert(accepted.attachments.length === 0 && accepted.chosen.length === 0 && accepted.messages.length === 1 && accepted.messages[0].mentionNames[0] === 'Product Team', 'Accepted send clearing/history failed', accepted);
+    const accepted = await state(); assert(accepted.attachments.length === 0 && accepted.chosen.length === 0, 'Accepted send did not clear the composer', accepted);
+    // autobyteus-688: an accepted send waits in the queue of sent messages until the run takes it into the conversation.
+    assert(accepted.queued.length === 1 && accepted.queued[0].mentionNames[0] === 'Product Team' && accepted.messages.length === 0, 'Accepted send is not queued once with its mention', accepted);
     return { upload, rejected, accepted, limitation: 'HTTP upload endpoint and admission response doubled; real backend independently checked by C03' };
   });
   await runCase('B04', 'layout at 1512/1024/300 panel, scroll/resize, locale, forced colors and context isolation', async () => {
@@ -225,9 +233,12 @@ try {
     assert(evidence.pageErrors.length === 0, 'Uncaught page errors', evidence.pageErrors);
     return { snapshots, narrow, highContrast, pageErrors: evidence.pageErrors, notTested: 'Real OS IME/audio device and non-Chromium engines; no shell changes' };
   });
+  assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
 } catch (error) {
   evidence.failure = { message: error.message, details: error.details, stack: error.stack }; process.exitCode = 1; console.error(error);
 } finally {
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   if (browser) { await browser.close(); evidence.cleanup.browser = 'closed'; }
   if (child && child.exitCode === null && !child.signalCode) {
     const exited = new Promise(resolve => child.once('exit', resolve));
