@@ -45,6 +45,10 @@ export class AgentRunTermination {
   private preparing: Promise<PreparedAgentRunTermination> | null = null;
   private prepared: PreparedAgentRunTermination | null = null;
   private finishing: Promise<AgentOperationResult> | null = null;
+  private finishUnderWay = false;
+
+  /** True while a committed stop is ending the runtime, until that attempt has ended with any result. */
+  get isFinishUnderWay(): boolean { return this.finishUnderWay; }
 
   constructor(private readonly options: AgentRunTerminationOptions) {}
 
@@ -184,20 +188,25 @@ export class AgentRunTermination {
   }
 
   private async finishCommittedTerminationOnce(): Promise<AgentOperationResult> {
-    const result = await this.options.backend.terminate();
-    if (!result.accepted) return result;
-    await this.options.dispatchQueue.enqueue(this.options.runId, async () => {
-      this.options.inputAdmissionState.settleAcceptedTermination();
-      this.options.interruptState.clear();
-      this.options.lifecycleState.terminate();
-      logAgentSegmentRejectionSummaries(
-        { runtimeKind: this.options.backend.runtimeKind, runId: this.options.runId },
-        this.options.segmentLifecycleState.releaseRun(),
-      );
-      await getDefaultAgentRunEventPipeline().releaseRun(this.options.runId);
-      this.options.dispatchCanonicalStatus();
-    });
-    this.options.detachFromBackendSource();
-    return result;
+    this.finishUnderWay = true;
+    try {
+      const result = await this.options.backend.terminate();
+      if (!result.accepted) return result;
+      await this.options.dispatchQueue.enqueue(this.options.runId, async () => {
+        this.options.inputAdmissionState.settleAcceptedTermination();
+        this.options.interruptState.clear();
+        this.options.lifecycleState.terminate();
+        logAgentSegmentRejectionSummaries(
+          { runtimeKind: this.options.backend.runtimeKind, runId: this.options.runId },
+          this.options.segmentLifecycleState.releaseRun(),
+        );
+        await getDefaultAgentRunEventPipeline().releaseRun(this.options.runId);
+        this.options.dispatchCanonicalStatus();
+      });
+      this.options.detachFromBackendSource();
+      return result;
+    } finally {
+      this.finishUnderWay = false;
+    }
   }
 }

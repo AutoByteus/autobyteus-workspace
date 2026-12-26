@@ -1251,6 +1251,43 @@ describe("AgentRun termination delegation keeps coalescing (agent-run-terminatio
   });
 });
 
+describe("AgentRun knows that its own stop is under way (autobyteus-784)", () => {
+  const ended: AgentRuntimeLifecycleSnapshot = { availability: "offline", phase: "idle", currentTurn: { kind: "NONE" } };
+
+  it("is terminating from the start of the provider stop until its last events are sent", async () => {
+    const terminate = createDeferred<AgentOperationResult>();
+    const harness = createHarness({ terminate: vi.fn().mockReturnValue(terminate.promise) });
+    const statusSentWhileTerminating: boolean[] = [];
+    harness.run.subscribeToEvents((received) => {
+      if (received.eventType === AgentRunEventType.AGENT_STATUS) statusSentWhileTerminating.push(harness.run.isTerminating());
+    });
+    expect(harness.run.isTerminating()).toBe(false);
+
+    const stopped = harness.run.terminate();
+    await vi.waitFor(() => expect(harness.backend.terminate).toHaveBeenCalledOnce());
+    expect(harness.run.isTerminating()).toBe(true);
+    harness.setSnapshot(ended);
+    statusSentWhileTerminating.length = 0;
+    terminate.resolve({ accepted: true });
+
+    await expect(stopped).resolves.toEqual({ accepted: true });
+    expect(statusSentWhileTerminating).toEqual([true]);
+    expect(harness.run.isTerminating()).toBe(false);
+  });
+
+  it("is not terminating after a refused or a failed provider stop", async () => {
+    const terminate = vi.fn()
+      .mockResolvedValueOnce({ accepted: false, code: "BUSY" })
+      .mockRejectedValueOnce(new Error("kill failed"));
+    const harness = createHarness({ terminate });
+
+    await expect(harness.run.terminate()).resolves.toEqual({ accepted: false, code: "BUSY" });
+    expect(harness.run.isTerminating()).toBe(false);
+    await expect(harness.run.terminate()).rejects.toThrow("kill failed");
+    expect(harness.run.isTerminating()).toBe(false);
+  });
+});
+
 describe("AgentRun input-state publication (agent-input-state-content-cadence)", () => {
   const runningTurn: AgentRuntimeLifecycleSnapshot = {
     availability: "active",

@@ -985,6 +985,30 @@ describe("AgentRunManager published-run termination", () => {
       expect(backend.terminate).toHaveBeenCalledOnce();
       expect(activationRegistry.getRetiredRun(run.runId)).toBeNull();
     });
+
+    it("leaves a run being stopped to its stop: a read takes nothing, and a send waits for that same stop (autobyteus-784)", async () => {
+      let finishStop!: () => void;
+      const stopped = new Promise<void>((resolve) => { finishStop = resolve; });
+      const backend = createBackend({ runId: "run-stopping-read" });
+      backend.terminate.mockImplementation(async () => { backend.setActive(false); await stopped; return { accepted: true }; });
+      const { manager, activationRegistry, run } = await publish({ runId: "run-stopping-read", backend });
+      const termination = manager.terminateAgentRun(run.runId);
+      await vi.waitFor(() => expect(backend.terminate).toHaveBeenCalledOnce());
+
+      expect(manager.getActiveRun(run.runId)).toBeNull();
+      expect(activationRegistry.peekPublishedRun(run.runId)).toBe(run);
+      let released = false;
+      const send = manager.releaseRetiredRun(run.runId).then(() => { released = true; });
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(released).toBe(false);
+      finishStop();
+
+      await expect(termination).resolves.toBe(true);
+      await send;
+      expect(backend.terminate).toHaveBeenCalledOnce();
+      expect(activationRegistry.peekPublishedRun(run.runId)).toBeNull();
+      expect(activationRegistry.getRetiredRun(run.runId)).toBeNull();
+    });
   });
 
   it("fences (interrupts) the run before preparing termination", async () => {
