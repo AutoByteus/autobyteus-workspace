@@ -1,0 +1,1224 @@
+# case: REP-05
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts; env RUN_BACKGROUND_TASK_STATUS_E2E=1 AGY_FAKE_CASE=linked_skills RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts --reporter=verbose)
+# commit: b0c36e2194
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 17:11:36 CET, load 32.20 32.80 48.61
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:3553) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mPlatform detection: Windows=false
+App root directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+App data directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/.env
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39m[2026-12-26T16:11:52.421Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mLoading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mDiscovering LM Studio models from host: http://127.0.0.1:52057
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent Definition created successfully with ID: bts-8aed4f42
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-kiyQTS
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-kiyQTS.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mCreated and registered workspace ID: agent_ws_10aff97a0cfb60c47959cc362cd7750d8cce058466546e3d270b16482e750515
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-kiyQTS
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-kiyQTS.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mReusing registered workspace ID: agent_ws_10aff97a0cfb60c47959cc362cd7750d8cce058466546e3d270b16482e750515
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mMediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/media
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentRuntimeState initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' with config: 'bts-8aed4f42'.
+AgentWorker initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'.
+Registered AgentContext for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Context registered.
+Agent facade initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' created and stored successfully.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' requesting runtime to start.
+AgentRuntime for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Starting worker.
+AgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Starting...
+AgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' asyncRun(): Starting.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Runtime init completed (event store initialized).
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Runtime init completed (status deriver initialized).
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Runtime init completed (AgentEventInbox initialized).
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' to become idle (timeout: 30s)...
+AgentEventStream (ID: 33e4be90-1916-4f6f-9c5b-1a4204941e9d) initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Subscribed to notifier.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Bootstrapper starting direct lifecycle execution.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Executing SystemPromptProcessingStep.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': No configured skills. Skipping skill catalog.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Final processed system prompt configured and captured. Trace ID: rt_1798301512844_158a00ac-a226-489d-a39e-6bfdecbb1aa7. Final length: 5174.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentEventStream (ID: 33e4be90-1916-4f6f-9c5b-1a4204941e9d) for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentEventStream (ID: eb549f26-136a-4101-9fd9-7421b4c5155a) initialized for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent websocket attached for run bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mCreated agent session 64a3a408-ba9e-4359-9e1a-89191c460112 for run bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+Agent WebSocket connected: session=64a3a408-ba9e-4359-9e1a-89191c460112, run=bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 34
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent websocket attached for run bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mCreated agent session 5f620f3e-f571-4318-8f2d-c3f3eecc9831 for run bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+Agent WebSocket connected: session=5f620f3e-f571-4318-8f2d-c3f3eecc9831, run=bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 39
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 357
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': UserInputContextBuildingProcessor completed. Final content length: 286
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgent run 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+ [32m✓[39m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0[33m 18374[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent Definition created successfully with ID: bts-dc75e493
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent Definition created successfully with ID: bts-abbc5fa8
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent Team Definition created successfully with ID: bts-team-09c46d0c
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mCreated and registered workspace ID: agent_ws_e93154d175cb033a37a668445828ff4965abfbff3b1c4a5fd751341d19be3ed5
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent team websocket attached for team run bts_team_09c46d0c_188e69e2ebac47bc9d91165fe0580763
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mCreated agent session e2e739da-ed9d-4117-9ce3-70cebeeac0ff for run bts_team_09c46d0c_188e69e2ebac47bc9d91165fe0580763
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent Team WebSocket connected: session=e2e739da-ed9d-4117-9ce3-70cebeeac0ff, run=bts_team_09c46d0c_188e69e2ebac47bc9d91165fe0580763
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7.
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-B3gJz7.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mReusing registered workspace ID: agent_ws_e93154d175cb033a37a668445828ff4965abfbff3b1c4a5fd751341d19be3ed5
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mReusing registered workspace ID: agent_ws_e93154d175cb033a37a668445828ff4965abfbff3b1c4a5fd751341d19be3ed5
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mMediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/media
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mMediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/media
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentRuntimeState initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' with config: 'bts-dc75e493'.
+AgentWorker initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'.
+Registered AgentContext for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Context registered.
+Agent facade initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' created and stored successfully.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' requesting runtime to start.
+AgentRuntime for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Starting worker.
+AgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Starting...
+AgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' asyncRun(): Starting.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Runtime init completed (event store initialized).
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Runtime init completed (status deriver initialized).
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Runtime init completed (AgentEventInbox initialized).
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' to become idle (timeout: 30s)...
+AgentEventStream (ID: 9c53e6cf-19c0-46f5-b953-8974604b831b) initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Subscribed to notifier.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Bootstrapper starting direct lifecycle execution.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Executing SystemPromptProcessingStep.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': No configured skills. Skipping skill catalog.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Final processed system prompt configured and captured. Trace ID: rt_1798301531378_85103e30-816e-4102-b9fd-17febe021fce. Final length: 7168.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentRuntimeState initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' with config: 'bts-abbc5fa8'.
+AgentWorker initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'.
+Registered AgentContext for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Total registered contexts: 3
+AgentRuntime initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Context registered.
+Agent facade initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' created and stored successfully.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' requesting runtime to start.
+AgentRuntime for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Starting worker.
+AgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Starting...
+AgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' asyncRun(): Starting.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Runtime init completed (event store initialized).
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Runtime init completed (status deriver initialized).
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Runtime init completed (AgentEventInbox initialized).
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' to become idle (timeout: 30s)...
+AgentEventStream (ID: 41989e84-728e-414c-8112-8040edf86b11) initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Subscribed to notifier.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Bootstrapper starting direct lifecycle execution.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Executing SystemPromptProcessingStep.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': No configured skills. Skipping skill catalog.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Final processed system prompt configured and captured. Trace ID: rt_1798301531379_7e636f4f-d96e-4cd1-b3fa-2c8166ab7442. Final length: 7168.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: 9c53e6cf-19c0-46f5-b953-8974604b831b) for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agent_teams/bts_team_09c46d0c_188e69e2ebac47bc9d91165fe0580763/bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: 61fe5a87-a114-4e48-b2ec-bd9b9919c51e) initialized for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent run 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': UserInputContextBuildingProcessor completed. Final content length: 29
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: 41989e84-728e-414c-8112-8040edf86b11) for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: c1eafe0d-b95d-4d7d-852b-5a7a61afa596) initialized for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agent_teams/bts_team_09c46d0c_188e69e2ebac47bc9d91165fe0580763/bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent run 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': UserInputContextBuildingProcessor completed. Final content length: 23
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent run 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent run 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgent run 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mRemoving agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'. Attempting graceful shutdown.
+Agent 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: ec477d6c-37b7-4794-9fd2-959bb84dc1c2, AgentID: bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' asyncRun() loop has finished.
+AgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Shutdown resource cleanup completed successfully.
+AgentWorker 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mUnregistered AgentContext for agent_id 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5'.
+AgentRuntime for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentRuntime for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: c1eafe0d-b95d-4d7d-852b-5a7a61afa596) for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: c1eafe0d-b95d-4d7d-852b-5a7a61afa596) for 'bts_abbc5fa8_cba07b4fdb474954b6bfe7e9c2889db5': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mRemoving agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'. Attempting graceful shutdown.
+Agent 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentExternalEventNotifier (NotifierID: 21444bc7-fc2a-4ffd-b7b6-13e2addb2360, AgentID: bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' asyncRun() loop has finished.
+AgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Shutdown resource cleanup completed successfully.
+AgentWorker 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mUnregistered AgentContext for agent_id 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12'.
+AgentRuntime for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentRuntime for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: 61fe5a87-a114-4e48-b2ec-bd9b9919c51e) for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum
+[22m[39mAgentEventStream (ID: 61fe5a87-a114-4e48-b2ec-bd9b9919c51e) for 'bts_dc75e493_4929bb8fc98e44e7b181be91c8e7ad12': close() called. Unsubscribing all listeners and signaling.
+
+ [32m✓[39m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum[33m 11351[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mAgent Definition created successfully with ID: bts-agy-7b351d19
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-A7VTJk
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-A7VTJk.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mCreated and registered workspace ID: agent_ws_ce93747c6d82aa4a748912f86ef4a9802c24af24a1f75d5a43bd4f08cfe963af
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-A7VTJk
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-A7VTJk.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mReusing registered workspace ID: agent_ws_ce93747c6d82aa4a748912f86ef4a9802c24af24a1f75d5a43bd4f08cfe963af
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mAGY compaction detection off for run bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mAgent websocket attached for run bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mCreated agent session 2ed383da-aa46-4b47-ae71-d6f194093d37 for run bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe
+Agent WebSocket connected: session=2ed383da-aa46-4b47-ae71-d6f194093d37, run=bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_agy_7b351d19_898a7b23ebb94e26a4bc3fd2b69bbdbe/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits[33m 10308[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent Definition created successfully with ID: bts-f7be2991
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-l6LXAW
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-l6LXAW.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mCreated and registered workspace ID: agent_ws_c9b9370e47506251dc5325efb6e3ce75bb78626c6248578bfc62d16ff2b33e58
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-l6LXAW
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-ws-l6LXAW.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mReusing registered workspace ID: agent_ws_c9b9370e47506251dc5325efb6e3ce75bb78626c6248578bfc62d16ff2b33e58
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mMediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/media
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentRuntimeState initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' with config: 'bts-f7be2991'.
+AgentWorker initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'.
+Registered AgentContext for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Context registered.
+Agent facade initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' created and stored successfully.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' requesting runtime to start.
+AgentRuntime for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Starting worker.
+AgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Starting...
+AgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' asyncRun(): Starting.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Runtime init completed (event store initialized).
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Runtime init completed (status deriver initialized).
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Runtime init completed (AgentEventInbox initialized).
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' to become idle (timeout: 30s)...
+AgentEventStream (ID: 6be38be1-9167-49ab-8fd8-09d3929cbf92) initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Subscribed to notifier.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Bootstrapper starting direct lifecycle execution.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Executing SystemPromptProcessingStep.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': No configured skills. Skipping skill catalog.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Final processed system prompt configured and captured. Trace ID: rt_1798301552889_50affbc1-27de-40d3-90d2-0ae568ed4199. Final length: 5174.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentEventStream (ID: 6be38be1-9167-49ab-8fd8-09d3929cbf92) for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentEventStream (ID: eaefc97e-9a7f-4c23-bf77-4f459caf6b17) initialized for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent websocket attached for run bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mCreated agent session 9ee0cb81-98d2-41e6-8878-9f53282f60da for run bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f
+Agent WebSocket connected: session=9ee0cb81-98d2-41e6-8878-9f53282f60da, run=bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f
+
+[90mstderr[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/bts-e2e-appdata-opkivf/memory/agents/bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': UserInputContextBuildingProcessor completed. Final content length: 55
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mLlmStreamingResponseHandler finalized 3 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': UserInputContextBuildingProcessor completed. Final content length: 78
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': UserInputContextBuildingProcessor completed. Final content length: 634
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': UserInputContextBuildingProcessor completed. Final content length: 500
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgent run 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mRemoving agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'. Attempting graceful shutdown.
+Agent 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentExternalEventNotifier (NotifierID: 26dc0b7c-5eb7-46fd-93d4-7b3fa2102c16, AgentID: bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' asyncRun() loop has finished.
+AgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Shutdown resource cleanup completed successfully.
+AgentWorker 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mUnregistered AgentContext for agent_id 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f'.
+AgentRuntime for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentRuntime for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentEventStream (ID: eaefc97e-9a7f-4c23-bf77-4f459caf6b17) for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route[2m > [22m[2mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down
+[22m[39mAgentEventStream (ID: eaefc97e-9a7f-4c23-bf77-4f459caf6b17) for 'bts_f7be2991_e7d5365b09ad4fa1872f07ac024c134f': close() called. Unsubscribing all listeners and signaling.
+
+ [32m✓[39m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down[33m 6226[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mClosed agent session 9ee0cb81-98d2-41e6-8878-9f53282f60da
+Agent WebSocket disconnected: 9ee0cb81-98d2-41e6-8878-9f53282f60da
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mClosed agent session 2ed383da-aa46-4b47-ae71-d6f194093d37
+Agent WebSocket disconnected: 2ed383da-aa46-4b47-ae71-d6f194093d37
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mClosed agent session e2e739da-ed9d-4117-9ce3-70cebeeac0ff
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mClosed agent session 5f620f3e-f571-4318-8f2d-c3f3eecc9831
+Agent WebSocket disconnected: 5f620f3e-f571-4318-8f2d-c3f3eecc9831
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mClosed agent session 64a3a408-ba9e-4359-9e1a-89191c460112
+Agent WebSocket disconnected: 64a3a408-ba9e-4359-9e1a-89191c460112
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgent Definition with ID bts-8aed4f42 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgent Definition with ID bts-dc75e493 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgent Definition with ID bts-abbc5fa8 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgent Definition with ID bts-agy-7b351d19 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgent Definition with ID bts-f7be2991 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mRemoving agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'. Attempting graceful shutdown.
+Agent 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentExternalEventNotifier (NotifierID: 68e17393-fa90-4889-b117-9b9700ca0d9b, AgentID: bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' asyncRun() loop has finished.
+AgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Shutdown resource cleanup completed successfully.
+AgentWorker 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mUnregistered AgentContext for agent_id 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c'.
+AgentRuntime for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentRuntime for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentEventStream (ID: eb549f26-136a-4101-9fd9-7421b4c5155a) for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22m[2mRunning background task count on every status route
+[22m[39mAgentEventStream (ID: eb549f26-136a-4101-9fd9-7421b4c5155a) for 'bts_8aed4f42_a9d094c749b74d75a1ed348b2ed29d0c': close() called. Unsubscribing all listeners and signaling.
+
+ [2m[90m↓[39m[22m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-04 (live): Claude idle with a background Bash command reads idle 1, then 0
+ [2m[90m↓[39m[22m tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts[2m > [22mRunning background task count on every status route[2m > [22mBTS-05 (live): Codex idle with a background terminal stays at count 0 (its view is a snapshot)
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (6)[39m
+[2m   Start at [22m 17:11:37
+[2m   Duration [22m 64.84s[2m (transform 10.20s, setup 227ms, import 13.72s, tests 50.27s, environment 0ms)[22m
+
+exit 0

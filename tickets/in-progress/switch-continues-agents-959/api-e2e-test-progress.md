@@ -60,3 +60,30 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-26 13:48:24 | REP-06, REP-07, REP-08 | Completed | Pass | typechecks and source-reading checks |
 | 2026-12-26 13:51:51 | REP-03 (BSV on base) | Completed | Fail on base too | evidence/API-REP-03-bsv-on-base.log; FU-007 |
 | 2026-12-26 13:55:06 | REP-09 | Completed | Pass | module cycle check: no new reciprocal pair; 3 findings, same as IMP-19 |
+
+## Round 2 (from 15:35, HEAD 7ffed03cd9)
+
+| Time | Case | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 2026-12-26 15:34:17 | E2E-02, E2E-06, E2E-01, E2E-03 to 05 | Started |  | server build at HEAD, then the three account suites |
+| 2026-12-26 15:39:54 | E2E-02, E2E-06, E2E-01, E2E-03 to 05 | Completed | Pass | 3 files passed; evidence/API-R2-account-suites.log |
+| 2026-12-26 15:39:54 | E2E-07, E2E-08 | Started |  | two new cases in the agents suite |
+| 2026-12-26 15:41:27 | E2E-07, E2E-08 | Completed | Pass | evidence/API-R2-E2E-07-08.log |
+| 2026-12-26 15:42:41 | REP-11 | Started |  | test:integration:prepare, then 40 e2e files that stop, restart or shut down runs, scripted gates on |
+| 2026-12-26 17:02:20 | REP-11 | Completed | Pass | 33 files passed, 7 skipped (live), 279 tests passed; evidence/API-R2-REP-11-e2e.log |
+| 2026-12-26 17:02:39 | UI-02 | Started |  | temporary case UI959 in the desktop probe, built server at HEAD |
+| 2026-12-26 17:04:09 | UI-02 | Checkpoint |  | first run: my setup left Codex signed out; fixed, rerunning |
+| 2026-12-26 17:05:58 | UI-02 | Checkpoint |  | second run: the journey typed before the run had loaded; fixed, rerunning |
+| 2026-12-26 17:08:25 | UI-02 | Completed | Pass | third run, after two faults of my own setup; evidence/API-R2-UI-02-desktop-journey.log and UI-02-*.png |
+| 2026-12-26 17:11:36 | REP-05 | Started |  | background task count suite again (it stops a run) |
+| 2026-12-26 17:13:11 | REP-05 | Completed | Pass | 4 passed, 2 live skipped; evidence/API-R2-REP-05-background-task-count.log |
+| 2026-12-26 17:13:17 | E2E-07 | Started |  | again, with the member he already continued |
+| 2026-12-26 17:17:10 | E2E-03 to 08 (agents suite whole) | Started |  | 24 cases together at 423eda03e4 |
+| 2026-12-26 17:21:54 | E2E-03 to 08 (agents suite whole) | Completed | Pass | 24 passed; evidence/API-R2-agents-suite-final.log |
+| 2026-12-26 17:22:17 | REP-15, REP-16 | Started |  | desktop account probe whole, then phone account cases |
+| 2026-12-26 17:31:31 | REP-16 | Checkpoint |  | 15 of 15 cases Pass; probe Fail on 5 refused connections of the lossy phone under case 10; running again |
+| 2026-12-26 17:36:13 | REP-16 | Checkpoint |  | second run failed the same way; third run with the probe's teardown order swapped (temporary), to show the cause |
+| 2026-12-26 17:40:42 | REP-16 (base) | Started |  | temporary worktree of e1f0d68ee4: install, server build, the 15 phone cases |
+| 2026-12-26 17:56:38 | REP-16 (base) | Completed | Fail, the same way | base e1f0d68ee4: 15 of 15 cases Pass, probe Fail on 11 refused connections of the lossy phone under case 10 |
+| 2026-12-26 17:57:34 | REP-15 | Completed | Pass | desktop account probe whole; evidence/API-R2-REP-15-desktop-probe.log |
+| 2026-12-26 17:57:34 | REP-16 | Completed | Pass (15 of 15 cases) | probe verdict Fail through its own teardown, same on base; FU-008 |

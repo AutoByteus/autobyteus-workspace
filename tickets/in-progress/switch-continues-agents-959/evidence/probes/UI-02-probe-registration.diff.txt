@@ -1,0 +1,30 @@
+diff --git a/autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs b/autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs
+index 8477c5a0f3..b9585ed79e 100644
+--- a/autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs
++++ b/autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs
+@@ -16,6 +16,7 @@
+ // Usage: node tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs [--skip-server-build] [--output-dir=...]
+ //        [--browser-executable=...] [--timeout-ms=30000]
+ import { accountFailureCase } from './account-failure-cases.mjs';
++import { stopThenSwitchCase } from './zz-ui959-case.mjs';
+ import { createWriteStream, existsSync } from 'node:fs';
+ import fs from 'node:fs/promises';
+ import net from 'node:net';
+@@ -178,6 +179,7 @@ const click = testId => locate(testId).click();
+ const graphqlResponses = [];
+ const mutationsSent = [];
+ const kase = async (id, title, body) => {
++  if (process.env.ONLY_CASE && id !== process.env.ONLY_CASE) return;
+   const started = Date.now();
+   try {
+     await body();
+@@ -699,6 +701,9 @@ try {
+   await kase('ARP-card', 'Same email, two workspaces: limit, Switch, Continue, second reset and removal',
+     () => accountFailureCase({ page, node, fakes, frontendUrl, gql, accounts, prompt, complete, open, waitFor, assert, shot }));
+ 
++  await kase('UI959', 'Stop with the pages own buttons, use again, restart, Switch, Continue', () => stopThenSwitchCase({ page, node, fakes, frontendUrl, gql, accounts, prompt, complete, open, waitFor, assert, shot,
++    restart: async () => { await stop(node.process); await startNode(node); }, record: facts => { evidence.cases['UI959-facts'] = facts; } }));
++
+   await kase('ARP-10', 'Only Settings and the private file carry emails; no terminal marker outside xterm (AC-011)', async () => {
+     const secrets = [...await fakes.secrets(), ...await desktopFakes.secrets()];
+     assert(secrets.includes('FAKE-SECRET-pty-prompt') && secrets.includes('codex-own@example.invalid'), 'markers actually emitted');

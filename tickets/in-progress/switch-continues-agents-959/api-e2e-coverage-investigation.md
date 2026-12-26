@@ -14,14 +14,16 @@
 - Implementation Handoff: `T/implementation-handoff.md`
 - Implementation Revision Record: `T/implementation-revision-record.md`
 - Code Review Report: `T/code-review-report.md`
-- Code Review Revision Record: `T/code-review-revision-record.md` (CRR-001)
+- Code Review Revision Record: `T/code-review-revision-record.md` (CRR-003)
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `T/api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001` (on completion)
-- Current Investigation Round: 1
-- Evidence decision received during the round: DEC-006 (real Antigravity on a local model behind the fence)
-- Trigger: `/code_reviewer`, source review passed (CRR-001, Pass, 10.0; CR-001 Low)
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002` (on completion)
+- Current Investigation Round: 2
+- Evidence decisions: DEC-006 (round 1: real Antigravity on a local model behind the fence)
+- Trigger: `/code_reviewer`, source review of `IR-002` passed (CRR-003), HEAD `7ffed03cd9` (source and tests as
+  `74e331956e`)
+- Prior Investigation Reviewed: round 1 (`API-REV-001`, `Fail`, 81%: E2E-02); its sections are kept below and
+  extended
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -36,6 +38,11 @@ Chinese. Server: `RuntimeAccountRestart`, `LimitStoppedRuns`, `RunWaker` and `Ro
 `RestartResumer`), the notice, the hand-over reader's "delivered" rule; the GraphQL field `workingAgentsStopped`
 is removed.
 
+Round 2 (SR-005, SR-006, `IR-002`): usage-limit runs are looked for in the run history (Agent and Team rows neither
+stopped nor archived, and the units of present Orgs), not among the loaded runs; an Org is opened before its agent is
+continued; a person's Stop of a Team, a Team member or an Org writes `stopped_turn_failure.json` in the agent's memory
+folder, and that failed turn is not continued, also when the Team or Org is used again (REQ-005, AC-006 extended).
+
 ## Supported Scenarios And Real Usage
 
 - Designer use cases covered: UC-001 to UC-009.
@@ -46,6 +53,8 @@ is removed.
 - Scenarios the designer rejected (not tested): switch there and back within seconds; quit AutoByteus in the seconds
   between stop and notice; a message in the moments between the stop and the wake after the same person signed in
   again (DEC-005); continuing runs that failed for another reason.
+- Added in round 2: E2E-07 (a stopped agent is used again, runs into the limit again, and the user switches), E2E-08
+  (a delegated Team that went quiet and was unloaded), UI-02 (the Stop as the pages offer it).
 
 ## Independent Group Pick
 
@@ -86,6 +95,24 @@ Union, after reading the Test Impact Plan. The two picks differ in one group onl
 | --- | --- | --- |
 | `restart-resume`, `runtime-management`, `runtime-switch`, `agent-runs`, `memory`, `collaboration`, `background-tasks`, `conversation-view`, `streaming`, `run-history`, `teams`, `orgs`, `app-runtime`, `phone`, `web-shell`, `server-lifecycle`, `migrations`, `projects`, `remote-collaboration`, `others` | Both | Reuse the recorded unit, integration and web runs (REP-01); run the server e2e files of these groups that were not run (REP-03) |
 | `llm-providers` | API/E2E only | Run its server unit, integration and e2e files (REP-02, REP-03). The implementation lists it as unaffected; Model Routing reads the same failed turn and the new sender counts as a continue, so its tests are cheap proof that nothing changed |
+
+### Round 2 pick
+
+Made from the round 2 source diff (`git diff 90d905fedb HEAD`), the requirements change and `TEST-CATALOG.md` before I
+opened the handoff this round; written into this file afterwards.
+
+| Group | Reason |
+| --- | --- |
+| `restart-resume` | Finder reads the history; `RunWaker` opens an Org; new `root-history.ts` |
+| `runtime-management` | What a Switch continues; the three account e2e suites |
+| `teams`, `orgs`, `agent-runs` | A person's Stop now writes a note; `TurnFailureStops` |
+| `run-history` | The history rows decide which runs are looked for |
+| `collaboration` | Delegated runs are found through the history; `openLocalRuns` removed again |
+| `app-runtime` | `application-run-access.ts` and `process-run-supervisor.ts` refactor |
+| `projects`, `server-lifecycle`, `remote-collaboration` | Compositions changed (catalog rule) |
+
+`llm-providers` (mine only in round 1) is not touched by this round's diff: its round 1 result is reused. The
+handoff's `IR-002` plan keeps the round 1 groups and adds nothing outside this pick.
 
 ## Changed Behavior Summary
 
@@ -182,6 +209,25 @@ Paths under `S/tests/` unless they start with `W/`. I read the e2e diffs and the
 | UI-01 | UC-008; AC-008 | UC-008, as written | built desktop page and phone page, `en` and `zh-CN` | Journey | Switch question, note, notice row, with and without working agents | Chinese note after a switch was not looked at |
 | P-01 | QR-002 | No user sequence | notices of J-01 to J-03 (asserted inside the journeys) | Temporary Probe | search for the accounts' emails and account folders | A measurement on real-run output |
 
+### Round 2 cases
+
+E2E-01 and E2E-03 to E2E-05 are run again with their suites (the finder and the waker changed). J-01 to J-03, J-AGY
+and UI-01 are reused: of the wake path only the branch for a unit of an Org changed (`target.org`), the notice,
+hand-over, web and texts did not; those journeys use single agents.
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| REP-10 | UC-001 to 009; AC-001 to 009 | No user sequence | server unit, integration, typecheck, build, test catalog | Reused | IMP-33 to 35, 39, 47 to 50 | Since those runs only two test fakes changed (run in IMP-48 to 50), then ticket documents |
+| REP-11 | AC-009 and regressions | No user sequence | 35 server e2e files that stop or restart runs and that IMP-37, 43, 46 did not run | Existing Test | built server, `env -i`, temporary `HOME` | The Stop and restart paths changed |
+| REP-09 | regressions | No user sequence | module dependency check on the clean commit | Existing Test | `pnpm check:module-cycles --ticket` | `TESTING.md` |
+| REP-05, REP-06, REP-08 | regressions | No user sequence | background task count suite (it stops a run), server typecheck and test catalog, source-reading checks | Existing Test | as round 1 | The Stop path and test files changed |
+| REP-15, REP-16 | UC-005, UC-008; AC-006, AC-008 | No user sequence | the committed desktop Agent Runtimes probe (whole) and the phone probe's account cases | Existing Test | built server at HEAD | They render a Switch against the server whose finder changed |
+| E2E-02 | UC-005; REQ-005, AC-006 | Passed | built server, restart | Durable (extended by implementation) | the restart suite | Round 1 failure; also the reviewer's shutdown with an Org Team member at the limit |
+| E2E-06 | UC-005; REQ-005, AC-006 | Passed | real HTTP node | Existing Test (added by implementation) | the two Stop-before-Switch cases of the agents and Org-units suites | A Team member, a Team and an Org stopped by the person |
+| E2E-07 | UC-005; REQ-005 "once per failure", AC-006 | Passed | real HTTP node, stand-ins | Durable | A member at the limit is stopped, the person presses Continue on the old account, the limit answers again; another member that hit the limit he has already sent on with Continue; Switch; only the first is continued, once | A note must hold one failed turn only; end to end nothing shows that a once-stopped agent is continued again |
+| E2E-08 | UC-005, UC-003; AC-003, AC-006 | Passed | real HTTP node, stand-ins | Durable | An agent delegates to a Team; a member stops at the limit; the Team goes quiet and is unloaded; Switch; it is continued once, its delegator not | Delegated Teams have their own root and idle shutdown; only a delegated single Agent is covered |
+| UI-02 | UC-005; REQ-005, AC-006 | Passed | built desktop page, built server, stand-ins | Temporary Probe | Stop a Team member and an Org that show the limit card, with the pages' own Stop controls; use both again; a second Org keeps a Team member at the limit, unstopped; restart; Switch: the second Org's page shows its member working; then Continue on the stopped ones | The reviewer's in-product check; no page journey has pressed these buttons before a Switch |
+
 - Test progress log needed: `Yes`
 
 ### Reality Checks
@@ -193,6 +239,18 @@ Paths under `S/tests/` unless they start with `W/`. I read the e2e diffs and the
 | E2E-04 | Switch while an agent works; the program on the new account cannot start | The vendor's service is briefly unavailable right after the switch | The failure falls on the restart: 1; AC-001 names it | The stand-in refuses to start a conversation | Passed | — |
 | E2E-05 | A delegated run hits the limit; the delegator or user gives its Task up; another delegated run is working while the delegator waits idle; the user switches | A user running several delegated jobs who drops one | None beyond normal delegation use: 0 | Scripted limit | Passed | — |
 
+Round 2:
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| E2E-02, E2E-06 | As UC-005, with a Stop, an app update or a restart between the limit and the Switch | A user whose limit is used up stops what he does not want to go on, or closes the app, and switches later | None beyond normal use of each step: 0 | Scripted limit; real stop and start of the built server | Passed | — |
+| E2E-07 | Limit; the user stops the member; later tries Continue, hoping the limit has reset; the limit answers again; he switches account | A user who cannot tell when the limit resets, or tries once before switching | None: 0 | Scripted limit, twice | Passed | — |
+| E2E-08 | An agent delegates to a Team; a member hits the limit; the Team sits idle past the grace and is unloaded; the user switches | Any delegated Team left for more than the idle grace while the limit lasts, which it does for hours | None: 0 | Scripted limit; the idle grace set to its minimum | Passed | — |
+| UI-02 | As E2E-06 through the pages | The same user, on the desktop page | None: 0 | Scripted limit | Passed | — |
+
+REP-16 result: all 15 phone cases pass, but the probe's verdict is `Fail` through its own teardown order; the base
+commit fails the same way and a temporary swap passes. Out of scope: FU-008.
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
@@ -200,6 +258,7 @@ Paths under `S/tests/` unless they start with `W/`. I read the e2e diffs and the
 | E2E-01 | `S/tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts` | Org agents' history is their Org's; the first end-to-end run found a defect only there |
 | E2E-02 | `S/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts` | The only boundary that shows which runs are loaded after a restart |
 | E2E-03, 04, 05 | `S/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts` | Each keeps one acceptance clause proven on the real node |
+| E2E-07, E2E-08 (round 2) | the same file | The note's limit to one turn and the delegated Team's own root are only proven with fakes |
 
 ## Durable Coverage To Update
 
@@ -251,4 +310,5 @@ None. The replaced `runtime-account-run-stopper.test.ts` was removed by the impl
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (added)
 - Reroute Required Before Validation Execution: `No`
-- Notes: the Antigravity evidence decision (DEC-006) arrived during the round and J-AGY follows it. The E2E-02 failure does not block the other cases.
+- Notes: the Antigravity evidence decision (DEC-006) arrived during round 1 and J-AGY follows it. Round 2 proceeds
+  with the same decision. The row above about CR-001 is closed: `IR-002` corrected the sentence.
