@@ -134,15 +134,19 @@ that finds another person after a sign-in also makes the runs started in
 between outdated.
 
 - **The stop.** After a Switch, a sign-in on a listed line, such a reading
-  and before Remove, `RuntimeAccountRunStopper` stops every outdated run of
+  and before Remove, `RuntimeAccountRestart` stops every outdated run of
   the runtime, idle or working, each through its owner: its live root, or
   `AgentRunService`. The interrupt waits at most 10 seconds for the
   program's answer, then the run is released. The mutation answers how
-  many working agents were stopped and how many could not be.
+  many could not be stopped.
+- **Continuing.** Runs that were working, and runs that had stopped at the
+  usage limit of the account that was left, then continue by themselves with
+  the account change notice; idle ones are not woken. See
+  [After an account change](restart_resume.md#after-an-account-change).
 - **A run that could not be stopped** takes no input: a message is refused
   with an error. The user's Stop, or another Switch or Remove, ends it once
   its program answers.
-- **The next message** starts the run on the account in use.
+- **The next input** starts the run on the account in use.
   `conversation_account.json` in the run's folder says on which account and
   identity its vendor conversation was begun. If that is another one, no
   program is asked to reopen it: the run continues in a new conversation
@@ -153,7 +157,7 @@ between outdated.
   before its message is posted, so the message arrives once, on the account
   in use.
 - **An application's bound run** must stay live: it is started again right
-  after the stop. The application keeps its binding and event stream. If
+  after the stop. The platform does not continue it. The application keeps its binding and event stream. If
   that start fails, the application can reopen its binding.
 
 A failed turn stores only the opaque identity id, never an email. A card resolves

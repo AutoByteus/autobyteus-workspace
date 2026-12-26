@@ -1,6 +1,9 @@
-# Restart Resume
+# Restart Resume, and Runs the Platform Stopped
 
 ## Scope
+
+The platform continues runs that it stopped itself: after a restart (below) and after a change of a runtime's account
+([After an account change](#after-an-account-change)). Both wake runs through one owner, `RunWaker`.
 
 After any restart, every agent run that was mid-turn or waiting for a background task it started is told once, by a
 **restart reminder**, that the application restarted, why, and what became of any background tasks it started: stopped
@@ -50,6 +53,12 @@ background task as such (part 2 of autobyteus-448).
 - `src/restart-resume/restart-cause.ts` — `restartCauseOf(entry, shutdownAt, currentVersion)`.
 - `src/restart-resume/restart-resumer.ts` — `RestartResumer`: `takePreviousSession()` at startup and
   `resumeAfterRestart(previous)` after listening.
+- `src/restart-resume/run-waker.ts` — `RunWaker`: the wake of stopped runs, whatever the reason (the order, the limit
+  of 3, restore, checks and the first-input post). `root-wake-rule.ts` — `RootWakeRule`: whether a root may be woken (its
+  Task, its history).
+- `src/restart-resume/runtime-account-restart.ts` — `RuntimeAccountRestart`: after an account change, stops the outdated
+  runs and continues the working ones. `limit-stopped-runs.ts` — `LimitStoppedRuns`: the stopped runs whose last turn
+  failed at the usage limit of the account that was left. `account-change-notice.ts` — the notice and its claim.
 - `src/restart-resume/restart-reminder-record.ts` — `<appDataDir>/restart-resume/restart-reminders.json` =
   `{ reminders: [{ root, agentRunId, place, cause, version, restartedAt, interruptedTurn }] }` (facts; the text is built at
   delivery).
@@ -59,7 +68,7 @@ background task as such (part 2 of autobyteus-448).
   `buildRestartNotice(...)` (the wake's SYSTEM input).
 - `src/restart-resume/running-run-record.ts`, `running-run-recorder.ts`, `running-run-restorer.ts` — the running-run
   record, its only writer and its restorer (autobyteus-638, below); `concurrency-limiter.ts` — the 3-slot limiter the
-  resumer and the restorer share.
+  waker and the restorer use.
 - `src/restart-resume/runs-back-after-restart.ts` — `RunsBackAfterRestart`: when the previous session's runs come back
   (autobyteus-834, below).
 - `src/compositions/restart-resume-composition.ts` — composes the recorder and resumer around the process's run
@@ -126,7 +135,8 @@ dispatch kind), the slot asks it after the runtime hand-over; a pending reminder
 dispatch, one turn), the run publishes it as its system notice and memory records it. Delivered: removed. Returned (the
 dispatch was not forwarded): pending again.
 
-**The wake after an update** (`resumeAfterRestart`, in the background; it never blocks or fails startup):
+**The wake after an update** (`resumeAfterRestart`, in the background; it never blocks or fails startup). The
+resumer names the runs and brings their reminders; `RunWaker` does the steps:
 
 1. Roots are resumed bottom-up along `delegatedFrom` (`DelegationIndex.parentOf`, one hop): every run is its own root,
    and a root's depth is the number of recorded roots above it, so a run delegated to resumes before the run that
@@ -183,6 +193,46 @@ If you started any background tasks, some may still be running: the application 
   when that input is forwarded. The sender is in memory's recorded set, so the reminder shows live and after a reload.
 - The member handle publishes no `member_input` for a platform notice (a message carrying a platform preface, read
   before the post), so a member's window shows it once, as a system notice.
+
+## After an account change
+
+`RuntimeAccountRestart.restartOutdatedRuns(kind)` (autobyteus-498, autobyteus-959) runs after a Switch, after a sign-in on
+a listed line, before a Remove, and when a reading found another person after a sign-in
+([Runtime accounts](agent_runtimes.md#runtime-accounts)).
+
+**The stop.** Every live run of the runtime that is outdated is stopped through its owner. Whether it was *working* is
+read before the stop: `initializing` or `running`, or a background task of its own runs. An idle run is asked for its
+background tasks first (Codex tells only when asked), at most 1 s; no answer counts as not working. The call answers
+when the stops ended, with how many runs could not be stopped; continuing goes on afterwards and is never awaited.
+
+**Who is continued.** Runs that were working when stopped, and runs that had stopped at the usage limit
+(`LimitStoppedRuns`): an agent of a loaded root, or of an open delegated run on this node, that is not live, whose
+conversation is of this runtime and another account or person than the one in use, and whose open failure is that
+runtime's usage limit. An application's run is never continued (its application does that). Idle agents are not
+woken, and no run of an Org container itself is looked into (its units are roots of their own). A run that could not be
+stopped is not continued. The runs are woken by `RunWaker`, so the same rules hold as after an update: nothing is posted
+to a run that is live, whose Task is closed or whose root was stopped or archived, and the notice is only ever its
+first input. A unit of an Org has no history of its own, so its Org's history answers for it
+(`WakeTarget.historyRoot`): a unit of a stopped or archived Org is not continued. A usage-limit failure is claimed
+(`TurnFailureClaims`) before the notice is posted, so the user's Continue, Model Routing and the account change never
+continue it twice.
+
+**The notice**, a SYSTEM notice from `system.account_change`, shown as "Account change":
+
+```
+[Platform notice — account change]
+
+The account this agent runs on was switched or signed in again. You were stopped for it and now continue.
+Your previous turn did not finish; check the results of any tool calls that were running before you repeat them.   (mid-turn only)
+If you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work.
+These runs you delegated continue too and are working: <names>.   (when any were accepted)
+```
+
+It names no account, email, organization or folder. Its `message_id` is `account-change:<changed at>:<agentRunId>`.
+Where the conversation is a new one, the runtime hand-over rides in front of this input (below the row's
+"Show the full message"); where the same person signed in again, the run goes on in its old conversation without one.
+A message that reaches a run before the wake is the run's first input: the account change notice is then not posted,
+and after a new sign-in by the same person nothing else says that background tasks were stopped.
 
 ## Running runs come back
 

@@ -318,8 +318,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   replayed) when the hand-over has no row of its own. The row shows only what was
   typed (or the notice sentence); "Show the full message" opens the preface, a
   blank line, then the row's text. Rows that can carry it: the continue row after
-  a switch, Model Routing's continue row, the person's message after a Settings
-  switch, and an agent's message.
+  a switch, Model Routing's continue row, the account change notice, the person's
+  message after a Settings switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
   the reusable knowledge it learns, `<memory>/semantic/<definition folder
   name>/` on the node (the URI-encoded agent definition ID, or, for an ID too
@@ -846,15 +846,20 @@ The Shared File System extension (autobyteus-834,
 
 - **Account (agent runtime):** one vendor sign-in on one node. The user's
   own sign-in comes first; added accounts use separate folders. One is in
-  use per runtime. Switching it stops that runtime's agents; it does not
+  use per runtime. Switching it stops that runtime's agents and continues
+  those that were working or had stopped at the usage limit; it does not
   switch the model or the runtime.
+- **Account change notice:** the message by which the platform continues a
+  run after the account of its runtime changed, whether by a switch or by a
+  new sign-in (sender `system.account_change`, shown as "Account change").
+  It is never sent to an application's run or to a run that was idle.
 - **Identity (agent runtime):** the email and any distinguishing fields
   reported by the vendor. A different identity on the same line gets a
   new opaque identity id. It is not a credential.
 - **Process account:** the account, sign-in revision and, if known,
   identity id a live vendor program started with. A run whose process
   account is not the present sign-in of the account in use is **outdated**:
-  it is stopped, and continues on the account in use.
+  it is stopped, and goes on with the account in use.
 - **Conversation account:** the account a run's vendor conversation was
   begun on, kept in the run's folder. The conversation is reopened only
   there; on another account the run continues in a new one, from its

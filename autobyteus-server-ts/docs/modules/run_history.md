@@ -256,17 +256,20 @@ General lifecycle owners:
   one, the backend refuses before any program starts (`ConversationOnAnotherAccountError`, a
   `SavedRuntimeSessionMissingError`), the owner logs `RUNTIME_ACCOUNT_CHANGED` and renews with the marker
   "<runtime> account changed, so a new session continues from the work journal." A run without the file began on the
-  user's own sign-in.
+  user's own sign-in. A run that the platform continues after the change (autobyteus-959,
+  [After an account change](restart_resume.md#after-an-account-change)) gets that hand-over in front of its account change
+  notice.
 - The hand-over notice is derived, not registered: `RuntimeHandoverNoticeService` (a platform notice source, first in the
   notice slot) finds from the run's raw traces once per publication that a hand-over is pending (the active file's first record
-  is the hand-over marker and no `user` record follows; a bounded, read-only scan) and hands the notice over with the next input
+  is the hand-over marker and no `user` record, or notice record with a `preface`, follows; a bounded, read-only scan) and hands the notice over with the next input
   before the user's text (journals made current first). It survives a restart; if the first input was forwarded without a turn
   id and the process restarted, the notice is carried once more. Its text (`buildRuntimeHandoverNoticeText`) names the newest
   closed journal file with work entries (`WorkJournalFileSummary.workEntryCount > 0`), where the previous agent's most recent
   work is, and asks the agent to read it completely, in parts if long, before replying or continuing; the open file starts with
   the hand-over and is never named as the recent work. Every file stays listed, oldest first; with no such file there is no read
-  instruction (autobyteus-583). It ends with "An interrupted step in the journal was cut off before it finished; the user did not
-  refuse it.", the same after every kind of hand-over (autobyteus-498).
+  instruction (autobyteus-583). It then says "An interrupted step in the journal was cut off before it finished; the user did not
+  refuse it.", the same after every kind of hand-over (autobyteus-498), and ends with "Background tasks started before this
+  hand-over may have been stopped, and you will not be told when they finish; check any you still need." (autobyteus-959).
 - The chat of a switched run is read by `AgentMemoryService.getChatRawTraceSnapshot` (both projection methods): the run's
   `runtime_switch` segments in index order, then the active file; compaction segments stay unread.
 - `AgentTeamRunManager.updateSelections(...)` shares the root

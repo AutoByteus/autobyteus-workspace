@@ -931,12 +931,14 @@ below).
   A duplicate is not added. The application's setup button, where
   available, signs in on the line in use.
 - **Switch** changes the account for that runtime on this node. The line
-  in use is green when signed in. All agents of that runtime stop, also
-  working ones; the note says so. Each continues at its next message on
-  the selected account, in a new session that starts from its work
-  journal. An agent that could not be stopped is counted in the note and
-  keeps the old account until it is stopped; it takes no message before
-  that. MCP servers configured in Claude Code stay with their account.
+  in use is green when signed in. All agents of that runtime stop. Those
+  that were working, and those that had stopped at the old account's usage
+  limit, then continue by themselves on the selected account; the note says
+  so. An idle agent continues at its next message. Each goes on in a new
+  session that starts from its work journal. An application's agent is left
+  to its application. An agent that could not be stopped is counted in the
+  note and keeps the old account until it is stopped; it takes no message
+  before that. MCP servers configured in Claude Code stay with their account.
 - **Remove** is available only on an added account not in use. Confirm to
   sign it out and delete its local folder. Your chats stay and continue on
   the account in use. The node refuses if an agent still runs on it and
