@@ -237,7 +237,8 @@ Router), tools, skills, extensions, avatar and default runtime/model are persona
 the server keeps them on this node outside the definition's files, so package
 updates, restarts and AutoByteus updates keep them (server contract:
 [personal_settings.md](../../autobyteus-server-ts/docs/modules/personal_settings.md)).
-Teams and Orgs from a package have two: avatar and default runtime/model.
+A Team from a package has three: tools, avatar and default runtime/model; an
+Org has two: avatar and default runtime/model.
 
 - Every definition carries `personalSettings` (the settings that are personal)
   and `personalSettingsBase` (`PACKAGE`, `BUILT_IN`, or `null` for the user's
@@ -251,7 +252,8 @@ Teams and Orgs from a package have two: avatar and default runtime/model.
 - `components/definitions/PersonalSettingMark.vue` shows "Personal" and the
   reset link ("Reset to the package's setting" / "Reset to the built-in
   setting") next to each personal setting: tools, skills, extensions and avatar in
-  `AgentDefinitionForm.vue`, the avatar in `AgentTeamDefinitionForm.vue`, and
+  `AgentDefinitionForm.vue`; the avatar in `AgentTeamDefinitionForm.vue` and the
+  Team's tools in its `form/AgentTeamToolsSection.vue`; and
   runtime/model in `DefinitionLaunchPreferencesSection.vue`.
 - A reset is saved at once through the store's `resetAgentPersonalSetting` /
   `resetAgentTeamPersonalSetting` / `resetPersonalSetting` (Org). The editor

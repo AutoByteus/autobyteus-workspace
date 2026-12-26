@@ -23,6 +23,7 @@ shape and **no authored `schemaVersion` field**:
     }
   ],
   "handoffs": [],
+  "toolNames": [],
   "avatarUrl": null,
   "defaultLaunchConfig": null
 }
@@ -46,6 +47,32 @@ instructions.
 A Team-local Agent is stored below the Team's `agents/<agent-id>/` directory.
 Application-owned Teams may reference valid same-application or Team-local Agent
 sources, but they still cannot contain Teams.
+
+## Team Tools
+
+`toolNames` names the tools every member gets on top of its own. They are tool
+names like an agent's, in order, each once.
+
+- **Which runs get them:** each member of the Team, wherever the Team runs: on
+  its own, as a delegated copy, inside an AgentOrg and in an application. An
+  agent that is not running as a member of the Team gets nothing from it: the
+  same agent run alone, a task agent, an Org's direct agent and a member of
+  another Team.
+- **Combination:** the member's own tools first, then the Team's, each name once
+  (`selectedToolNames` in
+  [runtime tool resolution](./agent_tools.md#runtime-exposure-resolution)).
+  Removing a Team tool leaves it to a member whose own tools list it.
+- **When they are read:** each time a member's tools are resolved (start, reopen,
+  and a [tool list update](./tool_list_updates.md) after a change), from the
+  definition as it is then. Nothing is stored with a run and no agent
+  definition or agent personal setting is changed.
+- A name this node has no tool for is left out, as an agent's own is. An
+  application's launch check reports it, unless the application declares it.
+- A Team from a registered agent package keeps the user's tools as a
+  [personal setting](./personal_settings.md). Saving an application-owned Team
+  fires the definition change signal, because no folder reload announces it.
+
+Tools that come from extensions stay per agent, and an AgentOrg has no tools.
 
 ## Ownership And Source Boundaries
 
@@ -97,6 +124,9 @@ is invalid, so a broken Team-local Agent does not make its Team unavailable.
 
 Normal Team input readers extract supported root/member/handoff/default fields and
 ignore unused metadata, including `schemaVersion` and member `refType`. Missing
+`toolNames` means no Team tools; a value that is present must be a list of
+non-empty trimmed strings without duplicates, or the definition is invalid and
+the last working version is used. Missing
 or null `defaultLaunchConfig` means no package defaults. Missing or null `avatarUrl` means no configured image: the picture a client shows is the definition's computed `avatarUrl` (the user's picture, else the config's, else the `avatar.*` file in the team's folder, see [Agent Packages](./agent_packages.md#package-pictures) and [Agent Definition](./agent_definition.md#avatar)). Other required fields
 and supplied value types remain validated; `llmConfig`
 retains its provider-specific contents. Actual scoped Agent resolution and
@@ -186,6 +216,7 @@ See [Agent Team Execution](./agent_team_execution.md),
 - `src/agent-team-definition/providers/file-agent-team-definition-provider.ts`
 - `src/agent-team-definition/services/flat-team-definition-resolver.ts`
 - `src/agent-team-definition/services/flat-team-definition-validator.ts`
+- `src/agent-team-definition/services/agent-team-definition-service.ts`
 - `src/api/graphql/types/agent-team-definition.ts`
 
 ### Optional Avatar Input

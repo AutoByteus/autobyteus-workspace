@@ -4,7 +4,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 const messages = {
   'personalSettings.note.agent.package': 'Tools, skills, avatar and runtime/model are your personal settings on this computer. Package updates keep them.',
   'personalSettings.note.agent.builtIn': 'Tools, skills, avatar and runtime/model are your personal settings on this computer. Restarts and AutoByteus updates keep them.',
-  'personalSettings.note.collaboration.package': 'Avatar and runtime/model are your personal settings on this computer. Package updates keep them.',
+  'personalSettings.note.agentTeam.package': 'Tools, avatar and runtime/model are your personal settings on this computer. Package updates keep them.',
+  'personalSettings.note.agentOrg.package': 'Avatar and runtime/model are your personal settings on this computer. Package updates keep them.',
   'personalSettings.mark': 'Personal',
   'personalSettings.reset.package': "Reset to the package's setting",
   'personalSettings.reset.builtIn': 'Reset to the built-in setting',

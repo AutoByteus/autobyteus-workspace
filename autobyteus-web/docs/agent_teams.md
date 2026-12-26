@@ -23,6 +23,10 @@ The create/edit form owns:
 - direct Agent membership;
 - one coordinator chosen from those direct Agents;
 - ordered Team-local handoffs;
+- the Team's tools, which every member gets on top of its own
+  (`form/AgentTeamToolsSection.vue`, with the agent form's picker
+  `components/definitions/DefinitionToolsField.vue`; see
+  [Team tools](../../autobyteus-server-ts/docs/modules/agent_team_definition.md#team-tools));
 - optional default launch preferences.
 
 Canonical Team saves/exports remain strict and contain no `schemaVersion` or
@@ -49,7 +53,7 @@ configured composition. See the [Team input and write contract](../../autobyteus
 Shared Teams can be created, updated, and deleted through the shared provider.
 Teams from a registered agent package (a local folder or a GitHub install) are
 edited, saved and deleted like the package's Agents: the save is written into
-the package folder, except the avatar and default runtime/model, which are
+the package folder, except the tools, avatar and default runtime/model, which are
 [personal settings](./agent_management.md#personal-settings) kept on this node
 and kept by package updates. Other edits to a GitHub install are replaced by a
 later package update (after a backup). Org-owned Teams are changed through their
@@ -61,8 +65,9 @@ Team-local private Agents remain discoverable through their owning Team detail.
 ### Definition Detail Layout
 
 Every Team detail uses `AgentTeamDetail.vue`, including Teams reached from an
-Org. Its sections appear in reading order: **Description → Members →
-Instructions → Handoffs**. Members retain their definition order, count,
+Org. Its sections appear in reading order: **Description → Members → Tools →
+Instructions → Handoffs**. Tools lists the Team's tool names, or says that
+none are configured. Members retain their definition order, count,
 coordinator badge and View links, so long instructions or handoff rules do not
 precede the roster. The cards keep the existing two-column wide / one-column
 narrow layout. Header actions, instruction disclosure and ownership-scoped

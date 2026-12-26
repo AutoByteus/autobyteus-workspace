@@ -1,0 +1,270 @@
+{
+  "header": {
+    "check": "IMP-01",
+    "command": "see IMP-01-team-tools-probe-source.ts.txt",
+    "codeUnderTest": "the source tree of the IR-001 implementation commit",
+    "environment": "macOS 26 (Darwin 25.6.0); real Studio server, scripted AGY CLI, stdio MCP fixture server; no model",
+    "date": "2026-12-26",
+    "result": "10 probe cases passed, with 14 existing personal-settings E2E cases (24 passed)"
+  },
+  "ac009": {
+    "definition": {
+      "id": "tt-crew",
+      "toolNames": [],
+      "personalSettings": [],
+      "personalSettingsBase": "PACKAGE",
+      "revision": "9e84511066e71131615bdce321ed486fc557f152c1768b499731fc416b3a3e7f"
+    },
+    "teamRunId": "tt_crew_9720fdee930e447296e4194cd6fc156d",
+    "lead": [
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "worker": [
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "ac003_005": {
+    "saved": {
+      "id": "tt-crew",
+      "toolNames": [
+        "create_task",
+        "cmr_echo",
+        "list_projects",
+        "no_such_tool"
+      ],
+      "personalSettings": [
+        "TOOLS"
+      ],
+      "personalSettingsBase": "PACKAGE",
+      "revision": "9e84511066e71131615bdce321ed486fc557f152c1768b499731fc416b3a3e7f"
+    },
+    "settings": {
+      "agent_team:tt-crew": {
+        "toolsAdded": [
+          "create_task",
+          "cmr_echo",
+          "list_projects",
+          "no_such_tool"
+        ]
+      }
+    },
+    "/lead": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "[Platform notice \u2014 tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task, list_projects."
+      ]
+    },
+    "/worker": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "[Platform notice \u2014 tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task."
+      ]
+    }
+  },
+  "ac002": {
+    "teamRunId": "tt_crew_71d48fe2fdbd4ea0a90937e4865d4ed4",
+    "/lead": [
+      "cmr_echo",
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "/worker": [
+      "cmr_echo",
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "called": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"team-tool-echo\"}]}"
+  },
+  "ac004": {
+    "lead": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "worker": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "leadNotices": [
+      "[Platform notice \u2014 tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task, list_projects.",
+      "[Platform notice \u2014 tools updated]\n\nYour tools changed. No longer available: create_task, list_projects."
+    ],
+    "workerNotices": [
+      "[Platform notice \u2014 tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task.",
+      "[Platform notice \u2014 tools updated]\n\nYour tools changed. No longer available: create_task."
+    ]
+  },
+  "ac005reset": {
+    "reset": {
+      "id": "tt-crew",
+      "toolNames": [],
+      "personalSettings": [],
+      "personalSettingsBase": "PACKAGE",
+      "revision": "9e84511066e71131615bdce321ed486fc557f152c1768b499731fc416b3a3e7f"
+    },
+    "lead": [
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "worker": [
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "settings": {}
+  },
+  "ac008": {
+    "teamRunId": "tt_crew_9720fdee930e447296e4194cd6fc156d",
+    "lead": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ],
+    "worker": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ]
+  },
+  "ac006copy": {
+    "coordinator": "tt_lead_11bff90a57c04182bbd877a7384a93f8",
+    "tools": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ],
+    "managerTools": [
+      "delegate_task",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "ac006org": {
+    "orgRunId": "tt_org_c15e7eb8d7b14e6996a0b878142d0445",
+    "tools": {
+      "/worker": [
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "/crew/lead": [
+        "cmr_echo",
+        "delegate_task",
+        "get_handoff_rules",
+        "search_memory",
+        "send_message_to",
+        "update_task"
+      ],
+      "/crew/worker": [
+        "cmr_echo",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "update_task"
+      ]
+    }
+  },
+  "ac007": {
+    "run": "tt_worker_1adf052463ab420b924ad87665ce9fe1",
+    "tools": [
+      "delegate_task",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "own": {
+    "created": {
+      "id": "tt-own",
+      "toolNames": [
+        "cmr_echo"
+      ],
+      "personalSettings": [],
+      "personalSettingsBase": null,
+      "revision": "b3c8a867351f1008f00c63f087ac62e396b9ef5745eb47770b00f8ca58b97b34"
+    },
+    "stored": {
+      "coordinatorMemberName": "lead",
+      "members": [
+        {
+          "memberName": "lead",
+          "ref": "tt-helper",
+          "refScope": "shared"
+        },
+        {
+          "memberName": "worker",
+          "ref": "tt-worker",
+          "refScope": "shared"
+        }
+      ],
+      "handoffs": [],
+      "toolNames": [
+        "cmr_echo"
+      ],
+      "avatarUrl": null,
+      "defaultLaunchConfig": null
+    },
+    "lead": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ]
+  }
+}

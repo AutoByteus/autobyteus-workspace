@@ -1,0 +1,11 @@
+IMP-11 — excerpt
+Command: env -i ... SEARCH_MEMORY_LIVE_E2E=agy ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs vitest run tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts --no-watch
+Code under test: commit fe7d8846ac (run on the same source before it was committed)
+Environment: macOS 26 (Darwin 25.6.0)
+Date: 2026-12-26
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:08:10
+   Duration  65.04s (transform 7.57s, setup 170ms, import 10.02s, tests 54.42s, environment 0ms)
+exit 0

@@ -50,7 +50,7 @@ const FIELD_ORDER: readonly PersonalSettingField[] = [...LIST_FIELDS, "avatarUrl
 
 export const FIELDS_OF_KIND: Readonly<Record<AgentPackageDefinitionKind, readonly PersonalSettingField[]>> = {
   agent: FIELD_ORDER,
-  agent_team: ["avatarUrl", "defaultLaunchConfig"],
+  agent_team: ["toolsAdded", "toolsRemoved", "avatarUrl", "defaultLaunchConfig"],
   agent_org: ["avatarUrl", "defaultLaunchConfig"],
 };
 
@@ -62,7 +62,7 @@ export const FIELDS_OF_SETTING: Readonly<Record<PersonalSetting, readonly Person
   DEFAULT_LAUNCH_CONFIG: ["defaultLaunchConfig"],
 };
 
-/** The settings a kind can hold: tools, skills and extensions are agents' only. */
+/** The settings a kind can hold: tools are agents' and Teams', skills and extensions agents' only. */
 export const settingsOfKind = (kind: AgentPackageDefinitionKind): readonly PersonalSetting[] =>
   PERSONAL_SETTINGS.filter((setting) => FIELDS_OF_SETTING[setting].every((field) => FIELDS_OF_KIND[kind].includes(field)));
 

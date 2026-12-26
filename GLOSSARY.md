@@ -1123,8 +1123,15 @@ The Shared File System extension (autobyteus-834,
 - **Base value:** the value of a setting in a definition's files: a package's
   files, or a built-in agent's template copied at every start. A personal
   setting sits on top of it.
+- **Team tools:** the tools set on an agent Team's definition
+  (`team-config.json` `toolNames`). Every member of the Team gets them on top of
+  its own tools, wherever the Team runs; an agent that is not running as a
+  member of the Team gets none of them. No agent definition changes. Skills and
+  extensions can't be set on a Team, and an Org has no tools. Contract:
+  [agent_team_definition.md](autobyteus-server-ts/docs/modules/agent_team_definition.md#team-tools).
 - **Personal setting:** one of five settings (tools, skills, extensions, avatar, default
-  runtime/model; Teams and Orgs have only avatar and default runtime/model) of a definition from an
+  runtime/model; a Team has only tools, avatar and default runtime/model, an Org only
+  avatar and default runtime/model) of a definition from an
   agent package or of a built-in agent, kept on this node in
   `<app-data>/agent-packages/personal-settings.json` instead of in the
   definition's files, so package updates and restarts keep it. Tools, skills and extensions

@@ -1,0 +1,13 @@
+IMP-03 — Team detail browser probe (renderer only, fixture data)
+Command: pnpm -C autobyteus-web test:e2e:agent-team-detail --output-dir <fresh>, run from a temporary copy of the updated probe that additionally stubs /ws/update-notifications and GET /rest/voice-input (follow-up FU-003)
+Code under test: the source tree of the IR-001 implementation commit
+Environment: macOS 26 (Darwin 25.6.0), headless Google Chrome, nuxt dev
+Date: 2026-12-26
+
+result: Pass
+scenarios: {"B01": "Pass", "B02": "Pass", "B03": "Pass"}
+B01 headings at 1440: ["Description", "Members (6)", "Tools", "Instructions", "Handoffs"]
+B01 tools at 1440: ["create_task", "list_projects"]
+B03: {"applicationOwned": true, "emptyTools": true, "emptyHandoffs": true, "missingTeamHasNoSections": true}
+
+Without the two stubs the unchanged harness fails B01 on browser errors: 404 for /rest/voice-input and /ws/update-notifications only.
