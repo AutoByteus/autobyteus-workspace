@@ -39,7 +39,7 @@ final class VoiceAudioInputTests: XCTestCase {
         recorder.start { event in
             if case .started = event { started.fulfill() } else { onEnd(event) }
         }
-        await fulfillment(of: [started], timeout: 5)
+        await fulfillment(of: [started], timeout: TestLimits.mustHappenSeconds)
         try input.deliver()
         return recorder
     }
@@ -68,10 +68,10 @@ final class VoiceAudioInputTests: XCTestCase {
         route(.newDeviceAvailable)
         let drained = expectation(description: "route handled")
         DispatchQueue.main.async { drained.fulfill() }
-        await fulfillment(of: [drained], timeout: 5)
+        await fulfillment(of: [drained], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(input.stops, 0)
         recorder.finish()
-        await fulfillment(of: [ended], timeout: 5)
+        await fulfillment(of: [ended], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(input.stops, 1)
     }
 
@@ -94,7 +94,7 @@ final class VoiceAudioInputTests: XCTestCase {
             guard case .interrupted = event else { return XCTFail("Expected an interruption without audio") }
         }
         loseInput(input)
-        await fulfillment(of: [ended], timeout: 5)
+        await fulfillment(of: [ended], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(input.stops, 1)
         recorder.finish()
         recorder.cancel()

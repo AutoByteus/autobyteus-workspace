@@ -1,0 +1,51 @@
+check: IMP-06
+command: IMP-06-plant-faults.py <copy> <fault>, then the tests named below; ios-ui-tests-not-started.py on the crash run's log
+commit: ffc3dbf596
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+== link asked with GET (AddedNodeFinderTests)   (full log unit-fault-link-185149.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' failed at 2026-12-26 18:51:55.829.
+	 Executed 6 tests, with 2 failures (0 unexpected) in 0.056 (0.058) seconds
+test runner restarts: 0
+tests with an error: 1 AddedNodeFinderTests; 
+autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:64: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("["GET"]") is not equal to ("["POST"]")
+autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:65: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("application/json")")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost]' failed (0.017 seconds).
+** TEST FAILED **
+
+== found row left out (AddedNodeUITests)   (full log ui-fault-row-185206.log, not committed)
+Test Suite 'AutoByteusMobileUITests.xctest' failed at 2026-12-26 18:53:22.062.
+	 Executed 1 test, with 1 failure (0 unexpected) in 66.965 (66.967) seconds
+test runner restarts: 0
+tests with an error: 1 AddedNodeUITests; 
+autobyteus-ios/AutoByteusMobileUITests/AddedNodeUITests.swift:29: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' failed (66.965 seconds).
+** TEST FAILED **
+
+== demo page blocked (two DemoUITests)   (full log ui-fault-demo-185333.log, not committed)
+Test Suite 'AutoByteusMobileUITests.xctest' failed at 2026-12-26 18:56:58.302.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 196.697 (196.701) seconds
+test runner restarts: 0
+tests with an error: 2 DemoUITests; 
+autobyteus-ios/AutoByteusMobileUITests/DemoUITests.swift:146: error: -[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo] : XCTAssertTrue failed - The demo's run list with its welcome card
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' failed (101.687 seconds).
+autobyteus-ios/AutoByteusMobileUITests/DemoUITests.swift:146: error: -[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch] : XCTAssertTrue failed - The demo's run list with its welcome card
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' failed (95.010 seconds).
+** TEST FAILED **
+
+== app crashes at launch (two UI tests)   (full log ui-fault-crash-185712.log, not committed)
+Test Suite 'AutoByteusMobileUITests.xctest' failed at 2026-12-26 18:58:48.949.
+	 Executed 2 tests, with 3 failures (0 unexpected) in 87.031 (87.035) seconds
+test runner restarts: 0
+tests with an error: 1 AutoByteusMobileUITests; 1 DemoUITests; 
+autobyteus-ios/AutoByteusMobileUITests/AutoByteusMobileUITests.swift:118: error: -[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker] : XCTAssertTrue failed - Other ways to connect should be visible and hittable
+<unknown>:0: error: -[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker] : Failed to application org.autobyteus.mobile is not running
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' failed (85.013 seconds).
+<unknown>:0: error: -[AutoByteusMobileUITests.DemoUITests testFirstScreen] : org.autobyteus.mobile crashed in <external symbol>
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' failed (2.018 seconds).
+** TEST FAILED **
+
+the log check on the crash run:
+Not only launches XCTest could not do: AutoByteusMobileUITests/AutoByteusMobileUITests/testFakeNodeOpensAndRestoresWithFakeMobileMarker failed with 2 errors
+exit 1

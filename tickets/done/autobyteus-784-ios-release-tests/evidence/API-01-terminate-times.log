@@ -1,0 +1,28 @@
+check: API-01, supplementary (F-4: the step a launch failure trips over is ending the previous app)
+command: python3 -I terminate-times.py in a folder holding the five build-ios job logs as job-run<n>-<run>.log
+date: 2026-12-26 22:40 +0100
+reading: per job, the terminations above 10 s as (test number, seconds into the run, test, seconds taken); then per test across the five jobs, seconds
+XCTest gives up after 60 s. The investigation's 29 earlier jobs: 11 had one above 15 s, 5 above 60 s.
+
+run1-51988927843 [(9, 316, 'TheDemoWebViewBloc', 12.2)]
+run2-51993250336 [(9, 385, 'TheDemoWebViewBloc', 17.1)]
+run3-52000380126 [(2, 41, 'FakeNodeOpensAndRe', 13.0), (7, 198, 'TheDemoLinkOpensTh', 11.1), (10, 307, 'TryDemoThenLeaveDe', 11.1)]
+run4-52004035677 []
+run5-52008457105 []
+5
+(2, 'FakeNodeOpensAndRestoresWi') 10 med 3.6 >10: 1 max 13.0
+(3, 'UnreachableNodeShowsNative') 5 med 1.7 >10: 0 max 2.8
+(4, 'AKeptShareIsUsedOnce') 10 med 1.3 >10: 0 max 5.0
+(5, 'FirstScreen') 5 med 1.6 >10: 0 max 6.0
+(6, 'ScanningTheDemoCodeOpensTh') 5 med 1.6 >10: 0 max 1.9
+(7, 'TheDemoLinkOpensTheDemo') 5 med 1.5 >10: 1 max 11.1
+(8, 'TheDemoOpensATeamAMemberAn') 5 med 1.6 >10: 0 max 2.1
+(9, 'TheDemoWebViewBlocksTheNet') 5 med 5.9 >10: 2 max 17.1
+(10, 'TryDemoThenLeaveDemoThenCo') 10 med 1.8 >10: 1 max 11.1
+
+lines 'Failed to terminate' or 'does not have a process ID' per job:
+job-run1-51988927843.log:0
+job-run2-51993250336.log:0
+job-run3-52000380126.log:0
+job-run4-52004035677.log:0
+job-run5-52008457105.log:0

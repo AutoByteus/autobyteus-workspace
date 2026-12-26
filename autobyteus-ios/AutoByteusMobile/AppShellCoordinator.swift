@@ -26,7 +26,7 @@ final class AppShellCoordinator: NodeConnectionScreens {
     }()
 
     private weak var currentStart: StartViewController?
-    private let addedNodes = AddedNodeOffer(source: AppShellCoordinator.makeAddedNodeFinder())
+    private let addedNodes = AppShellCoordinator.makeAddedNodeOffer()
     private lazy var vpnGuide = VpnGuide(offer: addedNodes)
     private lazy var advice = ConnectionAdvice(
         retry: { [weak self] in self?.flow.retry() },
@@ -51,31 +51,43 @@ final class AppShellCoordinator: NodeConnectionScreens {
         self.pendingStore = PendingSharedInputStore(appGroupIdentifier: SavedNodeStore.appGroupIdentifier)
     }
 
-    /// Release builds use the validator's default (5 s) unchanged. Debug builds, which the simulator
-    /// UI tests run, may raise the connection-check timeout with `AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS`
-    /// so a slow CI simulator does not fail the check. Invalid or non-positive values are ignored.
+    #if DEBUG
+    /// The limit a simulator UI test sets with `AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS`, at most 120 s, because a CI
+    /// simulator can be far slower than a phone. `nil` without one; invalid or non-positive values are ignored.
+    nonisolated private static func uiTestTimeoutSeconds() -> TimeInterval? {
+        guard let raw = ProcessInfo.processInfo.environment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"],
+              let seconds = TimeInterval(raw.trimmingCharacters(in: .whitespaces)),
+              seconds.isFinite, seconds > 0 else { return nil }
+        return min(seconds, 120)
+    }
+    #endif
+
+    /// Release builds use the validator's default (5 s) unchanged. Debug builds, which the simulator UI tests run, take
+    /// the UI test's limit, so a slow CI simulator does not fail the connection check.
     nonisolated private static func makeConnectionValidator() -> ConnectionValidator {
         #if DEBUG
-        let maximumSeconds: TimeInterval = 120
-        if let raw = ProcessInfo.processInfo.environment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"],
-           let seconds = TimeInterval(raw.trimmingCharacters(in: .whitespaces)),
-           seconds.isFinite, seconds > 0 {
-            return ConnectionValidator(timeoutSeconds: min(seconds, maximumSeconds))
-        }
+        if let seconds = uiTestTimeoutSeconds() { return ConnectionValidator(timeoutSeconds: seconds) }
         #endif
         return ConnectionValidator()
     }
 
-    /// The finder asks the computer at its fixed address on the VPN. Debug builds, which the simulator UI tests run, may
-    /// name a stand-in with `AUTOBYTEUS_UI_TEST_VPN_NODE`: a simulator has the Mac's interfaces, so it can't have the
-    /// VPN's address without changing the Mac's network.
-    nonisolated private static func makeAddedNodeFinder() -> AddedNodeFinder {
+    /// The look for the added computer: asked at its fixed address on the VPN, for 3 s. Debug builds, which the simulator
+    /// UI tests run, may name a stand-in with `AUTOBYTEUS_UI_TEST_VPN_NODE`: a simulator has the Mac's interfaces, so it
+    /// can't have the VPN's address without changing the Mac's network. The stand-in is served by the same slow machine,
+    /// so for it alone the look and its requests take the UI test's limit.
+    private static func makeAddedNodeOffer() -> AddedNodeOffer {
         #if DEBUG
         if let origin = ProcessInfo.processInfo.environment["AUTOBYTEUS_UI_TEST_VPN_NODE"], !origin.isEmpty {
-            return AddedNodeFinder(addresses: { ["10.94.0.2"] }, origin: origin)
+            let addresses: @Sendable () -> [String] = { ["10.94.0.2"] }
+            guard let seconds = uiTestTimeoutSeconds() else {
+                return AddedNodeOffer(source: AddedNodeFinder(addresses: addresses, origin: origin))
+            }
+            return AddedNodeOffer(
+                source: AddedNodeFinder(addresses: addresses, origin: origin, timeoutSeconds: seconds),
+                limit: { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) })
         }
         #endif
-        return AddedNodeFinder()
+        return AddedNodeOffer(source: AddedNodeFinder())
     }
 
     /// Opening the app opens the last used node (as Android, REQ-013); otherwise the start screen. The demo is never

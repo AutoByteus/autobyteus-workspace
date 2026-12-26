@@ -1,0 +1,103 @@
+check: API-01 (run 1 of 5), API-02, API-03
+command: gh workflow run release-ios.yml --ref codex/autobyteus-784-ios-release-tests -f publish_app_store_connect=false
+run: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/51988927843
+commit: d3582442b9 (codex/autobyteus-784-ios-release-tests); event workflow_dispatch; created 2026-12-26T18:20:21Z
+environment: GitHub hosted runner xcode-27
+date: 2026-12-26 21:25 +0100
+jobs of the run:
+  Resolve iOS Release Metadata: success
+  Build And Test iOS App: success
+  Validate iOS Publish Secrets: skipped
+  Archive And Upload To App Store Connect: skipped
+job 160743186063 of run 51988927843 attempt 1: success; runner 'GitHub Actions 1000011485'
+  2026-12-26T18:22:27Z to 2026-12-26T18:55:53Z: 33.4 minutes
+  step 'Generate, build, and run implementation checks': success, 21.8 minutes
+-- checked-out commit: 2 line(s)
+   [command]/opt/homebrew/bin/git log -1 --format=%H
+   d3582442b9478570058855c8bfdf84fed1aa1962
+-- Xcode: 4 line(s)
+   Xcode 27.2
+   Build version 27B52
+-- contract check: 1 line(s)
+   18:31:05.37  iOS release contract checks passed.
+-- simulator boot (bootstatus): 4 line(s)
+   18:34:54.05  Monitoring boot status for iPhone 17 (05C22DCA-6EC8-42A1-8643-809849D2E8EC).
+   18:34:54.30  Device already booted, nothing to do.
+   18:45:02.45  Monitoring boot status for iPhone 17 (05C22DCA-6EC8-42A1-8643-809849D2E8EC).
+   18:45:02.47  Device already booted, nothing to do.
+-- AC-002: first boot finished 18:34:54.30; first core test line 18:40:37.54; BOOT FIRST
+   Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testANodeThatNoLongerOffersThePhoneGivesNoLink]' started.
+-- core and hosted test results: 135 tests; passed 131, failed 0, skipped 4
+   skipped: AuthorizedMediaLoaderTests testPlaysAtOnceSeeksByRangeReopensFromTheCacheAndFetchesAChangedFileAgain
+   skipped: VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput
+   skipped: VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio
+   skipped: VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio
+   slowest: VoiceReplySizeTests.testTenMinutesReachThePageIntact 6.5s; TransportSecurityPolicyTests.testATSDecisionPerAddress 5.1s; MediaRangeCacheTests.testTheLeastRecentlyUsedEntryIsDroppedAboveTheLimit 3.3s
+-- UI test results: 10 tests; passed 10, failed 0, skipped 0
+   slowest: AutoByteusMobileUITests.testFakeNodeOpensAndRestoresWithFakeMobileMarker 89.1s; DemoUITests.testTryDemoThenLeaveDemoThenColdLaunch 47.3s; DemoUITests.testAKeptShareIsUsedOnce 44.0s
+-- AddedNodeFinderTests (F-7 measure): 6 tests, slowest 0.216s
+-- UI tests:
+   AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes: passed 40.3s
+   AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker: passed 89.1s
+   AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent: passed 28.9s
+   DemoUITests testAKeptShareIsUsedOnce: passed 44.0s
+   DemoUITests testFirstScreen: passed 17.0s
+   DemoUITests testScanningTheDemoCodeOpensTheDemo: passed 24.1s
+   DemoUITests testTheDemoLinkOpensTheDemo: passed 29.8s
+   DemoUITests testTheDemoOpensATeamAMemberAndAnOrg: passed 43.0s
+   DemoUITests testTheDemoWebViewBlocksTheNetwork: passed 29.5s
+   DemoUITests testTryDemoThenLeaveDemoThenColdLaunch: passed 47.3s
+-- suite totals: 39 line(s)
+   18:40:37.76  Executed 6 tests, with 0 failures (0 unexpected) in 0.284 (0.290) seconds
+   18:40:38.59  Executed 7 tests, with 0 failures (0 unexpected) in 0.503 (0.515) seconds
+   18:40:49.12  Executed 10 tests, with 0 failures (0 unexpected) in 10.833 (10.840) seconds
+   18:40:49.13  Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.025 (0.026) seconds
+   18:40:49.20  Executed 5 tests, with 0 failures (0 unexpected) in 0.027 (0.032) seconds
+   18:40:49.31  Executed 5 tests, with 0 failures (0 unexpected) in 0.027 (0.033) seconds
+   18:40:49.32  Executed 4 tests, with 0 failures (0 unexpected) in 0.014 (0.025) seconds
+   18:40:49.34  Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.013) seconds
+   18:40:49.74  Executed 3 tests, with 0 failures (0 unexpected) in 0.494 (0.496) seconds
+   18:40:49.74  Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.012) seconds
+   18:40:53.13  Executed 7 tests, with 0 failures (0 unexpected) in 3.380 (3.385) seconds
+   18:40:53.21  Executed 2 tests, with 0 failures (0 unexpected) in 0.045 (0.047) seconds
+   18:40:53.88  Executed 13 tests, with 0 failures (0 unexpected) in 0.651 (0.661) seconds
+   18:40:54.02  Executed 7 tests, with 0 failures (0 unexpected) in 0.035 (0.042) seconds
+   18:40:54.02  Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+   18:40:54.02  Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+   18:40:54.03  Executed 4 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+   18:40:54.03  Executed 1 test, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+   18:40:54.03  Executed 7 tests, with 0 failures (0 unexpected) in 0.073 (0.079) seconds
+   18:40:54.14  Executed 6 tests, with 0 failures (0 unexpected) in 0.130 (0.135) seconds
+   18:40:54.14  Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+   18:40:54.19  Executed 2 tests, with 0 failures (0 unexpected) in 0.021 (0.024) seconds
+   18:40:54.20  Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+   18:40:54.20  Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+   18:40:54.20  Executed 1 test, with 0 failures (0 unexpected) in 0.012 (0.014) seconds
+   18:40:54.29  Executed 7 tests, with 0 failures (0 unexpected) in 0.086 (0.091) seconds
+   18:40:54.30  Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+   18:40:54.30  Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.708 (16.842) seconds
+   18:40:54.30  Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.708 (16.856) seconds
+   18:41:47.78  Executed 1 test, with 0 failures (0 unexpected) in 5.058 (5.096) seconds
+   18:41:48.43  Executed 3 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.521 (0.543) seconds
+   18:41:49.02  Executed 2 tests, with 0 failures (0 unexpected) in 6.525 (6.526) seconds
+   18:41:49.02  Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 12.104 (12.167) seconds
+   18:41:49.02  Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 12.104 (12.170) seconds
+   18:46:33.13  Executed 1 test, with 0 failures (0 unexpected) in 40.297 (40.304) seconds
+   18:48:31.09  Executed 2 tests, with 0 failures (0 unexpected) in 118.055 (118.059) seconds
+   18:52:25.82  Executed 7 tests, with 0 failures (0 unexpected) in 234.677 (234.683) seconds
+   18:52:25.94  Executed 10 tests, with 0 failures (0 unexpected) in 393.030 (393.051) seconds
+   18:52:26.18  Executed 10 tests, with 0 failures (0 unexpected) in 393.030 (393.053) seconds
+-- second run of a UI test: 0 line(s)
+-- skip leave-out line: 1 line(s)
+   18:45:02.57  Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+-- smoke summary: 1 line(s)
+   18:52:35.50  Smoke UI tests: executed and passed without skips
+-- XCTest verdicts: 3 line(s)
+   18:32:25.32  ** BUILD SUCCEEDED **
+   18:42:53.95  ** TEST SUCCEEDED **
+   18:52:27.34  ** TEST SUCCEEDED **
+-- test error lines: 0 line(s)
+-- publish: 1 line(s)
+   18:52:38.04  [36;1m  echo "Publish requested: false"[0m
+-- annotations: 1
+   warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: h

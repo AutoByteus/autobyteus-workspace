@@ -1,0 +1,38 @@
+IMP-08: VoiceAudioInputTests (app-hosted), 2026-12-26, Xcode 26.1.1, iOS 26.1.
+
+These three tests need the simulator's microphone permission. build-ios does not grant it, so they are skipped there.
+For this check it was granted on a private simulator (xcrun simctl privacy <udid> grant microphone org.autobyteus.mobile)
+and revoked afterwards. "answers" is the forcing of IMP-03-force-waits.py: each awaited event comes late.
+Trees: throwaway copies of 233a98ba87 (fix) and 402992cdf6 (base).
+
+--- fix, nothing forced
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' passed (0.112 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' passed (0.033 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' passed (0.028 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.172 (0.174) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.172 (0.175) seconds
+** TEST SUCCEEDED **
+
+--- fix, answers late (passes: 70.7 s of late events)
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' passed (30.333 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' passed (20.187 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' passed (20.154 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 70.675 (70.679) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 70.675 (70.680) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 70.675 (70.681) seconds
+** TEST SUCCEEDED **
+
+--- base, answers late (fails: the 5 s limits)
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "input started".
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "route handled".
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "converted result".
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' failed (15.211 seconds).
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "input started".
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "interrupted".
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' failed (10.188 seconds).
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "input started".
+<unknown>:0: error: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "interrupted".
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' failed (10.200 seconds).
+	 Executed 3 tests, with 7 failures (0 unexpected) in 35.599 (35.601) seconds
+	 Executed 3 tests, with 7 failures (0 unexpected) in 35.599 (35.602) seconds
+** TEST FAILED **

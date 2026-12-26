@@ -1,0 +1,99 @@
+check: API-04
+command: python3 -I API-04-real-log-probe.py <worktree> <downloaded artifacts>
+input: ios-smoke/xcodebuild-test.log of the failed build-ios artifacts of release-ios.yml runs 51255367970, 51618791087, 51697565123, 51947344742, 51779866862, 51853474185 (2026-12-23 to 2026-12-26)
+commit: d3582442b9 (scripts); environment: macOS 26.7.5, Python 3.9.6, stand-ins for xcodebuild and xcrun
+date: 2026-12-26 19:21 +0100
+
+=== run 51255367970: 1511 lines
+  log: AutoByteusMobileUITests/DemoUITests.swift:140: error: -[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork] : Application 'org.autobyteus.mobile' does not have a process ID
+  log check: exit 0; names ['AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork']; says ''
+  smoke, second run passes: exit 0; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+  smoke, second run fails: exit 65; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+    Simulator smoke failed: the second run of the UI tests failed.
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTheDemoWebViewBlocksTheNetwork runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+
+=== run 51618791087: 1700 lines
+  log: AutoByteusMobileUITests/DemoUITests.swift:140: error: -[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo] : Application 'org.autobyteus.mobile' does not have a process ID
+  log check: exit 0; names ['AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo']; says ''
+  smoke, second run passes: exit 0; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+  smoke, second run fails: exit 65; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+    Simulator smoke failed: the second run of the UI tests failed.
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Application 'org.autobyteus.mobile' does not have a process ID
+
+=== run 51697565123: 1434 lines
+  log: AutoByteusMobileUITests/DemoUITests.swift:140: error: -[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg] : Failed to terminate org.autobyteus.mobile:23373: Failed to terminate org.autobyteus.mobile:0
+  log check: exit 0; names ['AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg']; says ''
+  smoke, second run passes: exit 0; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:23373: Failed to terminate org.autobyteus.mobile:0
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:23373: Failed to terminate org.autobyteus.mobile:0
+  smoke, second run fails: exit 65; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:23373: Failed to terminate org.autobyteus.mobile:0
+    Simulator smoke failed: the second run of the UI tests failed.
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:23373: Failed to terminate org.autobyteus.mobile:0
+
+=== run 51947344742-a3-first-screen: 1585 lines
+  log: AutoByteusMobileUITests/DemoUITests.swift:140: error: -[AutoByteusMobileUITests.DemoUITests testFirstScreen] : Failed to terminate org.autobyteus.mobile:27399: Failed to terminate org.autobyteus.mobile:0
+  log check: exit 0; names ['AutoByteusMobileUITests/DemoUITests/testFirstScreen']; says ''
+  smoke, second run passes: exit 0; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testFirstScreen']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testFirstScreen runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:27399: Failed to terminate org.autobyteus.mobile:0
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testFirstScreen runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:27399: Failed to terminate org.autobyteus.mobile:0
+  smoke, second run fails: exit 65; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testFirstScreen']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testFirstScreen runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:27399: Failed to terminate org.autobyteus.mobile:0
+    Simulator smoke failed: the second run of the UI tests failed.
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testFirstScreen runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:27399: Failed to terminate org.autobyteus.mobile:0
+
+=== run 51779866862: 1911 lines
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:29: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:30: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:31: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log check: exit 1; names []; says 'Not only launches XCTest could not do: AutoByteusMobileUITests/AddedNodeUITests/testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes failed with 3 errors'
+  smoke: exit 65; 1 UI run(s); job summary ''
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    Not only launches XCTest could not do: AutoByteusMobileUITests/AddedNodeUITests/testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes failed with 3 errors
+    Simulator smoke failed: the UI tests are not run again.
+
+=== run 51853474185: 2136 lines
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:29: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:30: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log: AutoByteusMobileUITests/AddedNodeUITests.swift:31: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+  log check: exit 1; names []; says 'Not only launches XCTest could not do: AutoByteusMobileUITests/AddedNodeUITests/testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes failed with 3 errors'
+  smoke: exit 65; 1 UI run(s); job summary ''
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    Not only launches XCTest could not do: AutoByteusMobileUITests/AddedNodeUITests/testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes failed with 3 errors
+    Simulator smoke failed: the UI tests are not run again.
+
+RESULT: PASS
+probe exit status: 0
+
+--- added 2026-12-26 22:04 +0100: the log of v1.5.21-beta.16's first build attempt (run 51998900049, job 160775054628, base code, Xcode 27.2), which failed today
+command: python3 -I API-04-real-log-probe.py <worktree> <downloaded artifacts> 51998900049-a1
+
+=== run 51998900049-a1: 1916 lines
+  log: AutoByteusMobileUITests/DemoUITests.swift:140: error: -[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch] : Failed to terminate org.autobyteus.mobile:32381: Failed to terminate org.autobyteus.mobile:0
+  log check: exit 0; names ['AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch']; says ''
+  smoke, second run passes: exit 0; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:32381: Failed to terminate org.autobyteus.mobile:0
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:32381: Failed to terminate org.autobyteus.mobile:0
+  smoke, second run fails: exit 65; 2 UI runs; second asked for ['AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch']
+    Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+    ::warning::UI test AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:32381: Failed to terminate org.autobyteus.mobile:0
+    Simulator smoke failed: the second run of the UI tests failed.
+    job summary: - UI test AutoByteusMobileUITests/DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:32381: Failed to terminate org.autobyteus.mobile:0
+
+RESULT: PASS
+probe exit=0

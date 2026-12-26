@@ -1,0 +1,39 @@
+check: API-13
+commit: 4e2b74cf2b (documents and evidence of API/E2E on top of d3582442b9)
+environment: macOS 26.7.5, Python 3.9.6, node v22.23.1
+date: 2026-12-26 22:42 +0100
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 132972
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10454
+exit=0
+
+== pnpm check:test-catalog
+check:test-catalog: 3801 test files in 66 groups, 723 folder lines; OK
+exit=0
+
+== node --test scripts/test-catalog/catalog.test.mjs
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.679916
+exit=0
+
+== scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 7 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit=0
