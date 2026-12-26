@@ -250,7 +250,7 @@ Coverage decisions: the picked groups' tests and the search's hits. A new test g
 
 ## Checks Run
 
-All on macOS arm64, Node 22.23.1 unless a row says otherwise. Evidence files are in `evidence/`. "S" is the server commit, "E" the extensions commit. `a59c485884` differs from `d3ad6cc557` by one type-only edit in `process-run-supervisor.ts`, so results on `d3ad6cc557` stand for it.
+All on macOS arm64, Node 22.23.1 unless a row says otherwise. Evidence files are in `evidence/`, committed with this handoff and the revision record in server `655f11df2b` (documents only; `scripts/check_secrets.sh` passes on `origin/personal..HEAD`). "S" is the server commit, "E" the extensions commit. `a59c485884` differs from `d3ad6cc557` by one type-only edit in `process-run-supervisor.ts`, so results on `d3ad6cc557` stand for it.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
