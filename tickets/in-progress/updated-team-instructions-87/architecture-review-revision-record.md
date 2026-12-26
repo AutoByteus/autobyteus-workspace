@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / first review | SR-003, SR-004 | N/A | Fail | 9.5; category 1: 7 | AR-001 to AR-005 |
 | ARCH-REV-002 | 2 / SR-005 | SR-005 | Fail | Pass | 9.9; categories 1 and 6: 9.5 | AR-001 to AR-005 resolved; AR-006, AR-007 new |
+| ARCH-REV-003 | 3 / SR-006, the change only | SR-006 | Pass | Pass | 9.95; category 11: 9.5 | AR-006, AR-007 resolved; AR-008 new |
 
 ## Revision Entries
 
@@ -54,3 +55,26 @@ None
 - Score change and the findings behind it: 9.5 to 9.9; category 1 from 7 to 9.5, 2 and 8 from 9.5 to 10, 11 from 8 to 10; category 6 from 10 to 9.5 (AR-006)
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: DS-004 when a stop fails twice; its duration with many conversations; the merge with autobyteus-97 and autobyteus-98; no test was run in this review
+
+### ARCH-REV-003 — All old runs end before the first new one starts
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3, a change after the Pass; only the change was reviewed
+- Triggering role, report path, and finding IDs: Solution Designer; `solution-handoff.md`; a finding of another ticket
+- Relevant solution revision IDs: `SR-006`
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed in the review result: DS-004 in two passes and UC-014 were walked through the skill-folder code and hold. The gap between the passes is described wrongly in two sentences (AR-008).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open, Low | Resolved | `c29de80007` | Both rows are in the Dependency Rules table |
+| AR-007 | Open, Low | Resolved | SR-006 | UC-010 is "Changed" and in scope, in both documents |
+
+- New or remaining finding IDs: AR-008 (Low)
+- Material classification changes: none; `Medium`, `High`
+- Score change and the findings behind it: 9.9 to 9.95; categories 1 and 6 from 9.5 to 10; category 11 from 10 to 9.5 (AR-008)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: the test of UC-014 needs a runtime that links skills; an old agent that worked during the install keeps its folders; the merge with autobyteus-98; no test was run in this review

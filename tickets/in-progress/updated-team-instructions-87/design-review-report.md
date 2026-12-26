@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-005: SR-003, approved by the user; DEC-006 and DEC-007 by the Solution Designer within the direction, user informed)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-006: SR-003, approved by the user; DEC-006, DEC-007 and UC-014 by the Solution Designer within the direction, user informed)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-005, commit `9f88afee25`)
+- Reviewed Design Spec: `design-spec.md` (SR-006, commit `c29de80007`)
 - Supplemental Task Artifacts Reviewed: `probes/updated-instructions.mjs`, `evidence/before/result.json`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-003, SR-004, SR-005
+- Relevant Solution Revision IDs: SR-003, SR-004, SR-005, SR-006
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-005, the answer to ARCH-REV-001
-- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: the code, unchanged since `ca58cf87d2`, read by me, and an import parser (`evidence/architecture-review/import-graph.mjs`). I ran no test, build or probe. The reproduction results are the Solution Designer's.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3, the change of SR-006 only
+- Trigger: SR-006, after the Pass: agents of the old version hold skill folders
+- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Pass on SR-005)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: the code, unchanged since `ca58cf87d2`, read by me, and an import parser (`evidence/architecture-review/import-graph.mjs`). I ran no test, build or probe. The reproduction results are the Solution Designer's. For round 3 I also read the skill-folder code and the uncommitted continuation service in the worktree, which still restores one at a time. That is not a code review of the implementation.
 
 Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestration/`.
 
@@ -31,7 +31,7 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: an agent reads its texts when it starts; an install over a running application is Stop, then install, then stopped until Enter; an application that is off stays off and unmarked, and its open conversations at rest go on with the new version; an application's team follows its definition; the binding shows the current members
 - Relevant existing behavior and evidence confirmed: yes, at the lines the design cites
-- Scope guardrail confirmed: yes, except that UC-010 is still listed as preserved (AR-007)
+- Scope guardrail confirmed: yes; UC-010 and UC-014 are in scope
 - Approved change, preserved behavior, and outside scope understood: yes. DEC-006 and DEC-007 are the Solution Designer's decisions within the user's direction; the user is informed
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: no blocking finding
 - Remaining material ambiguity, if any: none
@@ -45,9 +45,10 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 | UC-005 | Changed | Pass | Pass | Pass (DS-003, DS-005) | Confirmed | — |
 | UC-006, UC-007 | Changed / Passing through | Pass | Pass | Pass | Confirmed | — |
 | UC-008, UC-009 | Passing through / Changed | Pass | Pass | Pass | Confirmed | — |
-| UC-010 | Passing through, in fact changed | Pass | Pass | Pass (DS-002, DS-004) | Confirmed | AR-007, wording |
+| UC-010 | Changed | Pass | Pass | Pass (DS-002, DS-004) | Confirmed | — |
 | UC-011 | Changed | Pass | Pass | Pass (DS-002), Reload included | Confirmed | — |
 | UC-012, UC-013 | Passing through | Pass | Pass | Pass | Confirmed | — |
+| UC-014 | Changed | Pass | Pass: reported from a real update, cause read in the code | Pass (DS-002, DS-004) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -125,7 +126,7 @@ Module graph: my import parser, type-only imports included, commit `ca58cf87d2` 
 - Two more go to the address rule, `agent-collaboration/domain/agent-team-address.ts`: from `orch/domain/models.ts`, and from the stream source. That file imports neither, directly or through others.
 - `application-agent-streaming` did not import `agent-collaboration` directly until now; it reached it through `agent-execution`. The direction is right, from a feature to a lower domain rule. The way back (`agent-execution` → `application-agent-tools` → `application-engine` → `application-agent-streaming`) is there today, and this change neither uses nor adds to it.
 
-The planned graph is explicit: `Pass`, with AR-006: the two edges to the address rule are in the text and the file mapping, not in the Dependency Rules table.
+The planned graph is explicit: `Pass`. The two edges to the address rule are now in the Dependency Rules table. SR-006 adds no edge.
 
 | Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause | Verdict |
 | --- | --- | --- | --- | --- |
@@ -232,7 +233,20 @@ Domain words keep one meaning: `Pass`
 | An earlier Stop did not finish | Holds | Marked stopped with an open binding: the Stop is repeated, not left to DS-004 |
 | UC-005, a page connected to the whole team | Holds | A team run publishes agent events for its own members only, so naming the producer from the event lets nobody else in |
 
-The four points of round 1 are unchanged and still hold: the stop before the preparation, the handle without `construction`, `MEMBERS` before `ATTACHED`, and the overlap with autobyteus-97 and -98. For -98 I also checked DS-004: its waiting switches run in the same queue of the binding, so either order gives the same result.
+Round 3, the change of SR-006:
+
+| Walk | Result | Evidence |
+| --- | --- | --- |
+| The cause | Holds | `workspace-skill-materializer.ts` `acquireResolved` refuses another source folder for a skill name while any run holds it |
+| UC-014, running | Holds | The Stop ends each run before the replacement |
+| UC-014, off, two conversations at rest | Holds | All are ended, then all restored. Claude, Codex, Grok and DeepSeek release their links as part of the run's end, and an end waits for it. A release still under way is waited for by the next run |
+| UC-014, off, a renamed agent | Holds | Its conversation is ended first, so the folder is free. It cannot be restored and becomes TERMINATED; it continues when a version with that agent is installed again |
+| AutoByteus ends between the two passes | Holds | The bindings are still open, so the next start's recovery restores them, on the new version |
+| One binding fails in a pass | Holds | Logged; the others go on |
+| Something acts on a binding between the passes | Holds with one rule stated wrongly | AR-008 |
+| An old agent that works while the program is off | Accepted remainder | It needs work without the program and a moved skill at the moment of the install; the design says so |
+
+The four points of round 1 are unchanged and still hold: the stop before the preparation, the handle without `construction`, `MEMBERS` before `ATTACHED`, and the overlap with autobyteus-97 and -98. For -98 and DS-004, see AR-008.
 
 ## Material Premise Validation
 
@@ -260,53 +274,60 @@ The four points of round 1 are unchanged and still hold: the stop before the pre
 - Reachability: `Reachable`
 - Review consequence: DS-005 is justified; AR-002 is resolved
 
+### `MP-003` — A binding is touched between the two passes
+
+- Related approved requirement: UC-010, UC-014
+- Relevant use case(s): UC-010, UC-014
+- Initiating basis kind: `User`
+- Independent trigger: the user stops one of the application's runs from the run list while the install finishes
+- Support evidence: `endRunBinding` works without the availability check, on purpose (`application-orchestration-host-service.ts`, its comment; `application-owned-run-lookup.ts`)
+- Forward path: install → pass 1 ends the run → Stop of that run: TERMINATED → pass 2 restores it
+- Preconditions and consequence: the Stop must fall into the short time between the passes, on a run that is at rest. It would then be undone
+- Reachability: `Reachable`, but he has no reason to do both within that moment
+- Review consequence: not a blocking finding. The rule that prevents it costs nothing and goes into AR-008
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 `None`
 
 ## Review Decision
 
-`Pass`: no `Medium` or `High` finding is open; two `Low` ones, in different categories.
+`Pass`: no `Medium` or `High` finding is open; one `Low` one.
 
 ## Findings
 
-AR-001 to AR-005 are resolved (`architecture-review-revision-record.md`, ARCH-REV-002).
+AR-001 to AR-007 are resolved (`architecture-review-revision-record.md`).
 
-### AR-006 — Two imports are not in the Dependency Rules table
+### AR-008 — Two sentences about the time between the passes are not true
 
-- Type: `Design Impact` (wording); Severity and category: `Low`, category 6
-- Protects: UC-005, REQ-005; scope status: `Within Approved Scope`; changes approved behavior: `No`
-- Problem: `orch/domain/models.ts` (`bindingMember`) and `application-agent-stream-runtime-source.ts` will import `getAgentTeamAddressBasename` from `agent-collaboration/domain/agent-team-address.ts`. The design says so in the Data Contract and the file mapping, but its table of dependencies leaves both out. The edges are sound (Dependency Graph Verdict); what is built does not change.
-- Required update: add the two rows
-- Why proportionate: two lines
+- Type: `Design Impact` (wording); Severity and category: `Low`, category 11
+- Protects: UC-010, UC-014; scope status: `Within Approved Scope`; changes approved behavior: `No`
+- Problem: until SR-005 a conversation was ended and restored in one step of its queue. Now there is a gap between the two, and two sentences do not fit it:
+  1. The interface table says nothing else acts on the bindings between the passes, because the application is not ACTIVE. The user's Stop of a run does not ask for that (MP-003).
+  2. Risks says autobyteus-98 may apply its waiting switches before or after DS-004 with the same result. Its recovery starts them without waiting, and a switch starts the run. So a run of the new version could start while others of the old one still hold their folders, which is what the two passes prevent. It takes a switch that was refused earlier and a moved skill at once, so it is rare.
+- Evidence: `application-orchestration-host-service.ts` `endRunBinding`; autobyteus-98's `design-spec.md`, DS-005, trigger 4, and `switch-quiet-run-as-owner.ts`
+- Material premise: MP-003
+- Required update: say that the second pass reads the binding again in its queue and leaves one that is no longer ATTACHED or FAILED, as the first pass does; and that at the merge, 98's waiting switches start after DS-004 has finished
+- Why proportionate: two sentences, and one check the code already has in its first pass
 - Recommended recipient: Implementation Engineer, in passing
-
-### AR-007 — UC-010 is still called preserved
-
-- Type: `Design Impact` (wording); Severity and category: `Low`, category 1
-- Protects: UC-010, AC-002; scope status: `Within Approved Scope`; changes approved behavior: `No`
-- Problem: UC-010 now has a changed outcome (DEC-006, AC-002, DS-004), but the requirements still give it the status "Passing through", leave it out of In Scope and list it under Preserved Behavior. The design's tables repeat the status. A later reader could take DS-004 for work outside the scope.
-- Required update: status "Changed", and UC-010 in In Scope
-- Why proportionate: three words in two documents
-- Recommended recipient: Solution Designer owns the requirements. Implementation need not wait: DEC-006 and AC-002 are clear
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-007 |
+| 1 | `Use Cases And Behavior Basis` | 10 | — |
 | 2 | `Data Contract And Persisted Data` | 10 | — |
 | 3 | `Data-Flow Spines` | 10 | — |
 | 4 | `Boundary Encapsulation` | 10 | — |
 | 5 | `Ownership Overlap And Reuse` | 10 | — |
-| 6 | `Dependency Graph` | 9.5 | AR-006 |
+| 6 | `Dependency Graph` | 10 | — |
 | 7 | `Interface Boundaries` | 10 | — |
 | 8 | `Shared Structures` | 10 | — |
 | 9 | `Owner-To-File Mapping` | 10 | — |
 | 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 10 | — |
+| 11 | `Design Walk` | 9.5 | AR-008 |
 
-Overall: 9.9 (average, for the summary only). Every category was scored again: SR-005 changed sections in each.
+Overall: 9.95 (average, for the summary only). Categories 1, 6 and 11 were scored again; the others are carried from `ARCH-REV-002`.
 
 ## Classification
 
@@ -318,7 +339,8 @@ Implementation Engineer
 
 ## Residual Risks
 
-- **DS-004, a stop that fails twice.** In the design's example `endRun` stands outside the `try`. If a quiet run's end is not accepted and the owner's Stop then throws too, the binding stays open and unobserved until AutoByteus starts again or the application is stopped. Today's `endAsIdle` has the same gap. Suggestion: let the failure path observe the binding again.
+- **The test of UC-014 needs a runtime that links skills into the workspace** (Claude, Codex, Grok or DeepSeek). The AutoByteus runtime, which the recorded endpoint of the other tests uses, makes no such links: the test would pass there without the change.
+- An old agent that worked during the install keeps its skill folders until its run ends, also after it is at rest again. A new conversation can then show the collision until the application is stopped or AutoByteus restarts. Accepted by the Solution Designer.
 - DS-004 keeps the application unavailable while its conversations are restored one after another. The built-server test should show the time for a few conversations.
 - A member's stop during the short context build answers `RUNTIME_RELEASE_PENDING` instead of waiting, as it already does while the workspace is prepared. This lasts milliseconds.
 - autobyteus-97 and autobyteus-98 change the same files. Whoever merges second makes the checks the design's Risks name.
@@ -327,6 +349,6 @@ Implementation Engineer
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (both premises are reachable)
-- Score: overall 9.9/10; category 1: 9.5 (AR-007); category 6: 9.5 (AR-006)
-- Notes: AR-001 to AR-005 are resolved. DS-004 reuses the two halves of what the continuation service does today and adds no state.
+- Material-Premise Gate: `Pass`
+- Score: overall 9.95/10; category 11: 9.5 (AR-008)
+- Notes: SR-006 has to be in the code before code review. The code in the worktree still restores one conversation at a time.
