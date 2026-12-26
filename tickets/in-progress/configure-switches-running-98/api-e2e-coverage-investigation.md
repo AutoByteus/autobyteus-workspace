@@ -201,8 +201,9 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-23 | UC-004, 009; AC-004, 012 | `UC-004, as written` | same | `Journey` | pick C in chat, Configure; save B; pick C; Configure | same |
 | API-24 | UC-010; AC-005 | `UC-010, as written` | same | `Journey` | save another folder only | same |
 | API-25 | UC-005; AC-011 | `UC-005, as written` | same | `Journey` | Reset to defaults | same |
-| API-26 | UC-001, 006; AC-010 | `UC-001, as written` | phone page of the same node, 390 px, both languages | `Journey` | Save on the phone with a conversation to switch; read; go back | real counts; IMP-15 injected them |
+| API-26 | UC-001, 010; AC-001, 005, 010 | `UC-001, as written` | built node, production phone bundle, a paired phone at 390 and 360 px, both languages | `Durable` | new case MSP-98-1: `build:mobile-web`, then `test:e2e:mobile-shell --cases=MSP-98-1` | TESTING.md proves phone behaviour on the phone bundle; the phone alone keeps Configure open to show the message; IMP-15 injected the counts |
 | API-27 | UC-001; AC-015 | `UC-001, as written` | web app and Chrome | `Journey` | a turn fails; Save another model; chat open since before and opened after | same |
+| API-28 | UC-003; REQ-003 | `UC-003, as written` | web app, Chrome, built node, scripted runtime with a background task | `Journey` | a turn leaves a background command running; Save; read the message; wait | the real waiting message and header in the page |
 | API-29 | UC-003, 004 | `Passed` | same | `Journey` | while the agent works, Save B, then Save A again | a corrected mistake |
 | API-30 | UC-008; AC-008, 016 (b) | `UC-008, as written` | real Codex, built node | `Journey` | open, send nothing, Save another model, send | only scripted runtimes ran |
 | API-31 | UC-001; AC-001, 003 | `UC-001, as written` | real Codex | `Journey` | spoken conversation at rest, Save, then send | same |
@@ -235,10 +236,11 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
 | --- | --- | --- |
 | API-14 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (SV-07) | AC-002, AC-005 and AC-011 have unit tests only; the route from Configure to the running members is what a regression would break |
+| API-26 | `autobyteus-web/tests/e2e/phone/mobile-applications-98-cases.mjs` (MSP-98-1), registered in `mobile-shell-probe.mjs` | the phone stays on Configure after a Save only when there is something to say about conversations: no phone probe case covers that with a real conversation |
 
 ## Durable Coverage To Update
 
-None beyond SV-07.
+SV-06, in the same file (found in batch A, after SV-07 was added): it read the picked member as `leaves[0]`. SV-07 needs a second Team member, `/helper`, and leaves are ordered by member address, so `leaves[0]` became the other member. SV-06 now reads the leaf by address and also asserts that `/helper` keeps its model (AC-012, "for that member only").
 
 ## Durable Coverage To Remove
 
@@ -267,7 +269,7 @@ None.
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (one case added)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (SV-07 and MSP-98-1 added, SV-06 updated)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: API-12 runs last among the heavy runs.
