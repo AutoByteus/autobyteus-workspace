@@ -1002,3 +1002,13 @@ Principle 8 (no required behavior by absence); Principle 14 (list who writes a f
 - **How it was found:** the code review read every sender of the error and ran the two through their real code. The architecture review and the tests had confirmed the row as written; one test even asserted it.
 - **The fix adopted:** only the value that says "the turn goes on" means mended. No value counts as a failure, so a sender that forgets it is told, not lost.
 - **How to notice it:** a rule that ends in "any other". List the field's values, "none" included, and for each its senders and what happens after it. When something was reported for every case before, list the cases that will no longer be reported, and decide each.
+
+### Case 82: A Known Failure Left Out On A Path That Was Only Read (autobyteus-97, AR-003)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** when an agent's turn stops on an internal error, the application need not be told. The runtime calls it "recovered", the agent is idle, and its tools work.
+- **What it missed:** the runtime had recovered the agent, not the turn. It sent the error as one the turn survives, and nothing said that the turn was over. The server read "working" for good and held back the next message. The application would have waited for a run that never answers.
+- **How it was found:** the architecture review made the error happen in the real agent and then sent a second message.
+- **The fix adopted:** the sender names the error as the end of the turn. The existing way of a failed turn then does the rest, for a team and a single agent.
+- **How to notice it:** a decision to leave out something that was reported before. Run that case, with the step after it, before deciding. When a consumer needs a rule for one error code, look first whether the sender names the error wrongly.

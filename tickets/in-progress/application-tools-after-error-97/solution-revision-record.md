@@ -6,6 +6,7 @@
 | SR-002 | Design | SR-001 | N/A | N/A | Ready | UC-001 to UC-008 | Design complete; Medium / High |
 | SR-003 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002 | Ready (failed review) | Ready | UC-003, UC-005, UC-006; REQ-004 | Each member turn told once; document list completed |
 | SR-004 | Mixed | CRR-001 (Fail, Design Impact) | CR-001 | Ready (implemented, failed code review) | Approved / Ready | UC-009 (preserved), REQ-002, REQ-004, AC-010, DEC-005, DEC-006 | An error that names no effect and a paused compaction are failures |
+| SR-005 | Mixed | ARCH-REV-003 (Fail, Design Impact) | AR-003, AR-004 | Approved / Ready (failed review) | Approved / Ready | UC-010 (new), REQ-003, REQ-004, AC-010, AC-011, DEC-006, FU-003 | A native turn ended by an internal error is a failed turn, corrected at its sender |
 
 ## SR-001 — requirements baseline (2026-12-26)
 
@@ -39,3 +40,13 @@
 - Changed in the design: team table, Terminology, Ownership Map, walks, inventory, tests to have. Added: `docs/design-cases.md` Case 81.
 - The rules were run (R-7 to R-9). Classification unchanged: Medium / High.
 - Next action: architecture re-review, then implementation of the delta on the branch at `27a851b1e5`.
+
+## SR-005 — a native turn that an internal error ends is a failed turn (2026-12-26)
+
+- Trigger: ARCH-REV-003, `Design Impact`. Reality check passed: a memory file that cannot be written happens by itself, and the agent then answers nobody.
+- AR-003: DEC-006 rested on a path I had read, not run. Decided again: the runtime sends this error as the end of its turn (one value, `agent-turn-runner.ts:162`). The team's table does not change. New UC-010 and AC-011; the Scope Guardrail names this one exception.
+- AR-004: the order of a paused compaction's events corrected; its test runs the real native agent.
+- Checked nearby: a Stop that cannot be recorded leaves the agent stuck too. It did so before this ticket and sends no error at all: new FU-003, in place of the old one, which this revision solves.
+- Approval: Solution Designer within the direction ("An application run that is live keeps its application tools after an error"), user informed in the conversation. Intended behavior changed: `Yes`, for UC-010: a single agent is told as well, and the agent goes on.
+- Run with the really built runtime (R-10 to R-12); the runtime's and the server's tests pass with the value. Added: `docs/design-cases.md` Case 82. Classification unchanged: Medium / High.
+- Next action: architecture re-review, then implementation of SR-004 and SR-005 together on the branch.

@@ -6,7 +6,7 @@
 - Repository mode: `Git`; worktree `autobyteus-worktrees/autobyteus-97-application-tools-after-error`, branch `fix/autobyteus-97-application-tools-after-error`
 - Base: `origin/personal` @ `a7fef927d4` (fetched 2026-12-26; no newer commit when the design was finished). Finalization target: `origin/personal`
 - Bootstrap: worktree created; `pnpm install --frozen-lockfile` and `pnpm -C autobyteus-server-ts run prepare:source` run. The untracked `dist/` of two SDK packages comes from that and is not to be committed.
-- Current revision: `SR-004`
+- Current revision: `SR-005`
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, `reality-check.md`, `design-principles.md`; repository `AGENTS.md`, `DESIGN.md`; `TESTING.md` in parts
 - Status: complete
 
@@ -83,7 +83,18 @@ As the requirements table; today's behavior is in the Source Log and below.
 
 - With SR-004, the reporter's own tests, the key-problem test and the team service test: 49 of 50 pass; the one that fails asserts the old row (`team-run-lifecycle-observer.test.ts:36`).
 - **All senders of a run `ERROR`, read for their effect:** `terminal`: Claude, Codex (turn, app server closed, sign-in), Grok and the other ACP runtimes, Antigravity's failed result, a member that cannot start, an event the Team cannot present, the native runtime's failed recovery. `diagnostic`: Codex with `willRetry`, every other native error, a dropped display segment. None: Antigravity's program end, a message not sent. A Codex error outside any turn would name none either; its protocol always names the turn.
-- Native errors sent as `diagnostic` after which the agent does not go on: the failed model call (told through `TURN_FAILED`), the paused compaction (`llm-phase.ts:267-269`), and the turn stopped by an internal error (`agent-turn-runner.ts:148-165`; DEC-006, FU-003).
+- Native errors sent as `diagnostic` after which the agent does not go on: the failed model call (told through `TURN_FAILED`), the paused compaction (`llm-phase.ts:267-269`), and the turn stopped by an internal error (`agent-turn-runner.ts:148-165`; R-10, DEC-006).
+
+**After ARCH-REV-003** (`evidence/architecture-review/review-r3-results.txt`, `evidence/internal-error-turn-probe.txt`; real native agent, scripted model; 2026-12-26):
+
+| ID | Scenario | Observation | Established |
+| --- | --- | --- | --- |
+| R-10 | The memory folder is not writable during a turn, then the next message | As it is: agent idle, server `running`; the next message is held back (15 s). Base team: `FAILED`; single agent and SR-004: nothing. With the error's effect `terminal` in the really built runtime: `TURN_FAILED`, status `error`, `FAILED` once with its text for both kinds; the next message is answered; `ATTACHED` | Reproduced |
+| R-11 | Order of a paused compaction's events | Status `error`, `COMPACTION_BLOCKED`, `ERROR` diagnostic, `COMPACTION_BLOCKED`; told once for each pause. R-9's hand-written order was wrong, its result the same | Reproduced |
+| R-12 | The memory folder is not writable while a Stop is handled | Neither `TURN_INTERRUPTED` nor an error; the server stays `running`; the next message is held back. The same before this ticket and with the corrected value (`agent-worker.ts:270-292`, FU-003) | Reproduced |
+
+- With that value: 1123 tests of `autobyteus-ts` (agent, memory, agent integration) and 4131 of the server (agents, teams, applications, streaming, architecture) pass. No test names the old value. The trial was reverted and the package built again.
+- Readers of `TURN_FAILED`, searched in the server and the web app: memory and history (a failed turn's record), conversation, the model router's own turn, the application stream. None treats an internal error as a usage limit.
 
 - Not run: a real node; UC-005 and UC-008 (read only).
 - Temporary diagnostics: the probe and the prototype were in the worktree during the runs; the probe was moved to `evidence/`, the rest removed.
@@ -119,8 +130,9 @@ As the requirements table; today's behavior is in the Source Log and below.
 | Path | Owner | Purpose | Related | Status |
 | --- | --- | --- | --- | --- |
 | `evidence/reproduction.test.ts.txt` | Solution Designer | Failing reproduction to start from | AC-001 to AC-004 | Ready |
-| `evidence/architecture-review/` | Architecture reviewer | Probe and results for one `FAILED` per turn | AC-003, AC-005, AC-006 | Ready |
-| `evidence/paused-compaction-probe.test.ts.txt` | Solution Designer | A paused compaction, team and single agent | AC-010 | Ready |
+| `evidence/architecture-review/` | Architecture reviewer | Probes and results: one `FAILED` per turn (r1); native internal error and paused compaction (r3) | AC-003, AC-005, AC-006, AC-010, AC-011 | Ready |
+| `evidence/paused-compaction-probe.test.ts.txt` | Solution Designer | A paused compaction, events written by hand | AC-010 | Superseded by `review-r3.test.ts.txt` |
+| `evidence/internal-error-turn-probe.txt` | Solution Designer | A turn ended by an internal error, and a Stop that cannot be recorded | AC-011, FU-003 | Ready |
 | `evidence/code-review/` | Code reviewer | Probe for an error without an effect | AC-010 | Ready |
 | `follow-ups.md` | All roles | Follow-ups | — | FU-001 to FU-003 |
 
