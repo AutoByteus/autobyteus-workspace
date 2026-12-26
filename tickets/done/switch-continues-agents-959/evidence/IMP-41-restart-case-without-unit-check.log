@@ -1,0 +1,17 @@
+==== excerpt of /tmp/check-logs-959/IMP-41-restart-case-without-unit-check.log
+# check: IMP-41
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.krDJVyrCeI COREPACK_HOME=<home>/.cache/node/corepack caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts -t after a restart, a Switch --maxWorkers=2 --no-watch)
+# commit: 7af18de991
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 14:57 CET, load 25.76 21.71 26.56
+   × after a restart, a Switch still continues each run that had stopped at the usage limit, and none that the person had stopped 39136ms
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts > after a restart, a Switch still continues each run that had stopped at the usage limit, and none that the person had s
+AssertionError: Running runs after the restart: 3 brought back, 0 skipped, 0 failed
+- Expected
++ Received
+-   "Org Team member": 1,
++   "Org Team member": 0,
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  52.41s (transform 7.57s, setup 183ms, import 9.90s, tests 41.92s, environment 0ms)
+exit 1

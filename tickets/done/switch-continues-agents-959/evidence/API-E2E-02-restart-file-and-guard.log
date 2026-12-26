@@ -1,0 +1,158 @@
+# case: E2E-02 (and the stream-connection guard)
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts; node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts --no-watch --reporter=verbose)
+# commit: 9f9c821d5d ; uncommitted:  M tests/e2e/helpers/runtime-accounts-e2e-node.ts  M tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts  M tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts  M tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts 
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 13:31:33 CET, load 17.03 11.61 12.43
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:97885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts[2m > [22meach runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not[33m 26107[2mms[22m[39m
+ [31m×[39m tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts[2m > [22mafter a restart, a Switch still continues each run that had stopped at the usage limit: a single agent, a Team member, a delegated run, an Org's agents[33m 40636[2mms[22m[39m
+[31m   → Running runs after the restart: 7 brought back, 0 skipped, 0 failed
+Account change resumed member run 'helper_5_ed372040db5c445f88c74764cb44d4e3' of agent_team 'limited_team_9980c672dd5b4478a4926fccf499133e'
+Account change resumed host run 'solo_5_8ce0c79d107044b7851b5f7b3431bbd8' of agent 'solo_5_8ce0c79d107044b7851b5f7b3431bbd8'
+Account change resumed host run 'delegated_worker_d9ee3536faa04fa499bd8730ed087eeb' of agent 'delegated_worker_d9ee3536faa04fa499bd8730ed087eeb'
+Account change of codex_app_server: 3 continued, 0 skipped, 0 failed: expected { 'single agent': 1, …(4) } to deeply equal { 'single agent': 1, …(4) }[39m
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts[2m > [22mTeam and Org stream test clients wait for CONNECTED before sending[2m > [22mflags a client that sends on open and passes one that waits[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts[2m > [22mTeam and Org stream test clients wait for CONNECTED before sending[2m > [22mthe runtime-account node helper still waits for CONNECTED on the streams it opens[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts[2m > [22mTeam and Org stream test clients wait for CONNECTED before sending[2m > [22mevery E2E and integration test source waits[32m 112[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts[2m > [22mTeam and Org stream test clients wait for CONNECTED before sending[2m > [22meach source exempted for sending early on purpose exists and still sends early[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts[2m > [22mafter a restart, a Switch still continues each run that had stopped at the usage limit: a single agent, a Team member, a delegated run, an Org's agents
+[31m[1mAssertionError[22m: Running runs after the restart: 7 brought back, 0 skipped, 0 failed
+Account change resumed member run 'helper_5_ed372040db5c445f88c74764cb44d4e3' of agent_team 'limited_team_9980c672dd5b4478a4926fccf499133e'
+Account change resumed host run 'solo_5_8ce0c79d107044b7851b5f7b3431bbd8' of agent 'solo_5_8ce0c79d107044b7851b5f7b3431bbd8'
+Account change resumed host run 'delegated_worker_d9ee3536faa04fa499bd8730ed087eeb' of agent 'delegated_worker_d9ee3536faa04fa499bd8730ed087eeb'
+Account change of codex_app_server: 3 continued, 0 skipped, 0 failed: expected { 'single agent': 1, …(4) } to deeply equal { 'single agent': 1, …(4) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "Org Team member": 1,[39m
+[32m-   "Org agent": 1,[39m
+[31m+   "Org Team member": 0,[39m
+[31m+   "Org agent": 0,[39m
+[2m    "Team member": 1,[22m
+[2m    "delegated run": 1,[22m
+[2m    "single agent": 1,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts:[2m288:18[22m[39m
+    [90m286|[39m     [32m"Org agent"[39m[33m:[39m [34mcontinued[39m(org[33m.[39m[34midOf[39m([32m"/direct"[39m))[33m,[39m
+    [90m287|[39m     [32m"Org Team member"[39m[33m:[39m [34mcontinued[39m(org[33m.[39m[34midOf[39m([32m"/crew/worker"[39m))[33m,[39m
+    [90m288|[39m   }, serverSaid).toEqual({ "single agent": 1, "Team member": 1, "deleg…
+    [90m   |[39m                  [31m^[39m
+    [90m289|[39m   expect(notices().map((turn) => turn.account)).toEqual([added, added,…
+    [90m290|[39m }[33m,[39m [34m300_000[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 13:31:33
+[2m   Duration [22m 83.05s[2m (transform 8.20s, setup 256ms, import 11.00s, tests 71.18s, environment 0ms)[22m
+
+exit 1

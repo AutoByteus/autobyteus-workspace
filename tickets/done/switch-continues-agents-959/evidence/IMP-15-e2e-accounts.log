@@ -1,0 +1,62 @@
+==== excerpt of /tmp/check-logs-959/IMP-15-e2e-accounts.log
+# check: IMP-15
+# command: (cd autobyteus-server-ts; env HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.M7iVl4RDBK USER=normy caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: c31b808e22
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:32 CET, load 10.98 9.91 11.51
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change skipped host run 'solo_12_6ce68c1a45db45ab810cf0a121b1cc06' of agent 'solo_12_6ce68c1a45db45ab810cf0a121b1cc06': the run already had input
+Account change of codex_app_server: 0 continued, 1 skipped, 0 failed
+Account change skipped member run 'lead_13_df2b510e9be2473a8a1960c4aa5561bf' of agent_team 'team_workspace_13_9ef29e3395b64d69826fc7ac6a7fc937': the run already had input
+Account change of codex_app_server: 0 continued, 1 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+     × an agent and a Team member that stopped at the usage limit of the account that was left continue; one the person stopped does not 16088ms
+     × a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 36493ms
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13823ms
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of grok_build: 1 continued, 0 skipped, 0 failed
+Account change of antigravity_cli: 1 continued, 0 skipped, 0 failed
+Account change of antigravity_cli: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 22948ms
+Account change skipped host run 'org_agent_0_7a5cf9ecf2ac46dc8b60c781c3833baa' of agent 'org_agent_0_7a5cf9ecf2ac46dc8b60c781c3833baa': its root is no longer in history
+Account change of codex_app_server: 0 continued, 1 skipped, 0 failed
+Account change skipped host run 'org_agent_1_01cbd760b5724599b88ea7b0152da4d5' of agent 'org_agent_1_01cbd760b5724599b88ea7b0152da4d5': its root is no longer in history
+Account change of claude_agent_sdk: 0 continued, 1 skipped, 0 failed
+Account change skipped host run 'org_agent_2_19f94496036a46358a4b590fb2b13cf9' of agent 'org_agent_2_19f94496036a46358a4b590fb2b13cf9': its root is no longer in history
+Account change of grok_build: 0 continued, 1 skipped, 0 failed
+Account change skipped host run 'org_agent_3_800dfa3c5ed54de59bc0177f28ba11b7' of agent 'org_agent_3_800dfa3c5ed54de59bc0177f28ba11b7': its root is no longer in history
+Account change of antigravity_cli: 0 continued, 1 skipped, 0 failed
+   × 'codex': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back 31034ms
+   × 'claude': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back 31008ms
+   × 'grok': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back 37173ms
+   × 'agy': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back 31316ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (1 test) 26483ms
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > an agent and a Team member that stopped at the usage limit of the account that was left continue; one the perso
+Error: Timed out waiting for the limit, then a Stop
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program
+Error: Timed out waiting for the turn ended
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'codex': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at
+Error: Timed out waiting for codex is continued
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'claude': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one a
+Error: Timed out waiting for claude is continued
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'grok': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at
+Error: Timed out waiting for grok is continued
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ FAIL  tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'agy': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at i
+Error: Timed out waiting for agy is continued
+     23|   throw new Error(`Timed out waiting for ${label}`);
+ Test Files  2 failed | 3 passed (5)
+      Tests  6 failed | 30 passed (36)
+   Duration  358.83s (transform 9.11s, setup 387ms, import 20.29s, tests 337.29s, environment 0ms)
+exit 1

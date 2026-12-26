@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs-959/IMP-06-restart-built-step1.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.Sk6irvS4Ov USER=normy RUN_RESTART_REMINDER_E2E=1 RUN_RUNNING_RUNS_E2E=1 caffeinate -i pnpm exec vitest run tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: 4e1fe10629
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:05 CET, load 9.13 17.64 23.64
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 4 skipped) 123370ms
+ ✓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests) 73289ms
+ Test Files  2 passed (2)
+      Tests  12 passed | 4 skipped (16)
+   Duration  197.60s (transform 259ms, setup 200ms, import 216ms, tests 196.66s, environment 0ms)
+exit 0

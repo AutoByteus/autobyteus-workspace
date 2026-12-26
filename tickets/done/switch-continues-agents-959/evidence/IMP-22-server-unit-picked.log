@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs-959/IMP-22-server-unit-picked.log
+# check: IMP-22
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cmyeUOJiIM USER=normy COREPACK_HOME=<home>/.cache/node/corepack bash -c caffeinate -i pnpm exec vitest run $(cat /tmp/check-logs-959/srv-unit.txt) --maxWorkers=4 --no-watch)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:49 CET, load 8.90 13.72 15.70
+# note: 795 per-file pass or skip lines left out; the summary counts them
+# files: the server-unit files of `pnpm test-catalog:files restart-resume runtime-management runtime-switch agent-runs memory collaboration background-tasks conversation-view streaming run-history teams orgs app-runtime phone web-shell server-lifecycle migrations projects remote-collaboration others`
+ Test Files  795 passed (795)
+      Tests  6502 passed | 1 skipped (6503)
+   Duration  596.07s (transform 16.31s, setup 33.11s, import 228.07s, tests 266.16s, environment 41ms)
+exit 0

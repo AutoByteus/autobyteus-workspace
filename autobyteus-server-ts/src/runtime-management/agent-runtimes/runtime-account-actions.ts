@@ -21,9 +21,9 @@ export class RuntimeAccountActions {
   }
 
   protected async signOutAndRemove(row: RuntimeStatusRow, kind: AgentRuntimeKind, id: string) {
-    const { accounts, stopOutdatedRuns } = this.dependencies;
+    const { accounts, restartOutdatedRuns } = this.dependencies;
     accounts.assertRemovable(kind, id);
-    if ((await stopOutdatedRuns(kind)).notStopped > 0) throw new RuntimeAccountError("ACCOUNT_AGENTS_NOT_STOPPED");
+    if ((await restartOutdatedRuns(kind)).notStopped > 0) throw new RuntimeAccountError("ACCOUNT_AGENTS_NOT_STOPPED");
     await this.signOut(row, accounts.environmentOf(kind, id));
     accounts.remove(kind, id);
   }
@@ -90,7 +90,7 @@ export class RuntimeAccountActions {
         if (reading.state !== "signedIn") return incomplete;
         return done(reading.duplicate ? "listedTwice" : reading.changed ? "signedInAsOther" : "signedIn");
       } catch { return done("notConfirmed"); }
-      finally { await this.dependencies.stopOutdatedRuns(kind); } // However it ended, the runs from before it are outdated.
+      finally { await this.dependencies.restartOutdatedRuns(kind); } // However it ended, the runs from before it are outdated.
     }
     let outcome: AgentRuntimeOperation = incomplete;
     try {

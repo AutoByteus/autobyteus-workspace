@@ -1,0 +1,13 @@
+==== excerpt of /tmp/check-logs-959/IMP-37-e2e-switch-restart-sr006.log
+# check: IMP-37
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.FxjDUPs6Ja COREPACK_HOME=<home>/.cache/node/corepack caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: 7af18de991
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 14:51 CET, load 16.98 24.05 30.19
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (22 tests) 196660ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (6 tests) 47942ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 39012ms
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Duration  299.05s (transform 7.62s, setup 271ms, import 14.55s, tests 283.61s, environment 0ms)
+exit 0

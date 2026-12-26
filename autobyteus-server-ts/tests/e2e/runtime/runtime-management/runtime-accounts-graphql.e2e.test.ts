@@ -92,7 +92,7 @@ it.each(providers)("isolates $cli PTY sign-in, Use, its own conversations and lo
     expect((await row()).accounts).toMatchObject([own, { id, state: "UNKNOWN", email }]);
     states.set(key, "signedIn");
   }
-  expect(await action("use", id)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
+  expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
   expect((await row()).accounts.filter(a => a.active).map(a => a.id)).toEqual([id]);
   expect((await action("remove", id)).code).toBe("ACCOUNT_IS_ACTIVE");
   if (instruction && home) {
@@ -119,7 +119,7 @@ it.each(providers)("isolates $cli PTY sign-in, Use, its own conversations and lo
   expect(client.responses.join("") + fs.readFileSync(metadata, "utf8")).not.toContain("FAKE-SECRET");
 }, 120_000);
 
-it("a limit card keeps the account it ran on through Switch and Continue; an expired sign-in never switches", async () => {
+it("a limit card keeps the account it ran on through the Switch that continues the run; an expired sign-in never switches", async () => {
   const kind = "codex_app_server";
   const action = actionsFor(kind);
   const id = await login(kind);
@@ -166,20 +166,22 @@ it("a limit card keeps the account it ran on through Switch and Continue; an exp
     expect(identity).not.toBe(id);
     expect(failure()).toMatchObject({ error_kind: "usage_limit" });
     expect(await identities()).toContainEqual({ identityId: identity, active: true, email: "codex-added@example.invalid", signedOut: false });
-    expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
-    expect(await identities()).toContainEqual({ identityId: identity, active: false, email: "codex-added@example.invalid", signedOut: false });
     states.set("codex-turn", "complete");
+    expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
+    expect(await identities()).toContainEqual({ identityId: identity, active: false, email: "codex-added@example.invalid", signedOut: false });
+    // autobyteus-959: the run stopped at the limit goes on by itself; a Continue on its card then has nothing to do.
+    await until(() => turns().length >= 2, "the platform continues the run");
+    expect(turns()[1]).toMatchObject({ account: "default", text: expect.stringContaining("[Platform notice — account change]") });
+    expect(turns()[1].text).toContain("Your previous turn did not finish");
     socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failure()!.turn_id, switch_to: null } }));
     const answer = () => frames.find(f => f.type === "CONTINUE_TURN_RESULT")?.payload;
-    await until(() => !!answer(), "Continue accepted");
-    expect(answer()!.outcome).toBe("accepted");
-    await until(() => turns().length >= 2, "Continue reaches Codex");
-    expect(turns()[1]).toMatchObject({ account: "default", text: expect.stringContaining("Continue the task where it was left off.") });
+    await until(() => !!answer(), "Continue answered");
+    expect(answer()!.outcome).toBe("already_continued");
     expect(turns()[1].threadId).not.toBe(first.threadId);
     expect(turns()[1].text).toContain("runtime hand-over");
     const idle = () => frames.filter(f => f.type === "AGENT_STATUS").at(-1)?.payload.status === "idle";
     await until(idle, "Default turn idle");
-    expect(await action("use", id)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
+    expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
     send("Check the tracking");
     await until(() => turns().length >= 3 && idle(), "return to Work");
     expect(turns()[2]).toMatchObject({ account: id, text: expect.stringContaining("Check the tracking") });

@@ -66,6 +66,9 @@ const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
 /** autobyteus-646: the usage-limit switch's notices (the continue message, no runtime usable). */
 const USAGE_LIMIT_NOTICE_SENDER_ID = 'system.usage_limit';
+/** autobyteus-959: the notice that continues a run after an account change: its sender, or its header (Team streams). */
+const ACCOUNT_CHANGE_NOTICE_SENDER_ID = 'system.account_change';
+const ACCOUNT_CHANGE_NOTICE_HEADER = '[Platform notice — account change]';
 /** autobyteus-83: the notice a run receives when the user continues a failed turn, shown as "Continued after an error". */
 const FAILED_TURN_CONTINUE_NOTICE_SENDER_ID = 'system.failed_turn_continue';
 /** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
@@ -106,6 +109,10 @@ const isRestartReminder = computed(() =>
   props.segment.senderId === RESTART_REMINDER_NOTICE_SENDER_ID
   || props.segment.content.startsWith(RESTART_REMINDER_NOTICE_HEADER));
 
+const isAccountChange = computed(() =>
+  props.segment.senderId === ACCOUNT_CHANGE_NOTICE_SENDER_ID
+  || props.segment.content.startsWith(ACCOUNT_CHANGE_NOTICE_HEADER));
+
 const isBackgroundTasksFinished = computed(() =>
   props.segment.senderId === BACKGROUND_TASK_NOTICE_SENDER_ID
   || props.segment.content.startsWith(BACKGROUND_TASK_NOTICE_HEADER));
@@ -117,6 +124,7 @@ const label = computed(() => {
   if (props.segment.senderId === FAILED_TURN_CONTINUE_NOTICE_SENDER_ID) return t('turnFailure.notice.label');
   if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
   if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
+  if (isAccountChange.value) return t(`${key}.accountChange`);
   if (isSkillUpdate.value) return t(`${key}.skillUpdated`);
   if (isToolsUpdate.value) return t(`${key}.toolsUpdated`);
   if (isBackgroundTasksFinished.value) return t(`${key}.backgroundTasksFinished`);

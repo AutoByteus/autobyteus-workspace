@@ -32,11 +32,13 @@ describe("the hand-over notice text (autobyteus-583; contract 3.6)", () => {
     expect(text).toContain("If it is long, read it in parts until you reach the end.");
   });
 
-  it("says once, last, what an interrupted step is, whatever caused the hand-over (autobyteus-498 SR-018)", () => {
+  it("says once, last, what an interrupted step and earlier background tasks are, whatever caused the hand-over (autobyteus-498 SR-018, autobyteus-959)", () => {
     for (const files of [facts.files, [openAtHandover]]) {
       const text = buildRuntimeHandoverNoticeText({ journalFolder: DIR, files });
-      expect(text.endsWith("Long output is shortened.\nAn interrupted step in the journal was cut off before it finished; the user did not refuse it.")).toBe(true);
+      expect(text.endsWith("Long output is shortened.\nAn interrupted step in the journal was cut off before it finished; the user did not refuse it."
+        + "\nBackground tasks started before this hand-over may have been stopped, and you will not be told when they finish; check any you still need.")).toBe(true);
       expect(text.split("interrupted")).toHaveLength(2);
+      expect(text.split("Background tasks")).toHaveLength(2);
     }
   });
 
