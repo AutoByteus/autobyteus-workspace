@@ -1,6 +1,6 @@
 # Handoff: extensions say which environment they need (autobyteus-94)
 
-- Result: `Architecture Design Complete`, SR-002, 2026-12-26
+- Result: `Architecture Design Complete`, SR-003, 2026-12-26 (after ARCH-REV-001)
 - Size `Medium`, architectural risk `High` (a field in the extension contract, frozen once released)
 - Route applied: rule "task_size=Large or architectural_risk=High" → `/architecture_reviewer`
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), Project Task autobyteus-94 in `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`
@@ -21,7 +21,7 @@ availability rule compares. No new contract version. Desktop Control 2.0.1 decla
 
 ## Approval
 
-Requirements SR-001: approved by the Solution Designer within the direction, the user informed in the Solution
+Requirements SR-003: approved by the Solution Designer within the direction, the user informed in the Solution
 Designer's conversation. No decision needs the user. The design needs no approval of his.
 
 ## Documents
@@ -41,9 +41,9 @@ Designer's conversation. No decision needs the user. The design needs no approva
 
 - The Mac changes the extension contract at the same time: fetch `origin/personal` right before merging and keep both changes.
 - `autobyteus-workspace` is public. Test-owned instances only; do not act on the user's desktop or his node.
-- Release, in this order: AutoByteus beta, package `desktop-control-v2.0.1`, catalog.
+- Release (DEC-009), in this order: AutoByteus beta, package `desktop-control-v2.0.1`, catalog.
 - Open risks: R-1, R-2 in the investigation notes. Follow-ups: none.
 
 ## Expected next
 
-An independent review of the package; on a Pass, on to the implementation.
+Round 2 of the review; on a Pass, on to the implementation.

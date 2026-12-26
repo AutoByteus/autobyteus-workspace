@@ -29,6 +29,9 @@ empty list: notInstalled | notAvailableHere newerAutoByteus | EXTENSION_NOT_AVAI
       Tests  55 passed (55)
 ```
 
+The count holds only for a stand-in that answers at once; see `architecture-review/results.md`. "AutoByteus runs here
+without a desktop." became "AutoByteus does not see a desktop here." in SR-003.
+
 ## The desktop reader with the real `gnome-shell`
 
 | Where | Variables | Read | Time |

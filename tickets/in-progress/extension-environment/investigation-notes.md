@@ -7,7 +7,7 @@
 - Base: `origin/personal` at `a7fef927d4` (fetched again 2026-12-26: unchanged). Finalization target: `origin/personal`
 - Second repository: `AutoByteus/autobyteus-extensions`, `origin/main` at `ae4dba9`; no worktree yet (the implementation makes one)
 - Bootstrap: done; packages installed in the worktree, build output of `prepare:source` removed again
-- Current solution revision: `SR-002`
+- Current solution revision: `SR-003`
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, `design-principles.md`; the project's `DESIGN.md`, `TESTING.md` (outline and the signed-list section), `RELEASE.md` (outline and extensions sections); `autobyteus-extensions`' `DESIGN.md`, `TESTING.md`, `RELEASE.md`, `README.md`
 
 ## Request
@@ -32,6 +32,9 @@ before Install; what an installed extension shows; a node without a desktop.
 | F-11 | An isolated test instance of the desktop app gets no `XDG_CURRENT_DESKTOP` or `XDG_SESSION_TYPE`; a test sets them itself | `autobyteus-web/electron/server/isolatedBaselineEnv.json` |
 | F-12 | A node in Docker is told by `/.dockerenv`; there Desktop Control is refused as `container` before anything else | `runs-in-container.ts`, `extension-availability.ts:27` |
 | F-13 | The checks in the extensions repository compare only fields they know: a difference in a new field between package and entry would pass | `scripts/lib/extension-package.mjs:6, 61` |
+| F-15 | The Windows app's node is `linux-x64` in WSL, not a container, and gets no desktop variables. That Linux runs an Xfce desktop of its own. The desktop app knows its own Windows window: `isWindowsOwnWindow` | Architecture review MP-1; `check-archive.sh:41-46`; `windowNodeContextStore.ts:58` |
+| F-16 | Asking for the desktop for each entry starts the program once per entry at the same time: 7 on the first list. My prototype hid it, its stand-in answered at once | Architecture review, `evidence/architecture-review/results.md` |
+| F-17 | Outside TypeScript only `docker/wsl/check-archive.sh` calls the availability rule | `git grep` over scripts |
 | F-14 | An installed Desktop Control says "Not available on this desktop." itself | `desktop-control/server/index.mjs:42, 60` |
 
 GNOME and portal versions (Repology, 2026-12-26):
