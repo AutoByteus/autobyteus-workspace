@@ -33,3 +33,7 @@ check_licensing.py (exit 0): Tracked files scanned: 10485
 Licensing is consistent.
 check_repository_artifact_hygiene.py: exit 0
 check:test-catalog: 3820 test files in 66 groups, 724 folder lines; OK
+
+== scripts/check_secrets.sh, on the commit with the records (exit 0)
+secret gate: scanning 21 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
