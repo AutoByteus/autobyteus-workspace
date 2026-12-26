@@ -2,7 +2,8 @@
 
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-013, REQ-001 to REQ-007 | Waits for DEC-001 to DEC-003 |
+| SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-013, REQ-001 to REQ-007 | Superseded in part by SR-002 |
+| SR-002 | Requirements | The user's answers, 2026-12-26 | N/A | Ready for Approval | Ready for Approval | UC-003, 004, 006, 007, 010 to 012; REQ-001 to 003, 006 | Waits for DEC-001 (members) |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -14,3 +15,13 @@
 - Approval impact: the user's yes is needed; asked in the Solution Designer's conversation, 2026-12-26
 - Supplements: probe, evidence, follow-ups
 - Next action: the user's answers, then the architecture phase
+
+### SR-002 — Installing stops the application; agents read their instructions when they start
+
+- Phase and classification: Requirements, Refinement
+- Trigger: the user's answers in the conversation, 2026-12-26: installing stops the application and its agents; he starts it again and continues the conversations himself; "if the agent will restart, why don't we read the new team instruction?"
+- Current status: requirements Ready for Approval; no design
+- Changed: DEC-002 decided by the user (stop, not "idle agents take it at the next message"); DEC-003 withdrawn, open conversations of edited teams stay as today. The restart of idle agents inside an open conversation left the scope
+- Intended behavior changed: Yes
+- Approval impact: DEC-002 approved by the user's words; DEC-001 (members) still needs his yes
+- Next action: his answer, then the architecture phase

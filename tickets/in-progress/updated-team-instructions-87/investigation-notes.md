@@ -7,7 +7,7 @@
 - Repository mode: Git; branch `fix/autobyteus-87-updated-team-instructions`
 - Base: `origin/personal` at `a7fef927d4`; finalization target `origin/personal`
 - Bootstrap result: done; dependencies installed, server built
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Authorities read (requirements gate, 2026-12-26): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; repository `AGENTS.md`, `DESIGN.md`, `TESTING.md` (to the application sections)
 - Investigation status: complete for the requirements; architecture investigation not started
 
@@ -15,6 +15,8 @@
 
 - The user (2026-12-25 and 26, in the Task): needing a restart is "definitely the bug"; "it should use the new instructions"; "when it's running, I install it, install a new one, it should stop it and possibly replace it, right? I don't know, you know the best"; asks whether a restarted application continues its team run or makes a new one.
 - autobyteus-58 FU-002 (comment in the Task): an existing conversation keeps its old members; agree a change with the user.
+
+- The user, 2026-12-26, in this conversation: see DEC-002 and SR-002.
 
 ## Source Log
 
@@ -30,6 +32,7 @@ Server paths are under `autobyteus-server-ts/src`.
 | `application-orchestration/services/application-reentry-service.ts`, `application-catalog-transition-service.ts` | Replacing a package stops the application's program, not its agents |
 | `application-orchestration/services/application-run-control-service.ts` | Stop ends every open run of the application; Enter starts the program only |
 | `application-orchestration/services/application-run-binding-launch-service.ts`, `application-agent-target-authorization-service.ts`, `application-run-observer-service.ts`, `application-run-ownership-service.ts` | The binding stores the team's members at launch, and addresses are looked up there: it must change with the members |
+| `autobyteus-web/components/applications/ApplicationInstallDialog.vue`, `localization/messages/en/applicationsPage.ts`, `applications.ts` | The install asks "Replace {{name}}?"; Stop asks "{{name}} and its {{count}} working agents stop now. What it saved is kept. It starts again the next time you enter it." |
 | Codex, Claude, DeepSeek, AutoByteus backends | Take the current instructions at every start, a continued conversation included |
 | Grok Build (`_meta.rules` counts at `session/new` only), Antigravity (`agy-agent-run-backend-factory.ts`: "Restore retains the immutable main-agent text") | Keep the first ones: FU-001 |
 | `docs/design/collaboration_model.md` §2.1, `docs/modules/agent_team_execution.md` "Membership Follows The Definition", `docs/modules/prompt_engineering.md` | Document today's rules: application runs keep their members; running sessions are not refreshed |
