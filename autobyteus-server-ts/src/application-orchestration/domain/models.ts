@@ -8,6 +8,8 @@ import type {
   ApplicationComputerReadyPayload,
   ApplicationComputerRemovedPayload,
 } from "@autobyteus/application-sdk-contracts";
+import { parseApplicationAgentMemberAddress } from "@autobyteus/application-sdk-contracts";
+import { getAgentTeamAddressBasename } from "../../agent-collaboration/domain/agent-team-address.js";
 
 export type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 
@@ -54,12 +56,31 @@ export type ApplicationAgentBindingRecord = {
     subject: "TEAM_RUN";
     teamRunId: string;
     definitionId: string;
+    /** The run's current members; the run observer stores them as the team follows its definition. */
     members: ApplicationAgentTeamBindingMember[];
+    /** Runs of members the definition removed: still this binding's runs. Absent: none. Not in the public binding. */
+    formerMemberRunIds?: string[];
   };
   createdAt: string;
   updatedAt: string;
   terminatedAt: string | null;
   lastErrorMessage: string | null;
+};
+
+/** Every run that is the binding's: its own, its members', and those of members the definition removed. */
+export const bindingRunIds = (record: ApplicationAgentBindingRecord): string[] => record.runtime.subject === "AGENT_RUN"
+  ? [record.runtime.agentRunId]
+  : [...new Set([
+      record.runtime.teamRunId,
+      ...record.runtime.members.map((member) => member.agentRunId),
+      ...(record.runtime.formerMemberRunIds ?? []),
+    ])];
+
+/** The stored entry of one current member of a Team binding; its name is the last part of its address. */
+export const bindingMember = (input: Readonly<{ memberAddress: string; agentRunId: string }>): ApplicationAgentTeamBindingMember => {
+  const memberAddress = parseApplicationAgentMemberAddress(input.memberAddress);
+  if (!memberAddress) throw new Error(`Application Team memberAddress '${input.memberAddress}' is invalid.`);
+  return { memberAddress, displayName: getAgentTeamAddressBasename(memberAddress) ?? memberAddress, agentRunId: input.agentRunId };
 };
 
 export const toPublicApplicationAgentBinding = (

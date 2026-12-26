@@ -90,7 +90,7 @@ export type ApplicationPlatformBuildInput = Readonly<{
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
-  /** Observers of the applications' runs (the studio's usage-limit detector); none on a host without them. */
+  /** What the host adds to the applications' runs: the team change notice, and the studio's usage-limit detector. */
   platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
   selectedApplicationIds?: ReadonlySet<string> | null;
   staticAdapterToolNames: ReadonlySet<string>;
@@ -259,6 +259,7 @@ export const buildApplicationPlatformRuntime = (
       bundleService: input.bundleService,
       applicationAgentToolCatalog,
       reentryService: services.reentryService,
+      runControl: services.runControlService,
       catalogReconciliation,
       definitionReadiness: services.definitionRuntimeReadiness,
       availabilityService: services.availabilityService,

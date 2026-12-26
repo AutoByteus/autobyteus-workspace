@@ -196,6 +196,11 @@ class Studio {
     return page.body.pagePath as string;
   }
 
+  /** Enters the application: a package reload stops a running one, which stays stopped until then (autobyteus-87). */
+  async enter(applicationId: string) {
+    expect((await this.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).body.state).toBe("ready");
+  }
+
   /** A backend query, as the application page sends it: under its page path. */
   async query(applicationId: string, name: string, input: unknown = {}) {
     return this.rest("POST", `${await this.pagePath(applicationId)}/backend/queries/${name}`, { input });
@@ -540,6 +545,7 @@ describe("application configuration through the built Studio server", () => {
     expect(blocked.body.readiness.status).toBe("INCOMPLETE");
     expect(blocked.body.readiness.issues.map((issue: Json) => [issue.fieldKey, issue.code])).toContainEqual(["draftTone", "INVALID_VALUE"]);
     expect(blocked.body.fields.map((entry: Json) => entry.field.key)).not.toContain("apiKey");
+    await studio.enter(applicationId);
     const backend = await studio.query(applicationId, "readConfiguration");
     expect(backend.body.result.values.draftTone).toBeNull();
     expect(backend.body.result.secrets).toEqual({});
@@ -569,6 +575,8 @@ describe("application configuration through the built Studio server", () => {
     applicationId = reimported.applicationId!;
     packageId = reimported.packageId!;
     await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET }]);
+    // The reload that restored the declarations stopped it again, and the removal did not forget that.
+    await studio.enter(applicationId);
   }, 480_000);
 
   it("API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)", async () => {

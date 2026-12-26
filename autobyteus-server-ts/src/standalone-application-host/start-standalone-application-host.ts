@@ -329,7 +329,7 @@ export const startStandaloneApplicationHost = async (
       // No peer nodes on this host (autobyteus-500 FU-011).
       peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
       // No Model Routing on this host: its applications' runs stop at a usage limit as before autobyteus-646.
-      platformNoticeSources: [],
+      platformNoticeSources: [platformNotices.teamChangeNotices],
       modelAvailabilityService: getModelAvailabilityService(),
       llmProviderService: getLlmProviderService(),
       codexClientManager: getCodexAppServerClientManager(),

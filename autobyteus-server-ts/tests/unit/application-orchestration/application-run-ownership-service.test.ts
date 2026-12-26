@@ -123,6 +123,18 @@ describe("ApplicationRunOwnershipService", () => {
     },
   );
 
+  it("keeps a removed member's run as the binding's own (autobyteus-87)", async () => {
+    const team = binding({ team: true });
+    const { service } = harness({
+      lookup: null,
+      storedBinding: { ...team, runtime: { ...team.runtime, formerMemberRunIds: ["removed-run-1"] } } as ApplicationAgentBindingRecord,
+    });
+    const applicationBinding = { applicationId: "app-1", bindingId: "binding-1" };
+
+    await expect(service.hasLiveRunOwnership({ runId: "removed-run-1", applicationBinding })).resolves.toBe(true);
+    await expect(service.hasLiveRunOwnership({ runId: "someone-else", applicationBinding })).rejects.toThrow("does not own run");
+  });
+
   it("uses canonical provenance while a nonterminal Team lookup is being rebuilt", async () => {
     const { service, getBinding } = harness({
       lookup: null,

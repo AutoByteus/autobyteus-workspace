@@ -60,10 +60,35 @@ describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
     expect(captured).toHaveLength(1);
     const mapped = new ApplicationAgentEventMapper().map(captured[0]);
     expect(mapped).toEqual({
-      producer: { agentRunId: "task-run-1", displayName: "Researcher" },
+      // Named from the event's own member address (autobyteus-87).
+      producer: { agentRunId: "task-run-1", displayName: "task-worker" },
       event: { type: "TURN_STARTED" },
       turnId: "turn-1",
     });
+  });
+
+  it("hears a member the team gained after a whole-team connection, under that member's name (autobyteus-87)", () => {
+    let listener!: (event: any) => void;
+    const runtimeSource = new ApplicationAgentStreamRuntimeSource({
+      agentRunManager: { followRun: vi.fn() },
+      agentRuns: { whenSettled: vi.fn(async () => undefined) },
+      teamRunManager: {
+        getActiveTeamRun: () => ({ subscribeToEvents: (next: typeof listener) => { listener = next; return () => undefined; } }) as never,
+      },
+    });
+    const captured: any[] = [];
+    runtimeSource.attach({
+      subject: "TEAM_RUN" as const, teamRunId: "team-run-1", targetAgentRunId: null,
+      producers: [{ agentRunId: "writer-run", displayName: "writer" }],
+    }, (event) => captured.push(event));
+
+    listener({
+      eventSourceType: TeamRunEventSourceType.AGENT,
+      execution: { rootTeamRunId: "team-run-1", memberAddress: "/editor", agentRunId: "editor-run" },
+      payload: { eventType: AgentRunEventType.TURN_STARTED, statusHint: null, details: { turnId: "turn-1" } },
+    });
+
+    expect(captured.map((event) => event.producer)).toEqual([{ agentRunId: "editor-run", displayName: "editor" }]);
   });
 
   it("drops every non-agent team source before public projection", () => {

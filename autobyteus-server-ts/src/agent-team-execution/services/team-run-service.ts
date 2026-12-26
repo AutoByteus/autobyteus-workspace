@@ -10,7 +10,7 @@ import type { RemoteInboundQuery, StoredRemoteLinkCheck } from "../../agent-coll
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
 import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-run-identity-allocator.js";
 import { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
-import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
+import type { ObservedRunLifecycleEvent, ObservedRunLifecyclePhase } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import {
   RunOwnedByApplicationError,
   type ApplicationRunOf,
@@ -362,8 +362,17 @@ export class TeamRunService {
   async observeTeamRunLifecycle(teamRunId: string, listener: (event: ObservedRunLifecycleEvent) => void): Promise<(() => void) | null> {
     const root = await this.resolveActiveTeamRun(teamRunId);
     if (!root) return null;
-    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
+    const emit = (phase: ObservedRunLifecyclePhase): void =>
       listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase, occurredAt: new Date().toISOString() });
+    const emitMembers = (): void => {
+      const { members, formerMembers = [] } = root.getExecutionTreeSnapshot().rootTeam;
+      listener({
+        runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "MEMBERS", occurredAt: new Date().toISOString(),
+        members: members.map((member) => ({ memberAddress: member.address, agentRunId: member.agentRunId })),
+        formerMemberRunIds: formerMembers.map((member) => member.agentRunId),
+      });
+    };
+    emitMembers();
     emit("ATTACHED");
     // Working (autobyteus-732): a leaf member's status is `running`; told on change, and at once when it already works.
     const leafStatuses = new Map(root.getLeafAgentStatusSnapshots()
@@ -375,6 +384,7 @@ export class TeamRunService {
       if (!snapshot.isActive) listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "TERMINATED", occurredAt: new Date().toISOString() });
     });
     const offEvents = root.subscribeToEvents((event) => {
+      if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) emitMembers();
       if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "AGENT_STATUS") {
         leafStatuses.set(event.execution.agentRunId, event.payload.details.status);
         if (anyRunning() !== working) {

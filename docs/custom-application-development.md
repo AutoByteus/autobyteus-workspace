@@ -264,7 +264,7 @@ With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b -
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. In Studio, use **⋯** → **Reload page** on the entered application's row under **Applications** (or its tile in the collapsed navigation) to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. A reload stops a running application as the user's Stop does (autobyteus-87): its page closes and its runs end, so open the application again in Studio to see the new build.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.
@@ -591,6 +591,22 @@ Studio keeps an application running until the user stops it (autobyteus-732):
   deletes them itself ([below](#delete-the-runs-your-application-started)).
 
 Nothing here changes the manifest or the page contract.
+
+## When the user installs a new version of your application
+
+Installing over an installed application (a second package file, **Update** or **Reinstall** from the list, **Reload** of
+a folder) keeps its data, its configuration and its bindings, and your new version reaches the conversations without a
+restart of AutoByteus (autobyteus-87):
+
+- **A running application is stopped first,** exactly as the user's Stop does, and stays stopped until the user enters it
+  again. Your open bindings end (`RUN_TERMINATED`); `reopen` continues each one. An application that was not running is
+  not stopped: its open conversations are restarted on the new version and stay open, and one the node cannot restore
+  ends as an idle shutdown ends it.
+- **Instructions are read at each agent's start,** so a continued conversation and a new one both get your new agent and
+  team texts, with the history kept. Grok Build and Antigravity take instructions only when a conversation begins.
+- **A team's members follow your new definition.** `binding.runtime.members` lists the current ones; the others are told
+  of the change. You cannot write to a member you removed (the input is refused); if a later version adds it again, it
+  comes back with its conversation.
 
 ## Continue a conversation with your agent
 

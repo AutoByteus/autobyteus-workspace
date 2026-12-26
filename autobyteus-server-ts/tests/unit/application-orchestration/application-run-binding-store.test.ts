@@ -88,6 +88,35 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
     }
   });
 
+  it("keeps former members' runs in the record and only current members in the member rows (autobyteus-87)", async () => {
+    const summaryOf = () => {
+      const db = new DatabaseSync(databasePath, { readOnly: true });
+      try {
+        const row = db.prepare(`SELECT summary_json FROM __autobyteus_run_bindings WHERE binding_id = ?`)
+          .get("binding-1") as { summary_json: string };
+        return {
+          runtime: (JSON.parse(row.summary_json) as { runtime: Record<string, unknown> }).runtime,
+          rows: db.prepare(`SELECT agent_run_id FROM __autobyteus_run_binding_members`).all(),
+        };
+      } finally { db.close(); }
+    };
+    const team = buildTeamBinding();
+    // A record from before the field reads as it was, and an empty list is not written.
+    await store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: [] } });
+    expect(summaryOf().runtime).not.toHaveProperty("formerMemberRunIds");
+    await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(team);
+
+    const followed = { ...team, runtime: { ...team.runtime, formerMemberRunIds: ["agent-run-removed"] } };
+    await store.persistBinding(followed);
+    await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(followed);
+    expect(summaryOf().rows).toEqual([{ agent_run_id: "agent-run-1" }]);
+
+    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: ["agent-run-1"] } }))
+      .rejects.toThrow("different Agent run IDs");
+    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: "agent-run-removed" as never } }))
+      .rejects.toThrow("formerMemberRunIds must be a list");
+  });
+
   it("writes only the current summary shape while retaining the private physical role constant", async () => {
     await store.persistBinding(buildTeamBinding());
 

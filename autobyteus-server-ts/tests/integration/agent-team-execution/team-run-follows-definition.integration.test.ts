@@ -159,7 +159,10 @@ describe("A live Team run follows its definition (reproduction)", () => {
     expect(events).toEqual(["membership", "membership", "membership"]);
   });
 
-  it("a stopped run whose definition changed is brought up to date before it is restored, then its members are told", async () => {
+  it.each([
+    ["a stopped run", null],
+    ["an application's stopped run (autobyteus-87)", { applicationId: "app", bindingId: "binding" }],
+  ])("%s whose definition changed is brought up to date before it is restored, then its members are told", async (_of, applicationBinding) => {
     const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-restore-"));
     tempDirs.push(memoryDir);
     let current = definition(["lead", "writer"], [{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
@@ -179,6 +182,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
       rootTeamRunId: "team_2", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
       children: [testAgentNode("/lead", { agentRunId: "lead_2" }), testAgentNode("/writer", { agentRunId: "writer_2" })],
       handoffs: [{ from: "/lead", to: "/writer", rules: ["Draft."] }],
+      applicationBinding,
     });
     await managerWith(first.factory, new TeamChangeNoticeSource()).createTeamRun({ config, teamDefinitionName: "Root Team" });
     first.state.active = false;
@@ -200,6 +204,44 @@ describe("A live Team run follows its definition (reproduction)", () => {
       "Left: writer (/writer); messages to it are no longer delivered.",
       "Your handoff rules changed; call get_handoff_rules to read them.",
     ].join("\n"));
+  });
+
+  it("an application's stopped run whose team is gone keeps its members and restores, with a warning (autobyteus-87 AC-007)", async () => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-gone-"));
+    tempDirs.push(memoryDir);
+    let current: AgentTeamDefinition | null = definition(["lead", "writer"], [{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
+    const planner = new TeamMembershipPlanner({
+      teamDefinitions: { getDefinitionById: async () => current, listLoadIssues: async () => [] },
+      agentDefinitions: { getAgentDefinitionById: async () => null },
+      usability: { check: async (input: { inherited: unknown }) => ({ verdicts: [], inherited: { usable: true, launch: input.inherited } }) } as never,
+      agentRunIds: { allocateForAgentDefinition: async (id: string) => `${id}-run` },
+    });
+    const managerWith = (flat: FlatTeamExecutionFactory, changeNotices: TeamChangeNoticeSource) => new AgentTeamRunManager({
+      membershipPlanner: planner, changeNotices, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
+      flatTeamExecutionFactory: flat, memberExecutionContextBuilder: { build: vi.fn() } as never,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    });
+    const first = factory();
+    const config = testTeamRunConfig({
+      rootTeamRunId: "team_3", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
+      children: [testAgentNode("/lead", { agentRunId: "lead_3" }), testAgentNode("/writer", { agentRunId: "writer_3" })],
+      handoffs: [{ from: "/lead", to: "/writer", rules: ["Draft."] }],
+      applicationBinding: { applicationId: "app", bindingId: "binding" },
+    });
+    await managerWith(first.factory, new TeamChangeNoticeSource()).createTeamRun({ config, teamDefinitionName: "Root Team" });
+    first.state.active = false;
+
+    // The version installed over it has no such team.
+    current = null;
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const second = factory();
+    const notices = new TeamChangeNoticeSource();
+    const restored = await managerWith(second.factory, notices).restoreTeamRun("team_3");
+    expect(restored.getExecutionTreeSnapshot().rootTeam.members.map((member) => member.agentRunId)).toEqual(["lead_3", "writer_3"]);
+    expect(second.contexts[0]!.membership.handoffsOf("lead_3")).toEqual([{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining("TEAM_RUN_DEFINITION_NOT_FOLLOWED: Team run 'team_3' keeps its members"));
+    expect(await notices.takePreface({ runId: "lead_3" } as never)).toBeNull();
+    warned.mockRestore();
   });
 
   it("a run that stopped while a member was leaving restores with the marker cleared (nothing executes after a restart)", async () => {

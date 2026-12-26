@@ -75,11 +75,16 @@ describe("TeamMembershipPlanner.viewFor (DS-003, DEC-005, N-7)", () => {
     expect(compiled?.handoffs.some((handoff) => handoff.from === "/lead" && handoff.to === "/writer")).toBe(true);
   });
 
-  it("does not follow an application run or a configured-placement copy; a missing or unreadable definition leaves the run with a warning", async () => {
+  it("reads the definition for an application's run like any other (autobyteus-87)", async () => {
+    const view = await planner({ team: definition(["lead"], []) })
+      .viewFor(tree({ applicationBinding: { applicationId: "app", bindingId: "binding" } }));
+    expect(view?.members.map((member) => member.address)).toEqual(["/lead"]);
+  });
+
+  it("does not follow a configured-placement copy; a missing or unreadable definition leaves the run with a warning", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const team = definition(["lead"], []);
     expect(await planner({ team }).viewFor(tree({ copiedFrom: "configured_placement" }))).toBeNull();
-    expect(await planner({ team }).viewFor(tree({ applicationBinding: {} as never }))).toBeNull();
     expect(warn).not.toHaveBeenCalled();
     expect(await planner({ team: null }).viewFor(tree())).toBeNull();
     expect(warn).toHaveBeenLastCalledWith("TEAM_RUN_DEFINITION_NOT_FOLLOWED: Team run 'team_1' keeps its members: Team definition 'team-root' was not found.");

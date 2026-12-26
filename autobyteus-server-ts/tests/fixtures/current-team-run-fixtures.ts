@@ -135,8 +135,10 @@ export const testTeamRunConfig = (input: {
   rootTeamRunId?: string;
   rootTeamDefinitionId?: string;
   handoffs?: ConstructorParameters<typeof TeamRunConfig>[0]["handoffs"];
+  applicationBinding?: ConstructorParameters<typeof TeamRunConfig>[0]["applicationBinding"];
 }): TeamRunConfig => new TeamRunConfig({
   teamBackendKind: TeamBackendKind.MIXED,
+  applicationBinding: input.applicationBinding,
   rootTeam: testAgentTeamNode({
     address: "/",
     coordinatorAddress: input.coordinatorAddress,

@@ -95,7 +95,9 @@ try {
   const out = createWriteStream(path.join(outputDir, 'backend.log'));
   backend = spawn(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(port), '--data-dir', data], { cwd: serverDir, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     env: withNodeCredential({ ...process.env, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'temp_workspace'),
-      ANTIGRAVITY_CLI_COMMAND: path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs'), RUN_AGY_FAILURE_E2E: '1', AGY_FAKE_CASE: 'linked_skills',
+      // No Antigravity here (the fixture agents' own default): a member the new version adds then starts on the run's own
+      // launch, the stand-in (autobyteus-87 DEC-005).
+      ANTIGRAVITY_CLI_COMMAND: path.join(owned, 'no-antigravity'),
       OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: `http://127.0.0.1:${standIn.address().port}` }) });
   backend.stdout.pipe(out); backend.stderr.pipe(out);
   await waitFor('backend', async () => { if (exited(backend)) throw new Error('backend exited'); return (await fetch(`${backendUrl}/rest/health`)).ok; }, 240000);
@@ -130,13 +132,18 @@ try {
   const T0 = await query('launchProbeRun', { launchRequestId: 'T0', deferInput: true });
   evidence.cases.R0 = { T1: T1.got, A1: A1.got };
 
+  const stopApp = () => rest('POST', `/applications/${encoded}/backend/stop`), enter = () => rest('POST', `/applications/${encoded}/backend/ensure-ready`);
   const ms = await install(files[2], true);
-  evidence.cases.R1 = { replacedWhileRunningMs: ms, engineAfter: (await rest('GET', `/applications/${encoded}/backend/status`)).body, bindingsAfter: await bindings(),
-    T1: await say(T1.run.bindingId), T0_firstMessage: await say(T0.bindingId), A1: await say(A1.run.bindingId), T1_oldMember: await say(T1.run.bindingId, '/helper'), T1_newMember: await say(T1.run.bindingId, '/checker') };
+  evidence.cases.R1 = { replacedWhileRunningMs: ms, engineAfter: (await rest('GET', `/applications/${encoded}/backend/status`)).body };
+  // Since autobyteus-87 the replaced application stays stopped, its conversations ended, until the user enters it. On the
+  // build before the fix these two steps change nothing.
+  await enter();
+  for (const bindingId of [T1.run.bindingId, T0.bindingId, A1.run.bindingId]) await query('reopen', { bindingId });
+  Object.assign(evidence.cases.R1, { bindingsAfter: await bindings(),
+    T1: await say(T1.run.bindingId), T0_firstMessage: await say(T0.bindingId), A1: await say(A1.run.bindingId), T1_oldMember: await say(T1.run.bindingId, '/helper'), T1_newMember: await say(T1.run.bindingId, '/checker') });
   const T2 = await startTeam('T2'), A2 = await startAgent('A2');
   Object.assign(evidence.cases.R1, { T2_new: T2.got, A2_new: A2.got, T1_stored: await storedMembers(T1.run.teamRunId), T2_stored: await storedMembers(T2.run.teamRunId) });
 
-  const stopApp = () => rest('POST', `/applications/${encoded}/backend/stop`), enter = () => rest('POST', `/applications/${encoded}/backend/ensure-ready`);
   await stopApp(); await enter();
   evidence.cases.R2 = { bindingsAfterStopAndEnter: await bindings(), T1_reopened: await query('reopen', { bindingId: T1.run.bindingId }), A1_reopened: await query('reopen', { bindingId: A1.run.bindingId }) };
   Object.assign(evidence.cases.R2, { sameTeamRun: evidence.cases.R2.T1_reopened.runtime?.teamRunId === T1.run.teamRunId, T1: await say(T1.run.bindingId), A1: await say(A1.run.bindingId), T1_stored: await storedMembers(T1.run.teamRunId) });

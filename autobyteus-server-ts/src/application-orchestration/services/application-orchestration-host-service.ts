@@ -1,6 +1,6 @@
 import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import { throwApplicationRunError } from "./application-run-errors.js";
-import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingRunIds, toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import {
   ApplicationAgentTargetError,
   type ApplicationAgentContinueResult, type ApplicationAgentContinueTurnInput,
@@ -247,11 +247,7 @@ export class ApplicationOrchestrationHostService {
     if (memberMemoryDir) {
       return this.dependencies.artifacts.getPublishedArtifactsFromMemoryDir(memberMemoryDir);
     }
-    return this.dependencies.artifacts.getRunPublishedArtifacts(
-      binding.runtime.members.some((member) => member.agentRunId === runId)
-        ? runId
-        : binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId,
-    );
+    return this.dependencies.artifacts.getRunPublishedArtifacts(runId);
   }
 
   async readPublishedArtifactRevision(
@@ -459,10 +455,7 @@ export class ApplicationOrchestrationHostService {
     runId: string,
   ): Promise<ApplicationAgentBindingRecord> {
     const bindings = await this.dependencies.bindingStore.listBindings(applicationId, null);
-    const binding = bindings.find((candidate) =>
-      (candidate.runtime.subject === "AGENT_RUN" ? candidate.runtime.agentRunId : candidate.runtime.teamRunId) === runId ||
-        candidate.runtime.members.some((member) => member.agentRunId === runId),
-    ) ?? null;
+    const binding = bindings.find((candidate) => bindingRunIds(candidate).includes(runId)) ?? null;
     if (!binding) {
       throw new Error(`Application runtime '${runId}' is not bound to application '${applicationId}'.`);
     }
@@ -473,7 +466,8 @@ export class ApplicationOrchestrationHostService {
     binding: ApplicationAgentBindingRecord,
     runId: string,
   ): Promise<string | null> {
-    if (binding.runtime.subject !== "TEAM_RUN" || !binding.runtime.members.some((member) => member.agentRunId === runId)) {
+    // Any other run of a Team binding is a member's, present or former.
+    if (binding.runtime.subject !== "TEAM_RUN" || binding.runtime.teamRunId === runId) {
       return null;
     }
 

@@ -756,11 +756,13 @@ A Team run follows its Team definition while it exists: when the definition's
 members, coordinator or handoff rules change, the run changes with it, live or
 at its next restore. Which runs follow (D-SCOPE,
 `membership/team-membership-planner.ts` `followsTeamDefinition`): a standalone
-Team run, and a Team run copied from a Team definition (`copiedFrom:
+Team run, a Team run copied from a Team definition (`copiedFrom:
 "team_definition"`, local or started by a peer; a copy recorded before this field
-existed follows too). An application-bound run (`applicationBinding`) and a copy
-of a configured placement (`copiedFrom: "configured_placement"`) keep their
-members. A Team mounted in an Org is a Team run of its own (`containedIn`, since
+existed follows too) and, since autobyteus-87, an application's Team run
+(`applicationBinding`), whose binding then lists the new members (see
+[Application Orchestration](./application_orchestration.md)). A copy of a
+configured placement (`copiedFrom: "configured_placement"`) keeps its members.
+A Team mounted in an Org is a Team run of its own (`containedIn`, since
 org-teams-follow-definition) and follows its Team definition like a standalone
 Team run; its members' notices name addresses in the Org's space (`P/x`), and an
 Org rule to a member that left is left out of its sender's rules until it returns.
@@ -834,7 +836,9 @@ summary at the next contact; an older peer refuses the request).
   one `Joined: <name> at <address>.` or `Left: <name> (<address>); messages to it
   are no longer delivered.` line per member, and whether its own rules changed
   (`Your handoff rules changed; call get_handoff_rules to read them.` or `Your
-  handoff rules are unchanged.`). A member that joined hears nothing.
+  handoff rules are unchanged.`). A member that joined hears nothing. An
+  application's agents hear it too: both hosts add the source to the Application
+  profile's notices (autobyteus-87).
 - **Rows.** The rendered member list is the run-tree `team_member` rows. One
   function, `teamMemberRowsOf(members, isLive)` in `run-tree-view.ts`, decides
   them for the run's own rows and for a Team copy's rows under its delegating run
@@ -854,12 +858,21 @@ summary at the next contact; an older peer refuses the request).
   `leaving` marker: nothing of a stopped run executes), writing the change, then
   materializing; once registered, the change's effects run and the run follows
   the definition again live.
+- **Reports.** `TeamRunService.observeTeamRunLifecycle` tells an observer the
+  run's members (`MEMBERS`: the current members and the former members' run
+  IDs) when it attaches, before `ATTACHED`, and after each committed change.
+  The observer of an application's run writes them into its binding.
 
 ## Restore And Persistence
 
 - `team_run_execution_tree.json` is the canonical runtime tree.
   Its single root Team stores a complete `defaultLaunchConfiguration`; every
   direct configured Agent stores a complete `launchConfiguration`.
+- Instruction texts are not stored in the tree. A member's handle builds its
+  context anew at each start (`buildMemberExecutionContext`), so a restored run,
+  a member started again and a member stopped alone in an open team read the
+  agent's and the team's instructions as they are then (see
+  [Prompt Engineering](./prompt_engineering.md)).
 - Stored handoffs are the rules compiled from the Team definition, as the run
   last followed it. A run that follows its definition (see
   [Membership Follows The Definition](#membership-follows-the-definition)) is

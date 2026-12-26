@@ -102,8 +102,11 @@ run, a member it removes leaves it and becomes a **former member** (kept with it
 run ID and history, not addressable; it finishes a turn it is in, then stops),
 and the run's coordinator and handoff rules are the definition's current ones.
 This holds for a standalone Team run, a Team mounted in an Org (a Team run of
-its own since org-teams-follow-definition) and a copy of a Team definition; an
-application's Team run and a copy of a configured placement keep their members.
+its own since org-teams-follow-definition), a copy of a Team definition and an
+application's Team run (since autobyteus-87); a copy of a configured placement
+keeps its members. Instruction texts are no part of membership: each agent reads
+its own and its team's at every start (see
+[Prompt Engineering](../modules/prompt_engineering.md)).
 An Org follows its Org definition the same way: a Team it mounts or an agent it
 adds becomes a run in the container (Offline), a unit it removes leaves (a
 working one finishes, shown leaving, then stops) and is kept as a **former

@@ -3,7 +3,7 @@ import type { AgentRun } from "../domain/agent-run.js";
 import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js";
 import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
 import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
-import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
+import type { ObservedRunLifecycleEvent, ObservedRunLifecyclePhase } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 
 const END_CHECK_MS = 1_000;
 
@@ -26,7 +26,7 @@ export const observeRunLifecycle = (
   let done = false;
   let checkingEnd = false;
 
-  const emit = (phase: ObservedRunLifecycleEvent["phase"], errorMessage?: string | null): void =>
+  const emit = (phase: ObservedRunLifecyclePhase, errorMessage?: string | null): void =>
     listener({
       runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: new Date().toISOString(),
       ...(errorMessage === undefined ? {} : { errorMessage }),

@@ -89,10 +89,13 @@ export class ApplicationRunBindingRecordCodec {
       throw new Error("Application run binding runtime subject or members are invalid.");
     }
     const members = runtime.members.map(member);
+    const former = runtime.formerMemberRunIds ?? [];
+    if (!Array.isArray(former)) throw new Error("Application Agent Team binding formerMemberRunIds must be a list.");
+    const formerMemberRunIds = former.map((runId) => string(runId, "Application Agent Team binding formerMemberRunIds entry"));
     const addresses = new Set(members.map((entry) => entry.memberAddress));
-    const runIds = new Set(members.map((entry) => entry.agentRunId));
-    if (addresses.size !== members.length || runIds.size !== members.length) {
-      throw new Error("Application Agent Team binding members must have unique addresses and Agent run IDs.");
+    const runIds = new Set([...members.map((entry) => entry.agentRunId), ...formerMemberRunIds]);
+    if (addresses.size !== members.length || runIds.size !== members.length + formerMemberRunIds.length) {
+      throw new Error("Application Agent Team binding members must have unique addresses, and members and former members different Agent run IDs.");
     }
     return Object.freeze({
       ...common,
@@ -101,6 +104,7 @@ export class ApplicationRunBindingRecordCodec {
         teamRunId: string(runtime.teamRunId, "Application Agent Team binding teamRunId"),
         definitionId: string(runtime.definitionId, "Application Agent Team binding definitionId"),
         members: Object.freeze(members) as ApplicationAgentTeamBindingMember[],
+        ...(formerMemberRunIds.length ? { formerMemberRunIds: Object.freeze(formerMemberRunIds) as string[] } : {}),
       }),
     });
   }

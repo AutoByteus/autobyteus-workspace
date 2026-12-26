@@ -6,7 +6,7 @@ import type {
   ApplicationAgentToolExecutionIdentity,
   ApplicationAgentToolProducerReader,
 } from "../../application-agent-tools/domain/application-agent-tool-route.js";
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";
@@ -44,14 +44,6 @@ const normalizeProvenance = (
       bindingId: required(value.bindingId, "applicationBinding.bindingId"),
     })
   : null;
-
-const bindingContainsRunId = (
-  binding: ApplicationAgentBindingRecord,
-  runId: string,
-): boolean => binding.runtime.subject === "AGENT_RUN"
-  ? binding.runtime.agentRunId === runId
-  : binding.runtime.teamRunId === runId
-    || binding.runtime.members.some((member) => member.agentRunId === runId);
 
 const classifyBinding = (binding: ApplicationAgentBindingRecord): boolean => {
   if (NONTERMINAL_STATUSES.has(binding.status)) return true;
@@ -103,7 +95,7 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
     if (
       binding.applicationId !== reference.applicationId
       || binding.bindingId !== reference.bindingId
-      || !bindingContainsRunId(binding, runId)
+      || !bindingRunIds(binding).includes(runId)
     ) {
       throw new Error(`Application run binding '${reference.bindingId}' does not own run '${runId}'.`);
     }

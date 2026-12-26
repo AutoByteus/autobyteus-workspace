@@ -1076,14 +1076,17 @@ The Shared File System extension (autobyteus-834,
   existed. The run keeps it with its run ID and history (it stays in the run's history and run-tree rows), but it is not
   addressable: a message to it, by address or run ID, is refused. If the definition adds it again (same address, same
   agent), it comes back as the same member with its conversation. Code, stored field, docs and UI use this one word;
-  agent-facing text says it "left the team" or "is no longer a member of your team".
+  agent-facing text says it "left the team" or "is no longer a member of your team". An application's binding lists its
+  run's current members and keeps a former member's run ID apart (`formerMemberRunIds`): the run is still the
+  application's (its files and published artifacts), but the application cannot write to it.
 - **Leaving** (a member's state, `leaving: true` on a former member in a Team run's tree and on its run-tree row): a
   former member removed while its execution was live, still finishing its turn. It can still send and its approvals and
   interrupt still work, but it receives nothing; it stops when it is quiet, then it is former. It is leaving only while
   its team run is live; a stopped run has no leaving members. Its run-tree row is tagged "Leaving".
 - **Follows its definition** (a Team run): its members, coordinator and handoff rules change when its Team definition
-  changes. A standalone Team run, a Team mounted in an Org (a Team run of its own since org-teams-follow-definition) and a
-  copy of a Team definition do; an application's Team run and a copy of a configured placement do not (`copiedFrom`,
+  changes. A standalone Team run, a Team mounted in an Org (a Team run of its own since org-teams-follow-definition), a
+  copy of a Team definition and an application's Team run (since autobyteus-87) do; a copy of a configured placement does
+  not (`copiedFrom`,
   [agent_team_execution.md](autobyteus-server-ts/docs/modules/agent_team_execution.md#membership-follows-the-definition)).
   An Org follows its Org definition the same way (units join and leave; [agent_orgs.md](autobyteus-server-ts/docs/modules/agent_orgs.md)).
 
