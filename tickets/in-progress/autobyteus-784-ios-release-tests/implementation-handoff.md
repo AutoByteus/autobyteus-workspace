@@ -183,7 +183,7 @@ Environment unless a row says otherwise: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 si
 | IMP-07 | The whole simulator smoke, twice; in the second, one real XCTest launch failure forced by freezing the simulator's `runningboardd` for 75 s | `ffc3dbf596` in a throwaway copy, with a print mark in one UI test | as above | smoke script, log check, second run, job summary | REQ-005; AC-006 end to end (the case that leads to another run) | `Pass` | `IMP-07-smoke-with-forced-launch-failure.log` | `::warning::` names the test and `Failed to terminate`; only that test ran again and passed; smoke exit 0; job summary and `summary.txt` name it |
 | IMP-08 | `VoiceAudioInputTests` with the microphone permission granted to the private simulator: fix plain, then fix and base with every awaited event late | `233a98ba87`, `402992cdf6` | as above | the four waits in these tests | REQ-002 | `Pass` | `IMP-08-voice-input-tests.log` | fix: 3 of 3 pass both ways; base with late events: 7 failures, `Exceeded timeout of 5 seconds` |
 
-- Base merged this round: `No`
+- Base merged this round: `No`. On 2026-12-26, after the checks, `origin/personal` was at `611f31392b`, 48 commits past the start commit, none in `autobyteus-ios/`, `release-ios.yml` or `docs/ios_mobile_access.md`.
 - Not run, and why: AC-001, AC-002 on the runner and QR-001 (GitHub runs, API/E2E). The UI tests `build-ios` leaves out (iPad, native media player, real nodes).
 - Not forced: the new 60 s limit for hosts that must be refused (`TransportSecurityPolicyTests`); the UI tests' 60 s waits (run, not delayed on purpose); XCTest's second message, `does not have a process ID` (only in the sample logs; the investigation could not reproduce it either).
 
@@ -193,7 +193,7 @@ Environment unless a row says otherwise: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 si
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- AC-001: `gh workflow run release-ios.yml --ref codex/autobyteus-784-ios-release-tests -f publish_app_store_connect=false`. Never set the publish input. Runs of one branch queue behind each other. Name any test that ran a second time, with its message (it is in the job summary).
+- AC-001: the branch is not on the remote yet, and the run needs it there. Then `gh workflow run release-ios.yml --ref codex/autobyteus-784-ios-release-tests -f publish_app_store_connect=false`. Never set the publish input. Runs of one branch queue behind each other. Name any test that ran a second time, with its message (it is in the job summary).
 - AC-002 on the runner: the artifact's `boot-simulator.log` ends before the first `Test Case` line of `xcodebuild-core-tests.log`.
 - QR-001: the job's duration against its time limit, especially in a run with a second UI run.
 
