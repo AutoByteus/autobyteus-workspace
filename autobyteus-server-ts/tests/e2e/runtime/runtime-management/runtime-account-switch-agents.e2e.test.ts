@@ -362,7 +362,18 @@ describe("agents at a Switch", () => {
         await until(() => statusOf() === "error" && openTurnFailureOf(memberFolder)?.turnId !== first, "the limit again", 15_000);
         const second = await failedTurn();
         expect(await stoppedTurn()).toBe(first);
+
+        // Another member hit the limit too, and he has already sent that one on: it is done with its failure.
+        const lead = t.idOf("/lead");
+        const leadStatus = () => AgentRunManager.getInstance().getActiveRun(lead)?.getStatusSnapshot().status;
+        states.set("release-limit", "complete");
+        t.send("/lead", "limit, then Continue");
+        await until(() => leadStatus() === "error", "the lead stops at the limit", 15_000);
+        const leadFailure = openTurnFailureOf((await new AgentMemoryLocationService({ memoryDir: appConfigProvider.config.getMemoryDir() })
+          .listRootAgentMemoryDirs({ kind: "agent_team", runId: t.teamRunId })).get(lead)!)!.turnId;
         states.set("codex-turn", "complete");
+        t.socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { agent_run_id: lead, turn_id: leadFailure, switch_to: null } }));
+        await until(() => leadStatus() === "idle", "the lead goes on at his Continue", 15_000);
 
         expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
         const [continued] = await noticesSince(before, 1);
