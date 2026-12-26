@@ -48,3 +48,15 @@
 - Intended behavior changed: `No`: more of the approved outcome is kept; two limits are named. Within the direction, the user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 2
+
+## SR-005 (2026-12-26): answers to ARCH-REV-002
+
+- Trigger: architecture review round 2, Fail on SR-004: AR-002 (narrowed), AR-006 (`Design Impact`)
+- Prior result: SR-004; AR-001, AR-003, AR-004, AR-005 resolved
+- AR-002: the launch to go back to is read before the commit; the condition is the launch this attempt stored, not a pending switch. Holds for another model of the same runtime too
+- AR-006: the conversation read answers `ended` only for a binding that takes no message until it is reopened; readers of `ended` listed (DEC-012)
+- Notes taken over: the sample's rule from `TURN_STARTED`, `onConversationSwitched` last, `ERROR` is a turn's end
+- Requirements: REQ-007, AC-006, AC-015, DEC-010 made precise; DEC-012 added
+- Intended behavior changed: `No`; within the direction, the user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 3

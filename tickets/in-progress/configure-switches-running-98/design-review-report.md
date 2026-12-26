@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-002, `Approved`)
+- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-004, `Approved`)
 - Upstream Investigation Notes: `investigation-notes.md` (same folder)
 - Upstream Solution Revision Record: `solution-revision-record.md` (same folder)
 - Reviewed Design Spec: `design-spec.md` (same folder)
 - Supplemental Task Artifacts Reviewed: `None` exist; `solution-handoff.md` and `follow-ups.md` read
-- Relevant Solution Revision IDs: `SR-003` (replaces SR-002, which was read first; no result on SR-002 was handed off)
+- Relevant Solution Revision IDs: `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: the Solution Designer's handoff of SR-002, replaced by SR-003 during the review
-- Prior Review Round Reviewed: `None`
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `e37c314643`, code as at `a7fef927d4` (the branch changes only the ticket's documents). autobyteus-97's design at `0530e63095` was read for what this design takes from it; it is in review and not merged, so those parts are judged on its text. The code was read and its import graph built. Nothing was started or tested in this review.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-004, the Solution Designer's answer to ARCH-REV-001
+- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail on SR-003)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `4f2b2c1bf3`, code as at `a7fef927d4` (the branch changes only the ticket's documents). autobyteus-97's design at `0530e63095` was read for what this design takes from it; it is in review and not merged, so those parts are judged on its text. The code was read and its import graph built. Nothing was started or tested in this review.
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.
 
@@ -28,29 +28,24 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Contradicted` for UC-006 (AR-001, AR-002); one requirement question is open (AR-004). The rest is confirmed.
+- Overall Basis Status: `Contradicted` for UC-006 with another model of the same runtime (AR-002) and for REQ-007 in a chat opened after a failure (AR-006). The rest is confirmed.
 - Approved requirements / intended behavior understood: one runtime and model per agent or team member, changed in Configure or in a chat, and all its conversations follow. Working agents finish first. A conversation that cannot switch goes on with its old model.
 - Relevant existing behavior and evidence confirmed: Save, Reset, pick, reopen, idle shutdown, input, observer, stream, page session, released SDK chat, team selection save, account change: read in the code.
 - Scope guardrail confirmed: yes. Folders, delegated runs, other products' runs and the SDK are outside.
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
-- Remaining material ambiguity: AR-004
+- Remaining material ambiguity: `None`. The requirement changes of SR-004 stay inside the user's direction; the user is told of DEC-010 and DEC-011.
 - Use cases missing from the design: none. A run that works on after a failed turn, missing in SR-002, is covered by autobyteus-97's report going on after `FAILED`.
-- Statements about existing code the design relies on: opened at their places. True, except that `same_launch` answers "already on it" in time (AR-003). `RUN_TERMINATED` after a pick, the account change in one lane turn, the team's one-member save, the transactional stores, and the composition order all hold. A status is sent with every processed event and carries the current count of background tasks, so the end of a background task does give a signal (`lifecycle-status-event-transformer.ts`, `dispatch-processed-agent-run-events.ts`).
+- Statements about existing code the design relies on: opened at their places. True, except that a start's failure can always be recognised by a pending switch (AR-002). `applyRuntimeSelection`, `attachBinding` on a live run, the turn-end filter, the released chat's `apply` and `settle`, and the sample's listener are as the design says. A status is sent with every processed event and carries the count of background tasks.
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Pass | Pass | Fail | Needs Correction | AR-004 |
-| UC-002 | Changed | Pass | Pass | Pass | Confirmed | — |
-| UC-003 | New | Pass | Pass | Fail | Needs Correction | AR-003 |
-| UC-004 | New | Pass | Pass | Pass | Confirmed | — |
-| UC-005 | Changed | Pass | Pass | Pass | Confirmed | — |
-| UC-006 | New | Fail | Pass | Fail | Needs Correction | AR-002, AR-001 |
-| UC-007 | New | Pass | Pass | Pass | Confirmed | — |
-| UC-008 | Changed | Pass | Pass | Pass | Confirmed | Early proof stays in step 2 |
-| UC-009 | Changed | Pass | Pass | Fail | Needs Correction | AR-003, AR-005 |
-| UC-010, UC-011 | Passing through | Pass | Pass | Pass | Confirmed | — |
-| UC-012 | Preserved | Fail | Pass | Fail | Needs Correction | AR-002, AR-004, AR-005 |
+| UC-001 | Changed | Pass | Pass | Fail | Needs Correction | AR-006 |
+| UC-002 to UC-005 | New, Changed | Pass | Pass | Pass | Confirmed | — |
+| UC-006 | New | Pass | Pass | Fail | Needs Correction | AR-002 |
+| UC-007, UC-008 | New, Changed | Pass | Pass | Pass | Confirmed | Early proof stays in step 2 |
+| UC-009 | Changed | Pass | Pass | Fail | Needs Correction | AR-002 (a pick of another model of the same runtime) |
+| UC-010 to UC-012 | Passing through, Preserved | Pass | Pass | Pass | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -69,8 +64,9 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 
 | Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked Through It, With An Example Per Case? | Checked Against Existing Data And Real Dependencies It Relies On? | The Layers Above Follow It Without Mappings, Recomputed Facts Or Second Copies? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ConversationSwitch` | Pass | Fail: "removed when already there, no switch" has no step that knows it before the run is stopped (AR-003) | Fail: UC-003 "saved back" and UC-009 | Pass | Pass | Fail |
+| `ConversationSwitch` | Pass | Pass: compared with `factsOf` before any stop | Pass | Pass | Pass | Pass |
 | `ApplicationConversationSwitches` | Pass | Pass | Pass | N/A | Pass | Pass |
+| `TURN_COMPLETED` without a turn | Pass: one more occasion, written into the documents | Pass | Pass | Pass: contract, validator, chat model, sample | Pass | Pass |
 | `ObservedRunLifecycleEvent` `AGENT_AT_REST` | Pass | Pass | Pass | Pass: 97's design; the statuses of agents and members carry the count of background tasks | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
@@ -84,11 +80,11 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | Spine ID | Scope | Spine Is Readable? | Narrative Is Clear? | Facade Vs Governing Owner Is Clear? | Main Domain Subject Naming Is Clear? | One Owner Per Node, In Call Order? | Off-Spine Concerns Stay Off Main Line? | Secondary Spine Attached At A Named Node? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Bounded Local | Pass | Pass | Pass | Pass | Fail: it answers before the step that decides the outcome (AR-002) | Pass | Pass | Fail |
+| DS-002 | Bounded Local | Pass | Pass | Pass | Pass | Fail: the way back never runs for a same-runtime change (AR-002) | Pass | Pass | Fail |
 | DS-003 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-004 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-005 | Primary | Pass | Pass | Pass | Pass | Pass; before an input on a FAILED binding: AR-001 | Pass | N/A | Pass |
-| DS-006 | Return-Event | Pass | Pass | Pass | Pass | Pass; which connections: AR-005 | Pass | Pass | Pass |
+| DS-005 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-006 | Return-Event | Pass | Pass | Pass | Pass | Pass; who is connected: AR-006 | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -97,6 +93,7 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | Continuation service, `applyWaitingSwitches` | Pass | Pass | Pass | Pass | Queue, rows, both switches and the retry stay inside |
 | Launch save service | Pass | Pass | Pass | Pass | — |
 | Lifecycle, `switchQuietRunAsOwner` | Pass | Pass | Pass | Pass | — |
+| Stream subscription, `conversationChanged` | Pass | Pass | Pass | Pass | The session's one handle; the subscription decides |
 | Team run manager, `updateSelections` | Pass | Pass | Pass | Pass | Reached through the execution scope |
 
 ## Existing Capability / Subsystem Reuse Verdict
@@ -141,10 +138,10 @@ Each claim in the design about imports: `Pass`. No application SDK depends on `@
 | --- | --- | --- | --- | --- | --- |
 | `save`, `savePick` | Pass | Pass | Pass | Low | Pass |
 | `applyWaitingSwitches` | Pass | Pass | Pass | Low | Pass |
-| `switchQuietRunInPlace` | Pass | Pass | Pass | Low | Pass; its answer changes with AR-002 |
+| `switchQuietRunInPlace` | Pass | Pass | Pass | Low | Pass |
 | `saveMemberLaunch` | Pass | Pass | Pass | Low | Pass |
 
-Empty indirection check: `Pass`. `saveMemberLaunch` maps the Team's results.
+Empty indirection check: `Pass`. `saveMemberLaunch` maps the Team's results; `conversationChanged` on the stream handle is the session's only way to its subscription.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
@@ -189,7 +186,7 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 
 | Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| The pick's end of a live binding; 86's sentence; comments and docs | Pass | Pass | Pass | Pass | — |
+| The pick's end of an ATTACHED or FAILED binding; 86's sentence; comments and docs | Pass | Pass | Pass | Pass | — |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -207,152 +204,92 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 
 | Topic / Area | Example Was Needed? | Example Is Present And Clear? | Bad / Avoided Shape Is Explained When Helpful? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Rows, answer, before an input | Yes | Pass | Pass | Pass | "Before an input" lacks the FAILED case: AR-001 |
+| Rows, answer, before an input | Yes | Pass | Pass | Pass | — |
 
 ## Design Walk Verdict
 
-`Fail`: AR-001 and AR-005.
+`Fail`: AR-006, and AR-002 in UC-006.
 
-- FAILED, quiet, at the Save: ended as idle and committed; the next message from the SDK's chat reopens it. Works, as REQ-009 allows.
-- Failed, working again, at the Save (with 97): ATTACHED again at `running`, the row waits, at rest applies it. Works.
-- The working agent fails: `FAILED` is told and stored, then at rest applies the row. Works.
-- FAILED, the switch was refused at the Save, then his next message: the walk breaks when the switch succeeds this time (AR-001).
-- ATTACHED, idle, new runtime does not start: the walk breaks (AR-002).
-- Pick on an ATTACHED run, then its own save: a second stop (AR-003). A message right after it: AR-005.
-- Team, one member works; member at rest; ended Team; unchanged member: works.
-- Restart while a switch waits; Stop of a working agent; folder only: works.
+- FAILED, quiet, chat connected: switched live, observed again, ATTACHED; the chat is told and stays connected. Works.
+- FAILED, switch refused, next message: retried in the input's own queue operation; the binding stays open; the message is taken. Works.
+- FAILED, page loaded after the failure: not connected, so not told (AR-006).
+- Another runtime, start fails: pending switch undone, old session starts, `refused`, row kept, a pick not saved. Works.
+- Another model of the same runtime, start fails: the walk breaks (AR-002).
+- Reopen and Continue with a waiting row; pick, then a message at once; unanswered input; a turn started by the backend after the Save: work.
+- A turn end told between a backend's send and the turn's start: the ready-made chat keeps the pending message and shows "working" again at the turn's start. Works.
+- Team, one member works; ended Team; restart while a switch waits; Stop; folder only: as in round 1, work.
 
 ## Material Premise Validation
 
-### `MP-1` — a refused switch is tried again before an input on a FAILED binding
+### `MP-2` — the new launch does not start, with the same runtime
 
-- Related approved requirement or established contract: REQ-006 ("those are tried again with their next message"), UC-006
-- Relevant use case(s): UC-006
-- Initiating basis kind: `User`
-- Independent product-supported initiating trigger: a turn fails (a usage limit). He saves another runtime. It cannot be used at that moment, and Configure says so with the reason. He puts it right and writes his next message
-- Support evidence: Configure's Save and the text of REQ-006; the chat's message box
-- Forward path: failure → `FAILED` stored → Save → `checkRuntimeSwitch` refuses, the binding stays FAILED, the row stays → message → `sendRunInput` → `applyWaitingSwitches` → the check passes now → `prepare` → `endAsIdle` → TERMINATED → commit → the input queued behind it → `authorizeTarget`
-- Lifecycle preconditions and material consequence: `authorizeTarget` refuses a TERMINATED binding with `TARGET_NOT_AVAILABLE`, so the message the switch was tried for is refused
-- Reachability: `Reachable`
-- Review consequence: AR-001
-
-### `MP-2` — the new runtime does not start after the commit
-
-- Related approved requirement or established contract: UC-006 ("the new runtime refuses"), REQ-006, REQ-009
-- Relevant use case(s): UC-006, UC-009, UC-012
+- Related approved requirement or established contract: UC-006 ("does not start"), REQ-006, AC-006, DEC-011
+- Relevant use case(s): UC-006, UC-009
 - Initiating basis kind: `System`
-- Independent product-supported initiating trigger: the approved use case names it. The checks before the commit ask only whether the model is offered and its settings are valid; an expired sign-in or a program that does not start shows only at the start
-- Support evidence: `standalone-in-place-runtime-switch.ts` `plan`; `activateInFreshSession` throws from `operation.prepare()`
-- Forward path: Save or pick → quiet stop → commit → answered `switched` → start throws → run inactive, not failed (so 97's rule for a failed run does not hold it) → `checkEnd` → `TERMINATED` → `RUN_TERMINATED` to the application
-- Lifecycle preconditions and material consequence: a working conversation is down, counted as switched, and its next message fails
+- Independent product-supported initiating trigger: the approved use case names a runtime that does not start. The person changes only the model, the most common change, and the restarted program fails with it or fails at that moment
+- Support evidence: Configure's model list and the chat's picker offer other models of the same runtime
+- Forward path: `plan` → `RunModelSelectionService.continuationFor`: same runtime, not the native one → `same_session` → `applyRuntimeSelection` writes the new model with **no** pending switch → start fails → the design's condition "only while the stored record still has the pending switch of this attempt" is false → no way back
+- Lifecycle preconditions and material consequence: the run is down with the new model stored, while the answer says "could not switch". At the next message `factsOf` equals the row, the row is removed as "already on it", and the message meets the same start
 - Reachability: `Reachable`
 - Review consequence: AR-002
 
-### `MP-3` — a turn the open page did not start
+### `MP-5` — the application is opened after the agent failed
 
-- Related approved requirement or established contract: UC-012 ("its chat goes on working"), AC-009
-- Relevant use case(s): UC-001, UC-012
+- Related approved requirement or established contract: REQ-007 ("also in a chat that is open at the time"), AC-015
+- Relevant use case(s): UC-001
 - Initiating basis kind: `User`
-- Independent product-supported initiating trigger: he saves another model, goes back to the open application and uses its button that gives the agent work; or he writes in the same chat on his phone while it is open on his computer
-- Support evidence: `autobyteus-application-backend-sdk/README.md` (`agentExecution.sendInput`); the SDK's chat handles other devices' claims
-- Forward path: Save → idle run switched → page connection closed → SDK `onClose`: `connection = null`, "Read once; no reconnect" → backend `sendInput` → the turn runs → the page receives no event
-- Lifecycle preconditions and material consequence: the chat shows neither the work nor the answer until he writes in it or reloads. Today the idle open chat stays connected and shows both
+- Independent product-supported initiating trigger: a turn fails at a usage limit. Later he opens the application, sees the error, opens Configure beside it, saves another runtime and looks at the chat
+- Support evidence: the application's page, Configure in the entered application
+- Forward path: binding FAILED (autobyteus-97 keeps it so until the next work or a restart of AutoByteus) → `application-agent-conversation-service.ts`: `ended = binding.status !== "ATTACHED"` → `agent-chat.ts` `load`: `if (!ended) await connect()` → no connection → Save → switched live → `conversationChanged` finds no open session
+- Lifecycle preconditions and material consequence: the header keeps the old model until he writes or reloads
 - Reachability: `Reachable`
-- Review consequence: AR-004
+- Review consequence: AR-006
 
-### `MP-4` — a message right after a pick
-
-- Related approved requirement or established contract: REQ-010 (the result is seen as soon as the conversation is switched)
-- Relevant use case(s): UC-009
-- Initiating basis kind: `User`
-- Independent product-supported initiating trigger: he picks a model and writes at once
-- Support evidence: the chat's model picker and message box
-- Forward path: `switchModel` answers at the commit → the chat disconnects itself → message → `reopen` → `connect` → `subscribePaused` awaits `whenSettled`, that is the end of the new runtime's start → at the same end `restarted` leads to `readAgain`
-- Lifecycle preconditions and material consequence: the start takes as long as the runtime needs, and both sides wait for the same moment. The new connection holds no input yet, so the design's rule lets it be closed; the message shows a send error
-- Reachability: `Reachable` by the order of the waits; not run
-- Review consequence: AR-005
+MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-revision-record.md`).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-| Item | Why It Matters | Required Action | Status |
-| --- | --- | --- | --- |
-| After a Save an idle open chat no longer shows work it did not start itself | The approved requirements name one gap only: a team that still works | The Solution Designer clarifies it (AR-004) | Open |
+`None`
 
 ## Review Decision
 
-`Fail`. Main classification `Design Impact` (AR-001, AR-002, AR-003, AR-005); AR-004 is a `Requirement Gap`.
+`Fail`, `Design Impact` (AR-002, AR-006).
 
-The architecture itself is sound: owners, the stored row, the queue, the team path and the dependencies hold against the code. Building on 97 is sound, and both faults the designer found in the new walk are fixed. The findings are about what happens to one agent conversation in four situations, and to an open chat.
+SR-004 resolves AR-001, AR-003, AR-004 and AR-005, and AR-002 for a change of runtime. The three points the designer asked about hold: the borrowed turn end works with the released chat, and of the three turn ends it is the only one that shows nothing else in the chat; the way back is right where a pending switch exists; observing a FAILED run again on top of 97's rules stores ATTACHED and tells the application nothing. Both remaining findings are small.
 
 ## Findings
 
-### AR-001 — `Design Impact`, `High`, category 11: on a failed agent, the message that retries the switch is refused
+### AR-002 — `Design Impact`, `High`, category 3: with another model of the same runtime there is no way back
 
-- Protects: REQ-006 ("tried again with their next message"), UC-006, AC-006 ("a lost conversation" excluded)
+- Protects: UC-006 ("It goes on with its old model"), REQ-006, AC-006, AC-013, DEC-011
 - Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Affected behavior: the next message to an agent whose turn failed and whose switch was refused at the Save
-- Problem: DS-005, trigger 2, applies the row and then posts the input. On a FAILED binding a switch that now succeeds ends the binding (DS-002), and `authorizeTarget` refuses the post behind it with `TARGET_NOT_AVAILABLE`. The person sees a send error for the very message that should have run on the new model. The design's walk of UC-006 covers only a retry that is refused again. Trigger 3 does not settle it: the design applies rows "before it restores the run", while `reopenEnded` returns a FAILED binding as it is and restores nothing. A backend that sends without a reopen is refused in any case.
-- Evidence: `orch/services/application-run-binding-continuation-service.ts` `reopenEnded`, `switchAgent`, `endAsIdle`; `orch/services/application-orchestration-host-service.ts` `sendRunInput`; `application-agent-target-authorization-service.ts`
-- Material premise: MP-1
-- Required update: after a switch made before an input, the binding takes that input. The continuation service drives it in the binding's queue: apply, bring an ended binding back with its own `reopenEnded`, then the post. Say also what trigger 3 does for a FAILED binding.
-- Proportionate because: one more step in the owner that already has both operations.
-- Resolved by SR-003, no longer part of this finding: a run that works on after a failure and never told that it came to rest.
-- Recipient: Solution Designer
-
-### AR-002 — `Design Impact`, `High`, category 3: a new runtime that does not start takes the conversation down and is counted as switched
-
-- Protects: UC-006 ("It goes on with its old model; Configure says how many could not be switched and why"), REQ-006, REQ-009, AC-006, AC-013
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Affected behavior: a live conversation at rest whose Save or pick leads to a runtime that does not start
-- Problem: DS-002 answers `switched` at the commit, before the start that decides it. If the start fails, the design accepts that the run is down with its switch committed. Then Configure says "switched", the application is told `RUN_TERMINATED` for a run that had not failed, and the next message fails instead of being answered by the old model. A pick is also saved in Configure and spread to the other conversations.
-- Evidence: design spec, DS-002 narrative, last two sentences (unchanged in SR-003); `standalone-agent-run-lifecycle-service.ts` `activateInFreshSession` (a failure before the marker discards everything and leaves the switch pending); `agent-run-lifecycle-observer.ts` `checkEnd`
+- Status: open from round 1, narrowed. A change of runtime is resolved.
+- Affected behavior: a live agent whose Save or pick changes only the model, or only its settings
+- Problem: DS-002 goes back "only while the stored record still has the pending switch of this attempt" and stores "the pending switch's `from`". For another model of the same runtime (Claude, Codex and the others except the native one, and the native one when the new model has at least the same capacity) the commit is `same_session` and leaves no pending switch. If the start then fails, nothing goes back: the run is down with the new model stored, and the answer says it could not switch. The next message finds the run "already on" the row's launch, removes the row and meets the same failure. The conversation is not on its old model, and the retry the text promises is gone.
+- Evidence: `llm-management/services/run-model-selection-service.ts` `continuationFor`; `run-history/domain/runtime-selection-rule.ts` `applyRuntimeSelection` (`same_session` answers without a pending switch); design spec, DS-002, "The way back"
 - Material premise: MP-2
-- Required update: the switch of a live run is answered when its start is known. If the start fails, the run is on its old launch again and live, the answer is a refusal with the reason, the row stays, and a pick is not saved. The lifecycle drives this inside its one lane turn. An undo exists: `run-history/domain/runtime-selection-rule.ts` takes a pending switch back to its `from`. Say what happens if the failure comes after the marker, and state the cost: a Save and a pick wait for the start.
-- Proportionate because: the approved use case names exactly this outcome. An ended conversation is not meant here; it starts on its next message, as after a pick today.
+- Required update: the condition must hold for both kinds of commit: go back while the stored launch is still the one this attempt committed, and take the launch to go back to from the reading before the commit, not from the pending switch. `applyRuntimeSelection` with `same_session` already serves both. Add the case to the walk and to step 2's early proof.
+- Proportionate because: one condition in the planned helper.
 - Recipient: Solution Designer
 
-### AR-003 — `Design Impact`, `Medium`, category 2: "already on it" is known only after the run was stopped
+### AR-006 — `Design Impact`, `High`, category 11: a chat opened after the failure is not connected, so it keeps the old model
 
-- Protects: UC-009, UC-003 (saved back while it waits), REQ-001; the design's own contract "already there → row removed, no switch"
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Affected behavior: every pick on a live agent, and a Save back to the old model
-- Problem: `same_launch` comes only from `commit()`, which refuses a live run first. `check()` does not compare the launches. So the row of the picked conversation, written by `savePick`, stops and restarts a run that is already on that launch: each pick restarts it twice. The second restart restores a session in which nobody has spoken. By the code, a runtime that reports such a session as missing is renewed with the visible line "The saved … session of this run was no longer available, so a new session continues from the work journal." (read, not run). The design also does not say where the switch's `from` comes from when a row is applied.
-- Evidence: `agent-execution/services/standalone-in-place-runtime-switch.ts` `check`, `plan`, `commit`; `standalone-agent-run-lifecycle-service.ts` `renewLostSession`; `agent-execution/domain/runtime-switch.ts`
-- Required update: compare the row with what the run is on, runtime, model and settings, before any stop, and take `from` from the same reading. `conversationRuns.factsOf` already supplies all three to the continuation service.
-- Proportionate because: one comparison in the owner that applies the row.
-- Recipient: Solution Designer
-
-### AR-004 — `Requirement Gap`, `High`, category 1: after a Save an open chat no longer shows work it did not start
-
-- Protects: UC-012 ("its chat goes on working"), REQ-007, AC-009
-- Scope status: `Requirement Gap — User Approval Required`
-- Changes approved behavior: `Yes`, if the closed connection is kept; user approval is open
-- Affected behavior: an idle open chat, which today stays connected and shows every turn live
-- Problem: the released SDK's chat does not connect again after a close, only with the person's next message in that chat. After DS-006 a turn started by the application's backend, or from his phone, does not appear in the open chat until he writes or reloads. The design and FU-001 name the reconnect with the next message, but REQ-007 and DEC-009 tell the user of one gap only, a team that still works.
-- Evidence: `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts` `onClose` ("Read once; no reconnect"), `load`, `defaultSend`
-- Material premise: MP-3
-- Required update: either show that an open chat of the released SDK reads its page again and stays connected, or ask the user whether he accepts this second gap until the next SDK. Which of the two he prefers is his: a new header at once, or a chat that stays live. This report prescribes neither.
-- Proportionate because: the consequence is a chat that looks dead right after a Save, near his original report.
-- Recipient: Solution Designer
-
-### AR-005 — `Design Impact`, `Medium`, category 11: `readAgain` can close a connection made after the switch
-
-- Protects: UC-009, REQ-010, UC-012
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Affected behavior: a message sent right after a pick, while the new runtime starts
-- Problem: DS-006 closes "each open page session" that holds no unanswered input, after `restarted`. A chat that was connected anew after the pick waits for the same moment, holds no input yet, and already reads the new state. Closing it makes the message fail. The design does not say which connections are meant, and `abort()` works in every state.
-- Evidence: `application-agent-streaming/services/application-agent-stream-subscription.ts` `establishPaused` (`whenSettled`); `application-agent-communication-session.ts` `abort`, `finish`; `agent-chat.ts` `switchModel`, `defaultSend`
-- Material premise: MP-4
-- Required update: name the rule: only connections that were open before the switch are closed, never one that is being established. The session service, which holds the sessions, decides it. If AR-004 or AR-002 removes the close or its timing, this finding goes with it.
-- Proportionate because: one condition in the owner that already decides about unanswered inputs.
+- Protects: REQ-007, AC-015, UC-001
+- Scope status: `Within Approved Scope` for the first way below. Changes approved behavior: `No`
+- Affected behavior: the open chat of a failed agent that is still live
+- Problem: DS-006 tells connected pages only. The released chat connects at its load only when the page does not say `ended`, and the conversation read answers `ended` for every binding that is not ATTACHED, FAILED included. So after a usage limit, a page opened or reloaded since then has no connection. The Save switches the live agent, and the header still names the old model until he writes. That is the user's own case, and DEC-010 covers a stopped conversation only.
+- Evidence: `application-agent-communication/services/application-agent-conversation-service.ts` `find` (`ended`); `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts` `load`; `docs/custom-application-development.md` defines `ended` as "the run is stopped", which is untrue for a live failed run
+- Material premise: MP-5
+- Required update: decide it. One way inside the server: the conversation read does not call a FAILED binding ended while its run is live, as 97 now says of `FAILED`; its owner is the conversation service, and the readers of `ended` are to be listed. The other way is to accept it as DEC-010's limit: then REQ-007 and AC-015 say so and the user is told, as he was for the stopped conversation.
+- Proportionate because: one fact in one reader, or one sentence to the user.
 - Recipient: Solution Designer
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 7 | AR-004 |
-| 2 | `Data Contract And Persisted Data` | 8 | AR-003 |
+| 1 | `Use Cases And Behavior Basis` | 10 | — |
+| 2 | `Data Contract And Persisted Data` | 10 | — |
 | 3 | `Data-Flow Spines` | 7 | AR-002 |
 | 4 | `Boundary Encapsulation` | 10 | — |
 | 5 | `Ownership Overlap And Reuse` | 10 | — |
@@ -361,14 +298,14 @@ The architecture itself is sound: owners, the stored row, the queue, the team pa
 | 8 | `Shared Structures` | 10 | — |
 | 9 | `Owner-To-File Mapping` | 10 | — |
 | 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 7 | AR-001, AR-005 |
+| 11 | `Design Walk` | 7 | AR-006 |
 
-- Pass bar: `9.5` in every applicable category; categories 1, 2, 3 and 11 are below it.
-- Overall: `9.0/10`
+- Pass bar: `9.5` in every applicable category; categories 3 and 11 are below it. Categories 4 to 10 were checked again where SR-004 changes them (stream handle, sample, removal) and are otherwise carried from ARCH-REV-001.
+- Overall: `9.5/10`
 
 ## Classification
 
-`Design Impact`, with one `Requirement Gap` (AR-004).
+`Design Impact`
 
 ## Recommended Recipient
 
@@ -377,16 +314,16 @@ Solution Designer
 ## Residual Risks
 
 - Not findings; for the next revision or for implementation:
-  - `application-orchestration-host-service.ts` has 493 non-empty lines and `standalone-agent-run-lifecycle-service.ts` 498. Keep the new steps in the planned helper files.
-  - The 1 s retry belongs to the continuation service by the boundary table; say that disposal clears it.
-  - UC-008 with another model on the **same** runtime also goes through a switch of a run nobody has spoken in. Include that case in the early proof of step 2.
-  - 959 is not merged; the design's check at the merge stays necessary.
-  - 97 is in review. If its rules change, the parts of this design that rest on them are reviewed again; the design's Risks name them.
+  - The sample's "no turn under way" must come from `TURN_STARTED`. Its `livePhase` is already `streaming` when a message is claimed, and a waiting switch applied before that message sends the turn end just then.
+  - Tell `onConversationSwitched` after the FAILED binding is observed again, so that the page reads ATTACHED.
+  - A turn that failed counts as ended on the stream (`ERROR` is an end). Codex sends nothing after it.
+  - After its own pick the released chat disconnects by itself and connects with the next message, as today. The server cannot change that.
+  - 959 is not merged, and 97 is in review; the design's checks stay necessary.
 - Every statement about behavior here comes from reading. The dependencies are not installed in the worktree, so nothing was run.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-1 to MP-4 reachable; no machinery of the design rests on an unsupported premise)
-- Score: overall `9.0/10`; category 1: 7 (AR-004); 2: 8 (AR-003); 3: 7 (AR-002); 11: 7 (AR-001, AR-005)
+- Material-Premise Gate: `Pass` (MP-2 and MP-5 reachable)
+- Score: overall `9.5/10`; category 3: 7 (AR-002); category 11: 7 (AR-006)
 - Notes: the requirements and the design were not edited.

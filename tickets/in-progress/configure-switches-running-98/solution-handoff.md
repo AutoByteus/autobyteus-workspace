@@ -1,6 +1,6 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-004 (answers ARCH-REV-001; builds on autobyteus-97); for architecture review round 2
+- Result: `Architecture Design Complete`, SR-005 (answers ARCH-REV-002; builds on autobyteus-97); for architecture review round 3
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26 (requirements, "Approved by and reference")
