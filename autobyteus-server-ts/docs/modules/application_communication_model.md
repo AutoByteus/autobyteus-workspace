@@ -51,6 +51,12 @@ a trailing completion or interruption for the failed turn, separately for
 each producer. Do not wait for a completion after `ERROR`. A failure outside
 a turn is a run lifecycle event (`RUN_FAILED`).
 
+`RUN_FAILED` and the binding status `FAILED` are not the run's end. The lifecycle
+report goes on: once the run works again, the binding is `ATTACHED` again with no
+last error, without an event of its own. An error the runtime mends within a turn
+is no run failure. See
+[Run failure and recovery](./application_orchestration.md#run-failure-and-recovery).
+
 The message preserves the failure reason after secret redaction. Missing API-key
 configuration may use the local setup message. The projector uses the failure
 code as text if the message is blank. It does not forward a raw exception,

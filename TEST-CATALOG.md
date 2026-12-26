@@ -729,6 +729,7 @@ groups listed, because tests there build, assert or read the changed thing:
 - Needed when: Changes to how applications run on the server.
 - Code: `autobyteus-server-ts/src/application-agent-communication`; `autobyteus-server-ts/src/application-agent-streaming`; `autobyteus-server-ts/src/application-agent-tools`; `autobyteus-server-ts/src/application-backend-api-gateway`; `autobyteus-server-ts/src/application-engine`; `autobyteus-server-ts/src/application-orchestration`; `autobyteus-server-ts/src/application-platform`; `autobyteus-server-ts/src/application-storage`; `autobyteus-server-ts/src/standalone-application-host`
 - Folders:
+  - `autobyteus-server-ts/tests/e2e/applications/app-runtime/`
   - `autobyteus-server-ts/tests/integration/application-backend/`
   - `autobyteus-server-ts/tests/integration/application-orchestration/`
   - `autobyteus-server-ts/tests/integration/application-platform/`

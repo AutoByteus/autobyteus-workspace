@@ -248,5 +248,11 @@ export const createCodexThreadEventHarness = (
       }
       return emitNative(input);
     },
+    /** Every event one app-server notification makes, the ones the thread derives itself included. */
+    emitWithDerived(input: ThreadEventInput): AgentRunEvent[] {
+      const batchStart = convertedBatches.length;
+      thread.handleAppServerNotification(input.method, input.params);
+      return convertedBatches.slice(batchStart).flatMap((batch) => batch.events);
+    },
   };
 };

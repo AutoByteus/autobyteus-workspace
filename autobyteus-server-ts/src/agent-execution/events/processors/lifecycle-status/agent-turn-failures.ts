@@ -7,7 +7,7 @@ import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-probl
 import type { TurnFailedPayload } from "../../../domain/turn-failure-payload.js";
 
 /** As many turns as the usage-limit detector remembers per run (`HANDLED_TURNS_PER_RUN`). */
-const REMEMBERED_TURNS = 32;
+export const REMEMBERED_TURNS = 32;
 /** The code of a failure the native runtime reports only by its answer, with no error event before it. */
 const ANSWER_ERROR_CODE = "ASSISTANT_ERROR";
 const UNKNOWN_ERROR_CODE = "UNKNOWN_ERROR";
