@@ -14,7 +14,6 @@ import { ComputerEngineRole } from "../computers/computer-engine-role.js";
 import { computerNodeImage, plainComputerImage } from "../computers/computer-images.js";
 import { ComputerManager } from "../computers/computer-manager.js";
 import { ComputerPairing } from "../computers/computer-pairing.js";
-import { bindProcessComputerManager } from "../computers/computer-process-binding.js";
 import { ComputerRefusal } from "../computers/computer-refusal.js";
 import type { CreateComputerInput } from "../computers/computer-calls.js";
 import { ComputerReadiness } from "../computers/computer-readiness.js";
@@ -56,10 +55,11 @@ export const computersContextOf = (
 
 /**
  * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
- * peer) and bound for the computer tools before the server serves. The sweeps start with `manager.start()`, which the
- * Studio composition root calls once the application side listens (autobyteus-752, DS-009); the release unbinds the
- * tools and stops the idle sweep. autobyteus-770: computers run in the Computer Engine, the extension that provides the
- * role `computer-engine`; before its server part stops (Off, Update, Remove) the computers stop (DS-016).
+ * peer). Their agent tools are the Computer Engine's (autobyteus-961); `context` is the `ctx.computers` they ask. The
+ * sweeps start with `manager.start()`, which the Studio composition root calls once the application side listens
+ * (autobyteus-752, DS-009); the release stops the idle sweep. autobyteus-770: computers run in the Computer Engine, the
+ * extension that provides the role `computer-engine`; before its server part stops (Off, Update, Remove) the computers
+ * stop (DS-016).
  *
  * autobyteus-808: construction order is the only two-way need between the Shared folders list and the computers: the
  * engine gets the list's folders as a function, `SharedFolders` reads the engine's applied set, the manager resolves
@@ -123,7 +123,6 @@ export const composeComputers = (input: Readonly<{
     isApplicationRun: (runId) => input.runLookup.getLookupByRunId(runId) !== null,
     runLabelsOf,
   });
-  bindProcessComputerManager(manager);
   const stopForgetting = sharedFolders.onRemoved(manager.forgetFolder);
   const stopListening = input.extensions.onStopping(({ provides }) => (provides === ENGINE_ROLE ? manager.engineStopping() : undefined));
   const stopRemoved = input.extensions.onRemoved(({ description }) => {
@@ -138,7 +137,6 @@ export const composeComputers = (input: Readonly<{
       stopListening();
       stopForgetting();
       manager.close();
-      bindProcessComputerManager(null);
     },
   });
 };

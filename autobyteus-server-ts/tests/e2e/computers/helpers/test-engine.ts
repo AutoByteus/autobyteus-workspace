@@ -15,6 +15,12 @@
  * "computer-engine"` whose `start` answers the test engine's endpoint and whose `stop` leaves it running, installed
  * through a test-signed catalog (`TestExtensionCatalog`). The real provider (its install, start, stop, Off, Update and
  * Remove) is proven by `computer-engine-live.e2e.test.ts`.
+ *
+ * From Computer Engine 2.0.0 the extension brings agents the computer tools and their skill (autobyteus-961), so a
+ * suite whose agents call them also names the real package's folder:
+ * - COMPUTER_LIVE_E2E_PACKAGE: `<extensions repo>/computer-engine` (as `test-engine-host.mjs --package`).
+ * The stand-in then takes that package's declared tools, their handlers (which ask `ctx.computers`) and its skill,
+ * and keeps its own lifecycle and actions. An agent gets them by ticking `computer-engine` (`extensionIds`).
  */
 import { execFile } from "node:child_process";
 import { generateKeyPairSync, sign } from "node:crypto";
@@ -108,8 +114,18 @@ export const hangingDockerShim = (folder: string): string => writeScript(folder,
 
 export const COMPUTER_ENGINE_ID = "computer-engine";
 
-/** The stand-in provider's server part: `start` answers the test engine's endpoint; nothing starts or stops a machine. */
-const standInServerPart = (engine: EngineEndpoint): string => `
+/** The real Computer Engine package folder (COMPUTER_LIVE_E2E_PACKAGE), or `null` when it is not named. */
+export const computerEnginePackageFolder = (): string | null => {
+  const folder = process.env.COMPUTER_LIVE_E2E_PACKAGE?.trim() ?? "";
+  return path.isAbsolute(folder) && fs.existsSync(path.join(folder, "extension.json")) ? folder : null;
+};
+
+/**
+ * The stand-in provider's server part: `start` answers the test engine's endpoint; nothing starts or stops a machine.
+ * With `agentPart`, the agent tools are the real package's (`server/engine.mjs`).
+ */
+const standInServerPart = (engine: EngineEndpoint, agentPart: boolean): string => `
+${agentPart ? 'import real from "./engine.mjs";' : ""}
 export default {
   async install(ctx) { ctx.log("install: a stand-in for the Computer Engine (the test engine)"); },
   async start() {},
@@ -119,17 +135,57 @@ export default {
     async start() { return ${JSON.stringify({ dockerCommand: engine.dockerCommand, dockerHost: engine.dockerHost, dockerConfig: engine.dockerConfig })}; },
     async stop() { return {}; },
   },
+  ${agentPart ? "agentTools: real.agentTools," : ""}
 };
 `;
 
-export const standInEngineDescription = (platform: string): TestDescription => ({
-  id: COMPUTER_ENGINE_ID, name: "Computer Engine (test stand-in)", description: "Answers the test engine's endpoint.",
-  version: "1.0.0", contractVersion: 4, offeredOn: "every-node", platforms: [platform], provides: "computer-engine",
-});
+/** The stand-in's description; with the real package's folder it declares that package's tools at its contract. */
+export const standInEngineDescription = (platform: string, packageFolder?: string): TestDescription => {
+  const real = packageFolder
+    ? JSON.parse(fs.readFileSync(path.join(packageFolder, "extension.json"), "utf8")) as TestDescription
+    : null;
+  return {
+    id: COMPUTER_ENGINE_ID, name: "Computer Engine (test stand-in)", description: "Answers the test engine's endpoint.",
+    version: "1.0.0", contractVersion: real?.contractVersion ?? 4, offeredOn: "every-node", platforms: [platform],
+    provides: "computer-engine", ...(real ? { agentTools: real.agentTools } : {}),
+  };
+};
+
+/** The real package's files the stand-in takes: its server module (for its tool handlers) and its skills. */
+const agentPartFiles = (packageFolder: string): Record<string, string> => {
+  const read = (name: string) => fs.readFileSync(path.join(packageFolder, name), "utf8");
+  const skills = fs.readdirSync(path.join(packageFolder, "skills"), { recursive: true, encoding: "utf8" })
+    .map((name) => path.join("skills", name))
+    .filter((name) => fs.statSync(path.join(packageFolder, name)).isFile());
+  return { "server/engine.mjs": read("server/index.mjs"), ...Object.fromEntries(skills.map((name) => [name, read(name)])) };
+};
 
 /** The stand-in provider's package for `platform`. */
-export const standInEnginePackage = (engine: EngineEndpoint, platform: string) =>
-  buildTestPackage({ description: standInEngineDescription(platform), serverSource: standInServerPart(engine) });
+export const standInEnginePackage = (engine: EngineEndpoint, platform: string, packageFolder?: string) =>
+  buildTestPackage({
+    description: standInEngineDescription(platform, packageFolder),
+    serverSource: standInServerPart(engine, packageFolder !== undefined),
+    ...(packageFolder ? { files: agentPartFiles(packageFolder) } : {}),
+  });
+
+/**
+ * The stand-in placed as an installed, turned-on extension in a node's data folder, for an in-process node whose
+ * computer engine role is mocked: what agents get (tools, skill) is read from there.
+ */
+export const placeStandInEngine = (dataDir: string, engine: EngineEndpoint, packageFolder: string): void => {
+  const extensions = path.join(dataDir, "extensions");
+  const files: Record<string, string> = {
+    "extension.json": JSON.stringify(standInEngineDescription(ENGINE_TEST_PLATFORM!.id, packageFolder), null, 2),
+    "server/index.mjs": standInServerPart(engine, true),
+    ...agentPartFiles(packageFolder),
+  };
+  for (const [name, text] of Object.entries(files)) {
+    const file = path.join(extensions, COMPUTER_ENGINE_ID, "package", name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  fs.writeFileSync(path.join(extensions, "state.json"), JSON.stringify({ [COMPUTER_ENGINE_ID]: { enabled: true } }));
+};
 
 /**
  * A signed extension catalog on loopback HTTPS (the developer overrides `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` and
@@ -219,10 +275,12 @@ export const settledExtension = async (nodeUrl: string, id: string, timeoutMs: n
 };
 
 /** Publishes the stand-in provider for the node's platform and installs it through the node's Install route. */
-export const installStandInEngine = async (nodeUrl: string, catalog: TestExtensionCatalog, engine: EngineEndpoint): Promise<Json> => {
+export const installStandInEngine = async (
+  nodeUrl: string, catalog: TestExtensionCatalog, engine: EngineEndpoint, packageFolder: string,
+): Promise<Json> => {
   const platform = (await extensionList(nodeUrl)).platform;
-  const built = await standInEnginePackage(engine, platform);
-  catalog.publish([catalog.entry(standInEngineDescription(platform), built.bytes)]);
+  const built = await standInEnginePackage(engine, platform, packageFolder);
+  catalog.publish([catalog.entry(standInEngineDescription(platform, packageFolder), built.bytes)]);
   if ((await extensionList(nodeUrl, true)).catalog !== "verified") throw new Error("the test catalog does not verify");
   const started = await extensionMutation(nodeUrl, "installExtension", COMPUTER_ENGINE_ID);
   if (started.errors?.length) throw new Error(`Install: ${started.errors.map((e: Json) => e.message).join(" | ")}`);

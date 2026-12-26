@@ -354,6 +354,42 @@ describe("ServerPartHost (contract §4)", () => {
     await expect(fs.access(short)).rejects.toThrow();
   });
 
+  it("autobyteus-961 (contract 10): ctx.computers only for the computer-engine role, read at each call, answers handed on", async () => {
+    const asked: unknown[][] = [];
+    let reads = 0;
+    const answer = (call: string) => async (...args: unknown[]) => { asked.push([call, ...args]); return { answered: call }; };
+    // The computers are composed after the extensions, so the host asks for them when a part calls, not when it loads.
+    const host = new ServerPartHost({ platform: "p", log: () => undefined, computers: () => {
+      reads += 1;
+      return { create: answer("create"), runIn: answer("runIn"), stop: answer("stop"), destroy: answer("destroy"), list: answer("list") };
+    } });
+    await writePart(path.join(root, "k"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
+      + " async look(ctx) { const c = ctx.computers; if (!c) return null; return { calls: Object.keys(c).sort(), answers: ["
+      + " await c.create('r', { name: null, sharedFolders: [], autobyteus: null }), await c.runIn('r', { computerId: 'cmp_1' }, ['ls'], 5),"
+      + " await c.stop('r', { computerName: 'Books' }), await c.destroy('r', 'cmp_1'), await c.list('r')] }; } } };");
+    const load = (description: Parameters<ServerPartHost["load"]>[3]) =>
+      host.load("k", path.join(root, "k"), path.join(root, "k-data"), description);
+    const look = async (description: Parameters<ServerPartHost["load"]>[3]) => (await load(description)).call("look", { json: null, bytes: null });
+
+    await load({ provides: "computer-engine", networkKind: null, agentTools: [] });
+    expect(reads).toBe(0);
+    await expect(look({ provides: "computer-engine", networkKind: null, agentTools: [] })).resolves.toEqual({
+      calls: ["create", "destroy", "list", "runIn", "stop"],
+      answers: ["create", "runIn", "stop", "destroy", "list"].map((call) => ({ answered: call })),
+    });
+    expect(reads).toBe(5);
+    expect(asked).toEqual([
+      ["create", "r", { name: null, sharedFolders: [], autobyteus: null }],
+      ["runIn", "r", { computerId: "cmp_1" }, ["ls"], 5],
+      ["stop", "r", { computerName: "Books" }],
+      ["destroy", "r", "cmp_1"],
+      ["list", "r"],
+    ]);
+    await expect(look({ provides: "private-network", networkKind: null, agentTools: [] })).resolves.toBeNull();
+    await expect(look({ provides: null, networkKind: null, agentTools: [] })).resolves.toBeNull();
+    await expect(look(null)).resolves.toBeNull();
+  });
+
   it("autobyteus-60: stop tells the part whether the extension is being removed", async () => {
     const host = new ServerPartHost({ platform: "p", log: () => undefined });
     await writePart(path.join(root, "g"), [

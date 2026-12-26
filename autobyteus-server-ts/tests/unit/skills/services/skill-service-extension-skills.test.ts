@@ -7,6 +7,7 @@ import { AgentDefinition } from "../../../../src/agent-definition/domain/models.
 import { EXTENSION_AGENT_KITS_NOT_SET, NO_EXTENSION_AGENT_KITS } from "../../../../src/extensions/agent-kits/extension-agent-kits.js";
 import { setProcessExtensionAgentKits } from "../../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
 import { SkillService } from "../../../../src/skills/services/skill-service.js";
+import { loadedExtensionAgentKits } from "../../../fixtures/loaded-extension-agent-kits.js";
 
 let root: string;
 let skillsDir: string;
@@ -121,6 +122,26 @@ describe("SkillService and a ticked extension's skills", () => {
     expect(service.hasEffectiveSkills(agent({ skillNames: [] }), "general")).toBe(false);
     extensionSkill("probe", "probe-skill");
     expect(service.hasEffectiveSkills(agent({ skillNames: [] }), "general")).toBe(true);
+  });
+
+  it("gives an application's run only the skills of an extension that serves applications", async () => {
+    installed("own_skill");
+    const probe = extensionSkill("probe", "probe-skill");
+    const engine = extensionSkill("computer-engine", "engine-skill");
+    setProcessExtensionAgentKits(await loadedExtensionAgentKits([
+      { id: "probe", tools: [], skills: [probe] },
+      { id: "computer-engine", tools: [], skills: [engine], provides: "computer-engine" },
+    ]));
+    const definition = agent({ extensionIds: ["probe", "computer-engine"] });
+    const inApplication = (of: AgentDefinition) => service.resolveConfiguredSkillsForAgent(of, "application").map((skill) => skill.name);
+
+    expect(names(definition)).toEqual(["own_skill", "probe-skill", "engine-skill"]);
+    expect(inApplication(definition)).toEqual(["own_skill", "engine-skill"]);
+    expect(service.resolveExtensionSkillsForAgent(definition, "application").map((skill) => skill.name)).toEqual(["engine-skill"]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "application").map((binding) => binding.kind === "resolved" && binding.skill.name))
+      .toEqual(["own_skill", "engine-skill"]);
+    const onlyProbe = agent({ skillNames: [] });
+    expect([service.hasEffectiveSkills(onlyProbe, "general"), service.hasEffectiveSkills(onlyProbe, "application")]).toEqual([true, false]);
   });
 
   it("asks nothing for an agent without ticks, and fails for one with ticks before the kits are set", () => {

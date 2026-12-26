@@ -52,7 +52,7 @@ const nameTaken = (records: readonly ComputerRecord[], name: string, except: str
 
 /**
  * The kept computers' lifecycle (autobyteus-808 DS-007…DS-012, DS-L1): the user's named computers, made in Settings or by
- * a run (`create_computer { name }`, autobyteus-910), made stopped, started by `docker start` when their container matches what they should have, else rebuilt with their named volumes, stopped
+ * a run that names one (autobyteus-910), made stopped, started by `docker start` when their container matches what they should have, else rebuilt with their named volumes, stopped
  * (never removed) by Stop and idleness, changed, deleted, and given an access code. Every state change is a step of
  * `ComputerManager`'s records tail. Each start holds a generation (C-B): Stop, Delete and the engine's stops end it; the
  * sequence then writes nothing, stops what it started, and answers `COMPUTER_START_INTERRUPTED`; the next start or Delete
@@ -125,7 +125,7 @@ export class KeptComputers {
       }
       const left = await this.remaining(record.computerId);
       throw new ComputerRefusal(error.code, `${error.message} ${left
-        ? "It stays in the user's list, stopped: run_in_computer starts it when it is needed." : "It no longer exists."}`);
+        ? "It stays in the user's list, stopped: it starts when a command runs in it." : "It no longer exists."}`);
     }
     const made = await this.remaining(record.computerId);
     if (!made) throw notFound(record.computerId);

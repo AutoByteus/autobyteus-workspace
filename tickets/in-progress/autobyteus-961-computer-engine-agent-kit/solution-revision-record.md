@@ -10,6 +10,7 @@
 | SR-004 | Requirements and design | The user, 2026-12-26 | N/A | Approved; Ready | Approved; Ready | UC-011, REQ-010, AC-014, DEC-008 | The Computer Use Operator gets the extension; `Large`, `High` |
 | SR-005 | Design | ARCH-REV-002 (Fail, Design Impact) | AR-004, AR-005 | Ready | Ready | UC-004, UC-011; AC-014; DS-002 | Both resolved; `Large`, `High` |
 | SR-006 | Requirements and design | The user, 2026-12-26 | AR-005 | Approved; Ready | Approved; Ready | UC-011, REQ-010, AC-014 withdrawn; DEC-008 | The user ticks the operator himself; `Large`, `High` |
+| SR-007 | Design | Implementation Engineer's question, 2026-12-26 | N/A | Ready | Ready | UC-002; REQ-002; AC-003 | The native adapter hands a JSON answer to the model once |
 
 ## Revision Entries
 
@@ -63,3 +64,10 @@
 - Kept: AR-004's answer from SR-005. The skill draft has three sentences on the user's desktop and a computer, for any agent that has both
 - Next action: architecture review, round 3
 - Review result: `Pass`, ARCH-REV-003, round 3. AR-006 (Low, a stale reference in the Readiness Check) corrected; no intended behavior changed
+
+### SR-007 — One JSON answer on the native runtime
+
+- Classification: design detail; intended behavior unchanged (`REQ-002`: the same results on every runtime). Approval of `SR-001` stays
+- Trigger: the Implementation Engineer: `ExtensionAgentTool` gives the model the whole answer object, so its JSON twice
+- Decision: his option (b). It also applies to other extensions' answers of this form, such as Desktop Control's; they lose only the repeat
+- One file, its contract unchanged: no new architecture review; the code review covers it. `Large`, `High` as before

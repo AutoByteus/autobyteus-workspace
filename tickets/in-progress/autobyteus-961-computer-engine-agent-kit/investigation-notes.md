@@ -7,7 +7,7 @@
 - Branch: `codex/autobyteus-961-computer-engine-agent-kit`; base and finalization target `origin/personal` at `a7fef927d4`
 - Other repositories read, nothing changed: autobyteus-extensions `origin/main` `ae4dba9`; autobyteus-skills and autobyteus-agents `origin/main`. Implementation makes its own worktrees there
 - Bootstrap: created 2026-12-26; `pnpm install --frozen-lockfile --offline` ran in the worktree; no blocker
-- Current solution revision: `SR-006`
+- Current solution revision: `SR-007`
 - Authorities read, 2026-12-26: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; the workspace's `DESIGN.md`; `data_migration_guideline.md` sections 1 to 3; parts of `TESTING.md` and `RELEASE.md`
 
 ## Request
@@ -67,6 +67,7 @@ The user's words are in `requirements-doc.md`. During the investigation he said 
 | The same test, run again for SR-003 with the error rule in the adapter | The manager throws `ENOSPC` in `create` | `COMPUTER_TOOL_FAILED` with the disk's message, equal to today; the 21 calls still the same | Reproduced; the disk-full error itself is scripted | same |
 | The same test | `"name": null`, `"autobyteus": null` | "data/name must be string", "data/autobyteus must be object"; today's `parseCreateComputerInput` takes both as left out, and `selectorOf` and `timeoutSeconds` refuse `null` | Reproduced; today's side read in the code | same |
 
+- SR-007, read in the code: `ComputerNativeTool._execute` returned `toToolResultJson(…)`, a string; `ExtensionAgentTool._execute` returns the answer object, which `native-tool-payload-format.ts:38` turns into JSON with the answer in it twice. The prototype compared answers at the gateway, so it could not show this. Chat (`toolResultRecord.ts`) reads the JSON text too, as it did for the old native tools.
 - To run it again: apply the patch in `autobyteus-server-ts/`, copy the test to `tests/unit/extensions/proto-961.test.ts`, build the shared packages (`pnpm --filter "autobyteus-server-ts^..." run build`), run it with vitest under `env -i` with an empty HOME.
 - The source edits were reverted and the build output removed. Not run: a real engine, a real model, Linux, the native adapter, the web.
 - The prototype compared the manager's plain answers; today's adapters also leave out empty fields (`tool-result-json.ts`). That difference is accepted in REQ-002.

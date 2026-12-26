@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006`
+- Current solution revision ID: `SR-007`
 - Approved requirements baseline: `SR-001`, Solution Designer within the direction, user informed 2026-12-26. SR-003 changes no intended behavior. UC-011 of SR-004 is withdrawn (SR-006)
 - Behavior-defining supplements: `contract-prototype/extension.json` (`agentTools`), approved; the skill draft, content approved, its commands to be proven (REQ-006)
 - User approval of the design: `Not required`; an architecture review pass counts
@@ -61,7 +61,7 @@ Two things keep it from simply copying Desktop Control. Its tools need something
 - Current design issue found: `Yes`. Root cause: `Boundary Or Ownership Issue`: AutoByteus holds names, texts and limits that make sense only with one extension (design case 78)
 - Structural triggers:
   - *Data contract:* the extension contract grows. Written and proven first, below.
-  - *Several kinds:* a run of the user and of an application; native tools and Agent Tools MCP. Both kinds pass the one gateway; the two adapters stay as they are.
+  - *Several kinds:* a run of the user and of an application; native tools and Agent Tools MCP. Both kinds pass the one gateway. The MCP adapter stays as it is; the native one stops handing the same JSON to the model twice (SR-007).
   - *Hidden dependency:* `getProcessComputerManager()` is removed. `ctx.computers` is a function given to the extension host at composition and read when used, like `ownNodes`. Nothing can call it earlier (no run starts before the node listens), and it throws when it is not set.
   - *Empty indirection:* the adapter behind `ctx.computers` is a real boundary: a frozen contract on one side, `ComputerManager`'s own types on the other. It turns a run's id into the manager's caller.
 - Deliberate deviations: AutoByteus still recognizes the five names in the chat and the journal. The reason is in DEC-006; the names become part of the role's contract, so they have one owner.
@@ -279,6 +279,7 @@ Contract shared at runtime: `ComputersContext`, owner `src/extensions/server-par
 | `src/compositions/extensions-composition.ts`, `computer-composition.ts`, `build-studio-server.ts` | Modify | The context function with its error rule; the process binding goes | - |
 | `src/agent-tools/mcp/agent-tool-mcp-catalog.ts` | Modify | Asks the kits also for an application's run; the application's own tool names stay first | - |
 | `src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts`, `extension-agent-tool.ts` | Modify | The same, in both branches | - |
+| `src/agent-execution/backends/autobyteus/extension-agent-tool.ts` | Modify | A successful answer whose `content` is exactly one text block, and that text is the JSON of its `structuredContent` (equal as values), is handed to the model as that text alone, once, as the platform's tools did. Every other answer (images, more blocks, text that says something else, no `structuredContent`) goes on whole. For every extension; no rule by tool name | - |
 | `src/skills/services/skill-service.ts` | Modify | The required `run`, handed to the kits; `resolveOwnSkillBindings` public | - |
 | `src/agent-execution/backends/`: `acp/backend/acp-agent-run-backend-factory.ts`, `antigravity/backend/agy-agent-run-backend-factory.ts` and `agy-agent-run-backend.ts`, `claude/backend/claude-session-bootstrapper.ts` and `claude-agent-run-backend-factory.ts`, `codex/backend/codex-thread-bootstrapper.ts` and `codex-agent-run-backend-factory.ts`, `autobyteus/autobyteus-agent-run-backend-factory.ts`, `shared/run-workspace-skills.ts` | Modify | Pass the run's kind (table above) | - |
 | `src/agent-execution/domain/agent-run-config.ts` | Modify | Gets `profileKindOf` and `AgentRunExecutionProfileKind` with their comments | - |

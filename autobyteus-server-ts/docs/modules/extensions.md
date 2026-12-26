@@ -404,7 +404,10 @@ model wrote as JSON text is read as that list or object first, and handed to the
 read. The answer is `{ content, structuredContent?, isError? }`, with `content` a list of `text`, `image`, `audio`,
 `resource` or `resource_link` parts, and at most 1 MB together; a refusal is such an answer with `isError: true` and a
 message the agent can act on. A thrown error reaches the agent as its message. Each runtime reaches the tools as it
-reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md).
+reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md). One difference on the native runtime,
+so that a model does not read an answer twice: a successful answer whose `content` is one text block that holds the
+same value as its `structuredContent` (compared as values, not as strings) is handed on as that text alone. Every other
+answer goes on whole.
 
 - The node refuses the call itself, without asking the extension, when the extension is not installed, is off or is
   being changed (the message tells the agent to ask the user), and for an application's run when the extension is not

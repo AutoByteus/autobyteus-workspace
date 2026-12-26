@@ -619,7 +619,7 @@ rows, texts and widths are those of the design repository's
   app's WSL Linux (`linux-x64`), with the panels still there; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
-  An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
+  A computer refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
 - **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
   on a row runs its plan directly, Unpair after its question under the row; a line's fixing button
   (Pair again, Try again) and Remove confirm in the dialog. Remove says in two lines what is lost

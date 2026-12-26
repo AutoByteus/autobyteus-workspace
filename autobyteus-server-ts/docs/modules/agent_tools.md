@@ -77,8 +77,7 @@ other runtimes' Agent Tools MCP session accept the same arguments:
 - The parsers that run before `BaseTool` and are shared with the tool's Agent Tools
   MCP adapter apply the same rule first to their own list and object fields:
   `parseProjectTaskToolInput` (`workspaces`, `context_files`, `depends_on`, every list or
-  object parameter the tool declares), `parseCreateComputerInput` /
-  `parseRunInComputerInput` (`sharedFolders`, `autobyteus`, `argv`) and
+  object parameter the tool declares) and
   `normalizeExplicitAgentCommunicationReferenceFiles` (`send_message_to`'s
   `reference_files`). Text that is not JSON of the field's type reaches the parser's
   existing checks unchanged: `workspaces: ""` is still refused (it must not become `[]`,
@@ -87,6 +86,9 @@ other runtimes' Agent Tools MCP session accept the same arguments:
   non-plain object) run on the parsed items as before. A new list or object parameter of
   a project-task tool is covered by declaring it; a new shared parser applies the rule
   to its own fields.
+- `ExtensionToolGateway`, for every extension's tool: each top-level argument the
+  tool declares as a list or an object (the computer tools' `sharedFolders`,
+  `autobyteus` and `argv` among them), before the declared-schema check.
 - Not covered: application tools (`ApplicationAgentTool` validates the installed
   application's JSON Schema with AJV itself) and the Agent Tools MCP adapters of the
   other tools, which parse their own raw arguments.

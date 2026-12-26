@@ -43,10 +43,11 @@ describe("ExtensionAgentKits", () => {
   let kits: ExtensionAgentKits;
   let changes: ExtensionAgentKitChange[];
 
-  const publish = async (input: Readonly<{ id: string; version?: string; tools: string[]; skills?: string[] }>) => {
+  const publish = async (input: Readonly<{ id: string; version?: string; tools: string[]; skills?: string[]; provides?: string }>) => {
     const version = input.version ?? "1.0.0";
+    const role = input.provides ? { provides: input.provides, contractVersion: 10 } : { contractVersion: 8 };
     return publisher.publishPackage(
-      describeTestExtension({ id: input.id, name: input.id, version, contractVersion: 8, agentTools: input.tools.map((name) => testAgentTool(name)) }),
+      describeTestExtension({ id: input.id, name: input.id, version, ...role, agentTools: input.tools.map((name) => testAgentTool(name)) }),
       {
         serverSource: agentToolServerPart(version, input.tools),
         files: Object.assign({}, ...(input.skills ?? []).map((skill) => testSkillFiles(skill, `Skill ${skill}.`, `v ${version}`))),
@@ -113,6 +114,28 @@ describe("ExtensionAgentKits", () => {
     expect(kits.tool("first", "first_tool")?.declaration.description).toBe("Says first_tool.");
     expect(kits.tool("first", "second_tool")).toBeNull();
     expect(changes.at(-1)).toEqual({ extensionId: "first", skillFolderPaths: [skillPath("first", "first-skill")] });
+  });
+
+  it("gives an application's run the kit of the computer engine only, and a person's run every ticked one", async () => {
+    publisher.publishCatalog([
+      await publish({ id: "first", tools: ["first_tool"], skills: ["first-skill"] }),
+      await publish({ id: "computer-engine", tools: ["engine_tool"], skills: ["engine-skill"], provides: "computer-engine" }),
+    ]);
+    await manager.list({ refreshCatalog: true });
+    await install("first");
+    await install("computer-engine");
+    await load();
+    const ids = ["first", "computer-engine"];
+
+    expect(kits.toolsFor(ids, new Set(), "application").map((entry) => entry.tool.declaration.name)).toEqual(["engine_tool"]);
+    expect(kits.skillFoldersFor(ids, "application").map((folder) => `${folder.extensionId}/${folder.name}`)).toEqual(["computer-engine/engine-skill"]);
+    expect(names(ids)).toEqual(["first_tool", "engine_tool"]);
+    expect(folders(ids)).toEqual(["first/first-skill", "computer-engine/engine-skill"]);
+    expect(["first", "computer-engine", "absent"].map((id) => kits.servesApplications(id))).toEqual([false, true, false]);
+
+    // Off: it serves nobody.
+    await manager.setEnabled("computer-engine", false);
+    expect([kits.servesApplications("computer-engine"), kits.toolsFor(ids, new Set(), "application")]).toEqual([false, []]);
   });
 
   it("drops them when the extension is turned off, before its server part stops, and gives them again when it is on", async () => {

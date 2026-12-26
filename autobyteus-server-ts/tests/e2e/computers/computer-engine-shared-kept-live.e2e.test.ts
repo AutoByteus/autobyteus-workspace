@@ -113,7 +113,6 @@ const READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE)
   && path.isAbsolute(NODE_IMAGES) && fs.existsSync(NODE_IMAGES) && Boolean(NODE_IMAGE_1) && Boolean(NODE_IMAGE_2);
 const VM_CASE = 1_800_000;
 const UNKNOWN_IMAGE = "autobyteus/autobyteus-server:0.0.0-autobyteus-808-no-such-release";
-const TOOLS = ["create_computer", "run_in_computer", "stop_computer", "destroy_computer", "list_computers"];
 const IN = "/home/autobyteus/shared";
 /** The desktop image's user, whose home (`/home/vncuser`) is a kept computer's home volume (REQ-020); `docker exec` alone runs as root. */
 const DESKTOP_USER = "vncuser";
@@ -266,7 +265,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
   beforeAll(async () => {
     await catalog.start();
     node = new EngineTestNode("skl", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS, AUTOBYTEUS_COMPUTER_NODE_IMAGE: NODE_IMAGE_1 },
-      { evidenceDir: EVIDENCE_DIR, toolNames: TOOLS });
+      { evidenceDir: EVIDENCE_DIR });
     await node.start();
     expect((await extensionList(node.url)).platform).toBe(ENGINE_TEST_PLATFORM!.id);
     if (LINUX) {
@@ -1007,7 +1006,7 @@ describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stay
     node = new EngineTestNode("mkc", catalog,
       { ...(DOWNLOADS ? { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS } : {}),
         ...(RELEASE_IMAGE ? { AUTOBYTEUS_COMPUTER_NODE_IMAGE: RELEASE_IMAGE } : {}) },
-      { evidenceDir: EVIDENCE_DIR, toolNames: TOOLS });
+      { evidenceDir: EVIDENCE_DIR });
     await node.start();
     ({ server: site, port: sitePort } = await loginSite(checks));
   }, 300_000);
