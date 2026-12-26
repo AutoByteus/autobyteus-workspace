@@ -1,0 +1,69 @@
+{
+  "criterion": "AC-012: the published beta installs the new Desktop Control from the public catalog; an older node shows \"Needs a newer AutoByteus\" for it and keeps what it has",
+  "date": "2026-12-26",
+  "how": "Published Docker images in throwaway containers without published ports; public signed catalog; GraphQL answers. Desktop Control 1.0.0 was installed on the two older nodes before the catalog listed 2.0.0.",
+  "publishedBeta13Node": {
+    "id": "desktop-control",
+    "state": "installed",
+    "installedVersion": "2.0.0",
+    "catalogVersion": "2.0.0",
+    "notAvailableReason": null,
+    "enabled": true,
+    "update": "none",
+    "message": "Not available on this desktop.",
+    "agentTools": [
+      "view_desktop",
+      "click_on_desktop",
+      "drag_on_desktop",
+      "scroll_on_desktop",
+      "type_on_desktop",
+      "press_keys_on_desktop"
+    ],
+    "agentSkills": [
+      "desktop-control"
+    ],
+    "catalog": "verified"
+  },
+  "beta12Node": {
+    "after": {
+      "id": "desktop-control",
+      "state": "installed",
+      "installedVersion": "1.0.0",
+      "catalogVersion": "2.0.0",
+      "notAvailableReason": null,
+      "enabled": true,
+      "update": "needsNewerAutoByteus",
+      "message": "Not available on this desktop.",
+      "catalog": "verified"
+    },
+    "updateAttempt": [
+      "Desktop Control 2.0.0 needs a newer AutoByteus."
+    ]
+  },
+  "beta9Node": {
+    "after": {
+      "id": "desktop-control",
+      "state": "installed",
+      "installedVersion": "1.0.0",
+      "catalogVersion": "2.0.0",
+      "notAvailableReason": null,
+      "enabled": true,
+      "update": "needsNewerAutoByteus",
+      "message": "Not available on this desktop.",
+      "catalog": "verified"
+    },
+    "updateAttempt": [
+      "Desktop Control 2.0.0 needs a newer AutoByteus."
+    ]
+  },
+  "operatorFromPublishedPackageOnBeta13": {
+    "extensionIds": [
+      "desktop-control"
+    ],
+    "desktopToolNames": [],
+    "skillNames": [
+      "web-ui-automation",
+      "computer-use-operation"
+    ]
+  }
+}
