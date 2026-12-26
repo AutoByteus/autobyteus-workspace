@@ -51,4 +51,5 @@
 - Intended behavior changed: `No`. The menu's hover is kept as it is today.
 - Approval impact: the "Changed Assertions" table and AC-003, approved again by the Solution Designer within the direction; user informed in the Solution Designer's conversation, 2026-12-26
 - Classification: unchanged, `Medium` / `High`
-- Next action: architecture review, round 2
+- Review result: Pass, ARCH-REV-002 (`design-review-report.md`), 2026-12-26. AR-007 and AR-008 (Low) go to the implementation
+- Next action: implementation
