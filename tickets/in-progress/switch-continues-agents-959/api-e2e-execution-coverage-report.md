@@ -10,7 +10,7 @@
 - Round and trigger: 1; `/code_reviewer`, source review passed (CRR-001). DEC-006 arrived during the round
 - Prior round reviewed: none
 - Base merged since the prior round: `No` (`origin/personal` is ahead of the branch's base and not merged; code review's trial merge was clean)
-- Deviations from the investigation's plan: REP-06 to REP-08 (typechecks, source-reading checks) added during the round; J-04 (optional, real model) not run; UI-01's `en` half rests on the probes' own English assertions (this round's full desktop probe and IMP-27), only `zh-CN` was added by hand
+- Deviations from the investigation's plan: REP-06 to REP-09 (typechecks, source-reading checks, module cycle check) added during the round; J-04 (optional, real model) not run; UI-01's `en` half rests on the probes' own English assertions (this round's full desktop probe and IMP-27), only `zh-CN` was added by hand
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/tickets/in-progress/switch-continues-agents-959/evidence`
 
 ## Routing Classification
@@ -51,6 +51,7 @@
 | REP-06 | regressions | server typecheck | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 | Pass | `E/API-REP-06-typecheck-server.log` | `exit 0`; production 0 errors, test files at their baseline count | — |
 | REP-07 | regressions | web typecheck | `pnpm -C autobyteus-web typecheck` | ENV-1 | Pass | `E/API-REP-07-typecheck-web.log` | `exit 0`; `Nuxt app … 58 errors`, `Electron main … 26 errors` (both baseline) | — |
 | REP-08 | regressions of the changed test files | checks that read test sources | `vitest run tests/architecture/others tests/unit/e2e-helpers tests/unit/setup tests/unit/test-setup` | ENV-1 | Pass | `E/API-REP-08-source-reading-checks.log` | `33 passed (33)`, `153 passed (153)` | — |
+| REP-09 | regressions | module dependency check on the clean commit | `pnpm check:module-cycles --ticket` | ENV-1 | Pass | `E/API-REP-09-module-cycles.log` | `result: no new reciprocal folder pair (exit 0)`, `review: 3 finding(s)` | The same three findings as IMP-19; disposition: already judged by the implementation and code review (C-5), no new one from the test changes |
 | UI-01 | UC-008; AC-008 | built pages, `zh-CN`, phone and desktop | `test:e2e:mobile-shell --cases=MSP-959-1` and `test:e2e:agent-runtimes-settings --skip-server-build`, each with temporary `zh-CN` steps (reverted) | ENV-1 | Pass | `E/API-UI-01-phone-zh.log`, `E/API-UI-01-desktop-zh.log`, `E/UI-01-phone-zh-{question-none,question-one,question-two,switched,notice}.png`, `E/UI-01-desktop-zh-{switched,notice}.png` | the note `智能体现在使用 … 正在工作或已达到用量上限的智能体会自动继续。`; the phone question for 0, 1 and 2 running agents; the row label `账号变更`; `mobile-shell probe: Pass`, `Result: Pass` | The notice's body is English in both languages, as other platform notices are (it is what the agent reads). A first desktop run failed in my own added step (the row was replaced while I scrolled to it); fixed and rerun whole |
 
 ## Acceptance-Criteria Proof

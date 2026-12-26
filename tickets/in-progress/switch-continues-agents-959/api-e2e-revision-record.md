@@ -15,7 +15,7 @@
 - Related revision IDs: CRR-001; DEC-006 (real Antigravity on a local model behind the fence)
 - Why this baseline was recorded: first API/E2E validation of autobyteus-959
 - Coverage decisions or durable test paths changed (under `autobyteus-server-ts/tests/`): `e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts` (E2E-03 to 05), `…-org-units.e2e.test.ts` (E2E-01), `…-restart-built-server.e2e.test.ts` (E2E-02, red on the product), `e2e/helpers/runtime-accounts-e2e-node.ts`
-- Cases added: REP-01 to REP-08, E2E-01 to E2E-05, J-01 to J-03, J-AGY, J-04 (not run), P-01, UI-01
+- Cases added: REP-01 to REP-09, E2E-01 to E2E-05, J-01 to J-03, J-AGY, J-04 (not run), P-01, UI-01
 - Commands, environment, fixture, or broader-validation delta: the four real vendor programs behind a `sandbox-exec` fence with a scripted model; `zh-CN` pages; fresh-clone build
 
 #### Prior Failure Resolution
