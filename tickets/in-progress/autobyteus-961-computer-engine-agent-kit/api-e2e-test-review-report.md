@@ -55,7 +55,7 @@ Trial merge with `git merge-tree`, nothing changed, 2026-12-26. `personal` is at
 | `tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts` | This ticket's case and assertions, with `await` before each `composed(...)`, which is now async |
 | `docs/design-cases.md` | Both cases; this ticket's Case 80 takes the next free number |
 
-- **File size:** no split is needed. The limit counts non-empty lines: `build-studio-server.ts` merges to 497 and `process-run-supervisor.ts` to 498. The 502 in `release-request.md` counts empty lines too.
+- **File size:** no split is needed. The limit counts non-empty lines: `build-studio-server.ts` merges to 497 and `process-run-supervisor.ts` to 494 with the imports above. The 502 in `release-request.md` counts empty lines too.
 - **No hidden break found:** in the merged tree every skill and kit lookup outside the conflicts passes the run's kind. The merged source was not compiled.
 - **Contract version 10** is still free on `personal`.
 - **autobyteus-965 and this ticket do not contradict each other:** a Team's list holds tool names, not extensions. A Team that names one of the five computer tools gets nothing from it any more, as an agent's own list (UC-010).
