@@ -399,7 +399,7 @@ export class ExtensionManager {
     return reason === null ? "available" : reason === "newerAutoByteus" ? "needsNewerAutoByteus" : "none";
   }
 
-  /** Read once for one request and passed on, so one request never reads the desktop twice. */
+  /** The facts the availability rule needs, read once for a whole list. */
   private async host(): Promise<ExtensionHost> {
     const { platform, runsInContainer } = this.deps;
     return { platform, runsInContainer, userDesktop: await this.deps.readUserDesktop() };

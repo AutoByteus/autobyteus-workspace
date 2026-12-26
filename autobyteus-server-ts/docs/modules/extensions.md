@@ -103,29 +103,6 @@ version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only
 | `agentTools` | version 8, optional: the [tools it gives agents](#tools-and-skills-for-agents), each `{ name, description, inputSchema }` |
 | `requires` | optional (added for autobyteus-94), read at every `contractVersion`: [what the computer must have](#what-the-computer-must-have-requires) beyond `platforms` |
 
-#### What the computer must have (`requires`)
-
-```json
-"requires": { "desktop": [ { "name": "GNOME", "session": "wayland", "minVersion": "48" } ] }
-```
-
-The node checks it before Install, from the catalog entry. `requires` is an object with one key today:
-
-- `desktop`: the desktops the extension works on, at least one; one that fits is enough. Each is
-  `{ name, session?, minVersion? }`: `name` as it stands in `XDG_CURRENT_DESKTOP` (`GNOME`, `KDE`); `session` `wayland`
-  or `x11`, left out for any; `minVersion` numbers with dots, compared number by number (`48` is met by 48.0 and 50.1),
-  left out for any. It holds on Linux only: on macOS it says nothing, and the Windows app's node is a Linux node.
-
-A node whose user's desktop fits none lists the extension `notAvailableHere` with the reason `desktop`, refuses Install
-and Update with a message that says what it works on and what the computer runs, and offers no Update of an installed
-one. A key, a value or a form the node does not know means it cannot tell, so it asks for a newer AutoByteus
-(`newerAutoByteus`); a desktop in an unknown form is passed over when a known one beside it fits.
-
-Declare only what the user cannot fix with an instruction: which desktop it needs, not a missing system package or a
-setting, which the extension's own check names with the way to fix it. It needs no new contract version: an AutoByteus
-without the field ignores it and behaves as before. The part's own check stays, because it asks the very session it is
-about to use.
-
 **The form of a tool.** It is the extension contract's own; applications declare theirs in the same form today. A
 description that breaks a rule below is invalid as a whole, and a new type or keyword is a new contract version: a node
 that ignored a limit would let through calls the extension thinks are refused.
@@ -140,6 +117,30 @@ that ignored a limit would let through calls the extension thinks are refused.
 - Fields of a tool beside these three are left for later versions and ignored.
 
 The fixed example and the refused forms are in `tests/fixtures/extensions/contract-8/`.
+
+#### What the computer must have (`requires`)
+
+```json
+"requires": { "desktop": [ { "name": "GNOME", "session": "wayland", "minVersion": "48" } ] }
+```
+
+The node checks it before Install, from the catalog entry. `requires` is an object with one key today:
+
+- `desktop`: the desktops the extension works on, at least one; one that fits is enough. Each is
+  `{ name, session?, minVersion? }`: `name` as it stands in `XDG_CURRENT_DESKTOP` (`GNOME`, `KDE`); `session` `wayland`
+  or `x11`, left out for any; `minVersion` numbers with dots, compared number by number (`48` is met by 48.0 and 50.1),
+  left out for any. The node reads only GNOME's version, so another desktop with a `minVersion` never fits. It holds on
+  Linux only: on macOS it says nothing, and the Windows app's node is a Linux node.
+
+A node whose user's desktop fits none lists the extension `notAvailableHere` with the reason `desktop`, refuses Install
+and Update with a message that says what it works on and what the computer runs, and offers no Update of an installed
+one. A key, a value or a form the node does not know means it cannot tell, so it asks for a newer AutoByteus
+(`newerAutoByteus`); a desktop in an unknown form is passed over when a known one beside it fits.
+
+Declare only what the user cannot fix with an instruction: which desktop it needs, not a missing system package or a
+setting, which the extension's own check names with the way to fix it. It needs no new contract version: an AutoByteus
+without the field ignores it and behaves as before. The part's own check stays, because it asks the very session it is
+about to use.
 
 ### 2. The package
 
@@ -443,7 +444,7 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   `XDG_SESSION_TYPE` of the node's process say, and for GNOME the version `gnome-shell --version` answers (at most 5 s;
   once read it is kept for the life of the process, a read that is running is shared, and a failed one is tried again at
   the next request). A node sees none on macOS or without `XDG_CURRENT_DESKTOP`: on a server, started over SSH, in the
-  Windows app. The list, Install and Update each read it once.
+  Windows app.
 - **Stored state** (`<data dir>/extensions`): `state.json` `{ "<id>": { "enabled": true } }` (the only fact AutoByteus
   keeps; an installed extension without an entry is Off; an unreadable file reads as everything Off and is not
   rewritten until a change), and per extension `<id>/package/` (installed ⇔ a valid `package/extension.json`),
