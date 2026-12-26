@@ -15,7 +15,7 @@ import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
 import { openFixtureKeyrings } from "./test-keyrings.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 
-export type AccountActionResult = { code: string | null; accountId: string | null; workingAgentsStopped: number | null; agentsNotStopped: number | null };
+export type AccountActionResult = { code: string | null; accountId: string | null; agentsNotStopped: number | null };
 
 type Client = ReturnType<typeof createGraphqlClient>;
 
@@ -36,7 +36,7 @@ export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntime
   const actionsFor = (kind: string) => async (verb: "add" | "use" | "remove", id?: string): Promise<AccountActionResult> => {
     const args = { runtimeKind: kind, ...(id && { accountId: id }) };
     const keys = Object.keys(args);
-    const stops = verb === "use" ? " workingAgentsStopped agentsNotStopped" : "";
+    const stops = verb === "use" ? " agentsNotStopped" : "";
     const response = await client.post(`mutation(${keys.map((k) => "$" + k + ": String!").join(",")}) {
       result: ${verb}AgentRuntimeAccount(${keys.map((k) => k + ": $" + k).join(",")}) { code accountId${stops} }
     }`, args);

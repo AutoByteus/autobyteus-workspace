@@ -1,14 +1,18 @@
 /**
- * autobyteus-498: what happens to an ordinary agent and a Team member when the account of their runtime changes. A real HTTP
+ * autobyteus-498, autobyteus-959: what happens to an ordinary agent and a Team member when the account of their runtime
+ * changes: all are stopped; those that were working, or had stopped at the usage limit, continue by themselves. A real HTTP
  * node with stand-in vendor programs and synthetic sign-ins. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts --no-watch
  */
 import "reflect-metadata";
 import fs from "node:fs";
 import path from "node:path";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getActiveCollaborationRootDirectory } from "../../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
+import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+import { TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY } from "../../../../src/config/task-execution-idle-shutdown-setting.js";
 import type { AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
 import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
@@ -32,6 +36,9 @@ const HANDOVER = "runtime hand-over";
 /** Every hand-over says it (SR-018). */
 const NOT_REFUSED = "An interrupted step in the journal was cut off before it finished; the user did not refuse it.";
 const MARKER = "account changed, so a new session continues";
+/** The first line of the message by which the platform continues a run it stopped for an account change. */
+const NOTICE = "[Platform notice — account change]";
+const UNFINISHED = "Your previous turn did not finish";
 let node: RuntimeAccountsNode;
 
 beforeAll(async () => {
@@ -82,6 +89,16 @@ const arrivedOnce = async (word: string, account: string, handover: boolean) => 
 
 const singleAgent = (runtimeKind = CODEX, llmModelIdentifier = "gpt-5.6-luna") => node.singleAgent(runtimeKind, llmModelIdentifier);
 
+/** The account change notices the programs were given after `before` of them: one for each run the platform continues. */
+const noticesSince = async (before: number, count: number, file = "turns.jsonl") => {
+  await until(() => turnsWith(NOTICE, file).length >= before + count, "the platform continues " + count, 15_000);
+  await pause(300);
+  const seen = turnsWith(NOTICE, file).slice(before);
+  expect(seen).toHaveLength(count);
+  return seen;
+};
+const noticeCount = (file = "turns.jsonl") => turnsWith(NOTICE, file).length;
+
 const team = async () => {
   const workspaceRootPath = node.newFolder();
   const [lead, helper] = [await node.newDefinition("Lead"), await node.newDefinition("Helper")];
@@ -126,72 +143,137 @@ const withSecondAccount = async (turn: "complete" | "inProgress", work: (id: str
 };
 
 describe("agents at a Switch", () => {
-  it("stops an idle and a working agent; each continues from the work journal in a new conversation, and its chat stays whole", () =>
+  it("stops an idle and a working agent; the working one continues by itself, from the work journal, and the chat stays whole", () =>
     withSecondAccount("complete", async (id, action) => {
       const agent = await singleAgent();
       const idle = (what: string) => until(() => agent.status() === "idle", what);
+      const before = noticeCount();
       try {
         agent.send("Find my parcel"); await arrivedOnce("Find my parcel", "default", false); await idle("idle on the first account");
-        expect(await action("use", id)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
         expect(agent.isLive()).toBe(false);
         expect(agent.status()).toBe("offline");
+        await pause(600);
+        expect(noticeCount()).toBe(before); // an idle agent is not woken
         agent.send("Which street"); await arrivedOnce("Which street", id, true); await idle("idle on the second account");
 
         states.set("codex-turn", "inProgress");
         agent.send("A long job"); await arrivedOnce("A long job", id, false);
-        expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
-        expect(agent.isLive()).toBe(false);
-        expect(agent.status()).toBe("offline");
+        states.set("codex-turn", "complete"); // the turns after this one end at once
+        expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
         expect(agent.frames.some((f) => f.type === "TURN_INTERRUPTED")).toBe(true);
-        states.set("codex-turn", "complete");
-        agent.send("Go on"); await arrivedOnce("Go on", "default", true); await idle("idle again");
+        const [continued] = await noticesSince(before, 1);
+        expect(continued!.account).toBe("default");
+        expect(textOf(continued!)).toContain(HANDOVER);
+        expect(textOf(continued!)).toContain(UNFINISHED);
+        await until(() => agent.isLive() && agent.status() === "idle", "idle again");
+
+        // The notice carried the hand-over: a Stop and then a message is not handed over again.
+        expect(await agent.stop()).toMatchObject({ success: true });
+        agent.send("Go on"); await arrivedOnce("Go on", "default", false); await idle("idle after the message");
         agent.send("And now"); await arrivedOnce("And now", "default", false); // the same account: the same conversation
 
-        const threads = ["Find my parcel", "Which street", "A long job", "Go on", "And now"].map((word) => turnsWith(word)[0]!.threadId);
-        expect(threads[1]).toBe(threads[2]); expect(threads[3]).toBe(threads[4]);
+        const threads = [turnsWith("Find my parcel")[0]!, turnsWith("Which street")[0]!, turnsWith("A long job")[0]!, continued!,
+          turnsWith("Go on")[0]!, turnsWith("And now")[0]!].map((turn) => turn.threadId);
+        expect(threads[1]).toBe(threads[2]); expect(threads[3]).toBe(threads[4]); expect(threads[4]).toBe(threads[5]);
         expect(new Set(threads).size).toBe(3); // a conversation of another account is never reopened, nor asked for
-        expect(jsonl("resumes.jsonl")).toEqual([]);
         const chat = await agent.chat();
         for (const word of ["Find my parcel", "Which street", "A long job", "Go on", "And now"]) expect(chat).toContain(word);
         expect(chat.split(MARKER)).toHaveLength(3); // one note per change
+        expect(chat.split(NOTICE)).toHaveLength(2);
         expect(chat).not.toMatch(/@example\.invalid|FAKE-SECRET/);
       } finally { agent.socket.terminate(); await agent.stop(); }
     }), 90_000);
 
-  it("a Team stays live while its members stop, and each member continues at its next message", () => withSecondAccount("complete", async (id, action) => {
+  it("a Team stays live while its members stop; the working member continues by itself, the idle one at its next message", () => withSecondAccount("complete", async (id, action) => {
     const t = await team();
+    const before = noticeCount();
     try {
       t.send("/helper", "helper one"); await arrivedOnce("helper one", "default", false);
       states.set("codex-turn", "inProgress");
       t.send("/lead", "lead one"); await arrivedOnce("lead one", "default", false);
-      expect(await action("use", id)).toMatchObject({ workingAgentsStopped: 1, agentsNotStopped: 0 });
-      expect(t.liveMembers()).toEqual([]);
-      expect(JSON.stringify(t.framesOf("/lead"))).toContain("offline");
       states.set("codex-turn", "complete");
+      expect(await action("use", id)).toMatchObject({ agentsNotStopped: 0 });
+      expect(JSON.stringify(t.framesOf("/lead"))).toContain("offline");
+      const [continued] = await noticesSince(before, 1);
+      expect(continued!.account).toBe(id);
+      expect(textOf(continued!)).toContain(HANDOVER);
+      expect(t.liveMembers()).toEqual([t.idOf("/lead")]);
       t.send("/lead", "lead two"); t.send("/helper", "helper two");
-      await arrivedOnce("lead two", id, true); await arrivedOnce("helper two", id, true);
+      await arrivedOnce("lead two", id, false); await arrivedOnce("helper two", id, true);
       expect(problems(t.frames)).toEqual([]);
       expect(jsonl("resumes.jsonl")).toEqual([]);
     } finally { t.socket.terminate(); await t.stop(); }
   }), 60_000);
 
-  it("Claude: a working agent is stopped too, and its next message is handed over", async () => {
+  it("Claude: a working agent continues by itself, told of the work journal once", async () => {
     await withSecondAccount("complete", async (id, action) => {
       const agent = await singleAgent(CLAUDE, "claude-fake-sonnet");
       const claudeTurns = (word: string) => turnsWith(word, "claude-turns.jsonl");
+      const before = noticeCount("claude-turns.jsonl");
       try {
         agent.send("claude one"); await until(() => claudeTurns("claude one").length === 1, "claude one", 15_000);
         expect(claudeTurns("claude one")[0]!.account).toBe("default");
-        expect(await action("use", id)).toMatchObject({ workingAgentsStopped: 1, agentsNotStopped: 0 });
-        expect(agent.isLive()).toBe(false);
+        states.set("claude-turn", "complete");
+        expect(await action("use", id)).toMatchObject({ agentsNotStopped: 0 });
+        const [continued] = await noticesSince(before, 1, "claude-turns.jsonl");
+        expect(continued!.account).toBe(id);
+        expect(textOf(continued!)).toContain(HANDOVER);
+        expect(textOf(continued!)).toContain(NOT_REFUSED);
+        expect(textOf(continued!)).toContain(UNFINISHED);
+        await until(() => agent.status() === "idle", "claude idle again");
         agent.send("claude two"); await until(() => claudeTurns("claude two").length === 1, "claude two", 15_000);
         expect(claudeTurns("claude two")[0]!.account).toBe(id);
-        expect(textOf(claudeTurns("claude two")[0]!)).toContain(HANDOVER);
-        expect(textOf(claudeTurns("claude two")[0]!)).toContain(NOT_REFUSED);
+        expect(textOf(claudeTurns("claude two")[0]!)).not.toContain(HANDOVER);
         expect(await agent.chat()).toContain("claude one");
-      } finally { agent.socket.terminate(); await agent.stop(); }
+      } finally { states.set("claude-turn", ""); agent.socket.terminate(); await agent.stop(); }
     }, CLAUDE);
   }, 60_000);
+
+  it("an agent and a Team member that stopped at the usage limit of the account that was left continue; one the person stopped does not", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const limited = await singleAgent();
+      const stoppedByPerson = await singleAgent();
+      const t = await team();
+      const before = noticeCount();
+      const failed = (frames: AgentStreamFrame[]) => () => frames.some((f) => f.type === "TURN_FAILED");
+      /** A member's turns are not in its Team's stream: its own status says it. */
+      const inError = (agentRunId: string) => () => AgentRunManager.getInstance().getActiveRun(agentRunId)?.getStatusSnapshot().status === "error";
+      /** The program's turn for this message fails at the usage limit: it is released once for each. */
+      const atLimit = async (send: () => void, seen: () => boolean, what: string) => {
+        states.set("release-limit", "complete");
+        send();
+        await until(seen, what, 15_000);
+      };
+      try {
+        states.set("codex-turn", "holdLimit");
+        await atLimit(() => limited.send("limit alone"), failed(limited.frames), "the limit, alone");
+        await atLimit(() => stoppedByPerson.send("limit then stop"), failed(stoppedByPerson.frames), "the limit, then a Stop");
+        await atLimit(() => t.send("/helper", "limit in the team"), inError(t.idOf("/helper")), "the limit, in the team");
+        states.set("codex-turn", "complete");
+        expect(await stoppedByPerson.stop()).toMatchObject({ success: true });
+
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const continued = await noticesSince(before, 2);
+        expect(continued.map((turn) => turn.account)).toEqual([id, id]);
+        for (const turn of continued) {
+          expect(textOf(turn)).toContain(HANDOVER);
+          expect(textOf(turn)).toContain(UNFINISHED);
+        }
+        await until(() => limited.isLive() && limited.status() === "idle", "the agent goes on");
+        expect(t.liveMembers()).toEqual([t.idOf("/helper")]); // the member that never spoke is not woken
+        expect(stoppedByPerson.isLive()).toBe(false);
+
+        // Back on the first account nothing is left to continue: each failure was continued once, and its turn ended.
+        expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
+        await pause(600);
+        expect(noticeCount()).toBe(before + 2);
+      } finally {
+        states.set("release-limit", "");
+        limited.socket.terminate(); stoppedByPerson.socket.terminate(); t.socket.terminate();
+        await limited.stop(); await stoppedByPerson.stop(); await t.stop();
+      }
+    }), 90_000);
 });
 
 describe("a start that a Switch overtakes", () => {
@@ -249,15 +331,19 @@ describe("a start that a Switch overtakes", () => {
 
   it("a Team member: the same, new and restored, while another member works", () => withSecondAccount("inProgress", async (id, action) => {
     const t = await team();
+    const noticesBefore = noticeCount();
     try {
       t.send("/lead", "lead works"); await arrivedOnce("lead works", "default", false);
       let before = starts().length; holdStart();
       t.send("/helper", "helper starts"); await startEntered(before);
-      expect(await action("use", id)).toMatchObject({ workingAgentsStopped: 1, agentsNotStopped: 0 });
+      states.set("codex-turn", "complete");
+      expect(await action("use", id)).toMatchObject({ agentsNotStopped: 0 });
       releaseStart();
       await arrivedOnce("helper starts", id, false);
-      states.set("codex-turn", "complete");
-      t.send("/lead", "lead goes on"); await arrivedOnce("lead goes on", id, true);
+      const [continued] = await noticesSince(noticesBefore, 1); // the member that was working
+      expect(continued!.account).toBe(id);
+      expect(textOf(continued!)).toContain(HANDOVER);
+      t.send("/lead", "lead goes on"); await arrivedOnce("lead goes on", id, false);
       await action("use", "default");
       before = starts().length; holdStart();
       t.send("/helper", "helper restores"); await startEntered(before);
@@ -292,6 +378,7 @@ describe("a message during the stop itself", () => {
   it.each(["a single agent", "a Team member"])("waits for the stop and arrives once: %s", (shape) => withSecondAccount("inProgress", async (id, action) => {
     const one = shape === "a single agent" ? await singleAgent() : await team();
     const send = (text: string) => "teamRunId" in one ? one.send("/lead", text) : one.send(text);
+    const before = noticeCount();
     try {
       send(shape + " works"); await arrivedOnce(shape + " works", "default", false);
       holdInterrupt();
@@ -302,8 +389,16 @@ describe("a message during the stop itself", () => {
       await pause(600);
       expect(turnsWith(shape + " meets the stop")).toEqual([]);
       releaseInterrupt();
-      expect(await switched).toMatchObject({ workingAgentsStopped: 1, agentsNotStopped: 0 });
-      await arrivedOnce(shape + " meets the stop", id, true);
+      expect(await switched).toMatchObject({ agentsNotStopped: 0 });
+      // The waiting message and the account change notice race to be the run's first input. Either way the message arrives
+      // once, the notice at most once and only before it, and exactly one of them carries the hand-over.
+      await until(() => turnsWith(shape + " meets the stop").length > 0, "the message arrives", 15_000);
+      await pause(600);
+      const message = turnsWith(shape + " meets the stop");
+      const continued = turnsWith(NOTICE).slice(before);
+      expect(message.map((turn) => turn.account)).toEqual([id]);
+      expect(continued.length).toBeLessThanOrEqual(1);
+      expect([...continued, ...message].filter((turn) => textOf(turn).includes(HANDOVER))).toHaveLength(1);
       expect(problems(one.frames)).toEqual([]);
     } finally { releaseInterrupt(); one.socket.terminate(); await one.stop(); }
   }), 60_000);
@@ -336,22 +431,47 @@ describe("a sign-in on the line in use", () => {
   }), 60_000);
 });
 
+describe("a new sign-in while an agent works", () => {
+  it("by the same person: it goes on in its old conversation, told so by the notice, without a hand-over", () => withSecondAccount("inProgress", async () => {
+    const agent = await singleAgent();
+    const before = noticeCount();
+    try {
+      agent.send("same person works"); await arrivedOnce("same person works", "default", false);
+      states.set("codex-turn", "complete");
+      await node.login(CODEX, "default", "signedIn");
+      const [continued] = await noticesSince(before, 1);
+      expect(continued!.account).toBe("default");
+      expect(continued!.threadId).toBe(turnsWith("same person works")[0]!.threadId);
+      expect(textOf(continued!)).not.toContain(HANDOVER);
+      expect(textOf(continued!)).toContain(UNFINISHED);
+      await until(() => agent.status() === "idle", "idle again");
+      expect(problems(agent.frames)).toEqual([]);
+      expect(await agent.chat()).not.toContain(MARKER);
+    } finally { agent.socket.terminate(); await agent.stop(); }
+  }), 60_000);
+});
+
 describe("a program that doesn't answer its interrupt", () => {
   it("Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use", async () => {
     await withSecondAccount("complete", async (id, action) => {
       const agent = await singleAgent(CLAUDE, "claude-fake-sonnet");
       const claudeTurns = (word: string) => turnsWith(word, "claude-turns.jsonl");
       try {
+        const before = noticeCount("claude-turns.jsonl");
         states.set("claude-interrupt", "ignore");
         agent.send("claude is stuck"); await until(() => claudeTurns("claude is stuck").length === 1, "stuck", 15_000);
+        states.set("claude-turn", "complete");
         const began = Date.now();
-        expect(await action("use", id)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
         expect(Date.now() - began).toBeLessThan(25_000);
         states.set("claude-interrupt", "");
+        const [continued] = await noticesSince(before, 1, "claude-turns.jsonl");
+        expect(continued!.account).toBe(id);
+        expect(textOf(continued!)).toContain(HANDOVER);
+        await until(() => agent.status() === "idle", "idle again");
         agent.send("claude goes on"); await until(() => claudeTurns("claude goes on").length === 1, "goes on", 15_000);
         expect(claudeTurns("claude goes on")[0]!.account).toBe(id);
-        expect(textOf(claudeTurns("claude goes on")[0]!)).toContain(HANDOVER);
-      } finally { states.set("claude-interrupt", ""); agent.socket.terminate(); await agent.stop(); }
+      } finally { states.set("claude-interrupt", ""); states.set("claude-turn", ""); agent.socket.terminate(); await agent.stop(); }
     }, CLAUDE);
   }, 90_000);
 
@@ -364,7 +484,8 @@ describe("a program that doesn't answer its interrupt", () => {
         agent.send("codex is stuck"); await arrivedOnce("codex is stuck", id, false);
         holdInterrupt();
         const began = Date.now();
-        expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 1 });
+        const noticesBefore = noticeCount();
+        expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 1 });
         expect(Date.now() - began).toBeLessThan(30_000);
         expect((await node.row(CODEX)).accounts.find((account) => account.active)!.id).toBe("default"); // the Switch stands
         expect(agent.isLive()).toBe(true);
@@ -384,6 +505,7 @@ describe("a program that doesn't answer its interrupt", () => {
         expect(await stopping).toMatchObject({ success: true });
         expect(agent.isLive()).toBe(false);
         agent.send("goes on at last"); await arrivedOnce("goes on at last", "default", true);
+        expect(noticeCount()).toBe(noticesBefore); // one that could not be stopped is not continued
       } finally { releaseInterrupt(); agent.socket.terminate(); await agent.stop(); }
     }), 120_000);
 
@@ -393,16 +515,100 @@ describe("a program that doesn't answer its interrupt", () => {
     try {
       t.send("/lead", "lead is stuck"); await arrivedOnce("lead is stuck", id, false);
       holdInterrupt();
-      expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 1 });
+      expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 1 });
       const shown = problems(t.frames).length;
       t.send("/lead", "lead too early");
       await until(() => problems(t.frames).length > shown, "the refusal is shown", 15_000);
       states.set("codex-turn", "complete");
       releaseInterrupt();
+      // Its turn ends first, so the Remove finds an idle member and continues nobody.
+      await until(() => AgentRunManager.getInstance().getActiveRun(t.idOf("/lead"))?.getStatusSnapshot().status === "idle", "the turn ended", 15_000);
       expect((await action("remove", id)).code).toBeNull();
       expect(t.liveMembers()).toEqual([]);
       t.send("/lead", "lead continues at last"); await arrivedOnce("lead continues at last", "default", true);
       expect(turnsWith("lead too early")).toEqual([]);
     } finally { releaseInterrupt(); t.socket.terminate(); await t.stop(); }
   }), 120_000);
+});
+
+/** A definition a run can be made from, or delegated to by its address; a delegated run of it starts on Codex. */
+const definition = async (name: string, toolNames: string[]) => (await node.client.post(
+  "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}", { input: { name, role: "assistant",
+    instructions: "Help.", description: "Test", toolNames,
+    defaultLaunchConfig: { runtimeKind: CODEX, llmModelIdentifier: "gpt-5.6-luna", llmConfig: null } } })).data.createAgentDefinition.id as string;
+
+/** An agent with `delegate_task`, and what it does when it delegates: the call its program makes on the node's tool server. */
+const delegator = async () => {
+  await definition("Delegated worker", []);
+  const workspaceRootPath = node.newFolder();
+  const made = await node.client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
+    agentDefinitionId: await definition("Planner", ["delegate_task"]), workspaceRootPath, runtimeKind: CODEX,
+    llmModelIdentifier: "gpt-5.6-luna", autoExecuteTools: true } });
+  const runId = made.data.createAgentRun.runId as string;
+  expect(runId, made.data.createAgentRun.message).toBeTruthy();
+  const { socket, frames } = await node.open("/ws/agent/" + runId);
+  const client = new Client({ name: "account-switch-delegation", version: "1.0.0" });
+  return {
+    socket,
+    send: (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: runId, content }),
+    status: () => frames.filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status,
+    /** After the agent's first turn: its program has its tools then. */
+    connect: () => client.connect(new StreamableHTTPClientTransport(
+      new URL(jsonl("codex-thread-start-configs.jsonl").at(-1)!.mcp_servers.autobyteus_agent_tools.url))),
+    delegate: async (description: string) => {
+      const reply = JSON.stringify(await client.callTool({ name: "delegate_task",
+        arguments: { recipient_address: "/delegated_worker", description } }));
+      const delegated = reply.match(/target_agent_run_id\\*"\s*:\s*\\*"([^"\\]+)/)?.[1];
+      expect(delegated, reply).toBeTruthy();
+      return delegated!;
+    },
+    stop: async () => {
+      await client.close();
+      await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId });
+    },
+  };
+};
+
+describe("delegated runs", () => {
+  it("a delegator and its working delegated run both continue, and so does a delegated run that stopped at the limit and was unloaded", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const grace = appConfigProvider.config.get(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY);
+      appConfigProvider.config.set(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, "60000"); // the shortest the setting allows
+      const agent = await delegator();
+      try {
+        agent.send("delegator opens"); await arrivedOnce("delegator opens", "default", false);
+        await agent.connect();
+
+        states.set("release-limit", ""); states.set("codex-turn", "holdLimit");
+        const limited = await agent.delegate("limit work");
+        await until(() => turnsWith("limit work").length === 1, "the delegated run is in its turn", 15_000);
+        states.set("codex-turn", "inProgress");
+        states.set("release-limit", "complete");
+        await until(() => !activeRuns().includes(limited), "the delegated run is unloaded", 90_000);
+
+        if (agent.status() !== "running") agent.send("delegator works");
+        await until(() => agent.status() === "running", "the delegator is working", 15_000);
+        const working = await agent.delegate("busy work");
+        await until(() => turnsWith("busy work").length === 1, "the second delegated run is in its turn", 15_000);
+        expect(activeRuns()).not.toContain(limited);
+
+        const before = noticeCount();
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const continued = await noticesSince(before, 3);
+        expect(continued.map((turn) => turn.account)).toEqual([id, id, id]);
+        const told = continued.filter((turn) => textOf(turn).includes("These runs you delegated continue too and are working"));
+        expect(told).toHaveLength(1);
+        for (const run of [limited, working]) {
+          expect(textOf(told[0]!), "the delegator is told of " + run).toContain(run);
+          const own = continued.filter((turn) => turn !== told[0] && textOf(turn).includes(run));
+          expect(own, run + " continues").toHaveLength(1);
+          expect(textOf(own[0]!)).toContain(UNFINISHED);
+        }
+      } finally {
+        states.set("release-limit", ""); states.set("codex-turn", "complete");
+        agent.socket.terminate();
+        await agent.stop();
+        appConfigProvider.config.set(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, grace ?? "");
+      }
+    }), 150_000);
 });

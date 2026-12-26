@@ -95,12 +95,24 @@ const openOrg = async (runtimeKind: string, llmModelIdentifier: string) => {
 type Turn = { account: string; threadId: string; text: unknown };
 const records = (file: string) => (states.read(file) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Turn);
 
-it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back", async ({ cli, kind, model, turns }) => {
+it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back", async ({ cli, kind, model, turns }) => {
   const action = node.actionsFor(kind);
   const added = await node.login(kind);
   const org = await openOrg(kind, model);
   const reopenedBefore = records("resumes.jsonl").length;
   const turnsWith = (words: string) => records(turns).filter((turn) => JSON.stringify(turn.text).includes(words));
+  /** The first line of the message by which the platform continues a run it stopped (autobyteus-959). */
+  const notices = () => turnsWith("[Platform notice — account change]");
+  /** The one agent that was working is continued, once, on this account and told of the work journal. */
+  const continuedOnce = async (before: number, account: string) => {
+    await until(() => notices().length > before, cli + " is continued", 30_000);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const [turn, ...again] = notices().slice(before);
+    expect(again, "continued once").toEqual([]);
+    expect(turn!.account).toBe(account);
+    expect(JSON.stringify(turn!.text)).toContain("runtime hand-over");
+    return turn!.threadId;
+  };
   const say = async (address: string, what: string, account: string, handover: boolean, status = "idle") => {
     const words = cli + " " + what; // the runtimes share one record
     org.send(address, words);
@@ -119,20 +131,27 @@ it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent 
     expect(org.liveAgents().sort()).toEqual([org.idOf("/direct"), org.idOf("/crew/worker")].sort());
 
     // The Team's lead was never started: a Switch doesn't touch it.
-    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
-    expect(org.liveAgents()).toEqual([]);
-    await until(() => org.statusOf("/direct") === "offline" && org.statusOf("/crew/worker") === "offline", "both shown as stopped");
-    states.set(cli + "-turn", "complete");
-    const second = { direct: await say("/direct", "direct two", added, true), worker: await say("/crew/worker", "worker two", added, true) };
+    states.set(cli + "-turn", "complete"); // the turns after this one end at once
+    let before = notices().length;
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    const directGoesOn = await continuedOnce(before, added);
+    await until(() => org.statusOf("/direct") === "idle" && org.statusOf("/crew/worker") === "offline", "the working one goes on");
+    expect(org.liveAgents()).toEqual([org.idOf("/direct")]);
+    const second = { direct: await say("/direct", "direct two", added, false), worker: await say("/crew/worker", "worker two", added, true) };
+    expect(second.direct).toBe(directGoesOn);
     expect(await say("/direct", "direct three", added, false)).toBe(second.direct);
     await say("/crew/lead", "lead one", added, false);
 
     states.set(cli + "-turn", "inProgress");
     await say("/crew/worker", "worker works", added, false, "running");
-    expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
-    expect(org.liveAgents()).toEqual([]);
     states.set(cli + "-turn", "complete");
-    const third = { direct: await say("/direct", "direct four", "default", true), worker: await say("/crew/worker", "worker three", "default", true) };
+    before = notices().length;
+    expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
+    const workerGoesOn = await continuedOnce(before, "default");
+    await until(() => org.statusOf("/crew/worker") === "idle", "the working member goes on");
+    expect(org.liveAgents()).toEqual([org.idOf("/crew/worker")]);
+    const third = { direct: await say("/direct", "direct four", "default", true), worker: await say("/crew/worker", "worker three", "default", false) };
+    expect(third.worker).toBe(workerGoesOn);
     expect(await say("/crew/worker", "worker four", "default", false)).toBe(third.worker);
     await say("/crew/lead", "lead two", "default", true);
 

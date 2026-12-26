@@ -106,7 +106,7 @@ it("each runtime's agent goes on after a restart: handed over once when the acco
     await node.recheck(); // as opening the page does
     for (const { kind, added } of agents) {
       expect((await node.row(kind)).updates.latestVersion, kind + " read from the stand-in").toBe(newestVersion);
-      expect(await node.actionsFor(kind)("use", account === "own" ? "default" : added)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
+      expect(await node.actionsFor(kind)("use", account === "own" ? "default" : added)).toMatchObject({ code: null, agentsNotStopped: 0 });
     }
   };
 
