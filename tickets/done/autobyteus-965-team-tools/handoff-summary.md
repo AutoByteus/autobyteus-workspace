@@ -27,6 +27,10 @@
 - Not tested: a real model choosing a tool (models were scripted), signed-in accounts, Windows and Linux, a
   delegated Team on another node.
 
+## Final State
+
+- Merged into `personal` as `2a29af3585`; your checkout is updated. Ticket worktree and branches removed.
+
 ## Release
 
 - **No release.** The user's rule for this Task: no release without his word. `release-notes.md` is ready for the
