@@ -1,0 +1,21 @@
+Cases: API-20 (AC-001): add a phone on a new node, from Phone Setup to the open app
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+Steps and what was shown, in order
+1. Phone Setup > AutoByteus VPN, no phone: "No phone is on your VPN yet. Add a phone". Pressed "Add a phone".
+2. The extension page opened its panel: "Step 1 of 2 | Put the phone on your VPN | ... | Scan with WireGuard". One QR code on the page,
+   labelled "QR code for the WireGuard app".
+3. WireGuard > + > Scan from QR code (emulator camera) > name > Create Tunnel > tunnel switch on.
+4. The page changed by itself to "✓ The phone is on your VPN. Next: connect AutoByteus".
+   Time from the switch tap to that sentence, three separate phones/runs: 1.7 s, 1.4 s, 0.4 s (criterion: within 5 s).
+5. Phone Setup: "The phone is on your VPN. Now connect AutoByteus on it." with "Turn on and show QR code" (Phone access was Off).
+6. Pressed it: "Step 2 of 2 | Connect AutoByteus | Scan with AutoByteus | ... | Valid for 4:57". One code, with its app's name.
+7. The app showed the offer for "Home Mac" (API-20-app-offer.png); the code was scanned by camera: "Home Mac, Connected".
+8. Phone Setup: "sdk_gphone64_arm64 is connected to Home Mac." and the phone in "Connected phones", "Connects through your VPN"
+   (API-20-phone-setup-connected.png).
+Pictures: API-20-panel-on-the-vpn.png, API-20-app-offer.png, API-20-phone-setup-connected.png

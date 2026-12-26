@@ -1,0 +1,14 @@
+Cases: API-28 (UC-008): Phone Setup on a computer that only joined the VPN
+Commit: AutoByteus 8438cb6123, extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a second node built from this branch ("Spare Mac"), own data folder and ports, joined to the VPN of the node of API-20
+with a code from "Add a computer". So that no packet could leave this Mac, the running computer's address was set to 127.0.0.1
+first, and the code's local-network address (my made-up one, which does not exist) was rewritten to 127.0.0.1.
+Date: 2026-12-26
+
+1. Spare Mac, extension page: pasted the code, "Join". Page: "Show the nodes on this VPN | Leave this VPN".
+2. Spare Mac, Phone Setup > AutoByteus VPN: "The phone must be on your VPN. Add it on Home Mac first." with
+   "Turn on and show QR code" (API-28-joined-phone-setup.png).
+3. Phone (WireGuard on, the entry made on Home Mac): AutoByteus > Scan of Spare Mac's code: "Spare Mac, Connected"
+   (API-28-app-on-joined-computer.png).
+4. Spare Mac, Phone Setup: "sdk_gphone64_arm64 is connected to Spare Mac." and the phone in "Connected phones",
+   "Connects through your VPN".

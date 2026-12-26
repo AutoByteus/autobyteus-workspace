@@ -1,0 +1,25 @@
+Cases: API-24 (AC-005, REQ-005): an old saved connection when the computer does not answer
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+How the old connection was made: a pairing link for a made-up address in Tailscale's range (100.64.0.0/10) was pasted into the app
+while a redirect inside my emulator pointed that address at the test node. Removing the redirect and refusing 100.64.0.0/10 stands
+for "Tailscale off". No Tailscale app was installed.
+
+Saved connection          Phone's VPN state    Screen "Can't reach Home Mac"                                          Picture
+Tailscale address         our VPN on           "This connection uses Tailscale, and WireGuard is on instead. On your  API-24-tailscale-entry-on-our-vpn.png
+                                               computer, open Nodes › Phone Setup and scan its code."
+                                               Scan first, then Retry. No "Open Tailscale".
+Tailscale address         VPN off              "Turn on Tailscale on this phone." Open Tailscale, Retry, Scan again.  API-24-tailscale-entry-vpn-off.png
+our VPN's address         VPN off              "Turn on the switch in WireGuard." Open WireGuard.                     API-24-vpn-entry-vpn-off.png
+our VPN's address         VPN on, no answer    "Home Mac didn't answer. Check that the computer is on and awake."     API-24-vpn-entry-no-answer.png
+
+The way out, followed: on the computer the old phone entry was revoked (so the VPN phone was not yet connected) and Phone Setup
+showed its code; "Scan" from the first screen above connected over the VPN (API-24-after-scan-connected.png).
+Note: with every VPN phone already paired and the others switched off, Phone Setup offers no code (rows "needs a new WireGuard code"
+and "is not on your VPN now" come first). That lab state needs a second, separate connection to the same computer; the history of
+AC-005 (Tailscale pairing first, then the phone added to the VPN) leads to the code.

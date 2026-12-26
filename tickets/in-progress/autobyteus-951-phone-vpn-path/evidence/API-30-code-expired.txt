@@ -1,0 +1,8 @@
+Cases: API-30 (UC-007, REQ-007): a code left unused for 30 minutes
+Commit: AutoByteus 8438cb6123, extension a2e9622, program 00d00b5 (0.2.0)
+Environment: the fresh node of API-20; the panel left open on a second browser page. Real clock.
+Date: 2026-12-26
+
+01:26:20Z  New code made; the panel showed the WireGuard code. The program kept one unused entry (codeUntil 01:56:17Z).
+01:57:09Z  The same page, untouched: "Step 1 of 2 Put the phone on your VPN | The code expired. | New code | Close", no QR picture
+           (API-30-code-expired.png). The unused entry is gone from the program state file; the three phones in the list are unchanged.

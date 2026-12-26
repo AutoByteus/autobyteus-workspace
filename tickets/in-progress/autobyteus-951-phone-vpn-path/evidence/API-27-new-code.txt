@@ -1,0 +1,13 @@
+Cases: API-27 (AC-008, UC-006): New code after the port changed
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+A. A phone whose AutoByteus was never connected (listed as "Phone", "Old address"): "New code" showed the WireGuard step with
+   "In WireGuard on Phone, delete the old entry..."; scanned and switched on; "Next"; the app offered the computer; "Connect":
+   connected, listed as "sdk_gphone64_arm64 (4)" (API-27-renewed-app-connected.png, API-27-phone-setup-after-new-code.png).
+B. A phone already connected: Phone Setup "New code" led straight to its WireGuard code; after scan and switch on:
+   "✓ sdk_gphone64_arm64 is back on your VPN." with only "Close" (API-27-back-on-your-vpn.png).

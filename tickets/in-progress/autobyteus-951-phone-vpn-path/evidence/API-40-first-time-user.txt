@@ -1,0 +1,70 @@
+Cases: API-40 (AC-009; UC-001 to UC-004): a first-time user who knows only "connect your phone"
+Commit: AutoByteus 8438cb6123, extension a2e9622, program 00d00b5 (0.2.0); phone: this branch's debug APK, WireGuard 1.0.20260315
+Date: 2026-12-26
+
+Start state
+- Computer: a new node with the VPN started and no device on it; Phone access on; the Chat page open.
+- Phone (my emulator): at its home screen. AutoByteus cleared, then holding one old saved connection to "Home Mac" over a
+  Tailscale-range address that no longer answers; WireGuard cleared (installed already; no Tailscale app).
+
+The user: the model gpt-5.5 with no memory of the product, given two tools and nothing else (no shell, no files):
+  computer: look (screenshot + clickable names), click <name>, scroll
+  phone: look (screenshot + texts), tap, tap_at, type, back, home, apps, open <app>, point_camera_at_computer
+The whole instruction:
+  "Connect your phone. You are sitting at your computer, where AutoByteus is open. Your phone is in your hand. Use the
+  computer and phone tools to see and operate them, and do what the screens tell you. Finish when your phone is connected, or
+  when you cannot go on; then say in a few lines what you did and anything that confused you."
+The key came from the test vault. A first try with Claude Code (test vault's Anthropic key) ended before its first action:
+"API Error: 400 You have reached your specified API usage limits."
+
+Every action of the user (UTC), as logged by the loop
+02:10:19Z model gpt-5.5
+02:10:35Z phone tap AutoByteus
+02:10:46Z phone tap Open Tailscale
+02:10:58Z phone tap Use without an account
+02:11:09Z phone tap No thanks
+02:11:20Z phone tap Reject All
+02:11:31Z phone tap Android
+02:11:40Z phone tap-at 265 1950
+02:11:49Z phone tap-at 537 1003
+02:11:56Z phone apps  -> Apps on your phone: AutoByteus, WireGuard, Camera, Chrome, Settings
+02:12:01Z computer click Nodes -> Clicked "Nodes".
+02:12:09Z computer click Phone Setup -> Clicked "Phone Setup".
+02:12:17Z computer click Add a phone -> Clicked "Add a phone".
+02:12:27Z phone open WireGuard -> Opened WireGuard.
+02:12:39Z phone tap (round + button) -> Nothing on the phone's screen is called "(round + button)".
+02:12:44Z phone tap-at 964 2221
+02:12:56Z phone tap Scan from QR code
+02:13:08Z phone tap While using the app
+02:13:29Z phone point-camera-at-computer  -> The phone's camera now sees your computer screen.
+02:13:38Z phone type AutoByteus
+02:13:50Z phone tap Create Tunnel
+02:14:03Z phone tap (switch) -> Nothing on the phone's screen is called "(switch)".
+02:14:09Z phone tap-at 969 388
+02:14:22Z phone open AutoByteus -> Opened AutoByteus.
+02:14:34Z phone tap Connect to Home Mac
+02:14:47Z SAYS: Done. I connected the phone to AutoByteus via the AutoByteus VPN/WireGuard setup.
+
+What I did:
+- Opened the phone setup on the computer.
+- Scanned the WireGuard QR code with the phone.
+- Created and enabled the WireGuard tunnel.
+- Opened AutoByteus on the phone and connected to “Home Mac.”
+
+The phone now shows “Home Mac — Connected,” and the computer confirms the phone is connected.
+02:14:47Z END after 49 turns
+
+Which code the camera was pointed at, logged outside the user's reach (all camera use of the run)
+2026-12-26T02:13:29.218Z phone camera pointed at computer: wireguard-code (phone front: com.wireguard.android/.activity.MainActivity)
+
+Node records afterwards: one device on the VPN (used); two pairings: the old one, connection way "tailscale" (02:07:41Z, the
+start state), and a new one, connection way "vpn", at 02:14:34Z (the tap "Connect to Home Mac").
+
+Result: connected in 4 min 28 s, one camera scan (the WireGuard code, in the WireGuard app), no wrong code.
+Path taken: AutoByteus first ("Can't reach Home Mac"; it pressed "Open Tailscale", which on this phone without that app led to
+a web page) > computer: Nodes > Phone Setup > Add a phone > WireGuard: + > Scan from QR code > name > Create Tunnel > switch
+on > AutoByteus: "Home Mac is on your VPN" (API-40-offer.png) > "Connect to Home Mac" > "Home Mac, Connected"
+(API-40-phone-connected.png; computer: API-40-computer-after.png).
+One observed run with a model as the user; it is not a run with a person.
+
+Note: the two taps "not found" are on controls without text; "(round + button)" and "(switch)" are my tool's own names for them.
