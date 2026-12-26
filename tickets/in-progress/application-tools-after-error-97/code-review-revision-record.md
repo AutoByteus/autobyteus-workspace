@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review / `IR-001` | N/A | `Fail`, 9.7 | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review / `IR-002` | `Fail`, 9.7 | `Pass`, 10 | CR-001 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review / `API-REV-001` | `Pass`, 10 | Pre-existing, out of scope; `Pass` stands | None (FU-006) |
+| CRR-004 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review / `API-REV-002` | N/A (first test review) | `Pass` | None |
 
 ## Revision Entries
 
@@ -71,3 +72,23 @@ None open.
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: how often a real installation meets it is not measured
+
+### CRR-004 — the new real-node tests pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Triggering role and report: API/E2E engineer, `api-e2e-execution-coverage-report.md`
+- Relevant revision IDs: `SR-005`; `ARCH-REV-004`; `IR-002`; `API-REV-002`; `DR-*` N/A
+- Prior authoritative result: none for the tests; source review `CRR-002` `Pass` stands
+- Current authoritative result: `Pass`
+- What changed and why: TAE-6 to TAE-8 cover the unwritable memory and the paused compaction on a real node; they pass at HEAD and fail on the base.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as in the coverage report
