@@ -1036,3 +1036,13 @@ Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
 - **How it was found:** an application was updated in a running server and an agent did not follow its team's new text.
 - **The fix adopted:** neither holds the text. The handle holds a function and calls it at each start; the definition service, which already holds the current definition, is the only holder.
 - **How to notice it:** for each value given to an object when it is made, ask what else can happen to the object later (a stop and a start) and whether the value may have changed by then. For a cache, ask who clears it, and whether its source was slow at all.
+
+### Case 85: A Public List Changed Its Meaning, And Only The Server's Readers Were Searched (autobyteus-87, CR-003)
+
+Principle 19 (walk every use case); Principle 10 (one owner per fact).
+
+- **The design said:** an application's binding lists the team's current members. The runs of those that left are kept apart, as IDs, for the server's own readers; the public binding does not show them.
+- **What it missed:** the list is public. Applications look up in it whose file an event is about, and the developer guide tells them to. A member replaced while it works still finishes its turn; its file reached the application, which did not know the run and refused it.
+- **How it was found:** the implementer followed such a member's last step into a sample application.
+- **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
+- **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.

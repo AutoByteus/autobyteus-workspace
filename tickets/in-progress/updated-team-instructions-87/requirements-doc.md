@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-007
 - Package identifier: updated-team-instructions-87
 - Request / ticket: autobyteus-87 (Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
 - Approved by and reference: User, in the Solution Designer's conversation, 2026-12-26: DEC-002 ("when you install a new version, you basically just stop the application") and DEC-001 ("our platform support like the team structure already changed [...] it will automatically use the new handoff [...] And I think this applies to the agent teams for applications as well"; "I want to make it as simple"). The rest by the Solution Designer within the direction, user informed
-- Exact approved requirements baseline: SR-003, with DEC-006 and DEC-007 of SR-005 and UC-014 of SR-006 (Solution Designer, within the direction, user informed 2026-12-26)
+- Exact approved requirements baseline: SR-003, with DEC-006 and DEC-007 of SR-005 UC-014 of SR-006 and DEC-008 of SR-007 (Solution Designer, within the direction, user informed 2026-12-26)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -108,7 +108,7 @@ None.
 | REQ-002 | Installing over a running application first stops it exactly as Stop does: its program, its agents and its teams. It then stays stopped until the user enters it. A replaced application that was not running is not marked stopped. | UC-003, UC-004, UC-010, UC-012, UC-014 | Must | The user's decision | Stop exists (autobyteus-732) | DEC-002 |
 | REQ-003 | Where the install asks before replacing, it says that the application and its agents stop and that he starts it again by entering it, when the application is running. | UC-004 | Must | Work under way is cut off | The question exists ("Replace {{name}}?") | DEC-002, wording Solution Designer |
 | REQ-004 | An existing conversation of an application's team follows the updated team: new members can be reached by its agents and by the application, removed ones leave, changed handoff rules count, and the remaining agents are told, all as in a team of the user's own today. | UC-005, UC-009 | Must | Without it a conversation cannot use a member the update dropped, or the new one | Own teams do this today | DEC-001 |
-| REQ-005 | The application sees the conversation's current members in its binding, under the same binding and team run. | UC-005 | Must | It writes to members by address | — | DEC-001 |
+| REQ-005 | The application sees the conversation's current members in its binding, under the same binding and team run. It also sees who left, so that it can take the work such a member finishes. | UC-005 | Must | It writes to members by address | — | DEC-001 |
 | REQ-006 | When the stop fails, nothing is replaced and the reason is shown. When the install fails after it, the old version is back and the application stays stopped (a folder's Reload: DEC-007). | UC-011 | Must | No mix of versions | The rollback exists | Solution Designer |
 | REQ-007 | A definition that cannot be used leaves the conversation as it is, as for own teams today. | UC-008 | Must | Preserved | — | Solution Designer |
 
@@ -121,7 +121,7 @@ None.
 | AC-001 | REQ-001 | UC-001, UC-002, UC-009 | Application stopped, replaced by a newer version, entered; one conversation reopened, one started | Both: new team text and new agent text; the reopened one has its earlier messages | Installing the older version again gives the older texts | Built server, recorded endpoint |
 | AC-002 | REQ-002 | UC-003, UC-010, UC-014 | Replaced while running, with an open team conversation and a single agent's | The application and its runs are stopped, and it stays stopped; after Enter both conversations are continued with the new texts and their history. An application that was not running is not stopped by the install; its open conversation, a single agent's and a team's, is then continued with the new texts. In both cases, when the new version keeps a skill of the same name in another folder, two open conversations that use it both go on, and with a renamed agent a new conversation starts | — | Built server, recorded endpoint |
 | AC-003 | REQ-002, REQ-003 | UC-004, UC-012 | Replaced while an agent's turn is held open; another application runs | The turn is stopped, no old agent process is left, the conversation continues after Enter; the other application is untouched. The question names the stop, in English and Chinese, only when the application runs | — | Built server; component test |
-| AC-004 | REQ-004, REQ-005 | UC-005, UC-009 | The new version drops one member, adds one, changes a rule; the conversation goes on, running and after Stop and Enter | The application can write to the new member and it answers; a page connected to the whole team shows the new member's answers; the dropped one is refused with the existing reason; the binding lists the current members; the lead is told | The dropped member's return brings its history | Built server |
+| AC-004 | REQ-004, REQ-005 | UC-005, UC-009 | The new version drops one member, adds one, changes a rule; the conversation goes on, running and after Stop and Enter | The application can write to the new member and it answers; a page connected to the whole team shows the new member's answers; the dropped one is refused with the existing reason; the binding lists the current members; the lead is told; a member removed or replaced while it works finishes its turn, and the file it publishes then appears in the application (Brief Studio: the draft in the brief) | The dropped member's return brings its history | Built server |
 | AC-005 | REQ-001 | UC-006, UC-007 | A team's and an agent's instructions are edited in the running server | New texts in a new run and in the stopped and continued run; also for a team member stopped alone inside its open team | The open run keeps its text until then | Built server, recorded endpoint |
 | AC-006 | REQ-006 | UC-011 | A run cannot be stopped; the new package is broken | As the requirement says | — | Integration test |
 | AC-007 | REQ-007 | UC-008 | The new version no longer has the team | As the use case says | — | Integration test |
@@ -162,6 +162,7 @@ None.
 | DEC-005 | Grok Build and Antigravity conversations | They ignore new instructions in a continued conversation | Include / follow-up | Follow-up: the fault is older and of another kind (the text would have to be sent as a message). New conversations are right there too. | Solution Designer | Decided, user informed |
 | DEC-006 | An application is not running, but has open conversations (so after every start of AutoByteus) | Their agents may hold the old text | A: stop and mark it. B: leave them. C: take those at rest up again on the new version, unseen | **C.** A stops something he did not see running. B is the fault he reported. An agent that works just then is not cut off; it takes the new text when it next starts. | Solution Designer | Decided, user informed |
 | DEC-007 | Reload of a broken folder | AutoByteus keeps no copy of a folder it does not own | Check first / as today | As today: the reason is shown, and the application works again once the folder is repaired. The Task does not ask for more. | Solution Designer | Decided, user informed |
+| DEC-008 | A member is removed or replaced while it works; it finishes its turn and publishes a file | The application must know which member it was | A: the binding also lists who left. B: the event names the member's address. C: each application remembers. D: the application drops the file | **A.** One fact in one place, for files, for a missed event and for computers. B leaves the last two. C copies the fact into every application. D loses the user's work. | Solution Designer | Decided, user informed |
 
 ## Traceability
 

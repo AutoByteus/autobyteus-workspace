@@ -8,6 +8,7 @@
 | SR-004 | Design | SR-003 approved | N/A | Approved, no design | Design Ready | UC-001 to UC-013 | Architecture Design Complete, Medium / High |
 | SR-005 | Mixed | ARCH-REV-001 (Fail, Design Impact) | AR-001 to AR-005 | Design Ready | Design Ready | UC-005, 010, 011; REQ-006; AC-002, AC-004; DEC-006, DEC-007 | Architecture Design Complete, Medium / High |
 | SR-006 | Mixed | Finding of another ticket, by the Project Task Manager; ARCH-REV-002 | AR-007 | Design Ready | Design Ready | UC-010, UC-014; AC-002 | Architecture Design Complete, Medium / High |
+| SR-007 | Mixed | CRR-002 (Fail, Design Impact) | CR-003, CR-004 | Design Ready | Design Ready | UC-005; REQ-005; AC-004; DEC-008 | Architecture Design Complete, Medium / High |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -74,3 +75,13 @@
 - Intended behavior changed: No, within the direction. Classification: unchanged, Medium / High
 - Next action: architecture review of this delta; then implementation adapts `takeUpOpenConversationsAgain` and adds the tests
 - Review result: Pass, ARCH-REV-003 (commit `c61b9ea4e9`); the reviewer sent the package to implementation. Open, Low: AR-008 (between the two passes the user's Stop can still act, and autobyteus-98's waiting switches start only after DS-004): both sentences corrected by implementation, whose second pass reads each binding again
+
+### SR-007 — The binding also says who left
+
+- Phase and classification: Mixed, Refinement
+- Trigger: code review CRR-002, CR-003: Brief Studio refuses the file of a member that was replaced while it worked. It passes the reality check (the user edits the team while its writer drafts; the platform lets the writer finish) and comes from this ticket
+- Cause in the design: only the server's readers of `members` were searched, not the applications that read the public binding (`docs/design-cases.md`)
+- Decision (DEC-008): `formerMembers`, with addresses, in the stored and the public binding, instead of `formerMemberRunIds`; one function, `applicationMemberOfRun`, for the two sample applications and the computer event relay. The reviewer's choice (a), the address in the event's producer, was not taken: it leaves the catch-up and the computers
+- CR-004 travels with it: `producers` of a Team target is removed
+- Intended behavior changed: No; REQ-005 and AC-004 say what REQ-004 already implied. Classification: unchanged, Medium / High
+- Next action: architecture review of this delta, then implementation

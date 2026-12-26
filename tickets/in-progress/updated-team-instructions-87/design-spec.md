@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (skill folders held by the old version's agents)
-- Approved requirements baseline: `requirements-doc.md`, SR-006: SR-003, approved by the user, 2026-12-26 (DEC-001, DEC-002), and DEC-006, DEC-007, UC-014 by the Solution Designer within his direction, user informed
+- Current solution revision ID: `SR-007` (an application can tell which member a run is, also after it left; answers CRR-002, CR-003)
+- Approved requirements baseline: `requirements-doc.md`, SR-007: SR-003, approved by the user, 2026-12-26 (DEC-001, DEC-002), and DEC-006 to DEC-008, UC-014 by the Solution Designer within his direction, user informed
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -24,7 +24,7 @@ Server paths are under `autobyteus-server-ts/src/`. `orch/` = `application-orche
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
-- Size rationale: about 17 server files and 3 web files, all inside existing owners; no new file, service or endpoint.
+- Size rationale: about 18 server files, 3 web files, 5 SDK files and 2 sample applications, all inside existing owners; no new file, service or endpoint.
 - Architectural risk: `High`
 - Risk rationale: installing now stops live agents; a stored record gets an optional field and is rewritten when members change; the member handle's start sequence loses a state.
 - Escalation trigger: any need for a new stored record, a change of an `@autobyteus/application-*` package, or a second way to stop an application.
@@ -46,6 +46,7 @@ Server paths are under `autobyteus-server-ts/src/`. `orch/` = `application-orche
 | `application-agent-streaming/services/application-agent-stream-runtime-source.ts` 52–78 | A whole-team connection drops the events of anyone who was no member when it connected | The producer comes from the event's own member (AR-002) | — |
 | `application-package-command-service.ts` `installStaged`, `reloadApplicationPackage` | A file or listed package is validated before the transition; a folder's Reload is not, and its rollback always throws | A broken file or listed package is refused with nothing stopped; Reload: Design Walk, UC-011 | — |
 | Readers of a binding's members and run lookups (searched) | Address → run: `application-agent-target-authorization-service.ts`, `application-agent-conversation-service.ts`, `postRunInputInternal`. Run → binding: `requireBindingForRun`, `resolveBoundMemberMemoryDir`, `listRunPublishedArtifacts`, `application-run-ownership-service.ts`, the lookup table (rebuilt from the binding records at each recovery), computers' owners through it. Run → name: `application-computers/application-computer-event-relay.ts:57`. Members → live events: the stream source, through `producers` | A removed member's run must stay the binding's, or its artifacts answer "is not bound", its ownership check throws and its computers lose their owner | — |
+| Applications that read the public binding (searched in SR-007) | Run → member: `applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts` (live event and catch-up), `applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts` (catch-up); `docs/custom-application-development.md` and `application-computers.ts:14` tell every developer to do it. Address → member: the backend SDK's target address | With current members only, the last work of a member that left is refused (IMP-17). The public binding must say who left | — |
 | `run-history/services/team-run-execution-tree-location-service.ts` `listInTree` | Locates former members too | A former member's artifacts are found | — |
 | `domain/application-run-binding-record-codec.ts` | Reads a record without the new field | No migration | — |
 | `agent-team-execution/services/team-flat-execution-callbacks.ts` | A new member of an application's run gets the application context like the others | Its application tools work | Proved by the built-server test |
@@ -53,13 +54,13 @@ Server paths are under `autobyteus-server-ts/src/`. `orch/` = `application-orche
 
 ## Intended Change
 
-An agent of a team reads the team's text whenever it starts. Installing over a running application first runs the existing Stop. When its program is off, its open conversations at rest are taken up again on the new version instead, and nothing else about it changes. An application's Team run follows its definition like any other, and the binding is told its members by the run's existing lifecycle report.
+An agent of a team reads the team's text whenever it starts. Installing over a running application first runs the existing Stop. When its program is off, its open conversations at rest are taken up again on the new version instead, and nothing else about it changes. An application's Team run follows its definition like any other, and the binding is told its members, and those that left, by the run's existing lifecycle report. An application reads both.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-006, UC-009 to UC-011, UC-014. Areas: the member handle and its context; the membership planner's scope rule; the team run's lifecycle report; the application's binding record and its readers; the package transition; the return of an application's open conversations after it; a page's whole-team connection; one question in the window; docs.
-- Derived consumers of the binding's members: `toPublicApplicationAgentBinding` (shows `members` only), the lookup table (members and former members), `__autobyteus_run_binding_members` (members), the readers in the evidence table. `application-computer-event-relay.ts` stays: a former member has no entry, and its computer's event says `displayName: null`, as the contract allows. The stream source and `interruptRun` read `producers`: the first changes, the second asks again on each call. Of `ObservedRunLifecycleEvent`: `ApplicationRunObserverService` only.
-- Deliberately left alone: **Remove** (FU-002); `reloadAndReenter`, which repairs one quarantined application; `followsOrgDefinition` (an application cannot start an Org); the Update, Reinstall and Reload buttons, which ask nothing today; the `@autobyteus/application-*` packages.
+- In scope: UC-001 to UC-006, UC-009 to UC-011, UC-014. Areas: the member handle and its context; the membership planner's scope rule; the team run's lifecycle report; the application's binding record and its readers; the package transition; the return of an application's open conversations after it; a page's whole-team connection; one question in the window; the public Team binding and the two sample applications that look up a run's member in it; docs.
+- Derived consumers of the binding's members: `toPublicApplicationAgentBinding` (members and former members), the lookup table (both), `__autobyteus_run_binding_members` (members), the readers in the evidence table, the server's and the applications'. Run → member goes through one function, `applicationMemberOfRun`: Brief Studio, Socratic Math Teacher, `application-computer-event-relay.ts` (a former member's computer event now carries its name). The stream source names the producer from the event. Of `ObservedRunLifecycleEvent`: `ApplicationRunObserverService` only.
+- Deliberately left alone: **Remove** (FU-002); `reloadAndReenter`, which repairs one quarantined application; `followsOrgDefinition` (an application cannot start an Org); the Update, Reinstall and Reload buttons, which ask nothing today; `ApplicationExecutionProducer` and the events, which keep their shape.
 - Follow-ups: FU-001, FU-002
 
 ## Terminology
@@ -103,6 +104,9 @@ An agent of a team reads the team's text whenever it starts. Installing over a r
 - Rejected (AR-001, the first version of this design): **an application with open conversations counts as running.** It would stop and mark an application he has not opened since AutoByteus started, unseen.
 - Rejected: **`shutDownIfIdle` as it is.** It tells the application that its conversations ended, and that event starts its program.
 - Rejected: **leaving open conversations alone.** After every start of AutoByteus, an application with one agent would answer its open conversations with the old text; that is the fault he reported.
+- Rejected (CR-003, first version): **the public binding says nothing of members that left.** An application then cannot place their last work.
+- Rejected (CR-003): **the artifact event's producer also carries the member address.** It repairs the live event only; the catch-up after a missed event, and a computer matched to its member, would still fail. It also changes a type that every agent event uses.
+- Rejected (CR-003): **the application remembers run and address itself**, a second copy of a fact in every application; **the application drops such work**, which loses what the user's agent made.
 - Rejected: **the binding's readers ask the team run's tree.** Each needs the run loaded or its file read; more code and a slower path for the same answer.
 - Intentional deferrals: Remove (FU-002)
 
@@ -114,13 +118,14 @@ An agent of a team reads the team's text whenever it starts. Installing over a r
 | Record / Message | Stored Where, Or Boundary | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- | --- | --- |
 | `ApplicationAgentBindingRecord` (existing) | Application's `platform.sqlite`, `__autobyteus_run_bindings.summary_json` | `runtime.members` (existing; `TEAM_RUN`) | The run's **current** members; until now, those at launch | Launch service, then the run observer | Address → run readers; public binding |
-| | | `runtime.formerMemberRunIds?: string[]` (new; `TEAM_RUN`) | Runs of members the definition removed: still this binding's runs. Absent: none | Run observer | `bindingRunIds` |
-| `ObservedRunLifecycleEvent` (existing) | In process | `phase: "MEMBERS"` (new) with `members: {memberAddress, agentRunId}[]` and `formerMemberRunIds: string[]` | The Team run's members now. Sent before `ATTACHED`, and after every membership change | `TeamRunService.observeTeamRunLifecycle` | Run observer |
+| | | `runtime.formerMembers?: ApplicationAgentTeamBindingMember[]` (new; `TEAM_RUN`; replaces `formerMemberRunIds` of SR-004, never released) | Members the definition removed, with the address each had: still this binding's runs. Absent: none | Run observer | `bindingRunIds`; public binding |
+| `ApplicationAgentTeamBinding` (existing, public) | Boundary to applications (backend and page) | `runtime.formerMembers?: ApplicationAgentTeamBindingMember[]` (new, optional) | The same. Not a target: `members` alone says whom one can write to. Absent also on an older AutoByteus | `toPublicApplicationAgentBinding` | `applicationMemberOfRun` |
+| `ObservedRunLifecycleEvent` (existing) | In process | `phase: "MEMBERS"` (new) with `members: {memberAddress, agentRunId}[]` and `formerMembers: {memberAddress, agentRunId}[]` | The Team run's members now, and those that left. Sent before `ATTACHED`, and after every membership change | `TeamRunService.observeTeamRunLifecycle` | Run observer |
 
 - The event becomes a union, so the two fields exist on `MEMBERS` and nowhere else.
-- A member's `displayName` is the last part of its address, by `getAgentTeamAddressBasename`. One function in `orch/domain/models.ts`, `bindingMember({memberAddress, agentRunId})`, makes the stored entry for the launch service and the observer (AR-004). The event carries no name.
+- A member's `displayName` is the last part of its address, by `getAgentTeamAddressBasename`. One function in `orch/domain/models.ts`, `bindingMember({memberAddress, agentRunId})`, makes every stored entry, current or former, for the launch service and the observer (AR-004). The event carries no name.
 - Identities: the binding ID and team run ID never change. A member is its address; a former member is its run ID, as its address may be taken by another.
-- Invariants: `members` and `formerMemberRunIds` name different runs (checked by the codec). `formerMemberRunIds` is written only when not empty. It is not in the public binding.
+- Invariants: `members` and `formerMembers` name different runs, and addresses are unique within `members` only: a former member's address may have a new holder, or another former one (checked by the codec). `formerMembers` is written and published only when not empty. No contract version changes: the field is optional.
 - Lifecycle: written when the run is observed and its members differ from the stored ones; a returning member moves back. Status is never touched by it.
 
 ```json
@@ -128,7 +133,7 @@ An agent of a team reads the team's text whenever it starts. Installing over a r
 { "runtime": { "subject": "TEAM_RUN", "teamRunId": "team_1", "definitionId": "…",
     "members": [ { "memberAddress": "/writer", "displayName": "writer", "agentRunId": "run_w" },
                  { "memberAddress": "/editor", "displayName": "editor", "agentRunId": "run_e" } ],
-    "formerMemberRunIds": [ "run_c" ] } }
+    "formerMembers": [ { "memberAddress": "/checker", "displayName": "checker", "agentRunId": "run_c" } ] } }
 ```
 
 ### Data Contract Validation
@@ -138,6 +143,7 @@ An agent of a team reads the team's text whenever it starts. Installing over a r
 | UC-002, UC-005 | Reopen: restored tree's members | Tree | Members, former runs, lookups, then ATTACHED | Yes |
 | UC-005 | The application writes to `/editor`, to `/checker` | `members` | — | Yes: reached; refused `INVALID_TARGET` |
 | UC-005 | It reads a file `/checker` published | `bindingRunIds`; tree for the folder | — | Yes |
+| UC-005 | `/writer` is replaced while it drafts; its draft is published at the end of its turn, live or found by the catch-up | `applicationMemberOfRun(binding, run)` → `/writer` | The application's own tables | Yes |
 | UC-009 | `/checker` returns | Tree (same run) | Back in `members`, out of the former runs | Yes |
 | UC-005 | The server restarts | Lookups rebuilt from `bindingRunIds` | — | Yes |
 | UC-008 | Unusable definition | Tree unchanged | Nothing | Yes |
@@ -262,7 +268,7 @@ ApplicationCatalogTransitionService (orch/services/; existing, modified)
 
 | Subject | Name | Natural? | Same Everywhere? | Drift Risk | Action |
 | --- | --- | --- | --- | --- | --- |
-| Removed member's runs | `formerMemberRunIds` | Yes | Yes (`formerMembers` in the tree) | Low | — |
+| Members that left | `formerMembers` | Yes | Yes (the tree, the event, the stored and the public binding) | Low | — |
 | Stop before an install | `stopBeforeReplacement` | Yes | Yes ("Replace" in the window and docs) | Low | — |
 
 ## Ownership Overlap Check (Mandatory)
@@ -272,6 +278,7 @@ ApplicationCatalogTransitionService (orch/services/; existing, modified)
 | 1 | The team's text | Definition service; `summaryCache`; the handle's context | One owner | Definition service | Both copies removed |
 | 1 | A run's members | Team run's tree; the binding | Separate owners | The tree decides; the binding is the application's stored view, read without the run. A change to what a member's binding entry shows touches the binding only | One writer, fed by the tree |
 | 1 | Runs of a binding | Three `collect…RunIds`, two inline checks | One owner | `bindingRunIds` | Copies removed |
+| 1 | Which member a run is | Two applications' own lookups; the computer event relay | One owner | `applicationMemberOfRun` beside the binding's type | The three call it |
 | 1 | "Running" | Feed's `STATE_OF`; a new check in run control | One owner | The feed's function, for the install and for the question | Run control calls it |
 | 1 | A member's `displayName` | Launch service; the observer (new) | One owner | `bindingMember` | The launch service's own line goes |
 | 2 | All above | — | Nothing new | — | — |
@@ -311,6 +318,7 @@ Collaborators are constructor arguments. Process-wide bindings added: `None`.
 | `ConfiguredAgentExecutionHandle` option `buildMemberExecutionContext(): Promise<MemberExecutionContext>` | One member | Its context now | — | Replaces `memberExecutionContext`; the name of the existing callback |
 | `ApplicationRunControlService.stopBeforeReplacement(applicationId): Promise<void>` | One application | Stops it if it runs, or rejects with Stop's `lastFailure` | Application ID | In the application's queue. It acts when `runningStateOf(status)` is set, or when the application is already marked stopped and still has an open binding (its last Stop did not finish: repeat it). Else nothing, no mark |
 | `ApplicationRunBindingContinuationService.takeUpOpenConversationsAgain(applicationId): Promise<void>` | One application's open bindings | DS-004; logs a failure per binding and never rejects | Application ID | ATTACHED and FAILED bindings; all are ended before the first is restored. The second pass reads each binding again in its queue and leaves one that is no longer ATTACHED or FAILED: the user may stop a run between the passes (AR-008) |
+| `applicationMemberOfRun(binding, agentRunId): ApplicationAgentTeamBindingMember \| null` | One run of a binding | Its member, current or former; `null` for a single agent's binding and an unknown run | Run ID | A pure function in `@autobyteus/application-sdk-contracts`, exported by the backend and the frontend SDK |
 | `runningStateOf(status)` | Engine status | The feed's state, or `null` | — | Today's `STATE_OF`. The window's question asks `runningApplicationsStore.stateOf(id) !== null`, the same list |
 
 ## Interface Boundary Check
@@ -353,7 +361,13 @@ Same as the target mapping below; no file is added.
 | `agent-team-execution/membership/team-membership-planner.ts` | Modify | Follows unless a copied placement; comment | The application condition | — |
 | `agent-team-execution/services/team-run-service.ts` | Modify | `MEMBERS` before `ATTACHED` and on the `MEMBERSHIP` event | Bindings | — |
 | `runtime-management/domain/observed-run-lifecycle-event.ts` | Modify | Union with `MEMBERS` | — | — |
-| `orch/domain/models.ts`, `orch/domain/application-run-binding-record-codec.ts` | Modify | The field, `bindingRunIds`; decode and check it | The field in the public binding | — |
+| `orch/domain/models.ts`, `orch/domain/application-run-binding-record-codec.ts` | Modify | The field, `bindingRunIds`; decode, check and publish it | `formerMemberRunIds` | `formerMembers` |
+| `autobyteus-application-sdk-contracts/src/application-agent-bindings.ts`, `index.ts`, `application-computers.ts` (comment) | Modify | The optional public field; `applicationMemberOfRun` | — | — |
+| `autobyteus-application-backend-sdk/src/index.ts`, `README.md`; `autobyteus-application-frontend-sdk/src/index.ts` | Modify | Export the function; say what the two lists are | — | — |
+| `applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts` | Modify | Finds the producer's member by the function, live and in the catch-up; the catch-up reads former members' runs first, then the current ones, so that a current member's file stays the one shown | Its own lookups over `members` | `applicationMemberOfRun` |
+| `applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts` | Modify | The same in its catch-up | Its own lookup | `applicationMemberOfRun` |
+| `application-computers/application-computer-event-relay.ts` | Modify | The producer's name by the function | Its own lookup | `applicationMemberOfRun` |
+| `application-platform/execution/application-execution-scope-contracts.ts`, `orch/services/application-agent-target-authorization-service.ts` | Modify | A Team target without `producers`; the single agent's `producer` stays (CR-004) | A list of members in the target | — |
 | `orch/services/application-run-observer-service.ts` | Modify | Stores the reported members | `collectBindingRunIds` | `bindingRunIds` |
 | `orch/services/application-run-binding-launch-service.ts`, `application-orchestration-recovery-service.ts` | Modify | — | Their copies | `bindingRunIds` |
 | `orch/services/application-run-ownership-service.ts`, `application-orchestration-host-service.ts` | Modify | "Is this run the binding's" by `bindingRunIds`; a bound run other than the binding's own is a member's, present or former, for its folder and artifacts | Checks over `members` for a run ID | `bindingRunIds` |
@@ -363,10 +377,10 @@ Same as the target mapping below; no file is added.
 | `orch/services/application-run-binding-continuation-service.ts` | Modify | `takeUpOpenConversationsAgain`; the halves it shares with `endAsIdle` and `reopenEnded` | — | — |
 | `orch/services/application-reentry-service.ts`, `application-platform/runtime/create-application-orchestration-services.ts` | Modify | Calls it for each application that returns | — | — |
 | `application-agent-streaming/services/application-agent-stream-runtime-source.ts` | Modify | Producer from the event's member | `resolveTeamAgentProducer` | `getAgentTeamAddressBasename` on `event.execution.memberAddress` |
-| `agent-team-execution/membership/*` (others), `application-package-command-service.ts`, `application-computer-event-relay.ts` | Keep | — | — | — |
+| `agent-team-execution/membership/*` (others), `application-package-command-service.ts` | Keep | — | — | — |
 | `autobyteus-web/components/applications/ApplicationInstallDialog.vue`, `localization/messages/{en,zh-CN}/applicationsPage.ts` | Modify | The sentence, while an application of that package is in the running list | A stop of its own | — |
 
-Docs, in the same change: `docs/design/collaboration_model.md` §2.1; `docs/modules/agent_team_execution.md` (Membership Follows The Definition, Restore And Persistence); `applications.md` (package lifecycle; Running, Stopping); `application_orchestration.md` (reentry, binding and lookup); `application_listing.md` (file replace, Update, Reinstall); `prompt_engineering.md` (when texts are read); all in `autobyteus-server-ts`; `GLOSSARY.md` (Follows its definition, Former member); `docs/design-cases.md` (Case 84, written with this design as Case 80; renumbered at the merge of the base); `docs/custom-application-development.md` (a binding's `members` are the current ones; an install stops the application).
+Docs, in the same change: `docs/design/collaboration_model.md` §2.1; `docs/modules/agent_team_execution.md` (Membership Follows The Definition, Restore And Persistence); `applications.md` (package lifecycle; Running, Stopping); `application_orchestration.md` (reentry, binding and lookup); `application_listing.md` (file replace, Update, Reinstall); `prompt_engineering.md` (when texts are read); all in `autobyteus-server-ts`; `GLOSSARY.md` (Follows its definition, Former member); `docs/design-cases.md` (Case 84, written with this design as Case 80; renumbered at the merge of the base); `docs/custom-application-development.md` (a binding's `members` are the current ones and `formerMembers` those that left; `applicationMemberOfRun` for a file's or a computer's run, instead of a search in `members`; an install stops the application).
 
 ## Folder Boundary Check
 
@@ -391,13 +405,16 @@ Docs, in the same change: `docs/design/collaboration_model.md` §2.1; `docs/modu
 | `tree.applicationBinding === null` in `followsTeamDefinition` | DEC-001 | — | Two unit tests state the old rule |
 | Three `collect…RunIds` | One rule | `bindingRunIds` | — |
 | `resolveTeamAgentProducer` | A member list that can be old | The event's member | — |
+| `producers` of a Team target, its construction and the fixtures' values | No reader since CR-002's fix (CR-004) | — | — |
+| `formerMemberRunIds` in the record, the event and the docs | Run IDs alone cannot say who it was | `formerMembers` | Never released: no reader for the old name |
+| Three lookups run → member over `members` | They miss those that left | `applicationMemberOfRun` | — |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
 | Candidate | Why Considered | Decision | Clean-Cut Replacement |
 | --- | --- | --- | --- |
-| A setting for applications that rely on fixed members | The old rule was documented | Rejected | One rule for every team; no application's code needs to change |
-| Keeping removed members in `members` | Their files stay readable | Rejected | `formerMemberRunIds`; an application would write to a member that is gone |
+| A setting for applications that rely on fixed members | The old rule was documented | Rejected | One rule for every team. An application that looks up a run's member uses `applicationMemberOfRun`; no other code changes |
+| Keeping removed members in `members` | Their files stay readable | Rejected | `formerMembers`, apart; an application would write to a member that is gone |
 
 ## Concrete Examples / Shape Guidance
 
@@ -454,7 +471,8 @@ The window's sentence, after the present text, only while running. English: "It 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
 | UC-001, UC-006, a member stopped alone | Pass | — |
-| UC-002, UC-005 | Fixed | A removed member's files, computers and ownership check would have failed: `formerMemberRunIds` |
+| UC-002, UC-005 | Fixed | A removed member's files, computers and ownership check would have failed: `formerMembers` |
+| UC-005: a member is replaced while it works, and publishes its file at the end of its turn | Fixed (CR-003) | The application could not tell whose file it was and refused it. Now `formerMembers` says it, live and in the catch-up |
 | UC-003, UC-004, Enter pressed during the install | Pass | Enter waits for the stop. If it then starts the old program, the transition stops it, and no agent can start (`REENTERING`). He has entered it, so it is no longer marked stopped |
 | UC-007 | Pass | The text is read at a start only |
 | UC-008 | Pass | The planner's refusal; the binding is not written |
@@ -474,6 +492,6 @@ The window's sentence, after the present text, only while running. English: "It 
 ## Guidance For Implementation
 
 - Reproduction to start from: `probes/updated-instructions.mjs` (run command in the investigation notes; the built `dist` in the worktree is from before the last merge: build again).
-- Tests: turn the probe into the built-server test beside `tests/e2e/applications/app-pages/application-run-control.e2e.test.ts` (AC-001 to AC-005); AC-002 also with AutoByteus restarted and the application not entered, for a single agent's conversation and a team's: new texts, still open, not marked, the program off, no `RUN_TERMINATED`; UC-014, running and off: a skill moved to another folder under two open conversations, and an agent renamed; a unit check that no run is restored before the last is ended; AC-004 also with a page connected to the whole team while the team is edited: the new member's answer arrives; integration for AC-006 and AC-007; codec, observer, planner, builder, handle, continuation and stream source units; component test of the question.
+- Tests: turn the probe into the built-server test beside `tests/e2e/applications/app-pages/application-run-control.e2e.test.ts` (AC-001 to AC-005); AC-002 also with AutoByteus restarted and the application not entered, for a single agent's conversation and a team's: new texts, still open, not marked, the program off, no `RUN_TERMINATED`; UC-014, running and off: a skill moved to another folder under two open conversations, and an agent renamed; a unit check that no run is restored before the last is ended; AC-004 also with a page connected to the whole team while the team is edited: the new member's answer arrives, and with Brief Studio's writer replaced while it drafts: its draft appears in the brief, live, and by the catch-up when the live delivery was missed; integration for AC-006 and AC-007; codec, observer, planner, builder, handle, continuation and stream source units; component test of the question.
 - `ApplicationExecutionScope` and the gateway pass the event through unchanged.
 - An implementation that needs more than this reports it instead of adding a mechanism: the user asked for the simplest first version.
