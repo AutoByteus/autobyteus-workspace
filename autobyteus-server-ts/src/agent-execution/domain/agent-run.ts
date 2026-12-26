@@ -1,4 +1,4 @@
-import type { AgentRunExecutionProfileKind } from "../runtime/agent-run-execution-profile.js";
+import type { AgentRunExecutionProfileKind } from "./agent-run-config.js";
 import type { AgentBackgroundTaskView } from './agent-background-task-view.js';
 import { runningBackgroundTaskCount } from './agent-background-task-count.js';
 import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";

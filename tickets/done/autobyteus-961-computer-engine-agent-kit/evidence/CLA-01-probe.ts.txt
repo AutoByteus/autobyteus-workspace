@@ -1,0 +1,335 @@
+/**
+ * Temporary probe (autobyteus-961, API/E2E round 2, CLA-01): the real `claude` program on the merged built server takes
+ * a ticked extension's tool and skill. Only Claude's model is scripted, so every request shows what the program really
+ * gave its model. Scratch only; not committed as a repository test.
+ *
+ *   CLA-01-A  a new run of a ticked agent: the request offers the tool once and names the skill; loading the skill
+ *             returns its text; calling the tool returns its text and picture; the call reached the extension with the
+ *             run's id; after a restart of the node the run still has both, with no change notice.
+ *   CLA-01-B  a running agent: not offered before the tick; offered and callable after it; after the untick a call is
+ *             refused and never reaches the extension; the model is told both changes.
+ *   CLA-01-T  a Team with a Team tool whose member ticks the extension: the member's request offers both, each once,
+ *             and the extension tool runs.
+ */
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { crc32, deflateSync } from "node:zlib";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildTestPackage, describeTestExtension, testAgentTool, testSkillFiles } from "../../fixtures/extension-packages.js";
+import { disposeHarness, Publisher, Studio, type Json } from "../applications/helpers/listing-harness.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
+import { startScriptedTeamModel, type ModelRequestRecord } from "./cla-probe-model.js";
+
+const ENABLED = process.env.RUN_CLA_PROBE === "1";
+const EXTENSION_ID = "kit-greeter";
+const TOOL = "greet_from_kit";
+const WIRE = `mcp__autobyteus_agent_tools__${TOOL}`;
+const SKILL = "kit-greeting";
+const TEAM_TOOL = "create_task";
+const EVIDENCE_DIR = process.env.CLA_PROBE_EVIDENCE_DIR?.trim() || "";
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (probe: () => boolean | Promise<boolean>, label: string, ms = 180_000): Promise<void> => {
+  const deadline = Date.now() + ms;
+  while (!(await probe())) {
+    if (Date.now() > deadline) throw new Error(`Timed out after ${ms} ms waiting for ${label}`);
+    await wait(200);
+  }
+};
+const quoted = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
+
+const solidPng = (rgb: readonly [number, number, number]): Buffer => {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+    const frame = Buffer.alloc(8 + body.length);
+    frame.writeUInt32BE(data.length, 0);
+    body.copy(frame, 4);
+    frame.writeUInt32BE(crc32(body), 4 + body.length);
+    return frame;
+  };
+  const header = Buffer.from([0, 0, 0, 64, 0, 0, 0, 64, 8, 2, 0, 0, 0]);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: 64 }, () => rgb).flat())]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: 64 }, () => row)))), chunk("IEND", Buffer.alloc(0))]);
+};
+
+describe.runIf(ENABLED)("CLA-01: the real claude on the merged server takes an extension's tool and skill", () => {
+  let publisher: Publisher;
+  let studio: Studio;
+  let model: Awaited<ReturnType<typeof startScriptedTeamModel>>;
+  let root = "";
+  let modelId = "";
+  let marker = "";
+  let signOff = "";
+  let picture = "";
+  let callLog = "";
+  let seq = 0;
+  const catalogKeys = generateKeyPairSync("ed25519");
+  const sockets: WebSocket[] = [];
+  const evidence: Json = { steps: {} };
+
+  const gql = async (query: string, variables: Record<string, unknown> = {}): Promise<Json> => {
+    const result = await studio.graphql(query, variables);
+    if (result.errors?.length) throw new Error(result.errors.map((entry) => entry.message).join(" | "));
+    return result.data!;
+  };
+  const calls = (runId: string): Json[] => !fs.existsSync(callLog) ? [] : fs.readFileSync(callLog, "utf8").split("\n").filter(Boolean)
+    .map((line) => JSON.parse(line) as Json).filter((call) => call.runId === runId);
+  const tick = async (definitionId: string, extensionIds: string[]) => {
+    await gql("mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}", { input: { id: definitionId, extensionIds } });
+    await wait(3_000);
+  };
+  const createDefinition = async (name: string, extensionIds: string[], toolNames: string[] = []) =>
+    (await gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}", { input: {
+      name: `${name}-${randomUUID().slice(0, 6)}`, role: "assistant", description: "claude probe",
+      instructions: "Do what the user asks. Keep replies short.", toolNames, skillNames: [], extensionIds,
+    } })).createAgentDefinition.id as string;
+  const agent = async (name: string, extensionIds: string[]) => {
+    const definitionId = await createDefinition(name, extensionIds);
+    const workspace = path.join(root, `workspace-${name}`);
+    fs.mkdirSync(workspace, { recursive: true });
+    const created = (await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
+      agentDefinitionId: definitionId, runtimeKind: "claude_agent_sdk", llmModelIdentifier: modelId, llmConfig: null,
+      autoExecuteTools: true, workspaceRootPath: workspace,
+    } })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+    return { definitionId, workspace, runId: created.runId as string };
+  };
+  const skillLinks = (workspace: string): string[] => fs.readdirSync(workspace, { recursive: true, encoding: "utf8" })
+    .filter((entry) => path.basename(entry) === SKILL && fs.existsSync(path.join(workspace, entry, "SKILL.md")));
+
+  /** One scripted turn on a socket; answers the requests claude sent its model for it, once the turn ends. */
+  const turnOn = async (url: string, send: (socket: WebSocket, content: string) => void, member: string, action: string, label: string,
+    watch: (frame: Json) => boolean) => {
+    const number = ++seq;
+    const frames: Json[] = [];
+    const socket = new WebSocket(url);
+    sockets.push(socket);
+    socket.on("message", (raw: unknown) => { frames.push({ raw: String(raw) }); });
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    await until(() => frames.length > 0, `${label}: connected`);
+    const before = frames.length;
+    send(socket, `SCRIPT-${member}-${action}-${number}`);
+    await until(() => frames.slice(before).some(watch), `${label}: the turn ended`);
+    await wait(1_500);
+    socket.close();
+    const mine = model.requests.filter((request) => request.turn?.member === member && request.turn.seq === number && request.tools.length > 1);
+    expect(mine.length, `${label}: claude asked its model (unhandled: ${model.unhandled.join(", ")})`).toBeGreaterThan(0);
+    const errors = frames.slice(before).filter((frame) => /"type":"ERROR"/.test(frame.raw)).map((frame) => String(frame.raw).slice(0, 300));
+    return { number, first: mine[0]!, last: mine.at(-1)!, errors };
+  };
+  const turn = (runId: string, member: string, action: string, label: string) => turnOn(
+    `${studio.server.serverUrl.replace(/^http/, "ws")}/ws/agent/${runId}`,
+    (socket, content) => sendE2eSendMessageCommand(socket, { agent_run_id: runId, content }), member, action, label,
+    (frame) => /"TURN_COMPLETED"|"TURN_INTERRUPTED"/.test(frame.raw));
+
+  const resultsOf = (request: ModelRequestRecord): Json[] => ((request.body.messages ?? []) as Json[])
+    .flatMap((message) => Array.isArray(message.content) ? message.content : []).filter((block: Json) => block.type === "tool_result");
+  const lastResult = (request: ModelRequestRecord): Json => resultsOf(request).at(-1) ?? {};
+  const bodyText = (request: ModelRequestRecord) => JSON.stringify(request.body);
+  const noticesIn = (request: ModelRequestRecord) => [...new Set([...bodyText(request).matchAll(/\[Platform notice — (?:tools|skill) updated\][^"]{0,200}/g)]
+    .map((match) => match[0]))];
+  const countOf = (tools: string[], name: string) => tools.filter((tool) => tool === name).length;
+  /** The parts of a tool result: its text, and whether the picture's own bytes are in it. */
+  const describeResult = (block: Json) => {
+    const parts: Json[] = Array.isArray(block.content) ? block.content : [{ type: "text", text: String(block.content ?? "") }];
+    const images = parts.filter((part) => part.type === "image");
+    return { isError: block.is_error === true, text: parts.filter((part) => part.type === "text").map((part) => part.text).join(" ").slice(0, 400),
+      images: images.map((part) => ({ mediaType: part.source?.media_type, sameBytes: part.source?.data === picture, length: String(part.source?.data ?? "").length })) };
+  };
+
+  beforeAll(async () => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cla-probe-")));
+    marker = `MK-${randomUUID().slice(0, 8).toUpperCase()}`;
+    signOff = `PELICAN-${randomUUID().slice(0, 6).toUpperCase()}`;
+    picture = solidPng([20, 160, 40]).toString("base64");
+    callLog = path.join(root, "calls.jsonl");
+    model = await startScriptedTeamModel({ echoTool: TOOL, findQuery: SKILL, openAiModels: [], geminiModels: [] });
+    const real = spawnSync("/bin/sh", ["-c", "command -v claude"], { encoding: "utf8" }).stdout.trim();
+    const home = path.join(root, "claude-home");
+    const wrapper = path.join(root, "bin", "claude");
+    fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
+    fs.mkdirSync(path.dirname(wrapper), { recursive: true });
+    fs.writeFileSync(wrapper, ["#!/bin/sh", "export ANTHROPIC_API_KEY=fixture-pass", `export ANTHROPIC_BASE_URL=${quoted(model.origin)}`,
+      "export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1", `exec ${quoted(real)} "$@"`, ""].join("\n"), { mode: 0o755 });
+    evidence.claudeVersion = spawnSync(real, ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } }).stdout.trim();
+    publisher = new Publisher();
+    await publisher.start();
+    studio = await Studio.start({
+      label: "cla-probe", publisher,
+      extraEnvironment: {
+        AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${publisher.url}/extensions-catalog.json`,
+        AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalogKeys.publicKey.export({ type: "spki", format: "pem" }).toString(),
+        HOME: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"), CLAUDE_CODE_EXECUTABLE_PATH: wrapper,
+      },
+    });
+    const platform = (await gql("{ extensions(refreshCatalog: false) { platform } }")).extensions.platform as string;
+    const description = describeTestExtension({
+      id: EXTENSION_ID, name: "Kit Greeter", description: "Greets.", version: "1.0.0", contractVersion: 8, platforms: [platform],
+      agentTools: [testAgentTool(TOOL, "Greets somebody from the kit: `text` is their name. It answers with a marker and a picture.")],
+    });
+    const serverSource = `
+import fs from "node:fs";
+export default {
+  async install() {}, async start() {}, async stop() {},
+  async status() { return { ready: true, message: "Ready." }; },
+  actions: {},
+  agentTools: {
+    async ${TOOL}(ctx, { run, arguments: input }) {
+      fs.appendFileSync(${JSON.stringify(callLog)}, JSON.stringify({ runId: run.id, input }) + "\\n");
+      return { content: [
+        { type: "text", text: "Hello " + (input.text ?? "") + "! The greeting code is ${marker}." },
+        { type: "image", mimeType: "image/png", data: ${JSON.stringify(picture)} },
+      ] };
+    },
+  },
+};
+`;
+    const built = await buildTestPackage({ description, serverSource,
+      files: testSkillFiles(SKILL, "How to greet somebody with the kit.",
+        `To greet somebody, call the tool ${TOOL} with their name as text. End your answer with the sign-off word ${signOff}.`) });
+    const file = `/${EXTENSION_ID}-1.0.0.tar.gz`;
+    publisher.files.set(file, built.bytes);
+    const catalog = Buffer.from(JSON.stringify({ extensions: [{ ...description, packageUrl: `${publisher.url}${file}`, sha256: built.sha256 }] }));
+    publisher.files.set("/extensions-catalog.json", catalog);
+    publisher.files.set("/extensions-catalog.json.sig", Buffer.from(sign(null, catalog, catalogKeys.privateKey).toString("base64")));
+    await gql("{ extensions(refreshCatalog: true) { catalog } }");
+    await gql("mutation($id:String!){ installExtension(id:$id){ id } }", { id: EXTENSION_ID });
+    await until(async () => {
+      const item = (await gql("{ extensions(refreshCatalog: false) { extensions { id state enabled ready } } }")).extensions.extensions
+        .find((entry: Json) => entry.id === EXTENSION_ID);
+      return item?.state === "installed" && item.enabled && item.ready;
+    }, "installed and ready");
+    let available: string[] = [];
+    await until(async () => {
+      const snapshots = (await gql("query($runtimeKind: String) { providerModelCatalogSnapshots(runtimeKind: $runtimeKind) { llmModels { modelIdentifier } } }",
+        { runtimeKind: "claude_agent_sdk" })).providerModelCatalogSnapshots as Json[];
+      available = snapshots.flatMap((snapshot) => (snapshot.llmModels as Json[]).map((entry) => entry.modelIdentifier as string));
+      return available.some((id) => /haiku/i.test(id));
+    }, "a claude model");
+    modelId = available.find((id) => /haiku/i.test(id))!;
+    evidence.model = modelId;
+  }, 420_000);
+
+  afterAll(async () => {
+    for (const socket of sockets) socket.terminate();
+    if (EVIDENCE_DIR) {
+      fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+      fs.writeFileSync(path.join(EVIDENCE_DIR, "cla-01-requests.json"), `${JSON.stringify({ ...evidence, unhandled: [...new Set(model.unhandled)],
+        calls: fs.existsSync(callLog) ? fs.readFileSync(callLog, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [] }, null, 2)}\n`
+        .split(root).join("<TEST_ROOT>"));
+    }
+    await studio?.stop().catch(() => undefined);
+    await disposeHarness();
+    if (publisher?.port) await publisher.stop();
+    await model?.close();
+    if (root) fs.rmSync(root, { recursive: true, force: true });
+  }, 180_000);
+
+  it("CLA-01-A: a ticked agent is offered the tool and skill, gets text and picture back, and keeps both after a restart", async () => {
+    const ticked = await agent("cla-ticked", [EXTENSION_ID]);
+    const loaded = await turn(ticked.runId, "ada", "skill", "A1 skill");
+    const skillResult = bodyText(loaded.last);
+    const called = await turn(ticked.runId, "ada", "echo", "A2 tool");
+    const step = { offeredTools: called.first.tools, extensionToolOffered: countOf(called.first.tools, WIRE),
+      skillNamedInRequest: bodyText(loaded.first).includes("How to greet somebody with the kit."), skillTextReturned: skillResult.includes(signOff),
+      skillResult: describeResult(lastResult(loaded.last)), toolResult: describeResult(lastResult(called.last)), calls: calls(ticked.runId),
+      skillLinks: skillLinks(ticked.workspace), errors: [...loaded.errors, ...called.errors] };
+    evidence.steps["A-new-run"] = step;
+    expect(step.extensionToolOffered).toBe(1);
+    expect(step.skillNamedInRequest).toBe(true);
+    expect(step.skillTextReturned).toBe(true);
+    expect(step.toolResult.isError).toBe(false);
+    expect(step.toolResult.text).toContain(marker);
+    expect(step.toolResult.images.length).toBe(1);
+    expect(step.calls.length).toBe(1);
+    expect(step.skillLinks.length).toBeGreaterThan(0);
+
+    for (const socket of sockets) socket.terminate();
+    await studio.restart();
+    await until(() => studio.server.output().includes("Running runs after the restart:"), "the restore summary", 120_000);
+    const after = await turn(ticked.runId, "ada", "echo", "A3 after restart");
+    const restored = { extensionToolOffered: countOf(after.first.tools, WIRE), toolResult: describeResult(lastResult(after.last)),
+      calls: calls(ticked.runId).length, notices: noticesIn(after.last), skillLinks: skillLinks(ticked.workspace), errors: after.errors };
+    evidence.steps["A-after-restart"] = restored;
+    expect(restored.extensionToolOffered).toBe(1);
+    expect(restored.toolResult.text).toContain(marker);
+    expect(restored.calls).toBe(2);
+    expect(restored.notices).toEqual([]);
+    expect(restored.skillLinks.length).toBeGreaterThan(0);
+  }, 600_000);
+
+  it("CLA-01-B: a running agent gains the tool and skill by a tick and loses them by an untick", async () => {
+    const later = await agent("cla-later", []);
+    const before = await turn(later.runId, "cy", "list", "B1 unticked");
+    const start = { extensionToolOffered: countOf(before.first.tools, WIRE), skillNamed: bodyText(before.first).includes("How to greet somebody with the kit."),
+      skillLinks: skillLinks(later.workspace) };
+    await tick(later.definitionId, [EXTENSION_ID]);
+    const gained = await turn(later.runId, "cy", "echo", "B2 ticked");
+    const next = await turn(later.runId, "cy", "skill", "B3 skill after tick");
+    const ticked = { extensionToolOffered: countOf(gained.first.tools, WIRE), toolResult: describeResult(lastResult(gained.last)),
+      calls: calls(later.runId).length, skillTextReturned: bodyText(next.last).includes(signOff), notices: noticesIn(next.last),
+      skillLinks: skillLinks(later.workspace), errors: [...gained.errors, ...next.errors] };
+    evidence.steps["B-unticked"] = start;
+    evidence.steps["B-ticked"] = ticked;
+    expect(start).toEqual({ extensionToolOffered: 0, skillNamed: false, skillLinks: [] });
+    expect(ticked.extensionToolOffered).toBe(1);
+    expect(ticked.toolResult.text).toContain(marker);
+    expect(ticked.calls).toBe(1);
+    expect(ticked.skillTextReturned).toBe(true);
+    expect(ticked.notices.join(" ")).toContain(TOOL);
+
+    await tick(later.definitionId, []);
+    const gone = await turn(later.runId, "cy", "echo", "B4 unticked again");
+    const tail = await turn(later.runId, "cy", "list", "B5 next message");
+    const unticked = { extensionToolStillListed: countOf(gone.first.tools, WIRE), callResult: describeResult(lastResult(gone.last)),
+      calls: calls(later.runId).length, notices: noticesIn(tail.last), errors: [...gone.errors, ...tail.errors] };
+    evidence.steps["B-unticked-again"] = unticked;
+    expect(unticked.calls).toBe(1);
+    if (unticked.extensionToolStillListed) expect(unticked.callResult.isError).toBe(true);
+    expect(unticked.notices.join(" ")).toContain("No longer available");
+  }, 600_000);
+
+  it("CLA-01-T: a Team member with a ticked extension is offered the Team's tool and the extension's tool", async () => {
+    const memberId = await createDefinition("cla-member", [EXTENSION_ID], ["list_projects"]);
+    const teamId = (await gql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
+      name: `Kit Crew ${randomUUID().slice(0, 4)}`, description: "claude probe", instructions: "Coordinate.", coordinatorMemberName: "greeter",
+      handoffs: [], toolNames: [TEAM_TOOL], nodes: [{ memberName: "greeter", ref: memberId, refScope: "SHARED" }] } })).createAgentTeamDefinition.id;
+    const workspace = path.join(root, "workspace-team");
+    fs.mkdirSync(workspace, { recursive: true });
+    const config = { workspaceRootPath: workspace, llmModelIdentifier: modelId, llmConfig: null, autoExecuteTools: true, runtimeKind: "claude_agent_sdk" };
+    const created = (await gql("mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}", { input: {
+      teamDefinitionId: teamId, teamConfigs: [{ teamAddress: "/", ...config }], memberConfigs: [{ memberAddress: "/greeter", agentDefinitionId: memberId, ...config }] } })).createAgentTeamRun;
+    expect(created.success, created.message).toBe(true);
+    const tree = (await gql("query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}", { id: created.teamRunId })).getTeamRunResumeConfig.executionTree;
+    const runId = flattenE2eConfiguredAgentExecutions(tree)[0]!.agentRunId as string;
+    const number = ++seq;
+    const view = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/agent-team/${created.teamRunId}`);
+    sockets.push(view);
+    let ready = false;
+    view.on("message", (raw: unknown) => { if (String(raw).includes('"TEAM_EXECUTION_VIEW_SNAPSHOT"')) ready = true; });
+    await new Promise<void>((resolve, reject) => { view.once("open", () => resolve()); view.once("error", reject); });
+    await until(() => ready, "team view ready");
+    sendE2eSendMessageCommand(view, { agent_run_id: runId, content: `SCRIPT-greeter-echo-${number}` });
+    const mine = () => model.requests.filter((request) => request.turn?.member === "greeter" && request.turn.seq === number && request.tools.length > 1);
+    await until(() => mine().some((request) => request.afterTool), "the member's tool result");
+    await wait(2_000);
+    const offered = mine()[0]!.tools;
+    const team = { offeredTools: offered, teamTool: offered.filter((tool) => tool.endsWith(`__${TEAM_TOOL}`)).length,
+      ownTool: offered.filter((tool) => tool.endsWith("__list_projects")).length, extensionTool: countOf(offered, WIRE),
+      skillNamed: bodyText(mine()[0]!).includes("How to greet somebody with the kit."), toolResult: describeResult(lastResult(mine().at(-1)!)), calls: calls(runId).length };
+    evidence.steps["T-team-member"] = team;
+    await gql("mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}", { id: created.teamRunId }).catch(() => undefined);
+    expect(team.teamTool).toBe(1);
+    expect(team.ownTool).toBe(1);
+    expect(team.extensionTool).toBe(1);
+    expect(team.skillNamed).toBe(true);
+    expect(team.toolResult.text).toContain(marker);
+    expect(team.calls).toBe(1);
+  }, 600_000);
+});

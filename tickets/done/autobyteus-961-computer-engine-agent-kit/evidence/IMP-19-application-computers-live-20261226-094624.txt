@@ -1,0 +1,21 @@
+# check: IMP-19
+# command: env -i ... RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_DOCKER_HOST=<test engine> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<its docker> COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine caffeinate -i pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/computers/application-computers-live.e2e.test.ts --no-watch
+# commit: server d3ad6cc557 (APFS clone, built), extensions fa44233
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T09:52:52+0100
+
+==== excerpt of logs/app-computers-094624.log
+ ✓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests) 385819ms
+     ✓ CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing  7281ms
+     ✓ CFA-02: the page's stream shows the screen; View drops keys (no use), Control types (use); another app, an unknown computer and a wrong token are refused  68256ms
+     ✓ CFA-03: a fifth desktop stream on the node closes 4429  6116ms
+     ✓ CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent  857ms
+     ✓ CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008)  9522ms
+     ✓ CFA-06: Stop removes the app's ready computer (held until Enter); Stop while create_computer starts removes it with no event  67347ms
+     ✓ CFA-11: the backend deletes its binding whose agent has a ready computer; the computer goes at once, with no event (AC-012)  9095ms
+     ✓ CFA-07: an unused computer is removed by the idle sweep and the app hears idle  188281ms
+     ✓ CFA-08: after a node restart the app hears node_restarted; the engine's next start removes the container  15862ms
+     ✓ CFA-09: removing the application's package removes its computer; the other application is untouched  5137ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  386.60s (transform 194ms, setup 203ms, import 70ms, tests 385.82s, environment 0ms)

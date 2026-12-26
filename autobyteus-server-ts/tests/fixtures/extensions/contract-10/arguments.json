@@ -1,0 +1,38 @@
+{
+  "create_computer": {
+    "accepted": [
+      { "why": "nothing", "arguments": {} },
+      { "why": "a name and shared folders", "arguments": { "name": "Research", "sharedFolders": [{ "name": "autobyteus-shared" }, { "name": "tax", "path": "/shared/listed/tax" }] } },
+      { "why": "with AutoByteus", "arguments": { "autobyteus": { "agentPackages": ["/packages/example"] } } }
+    ],
+    "refused": [
+      { "why": "a name that is not text", "arguments": { "name": 3 } },
+      { "why": "shared folders that are not a list", "arguments": { "sharedFolders": "autobyteus-shared" } },
+      { "why": "a shared folder without a name", "arguments": { "sharedFolders": [{ "path": "/shared/listed/tax" }] } },
+      { "why": "AutoByteus without agent packages", "arguments": { "autobyteus": {} } }
+    ]
+  },
+  "run_in_computer": {
+    "accepted": [
+      { "why": "a command by ID", "arguments": { "computerId": "cmp_0123456789", "argv": ["ls"] } },
+      { "why": "a command by name with a time limit", "arguments": { "computerName": "Research", "argv": ["ls"], "timeoutSeconds": 30 } }
+    ],
+    "refused": [
+      { "why": "no command", "arguments": { "computerId": "cmp_0123456789" } },
+      { "why": "a command that is not a list", "arguments": { "computerId": "cmp_0123456789", "argv": "ls" } },
+      { "why": "a time limit that is not a whole number", "arguments": { "computerId": "cmp_0123456789", "argv": ["ls"], "timeoutSeconds": 1.5 } }
+    ]
+  },
+  "stop_computer": {
+    "accepted": [{ "why": "by name", "arguments": { "computerName": "Research" } }],
+    "refused": [{ "why": "an ID that is not text", "arguments": { "computerId": 7 } }]
+  },
+  "destroy_computer": {
+    "accepted": [{ "why": "by ID", "arguments": { "computerId": "cmp_0123456789" } }],
+    "refused": [{ "why": "no ID", "arguments": {} }]
+  },
+  "list_computers": {
+    "accepted": [{ "why": "nothing", "arguments": {} }],
+    "refused": []
+  }
+}

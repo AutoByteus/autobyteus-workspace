@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-961-01 | Solution Designer, `requirements-doc.md` DEC-005 | Until a stable AutoByteus supports contract version 10, the public skill `autobyteus-computers` (autobyteus-skills) and the old names in Agent Package Creator's `toolNames` and `skillNames` (autobyteus-agents) stay for users of the stable version | `git show origin/main:agents/agent-package-creator/agent-config.json`; v1.5.20 supports contract versions 1 to 4 | Removing them now takes the skill and the tools from users of the stable version | No | With the first stable release that supports contract version 10: delete `autobyteus-computers` and its README section from autobyteus-skills, and the computer tools and that skill from Agent Package Creator's `toolNames` and `skillNames` (its `extensionIds` stays) | |

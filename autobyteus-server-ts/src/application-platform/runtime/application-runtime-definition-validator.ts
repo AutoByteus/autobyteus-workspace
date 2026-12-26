@@ -107,7 +107,7 @@ export class ApplicationRuntimeDefinitionValidator {
   ): void {
     this.validateToolNames(applicationId, definition.toolNames, label, diagnostics);
     const resolvedSkills = new Map(
-      this.dependencies.skillService.resolveConfiguredSkillsForAgent(definition)
+      this.dependencies.skillService.resolveConfiguredSkillsForAgent(definition, "application")
         .map((skill) => [skill.name, skill]),
     );
     for (const skillName of definition.skillNames) {

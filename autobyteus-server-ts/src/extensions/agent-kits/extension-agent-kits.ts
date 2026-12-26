@@ -5,7 +5,7 @@
  * another, so another extension's swap in progress is never seen as a removal.
  */
 import type { DeclaredAgentToolSnapshot } from "../../declared-agent-tools/declared-agent-tool.js";
-import type { ExtensionAgentKit } from "../domain/extension-agent-kit.js";
+import type { AgentKitRunKind, ExtensionAgentKit } from "../domain/extension-agent-kit.js";
 import { errorMessage } from "../domain/extension-error.js";
 import type { ExtensionManager } from "../services/extension-manager.js";
 
@@ -19,13 +19,15 @@ export type ExtensionAgentKitChange = Readonly<{ extensionId: string; skillFolde
 /** What the rest of the node asks: the tools and skills of ticked extensions, and word of a change. */
 export type ExtensionAgentKitSource = Readonly<{
   /**
-   * The tools of the ticked extensions, in the order ticked, without those whose name is in `taken` (the agent's own
-   * tools) or given by an extension ticked earlier.
+   * The tools a run of this kind gets from the ticked extensions, in the order ticked, without those whose name is in
+   * `taken` (the agent's own tools) or given by an extension ticked earlier.
    */
-  toolsFor(extensionIds: readonly string[], taken: ReadonlySet<string>): readonly ExtensionKitTool[];
-  skillFoldersFor(extensionIds: readonly string[]): readonly ExtensionSkillFolder[];
+  toolsFor(extensionIds: readonly string[], taken: ReadonlySet<string>, run: AgentKitRunKind): readonly ExtensionKitTool[];
+  skillFoldersFor(extensionIds: readonly string[], run: AgentKitRunKind): readonly ExtensionSkillFolder[];
   /** The tool as the extension declares it now; `null` when it gives none of that name. */
   tool(extensionId: string, name: string): DeclaredAgentToolSnapshot | null;
+  /** Whether an application's run gets this extension's tools and skills; `false` when it gives nothing now. */
+  servesApplications(extensionId: string): boolean;
   subscribe(listener: (change: ExtensionAgentKitChange) => void): () => void;
 }>;
 
@@ -34,6 +36,7 @@ export const NO_EXTENSION_AGENT_KITS: ExtensionAgentKitSource = Object.freeze({
   toolsFor: () => [],
   skillFoldersFor: () => [],
   tool: () => null,
+  servesApplications: () => false,
   subscribe: () => () => undefined,
 });
 
@@ -66,12 +69,11 @@ export class ExtensionAgentKits implements ExtensionAgentKitSource {
     });
   }
 
-  toolsFor(extensionIds: readonly string[], taken: ReadonlySet<string>): readonly ExtensionKitTool[] {
-    const kits = this.loaded();
+  toolsFor(extensionIds: readonly string[], taken: ReadonlySet<string>, run: AgentKitRunKind): readonly ExtensionKitTool[] {
     const givenBy = new Map<string, string>();
     const tools: ExtensionKitTool[] = [];
-    for (const extensionId of new Set(extensionIds)) {
-      for (const tool of kits.get(extensionId)?.tools ?? []) {
+    for (const { extensionId, kit } of this.kitsFor(extensionIds, run)) {
+      for (const tool of kit.tools) {
         const { name } = tool.declaration;
         const holder = taken.has(name) ? "a tool of the agent's own" : givenBy.get(name);
         if (holder) {
@@ -85,14 +87,17 @@ export class ExtensionAgentKits implements ExtensionAgentKitSource {
     return tools;
   }
 
-  skillFoldersFor(extensionIds: readonly string[]): readonly ExtensionSkillFolder[] {
-    const kits = this.loaded();
-    return [...new Set(extensionIds)].flatMap((extensionId) =>
-      (kits.get(extensionId)?.skillFolders ?? []).map((folder) => ({ extensionId, name: folder.name, path: folder.path })));
+  skillFoldersFor(extensionIds: readonly string[], run: AgentKitRunKind): readonly ExtensionSkillFolder[] {
+    return this.kitsFor(extensionIds, run).flatMap(({ extensionId, kit }) =>
+      kit.skillFolders.map((folder) => ({ extensionId, name: folder.name, path: folder.path })));
   }
 
   tool(extensionId: string, name: string): DeclaredAgentToolSnapshot | null {
     return this.loaded().get(extensionId)?.tools.find((tool) => tool.declaration.name === name) ?? null;
+  }
+
+  servesApplications(extensionId: string): boolean {
+    return this.loaded().get(extensionId)?.servesApplications === true;
   }
 
   subscribe(listener: (change: ExtensionAgentKitChange) => void): () => void {
@@ -124,6 +129,15 @@ export class ExtensionAgentKits implements ExtensionAgentKitSource {
         console.warn(`EXTENSION_AGENT_KIT_LISTENER_FAILED: ${id}: ${errorMessage(error)}`);
       }
     }
+  }
+
+  /** The ticked extensions' kits a run of this kind gets, in the order ticked, each once. */
+  private kitsFor(extensionIds: readonly string[], run: AgentKitRunKind): { extensionId: string; kit: ExtensionAgentKit }[] {
+    const kits = this.loaded();
+    return [...new Set(extensionIds)].flatMap((extensionId) => {
+      const kit = kits.get(extensionId);
+      return kit && (run === "general" || kit.servesApplications) ? [{ extensionId, kit }] : [];
+    });
   }
 
   private inTurn(read: () => Promise<void>): Promise<void> {

@@ -119,7 +119,7 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
   it("builds regular ALL_INSTALLED bindings from enabled records, including skills bundled in another agent's folder", () => {
     service.disableSkill("team-handbook");
 
-    const bindings = service.resolveConfiguredSkillBindingsForAgent(dailyAssistant());
+    const bindings = service.resolveConfiguredSkillBindingsForAgent(dailyAssistant(), "general");
     const resolved = bindings.map((binding) => {
       if (binding.kind !== "resolved") throw new Error("expected resolved binding");
       return [binding.skill.name, binding.skill.rootPath] as const;
@@ -131,17 +131,17 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
       ["paper-digest", path.resolve(layout.agentPrivateSkill)],
       ["wireframe", path.resolve(layout.teamAgentPrivateSkill)],
     ]);
-    expect(service.hasEffectiveSkills(dailyAssistant())).toBe(true);
+    expect(service.hasEffectiveSkills(dailyAssistant(), "general")).toBe(true);
   });
 
   it("leaves CONFIGURED resolution unchanged", () => {
     const configured = dailyAssistant({ skillScope: "CONFIGURED", skillNames: ["global-writer"] });
-    const bindings = service.resolveConfiguredSkillBindingsForAgent(configured);
+    const bindings = service.resolveConfiguredSkillBindingsForAgent(configured, "general");
 
     expect(bindings.map((binding) => binding.kind === "resolved" ? binding.skill.name : binding.name))
       .toEqual(["global-writer"]);
-    expect(service.hasEffectiveSkills(dailyAssistant({ skillScope: "CONFIGURED" }))).toBe(false);
-    expect(service.hasEffectiveSkills(configured)).toBe(true);
+    expect(service.hasEffectiveSkills(dailyAssistant({ skillScope: "CONFIGURED" }), "general")).toBe(false);
+    expect(service.hasEffectiveSkills(configured, "general")).toBe(true);
   });
 
   it("resolves the normalized skill scope that runtimes map to a request strength (D-15)", () => {
@@ -154,20 +154,20 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
   it("reports no effective skills when every installed skill is disabled", () => {
     for (const record of service.listInstalledSkillRecords()) service.disableSkill(record.skill.name);
 
-    expect(service.hasEffectiveSkills(dailyAssistant())).toBe(false);
-    expect(service.resolveConfiguredSkillBindingsForAgent(dailyAssistant())).toEqual([]);
+    expect(service.hasEffectiveSkills(dailyAssistant(), "general")).toBe(false);
+    expect(service.resolveConfiguredSkillBindingsForAgent(dailyAssistant(), "general")).toEqual([]);
   });
 
   describe("runtime paths", () => {
     it("AutoByteus: effective skills resolve to the bundled skill's real root path", () => {
-      const paths = service.resolveConfiguredSkillsForAgent(dailyAssistant()).map((skill) => skill.rootPath);
+      const paths = service.resolveConfiguredSkillsForAgent(dailyAssistant(), "general").map((skill) => skill.rootPath);
       expect(paths).toContain(path.resolve(layout.agentPrivateSkill));
       expect(paths).toContain(path.resolve(layout.teamAgentPrivateSkill));
     });
 
     it("Codex / Claude / ACP: the shared workspace materializer exposes the bundled skill", async () => {
       const workspace = await fsp.mkdtemp(path.join(tempRoot, "workspace-"));
-      const bindings = service.resolveConfiguredSkillBindingsForAgent(dailyAssistant());
+      const bindings = service.resolveConfiguredSkillBindingsForAgent(dailyAssistant(), "general");
       const materializer = new WorkspaceSkillMaterializer({
         runtimeLabel: "Test",
         workspaceSkillsRootSegments: [".test", "skills"],
@@ -199,7 +199,7 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
         workspacePath: workspace,
         identity: "Identity",
         workspaceCollisionPolicy: "prefer_workspace",
-        configuredSkillBindings: service.resolveConfiguredSkillBindingsForAgent(dailyAssistant()),
+        configuredSkillBindings: service.resolveConfiguredSkillBindingsForAgent(dailyAssistant(), "general"),
         mcpDescriptor: stubAgentToolMcpDescriptor("agy-all-installed"),
       }).finally(() => homedir.mockRestore());
 

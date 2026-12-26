@@ -1,0 +1,14 @@
+# check: IMP-34
+# command: RUN_AGY_FAILURE_E2E=1 application-team-tools and team-tools-in-runs E2E (agy failure fixture)
+# commit: bef6cb0365 (merge of 3fb004b0a4 onto 474f4fbf20, which merged 611f31392b)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T19:40:24+0100
+
+==== excerpt of merge-e2e-team-tools-192120.log
+19:39  up 1 day,  1:23, 8 users, load averages: 27.35 30.06 42.21
+ ✓ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests) 20067ms
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 7077ms
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Duration  28.18s (transform 265ms, setup 226ms, import 318ms, tests 27.14s, environment 0ms)
+19:40  up 1 day,  1:23, 8 users, load averages: 18.80 27.73 40.95

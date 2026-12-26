@@ -1,0 +1,204 @@
+/**
+ * TEMPORARY (autobyteus-961 implementation check, never committed): the engine update a user gets, on this AutoByteus,
+ * from the released Computer Engine 1.0.0 to 2.0.0.
+ * UPD-01 (AC-008): engine 1.0.0 on the new node: routes of the Computers tab and Shared folders answer, an agent with the
+ *   tick has no computer tools, and the card offers 2.0.0.
+ * UPD-02 (AC-007, engine half): a kept computer with a file and a browser login is in the list with the same name and
+ *   folders after the Update, starts, and has the file and the login.
+ * UPD-03 (AC-001 untick, real package): the ticked agent then has the tools and reads the file by name; after untick its
+ *   next turn has none of them.
+ */
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
+import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
+
+const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
+const RELEASED = process.env.ZZ_RELEASED_PACKAGE?.trim() ?? "";
+const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
+const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
+const TOOLS = ["create_computer", "run_in_computer", "stop_computer", "destroy_computer", "list_computers"];
+const DESKTOP_USER = "vncuser";
+const evidence = evidenceWriter(EVIDENCE_DIR);
+
+describe.skipIf(!GATE)("engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961)", () => {
+  const catalog = new TestExtensionCatalog();
+  let node: EngineTestNode;
+  let definitionId = "";
+  let site: http.Server | null = null;
+  let sitePort = 0;
+  const checks: boolean[] = [];
+  let research = "";
+
+  const docker = (...args: string[]) => engineOf(node, EVIDENCE_DIR).docker(...args);
+  const limactl = (...args: string[]) => engineOf(node, EVIDENCE_DIR).limactl(...args);
+  const rest = (method: string, route: string, body?: Json) => node.rest(method, route, body);
+  const list = async (): Promise<Json[]> => {
+    const listed = await rest("GET", "/computers");
+    expect(listed.status, JSON.stringify(listed.body)).toBe(200);
+    return listed.body.computers;
+  };
+  const item = async (id: string) => (await list()).find((entry) => entry.computerId === id) ?? null;
+  const keptReady = async (label: string) => {
+    let failed: string | null = null;
+    await until(async () => {
+      const entry = await item(research);
+      if (entry?.note?.code === "startFailed") failed = String(entry.note.message);
+      return failed !== null || entry?.state === "ready";
+    }, label, 900_000, 500);
+    if (failed) throw new Error(`${label}: ${failed}`);
+  };
+  const openTab = (url: string) => docker("exec", `autobyteus-${research}`, "curl", "-s", "-m", "10", "-X", "PUT", `http://127.0.0.1:9222/json/new?${url}`);
+  const loggedIn = async (): Promise<boolean> => {
+    const before = checks.length;
+    await openTab(`http://host.docker.internal:${sitePort}/check`);
+    await until(() => checks.length > before, "the computer's browser asks the test site", 60_000, 500);
+    return checks.at(-1)!;
+  };
+  const inside = async (script: string) => (await docker("exec", "-u", DESKTOP_USER, `autobyteus-${research}`, "sh", "-c", script)).stdout;
+  const identity = async () => {
+    const image = (await docker("inspect", `autobyteus-${research}`, "--format", "{{.Image}}")).stdout.trim();
+    const id = (await docker("inspect", `autobyteus-${research}`, "--format", "{{.Id}}")).stdout.trim();
+    return { image, id };
+  };
+  const view = (entry: Json | null) => entry && { name: entry.owner?.name, ownerKind: entry.owner?.kind, kind: entry.kind, folders: entry.folders, state: entry.state };
+  const toolAnswers = async () => {
+    const answers: Record<string, string> = {};
+    for (const name of TOOLS) {
+      // Arguments that change nothing when the tool exists: each is refused by name of a computer that is not there, or lists.
+      const args = name === "list_computers" ? {} : name === "create_computer" ? { sharedFolders: [{ name: "zz-none" }] }
+        : name === "run_in_computer" ? { computerName: "zz-none", argv: ["true"] }
+          : name === "destroy_computer" ? { computerId: "cmp_0000000000" } : { computerName: "zz-none" };
+      await wait(1_500); // a run still ending its turn takes the next message only after it
+      const answer = await node.callTool(name, args);
+      answers[name] = answer.ok ? "ok" : `${answer.code}: ${String(answer.message).slice(0, 120)}`;
+    }
+    return answers;
+  };
+
+  beforeAll(async () => {
+    await catalog.start();
+    node = new EngineTestNode("upd", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS }, { evidenceDir: EVIDENCE_DIR });
+    await node.start();
+    definitionId = (await node.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
+      input: { name: `ticked-${randomUUID().slice(0, 6)}`, role: "assistant", description: "update check",
+        instructions: "Answer in one short line.", category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] },
+    })).createAgentDefinition.id as string;
+    const created = (await node.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
+      input: { agentDefinitionId: definitionId, workspaceRootPath: node.home, llmModelIdentifier: "gemini-3.8-flash-low",
+        autoExecuteTools: true, runtimeKind: "antigravity_cli", llmConfig: null },
+    })).createAgentRun;
+    expect(created.success, String(created.message)).toBe(true);
+    node.evaluator = created.runId;
+    const token = randomUUID();
+    site = http.createServer((request, response) => {
+      const page = (request.url ?? "").split("?")[0];
+      if (page === "/login") {
+        response.writeHead(200, { "set-cookie": `upd=${token}; Max-Age=86400; Path=/`, "content-type": "text/html" });
+      } else {
+        if (page === "/check") checks.push(String(request.headers.cookie ?? "").includes(`upd=${token}`));
+        response.writeHead(200, { "content-type": "text/html" });
+      }
+      response.end("<html><body>ok</body></html>");
+    });
+    await new Promise<void>((resolve) => site!.listen(0, "127.0.0.1", resolve));
+    sitePort = (site.address() as { port: number }).port;
+  }, 300_000);
+
+  afterAll(async () => {
+    if (node?.node && engineOf(node).machineProcesses().length > 0 && research) {
+      await docker("rm", "-f", "-v", `autobyteus-${research}`);
+      await docker("volume", "rm", `autobyteus-${research}-home`);
+    }
+    if (node?.node) await node.halt().catch(() => undefined);
+    if (node && fs.existsSync(path.join(node.extensionFolder, "data", "lima", "bin", "limactl")) && fs.existsSync(node.shortDir)) {
+      await limactl("stop", "--force", "c");
+      await limactl("delete", "--force", "c");
+    }
+    site?.close();
+    if (node) evidence("UPD-cleanup", { machineProcesses: engineOf(node).machineProcesses() });
+    await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
+    node?.dispose();
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+  }, 300_000);
+
+  it("UPD-01 (AC-008): engine 1.0.0 on the new node: routes answer, the tick gives no computer tool, 2.0.0 is offered", async () => {
+    const released = await enginePackage(RELEASED, "1.0.0");
+    catalog.publish([catalog.entry(released.description, released.built.bytes)]);
+    expect((await extensionList(node.url, true)).catalog).toBe("verified");
+    const begun = await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID);
+    expect(begun.errors ?? []).toEqual([]);
+    const installed = await settledExtension(node.url, COMPUTER_ENGINE_ID, 1_500_000);
+    const computers = await rest("GET", "/computers");
+    const folders = await rest("GET", "/shared-folders");
+    const answers = await toolAnswers();
+    const two = await enginePackage(PACKAGE, "2.0.0");
+    catalog.publish([catalog.entry(two.description, two.built.bytes)]);
+    expect((await extensionList(node.url, true)).catalog).toBe("verified");
+    const offered = await extensionItem(node.url, COMPUTER_ENGINE_ID);
+    evidence("UPD-01", {
+      released: { contractVersion: released.description.contractVersion, version: released.description.version },
+      installed: { state: installed.state, installedVersion: installed.installedVersion, ready: installed.ready },
+      computersRoute: computers.status, sharedFoldersRoute: folders.status, answers,
+      offered: { catalogVersion: offered?.catalogVersion, update: offered?.update },
+    });
+    expect(installed).toMatchObject({ state: "installed", installedVersion: "1.0.0", ready: true });
+    expect([computers.status, folders.status]).toEqual([200, 200]);
+    for (const name of TOOLS) expect(answers[name]).toContain("Unknown MCP tool");
+    expect(offered?.catalogVersion).toBe("2.0.0");
+    expect(offered?.update).toBeTruthy();
+  }, 1_800_000);
+
+  it("UPD-02 (AC-007, engine half): a kept computer with a file and a login comes through the Update", async () => {
+    const created = await rest("POST", "/computers", { name: "Research", kind: "plain", folders: [] });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    research = created.body.computerId;
+    await keptReady("Research starts on engine 1.0.0");
+    await openTab(`http://host.docker.internal:${sitePort}/login`);
+    await inside("echo kept-file > \"$HOME/notes.txt\"");
+    await wait(35_000); // Chromium writes its cookies to disk about 30 s after they change
+    const loggedBefore = await loggedIn();
+    const before = { entry: view(await item(research)), ...(await identity()) };
+    const begun = await extensionMutation(node.url, "updateExtension", COMPUTER_ENGINE_ID);
+    expect(begun.errors ?? []).toEqual([]);
+    const updated = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
+    const listed = view(await item(research));
+    const started = await rest("POST", `/computers/${research}/start`);
+    await keptReady("Research starts on engine 2.0.0");
+    const after = { entry: view(await item(research)), ...(await identity()), file: await inside("cat \"$HOME/notes.txt\""), loggedIn: await loggedIn() };
+    evidence("UPD-02", {
+      loggedBefore, before: { entry: before.entry },
+      updated: { state: updated.state, installedVersion: updated.installedVersion, ready: updated.ready },
+      listedAfterUpdate: listed, start: started.status,
+      after: { entry: after.entry, sameImage: after.image === before.image, sameContainer: after.id === before.id, file: after.file, loggedIn: after.loggedIn },
+    });
+    expect(loggedBefore).toBe(true);
+    expect(updated).toMatchObject({ state: "installed", installedVersion: "2.0.0", ready: true });
+    expect(listed).toEqual({ ...before.entry, state: "stopped" });
+    expect(after.entry).toEqual(before.entry);
+    expect({ image: after.image, id: after.id }).toEqual({ image: before.image, id: before.id });
+    expect(after.file).toBe("kept-file\n");
+    expect(after.loggedIn).toBe(true);
+  }, 1_800_000);
+
+  it("UPD-03 (AC-001 untick, real package): the tick gives the tools after the Update; untick takes them from the next turn", async () => {
+    const ticked = await toolAnswers();
+    await wait(1_500);
+    const read = await node.callTool("run_in_computer", { computerName: "Research", argv: ["cat", "/home/vncuser/notes.txt"] });
+    await node.gql("mutation($input: UpdateAgentDefinitionInput!) { updateAgentDefinition(input: $input) { id } }", { input: { id: definitionId, extensionIds: [] } });
+    const unticked = await toolAnswers();
+    evidence("UPD-03", { ticked, readByName: { ok: read.ok, code: read.code, stdout: read.result?.stdout ?? null }, unticked });
+    expect(ticked.list_computers).toBe("ok");
+    for (const name of TOOLS) expect(ticked[name]).toMatch(/^(ok$|COMPUTER_)/);
+    expect(read.ok, `${read.code}: ${read.message}`).toBe(true);
+    expect(read.result?.stdout).toBe("kept-file\n");
+    for (const name of TOOLS) expect(unticked[name]).toContain("Unknown MCP tool");
+  }, 900_000);
+});

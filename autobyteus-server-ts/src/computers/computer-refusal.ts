@@ -1,6 +1,6 @@
 import { COMPUTER_LIMITS } from "./computer-settings.js";
 
-/** Why a computer request was refused (data-contract §1.4); the tool result's `error.code`. */
+/** Why a computer request was refused (data-contract §1.4); the `code` an agent reads. */
 export type ComputerRefusalCode =
   | "COMPUTER_ENGINE_UNAVAILABLE" | "COMPUTER_PLATFORM_NOT_SUPPORTED"
   | "COMPUTER_LIMIT_REACHED" | "COMPUTER_IMAGE_UNKNOWN"
@@ -30,4 +30,4 @@ export class ComputerRefusal extends Error {
 /** An agent's creation, temporary or named, when as many computers run as may (autobyteus-910). */
 export const runningFullForCreation = (): ComputerRefusal => new ComputerRefusal("COMPUTER_LIMIT_REACHED",
   `${COMPUTER_LIMITS.maxRunning} computers are running, the most at a time, so none was created. Stop one that is no longer `
-  + "needed (stop_computer; destroy_computer for a temporary one of yours), or ask the user to stop one.");
+  + "needed, or destroy a temporary one of yours, or ask the user to stop one.");

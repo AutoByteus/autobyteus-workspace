@@ -13,7 +13,7 @@ const answer = { content: [{ type: "text" as const, text: "said" }] };
 const gatewayWith = (overrides: Partial<ConstructorParameters<typeof ExtensionToolGateway>[0]> = {}) => {
   const callAgentTool = vi.fn(async (): Promise<unknown> => answer);
   const gateway = new ExtensionToolGateway({
-    kits: { tool: (id, name) => (id === "probe" && name === "probe_say" ? tool : null) },
+    kits: { tool: (id, name) => (id === "probe" && name === "probe_say" ? tool : null), servesApplications: () => false },
     calls: { callAgentTool },
     isApplicationRun: (runId) => runId === "application-run",
     agentNameOf: async () => "Writer",
@@ -52,7 +52,7 @@ describe("ExtensionToolGateway", () => {
   it("says what to do for a tool that no kit gives any more, as for an extension that is off, busy or gone", async () => {
     const text = "The tool probe_say is not available now. Ask the user to open Settings → Extensions, install or turn on the "
       + "extension probe there, and then try again.";
-    const gone = await refusal(call(gatewayWith({ kits: { tool: () => null } }).gateway));
+    const gone = await refusal(call(gatewayWith({ kits: { tool: () => null, servesApplications: () => false } }).gateway));
     expect([gone.kind, gone.message]).toEqual(["call", text]);
     for (const code of ["EXTENSION_OFF", "EXTENSION_BUSY", "EXTENSION_NOT_INSTALLED"] as const) {
       const { gateway } = gatewayWith({ calls: { callAgentTool: async () => { throw new ExtensionError(code, "no"); } } });
@@ -66,6 +66,52 @@ describe("ExtensionToolGateway", () => {
     expect(error.kind).toBe("arguments");
     expect(error.message).toMatch(/^Invalid arguments for tool 'probe_say': data\/text must be string/);
     expect(callAgentTool).not.toHaveBeenCalled();
+  });
+
+  describe("a list or an object written as JSON text (autobyteus-961: every extension's tool)", () => {
+    const computer = createDeclaredAgentToolSnapshot(readDeclaredAgentTools([{
+      name: "probe_run", description: "Runs.",
+      inputSchema: { type: "object", properties: {
+        argv: { type: "array", items: { type: "string" } },
+        sharedFolders: { type: "array", items: { type: "object", required: ["name"], properties: { name: { type: "string" } } } },
+        autobyteus: { type: "object", required: ["agentPackages"], properties: { agentPackages: { type: "array", items: { type: "string" } } } },
+        name: { type: "string" },
+      } },
+    }])[0]!);
+    const run = () => {
+      const made = gatewayWith({ kits: { tool: () => computer, servesApplications: () => false } });
+      return { ...made, send: (args: Record<string, unknown>) => call(made.gateway, { toolName: "probe_run", arguments: args }) };
+    };
+
+    it("is the list or object it spells, for the check and for the extension", async () => {
+      const { send, callAgentTool } = run();
+      await send({ argv: ' ["bash","-lc","ls"] ', sharedFolders: '[{"name":"articles"}]', autobyteus: '{"agentPackages":["/pkg"]}' });
+      expect(callAgentTool).toHaveBeenCalledWith("probe", "probe_run", expect.objectContaining({
+        arguments: { argv: ["bash", "-lc", "ls"], sharedFolders: [{ name: "articles" }], autobyteus: { agentPackages: ["/pkg"] } },
+      }));
+    });
+
+    it("leaves a text argument as text, also when it looks like a list", async () => {
+      const { send, callAgentTool } = run();
+      await send({ name: '["Books"]' });
+      expect(callAgentTool).toHaveBeenCalledWith("probe", "probe_run", expect.objectContaining({ arguments: { name: '["Books"]' } }));
+    });
+
+    it.each([
+      [{ argv: "ls" }, "data/argv must be array"],
+      [{ argv: "" }, "data/argv must be array"],
+      [{ argv: "{}" }, "data/argv must be array"],
+      [{ argv: '["ls"' }, "data/argv must be array"],
+      [{ autobyteus: '["/pkg"]' }, "data/autobyteus must be object"],
+      [{ argv: "[1]" }, "data/argv/0 must be string"],
+      [{ name: null }, "data/name must be string"],
+    ])("refuses %j and does not ask the extension", async (args, problem) => {
+      const { send, callAgentTool } = run();
+      const error = await refusal(send(args));
+      expect(error.kind).toBe("arguments");
+      expect(error.message).toContain(problem);
+      expect(callAgentTool).not.toHaveBeenCalled();
+    });
   });
 
   it("refuses an answer in another form, and passes on what the extension says when it fails", async () => {

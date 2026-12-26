@@ -1,0 +1,16 @@
+# check: IMP-21
+# command: env -i ... RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_DOCKER_HOST=<test engine> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<its docker> PLAIN_COMPUTER_LIVE_E2E_IMAGE=autobyteus/chrome-vnc@<pinned digest> caffeinate -i pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/plain-computer-live.e2e.test.ts --no-watch
+# commit: server d3ad6cc557 (APFS clone), extensions none (manager in-process)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T10:02:05+0100
+
+==== excerpt of logs/plain-100154.log
+stdout | tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts (4 tests) 9513ms
+     ✓ PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else  2443ms
+     ✓ PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running  2163ms
+     ✓ PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it  339ms
+     ✓ PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed  4508ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  10.29s (transform 254ms, setup 173ms, import 159ms, tests 9.51s, environment 0ms)
