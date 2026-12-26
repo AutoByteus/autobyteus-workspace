@@ -1,4 +1,4 @@
-import { composeRuntimeAccountRunStopper } from "./runtime-account-run-stopper.js";
+import { composeRuntimeAccountRestart } from "./runtime-account-restart-composition.js";
 import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import { DelegatedAgentStatus } from "../agent-collaboration/execution/task/delegated-agent-status.js";
@@ -121,7 +121,6 @@ export const buildStudioServer = async (input: {
 }): Promise<StudioServer> => {
   const runtimeAccounts = new RuntimeAccounts(input.appConfig.getAppDataDir());
   setRuntimeAccounts(runtimeAccounts);
-  const accountRunStopper = composeRuntimeAccountRunStopper(runtimeAccounts);
   // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
   const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
     dataDir: input.appConfig.getAppDataDir(),
@@ -395,8 +394,13 @@ export const buildStudioServer = async (input: {
       runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
       runViewStreams: taskSide.viewStreams,
     });
+    // A run a live root holds is stopped by that root, any other by the service that starts it.
+    const { agentRunService } = processRunSupervisor;
+    const accountRestart = composeRuntimeAccountRestart({ accounts: runtimeAccounts, memoryDir: input.appConfig.getMemoryDir(),
+      stop: async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId),
+      running: running.runningAgents, delegations: taskSide.tree, waker: restartResume.waker, claims: turnFailureClaims });
     agentRuntimeStatus = composeAgentRuntimeStatus({
-      stopOutdatedRuns: (kind) => accountRunStopper.stopOutdatedRuns(kind),
+      restartOutdatedRuns: (kind) => accountRestart.restartOutdatedRuns(kind),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     await agentRuntimeStatus.service.discardLeftovers();
@@ -408,9 +412,6 @@ export const buildStudioServer = async (input: {
     runEvents.startSwitching({ memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
       launchHistory: modelRouting.launchHistory });
-    // A run a live root holds is stopped by that root, any other by the service that starts it.
-    const { agentRunService } = processRunSupervisor;
-    accountRunStopper.bindStop(async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId));
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),

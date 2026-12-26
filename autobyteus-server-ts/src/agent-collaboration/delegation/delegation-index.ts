@@ -244,6 +244,14 @@ export class DelegationIndex implements TaskEntriesListener {
     return [...runs.values()];
   }
 
+  /** Every run on this node that holds an open Task, loaded or not (autobyteus-959: it can still be continued). */
+  openLocalRuns(): readonly TaskExecutionReference[] {
+    return [...this.byRun].flatMap(([runKey, entries]) => {
+      const open = this.deleted.has(runKey) ? undefined : newest([...entries.values()].filter((entry) => entry.open));
+      return open && open.nodeId === undefined ? [open.run] : [];
+    });
+  }
+
   /** One hop (DS-8): the runs whose entries name this run as delegating run and that hold an open Task. */
   openChildrenOf(run: RootExecutionIdentity): readonly DelegatedChild[] {
     const children: Array<DelegatedChild & { firstLinkedAt: string }> = [];

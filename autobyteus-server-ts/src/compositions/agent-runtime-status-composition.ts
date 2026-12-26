@@ -44,7 +44,7 @@ const countProcessAgentRuns = (runtimeKind: AgentRuntimeKind): number => {
 export const composeAgentRuntimeStatus = (input: Readonly<{
   codexClientManager: CodexAppServerClientManager;
   nodeInstalls: AgentRuntimeNodeInstalls | null;
-  stopOutdatedRuns: AgentRuntimeStatusServiceDependencies["stopOutdatedRuns"];
+  restartOutdatedRuns: AgentRuntimeStatusServiceDependencies["restartOutdatedRuns"];
 }>): AgentRuntimeStatusHandle => {
   const strategies = createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager });
   const signInReader = new AgentRuntimeSignInReader(strategies, getProcessProviderRelayAccess);
@@ -52,7 +52,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader,
-    accounts: getRuntimeAccounts(), stopOutdatedRuns: input.stopOutdatedRuns,
+    accounts: getRuntimeAccounts(), restartOutdatedRuns: input.restartOutdatedRuns,
     countRunningAgents: countProcessAgentRuns,
     installer,
   });

@@ -190,6 +190,20 @@ describe("DelegationIndex (autobyteus-461, contract §2.6)", () => {
     expect(tree.hasNode(M)).toBe(false);
   });
 
+  it("openLocalRuns: every run on this node with an open Task, loaded or not; no peer's, closed or deleted one (autobyteus-959)", async () => {
+    await boot({
+      ...MAIN,
+      T3: [{ role: "assigned", delegatedFrom: from("agent", M.rootRunId, M.rootRunId), recipientAddress: "/research_team",
+        agentRun: team("research_team_77aa", "lead_0c11"), nodeId: "node-b-1f0e", members: [{ address: "/research_team/lead", agentRunId: "lead_0c11" }],
+        linkedAt: at(40), start: "started", closedAt: null }],
+    });
+    expect(tree.openLocalRuns()).toEqual([{ teamRunId: E.rootRunId }, { teamRunId: P.rootRunId }, { agentRunId: I.rootRunId }, { agentRunId: R.rootRunId }]);
+    await service.closeTask({ projectId: "project_P", taskId: "T1" }, async () => undefined);
+    expect(tree.openLocalRuns()).toEqual([{ agentRunId: R.rootRunId }]);
+    service.forget({ projectId: "project_P", taskId: "T2" });
+    expect(tree.openLocalRuns()).toEqual([]);
+  });
+
   it("a damaged Task contributes nothing; the others build (DEC-010)", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await boot({ T1: "{ not json", T2: MAIN.T2 });
