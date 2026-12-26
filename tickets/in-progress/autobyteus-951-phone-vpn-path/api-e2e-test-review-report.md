@@ -51,6 +51,10 @@ N/A, no durable test changed.
 - Required action: merge `origin/personal` and the extension's `origin/main`; keep the base's meaning of 8 and make this ticket's part version 9 (supported list `1..9`; `PHONE_STATE_CONTRACT_VERSION` in `private-network-role.ts:35`; the comments, tests and documents that say 8 for this ticket; in `E` `extension.json`, `server/index.mjs`, `README.md`, the test). A test shows that an AutoByteus which supports up to 8 refuses the package. Write the merge's rerun plan (`reusing-test-results.md`)
 - After it: source review of the merge and the number, then API/E2E for what the rerun plan reaches
 
+## State after this review
+
+CR-951-03 is resolved by IR-003 and accepted in CRR-004 (`code-review-report.md`, round 3). This report keeps the result of API/E2E round 1.
+
 ## Follow-ups
 
 - Follow-ups this review added: None (API/E2E added FU-004 and FU-005, neither urgent)

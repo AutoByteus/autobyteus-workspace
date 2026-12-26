@@ -11,15 +11,15 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 - Design Spec Reviewed As Context: `T/design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `ui-ux-spec.md` of `phone-vpn-path-951` (design repository), `T/design-review-report.md`, `T/implementation-handoff.md`
 - Relevant Solution Revision IDs: SR-007
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `T/code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-002
-- Current Review Round: 2
+- Current Code Review Revision ID: CRR-004
+- Current Review Round: 3
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): `E` `59f9159..a2e9622` changes `ui/page.js`, `ui/phone.js` and the test file only, all inside CR-951-01 and CR-951-02; no interface, data shape or other program changed (`W` product code and `P` are as in round 1). The results of round 1 (CRR-001) stay valid for everything else
-- Trigger: both findings of CRR-001 fixed (IR-002)
-- Prior Review Round Reviewed: 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
+- Review Scope Evidence (round >1): since round 2 the merges of both bases and the contract number only: `W` `690a44f3e1..3de237791a` (merge `1b482c607b`, read as a remerge diff), `E` `a2e9622..1689baa`, `P` unchanged. The ticket's difference to its base is the same 88 files as before the merge; no ticket logic changed except the number. The results of rounds 1 and 2 stay valid for everything else
+- Trigger: CR-951-03 fixed (IR-003), after CRR-003 (`api-e2e-test-review-report.md`)
+- Prior Review Round Reviewed: 2 (CRR-002, Pass), and CRR-003 (Fail, CR-951-03)
+- Latest Authoritative Round: 3
 - API/E2E, delivery and failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -32,9 +32,9 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `P` `316b242..00d00b5`; `E` `3fead52..a2e9622` (round 2: `59f9159..a2e9622`); `W` `5d49ccd301..f257b76360` without `tickets/`
+- Changed implementation and behavior reviewed: `P` `316b242..00d00b5`; `E` `3fead52..a2e9622` (round 2: `59f9159..a2e9622`); `W` `5d49ccd301..f257b76360` without `tickets/`; round 3: the merges with `origin/personal` `422c4228d3` and the extension's `main` `8c817ef`, and version 9
 - Files / areas reviewed: every changed source file of the program, the extension (server part, page, texts), the node, the web app, the Android and the iPhone app with its share extension; the changed documents; the changed tests against their criteria
-- Explicit exclusions: `tickets/`; code not on a changed path. Recorded checks IMP-01 to IMP-11 were not run again (the code they exercise did not change after them; IMP-02 was rerun on `a2e9622` by the implementer)
+- Explicit exclusions: `tickets/`; code not on a changed path. Recorded checks IMP-01 to IMP-15 were not run again (the code they exercise did not change after them; IMP-02 was rerun on `a2e9622` by the implementer)
 
 ## Use Cases And Behavior Basis
 
@@ -73,6 +73,8 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | CG-4 | "Phone is connected to …" may keep the old name "Phone" | UC-001 | Needs the page's question to fall into the few milliseconds between pairing and naming | A wrong name in a sentence until Close; the list is right after 2 s | Read in `private-network-phones.ts` `paired`, `followPhone` | `Reject` | | A timing coincidence |
 | CG-6 | On another network the open panel offers no port change | UC-005, REQ-006 | The owner takes his laptop away while a phone's code is open | A save there would make that network the computer's home and pin the address (`P server/address.go`, `setPublic`); the page adds no phone from there. The box at the top says why, the instructions stay | Read in `P`; page test "a problem that comes up…" | `Reject` | | The right answer: offering it would do harm |
 | CG-7 | While the domain provider refuses the password, a saved port makes no new code | UC-005, REQ-006 | The owner changed the password at his provider and now wants another port | `SetAddress` sends the update first and refuses the whole save (`DOMAIN_REFUSED`), as in 0.1.0. The sentence stands under the form, the code stays valid, and the box at the top offers "Enter password" | Read in `P server/address.go:108-111`; page test with `domainRefused` | `Reject` | | He is told the reason and has the way on beside it |
+| CG-8 (round 3) | From version 8 an extension may bring agents tools and skills: does AutoByteus VPN at 9 now turn up on the agent pages? | UC-009, D-6 | Every owner of the VPN who opens an agent's page | No. The rows need at least one tool or skill (`bringsAgentKit` in `autobyteus-web/utils/extensionKit.ts`); the package has neither, so its kit is empty and no row shows | `AgentExtensionsField.vue` `rows`; `extension-description.ts:166`; `packaged-skill-folders.ts:46` | `Reject` | | The two versions do not touch each other |
+| CG-9 (round 3) | The store's `readList()` now only calls `refresh()` | UC-002, and the base's agent pages | Every owner who opens an agent's page | `refresh()` binds to the window's node first, so the three agent-page callers get what the base gave them; `readList` keeps its name and its meaning (no catalog fetch, no polling) | `extensionsStore.ts`; IMP-13 | `Reject` | | One owner of the binding instead of three copies |
 | CG-5 | The extension's checksums are placeholders | Release contract | N/A | Install refuses instead of taking an unchecked program | `server/index.mjs` `programSource`; test "the package's own pins" | `Reject` (as a finding) | | Known and safe; a release step, see Residual Risks |
 
 ## Structural / Design Checks
@@ -81,7 +83,7 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | --- | --- | --- | --- | --- |
 | Runtime correctness of each use case's changed path | 1 | `Pass` | All paths traced above hold, refusals and failing steps included; CR-951-01 resolved | |
 | Matches approved supplemental artifacts | 1 | `Pass` | Texts of UIS-001 to UIS-007, D-7, D-9 and D-10 compared in both languages: equal. "Change the port, in place" holds, picture IMP-11 | |
-| Data contract followed | 2 | `Pass` | K1 `state.go`; K2 `Phone`, `PhoneState`; K3 `PrivateNetworkContext`, `phoneOf`; K4 `followPhone`; K5 `PhoneSetupPhones`. `node` on the page's answer is between the page and its own server part | |
+| Data contract followed | 2 | `Pass` | Version 9 in both repositories (design, release order step 2); the base's 8 keeps its meaning, checked line by line in code, tests and documents; versions 6 to 8 answer `onNetwork`. K1 `state.go`; K2 `Phone`, `PhoneState`; K3 `PrivateNetworkContext`, `phoneOf`; K4 `followPhone`; K5 `PhoneSetupPhones`. `node` on the page's answer is between the page and its own server part | |
 | Persisted-data decision followed | 2 | `Pass` | `codeUntil,omitempty`; a 0.1.0 file is read as it is; `namePhonesApart` at open; no migration | |
 | Reusable owned structures | 2 | `Pass` | `types/vpnPhones.ts`, `ConnectionWay` in each app | |
 | Shared-structure tightness | 2 | `Pass` | One `state` instead of `onNetwork`; `VpnPhoneStep` has a kind and its phones | |
@@ -94,7 +96,7 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | No unjustified duplication | 4 | `Pass` | Android and iPhone keep twins by the apps' convention | |
 | Empty indirection | 4 | `Pass` | None added | |
 | Authoritative Boundary Rule | 4 | `Pass` | The web app uses the node's route only; the node asks the role only | |
-| Dependency graph | 5 | `Pass` | Module checker: 0 new reciprocal pairs. The design's forbidden edges read one by one: none exists; `utils/phoneAccess` imports a type only | |
+| Dependency graph | 5 | `Pass` | Module checker: 0 new reciprocal pairs, also after the merge (IMP-12). The design's forbidden edges read one by one: none exists; `utils/phoneAccess` imports a type only | |
 | Visible dependencies | 5 | `Pass` | The two new `ctx.privateNetwork` functions reject until the node is composed | |
 | Interface clarity | 6 | `Pass` | `phoneAdded(device)`, `connectedPhones()`, `phoneDevices()`, `statesPhones()` | |
 | Separation of concerns | 7 | `Pass` | The panel got its own `phone.js`; the advice left the coordinators | |
@@ -107,7 +109,7 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | No stale tests | 11 | `Pass` | `add` and POST cases replaced | |
 | Test plan: changed tests outside the picked groups | 11 | `Pass` | None | |
 | Test plan: folder and name of new tests | 11 | `Pass` | `ExtensionPageFrame.spec.ts` (`extensions`), `vpnPhoneStep.spec.ts` (`phone`), the apps' new tests | |
-| Test plan: catalog | 11 | `Pass` | IMP-10: 3778 files in 67 groups, OK | |
+| Test plan: catalog | 11 | `Pass` | IMP-12, after the merge: 3797 files in 66 groups, OK | |
 | API/E2E readiness | 11 | `Pass` | The probes in `T/probes/` can be used again | |
 
 ## Source File Size And Structure Audit (If Applicable)
@@ -175,16 +177,17 @@ New or reclassified: None.
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 10 / 10, no open finding. Pass bar 9.2 in every category: met. Categories 1 and 11 rose because CR-951-01 and CR-951-02 are resolved in the current code.
+Overall: 10 / 10, no open finding. Pass bar 9.2 in every category: met. CR-951-01 to CR-951-03 are resolved in the current code.
 
 ## Findings
 
 No open finding.
 
-### Prior findings, resolved in round 2
+### Prior findings, resolved
 
 - **CR-951-01** (High, category 1), "Change the port" in a phone's panel closed the panel and showed nothing while the page reported a problem: **Resolved**. The panel's link has its own id and action (`E ui/page.js`, `changePhonePort`), without a condition on the page's problem; `portSteps` gets the id from its caller, so the note and the "port in use" box keep `changePort`. The form cannot stand twice on the page: `openForm` closes a phone's panel and `newPhone` closes every other
 - **CR-951-02** (Low, category 11), a test ended with steps that check nothing: **Resolved**. The phone is removed under its open new code; the case asserts that the panel is gone and both Add buttons are back, and fails without the rule (IMP-11)
+- **CR-951-03** (High; the base took contract version 8): **Resolved** in round 3. This ticket's part is version 9 in both repositories. The released beta 13's own extension manager refuses Install and Update of the packed 1.1.0 and keeps 1.0.0; the merged one offers it (`evidence/IMP-14-version-9-refusal.txt`). The six conflicts are resolved with both sides kept, and the merge's rerun plan covers the four places where the sides meet (IMP-12 to IMP-15)
 
 ## Follow-ups
 
@@ -200,8 +203,10 @@ N/A (`Pass`)
 
 ## Residual Risks
 
-- Delivery puts the five real checksums in after `vpn-v0.2.0` and makes the pin test strict again; the catalog entry goes to 1.1.0 with it. Before the merge the contract number is read again: `origin/personal` (`6a9444ac13`) still ends at 7, and a trial merge is clean.
-- Not run by anyone yet, all ordinary use: phone app 1.5.20 (AC-004); updating an installed extension 1.0.0; Phone Setup on a joined computer; the 5 seconds of AC-001; a camera scan; an iPhone on the VPN.
+- Delivery puts the five real checksums in after `vpn-v0.2.0` and makes the pin test strict again; the catalog entry goes to 1.1.0 with it. **Before the merge the contract number is read again**, in `origin/personal` and in the extension's `main`: it was taken once already. At `41c3abd729` and `8c817ef` it is free, and a trial merge is clean.
+- Not run yet at version 9: the way with a phone (IMP-15 had none, so the node read an empty list), and the update from 1.0.0 to 1.1.0. API/E2E proved both at version 8.
+- Only on the user's side: a real phone, an iPhone on the VPN, a connection from outside.
+- The design spec still says "version 8" in K3 and D-6; its release order step 2 is what holds.
 
 ## Latest Authoritative Result
 
@@ -212,4 +217,4 @@ N/A (`Pass`)
 - Score: 10 / 10, every category 10
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: both findings of round 1 are resolved; nothing else changed
+- Notes: all findings are resolved; the package may go on to API/E2E for what the merge's rerun plan reaches

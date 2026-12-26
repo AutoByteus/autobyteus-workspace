@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail | CR-951-01, CR-951-02 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Pass | CR-951-01, CR-951-02 |
 | CRR-003 | `api-e2e-test-review-report.md` | Test-code review, API-REV-001 | Pass | Fail | CR-951-03 |
+| CRR-004 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Pass | CR-951-03 |
 
 ## Revision Entries
 
@@ -87,3 +88,30 @@ None open.
 - Material score or classification changes: None
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: those of the coverage report: no real phone, no iPhone on a VPN, no connection from outside, release placeholders
+
+### CRR-004 — Both bases merged, contract version 9
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 3
+- Review scope: `Targeted Delta Review`, `W` `690a44f3e1..3de237791a`, `E` `a2e9622..1689baa`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`, CR-951-03
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-003)
+- Current authoritative result: `Pass`, 10 / 10
+- What changed in the review result and why: this ticket's part is version 9, and the released beta 13 refuses the package
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-951-03 | Open, High | Resolved | `W` `1b482c607b`, `E` `1689baa`; `evidence/IMP-12` to `IMP-15` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None against CRR-002
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the number is read again right before the merge; the report's Residual Risks
