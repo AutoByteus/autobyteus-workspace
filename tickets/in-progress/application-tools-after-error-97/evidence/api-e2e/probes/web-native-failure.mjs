@@ -163,8 +163,7 @@ try {
     .then((title) => title.replace('Agent Status: ', '')).catch(() => null);
   const cards = () => page.locator('[data-testid="turn-failure-card"]').evaluateAll((list) => list.map((card) => ({
     title: card.querySelector('[data-testid="turn-failure-title"]')?.textContent.trim() ?? null,
-    guidance: card.querySelector('[data-testid="turn-failure-guidance"]')?.textContent.trim() ?? null,
-    message: card.querySelector('details pre')?.textContent.trim() ?? null })));
+    text: card.innerText.replace(/\s+/g, ' ').trim() })));
   const conversation = () => page.locator('[data-testid="agent-event-monitor"]').first().innerText({ timeout: 2_000 }).then((text) => text.replace(/\s+/g, ' ')).catch(() => '');
   const shot = (step) => page.screenshot({ path: path.join(evidenceDir, `${name}-${step}.png`) });
   const openRun = async () => {
@@ -183,7 +182,11 @@ try {
   };
   const send = async (text) => {
     await page.locator(`${surface} textarea`).first().fill(text);
-    await page.locator(`${surface} button[aria-label="Send message"]`).first().click({ timeout: 10_000 });
+    const button = page.locator(`${surface} button[aria-label="Send message"]`).first();
+    if (!await button.click({ timeout: 10_000 }).then(() => true, () => false)) {
+      say(`no Send button to press for "${text}" (status ${await status()}); pressing Enter in the composer`);
+      await page.locator(`${surface} textarea`).first().press('Enter');
+    }
   };
   const settled = async () => { const now = await status(); return now && !/error|running|working|processing|thinking|initializ/i.test(now) ? now : null; };
   await openRun();

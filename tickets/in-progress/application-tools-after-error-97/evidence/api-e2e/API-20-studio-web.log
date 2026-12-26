@@ -1,0 +1,18 @@
+# API-20-studio-web: 2026-12-26T17:32:00.500Z
+node ready, AutoByteus agent run note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f
+PASS 1 the first message is answered
+PASS 1 status is at rest after it :: "Idle"
+memory folder made unwritable (2 folders; a write gives EACCES); releasing the model's answer
+after the failed turn: {"status":"Error","cards":[{"title":"An Error Occurred","text":"An Error Occurred Agent turn 'turn_0002' recovered after an execution failure: Error: EACCES: permission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-KtBeaA/data/memory/agents/note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f/working_context_snapshot.json.tmp' Continue to try again, or switch the model. Continue Switch model"}]}
+PASS 2 the conversation shows one failed turn :: [{"title":"An Error Occurred","text":"An Error Occurred Agent turn 'turn_0002' recovered after an execution failure: Error: EACCES: permission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-KtBeaA/data/memory/agents/note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f/working_context_snapshot.json.tmp' Continue to try again, or switch the model. Continue Switch model"}]
+PASS 2 the failed turn names the reason :: [{"title":"An Error Occurred","text":"An Error Occurred Agent turn 'turn_0002' recovered after an execution failure: Error: EACCES: permission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-KtBeaA/data/memory/agents/note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f/working_context_snapshot.json.tmp' Continue to try again, or switch the model. Continue Switch model"}]
+PASS 2 the status is Error (not working) :: "Error"
+memory folder writable again
+PASS 3 the next message reaches the model :: ["hello","lost","after"]
+PASS 3 the next message is answered :: "mission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-KtBeaA/data/memory/agents/note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f/working_context_snapshot.json.tmp' Continue to try again, or switch the model. You AFT:say#after NK Note Keeper done after Context Files (0) (drag, paste, or upload)"
+PASS 3 status is at rest, no error left :: "Idle"
+PASS 3 still one failed turn shown :: [{"title":"An Error Occurred","text":"An Error Occurred Agent turn 'turn_0002' recovered after an execution failure: Error: EACCES: permission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-KtBeaA/data/memory/agents/note_keeper_59fa8a31bcd34bcba0fbf6f9409b125f/working_context_snapshot.json.tmp' Continue to try again, or switch the model."}]
+after a reload of the page (recorded, not asserted): {"status":"Idle","cards":1,"hasReply":true}
+page errors: []
+browser, static web server, node and scripted model stopped; scratch removed
+RESULT PASS

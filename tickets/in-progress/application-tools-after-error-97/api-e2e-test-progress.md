@@ -51,3 +51,7 @@
 | 2026-12-26 18:22 | API-22 | Completed | Pass | TAE-8 alone at base fails: the pause's text is the runtime's raw error, not the retry hint; with API-22's first run, TAE-2 to TAE-8 all fail at base |
 | 2026-12-26 18:22 | API-11 | Checkpoint | - | first run: HEAD checks all pass, team stored FAILED recovered; single agent was not FAILED at base (mended loss does not fail it there), so its upgrade half proved nothing; rerun with a refused turn for the single agent; API-11-upgrade-first-run.log |
 | 2026-12-26 18:23 | API-11 | Completed | Pass | both bindings stored FAILED by base; this build: attached at start, first tool call works, no new events, table definitions unchanged; API-11-upgrade.log |
+| 2026-12-26 18:31 | API-20 | Checkpoint | - | first run: all passed but the 'names the reason' check, which read the wrong elements of the card (the screenshot shows EACCES on it); probe fixed, rerun; then API-26 on the base server build |
+| 2026-12-26 18:31 | API-26 | Started | - | bin/web.sh, after the API-20 rerun |
+| 2026-12-26 18:35 | API-20 | Completed | Pass | failed turn shown with its reason, status Error, next message answered, Idle; API-20-studio-web.log and screenshots |
+| 2026-12-26 18:35 | API-26 | Completed | Pass | control at base shows the fault: status stays Running, no failed turn, next message Queued; API-26-studio-web-base.log and screenshots |
