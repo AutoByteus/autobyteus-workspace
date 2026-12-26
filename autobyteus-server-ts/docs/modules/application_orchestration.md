@@ -123,8 +123,17 @@ ATTACHED, the terminal transition service writes TERMINATED.
   must be quiet, and is switched without its binding ending (`switchQuietRunInPlace`: stop, commit, start, all in one
   turn of the run's transition lane; when the new runtime does not start, the launch it had is stored again and
   started). Its page and the app's backend are told of no end. An ended agent only gets the launch committed. For a
-  Team, reopen if ended and switch only the named member through the Team's own gate. A pending choice can be edited.
-  A header change starts no turn. A successful pick is saved in Configure (below).
+  Team, reopen if ended and switch only the named member through the Team's own gate. A header change starts no turn.
+  A successful pick is saved in Configure (below).
+- **A new session or the same one** is the run's own switch rule. Another agent runtime starts a new session, and so
+  does another model of AutoByteus's own runtime that is not known to hold at least the current model's context; only
+  such a switch leaves a row ("Agent runtime changed …" or "Model changed …") and gives the next message the hand-over.
+  Another model of Codex or Claude, a larger model of AutoByteus's own runtime and a new thinking level keep the session
+  and leave no row.
+- **Another pick before the next message** depends on whether the switch has happened yet. A live agent has already
+  started on the pick, so the next one is a switch of its own, also when it goes back to where it came from: where that
+  starts a new session it leaves another row. A stopped agent and a team member switch with their next message, so the
+  pending choice is edited: taking it back leaves no row and the old session goes on.
 - **Continue** is a separate queued call: reopen an ended binding, then let the run owner claim the failed turn
   and deliver a continuation notice. A second client cannot continue the same failure again. No message is
   replayed, and a committed model change survives a failed continuation.

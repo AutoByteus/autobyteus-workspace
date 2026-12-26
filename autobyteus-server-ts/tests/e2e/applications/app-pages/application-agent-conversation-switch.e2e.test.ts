@@ -8,12 +8,16 @@
  *   SW-01 a usage limit fails the first turn: version 1 is today's page; version 2 adds the failure's facts (usage limit,
  *         reset time, continuable) and the conversation's model (the read's cost with the reset time is printed)
  *   SW-02 the picker's options: what can run now, without the failed model; refusals change nothing
- *   SW-03 switch (binding ended as idle, committed); a second pick before any message re-edits it (SR-006)
+ *   SW-03 the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message
+ *         switches again
  *   SW-04 reopen, watch, continue: the agent gets the hand-over and the continue sentence once; the rows and facts after
  *   SW-05 WORKING: a switch while a turn runs changes nothing
- *   SW-06 a header switch taken back before any message leaves no trace; one that stays reaches the next message
+ *   SW-06 a header switch taken back before any message switches back with a hand-over; one that stays reaches the next
+ *         message
  *   SW-07 a new thinking level on the same model is a switch with no model change row
+ *   SW-08 a stopped conversation: a pick taken back before the next message leaves no trace
  *   TM-01 a Team member: the switch posts nothing and the Team runs on; a second pick; continue; its events still arrive
+ *   TM-01b a Team member: a pick taken back before the next message leaves no trace
  *   TM-02 an ended Team is restored for a member switch
  *   PH-01 a paired phone's application page reads the options, changes the model, reopens and continues (autobyteus-782)
  *
@@ -290,10 +294,12 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(model.requests.filter((request) => request.lastUser.includes("FIRST find leads")), "the question is not resent").toHaveLength(0);
       expect(kinds((await read(bindingId, 1)).entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "AGENT_TEXT"]);
       const after = await read(bindingId, 2);
-      expect(kinds(after.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "NOTICE:MODEL_CHANGED", "NOTICE:CONTINUED", "AGENT_TEXT"]);
+      // Each of SW-03's two switches took effect at once, so each left its row (autobyteus-98).
+      expect(kinds(after.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "NOTICE:MODEL_CHANGED", "NOTICE:MODEL_CHANGED", "NOTICE:CONTINUED", "AGENT_TEXT"]);
       expect(after.entries[1].failure).toMatchObject({ continuable: false, resetsAt: null });
-      expect(after.entries[2].text).toBe(`Agent runtime changed from Codex App Server (${CODEX_MODEL}) to AutoByteus (${second}).`);
-      expect(after.entries[3].text).toBe("");
+      expect(after.entries[2].text).toBe(`Agent runtime changed from Codex App Server (${CODEX_MODEL}) to AutoByteus (${first}).`);
+      expect(after.entries[3].text).toContain(second);
+      expect(after.entries[4].text).toBe("");
       expect(after.model).toMatchObject({ ...autobyteus(second), runtimeName: "AutoByteus", modelName: expect.any(String) });
     }, 300_000);
 
@@ -307,7 +313,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       await waitUntil("the slow turn to end", () => turnEnds(bindingId), (ended) => ended === 2, 60_000);
     }, 120_000);
 
-    it("SW-06: a header switch taken back before any message leaves no trace; one that stays reaches the next message", async () => {
+    it("SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message", async () => {
       setCodex("ok");
       const address = { bindingId, memberAddress: null };
       const offered = (await page(bindingId, "/switch-options", null)).models.map((entry: Json) => entry.llmModelIdentifier);
@@ -320,10 +326,11 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       await q("reopenProbe", { bindingId });
       await q("watchProbe", { bindingId });
       const seen = await turnEnds(bindingId);
-      await q("sendProbeInput", { bindingId, text: "UNCHANGED after taking it back" });
-      await waitUntil("the message on the same model", () => turnEnds(bindingId), (ended) => ended > seen);
-      expect(model.requests.at(-1)!.lastUser).not.toMatch(HAND_OVER);
-      expect(kinds((await read(bindingId, 2)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED")).toHaveLength(1);
+      await q("sendProbeInput", { bindingId, text: "BACK after taking it back" });
+      await waitUntil("the message on the model taken back to", () => turnEnds(bindingId), (ended) => ended > seen);
+      expect(model.requests.at(-1)!.lastUser).toMatch(HAND_OVER);
+      const rows = async () => kinds((await read(bindingId, 2)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length;
+      expect(await rows()).toBe(4);
 
       await expect(page(bindingId, "/model", null, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
@@ -333,8 +340,8 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       const turns = await waitUntil("the message on Codex", codexTurns, (all) => all.length > before);
       expect(turns.at(-1)!.text).toMatch(/runtime hand-over/);
       expect(turns.at(-1)!.text).toContain("AFTER the header switch");
-      const after = await waitUntil("the second model change row", () => read(bindingId, 2),
-        (answer) => kinds(answer.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length === 2);
+      const after = await waitUntil("the fifth model change row", () => read(bindingId, 2),
+        (answer) => kinds(answer.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length === 5);
       expect(after.model).toMatchObject(CODEX);
     }, 300_000);
 
@@ -346,7 +353,28 @@ describeIf("An app chat switches runtime and model and continues its failed turn
         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
       const after = await read(bindingId, 2);
       expect(after.model).toMatchObject({ ...CODEX, llmConfig: { reasoning_effort: "high" } });
-      expect(kinds(after.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED")).toHaveLength(2);
+      expect(kinds(after.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED")).toHaveLength(5);
+    }, 300_000);
+
+    it("SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace", async () => {
+      await waitUntil("the Codex turn to end", async () => (await read(bindingId, 1)).working, (working) => working === false, 30_000);
+      const rows = async () => kinds((await read(bindingId, 2)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length;
+      const before = await rows();
+      const onCodex = { ...CODEX, llmConfig: { reasoning_effort: "high" } };
+      await expect(q("idleProbe", { bindingId })).resolves.toEqual({ shutDown: true });
+      expect(await status(bindingId)).toBe("TERMINATED");
+      const address = { bindingId, memberAddress: null };
+      await expect(q("switchProbe", { address, from: CODEX, to: to(first), turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      await expect(q("switchProbe", { address, from: autobyteus(first), to: onCodex, turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(storedLaunch(agentRunId).pendingRuntimeSwitch ?? null).toBeNull();
+      await q("reopenProbe", { bindingId });
+      await q("watchProbe", { bindingId });
+      const turns = codexTurns().length;
+      await q("sendProbeInput", { bindingId, text: "STILL on Codex" });
+      const all = await waitUntil("the message on Codex", codexTurns, (entries) => entries.length > turns);
+      expect(all.at(-1)!.text).toContain("STILL on Codex");
+      expect(all.at(-1)!.text).not.toMatch(/runtime hand-over/);
+      expect(await rows()).toBe(before);
     }, 300_000);
   });
 
@@ -392,6 +420,29 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(after.entries[1].failure.continuable).toBe(false);
     }, 300_000);
 
+    it("TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace", async () => {
+      setCodex("ok");
+      const say = async (text: string) => {
+        const requests = model.requests.length;
+        const seen = await turnEnds(bindingId);
+        await q("sendProbeInput", { bindingId, text });
+        await waitUntil(`the answer to '${text}'`, () => turnEnds(bindingId), (ended) => ended > seen);
+        return model.requests.slice(requests).map((request) => request.lastUser);
+      };
+      const rows = async () => kinds((await read(bindingId, 2, MEMBER)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length;
+      // A message of the person's own: until one follows a switch, a restarted agent is handed the work over again.
+      await say("MEMBER before the picks");
+      const before = await rows();
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: CODEX, to: to(second), turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      const sent = await say("MEMBER after taking it back");
+      expect(sent).toEqual([expect.stringContaining("MEMBER after taking it back")]);
+      expect(sent[0]).not.toMatch(HAND_OVER);
+      expect(await rows()).toBe(before);
+    }, 300_000);
+
     it("TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown", async () => {
       setCodex("ok");
       await waitUntil("the Team to be quiet", async () => (await q("idleProbe", { bindingId })).shutDown, (shutDown) => shutDown === true);
@@ -408,6 +459,10 @@ describeIf("An app chat switches runtime and model and continues its failed turn
   describe("a paired phone's application page", () => {
     it("PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn", async () => {
       setCodex("limit");
+      // The picks above are saved in Configure (autobyteus-98): back to the application's own runtime for a new conversation.
+      const reset = await rest("DELETE", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/probeAgent`);
+      expect(reset.status, JSON.stringify(reset.body)).toBe(200);
+      expect(reset.body.conversationSwitches.notSwitched).toEqual([]);
       const { bindingId, agentRunId } = await q("launchProbeAgentRun", { launchRequestId: `sw844-${randomBytes(4).toString("hex")}`, text: "PHONE find leads" }) as { bindingId: string; agentRunId: string };
       await waitUntil("the first turn to fail", () => status(bindingId), (value) => value === "FAILED");
 
