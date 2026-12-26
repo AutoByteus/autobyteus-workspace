@@ -7,6 +7,7 @@
 | ARCH-REV-001 | 1 / `Architecture Design Complete` | SR-001, SR-002 | N/A | Fail (`Design Impact`) | 9.7; Design Walk 7 | AR-001, AR-002 |
 | ARCH-REV-002 | 2 / `SR-003` | SR-003 | Fail | Pass | 10; none below 10 | AR-001, AR-002 (resolved) |
 | ARCH-REV-003 | 3 / `SR-004` (after CRR-001) | SR-004 | Pass | Fail (`Design Impact`) | 9.7; Use Cases 7 | AR-003, AR-004 |
+| ARCH-REV-004 | 4 / `SR-005` | SR-005 | Fail | Pass | 10; none below 10 | AR-003, AR-004 (resolved) |
 
 ## Revision Entries
 
@@ -72,3 +73,26 @@ AR-001 and AR-002 stay resolved. CR-001 is corrected in the design.
 - Score change: Use Cases 10 to 7 (AR-003); Design Walk 10 to 9.5 (AR-004)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: no real node run by this review; the correction at the source was tried by changing the value in the probe, without the runtime's own tests
+
+### ARCH-REV-004 — a native turn ended by an internal error is a failed turn
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 4, `SR-005` at `cfff541581`
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; AR-003, AR-004
+- Relevant solution revision IDs: `SR-004`, `SR-005`
+- Prior authoritative decision: `Fail` (ARCH-REV-003)
+- Current authoritative decision: `Pass`
+- Review delta: UC-010, AC-011, DEC-006, the guardrail's one exception, the changed value and its readers, the compaction's order.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| AR-003 | Resolved | `evidence/internal-error-turn-probe.txt` (built runtime); `evidence/architecture-review/review-r4-results.txt` (a message already waiting); readers of the value read |
+| AR-004 | Resolved | `design-spec.md`, "A paused compaction" and its walk |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change: Use Cases 7 to 10, Design Walk 9.5 to 10 (both findings resolved)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: no real node run by this review; the runtime's and the server's test runs with the value are the Solution Designer's

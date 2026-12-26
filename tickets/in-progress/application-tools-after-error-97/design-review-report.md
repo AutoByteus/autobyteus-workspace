@@ -1,24 +1,26 @@
 # Design Review Report (autobyteus-97)
 
-**Result: `Fail` · `Design Impact` · 9.7/10 (lowest: Use Cases, 7).** SR-004 corrects CR-001 and the paused compaction: both hold, the compaction with the real native agent. One High finding (AR-003): DEC-006 leaves out a failure that the application was told before, and rests on a premise that is not true. After that failure the member reads "working" for good and its next message is not answered. One Low (AR-004).
-
-CR-001 was in the design I passed in rounds 1 and 2: I had checked the table's rows, not what falls under "any other". In this round every sender and every value was read.
+**Result: `Pass` · 10/10.** SR-005 corrects both findings of round 3. The native runtime names the error that ends a turn as `terminal`, so a team and a single agent are told once and the agent takes the next message (AR-003). The order of a paused compaction's events is right (AR-004). No open finding. SR-004's rules were already confirmed in round 3.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (approved at `SR-004`)
+- Upstream Requirements Doc: `requirements-doc.md` (approved at `SR-005`)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (`SR-004`, commit `f3ffb13ef5`)
-- Supplemental Task Artifacts Reviewed: `evidence/reproduction.test.ts.txt`, `follow-ups.md`, `evidence/paused-compaction-probe.test.ts.txt`, `evidence/code-review/`, `docs/design-cases.md` Cases 80 and 81
-- Relevant Solution Revision IDs: `SR-001` to `SR-004`; code review `CRR-001`
+- Reviewed Design Spec: `design-spec.md` (`SR-005`, commit `cfff541581`)
+- Supplemental Task Artifacts Reviewed: `evidence/reproduction.test.ts.txt`, `follow-ups.md`, `evidence/paused-compaction-probe.test.ts.txt`, `evidence/code-review/`, `docs/design-cases.md` Cases 80 to 82, `evidence/internal-error-turn-probe.txt`
+- Relevant Solution Revision IDs: `SR-001` to `SR-005`; code review `CRR-001`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: `SR-004` from `/solution_designer`, correcting CR-001 of the code review; the rest is implemented
-- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, `Pass`)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: branch `f3ffb13ef5`. `origin/personal` moved to `402992cdf6`; its changes do not touch this area. New in this round: the rules of SR-004 run behind the real native agent, `AgentRun`, transformer and adapter, with a scripted model (`evidence/architecture-review/review-r3.test.ts.txt`, `review-r3-results.txt`). Rounds 1 and 2: `review-r1.test.ts.txt`, `review-r1-results.txt`. No real node was run by this review.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: `SR-005` from `/solution_designer`, correcting AR-003 and AR-004
+- Prior Review Round Reviewed: 3 (`ARCH-REV-003`, `Fail`)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: branch `cfff541581` (SR-003 implemented, SR-004 and SR-005 not); `origin/personal` is at `402992cdf6`, whose changes do not touch this area.
+  - Round 3: SR-004's rules behind the real native agent, `AgentRun`, transformer and adapter, with a scripted model (`evidence/architecture-review/review-r3*`).
+  - Round 4: every reader of an error's effect and of `TURN_FAILED` in the server and the web app, read; one more sequence run (`review-r4*`).
+  - From the Solution Designer, not repeated: the value in a really built runtime, 1123 runtime and 4131 server tests.
+  - No real node was run by this review.
 
 ## Routing Classification Review
 
@@ -29,11 +31,11 @@ CR-001 was in the design I passed in rounds 1 and 2: I had checked the table's r
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`, except DEC-006 (AR-003)
+- Overall Basis Status: `Confirmed`
 - Approved behavior understood: a live run keeps its application tools after any error; a mended error is no failure; a failed run that works again is `ATTACHED`; a real failure is told **once**, on every runtime, for a team as for a single agent (REQ-004).
 - Existing behavior confirmed: the three faults, at the cited lines; the reproduction fails on the base and passes with the design's rules.
-- Scope guardrail confirmed: yes. Findings traceable to approved requirements: `Yes`. Remaining ambiguity: REQ-004 and DEC-006 contradict each other (AR-003). Use cases missing: the turn of an AutoByteus agent that stops on an internal error.
-- Statements about existing code: all opened ones hold, except DEC-006 (AR-003) and the order of a paused compaction's events (AR-004).
+- Scope guardrail confirmed: yes. Findings traceable to approved requirements: `Yes`. Remaining ambiguity: none. Use cases missing: none. The Scope Guardrail names the one runtime value as its exception, approved at SR-005.
+- Statements about existing code: all opened ones hold.
 
 | UC ID | UC Status | Design Alignment | Trigger And Evidence | Spines; Target Path | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,14 +47,16 @@ CR-001 was in the design I passed in rounds 1 and 2: I had checked the table's r
 | UC-006 | Passing through | Pass | Pass | Pass (was AR-001) | Confirmed | — |
 | UC-007 | Passing through | Pass | Pass | Pass | Confirmed | — |
 | UC-008 | Changed | Pass | Pass | Pass | Confirmed | — |
-| UC-009 | Passing through | Fail (AR-003): one such failure is left out | Pass | Pass for its three cases | Confirmed | AR-003 |
+| UC-009 | Passing through | Pass | Pass | Pass | Confirmed | — |
+| UC-010 | Changed | Pass (was AR-003) | Pass | Pass | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose Clear | Linked | Complete | Consistent | Status Clear | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | `evidence/reproduction.test.ts.txt` | Pass | Pass | Pass | Pass | Pass | None. It sends one terminal `ERROR` per failed turn; Codex sends more; `evidence/architecture-review/` covers that, and the design now names both |
-| `evidence/paused-compaction-probe.test.ts.txt` | Pass | Pass | Pass | Fail (AR-004): events in an order the runtime does not produce | Pass | AR-004 |
+| `evidence/paused-compaction-probe.test.ts.txt` | Pass | Pass | Pass | Pass | Pass | None. Marked superseded by `review-r3.test.ts.txt` |
+| `evidence/internal-error-turn-probe.txt` | Pass | Pass | Pass | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -173,7 +177,16 @@ Empty indirection check: `Pass` (it holds state and a rule).
 | `ERROR` that names no effect | Every sender read again: only Antigravity's program end and the message that was not sent. Both are failures. `Pass` |
 | Paused compaction, retried, paused again, stopped (real native agent) | `FAILED` once for each pause, `ATTACHED` after each retry and after the Stop; team and single agent the same. `Pass` |
 | Every `diagnostic` sender of the native runtime (13): what happens after it | The turn goes on, or it ends with an error answer (`TURN_FAILED`), or it pauses. One other: `AgentTurnRunner.Recovered` |
-| `AgentTurnRunner.Recovered` (real native agent, a real file error) | **`Fail` (AR-003):** base `FAILED` with the text; SR-004 nothing; the member stays `running` |
+| `AgentTurnRunner.Recovered` (real native agent, a real file error) | SR-004: nothing, the member stays `running` (AR-003). SR-005: below |
+
+**SR-005:**
+
+| Walk | Result |
+| --- | --- |
+| UC-010, then the next message (Solution Designer, really built runtime) | One `TURN_FAILED`; `FAILED` once with its text, team and single agent; answered; `ATTACHED`. `Pass` |
+| UC-010 with a second message already waiting (`review-r4-results.txt`) | The first turn is told failed once; the waiting message is then answered; `ATTACHED`. `Pass` |
+| Readers of the effect `terminal`: status, input queue, interrupt, segments, file changes, usage limit, memory, application stream, web conversation | Each takes it as any failed turn. The input queue is released; no usage limit is read from it, since that needs its own error kind; the web shows one failure card, no second row. `Pass` |
+| Readers of the code `AgentTurnRunner.Recovered` | None. `Pass` |
 
 ## Material Premise Validation
 
@@ -201,50 +214,30 @@ Empty indirection check: `Pass` (it holds state and a rule).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-REQ-004 against DEC-006: see AR-003.
+None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-003 — a member's turn that stops on an internal error is told no more, and the run then reads "working" for good
+No open finding.
 
-- Type: `Design Impact`. Severity: `High`, category 1. Scope: `Within Approved Scope` (REQ-004, preserved behavior); changes approved behavior: `No`
-- Protects: REQ-004, UC-009; DEC-005's own reason
-- Problem:
-  1. REQ-004 calls a failure real when "the agent stops until somebody or something acts", "also when the runtime does not name its effect". This turn is one. DEC-006 leaves it out, so the two contradict each other.
-  2. DEC-006 gives as reason that the platform "does not count that turn as failed (conversation, status, single agent)", and FU-003 that "the tools work after such an error". The status is not a decision that the turn is fine: it is stuck (MP-003). The agent does not work, takes no next message, and uses no tool.
-  3. For a team this is a regression of this ticket. Base: `FAILED` and `RUN_FAILED` with the text. SR-004: `ATTACHED`, `WORKING`, and nothing more. The application waits for a run that never answers, which is what DEC-005 rejects for the paused compaction.
-- Evidence: `evidence/architecture-review/review-r3-results.txt`, first two blocks.
-- Cause: the runtime sends the **end** of a turn as an error the turn survives. The wrong word is at the sender, not in the reporter's table.
-- Required update: decide it again on the true premise, so that this failure is told, and correct DEC-006, FU-003 and the walks. Two ways:
-  - **At the source (recommended):** `agent-turn-runner.ts:162` names the effect `terminal`. Tried in the probe, by changing only that value: one `TURN_FAILED`; status `error`; `FAILED` once with its text for the team **and** the single agent; the next message is answered and the binding is `ATTACHED` again. No row of the table changes, and the stuck conversation is repaired for every AutoByteus agent. It touches "how the runtimes classify errors", which the Scope Guardrail puts out of scope, so the Solution Designer decides whether this one value becomes part of the ticket. I did not run the runtime's own tests with it.
-  - **In the team reporter only:** tell the error with the code `AgentTurnRunner.Recovered`. This keeps the scope and what the base told, but the reporter then knows a runtime's code, and the member stays stuck. FU-003 is then urgent and must say so.
-- Tests to have: this case through the real native agent (`tests/unit/agent-execution/recovery-native-fixture.ts`, as in the probe), for a team and a single agent, with a next message if it is corrected at the source.
-- Recommended recipient: `/solution_designer`
+| ID | Severity | Status | Verified |
+| --- | --- | --- | --- |
+| AR-001, AR-002 | High, Low | `Resolved` in SR-003 | ARCH-REV-002; SR-004 and SR-005 do not touch them |
+| CR-001 (code review) | High | Corrected in the design by SR-004 | ARCH-REV-003: every sender read |
+| AR-003, a native turn that stops on an internal error is not told, and the agent stays "working" | High | `Resolved` in SR-005 | Effect `terminal` at the sender (`agent-turn-runner.ts:162`); UC-010, AC-011, DEC-006 and the guardrail agree; no row for a runtime's code in the reporter; both walks above |
+| AR-004, order of a paused compaction's events | Low | `Resolved` in SR-005 | Rule and walk corrected; the test runs the real native agent |
 
-### AR-004 — a paused compaction's events come in another order than the design says
-
-- Type: `Design Impact`. Severity: `Low`, category 11. Scope: `Within Approved Scope`; changes approved behavior: `No`
-- Protects: AC-010
-- Problem: the design says "a `diagnostic` `ERROR` and then `COMPACTION_BLOCKED`", and the hand-written probe sends them so. The runtime sends status `error`, `COMPACTION_BLOCKED`, `ERROR`, `COMPACTION_BLOCKED`. The rule gives the right result in both orders, so nothing in it changes.
-- Required update: correct the sentence and the walk; let the test for AC-010 use the real native agent, as in `review-r3.test.ts.txt`, not hand-written events (Case 80).
-- Recommended recipient: `/solution_designer`
-
-### Earlier findings
-
-| ID | Status |
-| --- | --- |
-| AR-001, AR-002 | `Resolved` in SR-003 (ARCH-REV-002); SR-004 does not touch them |
-| CR-001 (code review) | Corrected in the design by SR-004: `Pass` |
+Full text of AR-003 and AR-004: this report at commit `373d05ef1e`.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 7 | AR-003 (High) |
+| 1 | `Use Cases And Behavior Basis` | 10 | — |
 | 2 | `Data Contract And Persisted Data` | 10 | — |
 | 3 | `Data-Flow Spines` | 10 | — |
 | 4 | `Boundary Encapsulation` | 10 | — |
@@ -254,17 +247,17 @@ REQ-004 against DEC-006: see AR-003.
 | 8 | `Shared Structures` | 10 | — |
 | 9 | `Owner-To-File Mapping` | 10 | — |
 | 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 9.5 | AR-004 (Low) |
+| 11 | `Design Walk` | 10 | — |
 
-Overall: 9.7/10. Categories 2 to 10: SR-004 adds one remembered value to the team reporter and no file, edge or interface, so they are carried.
+Overall: 10/10. Categories 2 to 10 are carried: SR-005 changes one value in an existing file and adds no file, edge or interface.
 
 ## Classification
 
-`Design Impact`. Task size `Medium`, architectural risk `High`, unchanged.
+None (`Pass`). Task size `Medium`, architectural risk `High`, unchanged.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
@@ -273,11 +266,13 @@ Overall: 9.7/10. Categories 2 to 10: SR-004 adds one remembered value to the tea
 - No real node was run by this review.
 - The timing of a late classification (MP-002) was not measured; the rule does not depend on it. The limit of 32 was judged by reading.
 - A single agent whose Antigravity program ends in its turn has no failure event of its own and is not covered by UC-009, which names a team. Read only; it is as on the base.
-- `docs/design-cases.md`: Cases 80 and 81 are free on `origin/personal`, autobyteus-98 and autobyteus-87.
-- autobyteus-98 builds on `ObservedRunLifecycle` and waits for this merge (its design, step 4). SR-004 does not touch what it relies on.
+- `docs/design-cases.md`: Cases 80 to 82 are free on `origin/personal`, autobyteus-98 and autobyteus-87.
+- autobyteus-98 builds on `ObservedRunLifecycle` and waits for this merge (its design, step 4). SR-005 does not touch what it relies on.
+- The failed turn's text still says "Agent turn … recovered after an execution failure", on a card that reports a failure. Kept on purpose by the design; a clearer sentence would be a small later improvement.
+- A Stop that cannot be recorded leaves the agent stuck, as before this ticket: FU-003.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7/10; Use Cases 7 (AR-003), Design Walk 9.5 (AR-004)
+- Score: overall 10/10; no category below 10; no open finding
