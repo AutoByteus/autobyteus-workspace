@@ -17,7 +17,7 @@
 - The repository is public: no private application's name, text or picture. Test-owned instances and invented data; the user's running AutoByteus is not touched; test data on the HDD.
 - Real provider keys only as `AGENTS.md` says; this ticket needs none (scripted runtimes).
 - After the merge an AutoByteus beta (`RELEASE.md`). No `@autobyteus/application-*` package changes, so no SDK release.
-- **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. **Merge hold** (2026-12-26, expected to last about two hours): nothing is merged or pushed into `origin/personal` until he says that the next beta is tagged.
+- **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. The merge hold of 2026-12-26 is over (v1.5.21-beta.16, `0398aec419`): this ticket may be merged, with the newest `origin/personal`, which now has autobyteus-961, taken in first.
 
 ## Expected next
 

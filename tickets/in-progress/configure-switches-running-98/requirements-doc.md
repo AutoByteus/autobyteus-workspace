@@ -120,7 +120,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 - Order: autobyteus-97 (application tools after an error) merges first; this ticket builds on it.
 - Merge into `origin/personal`: newest `origin/personal` first, then the overlap with the Mac's autobyteus-959 checked (hand-over notice files, `restart-resume/run-waker.ts`, `backends/shared/conversation-account.ts`).
 - After the merge an AutoByteus **beta** is released as `RELEASE.md` says, and the application SDK too if it changed.
-- **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. **Merge hold** (2026-12-26, expected to last about two hours): nothing is merged or pushed into `origin/personal` until he says that the next beta is tagged.
+- **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. The merge hold of 2026-12-26 is over (v1.5.21-beta.16, `0398aec419`): this ticket may be merged, with the newest `origin/personal`, which now has autobyteus-961, taken in first.
 - Clean up; follow-ups recorded; the Project Task Manager told.
 
 ## UI, Interaction, And Experience Requirements
