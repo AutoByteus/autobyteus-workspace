@@ -3,6 +3,7 @@ import {
   RunWorkspaceSkills,
   type WorkspaceSkillRequestPlanner,
 } from "../../src/agent-execution/backends/shared/run-workspace-skills.js";
+import type { AgentRunConfig, AgentRunExecutionProfileKind } from "../../src/agent-execution/domain/agent-run-config.js";
 import type { WorkspaceSkillMaterializer } from "../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import type { SkillService } from "../../src/skills/services/skill-service.js";
 
@@ -17,11 +18,13 @@ export const createNoopWorkspaceSkillMaterializer = (): TestMaterializer => ({
 /** A run's workspace skill holder for tests; by default it holds nothing and resolves no skills. */
 export const createTestRunWorkspaceSkills = (input: Readonly<{
   runId?: string;
+  runKind?: AgentRunExecutionProfileKind;
   materializer?: TestMaterializer;
   skillService?: Pick<SkillService, "resolveConfiguredSkillBindingsForAgent" | "resolveSkillScope">;
   planRequests?: WorkspaceSkillRequestPlanner;
 }> = {}): RunWorkspaceSkills => new RunWorkspaceSkills({
   runId: input.runId ?? "test-run",
+  runKind: input.runKind ?? "general",
   materializer: input.materializer ?? createNoopWorkspaceSkillMaterializer(),
   skillService: input.skillService ?? { resolveConfiguredSkillBindingsForAgent: () => [], resolveSkillScope: () => "CONFIGURED" },
   planRequests: input.planRequests ?? planExposedWorkspaceSkillRequests,
@@ -29,11 +32,11 @@ export const createTestRunWorkspaceSkills = (input: Readonly<{
 
 /** A preparation guard that always accepts, holding the run's links in the bootstrapper's own holder. */
 export const testPreparationGuard = (
-  bootstrapper: Readonly<{ createRunWorkspaceSkills(runId: string): RunWorkspaceSkills }>,
+  bootstrapper: Readonly<{ createRunWorkspaceSkills(runId: string, config: Pick<AgentRunConfig, "applicationExecutionContext">): RunWorkspaceSkills }>,
   runId = "run-1",
 ) => ({
   assertAccepting: () => undefined,
-  workspaceSkills: bootstrapper.createRunWorkspaceSkills(runId),
+  workspaceSkills: bootstrapper.createRunWorkspaceSkills(runId, { applicationExecutionContext: null }),
   ownCodexClient: () => undefined,
 });
 

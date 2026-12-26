@@ -34,6 +34,24 @@ describe("Tool catalog cleanup GraphQL e2e", () => {
     defaultToolRegistry.restore(registrySnapshot);
   });
 
+  // autobyteus-961 (AC-002): the computer tools are the Computer Engine's; an agent gets them by its tick, never by name.
+  it("offers none of the computer tools in the agent editor's tool list or the tool pages", async () => {
+    const result = await graphql({
+      schema,
+      source: "{ availableToolNames toolsGroupedByCategory(origin: LOCAL) { categoryName tools { name } } }",
+    });
+    if (result.errors?.length) {
+      throw result.errors[0];
+    }
+    const data = result.data as { availableToolNames: string[]; toolsGroupedByCategory: Array<{ categoryName: string; tools: Array<{ name: string }> }> };
+    const listed = [...data.availableToolNames, ...data.toolsGroupedByCategory.flatMap((group) => group.tools.map((tool) => tool.name))];
+
+    expect(data.availableToolNames).toContain("read_file");
+    for (const toolName of ["create_computer", "run_in_computer", "stop_computer", "destroy_computer", "list_computers"]) {
+      expect(listed).not.toContain(toolName);
+    }
+  });
+
   it("does not expose removed local tools in LOCAL runtime catalog", async () => {
     const result = await graphql({
       schema,

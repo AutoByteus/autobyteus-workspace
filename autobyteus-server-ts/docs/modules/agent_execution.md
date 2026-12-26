@@ -111,9 +111,9 @@ examples.
 
 Configured agent skills are resolved before runtime-specific bootstrap against
 the one-skill-per-name catalog (see [Skills](./skills.md)). Native AutoByteus consumes
-`SkillService.resolveConfiguredSkillsForAgent(agentDefinition)`, the
+`SkillService.resolveConfiguredSkillsForAgent(agentDefinition, run)`, the
 resolved-only `Skill[]` projection. Codex and Claude consume
-`resolveConfiguredSkillBindingsForAgent(agentDefinition)`, which preserves safe
+`resolveConfiguredSkillBindingsForAgent(agentDefinition, run)`, which preserves safe
 unresolved names so their workspace materializers can reconcile stale broken
 links before omitting an unavailable optional skill. AGY also consumes these
 bindings for its run-owned capsule. No runtime should call the global skill

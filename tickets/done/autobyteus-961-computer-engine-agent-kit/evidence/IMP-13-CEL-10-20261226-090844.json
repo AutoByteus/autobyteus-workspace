@@ -1,0 +1,46 @@
+{
+  "atRemove": {
+    "processes": [
+      "93519 /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/bin/limactl start c --tty=false",
+      "93522 /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/vm/c8ce75/c/ha.pid --socket /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/vm/c8ce75/c/ha.sock --guestagent /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c"
+    ],
+    "records": [
+      "cmp_9af2d1ffa4:starting"
+    ]
+  },
+  "removeMs": 863,
+  "answer": {
+    "errors": [],
+    "state": "notInstalled"
+  },
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_REMOVED_WHILE_STARTING",
+    "message": "The computer was removed while it started: its application was stopped or removed it."
+  },
+  "recordsAfterRefusal": [],
+  "processesAfterRemove": {
+    "seen": [],
+    "emptyAfterMs": 43,
+    "last": []
+  },
+  "item": "notInstalled",
+  "left": {
+    "extension": false,
+    "machine": false
+  },
+  "virtualMachines": {
+    "before": 0,
+    "after": 0
+  },
+  "refusedAfter": {
+    "status": 409,
+    "code": "COMPUTER_ENGINE_UNAVAILABLE",
+    "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+  },
+  "nodeHomeLima": [
+    false,
+    false
+  ],
+  "hostDockerCalls": []
+}

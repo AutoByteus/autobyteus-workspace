@@ -1,0 +1,16 @@
+autobyteus-961 LIVE-03 (AC-003): each computer tool's description and parameters as the native model receives them from search_tools, released v1.5.20 (UPG-01 run) against the new build with Computer Engine 2.0.0.
+create_computer, destroy_computer, run_in_computer, stop_computer: compared field by field; list_computers: the released run never searched it, so its declaration was read from the released app's computer-tool-contract.js (same text, no parameters).
+
+released: ['create_computer', 'destroy_computer', 'run_in_computer', 'stop_computer']
+new     : ['create_computer', 'destroy_computer', 'list_computers', 'run_in_computer', 'stop_computer']
+
+create_computer: 1 difference(s)
+   create_computer.description | released: …ser can watch and operate its screen in Studio's Computers tab (for … | new: …ser can watch and operate its screen in the Computers tab (for …
+
+destroy_computer: 0 difference(s)
+
+run_in_computer: 0 difference(s)
+
+stop_computer: 0 difference(s)
+
+list_computers: identical description; parameters {type: object, properties: {}, required: [], additionalProperties: false}.

@@ -1,0 +1,27 @@
+autobyteus-961 APP-01 (AC-001, UC-001): agent 'Computer Tester' (only the Computer Engine tick), native gpt-5.5, new build, engine 2.0.0.
+One conversation, in order: (1) untick + save, (2) message, (3) message, (4) re-tick + save, message, (5) engine Off, message, (6) engine On, message.
+
+== Platform notices of that conversation, in order (from the untick on) ==
+- [Platform notice — tools updated]  Your tools changed. No longer available: create_computer, destroy_computer, list_computers, run_in_computer, stop_computer.
+USER: Call search_tools with query "computer" and list the names it returns. Then say which skills you have. Call nothing else.
+  search_tools -> No searchable tool matches "computer". Searchable tools: send_message_to, delegate_task, search_memory.
+- [Platform notice — skill updated]  Your skill package `autobyteus-computers` is no longer available.  Do not rely on a skill that is no longer available.
+USER: Which skills may you use now? Answer only with the names, or none. Call nothing.
+AGENT: none
+- [Platform notice — tools updated]  Your tools changed. Now available: create_computer, destroy_computer, list_computers, run_in_computer, stop_computer.
+USER: Call search_tools with query "computer" and list the names it returns. Call nothing else.
+  search_tools -> Found 5 tools. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"create_computer","description":"Create a computer: a L
+- [Platform notice — tools updated]  Your tools changed. No longer available: create_computer, destroy_computer, list_computers, run_in_computer, stop_computer.
+USER: Call search_tools with query "computer" and list the names it returns. Call nothing else.
+  search_tools -> No searchable tool matches "computer". Searchable tools: send_message_to, delegate_task, search_memory.
+- [Platform notice — tools updated]  Your tools changed. Now available: create_computer, destroy_computer, list_computers, run_in_computer, stop_computer.
+USER: Call search_tools with query "computer" and list the names it returns. Call nothing else.
+  search_tools -> Found 5 tools. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"create_computer","description":"Create a computer: a L
+
+== A new conversation while unticked ==
+USER: Call search_tools with query "computer" and list the names it returns. Then say which skills you have. Call nothing else.
+  search_tools -> No searchable tool matches "computer". Searchable tools: send_message_to, delegate_task, search_memory.
+AGENT: search_tools returned no matching tool names for query "computer".  Skills I have: none explicitly provided.
+(its system instructions do not list autobyteus-computers)

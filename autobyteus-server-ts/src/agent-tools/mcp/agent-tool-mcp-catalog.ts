@@ -35,6 +35,7 @@ import {
 import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
 import { createExtensionAgentToolMcpAdapter } from "./extension-agent-tool-mcp-adapter.js";
 import { getProcessExtensionAgentKits } from "../../extensions/agent-kits/extension-agent-kits-process-binding.js";
+import { profileKindOf } from "../../agent-execution/domain/agent-run-config.js";
 
 type AgentToolsMcpToolDefinition = {
   name: string;
@@ -168,10 +169,13 @@ export class AgentToolMcpCatalog {
       }
     }
 
-    // The ticked extensions' tools come after the agent's own, and never to an application's run.
+    // The ticked extensions' tools come after the agent's own (an application's included); the kits decide which
+    // extensions an application's run gets.
     const { extensionIds } = context.runtimeExposure;
-    if (extensionIds.length > 0 && !applicationExecutionContext) {
-      for (const { extensionId, tool } of getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(Object.keys(toolRoutes)))) {
+    if (extensionIds.length > 0) {
+      const added = getProcessExtensionAgentKits().toolsFor(
+        extensionIds, new Set(Object.keys(toolRoutes)), profileKindOf({ applicationExecutionContext }));
+      for (const { extensionId, tool } of added) {
         toolRoutes[tool.declaration.name] = toExtensionAgentToolRoute(extensionId, tool);
       }
     }

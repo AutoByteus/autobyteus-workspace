@@ -293,7 +293,7 @@ describe("integration catalog over imported skill sources", () => {
       });
       try {
         agent("ticked", { skillNames: [], extensionIds: ["probe"] });
-        expect(f.catalog.resolveConfiguredSkillBindingsForAgent(definitionsById.get("ticked")!))
+        expect(f.catalog.resolveConfiguredSkillBindingsForAgent(definitionsById.get("ticked")!, "general"))
           .toMatchObject([{ kind: "resolved", skill: { name: "github-integration", rootPath: kit } }]);
         expect(await rule().grantsForAgent("ticked")).toEqual([]);
       } finally {

@@ -1,0 +1,35 @@
+autobyteus-961 LIVE-02 (AC-010, AC-003): new build, engine 2.0.0, agent with only the Computer Engine tick, Codex runtime (codex-cli 0.180.0, gpt-6.1-terra) under a throwaway CODEX_HOME linked to the host login.
+The skill was linked into the run's workspace: .codex/skills/autobyteus-computers -> <data>/server-data/extensions/computer-engine/package/skills/autobyteus-computers
+
+USER: Use a computer to open the test portal at http://192.168.5.2:29791/ and take a screenshot of what it shows. I will want to come back to this portal on the same computer tomorrow, so keep that computer as Gallery. Tell me what the page says and where the screenshot is, and finish properly.
+  run_bash {"command": "/bin/bash -lc 'cat /private/tmp/aq961/ws1/.codex/skills/autobyteus-computers/SKILL.md'", "cwd": "/private/tmp/aq961/ws1"}
+    -> ---
+name: autobyteus-computers
+description: Work with computers - Linux desktops with Chromium, each in its own container on this computer, which the user can watch and operate in the Computers tab. Use one to browse or work in a real browser, to keep logins and files for later work, to run untrusted or parallel work away from this computer, or, as a computer with AutoByteus, to try or evaluate an agent package in a fresh node. Covers create_computer, list_computers, run_in_computer, stop_computer, destroy_computer, shared folders, logins, and delegate_task to a computer.
+---
+
+# Computers
+
+A computer is a Linux desktop with Chromium in its own container. You work in it with `run_in_computer`
+  list_computers {}
+    -> {'computers': [{'computerId': 'cmp_a7ac7fcc73', 'name': 'Research', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}, {'computerId': 'cmp_40fe6b512c', 'name': 'Portal', 'kind': 'plain', 'state': 'stopped', 'temporary': False}, {'computerId': 'cmp_b1cdb18788', 'name': 'Study', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}]}
+  create_computer {"name": "Gallery"}
+    -> {'computerId': 'cmp_fc28b04e97', 'name': 'Gallery', 'workspaceFolder': '/private/tmp/aq961/d1/server-data/computers/cmp_fc28b04e97/workspace'}
+  run_in_computer {"computerName": "Gallery", "argv": ["bash", "-lc", "cat > /home/autobyteus/workspace/page.mjs <<'EOF'\nimport fs from 'node:fs';\nconst tab=await (await fetch('http://127.0.0.1:9222/json/new?about:blank',{method:'PUT'})).json();\nconst s=new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r,j)=>{s.onopen=r;s.onerror=j});\nlet id=0; const pending=new Map(); s.onmessage=({data})=>{let m=JSON.parse(data); if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}};\nconst send=
+    -> {'exitCode': 0, 'timedOut': False, 'stdout': '{"id":3,"result":{"result":{"type":"string","value":"{\\"title\\":\\"Test portal\\",\\"url\\":\\"http://192.168.5.2:29791/\\",\\"text\\":\\"Not signed in\\\\nSign in as tester-961\\"}"}}}\n', 'truncated': False}
+  stop_computer {"computerName": "Gallery"}
+    -> {'computerId': 'cmp_fc28b04e97', 'name': 'Gallery', 'kind': 'plain', 'state': 'stopped', 'temporary': False}
+
+USER: Now a one-off on a computer you will not need again: what is the title of the page http://192.168.5.2:29791/ ? Finish properly.
+  create_computer {}
+    -> {'computerId': 'cmp_5b98f8e759', 'workspaceFolder': '/private/tmp/aq961/d1/server-data/computers/cmp_5b98f8e759/workspace'}
+  run_in_computer {"computerId": "cmp_5b98f8e759", "argv": ["bash", "-lc", "cat > page.mjs <<'EOF'\nconst tab=await (await fetch('http://127.0.0.1:9222/json/new?about:blank',{method:'PUT'})).json();\nconst s=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>s.onopen=r);\nlet i=0;const p=new Map();s.onmessage=({data})=>{const m=JSON.parse(data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}};\nconst send=(method,params={})=>new Promise(r=>{const id=++i;p.set(id,r);s.send(JSON.stringify({id,method,
+    -> {'exitCode': 0, 'timedOut': False, 'stdout': '{"id":3,"result":{"result":{"type":"string","value":"Test portal"}}}\n', 'truncated': False}
+  destroy_computer {"computerId": "cmp_5b98f8e759"}
+    -> {'removed': True, 'foldersKept': True}
+
+AGENT: The portal says **“Not signed in”** and shows a **“Sign in as tester-961”** button.
+
+The screenshot is saved in Gallery at `/home/autobyteus/workspace/portal.png`. Gallery has been kept for tomorrow and stopped to free resources.
+
+AGENT: The page title is **“Test portal.”** The temporary computer has been removed.

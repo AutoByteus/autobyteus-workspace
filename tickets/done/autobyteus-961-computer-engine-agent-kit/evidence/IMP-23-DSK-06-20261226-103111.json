@@ -1,0 +1,106 @@
+{
+  "model": "gpt-5.5",
+  "computerPeers": [
+    {
+      "computer": true,
+      "provider": null
+    }
+  ],
+  "workedS": 263,
+  "aliveAtAnswer": "ready",
+  "removedAfterAnswerS": 150,
+  "lastUsedAtSamples": [
+    {
+      "atS": 8,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 23,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 38,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 53,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 68,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 83,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:38:50.319Z"
+    },
+    {
+      "atS": 98,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:40:13.409Z"
+    },
+    {
+      "atS": 113,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:40:13.409Z"
+    },
+    {
+      "atS": 128,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:40:13.409Z"
+    },
+    {
+      "atS": 143,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:40:13.409Z"
+    },
+    {
+      "atS": 158,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:40:13.409Z"
+    },
+    {
+      "atS": 173,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 188,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 203,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 218,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 233,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 248,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:41:34.032Z"
+    },
+    {
+      "atS": 263,
+      "state": "ready",
+      "lastUsedAt": "2026-12-26T09:42:54.811Z"
+    }
+  ],
+  "peersLeft": 0,
+  "foldersKept": true
+}

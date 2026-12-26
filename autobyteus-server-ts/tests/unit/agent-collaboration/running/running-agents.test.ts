@@ -3,7 +3,7 @@ import { ActiveCollaborationRootDirectory } from "../../../../src/agent-collabor
 import type { RootExecutionIdentity, RootSubjectKind } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { RunAgentStatusEntry } from "../../../../src/agent-collaboration/execution/remote/run-agent-access.js";
 import { RunningAgents } from "../../../../src/agent-collaboration/running/running-agents.js";
-import type { AgentRunExecutionProfileKind } from "../../../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import type { AgentRunExecutionProfileKind } from "../../../../src/agent-execution/domain/agent-run-config.js";
 
 /**
  * autobyteus-492 § Ownership Map: `RunningAgents` is the one answer to "is this agent running here, and in which root",

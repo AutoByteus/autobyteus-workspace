@@ -46,7 +46,7 @@ export type ComputersView = Readonly<{
   firstDownload: Readonly<{ plain: boolean; autobyteus: boolean }>;
 }>;
 
-/** One computer an agent may use (C-F `list_computers`). */
+/** One computer an agent may use (C-F). */
 export type UsableComputer = Readonly<{
   computerId: string;
   name: string | null;
@@ -118,7 +118,7 @@ export const computersViewOf = (input: Readonly<{
   });
 };
 
-/** A computer as an agent's `list_computers` shows it (C-F). */
+/** A computer as `ctx.computers` lists it to an agent (C-F). */
 export const usableComputerOf = (record: ComputerRecord): UsableComputer => Object.freeze({
   computerId: record.computerId,
   name: record.owner.kind === "user" ? record.owner.name : null,
@@ -128,7 +128,7 @@ export const usableComputerOf = (record: ComputerRecord): UsableComputer => Obje
   folders: Object.freeze(record.owner.kind === "user" ? [...record.owner.folders] : (record.applied?.folders ?? []).map((folder) => folder.name)),
 });
 
-/** What `create_computer` answers (data-contract §1.1): its folders are the ones its container got (`applied`). */
+/** What a creation answers `ctx.computers` (data-contract §1.1): its folders are the ones its container got (`applied`). */
 export const createdComputerOf = (record: ComputerRecord, node: CreatedComputer["node"]): CreatedComputer => Object.freeze({
   computerId: record.computerId,
   name: record.owner.kind === "user" ? record.owner.name : null,

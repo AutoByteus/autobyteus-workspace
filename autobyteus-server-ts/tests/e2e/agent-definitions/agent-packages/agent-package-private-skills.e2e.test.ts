@@ -440,7 +440,7 @@ describe("Agent package private skills GraphQL e2e", () => {
   const resolveAgentSkillDescriptions = async (agentId: string): Promise<string[]> => {
     const definition = await AgentDefinitionService.getInstance().getAgentDefinitionById(agentId);
     expect(definition).toBeTruthy();
-    const skills = SkillService.getInstance().resolveConfiguredSkillsForAgent(definition);
+    const skills = SkillService.getInstance().resolveConfiguredSkillsForAgent(definition, "general");
     return skills.map((skill) => skill.description);
   };
 

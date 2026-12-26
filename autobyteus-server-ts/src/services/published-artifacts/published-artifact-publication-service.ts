@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
-import { profileKindOf } from "../../agent-execution/runtime/agent-run-execution-profile.js";
+import { profileKindOf } from "../../agent-execution/domain/agent-run-config.js";
 import type { WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import { inferArtifactType } from "../../utils/artifact-utils.js";
 import {

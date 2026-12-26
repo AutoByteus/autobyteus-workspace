@@ -1,5 +1,6 @@
 import type { AgentDefinitionChangeSignal } from "../agent-definition/services/agent-definition-change-signal.js";
 import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
+import { profileKindOf } from "../agent-execution/domain/agent-run-config.js";
 import type { IntegrationRunAccess } from "../credential-proxy/integration-run-access.js";
 import type { ExtensionAgentKitSource } from "../extensions/agent-kits/extension-agent-kits.js";
 import { SkillService } from "../skills/services/skill-service.js";
@@ -54,8 +55,8 @@ export const createSkillUpdateNotices = (input: Readonly<{
     seenVersionsRetryDelaysMs: input.seenVersionsRetryDelaysMs,
     resolution: Object.freeze({
       readDefinition: (run) => input.agentDefinitionService.getAgentDefinitionById(run.config.agentDefinitionId),
-      resolveSkills: (definition) => (input.skillService ?? SkillService.getInstance())
-        .resolveConfiguredSkillsForAgent(definition)
+      resolveSkills: (run, definition) => (input.skillService ?? SkillService.getInstance())
+        .resolveConfiguredSkillsForAgent(definition, profileKindOf(run.config))
         .map((skill) => ({ name: skill.name, rootPath: skill.rootPath, description: skill.description })),
     }),
   });

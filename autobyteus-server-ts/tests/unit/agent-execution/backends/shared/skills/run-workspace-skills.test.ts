@@ -83,6 +83,7 @@ const createHolder = (input: {
   logger?: { warn: (...args: unknown[]) => void };
 }) => new RunWorkspaceSkills({
   runId: input.runId ?? "run-a",
+  runKind: "general",
   materializer: input.materializer,
   skillService,
   planRequests: input.planRequests ?? planExposedWorkspaceSkillRequests,

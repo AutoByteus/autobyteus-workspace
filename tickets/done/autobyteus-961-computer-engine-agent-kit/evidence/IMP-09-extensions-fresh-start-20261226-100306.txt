@@ -1,0 +1,59 @@
+# check: IMP-09
+# command: clean checkout; npm test; node scripts/pack.mjs computer-engine --expect-version 2.0.0; then (race-rate) node --test tests/computer-engine.test.mjs five times on ae4dba9 and fa44233 alternating; then (race-proof) the one failing test on both with `sleep 0.5` added before the fake limactl sleep
+# commit: extensions fa44233 (ae4dba9 only in the two comparison logs)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.24.0 (from nodejs.org, checked against SHASUMS256.txt)
+# date: 2026-12-26T10:04:27+0100
+
+==== excerpt of logs/ext-fresh-100306.log
+== head fa44233 status=[]
+== node v22.24.0
+not ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+      assert.ok(running('sleep 41.25'))
+  name: 'AssertionError'
+# tests 265
+# pass 263
+# fail 1
+# skipped 1
+== npm test exit=1
+== pack exit=0
+computer-engine-2.0.0.tar.gz: OK
+== checksum exit=0
+
+==== excerpt of logs/ext-fresh-100655.log
+== head fa44233 status=[]
+== node v22.24.0
+not ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+      assert.ok(running('sleep 41.25'))
+  name: 'AssertionError'
+# tests 265
+# pass 263
+# fail 1
+# skipped 1
+== npm test exit=1
+== pack exit=0
+computer-engine-2.0.0.tar.gz: OK
+== checksum exit=0
+
+==== excerpt of logs/ext-race-rate-100914.log
+run 1 ae4dba9: # pass 85 # fail 1  not ok 27 - a stop during a start cancels it: limactl's process group ;
+run 1 fa44233: # pass 89 # fail 1  not ok 27 - a stop during a start cancels it: limactl's process group ;
+run 2 ae4dba9: # pass 86 # fail 0
+run 2 fa44233: # pass 89 # fail 1  not ok 27 - a stop during a start cancels it: limactl's process group ;
+run 3 ae4dba9: # pass 86 # fail 0
+run 3 fa44233: # pass 90 # fail 0
+run 4 ae4dba9: # pass 85 # fail 1  not ok 27 - a stop during a start cancels it: limactl's process group ;
+run 4 fa44233: # pass 90 # fail 0
+run 5 ae4dba9: # pass 86 # fail 0
+run 5 fa44233: # pass 90 # fail 0
+
+==== excerpt of logs/ext-race-proof-102158.log
+== ae4dba9 with the gap widened by 0.5 s
+not ok 1 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+      assert.ok(running('sleep 41.25'))
+# pass 0
+# fail 1
+== fa44233 with the gap widened by 0.5 s
+not ok 1 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+      assert.ok(running('sleep 41.25'))
+# pass 0
+# fail 1

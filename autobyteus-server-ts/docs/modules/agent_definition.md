@@ -117,8 +117,9 @@ Every agent definition carries `skillScope` (`AgentSkillScope`), persisted in `a
 
 `agent-config.json.extensionIds` names the extensions an agent has ticked (absent: none). The agent gets their
 [tools and skills](./extensions.md#tools-and-skills-for-agents) while they are installed and on, beside its own
-`toolNames` and `skillNames` and whatever its skill scope. An id of an extension that is not on the node is kept and
-gives nothing.
+`toolNames` and `skillNames` and whatever its skill scope; an application's run gets them
+[only from the computer engine](./extensions.md#tools-and-skills-for-agents). An application-owned agent names its
+extensions the same way. An id of an extension that is not on the node is kept and gives nothing.
 
 ## Semantic Memory
 

@@ -9,11 +9,11 @@ import type { SkillFolderSnapshotter } from "../providers/skill-folder-snapshott
 /**
  * How a run's skills are found: its agent definition (read by ID when the run is tracked, null when it no longer
  * exists) and the definition's effective skills through the current catalog (`ALL_INSTALLED` and application
- * bundles included), as its runtime resolves them at activation.
+ * bundles included), as its runtime resolves them at activation. The run decides which extensions' skills it gets.
  */
 export type RunSkillResolution = Readonly<{
   readDefinition(run: AgentRun): Promise<AgentDefinition | null>;
-  resolveSkills(definition: AgentDefinition | null): readonly ResolvedSkill[];
+  resolveSkills(run: AgentRun, definition: AgentDefinition | null): readonly ResolvedSkill[];
 }>;
 
 /** The skill names a definition change gave or took from a run (in `skillDirs` terms). */
@@ -153,7 +153,8 @@ export class RunSkillTracker {
   applyDefinition(runId: string, definition: AgentDefinition): RunSkillNameChanges {
     const tracked = this.runs.get(runId);
     if (!tracked) return { added: [], removed: [] };
-    const resolved = new Map(this.deps.resolution.resolveSkills(definition).map((skill) => [skill.name, skill] as const));
+    const resolved = new Map(this.deps.resolution.resolveSkills(tracked.run, definition)
+      .map((skill) => [skill.name, skill] as const));
     tracked.definition = definition;
     const added: string[] = [];
     const removed: string[] = [];
@@ -180,7 +181,7 @@ export class RunSkillTracker {
   refreshSkillDirs(runId: string): string[] {
     const tracked = this.runs.get(runId);
     if (!tracked) return [];
-    const resolved = new Map(this.deps.resolution.resolveSkills(tracked.definition)
+    const resolved = new Map(this.deps.resolution.resolveSkills(tracked.run, tracked.definition)
       .map((skill) => [skill.name, path.resolve(skill.rootPath)] as const));
     const moved: string[] = [];
     for (const [name, dir] of tracked.skillDirs) {
@@ -213,7 +214,7 @@ export class RunSkillTracker {
 
   private async loadRun(run: AgentRun, activationKind: AgentRunActivationKind): Promise<TrackedRun | null> {
     const definition = await this.deps.resolution.readDefinition(run);
-    const used = this.deps.resolution.resolveSkills(definition);
+    const used = this.deps.resolution.resolveSkills(run, definition);
     const current = new Map<string, SkillFolderSnapshot>();
     const descriptions = new Map<string, string>();
     for (const skill of used) {
