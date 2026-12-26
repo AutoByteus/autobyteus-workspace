@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-006: SR-003, approved by the user; DEC-006, DEC-007 and UC-014 by the Solution Designer within the direction, user informed)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-007: SR-003, approved by the user; DEC-006 to DEC-008 and UC-014 by the Solution Designer within the direction, user informed)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-006, commit `c29de80007`)
-- Supplemental Task Artifacts Reviewed: `probes/updated-instructions.mjs`, `evidence/before/result.json`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-003, SR-004, SR-005, SR-006
+- Reviewed Design Spec: `design-spec.md` (SR-007, commit `590fa71cf4`)
+- Supplemental Task Artifacts Reviewed: `probes/updated-instructions.mjs`, `evidence/before/result.json`, `follow-ups.md`; for this round `code-review-report.md` (CR-003, CR-004) and IMP-17
+- Relevant Solution Revision IDs: SR-003 to SR-007
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3, the change of SR-006 only
-- Trigger: SR-006, after the Pass: agents of the old version hold skill folders
-- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Pass on SR-005)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: the code, unchanged since `ca58cf87d2`, read by me, and an import parser (`evidence/architecture-review/import-graph.mjs`). I ran no test, build or probe. The reproduction results are the Solution Designer's. For round 3 I also read the skill-folder code and the uncommitted continuation service in the worktree, which still restores one at a time. That is not a code review of the implementation.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4, the change of SR-007 only
+- Trigger: SR-007, after code review CRR-002: an application refuses the file of a member that left while it worked
+- Prior Review Round Reviewed: 3 (`ARCH-REV-003`, Pass on SR-006)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: rounds 1 to 3: the code read by me and an import parser (`evidence/architecture-review/import-graph.mjs`, at `ca58cf87d2`). Round 4: the code at `590fa71cf4`, and one probe of Brief Studio with the planned change in a scratch copy (`evidence/architecture-review/brief-studio-file-order.log`). I ran no test and no build. This is not a code review of the implementation.
 
 Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestration/`.
 
@@ -29,20 +29,20 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: an agent reads its texts when it starts; an install over a running application is Stop, then install, then stopped until Enter; an application that is off stays off and unmarked, and its open conversations at rest go on with the new version; an application's team follows its definition; the binding shows the current members
+- Approved requirements / intended behavior understood: an agent reads its texts when it starts; an install over a running application is Stop, then install, then stopped until Enter; an application that is off stays off and unmarked, and its open conversations at rest go on with the new version; an application's team follows its definition; the binding shows the current members and those that left
 - Relevant existing behavior and evidence confirmed: yes, at the lines the design cites
 - Scope guardrail confirmed: yes; UC-010 and UC-014 are in scope
-- Approved change, preserved behavior, and outside scope understood: yes. DEC-006 and DEC-007 are the Solution Designer's decisions within the user's direction; the user is informed
+- Approved change, preserved behavior, and outside scope understood: yes. DEC-006 to DEC-008 are the Solution Designer's decisions within the user's direction, the user informed. DEC-008 takes nothing from him: a member that left finishes its turn, as in his own teams, and its file appears
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: no blocking finding
 - Remaining material ambiguity, if any: none
 - Use cases missing from the design: none
-- Statements about existing code the design relies on: hold. The Reload statement is corrected
+- Statements about existing code the design relies on: hold. The Reload statement is corrected. The list of applications that read the members is complete for this repository: I searched it again, with `members` alone and with the binding's type names
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Spines; Outcome / Path Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001, UC-002 | Changed | Pass | Pass | Pass (DS-001, DS-003) | Confirmed | — |
 | UC-003, UC-004 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | — |
-| UC-005 | Changed | Pass | Pass | Pass (DS-003, DS-005) | Confirmed | — |
+| UC-005 | Changed | Pass | Pass: IMP-17 shows the refusal | Pass (DS-003, DS-005) | Confirmed | — |
 | UC-006, UC-007 | Changed / Passing through | Pass | Pass | Pass | Confirmed | — |
 | UC-008, UC-009 | Passing through / Changed | Pass | Pass | Pass | Confirmed | — |
 | UC-010 | Changed | Pass | Pass | Pass (DS-002, DS-004) | Confirmed | — |
@@ -70,8 +70,20 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 
 | Record / Message | Meaning, Writer, Reader Per Field? | Identities And Lifecycle Explicit? | Each Flow Walked, With An Example? | Checked Against Existing Data? | Layers Above Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Binding record: `members`, `formerMemberRunIds` | Pass | Pass | Pass | Pass: the codec reads a record without the field, and must keep it when it writes, as the file mapping says | Pass | Pass |
+| Binding record: `members`, `formerMembers` | Pass | Pass: a member is its address, a former member its run; two may have had the same address | Pass | Pass: the codec reads a record without the field. `formerMemberRunIds` was never released, so it needs no reader | Pass | Pass |
+| Public Team binding: `formerMembers` (optional) | Pass: "not a target" is said, and `members` alone answers whom one can write to | Pass | Pass | Pass: events, the journal, artifact events and every answer of the host go through `toPublicApplicationAgentBinding`, so one place publishes it | Pass | Pass; see the public contract below |
 | `ObservedRunLifecycleEvent`, phase `MEMBERS` | Pass; `bindingMember` makes the stored name | Pass | Pass | N/A | Pass | Pass |
+
+**The public contract, an optional field with no version change:** right. The packages' own rule asks for a breaking version only when a contract version changes (`RELEASE.md`, Versioning), and 0.5.0 to 0.7.0 added to the contracts in the same way. All four pairs hold:
+
+| Application built with | AutoByteus | Result |
+| --- | --- | --- |
+| The new SDK | New | Finds both |
+| The new SDK | Older | No `formerMembers`; the function reads that as none. There the members are fixed, so none is missing |
+| An older SDK | New | Ignores the field. It refuses only the last file of a member that left while it worked, until it is rebuilt |
+| An older SDK | Older | As today |
+
+The function runs in the application, from its own bundle, so it cannot meet a server that lacks it.
 
 ## Persisted-Data Transition Verdict
 
@@ -105,6 +117,7 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 | Stop with its agents | Pass | Pass | N/A | Pass | Reuses the body of `stop` |
 | End a quiet conversation and bring it back | Pass | Pass | N/A | Pass | The halves of `endAsIdle` and `reopenEnded` |
 | Following a definition | Pass | Pass | N/A | Pass | One condition goes; application runs are in the same process manager |
+| Whose run this is | Pass | Pass | Pass | Pass | A pure function beside the binding's type, as `isApplicationAgentTargetErrorCode` is there today |
 | Telling the application platform of new members | Pass | Pass | N/A | Pass | One phase more on an existing event |
 
 ## Ownership Overlap Verdict
@@ -116,6 +129,7 @@ Paths are under `autobyteus-server-ts/src/`; `orch/` = `application-orchestratio
 | Runs of a binding | `application-run-observer-service.ts:47`, `application-run-binding-launch-service.ts:49`, `application-orchestration-recovery-service.ts:26`, `application-run-ownership-service.ts:54`, `application-orchestration-host-service.ts:251`, `464`, `476` | One owner | Pass | None: all are in the file mapping |
 | "Running" | `running-applications-feed.ts` `STATE_OF` | One owner | Pass | None: the install and the question use the same list |
 | A member's `displayName` | `application-run-binding-launch-service.ts:168`; the observer (new) | One owner | Pass | None: `bindingMember` |
+| Which member a run is | `brief-artifact-reconciliation-service.ts:47`, `164`; `lesson-artifact-reconciliation-service.ts:34`; `application-computer-event-relay.ts:57` | One owner | Pass | None: all four are in the file mapping. Address → member stays with `members` in its three server readers and the backend SDK's target address, rightly |
 | Ending and restoring a run | Continuation service; its owner | Separate owners | Pass | None: a change to what "quiet" means touches the owner only |
 
 ## Dependency Graph Verdict
@@ -126,7 +140,7 @@ Module graph: my import parser, type-only imports included, commit `ca58cf87d2` 
 - Two more go to the address rule, `agent-collaboration/domain/agent-team-address.ts`: from `orch/domain/models.ts`, and from the stream source. That file imports neither, directly or through others.
 - `application-agent-streaming` did not import `agent-collaboration` directly until now; it reached it through `agent-execution`. The direction is right, from a feature to a lower domain rule. The way back (`agent-execution` → `application-agent-tools` → `application-engine` → `application-agent-streaming`) is there today, and this change neither uses nor adds to it.
 
-The planned graph is explicit: `Pass`. The two edges to the address rule are now in the Dependency Rules table. SR-006 adds no edge.
+The planned graph is explicit: `Pass`. The two edges to the address rule are now in the Dependency Rules table. SR-006 adds no edge. SR-007 adds none between files either: the relay and both applications already import the package they now call, and that package imports nothing of the server.
 
 | Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause | Verdict |
 | --- | --- | --- | --- | --- |
@@ -147,6 +161,7 @@ Claims about imports ("the feed does not import run control", "the continuation 
 | `stopBeforeReplacement(applicationId)` | Pass | Pass | Pass | Low | Pass |
 | `takeUpOpenConversationsAgain(applicationId)` | Pass | Pass | Pass | Low | Pass |
 | `runningStateOf(status)` | Pass | Pass | Pass | Low | Pass |
+| `applicationMemberOfRun(binding, agentRunId)` | Pass | Pass | Pass: a run ID, never an address | Low | Pass |
 
 Empty indirection check: `Pass`
 
@@ -172,7 +187,7 @@ Empty indirection check: `Pass`
 | `ObservedRunLifecycleEvent` as a union | Pass | Pass | Pass | Pass | Pass | — |
 | Binding `runtime` | Pass | Pass | Pass | N/A | Pass | — |
 
-Derived consumers of a changed structure listed with a decision for each: `Pass`. The stream source and the computer event relay are now there.
+Derived consumers of a changed structure listed with a decision for each: `Pass`. The applications are now there too (SR-007).
 
 Domain words keep one meaning: `Pass`
 
@@ -196,7 +211,9 @@ Domain words keep one meaning: `Pass`
 | `construction`, its waits and two errors | Pass | Pass | Pass | Pass | See the design walk |
 | The application condition in `followsTeamDefinition` | Pass | N/A | Pass | Pass | — |
 | Three `collect…RunIds` | Pass | Pass | Pass | Pass | — |
-| `resolveTeamAgentProducer` | Pass | Pass | Pass | Pass | `producers` itself stays: `interruptRun` reads it |
+| `resolveTeamAgentProducer` | Pass | Pass | Pass | Pass | — |
+| `producers` of a Team target (CR-004) | Pass | N/A | Pass | Pass | Written in one place, read nowhere in `src`. The single agent's `producer` is read and stays |
+| `formerMemberRunIds`; the lookups run → member | Pass | Pass | Pass | Pass | — |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -243,10 +260,24 @@ Round 3, the change of SR-006:
 | UC-014, off, a renamed agent | Holds | Its conversation is ended first, so the folder is free. It cannot be restored and becomes TERMINATED; it continues when a version with that agent is installed again |
 | AutoByteus ends between the two passes | Holds | The bindings are still open, so the next start's recovery restores them, on the new version |
 | One binding fails in a pass | Holds | Logged; the others go on |
-| Something acts on a binding between the passes | Holds with one rule stated wrongly | AR-008 |
+| Something acts on a binding between the passes | Holds | Corrected since (AR-008) |
 | An old agent that works while the program is off | Accepted remainder | It needs work without the program and a moved skill at the moment of the install; the design says so |
 
-The four points of round 1 are unchanged and still hold: the stop before the preparation, the handle without `construction`, `MEMBERS` before `ATTACHED`, and the overlap with autobyteus-97 and -98. For -98 and DS-004, see AR-008.
+The four points of round 1 are unchanged and still hold: the stop before the preparation, the handle without `construction`, `MEMBERS` before `ATTACHED`, and the overlap with autobyteus-97 and -98. For -98 and DS-004, the design now says the order.
+
+Round 4, the change of SR-007:
+
+| Walk | Result | Evidence |
+| --- | --- | --- |
+| The writer is replaced while it drafts; its file arrives live | Holds | The tree keeps the address of a former member; `MEMBERS` carries it; the artifact event takes the binding as stored. Run: the draft is shown |
+| The same file, live delivery missed | Holds | `list` and `readRevision` accept every run of the binding, former members too, and the tree finds their folder. Run: the draft is shown |
+| It publishes before the binding is written | Holds | The binding still lists it among `members`; the function finds it there |
+| A member is replaced twice at the same address | Holds | Two former members with one address, two runs; the function asks by run |
+| A former member returns | Holds | Its run moves back to `members`; the codec refuses a run in both |
+| A former and a current writer both have a file | Holds, with its reason stated wrongly | AR-009 |
+| A lesson of Socratic Math Teacher | Holds | It keeps every message, so the order of the runs changes nothing |
+| A computer of a member that left | Holds | The event now carries its name; `null` for a single agent, as before |
+| An application writes to a former member | Holds | Refused as before: the target lookup reads `members` |
 
 ## Material Premise Validation
 
@@ -286,6 +317,18 @@ The four points of round 1 are unchanged and still hold: the stop before the pre
 - Reachability: `Reachable`, but he has no reason to do both within that moment
 - Review consequence: not a blocking finding. The rule that prevents it costs nothing and goes into AR-008
 
+### `MP-004` — The current writer's file is already shown when the catch-up finds a former writer's
+
+- Related approved requirement: REQ-005, AC-004
+- Relevant use case(s): UC-005
+- Initiating basis kind: `System`
+- Independent trigger: the application's program, or AutoByteus, ends after the former writer's file was stored and before it was delivered
+- Support evidence: the delivery waits in memory only (`application-published-artifact-delivery-queue.ts`); the application's catch-up at its start exists for this
+- Forward path: new writer's file delivered and recorded → former writer's file stored → program ends → start → catch-up: the former's file is new and is written over the shown one → the current writer's is already recorded and skipped
+- Preconditions and consequence: the former writer's file is shown. It was published last, so this is what the live path shows too
+- Reachability: `Reachable`
+- Review consequence: the result is right and the stated reason is not (AR-009). The opposite case, an older file of the former writer found after a newer one was delivered, needs one failed delivery with no restart after it. I found no supported trigger for that, so nothing is asked for it
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 `None`
@@ -296,19 +339,17 @@ The four points of round 1 are unchanged and still hold: the stop before the pre
 
 ## Findings
 
-AR-001 to AR-007 are resolved (`architecture-review-revision-record.md`).
+AR-001 to AR-008 are resolved (`architecture-review-revision-record.md`).
 
-### AR-008 — Two sentences about the time between the passes are not true
+### AR-009 — "So that a current member's file stays the one shown" holds only for files not taken yet
 
 - Type: `Design Impact` (wording); Severity and category: `Low`, category 11
-- Protects: UC-010, UC-014; scope status: `Within Approved Scope`; changes approved behavior: `No`
-- Problem: until SR-005 a conversation was ended and restored in one step of its queue. Now there is a gap between the two, and two sentences do not fit it:
-  1. The interface table says nothing else acts on the bindings between the passes, because the application is not ACTIVE. The user's Stop of a run does not ask for that (MP-003).
-  2. Risks says autobyteus-98 may apply its waiting switches before or after DS-004 with the same result. Its recovery starts them without waiting, and a switch starts the run. So a run of the new version could start while others of the old one still hold their folders, which is what the two passes prevent. It takes a switch that was refused earlier and a moved skill at once, so it is rare.
-- Evidence: `application-orchestration-host-service.ts` `endRunBinding`; autobyteus-98's `design-spec.md`, DS-005, trigger 4, and `switch-quiet-run-as-owner.ts`
-- Material premise: MP-003
-- Required update: say that the second pass reads the binding again in its queue and leaves one that is no longer ATTACHED or FAILED, as the first pass does; and that at the merge, 98's waiting switches start after DS-004 has finished
-- Why proportionate: two sentences, and one check the code already has in its first pass
+- Protects: AC-004, UC-005; scope status: `Within Approved Scope`; changes approved behavior: `No`
+- Problem: the file mapping gives this reason for reading former members' runs first in Brief Studio's catch-up. Brief Studio records each file it takes and skips it later. So a current member's file that was delivered live is not written again, and a former member's file found by the catch-up replaces it, whatever the order of reading. Live, the file published last is shown, whoever published it. A test written for the stated reason would fail, and somebody could then add a mechanism to make it true
+- Evidence: `brief-artifact-revision-repository.ts` (`INSERT OR IGNORE`); `evidence/architecture-review/brief-studio-file-order.log`, cases 1 to 3
+- Material premise: MP-004
+- Required update: state the rule as it is: the file published last is shown; the order of reading decides only between files the catch-up takes in the same pass. No mechanism is needed. If the implementer prefers one rule for both paths, the catch-up can take the files of all runs in the order of publication, which needs no order between former and current members
+- Why proportionate: one sentence
 - Recommended recipient: Implementation Engineer, in passing
 
 ## Review Scorecard
@@ -325,9 +366,9 @@ AR-001 to AR-007 are resolved (`architecture-review-revision-record.md`).
 | 8 | `Shared Structures` | 10 | — |
 | 9 | `Owner-To-File Mapping` | 10 | — |
 | 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 9.5 | AR-008 |
+| 11 | `Design Walk` | 9.5 | AR-009 |
 
-Overall: 9.95 (average, for the summary only). Categories 1, 6 and 11 were scored again; the others are carried from `ARCH-REV-002`.
+Overall: 9.95 (average, for the summary only). The categories the change touches were scored again: 1, 2, 5 to 8, 10 and 11. The others are carried from `ARCH-REV-003`.
 
 ## Classification
 
@@ -343,12 +384,15 @@ Implementation Engineer
 - An old agent that worked during the install keeps its skill folders until its run ends, also after it is at rest again. A new conversation can then show the collision until the application is stopped or AutoByteus restarts. Accepted by the Solution Designer.
 - DS-004 keeps the application unavailable while its conversations are restored one after another. The built-server test should show the time for a few conversations.
 - A member's stop during the short context build answers `RUNTIME_RELEASE_PENDING` instead of waiting, as it already does while the workspace is prepared. This lasts milliseconds.
-- autobyteus-97 and autobyteus-98 change the same files. Whoever merges second makes the checks the design's Risks name.
-- This review rests on reading. The built-server test is the proof, above all of AC-002 with AutoByteus restarted and the application not entered.
+- autobyteus-98 changes the same files. Whoever merges second makes the checks the design's Risks name.
+- An application built with an older SDK, or one that searches `members` itself, still refuses the last file of a member that left while it worked, until it uses `applicationMemberOfRun`. The developer guide says so from this change on; the next SDK release carries the function.
+- Brief Studio's catch-up can put an older file over a newer one when a single delivery failed and nothing restarted. It is older than this ticket (one writer's draft and final brief are enough) and I found no supported trigger; nothing is asked for it.
+- The design's escalation trigger still names "a change of an `@autobyteus/application-*` package". SR-007 is that change, and it came back for review as the trigger asks.
+- Rounds 1 to 3 rest on reading. For round 4 one probe of Brief Studio's own code was run; the server's part is read. The built-server test is the proof.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95/10; category 11: 9.5 (AR-008)
-- Notes: SR-006 has to be in the code before code review. The code in the worktree still restores one conversation at a time.
+- Score: overall 9.95/10; category 11: 9.5 (AR-009)
+- Notes: only SR-007 was reviewed. CR-004 goes with it.

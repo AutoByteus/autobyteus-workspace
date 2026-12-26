@@ -7,6 +7,7 @@
 | ARCH-REV-001 | 1 / first review | SR-003, SR-004 | N/A | Fail | 9.5; category 1: 7 | AR-001 to AR-005 |
 | ARCH-REV-002 | 2 / SR-005 | SR-005 | Fail | Pass | 9.9; categories 1 and 6: 9.5 | AR-001 to AR-005 resolved; AR-006, AR-007 new |
 | ARCH-REV-003 | 3 / SR-006, the change only | SR-006 | Pass | Pass | 9.95; category 11: 9.5 | AR-006, AR-007 resolved; AR-008 new |
+| ARCH-REV-004 | 4 / SR-007, the change only | SR-007 | Pass | Pass | 9.95; category 11: 9.5 | AR-008 resolved; AR-009 new |
 
 ## Revision Entries
 
@@ -78,3 +79,25 @@ None
 - Score change and the findings behind it: 9.9 to 9.95; categories 1 and 6 from 9.5 to 10; category 11 from 10 to 9.5 (AR-008)
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: the test of UC-014 needs a runtime that links skills; an old agent that worked during the install keeps its folders; the merge with autobyteus-98; no test was run in this review
+
+### ARCH-REV-004 — The binding also says who left
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 4, a change after the Pass; only the change was reviewed
+- Triggering role, report path, and finding IDs: Solution Designer after code review CRR-002; `code-review-report.md`; CR-003, CR-004
+- Relevant solution revision IDs: `SR-007`
+- Prior authoritative decision: Pass (ARCH-REV-003)
+- Current authoritative decision: Pass
+- What changed in the review result: the optional public field, the one function and its four callers hold. The reason given for the order in Brief Studio's catch-up does not (AR-009). My first three rounds missed CR-003: I had searched the server's readers of `members` only, as the design had.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-008 | Open, Low | Resolved | Corrected by implementation | Interface table: the second pass reads each binding again. Risks: autobyteus-98's waiting switches start after DS-004 has finished |
+
+- New or remaining finding IDs: AR-009 (Low)
+- Material classification changes: none; `Medium`, `High`
+- Score change and the findings behind it: 9.95 unchanged; category 11 stays 9.5 (AR-009 instead of AR-008)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: applications built with an older SDK; the merge with autobyteus-98 and the newest `origin/personal`; one probe of Brief Studio was run, the server's part is read
