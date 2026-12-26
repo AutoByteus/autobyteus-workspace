@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / `Architecture Design Complete` | SR-001, SR-002 | N/A | Fail (`Design Impact`) | 9.7; Design Walk 7 | AR-001, AR-002 |
+| ARCH-REV-002 | 2 / `SR-003` | SR-003 | Fail | Pass | 10; none below 10 | AR-001, AR-002 (resolved) |
 
 ## Revision Entries
 
@@ -26,4 +27,27 @@ None
 - Material classification changes: none
 - Score change: baseline
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no real node run yet; the timing in MP-002 was not measured
+
+### ARCH-REV-002 — each member turn is told once
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 2, `SR-003` at `95a93af895`
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md`; AR-001, AR-002
+- Relevant solution revision IDs: `SR-003`
+- Prior authoritative decision: `Fail` (ARCH-REV-001)
+- Current authoritative decision: `Pass`
+- Review delta: the team reporter's rule, its walks, the tests to have and the document list. The rest of the design and the base are unchanged, so round 1's module graph and checks are carried.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| AR-001 | Resolved | The rule equals the variant that passed 9 of 9 in round 1 (`evidence/architecture-review/review-r1-results.txt`), plus a limit of 32 turns, judged by reading `agent-turn-failures.ts` |
+| AR-002 | Resolved | Change inventory names `application_orchestration.md:343-346` |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change: Design Walk 7 to 10 (both findings resolved)
+- Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: no real node run yet; the timing in MP-002 was not measured
