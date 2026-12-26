@@ -4,10 +4,8 @@ import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-ev
 import { resolveAgentRunEventTurnId } from "../../../domain/agent-run-event-turn-id.js";
 import { redactProviderSecrets } from "autobyteus-ts/llm/errors/provider-error.js";
 import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
-import type { TurnFailedPayload } from "../../../domain/turn-failure-payload.js";
+import { REMEMBERED_TURNS, type TurnFailedPayload } from "../../../domain/turn-failure-payload.js";
 
-/** As many turns as the usage-limit detector remembers per run (`HANDLED_TURNS_PER_RUN`). */
-export const REMEMBERED_TURNS = 32;
 /** The code of a failure the native runtime reports only by its answer, with no error event before it. */
 const ANSWER_ERROR_CODE = "ASSISTANT_ERROR";
 const UNKNOWN_ERROR_CODE = "UNKNOWN_ERROR";

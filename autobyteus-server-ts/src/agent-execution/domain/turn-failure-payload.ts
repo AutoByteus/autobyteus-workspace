@@ -2,6 +2,9 @@ import { AgentRunEventType, type AgentRunEvent } from "./agent-run-event.js";
 import { readKeyProblem, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { USAGE_LIMIT_ERROR_KIND } from "./agent-run-error-kind.js";
 
+/** As many turns as the usage-limit detector remembers per run (`HANDLED_TURNS_PER_RUN`): `TURN_FAILED` can repeat for them. */
+export const REMEMBERED_TURNS = 32;
+
 /**
  * A failed turn (autobyteus-83): the turn, the error that failed it as the wire carries it today (redacted where the
  * backends redact, QR-001), whether it is a usage limit, and the launch it failed on (the card's runtime name and

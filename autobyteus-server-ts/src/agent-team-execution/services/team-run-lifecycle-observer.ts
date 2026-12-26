@@ -1,5 +1,5 @@
 import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
-import { REMEMBERED_TURNS } from "../../agent-execution/events/processors/lifecycle-status/agent-turn-failures.js";
+import { REMEMBERED_TURNS } from "../../agent-execution/domain/turn-failure-payload.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import { ObservedRunLifecycle } from "../../runtime-management/domain/observed-run-lifecycle.js";
 import type { RootTeamRun } from "../domain/root-team-run.js";
