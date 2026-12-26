@@ -1,0 +1,46 @@
+ARCH-REV-003 probe, 2026-12-26, branch f3ffb13ef5, 3 cases run (review-r3.test.ts.txt). It asserts nothing about the phases: they are read below.
+base team = the reporter of a7fef927d4; SR-004 team = the branch's reporter with SR-004's three rows; single = the branch's reporter.
+
+== memory folder not writable during the turn
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, ERROR(diagnostic AgentTurnRunner.Recovered), STATUS running
+status now: server running; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den)
+SR-004 team: ATTACHED, WORKING
+single     : ATTACHED, WORKING
+next message: accepted {"accepted":true,"turnId":"turn_0004"}; model requests before 3, 15 s later 3; input entries [{"sequence":4,"message_id":null,"dedupe_key":null,"turn_id":"turn_0004","state":"forwarded","content":"work","sender_type":"user","sender_peer_node":null,"file_attachments":[],"accepted_at":"2026-12-26T14:25:33.376Z"},{"sequence":5,"message_id":null,"dedupe_key":null,"turn_id":null,"state":"queued"
+
+== 15 s after the next message
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, ERROR(diagnostic AgentTurnRunner.Recovered), STATUS running
+status now: server running; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den)
+SR-004 team: ATTACHED, WORKING
+single     : ATTACHED, WORKING
+
+== what-if: the same error sent as the end of its turn
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_FAILED, ERROR(terminal AgentTurnRunner.Recovered), STATUS error
+status now: server error; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p), WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p)
+single     : ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p)
+next message: model requests before 3, 3 s later 4
+
+== what-if, after the next message
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_FAILED, ERROR(terminal AgentTurnRunner.Recovered), STATUS error, STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_COMPLETED, STATUS idle, STATUS initializing, STATUS idle
+status now: server idle; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p), WAITING, WORKING, WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p), ATTACHED, WORKING, WAITING
+single     : ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EPERM: operation not p), ATTACHED, WORKING, WAITING
+
+== paused, retried, paused again
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, STATUS running, COMPACTION_RESUMED, STATUS running, COMPACTION_RESUMED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error
+status now: server error; native error, active turn yes
+base team : ATTACHED, WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down)
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry)
+single     : ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING, FAILED(undefined)
+
+== then a Stop
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, STATUS running, COMPACTION_RESUMED, STATUS running, COMPACTION_RESUMED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, TURN_INTERRUPTED, STATUS idle, STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_COMPLETED, STATUS idle, STATUS initializing, STATUS idle
+status now: server idle; native idle, active turn none
+base team : ATTACHED, WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING
+single     : ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING

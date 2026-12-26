@@ -1,0 +1,34 @@
+# API-11: upgrade from the base build to this build on the same data (probes/upgrade.mjs), commit 559289209d, 2026-12-26 18:21
+[17:21:49.792] real CLI: codex-cli 0.180.0
+(node:2900492) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[17:21:50.363] dist now holds the a7fef927d4 versions of 6 files
+[17:21:50.363] build under test: BASE a7fef927d4 (6 changed runtime files)
+PASS API-11 base, single: tool works on the fresh run
+PASS API-11 base, single: the connection was lost once
+FAIL API-11 base, single: the reported fault (tool refused after the loss) :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-loss stored\\\"}]}\"}]"]
+FAIL API-11 base, single: stored as FAILED :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-11 base, team: tool works on the fresh run
+PASS API-11 base, team: the connection was lost once
+PASS API-11 base, team: the reported fault (tool refused after the loss) :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Application tool execution failed.\\\"}],\\\"structuredContent\\\":{\\\""]
+PASS API-11 base, team: stored as FAILED :: {"status":"FAILED","lastErrorMessage":"Reconnecting... 1/5"}
+[17:22:00.206] base: stored bindings [{"table":"__autobyteus_run_bindings","bindingId":"dcbdb907-c139-4803-9e73-976d09da0dcf","status":"ATTACHED","lastErrorMessage":null},{"table":"__autobyteus_run_bindings","bindingId":"29fe7b55-56fe-46e4-a81a-09485b4113db","status":"FAILED","lastErrorMessage":"Reconnecting... 1/5"}]
+[17:22:00.207] base: journal {"single":["RUN_STARTED"],"team":["RUN_STARTED","RUN_FAILED"]}
+FAIL API-11 base: two bindings read from the stored table, both FAILED :: [{"table":"__autobyteus_run_bindings","bindingId":"dcbdb907-c139-4803-9e73-976d09da0dcf","status":"ATTACHED","lastErrorMessage":null},{"table":"__autobyteus_run_bindings","bindingId":"29fe7b55-56fe-46e4-a81a-09485b4113db","status":"FAILED","lastErrorMessage":"Reconnecting... 1/5"}]
+[17:22:00.338] base node stopped
+[17:22:00.533] dist restored: 6 files, checksums equal
+[17:22:00.533] build under test: HEAD
+[17:22:05.770] after the update, single: before any message the binding reads {"status":"ATTACHED","lastErrorMessage":null}
+[17:22:05.803] after the update, team: before any message the binding reads {"status":"ATTACHED","lastErrorMessage":null}
+[17:22:05.810] after the update: stored bindings [{"table":"__autobyteus_run_bindings","bindingId":"dcbdb907-c139-4803-9e73-976d09da0dcf","status":"ATTACHED","lastErrorMessage":null},{"table":"__autobyteus_run_bindings","bindingId":"29fe7b55-56fe-46e4-a81a-09485b4113db","status":"ATTACHED","lastErrorMessage":null}]
+PASS API-11 updated, single: the message is accepted :: {"error":null}
+PASS API-11 updated, single: the first tool call works :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-updated stored\\\"}]}\"}]"]
+PASS API-11 updated, single: ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-11 updated, single: same run, no new RUN_STARTED or RUN_FAILED :: {"before":["RUN_STARTED"],"after":["RUN_STARTED"]}
+PASS API-11 updated, team: the message is accepted :: {"error":null}
+PASS API-11 updated, team: the first tool call works :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-updated stored\\\"}]}\"}]"]
+PASS API-11 updated, team: ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-11 updated, team: same run, no new RUN_STARTED or RUN_FAILED :: {"before":["RUN_STARTED","RUN_FAILED"],"after":["RUN_STARTED","RUN_FAILED"]}
+PASS API-11 updated: the stored table definitions are unchanged :: {"tables":14}
+[17:22:06.316] nodes stopped, dist restored, scratch removed
+RESULT FAIL (3): base, single: the reported fault (tool refused after the loss) | base, single: stored as FAILED | base: two bindings read from the stored table, both FAILED

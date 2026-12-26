@@ -198,10 +198,10 @@ describe.each(keyProblems)("C11: $problem", (problem) => {
     "RUN_FAILED and lastErrorMessage are private (team=%s, diagnostic=%s)", async (team, diagnostic) => {
       const observation = await observe(team);
       try {
+        // Every event of the failed turn: a native failure (diagnostic) is told when the turn has ended, for a team too.
         for (const event of runEvents(problem, diagnostic)) {
           if (event.eventType === Type.TURN_COMPLETED) await Promise.resolve();
           observation.emit(event);
-          if (team && event.eventType === Type.ERROR) break; // team failure does not wait for the error answer
         }
         await vi.waitFor(() => expect(observation.append).toHaveBeenCalledTimes(1));
         expect(observation.save.mock.calls[0]?.[0]).toMatchObject({ status: "FAILED", lastErrorMessage: appText });
