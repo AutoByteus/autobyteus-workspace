@@ -1,6 +1,7 @@
 # Delivery / Release / Deployment Report: extension-tools-and-skills
 
-Status at `DR-001`: **Blocked, code `Local Fix`: the base merge has two conflicts.** Nothing merged, pushed or released.
+Status at `DR-002`: **merged tree validated; releasing (DEC-007).** The sections below describe `DR-001` until the release
+results replace them.
 Task size `Large`, architectural risk `High`, reviewed route.
 
 ## Integration refresh (trial only, nothing changed)

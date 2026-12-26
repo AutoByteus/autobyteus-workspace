@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | `/code_reviewer`, test-code review Pass (CRR-003) | N/A | Blocked, `Local Fix` | `release-deployment-report.md` |
+| DR-002 | `/code_reviewer`, merged tree validated (CRR-005) | Blocked, `Local Fix` | Verified; releasing | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md` |
 
 ## Revision Entries
 
@@ -22,3 +23,14 @@
 - Why recorded: conflicts stop delivery
 - Next recipient/action: `/implementation_engineer`: merge, resolve, run the plan, route on as its rules say
 - Remaining blockers and untested scope: AC-012 (delivery, after releases)
+
+### DR-002: merged tree validated, releasing
+
+- Delivery round and trigger: second; `/code_reviewer` with CRR-004, API-REV-002, CRR-005 Pass.
+- Prior authoritative result: `Blocked`, `Local Fix` (DR-001), resolved by `ce3703047b` and `928e1d75bd`.
+- Current authoritative result: evidence `Sufficient`, docs sync `Pass`; releasing (DEC-007)
+- Docs sync report: `docs-sync-report.md`; handoff summary: `handoff-summary.md`; release notes: `release-notes.md`
+- Verification and finalization state: AC-012 after release
+- Terminal return to the Solution Designer: `Not yet eligible`
+- Next recipient/action: delivery: finalize, AutoByteus beta, package, catalog entry, operator
+- Remaining blockers and untested scope: AC-012; macOS, Windows, packaged app, physical desktop not tried
