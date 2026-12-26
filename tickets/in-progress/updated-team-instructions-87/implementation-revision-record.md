@@ -73,3 +73,28 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 - Next recipient or routing: `/code_reviewer` (Medium / High)
 - Remaining limitations or risks: Brief Studio refuses the late artifact of a member that left (handoff, Open Finding; IMP-17), not fixed because it needs a contract or application-state decision. No built-server test drives a whole-team Stop of an application's team. `origin/personal` (`0398aec419` or newer) is still to be merged
 
+
+### IR-003 — The binding says which members left, so an application can take their last work
+
+- Triggering role, report path, and round: `architecture_reviewer`, `design-review-report.md` (ARCH-REV-004, Pass of SR-007), which hands over code review round 2 (CRR-002, `code-review-report.md`)
+- Triggering finding IDs: `CR-003` (High, `Design Impact`: Brief Studio refused the file of a member replaced while it worked), `CR-004` (Medium: a Team target's `producers` had no reader), `AR-009` (Low: the design's reason for the catch-up order was not true)
+- Classification: design change built. Task size `Medium` and architecture risk `High` are unchanged
+- Prior authoritative result: `Fail` (CRR-002, source review of IR-002)
+- Current authoritative result: CR-003, CR-004 and AR-009 done, implementation checks passing; ready for source review
+- Related solution revision IDs: `SR-007`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-002`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this implementation revision is recorded: source review rework with a revised design
+- Approved behavior or requirement IDs affected: REQ-005, AC-004, UC-005
+- Implementation delta:
+  - SDK contracts: optional `formerMembers` on the public Team binding; `applicationMemberOfRun(binding, agentRunId)`, exported by the backend and frontend SDKs; READMEs
+  - Server: `formerMembers` (with addresses) replaces `formerMemberRunIds` in the record, codec, `MEMBERS` event, observer and public binding; the computer event relay uses the function; a Team target has no `producers`
+  - Sample applications: Brief Studio (live and catch-up) and Socratic Math Teacher (catch-up) find a run's member by the function; the catch-up reads former members' runs first
+  - Docs: developer guide, `application_orchestration.md`, `GLOSSARY.md`; the design's sentence on the catch-up order (AR-009)
+  - Tests: replaced-writer cases in the Brief Studio integration test; a contracts test for the function; a relay case; existing files updated; the server typecheck baseline shrinks by one old error
+  - Base merged before (`6da057ab33`, design cases renumbered 85 and 86) and after (`9f784903c0`, no file in common)
+- Local validation and result: Pass, IMP-18 to IMP-22 (IMP-18 fails with the sample applications unchanged); commit `7c332d61bf`
+- Next recipient or routing: `/code_reviewer` (Medium / High)
+- Remaining limitations or risks: other applications that search `members` for a run keep missing a member that left until they use the function; a former member's file found only by the catch-up can replace a current member's live one (AR-009); the built server's replaced-member case with a real Brief Studio run is API/E2E's
