@@ -1,0 +1,17 @@
+check: DEL UI tests on the merged tree (ios-simulator-smoke.sh, new simulator ab784-dlv, iPhone 17, iOS 26.1, Xcode 26.1.1, fake node 29878)
+commit: 451c891b3c; demo rebuilt from the merged tree first; exit 0
+load at start: 11.3; up to about 295 during the new simulator's first boot
+
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' passed (10.849 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (26.715 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (18.840 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (19.582 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.165 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (8.640 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (25.546 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (33.958 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.280 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (36.589 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 193.164 (193.178) seconds
+** TEST SUCCEEDED **
+second-run warnings: 0

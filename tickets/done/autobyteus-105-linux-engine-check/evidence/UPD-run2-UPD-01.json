@@ -1,0 +1,24 @@
+{
+  "released": {
+    "contractVersion": 4,
+    "version": "1.0.0"
+  },
+  "installed": {
+    "state": "installed",
+    "installedVersion": "1.0.0",
+    "ready": true
+  },
+  "computersRoute": 200,
+  "sharedFoldersRoute": 200,
+  "answers": {
+    "create_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "run_in_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "stop_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "destroy_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "list_computers": "MCP_CALL_ERROR: Unknown MCP tool"
+  },
+  "offered": {
+    "catalogVersion": "2.0.0",
+    "update": "available"
+  }
+}

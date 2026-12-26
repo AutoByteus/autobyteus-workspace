@@ -27,11 +27,18 @@ final class VpnGuideTests: XCTestCase {
         steps.append(step)
     }
 
-    /// The computer answers the look's question, and the answer is given the time to arrive.
+    /// The computer answers the look's question, and the step the answer leads to is waited for.
     private func answer(_ name: String?) async throws {
-        for _ in 0..<2_000 where names.count == 0 { try await Task.sleep(nanoseconds: 1_000_000) }
+        try await until { self.names.count == 1 }
+        let shown = steps.count
         names.answer(name)
-        try await Task.sleep(nanoseconds: 50_000_000)
+        try await until { self.steps.count > shown }
+    }
+
+    private func until(_ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(TestLimits.mustHappenSeconds)
+        while !condition() && Date() < deadline { try await Task.sleep(nanoseconds: 1_000_000) }
+        XCTAssertTrue(condition())
     }
 
     func testAWireGuardCodeOffTheVPNIsForTheWireGuardApp() {
@@ -59,7 +66,10 @@ final class VpnGuideTests: XCTestCase {
     func testAnotherScreenEndsTheLook() async throws {
         guide.afterWireGuardCode { self.show($0) }
         guide.screenChanged()
-        try await answer("Home Mac")
+        try await until { self.names.count == 1 }
+        names.answer("Home Mac")
+        // Long enough for an answer that must change nothing to have been dropped.
+        try await Task.sleep(nanoseconds: 50_000_000)
 
         XCTAssertEqual(steps, [.looking])
     }

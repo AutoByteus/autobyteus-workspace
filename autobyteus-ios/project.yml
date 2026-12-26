@@ -91,6 +91,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: AutoByteusMobileCoreTests
+      - path: AutoByteusTestSupport
     dependencies:
       - target: AutoByteusMobileCore
     settings:
@@ -107,6 +108,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: AutoByteusMobileAppHostedTests
+      - path: AutoByteusTestSupport
     dependencies:
       - target: AutoByteusMobile
     settings:
@@ -122,6 +124,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: AutoByteusMobileUITests
+      - path: AutoByteusTestSupport
     dependencies:
       - target: AutoByteusMobile
     settings:

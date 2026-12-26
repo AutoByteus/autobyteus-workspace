@@ -1,0 +1,36 @@
+check: API-01 (AC-001), API-03 (QR-001)
+command: gh run list --workflow release-ios.yml; gh api repos/AutoByteus/autobyteus-workspace/actions/runs/<id>/jobs
+date: 2026-12-26 22:39 +0100
+
+== every release-ios.yml run on codex/autobyteus-784-ios-release-tests, oldest first (run | created (UTC) | commit | build-ios job)
+51988927843 | 2026-12-26T18:20:21Z | d3582442b9 | success | steps run 17 | runner GitHub Actions 1000011485 | 33.4 min
+51993250336 | 2026-12-26T18:56:13Z | d3582442b9 | success | steps run 17 | runner GitHub Actions 1000011487 | 29.7 min
+51997186710 | 2026-12-26T19:28:53Z | d3582442b9 | cancelled | steps run 0 | runner none | -
+52000380126 | 2026-12-26T19:56:00Z | d3582442b9 | success | steps run 17 | runner GitHub Actions 1000011514 | 25.8 min
+52004035677 | 2026-12-26T20:26:37Z | d3582442b9 | success | steps run 17 | runner GitHub Actions 1000011521 | 29.4 min
+52008457105 | 2026-12-26T21:04:39Z | d3582442b9 | success | steps run 17 | runner GitHub Actions 1000011526 | 27 min
+
+== build-ios of the latest finished release tags before this series (tag | run | job, latest attempt)
+v1.5.21-beta.16 | 51998900049 | success | steps run 17 | runner GitHub Actions 1000011519 | 29.1 min
+v1.5.21-beta.15 | 51947344742 | failure | steps run 17 | runner GitHub Actions 1000011463 | 33.8 min
+v1.5.21-beta.14 | 51891605399 | success | steps run 17 | runner GitHub Actions 1000011399 | 34.6 min
+v1.5.21-beta.13 | 51875558129 | success | steps run 17 | runner GitHub Actions 1000011364 | 29.2 min
+v1.5.21-beta.12 | 51866149706 | success | steps run 17 | runner GitHub Actions 1000011320 | 30.2 min
+v1.5.21-beta.11 | 51853474185 | success | steps run 17 | runner GitHub Actions 1000011303 | 28.4 min
+v1.5.21-beta.10 | 51837532877 | cancelled | steps run 0 | runner none | -
+v1.5.21-beta.9 | 51779866862 | success | steps run 17 | runner GitHub Actions 1000011233 | 21.6 min
+v1.5.21-beta.8 | 51731933328 | success | steps run 17 | runner GitHub Actions 1000011183 | 26.8 min
+v1.5.21-beta.7 | 51697565123 | success | steps run 17 | runner GitHub Actions 1000011148 | 26.6 min
+v1.5.21-beta.6 | 51682479869 | success | steps run 17 | runner GitHub Actions 1000011093 | 29.4 min
+v1.5.21-beta.5 | 51618791087 | success | steps run 17 | runner GitHub Actions 1000011003 | 29 min
+v1.5.21-beta.4 | 51612732920 | cancelled | steps run 0 | runner none | -
+v1.5.21-beta.3 | 51559057888 | success | steps run 17 | runner GitHub Actions 1000010898 | 34.5 min
+v1.5.21-beta.2 | 51466239656 | success | steps run 17 | runner GitHub Actions 1000010849 | 30.4 min
+v1.5.21-beta.1 | 51372088326 | success | steps run 17 | runner GitHub Actions 1000010822 | 27.7 min
+v1.5.20 | 51281197940 | success | steps run 17 | runner GitHub Actions 1000010783 | 37.3 min
+v1.5.20-beta.12 | 51255367970 | success | steps run 17 | runner GitHub Actions 1000010743 | 28.5 min
+v1.5.20-beta.11 | 51158757234 | success | steps run 17 | runner GitHub Actions 1000010702 | 30.2 min
+v1.5.20-beta.10 | 51100760737 | success | steps run 17 | runner GitHub Actions 1000010643 | 29.9 min
+
+limit: build-ios has no timeout-minutes in release-ios.yml, so GitHub's default of 360 minutes applies
+timeout-minutes lines in release-ios.yml: 0

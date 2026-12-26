@@ -7,8 +7,8 @@ final class AutoByteusMobileUITests: XCTestCase {
     private let fakeMobileMarker = "AUTOBYTEUS_FAKE_MOBILE_READY"
     /// Debug-only app override of the 5 s production connection-check timeout (AppShellCoordinator).
     private let connectionTimeoutSeconds: TimeInterval = 60
-    private let uiReadyTimeout: TimeInterval = 30
-    private let pageLoadTimeout: TimeInterval = 60
+    private let uiReadyTimeout = TestLimits.mustHappenSeconds
+    private let pageLoadTimeout = TestLimits.mustHappenSeconds
     private let maxToggleAttempts = 3
 
     func testFakeNodeOpensAndRestoresWithFakeMobileMarker() throws {
