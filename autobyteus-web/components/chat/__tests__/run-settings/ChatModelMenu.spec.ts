@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import ChatModelMenu from '../../ChatModelMenu.vue'
 
@@ -93,10 +93,12 @@ describe('ChatModelMenu placement', () => {
     vi.stubGlobal('innerHeight', 952)
     const menu = mountMenu()
     await open(menu, 604)
-    const submenu = await openFlyout(menu, 593)
+    // The menu ends at 600, its runtime's row at 540: not the last row.
+    vi.spyOn(menu.get('[data-test="chat-model-menu"]').element, 'getBoundingClientRect').mockReturnValue(rect(240, 360))
+    const submenu = await openFlyout(menu, 540)
 
     const style = (submenu.element as HTMLElement).style
-    expect(style.bottom).toBe('-5px')
+    expect(style.bottom).toBe('55px')
     expect(style.top).toBe('')
     const list = submenu.element.firstElementChild as HTMLElement
     expect(list.classList.contains('overflow-y-auto')).toBe(true)
@@ -256,5 +258,84 @@ describe('ChatModelMenu with another source and a suggestion (autobyteus-83: the
     const menu = mountPicker(null)
     await open(menu, 604)
     expect(menu.find('[data-test="chat-model-suggested"]').exists()).toBe(false)
+  })
+})
+
+describe('ChatModelMenu side submenu beside the scrolling list (autobyteus-784)', () => {
+  const twoRuntimes = {
+    runtimes: ref([
+      { runtimeKind: 'autobyteus', label: 'AutoByteus', enabled: true, reason: null },
+      { runtimeKind: 'codex_app_server', label: 'Codex App Server', enabled: true, reason: null },
+    ]),
+    enabledRuntimeKinds: ref(['autobyteus', 'codex_app_server']),
+    ensureAvailability: vi.fn(async () => undefined),
+    ensureCatalog: vi.fn(),
+    refreshCatalog: vi.fn(),
+    refreshModelList: vi.fn(),
+    catalogRefreshing: () => false,
+    catalogRefreshFailed: () => false,
+    catalogState: () => 'ready',
+    modelGroups: () => [{ providerName: 'Provider', models: [model('m-1'), model('m-2')] }],
+    modelCount: () => 2,
+    isSearching: () => false,
+    search: () => [],
+  }
+  const openTwo = async (drillIn = false) => {
+    vi.stubGlobal('innerWidth', 1512)
+    vi.stubGlobal('innerHeight', 952)
+    wrapper = mount(ChatModelMenu, {
+      props: { runtimeKind: 'autobyteus', llmModelIdentifier: 'm-1', modelLabel: 'm-1', catalog: twoRuntimes as never, drillIn },
+      attachTo: document.body,
+    })
+    await open(wrapper, 604)
+    return wrapper
+  }
+  const row = (menu: VueWrapper, runtimeKind: string) => menu.get(`[data-test="chat-runtime-${runtimeKind}"]`).element.parentElement!
+  const send = async (element: Element, type: 'mouseenter' | 'scroll') => {
+    element.dispatchEvent(new Event(type))
+    await nextTick()
+  }
+  const shown = (menu: VueWrapper) => menu.find('[data-test="chat-model-submenu"]')
+
+  afterEach(() => vi.useRealTimers())
+
+  it('keeps the runtime it opened when the pointer crosses another row on its way into the submenu', async () => {
+    const menu = await openTwo()
+    vi.useFakeTimers()
+    await send(row(menu, 'autobyteus'), 'mouseenter')
+    expect(shown(menu).attributes('data-submenu-runtime')).toBe('autobyteus')
+
+    await send(row(menu, 'codex_app_server'), 'mouseenter')
+    await send(shown(menu).element, 'mouseenter')
+    await vi.advanceTimersByTimeAsync(200)
+    expect(shown(menu).attributes('data-submenu-runtime')).toBe('autobyteus')
+
+    // Resting on the other row still switches.
+    await send(row(menu, 'codex_app_server'), 'mouseenter')
+    await vi.advanceTimersByTimeAsync(200)
+    expect(shown(menu).attributes('data-submenu-runtime')).toBe('codex_app_server')
+  })
+
+  it('closes the submenu when the runtime list is scrolled, as its row has moved', async () => {
+    const menu = await openTwo()
+    await menu.get('[data-test="chat-runtime-autobyteus"]').trigger('click')
+    await flushPromises()
+    expect(shown(menu).exists()).toBe(true)
+
+    await send(row(menu, 'autobyteus').parentElement!, 'scroll')
+
+    expect(shown(menu).exists()).toBe(false)
+  })
+
+  it('keeps a drilled-in runtime open when its models are scrolled', async () => {
+    const menu = await openTwo(true)
+    await menu.get('[data-test="chat-runtime-autobyteus"]').trigger('click')
+    await flushPromises()
+    const list = menu.get('[role="menuitemradio"]').element.closest('.overflow-y-auto')!
+
+    await send(list, 'scroll')
+
+    expect(menu.find('[data-test="chat-model-drill-back"]').exists()).toBe(true)
+    expect(menu.findAll('[role="menuitemradio"]')).toHaveLength(2)
   })
 })
