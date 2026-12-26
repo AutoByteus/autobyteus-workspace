@@ -28,6 +28,7 @@ After he installs a newer version of an application, or edits a team, its agents
 - The repository is public: invented applications and texts only. Test-owned instances; the user's running AutoByteus is not touched.
 - Proof on a built server, replacing the package while stopped and while running, and editing a team (AC-001 to AC-005). Reproduction: `probes/updated-instructions.mjs`.
 - Then: merged to `origin/personal`, an AutoByteus beta released, cleaned up, follow-ups sent.
+- **Release hold** (`/project_task_manager`, 2026-12-26), until it says otherwise: no beta or stable from `origin/personal` without asking it first; autobyteus-961 must be released together with the new Computer Engine. Merging this ticket is not held.
 
 ## Open Risks And Uncertainty
 
