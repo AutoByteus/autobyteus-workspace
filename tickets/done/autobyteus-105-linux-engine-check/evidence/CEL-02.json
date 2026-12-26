@@ -1,0 +1,48 @@
+{
+  "installMs": 34398,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)",
+    "Downloading Docker 29.10.2 (3 of 3)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "item": {
+    "state": "installed",
+    "enabled": true,
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "installedVersion": "1.0.0"
+  },
+  "log": [
+    "2026-12-26T21:44:46.569Z install: computer-engine 1.0.0 from https://127.0.0.1:45325/computer-engine-1.0.0-71412f16.tar.gz",
+    "2026-12-26T21:44:46.591Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-26T21:44:46.616Z install: downloading Lima 2.3.1 from <second-disk>/l105/downloads/lima-2.3.1-Linux-x86_64.tar.gz",
+    "2026-12-26T21:44:46.778Z install: downloading Ubuntu 26.04 from <second-disk>/l105/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img",
+    "2026-12-26T21:44:49.620Z install: downloading Docker 29.10.2 from <second-disk>/l105/downloads/docker-29.10.2-linux-x86_64.tgz",
+    "2026-12-26T21:44:51.256Z install: creating the virtual machine",
+    "2026-12-26T21:45:14.276Z install: installing Docker in the virtual machine",
+    "2026-12-26T21:45:17.132Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-26T21:45:20.502Z install: the virtual machine is set up and stopped",
+    "2026-12-26T21:45:20.503Z install: computer-engine 1.0.0 installed and turned on"
+  ],
+  "sizesKiB": {
+    "downloads": 941176,
+    "lima": 85784,
+    "machine": 1147988
+  },
+  "shortDir": "<data>/vm/c8ce75",
+  "limaList": "{\"name\":\"c\",\"hostname\":\"lima-c\",\"status\":\"Stopped\",\"dir\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c\",\"vmType\":\"qemu\",\"arch\":\"x86_64\",\"cpus\":8,\"memory\":16106127360,\"disk\":107374182400,\"sshLocalPort\":41527,\"sshConfigFile\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/ssh.config\",\"config\":{\"vmType\":\"qemu\",\"os\":\"Linux\",\"arch\":\"x86_64\",\"images\":[{\"location\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/extensions/computer-engine/data/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img\",\"arch\":\"x86_64\",\"digest\":\"sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d\"}],\"cpus\":8,\"memory\":\"15GiB\",\"disk\":\"100GiB\",\"mountType\":\"9p\",\"mountInotify\":false,\"ssh\":{\"localPort\":0,\"loadDotSSHPubKeys\":false,\"forwardAgent\":false,\"forwardX11\":false,\"forwardX11Trusted\":false},\"firmware\":{\"legacyBIOS\":true},\"audio\":{\"device\":\"\",\"interface\":\"\",\"microphone\":false},\"video\":{\"display\":\"none\"},\"upgradePackages\":false,\"containerd\":{\"system\":false,\"user\":false,\"archives\":[{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-amd64.tar.gz\",\"arch\":\"x86_64\",\"digest\":\"sha256:6147145ab338c5ab599491160e9257c5bffe0b038412a09e54e2cf31fdfd098d\"},{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-arm64.tar.gz\",\"arch\":\"aarch64\",\"digest\":\"sha256:9f62470ce6ed42ec72db5389f861d7af35b67dfb66ff123c5827fac64eda6162\"}]},\"guestInstallPrefix\":\"/usr/local\",\"portForwards\":[{\"guestIPMustBeZero\":false,\"guestIP\":\"127.0.0.1\",\"guestPortRange\":[1,65535],\"guestSocket\":\"/var/run/docker.sock\",\"hostIP\":\"127.0.0.1\",\"hostPortRange\":[0,0],\"hostSocket\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/sock/docker.sock\",\"proto\":\"any\"}],\"networkOpts\":{\"hostLoopback\":true},\"param\":{\"internal_netplanOptional\":\"true\"},\"hostResolver\":{\"ipv6\":false,\"hosts\":{\"host.docker.internal\":\"host.lima.internal\"}},\"propagateProxyEnv\":true,\"caCerts\":{\"removeDefaults\":false},\"plain\":false,\"timezone\":\"<time zone>\",\"nestedVirtualization\":false,\"user\":{\"name\":\"<user>\",\"comment\":\"<user>\",\"home\":\"<home>.guest\",\"shell\":\"/bin/bash\",\"uid\":1000,\"passwordlessSudo\":true},\"tpm\":false},\"sshAddress\":\"127.0.0.1\",\"protected\":false,\"limaVersion\":\"v2.3.1\",\"param\":{\"internal_netplanOptional\":\"true\"},\"HostOS\":\"linux\",\"HostArch\":\"x86_64\",\"LimaHome\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75\",\"IdentityFile\":\"/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/_config/user\"}",
+  "machineProcesses": [],
+  "nodeHomeLima": [
+    {
+      "path": "<home>/.lima",
+      "exists": false
+    },
+    {
+      "path": "<home>/.cache/lima",
+      "exists": false
+    }
+  ],
+  "hostDockerCalls": []
+}

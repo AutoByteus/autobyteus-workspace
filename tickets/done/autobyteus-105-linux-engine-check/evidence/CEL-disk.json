@@ -1,0 +1,16 @@
+{
+  "os": {
+    "target": "/",
+    "device": "/dev/sdc2",
+    "fsType": "ext4",
+    "majorMinor": "8:34",
+    "parent": "sdc"
+  },
+  "test": {
+    "target": "<second-disk>/l105/tmp/cel-fixtures-n5VzgF/disk with spaces",
+    "device": "/dev/sdb1",
+    "fsType": "ext4",
+    "majorMinor": "8:17",
+    "parent": "sdb"
+  }
+}

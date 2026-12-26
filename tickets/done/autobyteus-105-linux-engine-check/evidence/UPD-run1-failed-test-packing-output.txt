@@ -1,0 +1,216 @@
+2026-12-26T22:25:35+01:00
+
+ RUN  v4.1.12 /var/tmp/l961/w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+(node:3172183) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts (5 tests | 5 failed) 62383ms
+     × UPD-01 (AC-008): engine 1.0.0 on the new node: routes answer, the tick gives no computer tool, 2.0.0 is offered 9ms
+     × UPD-02 (AC-007, engine half): a kept computer with a file and a login comes through the Update 18ms
+     × UPD-03 (AC-001 untick, real package): the tick gives the tools after the Update; untick takes them from the next turn 19028ms
+     × UPD-04 (105): an agent with the tick creates, runs in, lists, stops and destroys computers on 2.0.0 12344ms
+     × UPD-05 (105): an ordinary agent that still names computer tools starts without them; with the tick it has all five 20088ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/zz-engine-update.e2e.test.ts > engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961) > UPD-01 (AC-008): engine 1.0.0 on the new node: routes answer, the tick gives no computer tool, 2.0.0 is offered
+Error: ENOENT: no such file or directory, scandir '/var/tmp/l961/e1/computer-engine/skills'
+ ❯ walk tests/e2e/computers/helpers/engine-test-node.ts:321:28
+    319|   const files: Record<string, string> = {};
+    320|   const walk = (dir: string, prefix: string) => {
+    321|     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+       |                            ^
+    322|       if (entry.isDirectory()) walk(path.join(dir, entry.name), `${pre…
+    323|       else files[`${prefix}${entry.name}`] = fs.readFileSync(path.join…
+ ❯ packageFiles tests/e2e/computers/helpers/engine-test-node.ts:326:42
+ ❯ enginePackage tests/e2e/computers/helpers/engine-test-node.ts:332:48
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts:170:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/e2e/computers/zz-engine-update.e2e.test.ts > engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961) > UPD-02 (AC-007, engine half): a kept computer with a file and a login comes through the Update
+AssertionError: {"code":"COMPUTER_ENGINE_UNAVAILABLE","message":"Computers need the Computer Engine, and the list of extensions cannot be read now: try again when this computer is online."}: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts:198:58
+    196|   it("UPD-02 (AC-007, engine half): a kept computer with a file and a …
+    197|     const created = await rest("POST", "/computers", { name: "Research…
+    198|     expect(created.status, JSON.stringify(created.body)).toBe(201);
+       |                                                          ^
+    199|     research = created.body.computerId;
+    200|     await keptReady("Research starts on engine 1.0.0");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/e2e/computers/zz-engine-update.e2e.test.ts > engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961) > UPD-03 (AC-001 untick, real package): the tick gives the tools after the Update; untick takes them from the next turn
+AssertionError: expected 'MCP_CALL_ERROR: Unknown MCP tool' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "MCP_CALL_ERROR: Unknown MCP tool"
+
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts:235:35
+    233|     const unticked = await toolAnswers();
+    234|     evidence("UPD-03", { ticked, readByName: { ok: read.ok, code: read…
+    235|     expect(ticked.list_computers).toBe("ok");
+       |                                   ^
+    236|     for (const name of TOOLS) expect(ticked[name]).toMatch(/^(ok$|COMP…
+    237|     expect(read.ok, `${read.code}: ${read.message}`).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/e2e/computers/zz-engine-update.e2e.test.ts > engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961) > UPD-04 (105): an agent with the tick creates, runs in, lists, stops and destroys computers on 2.0.0
+AssertionError: MCP_CALL_ERROR: Unknown MCP tool: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts:258:132
+    256|       list: { ...says(during), names: (during.result?.computers ?? [])…
+    257|       stop: says(stopped), stoppedState, startedAgainByName: { ...says…
+    258|     for (const answer of [created, ran, during, destroyed, stopped, ag…
+       |                                                                                                                                    ^
+    259|     expect(ran.result).toMatchObject({ exitCode: 0, stdout: "made-by-t…
+    260|     expect(afterwards.code).toBe("COMPUTER_NOT_FOUND");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/e2e/computers/zz-engine-update.e2e.test.ts > engine 1.0.0 to 2.0.0 on the new AutoByteus (autobyteus-961) > UPD-05 (105): an ordinary agent that still names computer tools starts without them; with the tick it has all five
+AssertionError: expected { started: true, …(4) } to match object { turnCompleted: true, …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "computerTools": [
+-     "create_computer",
+-     "destroy_computer",
+-     "list_computers",
+-     "run_in_computer",
+-     "stop_computer",
+-   ],
++   "computerTools": [],
+    "errors": [],
+    "turnCompleted": true,
+  }
+
+ ❯ tests/e2e/computers/zz-engine-update.e2e.test.ts:312:29
+    310|     expect(namesOnly.native).toMatchObject({ turnCompleted: true, erro…
+    311|     for (const name of TOOLS) expect(namesOnly.scriptedCli.answers[nam…
+    312|     expect(withTick.native).toMatchObject({ turnCompleted: true, error…
+       |                             ^
+    313|     for (const name of TOOLS) expect(withTick.scriptedCli.answers[name…
+    314|   }, 900_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  22:25:36
+   Duration  66.83s (transform 343ms, setup 350ms, import 125ms, tests 62.38s, environment 0ms)
+
+exit 1
+2026-12-26T22:26:43+01:00

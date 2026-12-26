@@ -1,0 +1,13 @@
+{
+  "data": "/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/ttEBhy",
+  "dataBytes": 54,
+  "sockets": [
+    "/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/ttEBhy/vm/c8ce75/c/ssh.sock.1234567890123456",
+    "/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/ttEBhy/vm/c8ce75/c/sock/docker.sock"
+  ],
+  "bytes": [
+    92,
+    83
+  ],
+  "limit": 108
+}
