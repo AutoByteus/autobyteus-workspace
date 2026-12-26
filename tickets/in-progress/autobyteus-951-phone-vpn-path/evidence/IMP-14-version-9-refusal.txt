@@ -1,0 +1,24 @@
+IMP-14  A released AutoByteus that reads contract versions up to 8 does not take the packed VPN package
+Commit: autobyteus-extensions 1689baa, packed (sha256 535908e6217504b8db092f918565bd2db2f33ba51626bce520a212c96a134cd6).
+Trees: the release tag v1.5.21-beta.13 (422c4228d3, also the merged base), and the ticket branch 1b482c607b.
+Date: 2026-12-26. Harness: probes/version-9/ (each tree's own extension manager, a test catalog signed with a test
+key, the packed package as built; 1.0.0 is a stand-in, since the released one downloads its program at install).
+
+$ probes/version-9/run.sh v1.5.21-beta.13 <tarball> refused
+$ probes/version-9/run.sh HEAD <tarball> offered
+without it: {"state":"notAvailableHere","notAvailableReason":"newerAutoByteus","installedVersion":null,"update":null}
+install: refused, "AutoByteus VPN 1.1.0 needs a newer AutoByteus."
+with 1.0.0: {"state":"installed","notAvailableReason":null,"installedVersion":"1.0.0","update":"needsNewerAutoByteus"}
+update: refused, "AutoByteus VPN 1.1.0 needs a newer AutoByteus."; still 1.0.0
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+ref v1.5.21-beta.13 (422c4228d3), expected refused: exit 0
+without it: {"state":"notInstalled","notAvailableReason":null,"installedVersion":null,"update":null}
+with 1.0.0: {"state":"installed","notAvailableReason":null,"installedVersion":"1.0.0","update":"available"}
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+ref HEAD (1b482c607b), expected offered: exit 0
+
+In words: on beta.13 a node without the VPN lists 1.1.0 as "Needs a newer AutoByteus" and refuses Install; a node
+with 1.0.0 shows the update as needing a newer AutoByteus, refuses Update and keeps 1.0.0 (D-6). The merged tree
+offers both.
