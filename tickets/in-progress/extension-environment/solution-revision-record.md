@@ -42,3 +42,5 @@
 - Supplement: `screens/card-states.png` drawn again with the Windows card.
 - The founder's word for the releases: DEC-009.
 - Size and risk unchanged: `Medium`, `High`. Route: `/architecture_reviewer`, round 2. Remaining gaps: none.
+
+**Evidence only, 2026-12-26, after SR-003:** the user himself confirmed the releases of this ticket; his words are in DEC-009. Nothing else changed.
