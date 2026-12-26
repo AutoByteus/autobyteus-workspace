@@ -1,0 +1,105 @@
+# Investigation Notes (autobyteus-97)
+
+## Investigation Meta
+
+- Package identifier: `application-tools-after-error-97`; Task autobyteus-97
+- Repository mode: `Git`; worktree `autobyteus-worktrees/autobyteus-97-application-tools-after-error`, branch `fix/autobyteus-97-application-tools-after-error`
+- Base: `origin/personal` @ `a7fef927d4` (fetched 2026-12-26; no newer commit when the design was finished). Finalization target: `origin/personal`
+- Bootstrap: worktree created; `pnpm install --frozen-lockfile` and `pnpm -C autobyteus-server-ts run prepare:source` run. The untracked `dist/` of two SDK packages comes from that and is not to be committed.
+- Current revision: `SR-002`
+- Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, `reality-check.md`, `design-principles.md`; repository `AGENTS.md`, `DESIGN.md`; `TESTING.md` in parts
+- Status: complete
+
+## Initial Request
+
+The Task's text (urgent, approved by the user). Its reading of the cause covered teams. Not checked there: how long until an idle shutdown ends the run. The attached evidence names a private application; nothing of it is copied here.
+
+## Source Log
+
+Server paths are relative to `autobyteus-server-ts/src/`. All `Read` unless a reproduction is named.
+
+| Source | Finding |
+| --- | --- |
+| `agent-team-execution/services/team-run-service.ts:362-396` `observeTeamRunLifecycle` | `ATTACHED` once; `WORKING`/`WAITING` from the leaf statuses; `FAILED` for **every** member `ERROR`, `turn/diagnostic` included; `ATTACHED` never again |
+| `agent-execution/services/agent-run-lifecycle-observer.ts:49-56` | Single agent: ignores mended errors, but at a failure it calls `close()`: later turns, status and the run's end are never reported |
+| `agent-execution/events/agent-run-canonical-failure-observer.ts` | A failure is the status `error`, with the text of a terminal error just before it, or of a native turn's key problem |
+| `application-orchestration/services/application-run-observer-service.ts` `handleAttached`, `handleFailed` | `ATTACHED` stores the status, clears `lastErrorMessage`, sends `RUN_STARTED` only when a launch waits for it; `FAILED` stores and appends `RUN_FAILED`. Events of a binding are handled one after another; `detachBinding` drops later ones and waits for the current one |
+| `application-orchestration/services/application-run-ownership-service.ts:113-130` | The gate of every application tool call refuses unless the status is `ATTACHED`; the same file counts `FAILED` as live ownership (`NONTERMINAL_STATUSES`) |
+| `application-agent-tools/services/application-agent-tool-gateway.ts:61` | Its only caller |
+| `agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts:52-90`, `agent-turn-lifecycle-state.ts` | A status event goes with every event. After `ERROR` the status follows it. `turn/diagnostic` leaves the status; `turn/terminal` and `runtime/terminal` make it `error`. A failed turn's `TURN_FAILED` comes before the event that ends it; while its failure is open the status is `error`, on a restored run too, until a turn starts |
+| Native runtime | A failed model call is an `ERROR` `turn/diagnostic`; the failure is `TURN_FAILED`, then `TURN_COMPLETED`, then status `error`. An unknown tool name is also `turn/diagnostic`. So for a team the native failure must be read from `TURN_FAILED`, not from the `ERROR` |
+| `agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter.ts:85-100`, `agent-team-execution/services/team-flat-execution-callbacks.ts:56-80` | A member that cannot start, and an event the Team cannot present, are `ERROR` `runtime/terminal`, without a status event that surely follows |
+| `application-platform/execution/application-execution-scope.ts:216-236`; `agent-execution/services/standalone-agent-run-lifecycle-service.ts` `resolveInputReadyAgentRun` | An input to a `FAILED` binding whose program is gone starts the run again; `followRun` gives the observer the new `AgentRun` before anything is posted |
+| `application-orchestration/services/application-agent-target-authorization-service.ts` | An input to a `TERMINATED` binding is refused, so reporting such a run as ended would take the next message away |
+| `application-run-binding-continuation-service.ts` | No idle timer: a run ends as idle only when the application asks. Reopen answers a `FAILED` binding as it is |
+
+### Who reads `FAILED` / `ATTACHED`
+
+| Reader | Effect of the change |
+| --- | --- |
+| Continuation (reopen, idle shutdown, switch) | None: both are live there |
+| Terminal transition (`endedAs`) | A run that recovered ends as Done or Stopped; one that stayed failed as Failed |
+| `application-agent-activity-service.ts` | Working / Done after recovery, instead of Failed for good |
+| `application-agent-conversation-service.ts:98` (`ended = status !== "ATTACHED"`) | A run that recovered no longer reads as ended |
+| `running-applications-feed.ts` | Told at working changes; a re-read follows `WORKING` |
+| Orchestration recovery at server start | None: `FAILED` is open there |
+| Applications (SDK) | Fewer `RUN_FAILED`; `getBinding` tells `ATTACHED` again |
+
+## Existing Use Cases
+
+As the requirements table; today's behavior is in the Source Log and below.
+
+## Runtime, Probe, Or Reproduction Findings
+
+`evidence/reproduction.test.ts.txt`, base code, 2026-12-26, 4 cases: 3 failed, 1 passed.
+
+| ID | Scenario | Observation | Established |
+| --- | --- | --- | --- |
+| R-1 | Team, `turn/diagnostic` "Reconnecting... 1/5" in a turn, then a tool call | `FAILED`, `RUN_FAILED`, call refused: "is not currently attached" | Reproduced |
+| R-2 | Single agent, the same | Admitted, `ATTACHED`, no `RUN_FAILED` | Reproduced |
+| R-3 | Team, `turn/terminal`, next turn, tool call | `FAILED` stays, refused | Reproduced |
+| R-4 | Single agent, the same | `FAILED` stays, refused | Reproduced |
+
+**Prototype of the design** (thrown away, not a basis to copy; base code otherwise, 2026-12-26):
+
+- R-1 to R-4 all pass; build type check clean.
+- 9 test files that meet the change: 86 of 89 pass. The 3 failures are the two tests named below as asserting the old behavior (account move, 1; key problem's native team rows, 2).
+- With the key-problem test running all of a failed turn's events, all its 16 cases pass, so a native member's failure is told once, with the private text removed.
+
+- Not run: a real node; UC-005 and UC-008 (read only).
+- Temporary diagnostics: the probe and the prototype were in the worktree during the runs; the probe was moved to `evidence/`, the rest removed.
+- Command: `env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR=/tmp pnpm exec vitest run tests/unit/application-orchestration/<name>.test.ts --no-watch` in `autobyteus-server-ts` (Node 22).
+
+## Existing Tests That Meet The Change
+
+| Test | Effect |
+| --- | --- |
+| `tests/unit/application-agent-streaming/application-agent-account-move.test.ts` "ends the lifecycle report at FAILED…" | Asserts the fault (no report after `FAILED`): rewrite |
+| `tests/unit/application-orchestration/application-key-problem.test.ts`, last block | Its team rows stop at the `ERROR`; a native failure is now told when the turn has ended: run all events |
+| `tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts`, `tests/unit/agent-team-execution/teams/team-run-service.test.ts`, `tests/unit/application-orchestration/application-run-ownership-service.test.ts` | Stay true (the gate's refusal text may need a new wording); extend |
+| `tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts` CONV-03, `…-codex-failure`, `…-switch`, `application-agent-key-problem`, `tests/integration/application-orchestration/application-run-single-stop.integration.test.ts` | Must stay green unchanged |
+| `tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts` | Has what the real-node proof needs: a built host, a scripted model, an application with its own tools. A model that names an unknown tool produces a native mended error without a network fault |
+
+## Persisted Data And State Facts
+
+`__autobyteus_run_bindings` in each application's `platform.sqlite`: `status`, `lastErrorMessage`. No new value or field. `FAILED` to `ATTACHED` is a transition the code writes already (`handleAttached`).
+
+## Overlap With Other Tickets (2026-12-26)
+
+- **autobyteus-98** (`codex/autobyteus-98-configure-switches-running`): its design in progress changes the same places: `observeTeamRunLifecycle`, `agent-run-lifecycle-observer.ts`, `observed-run-lifecycle-event.ts` (a new phase for one agent at rest) and `application-run-observer-service.ts`. No code yet. This ticket is urgent and smaller, so it should land first; 98 then builds on the new owner.
+- **autobyteus-87** (`fix/autobyteus-87-updated-team-instructions`): requirements only; nothing in these files seen.
+
+## Assumptions, Unknowns, And Risks
+
+| ID | Type | Description | Status |
+| --- | --- | --- | --- |
+| RISK-001 | Risk | A status `error` can come just before its `ERROR` (a runtime's snapshot ahead of its queued events) and must not make two `RUN_FAILED` | Covered by the design's failure rules |
+
+## Supplemental Artifact Inventory
+
+| Path | Owner | Purpose | Related | Status |
+| --- | --- | --- | --- | --- |
+| `evidence/reproduction.test.ts.txt` | Solution Designer | Failing reproduction to start from | AC-001 to AC-004 | Ready |
+| `follow-ups.md` | All roles | Follow-ups | — | FU-001, FU-002 |
+
+Product design: `N/A — not applicable`.
