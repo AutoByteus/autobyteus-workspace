@@ -51,3 +51,14 @@
 | 2026-12-26 00:16 | LIVE-04 | Started | | rerun after a teardown fix in the live test (graceful stop before removing folders) |
 | 2026-12-26 00:19 | LIVE-04 | Completed | Pass | 2 passed with the graceful stop; no test folder left in /tmp |
 | 2026-12-26 00:27 | ROUND-1 | Completed | Pass | report and revision record written (app restart at 00:24 interrupted only the writing) |
+| 2026-12-26 00:54 | R2 | Started | | round 2 on c832b7b2a3: build the server, then API-01, LIVE-01 to LIVE-05 |
+| 2026-12-26 00:55 | API-01 | Completed | Pass | one line, the contract 7 history comment, as in round 1 |
+| 2026-12-26 00:55 | LIVE-01, 02, 04, 05 | Started | | committed live test on c832b7b2a3, Claude sign-in and throwaway CODEX_HOME |
+| 2026-12-26 01:02 | LIVE-01, 02, 04, 05 | Checkpoint | | Claude 2 passed; Codex not started: my test's second block lost its certificate folder to the first block's teardown, and its afterAll then hung. Test fixed; forcing the failure paths |
+| 2026-12-26 01:04 | LIVE-01, 02, 04, 05 | Started | | both gates in one invocation, with the fixed test |
+| 2026-12-26 01:09 | LIVE-01, 02, 04, 05 | Checkpoint | | second run: 3 passed, Claude A failed on my prompt (the model left the code out while quoting 'the marker text'; the tool result held it). Prompt made exact; running both again |
+| 2026-12-26 01:14 | LIVE-01, 02, 04, 05 | Checkpoint | | Claude A failed again on phrasing although its session record holds the marker. Tool answer and prompt name a greeting code; account connectors off; running both again |
+| 2026-12-26 01:20 | LIVE-01, 02, 04, 05 | Completed | Pass | 4 passed in one invocation on c832b7b2a3; nothing left in /tmp; auth.json unchanged |
+| 2026-12-26 01:20 | LIVE-03 | Started | | temporary probe on c832b7b2a3, real Claude, tick while 'sleep 30' runs |
+| 2026-12-26 01:22 | LIVE-03 | Completed | Pass | command moved to the background 4 s after the tick, wrote its file at its own end; new tool called in the follow-up turn and the next |
+| 2026-12-26 01:30 | R2 | Completed | Pass | report and API-REV-002 written |

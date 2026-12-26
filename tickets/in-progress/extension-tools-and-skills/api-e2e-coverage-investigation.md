@@ -159,7 +159,7 @@ Decided from the catalog before reading the Test Impact Plan.
 | API-08 | UC-002, UC-003 | Passed | team member runs with and without the tick | Durable | team of two members; tick and off while running | — |
 | LIVE-01 | UC-002, UC-003, AC-002, AC-004 | UC-002, as written | real Claude, ticked from the start, then restart | Durable | live gate; tool, skill codeword, returned picture | — |
 | LIVE-02 | UC-002, UC-005, AC-003 | UC-002, as written | real Claude, tick then untick mid-conversation | Durable | live gate | — |
-| LIVE-03 | UC-002, AC-003 | Passed | real Claude, tick while it runs a long command | Temporary Probe | live gate | depends on the model's choices; not a stable gate |
+| LIVE-03 | UC-002, AC-003 | Passed | real Claude, tick while it runs a long command; since round 2 also: the command is moved to the background, not stopped, and still writes its file | Temporary Probe | live gate | depends on the model's choices; not a stable gate |
 | LIVE-04 | as LIVE-01 | UC-002, as written | real Codex | Durable | live gate | — |
 | LIVE-05 | as LIVE-02 | UC-002, as written | real Codex | Durable | live gate | — |
 | UPG-01 | DEC-006, AC-004 | Passed | released beta.10 data → this build | Journey | beta.10 + Desktop Control 1.0.0 in the test desktop, then this build | needs released artifacts and a desktop |
@@ -250,3 +250,46 @@ Decided from the catalog before reading the Test Impact Plan.
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: the user asked to be involved only when needed; nothing needs him so far.
+
+## Round 2: Rerun Plan After The Base Merge
+
+Tree to validate: core `c832b7b2a3` (merges `ce3703047b`, beta.11, and `928e1d75bd`, beta.12), extensions `899aae1`,
+agents `d9fab51`. Validated before: core `36fd89c05b`. Base `5e77d09f71` -> `6a9444ac13`; the ticket has 165 files, the
+base 247, both sides 11. The base changed no lockfile, workflow, extension contract, migration, or any extension,
+tool-gateway, agent-definition, skill or Codex backend source.
+
+What the base changed that this ticket's behavior runs through:
+
+- every run's input admission (`agent-execution/input`, `agent-run.ts`) and the Claude session;
+- a new rule for every sender, platform notices included (`docs/modules/agent_execution.md`, When A Busy Agent Reads A
+  Message): on Claude, Grok and native runs a message still unread after 3 s moves the running shell command to the
+  background. A tick's notice is such a message;
+- both notice services: a notice whose turn is stopped before its text is written counts as not heard.
+
+Rerun:
+
+| Case | Why the merge reached it |
+| --- | --- |
+| LIVE-01, LIVE-02 | Claude session, input admission |
+| LIVE-03 | the same, and the move-to-background rule meets the tick of a busy agent |
+| LIVE-04, LIVE-05 | input admission (the Codex backend itself is unchanged) |
+| API-01 | a search over the whole source tree, which gained 247 incoming files |
+
+Stands, not rerun:
+
+| Case | Why it still holds |
+| --- | --- |
+| API-03 to API-08 | the implementer's IMP-22 ran the built-server journey (11) and signed catalog (7) on `ce3703047b`; since then only the version in `autobyteus-web/package.json` changed |
+| UPG-01 to UPG-04 | extension, definition and install code, the contract and the stored data are unchanged by the base; so are the agent editor and extension pages |
+| DESK-01, DESK-02 | Desktop Control is unchanged (`899aae1`), and so are the tool gateway and the Codex backend; the native tool phase only passes one more context field and runs in IMP-22; input admission is rerun by LIVE-04/05 |
+| FRESH-01 | no build input of the ticket or the release job changed (web version and one test script only) |
+| SUITE-01 | existing restart suites, not this ticket's; the base tested its input change with them; restart with an extension runs in IMP-22 and LIVE-01/04 |
+| GATE-01 | the implementer's IMP-01, 02, 07, 16 on the merged tree |
+
+No new case. A Stop that lands before an extension notice is written is the base's behavior with its own case in each
+notice service's integration file (passed in IMP-22); an extension's notice takes the same path.
+
+Durable test decision made while running: `extension-agent-kit-live.e2e.test.ts` is `Needs Update`. It failed with both
+gates in one invocation (shared harness folders, then a hanging teardown) and depended on a model repeating "marker ..."
+as part of an answer. Updated in `0b56c6d869`; the assertions are unchanged.
+

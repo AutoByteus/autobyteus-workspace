@@ -1,0 +1,44 @@
+// LIVE-03 temporary probe, round 2: this case replaced the two cases of extension-agent-kit-live.e2e.test.ts; not committed as a test.
+    it(`PROBE-BUSY-${runtime.label}: a tick while the agent runs a long command`, async () => {
+      const busy = await agent("kit-busy", []);
+      const frames: Array<{ type: string; payload: Json; at: number }> = [];
+      const socket = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/agent/${busy.runId}`);
+      sockets.push(socket);
+      socket.on("message", (raw: unknown) => {
+        for (const frame of agentStreamFramesOf(JSON.parse(String(raw)) as never) as unknown as Array<{ type?: string; payload?: Json }>) {
+          if (typeof frame.type === "string") frames.push({ type: frame.type, payload: frame.payload ?? {}, at: Date.now() });
+        }
+      });
+      await new Promise<void>((resolve) => socket.once("open", () => resolve()));
+      await until(() => frames.some((frame) => frame.type === "CONNECTED"), "connected");
+      sendE2eSendMessageCommand(socket, { agent_run_id: busy.runId, content: "Run the shell command `sleep 30 && echo done > finished.txt` "
+        + "in this folder, in the foreground, and wait for it to finish. After it has finished: if you have been told of a new greeting "
+        + "tool, greet Busy with it; otherwise answer NONE." });
+      const isBash = (type: string) => (frame: { type: string; payload: Json }) => frame.type === type && frame.payload.tool_name === "Bash";
+      await until(() => frames.some(isBash("TOOL_EXECUTION_STARTED")), "the command to start");
+      const finished = path.join(busy.workspace, "finished.txt");
+      await wait(3_000);
+      const tickedAt = Date.now();
+      const written = until(() => fs.existsSync(finished), "the command's own file", 90_000).then(() => Date.now() - tickedAt, () => -1);
+      await tick(busy.definitionId, [EXTENSION_ID]);
+      await until(() => frames.some((frame) => frame.type === "TURN_COMPLETED"), "the busy turn to end");
+      const turnEndedMs = frames.find((frame) => frame.type === "TURN_COMPLETED")!.at - tickedAt;
+      const fileAtTurnEnd = fs.existsSync(finished);
+      const fileWrittenMs = await written;
+      await wait(3_000);
+      const started = frames.find(isBash("TOOL_EXECUTION_STARTED"))!;
+      const returned = frames.find((frame) => frame.type === "TOOL_EXECUTION_SUCCEEDED" && frame.payload.invocation_id === started.payload.invocation_id)!;
+      const sameTurnCalls = calls(busy.runId).length;
+      const reply = frames.filter((frame) => frame.type === "SEGMENT_CONTENT").map((frame) => String(frame.payload.delta ?? "")).join("");
+      const after = await talk(busy.runId, "BUSY-NEXT", greeting("Busy2"));
+      const record = await sessionText(busy.runId);
+      evidence.push({ label: "BUSY", commandStartedMsBeforeTick: tickedAt - started.at, commandReturnedMsAfterTick: returned.at - tickedAt,
+        commandResult: JSON.stringify(returned.payload.result ?? null).slice(0, 600), fileWrittenMsAfterTick: fileWrittenMs, fileAtTurnEnd,
+        turnEndedMs, sameTurnCalls, reply, after, turnsCompletedBeforeNext: frames.filter((frame) => frame.type === "TURN_COMPLETED").length,
+        events: frames.filter((frame) => /TOOL_|TURN_|ERROR|NOTIF/.test(frame.type)).map((frame) => ({ ms: frame.at - tickedAt, type: frame.type, tool: frame.payload.tool_name })),
+        noticeInRecord: record.includes(`Now available: ${TOOL}.`) });
+      expect(record).toContain(`Now available: ${TOOL}.`);
+      expect(returned.at - tickedAt, "the command's call returned before its 30 s ended: moved to the background").toBeLessThan(20_000);
+      expect(fileWrittenMs, "the moved command was not stopped: it wrote its file at its own end").toBeGreaterThan(20_000);
+      expectGreeted(after, busy.runId, "Busy2", 1);
+    }, 900_000);
