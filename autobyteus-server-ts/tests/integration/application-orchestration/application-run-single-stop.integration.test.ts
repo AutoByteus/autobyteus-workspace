@@ -141,7 +141,7 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     });
     const studioTeamRuns = new TeamRunService({
       turnFailureStops: NO_TURN_FAILURE_STOPS,
-      agentTeamRunManager: { terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
+      agentTeamRunManager: { getManagedTeamRun: () => null, terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
       teamDefinitionService: unused, teamRunHistoryCatalogService: unused,
       workspaceManager: unused, tokenUsageReadiness: unused, definitionAdmissionService: unused,
       agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,

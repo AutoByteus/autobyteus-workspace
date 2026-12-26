@@ -66,6 +66,7 @@ const setup = () => {
       roots.set(root.teamRunId, root);
       return root;
     }),
+    getManagedTeamRun: (teamRunId: string) => roots.get(teamRunId) ?? null,
     terminateTeamRun: vi.fn(async (teamRunId: string) => roots.delete(teamRunId)),
   };
   const teamRuns = new TeamRunService({ ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS,
