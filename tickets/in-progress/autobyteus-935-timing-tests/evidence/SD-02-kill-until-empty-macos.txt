@@ -1,0 +1,1 @@
+{"platform":"darwin","node":"v22.23.1","load":27.7099609375,"rounds":1500,"survivors":0,"killsNeeded":{"1":1423,"2":77},"errors":{"ESRCH":1500},"longestMs":13}
