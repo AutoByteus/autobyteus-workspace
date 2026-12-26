@@ -1,0 +1,1126 @@
+# case: API-07
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/build-release/server-package-contents.test.ts tests/architecture/build-release/server-runtime-dependencies.test.ts tests/unit/agent-customization/processors/prompt/prompt-context-builder.test.ts tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts tests/unit/agent-defini
+# commit: d7df8b2394 (git status, non-ticket changes: )
+# environment: Linux x64, Node v22.23.2, env -i, scratch HOME
+# date: 2026-12-26 10:32
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mComputerManager.create[2m > [22m[2ma computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[22m[39m[2026-12-26T09:33:48.954Z] [WARN] [computers] Computer cmp_35cb14c4f1 pairing attempt 1/3 refused: it did not answer in time.
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mComputerManager.create[2m > [22m[2ma computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[22m[39m[2026-12-26T09:33:50.955Z] [WARN] [computers] Computer cmp_35cb14c4f1 pairing attempt 2/3 refused: it did not answer in time.
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mComputerManager.create[2m > [22m[2ma computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[22m[39m[2026-12-26T09:33:52.957Z] [WARN] [computers] Computer cmp_35cb14c4f1 pairing attempt 3/3 refused: it did not answer in time.
+
+[90mstdout[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2midle removal (DEC-011, DS-006)[2m > [22m[2mremoves a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[22m[39m[2026-12-26T09:33:53.404Z] [INFO] [computers] Computer cmp_f8112462a9 was not used for 30 minutes.
+
+[90mstdout[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2midle removal (DEC-011, DS-006)[2m > [22m[2mremoves a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[22m[39m[2026-12-26T09:33:53.407Z] [INFO] [computers] Computer cmp_1d3662db88 was not used for 30 minutes.
+
+[90mstdout[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2midle removal (DEC-011, DS-006)[2m > [22m[2mControl input counts as use, at most one write a minute; the sweep runs once a minute once started
+[22m[39m[2026-12-26T09:33:53.478Z] [INFO] [computers] Computer cmp_e9544ce1d6 was not used for 2 minutes.
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mthe Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004)[2m > [22m[2ma failed listing of the containers left in the engine is logged; the create goes on
+[22m[39m[2026-12-26T09:33:53.646Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mthe Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004)[2m > [22m[2mthe provider is stopping with no computer: released, nothing is announced; never rejects
+[22m[39m[2026-12-26T09:33:53.664Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mthe Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004)[2m > [22m[2man engine stop that fails is logged; the next create starts it again
+[22m[39m[2026-12-26T09:33:53.892Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+[90mstdout[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mlifecycle announcements and the removal claim (autobyteus-752, AR-001)[2m > [22m[2mannounces removed with each reason: destroyed by its agent, idle, asked by the application side
+[22m[39m[2026-12-26T09:33:53.976Z] [INFO] [computers] Computer cmp_52aa66fe30 was not used for 30 minutes.
+
+[90mstderr[2m | tests/unit/computers/computer-manager.test.ts[2m > [22m[2mlifecycle announcements and the removal claim (autobyteus-752, AR-001)[2m > [22m[2ma listener that throws is logged and changes nothing: the computer is still ready
+[22m[39m[2026-12-26T09:33:54.352Z] [WARN] [computers] A computer ready announcement listener failed for cmp_968d6d3209: Error: listener failed
+
+ [32m✓[39m tests/unit/computers/computer-manager.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 5700[2mms[22m[39m
+     [33m[2m✓[22m[39m a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27) [33m 4218[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mlists available settings excluding API keys
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2msorts settings by key
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mincludes predefined settings from effective runtime values even when not persisted in config data
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes compaction predefined settings with typed descriptions
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mpersists only whole routing minutes in range
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2msaves and reads the nonsecret numeric context override, including clearing it
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Initialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting OPENAI_API_KEY write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_APIKEY write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_API-KEY write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_ACCESS_TOKEN write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting customPassword write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_SECRET write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_PRIVATE_KEY write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_PRIVATE-KEY write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_CREDENTIAL write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting CUSTOM_TOKENS write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE_SECRET write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mkeeps credential-like setting PREFIX_AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE write-only and absent from ordinary reads
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes Codex sandbox mode as predefined editable metadata
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes media default model settings as predefined editable metadata
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes and validates the live response update interval
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mupdates settings successfully
+[22m[39mInitialized server settings service with 43 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mtreats a leftover compaction-model value as an inert, deletable custom setting
+[22m[39mInitialized server settings service with 43 predefined settings
+Added new custom server setting: AUTOBYTEUS_COMPACTION_MODEL_SETTINGS
+Server setting 'AUTOBYTEUS_COMPACTION_MODEL_SETTINGS' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdefines no sign-in or key setting for runtimes that sign in themselves
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mlists a leftover AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB' deleted
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mlists a leftover AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB' deleted
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mlists a leftover remote AutoByteus host value as an ordinary deletable custom setting
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_LLM_SERVER_HOSTS' deleted
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes the Claude one-hour prompt cache toggle and accepts only true or false
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes "Show internal agents" (autobyteus-308) and persists only true or false
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_SHOW_INTERNAL_AGENTS' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mrejects invalid predefined Codex sandbox values before persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mpreserves custom setting values without predefined normalization
+[22m[39mInitialized server settings service with 43 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mpersists dynamic media model identifiers without static allowed-value validation
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mexposes featured catalog items as predefined editable metadata
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mnormalizes valid featured catalog settings before persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_FEATURED_CATALOG_ITEMS' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mrejects duplicate featured catalog identities before persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mrejects invalid featured catalog JSON before persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreloads media tool schemas after successful media default update for DEFAULT_IMAGE_EDIT_MODEL
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreloads media tool schemas after successful media default update for DEFAULT_IMAGE_GENERATION_MODEL
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'DEFAULT_IMAGE_GENERATION_MODEL' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreloads media tool schemas after successful media default update for DEFAULT_SPEECH_GENERATION_MODEL
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'DEFAULT_SPEECH_GENERATION_MODEL' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdoes not reload media tool schemas after successful unrelated setting updates
+[22m[39mInitialized server settings service with 43 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdoes not reload media tool schemas when an update fails before persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdoes not reload media tool schemas when media default persistence fails
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstderr[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdoes not reload media tool schemas when media default persistence fails
+[22m[39mError updating server setting 'DEFAULT_IMAGE_GENERATION_MODEL'
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreturns error when update fails
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstderr[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreturns error when update fails
+[22m[39mError updating server setting 'CUSTOM_SETTING'
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mrejects updating system-managed settings
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2maccepts any setting key
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mdeletes custom settings successfully
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'CUSTOM_SETTING' deleted
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mrejects deleting predefined settings
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreturns error when deleting missing settings
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mreads a boolean setting as true, false, or null for the requested key
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mpersists a boolean setting as normalized strings for the requested key
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/services/settings/server-settings-service.test.ts[2m > [22m[2mServerSettingsService[2m > [22m[2mlists a stored retired ENABLE_PROJECTS value as an ordinary, deletable custom setting
+[22m[39mInitialized server settings service with 43 predefined settings
+Server setting 'ENABLE_PROJECTS' deleted
+
+ [32m✓[39m tests/unit/services/settings/server-settings-service.test.ts [2m([22m[2m51 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mNew computer and its first start (DS-007, DS-008)[2m > [22m[2mrefuses an invalid or taken name (any case), a folder not in the list, and a ninth computer; made stopped when 4 run
+[22m[39m[2026-12-26T09:34:01.104Z] [INFO] [computers] Computer Zwei stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mStop and start again (DS-008, DS-009)[2m > [22m[2mStop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[22m[39m[2026-12-26T09:34:01.259Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mStop and start again (DS-008, DS-009)[2m > [22m[2ma changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[22m[39m[2026-12-26T09:34:01.440Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mStop and start again (DS-008, DS-009)[2m > [22m[2ma changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[22m[39m[2026-12-26T09:34:01.583Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mStop and start again (DS-008, DS-009)[2m > [22m[2ma listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[22m[39m[2026-12-26T09:34:01.698Z] [INFO] [computers] Computer Research stops (user).
+
+[90mstderr[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mStop and start again (DS-008, DS-009)[2m > [22m[2ma listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[22m[39m[2026-12-26T09:34:01.706Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mthe user's Stop: the browser is closed, then the container stops
+[22m[39m[2026-12-26T09:34:01.908Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2man agent's stop: the browser is closed, then the container stops
+[22m[39m[2026-12-26T09:34:01.986Z] [INFO] [computers] Computer Books stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mthe idle stop: the browser is closed, then the container stops
+[22m[39m[2026-12-26T09:34:02.069Z] [INFO] [computers] Computer cmp_90c3ec7dc2 was not used for 30 minutes.
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mthe idle stop: the browser is closed, then the container stops
+[22m[39m[2026-12-26T09:34:02.075Z] [INFO] [computers] Computer Books stops (idle).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mRestart: the browser is closed, then the container stops
+[22m[39m[2026-12-26T09:34:02.164Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mwhen the closing fails, the computer stops all the same, with a warning
+[22m[39m[2026-12-26T09:34:02.253Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mwhen the closing runs out of time, the computer stops all the same, with a warning
+[22m[39m[2026-12-26T09:34:02.336Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2ma stop closes the browser first (autobyteus-910 DS-006)[2m > [22m[2mwhen the closing cannot be run, the computer stops all the same, with a warning
+[22m[39m[2026-12-26T09:34:02.414Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mstart generations (C-B, review notes 4–5)[2m > [22m[2mStop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[22m[39m[2026-12-26T09:34:02.500Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mstart generations (C-B, review notes 4–5)[2m > [22m[2mStop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[22m[39m[2026-12-26T09:34:02.562Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstderr[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mstart generations (C-B, review notes 4–5)[2m > [22m[2mStop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[22m[39m[2026-12-26T09:34:02.604Z] [WARN] [computers] Computer Research pairing attempt 1/3 refused: missed
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mstart generations (C-B, review notes 4–5)[2m > [22m[2mStop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[22m[39m[2026-12-26T09:34:02.649Z] [INFO] [computers] Computer Research stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mDelete, Edit and the access code (DS-010, DS-011, DS-012)[2m > [22m[2mDelete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[22m[39m[2026-12-26T09:34:02.874Z] [INFO] [computers] Computer Books stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2mDelete, Edit and the access code (DS-010, DS-011, DS-012)[2m > [22m[2man access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[22m[39m[2026-12-26T09:34:03.187Z] [INFO] [computers] Computer Research stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2midleness, the engine's stops and the node's start (DS-014, DS-016)[2m > [22m[2munused for 30 minutes: a kept computer is stopped, never removed
+[22m[39m[2026-12-26T09:34:03.251Z] [INFO] [computers] Computer cmp_18ea36b35c was not used for 30 minutes.
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2midleness, the engine's stops and the node's start (DS-014, DS-016)[2m > [22m[2munused for 30 minutes: a kept computer is stopped, never removed
+[22m[39m[2026-12-26T09:34:03.253Z] [INFO] [computers] Computer Books stops (idle).
+
+[90mstdout[2m | tests/unit/computers/computer-kept.test.ts[2m > [22m[2magents and kept computers (C-F, DS-013)[2m > [22m[2man agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[22m[39m[2026-12-26T09:34:03.788Z] [INFO] [computers] Computer Books stops (user).
+
+ [32m✓[39m tests/unit/computers/computer-kept.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 3156[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses an invalid or taken name (any case), a folder not in the list, and a ninth computer; made stopped when 4 run [33m 327[2mms[22m[39m
+     [33m[2m✓[22m[39m a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start [33m 307[2mms[22m[39m
+[90mstderr[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2mcreate_computer with a name (DS-001)[2m > [22m[2mrefuses what it cannot make, saying what to do; nothing is recorded, made or started (AC-005)
+[22m[39m[2026-12-26T09:34:04.194Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2ma named creation that does not finish (AC-006)[2m > [22m[2mthe user's Stop during its start: it stays, stopped, and the refusal says how to start it (b)
+[22m[39m[2026-12-26T09:34:04.314Z] [INFO] [computers] Computer Marketing computer stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2mstop_computer (DS-002, AC-002)[2m > [22m[2mstops a computer that stays by name or ID and answers it as listed; a stopped one succeeds; the next command starts it
+[22m[39m[2026-12-26T09:34:04.627Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2mis refused until every command ended; the user's Stop is not refused
+[22m[39m[2026-12-26T09:34:04.773Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2mis refused until every command ended; the user's Stop is not refused
+[22m[39m[2026-12-26T09:34:04.834Z] [INFO] [computers] Computer Marketing computer stops (user).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2mis refused while it starts, also when a command waits for that start
+[22m[39m[2026-12-26T09:34:04.859Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2ma command after the stop claimed the computer is refused and never runs in it
+[22m[39m[2026-12-26T09:34:05.247Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2ma command that fails counts no longer
+[22m[39m[2026-12-26T09:34:05.305Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+[90mstdout[2m | tests/unit/computers/computer-agent-kept.test.ts[2m > [22m[2man agent's stop never ends a command (DS-003, DS-004, AC-003)[2m > [22m[2mthe user deletes it while the agent's stop runs: COMPUTER_NOT_FOUND, while the record is still being removed
+[22m[39m[2026-12-26T09:34:05.313Z] [INFO] [computers] Computer Marketing computer stops (agent).
+
+ [32m✓[39m tests/unit/computers/computer-agent-kept.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1437[2mms[22m[39m
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2ma personal-only save writes no package file; the effective definition has the personal tool (AC-001)
+[22m[39mAgent Definition with ID solution-designer updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2ma description change with a personal tool writes the description; the file keeps the base tools
+[22m[39mAgent Definition with ID solution-designer updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2ma description change with a personal tool writes the description; the file keeps the base tools
+[22m[39mAgent Definition with ID solution-designer updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2mreset removes the field; the effective value is the base again (AC-005)
+[22m[39mAgent Definition with ID solution-designer updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2mteam-local and Org-owned agents use personal settings; an Org-owned personal-only save now succeeds (R-7)
+[22m[39mAgent Definition with ID team-local-agent:se-team:lead updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2mteam-local and Org-owned agents use personal settings; an Org-owned personal-only save now succeeds (R-7)
+[22m[39mAgent Definition with ID agent-org-owned-agent:my-org:helper updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2ma built-in agent keeps its tools personally; the user's own agent is written to its files as before
+[22m[39mAgent Definition with ID autobyteus-daily-assistant updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2magents (shared, team-local, Org-owned; built-in; the user's own)[2m > [22m[2ma built-in agent keeps its tools personally; the user's own agent is written to its files as before
+[22m[39mAgent Definition with ID my-agent updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mno semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003)[2m > [22m[2mthe user's own agent with a stored true loads without it, and a save drops the key and keeps every other one
+[22m[39mAgent Definition with ID my-agent updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mno semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003)[2m > [22m[2mthe user's own agent with a stored false loads without it, and a save drops the key and keeps every other one
+[22m[39mAgent Definition with ID my-agent updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mno semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003)[2m > [22m[2ma package agent's file with the key is read without it, and a save writes no semantic memory personal setting and drops the key
+[22m[39mAgent Definition with ID solution-designer updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mTeams[2m > [22m[2man avatar-only save writes no file; the avatar is personal
+[22m[39mAgent Team Definition with ID se-team updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mTeams[2m > [22m[2ma personal avatar with a description change: team-config.json keeps the base avatar (MP-001)
+[22m[39mAgent Team Definition with ID se-team updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mTeams[2m > [22m[2ma personal avatar with a description change: team-config.json keeps the base avatar (MP-001)
+[22m[39mAgent Team Definition with ID se-team updated successfully.
+
+[90mstdout[2m | tests/unit/personal-settings/personal-settings-write-forms.test.ts[2m > [22m[2mTeams[2m > [22m[2madmission (the GraphQL lists and run starts) reads the effective Team
+[22m[39mAgent Team Definition with ID se-team updated successfully.
+
+ [32m✓[39m tests/unit/personal-settings/personal-settings-write-forms.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 254[2mms[22m[39m
+(node:2042407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 323[2mms[22m[39m
+(node:2042421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/integration/application-configuration/application-configuration-service.integration.test.ts[2m > [22m[2mApplicationConfigurationService (real vault and platform.sqlite)
+[22m[39mprisma:info Starting a sqlite pool with 9 connections.
+
+ [32m✓[39m tests/integration/application-configuration/application-configuration-service.integration.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mneither creates nor rewrites the retired Project Task Manager; removing an installed copy is the migration's job
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-tvzOUN
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2msyncs only the registry-defined built-ins
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-z7kfnr
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2minstalls the Model Router's configured skills and restores their exact contents on the next startup
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-91iTvQ
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mleaves the old compactor source intact and preserves standalone local agents
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-AKCBCn
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mdoes not overwrite user package roots while syncing the app-data built-ins
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-JKIqmR
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mdoes not overwrite user package roots while syncing the app-data built-ins
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-JKIqmR
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mdoes not overwrite even invalid historical compactor instructions
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-0A0B5X
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mcreates the Daily Assistant at the stable default ID with the exact approved template and config
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-FCzUKf
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mcreates the Daily Assistant at the stable default ID with the exact approved template and config
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mrefreshes an existing same-ID old identity without rewriting history or saved references
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-ucL1Mi
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mreplaces edited files and agent-local skills from the template on the next startup
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-IEcJGi
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mreplaces edited files and agent-local skills from the template on the next startup
+[22m[39mAgent Definition with ID autobyteus-daily-assistant updated successfully.
+
+[90mstdout[2m | tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts[2m > [22m[2mBuiltInAgentBootstrapper[2m > [22m[2mDaily Assistant (platform-owned)[2m > [22m[2mrecreates a missing file from the template
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /tmp/ab94t-fgsW4b/autobyteus-built-in-agents-gXBJw2
+
+ [32m✓[39m tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mhost-mounted AutoByteus-Shared (DS-B3a)[2m > [22m[2mnever creates a failed mount on list, host start, resolve, kept start or Add
+[22m[39m[2026-12-26T09:34:10.984Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mhost-mounted AutoByteus-Shared (DS-B3a)[2m > [22m[2mrejects a plain directory, its contents and partial mount matches, then sees the exact mount
+[22m[39m[2026-12-26T09:34:11.009Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe list (C-A)[2m > [22m[2msets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[22m[39m[2026-12-26T09:34:11.281Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe list (C-A)[2m > [22m[2man unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[22m[39m[2026-12-26T09:34:11.300Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe list (C-A)[2m > [22m[2man unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[22m[39m[2026-12-26T09:34:11.301Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008)[2m > [22m[2mhostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[22m[39m[2026-12-26T09:34:11.322Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008)[2m > [22m[2mhostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[22m[39m[2026-12-26T09:34:11.327Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+[90mstderr[2m | tests/unit/computers/shared-folders.test.ts[2m > [22m[2mthe folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008)[2m > [22m[2mhostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[22m[39m[2026-12-26T09:34:11.333Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ [32m✓[39m tests/unit/computers/shared-folders.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 468[2mms[22m[39m
+(node:2042467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22m[2mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)
+[22m[39mprisma:info Starting a sqlite pool with 9 connections.
+
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 174[2mms[22m[39m
+ [32m✓[39m tests/unit/personal-settings/personal-settings-service.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-18 gives Studio the page descriptor of an application, and 404 for an unknown one
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/pkg%3Abrief-studio%3Abrief-studio/page from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/pkg%3Abrief-studio%3Abrief-studio/configuration from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/node-access from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/unknown from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/application-pages/x from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /ws/terminal/w/s from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler
+[22m[39mNode request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-58 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-58 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /ws/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-58 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /ws/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/agent-communication/binding-1/targets/root from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-59 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-59 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/commands/briefs.delete from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-59 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/assets/ui/index.html from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mNAS-59 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/routes/rooms/1 from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mstill requires the owner credential on a page route with its own token (NA-1), and keeps the token out of refusal logs
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-pages.test.ts[2m > [22m[2mapplication pages: the node admits Origin null only on an application's own page routes[2m > [22m[2mstill requires the owner credential on a page route with its own token (NA-1), and keeps the token out of refusal logs
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/app-pages/application-pages.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mcarries the desktop's bytes to the viewer and Control input to the desktop
+[22m[39m[node-desktop] stream ended mode=control viewer=trusted_network durationMs=13 toViewer=12 fromViewer=30 reason=viewer-closed
+
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mfilters View only input over TCP
+[22m[39m[node-desktop] stream ended mode=view viewer=trusted_network durationMs=62 toViewer=12 fromViewer=24 reason=viewer-closed
+
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mfilters View only input over Unix
+[22m[39m[node-desktop] stream ended mode=view viewer=trusted_network durationMs=62 toViewer=12 fromViewer=24 reason=viewer-closed
+
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mkeeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again
+[22m[39m[node-desktop] stream ended mode=view viewer=trusted_network durationMs=1054 toViewer=50331660 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mreports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[22m[39m[computer-desktop] stream ended mode=view viewer=trusted_network durationMs=107 toViewer=12 fromViewer=24 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+[90mstdout[2m | tests/integration/desktop-streams/desktop-stream.integration.test.ts[2m > [22m[2mDesktopStream[2m > [22m[2mreports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[22m[39m[computer-desktop] stream ended mode=control viewer=trusted_network durationMs=126 toViewer=12 fromViewer=30 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+ [32m✓[39m tests/integration/desktop-streams/desktop-stream.integration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1519[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again [33m 1059[2mms[22m[39m
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts[2m > [22m[2mmd-centric provider integration[2m > [22m[2mthrows AgentMdParseError when agent.md is malformed
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts[2m > [22m[2mmd-centric provider integration[2m > [22m[2mpreserves unknown agent-config fields across update round-trips
+[22m[39mInitialized server settings service with 43 predefined settings
+
+ [32m✓[39m tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 685[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-pairing.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 789[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging [33m 504[2mms[22m[39m
+[90mstderr[2m | tests/unit/computers/computer-engine.test.ts[2m > [22m[2mComputerEngine[2m > [22m[2ma leftover pass that fails is logged: the listing, or one removal; the engine runs
+[22m[39m[2026-12-26T09:34:17.999Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+[90mstderr[2m | tests/unit/computers/computer-engine.test.ts[2m > [22m[2mComputerEngine[2m > [22m[2ma leftover pass that fails is logged: the listing, or one removal; the engine runs
+[22m[39m[2026-12-26T09:34:18.001Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+[90mstderr[2m | tests/unit/computers/computer-engine.test.ts[2m > [22m[2mComputerEngine[2m > [22m[2mCRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[22m[39m[2026-12-26T09:34:18.004Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+[90mstderr[2m | tests/unit/computers/computer-engine.test.ts[2m > [22m[2mComputerEngine[2m > [22m[2mstop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[22m[39m[2026-12-26T09:34:18.059Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ [32m✓[39m tests/unit/computers/computer-engine.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m tests/unit/desktop-streams/rfb-viewer-input-filter.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /ws/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 A's pass on B's page path, a tampered pass or another device's mac is no credential: 401 REQUIRED, no handler
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 a pass beside a credential header is two forms: 401 INVALID
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 a pass beside a credential header is two forms: 401 INVALID
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-73 the page's computers stay the owner's: a pass gets 403 NODE_ROUTE_NOT_PERMITTED
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/computers from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-74 a revoked phone's pass, or any pass while Phone Access is off, is refused by the device check
+[22m[39mNode request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-74 a revoked phone's pass, or any pass while Phone Access is off, is refused by the device check
+[22m[39mNode request refused REMOTE_ACCESS_DEVICE_REVOKED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-74 a revoked phone's pass, or any pass while Phone Access is off, is refused by the device check
+[22m[39mNode request refused PHONE_ACCESS_DISABLED /rest/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/graphql from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts[2m > [22m[2mphone page passes: a phone's page reaches its own application's page routes[2m > [22m[2mNAS-74 a revoked phone's pass, or any pass while Phone Access is off, is refused by the device check
+[22m[39mNode request refused PHONE_ACCESS_DISABLED /ws/application-pages/pkg%3Abrief-studio%3Abrief-studio/[REDACTED]/backend/notifications from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 142[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-engine-role.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts[2m > [22m[2mOrg-owned Agent exact lookup through the hosted definition catalog and GraphQL[2m > [22m[2mresolves exact owned content with catalog already loaded=false and keeps it out of lists
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 203[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-folder-refusals.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts[2m > [22m[2mlists every issue of a Team folder on the Team, root first then team-local agents, and none for a clean Team
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mresolves relative paths and builds context
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 64
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mhandles absolute paths correctly
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 72
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mresolves media files for Anthropic provider models without ingestion
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 3
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mdoes not ingest media files for OpenAI provider models
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 3
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mdoes not prepend system prompt for first-turn Anthropic models
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 14
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mpasses through authored user content without a generic sender heading
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 11
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mpasses through authored tool content without a generic sender heading
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 11
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mpasses through authored agent content without a generic sender heading
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 11
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mpasses through authored system content without a generic sender heading
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 11
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mdoes not prepend system prompt after first turn
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 14
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mdoes not prepend system prompt for an OpenAI model on first turn
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 14
+
+[90mstdout[2m | tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts[2m > [22m[2mUserInputContextBuildingProcessor[2m > [22m[2mskips missing files gracefully
+[22m[39mAgent run 'test_agent': UserInputContextBuildingProcessor completed. Final content length: 3
+
+ [32m✓[39m tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/unit/api/websocket/computers/computer-desktop.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/application-computers/studio-application-computer-service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/app-pages/application-required-extensions.test.ts[2m > [22m[2man application's required extensions in Studio
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-required-extensions.test.ts[2m > [22m[2man application's required extensions in Studio[2m > [22m[2manswers the owner's and a phone's screens with the application's list
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/applications/pkg%3Adesk%3Acomputer-desk/required-extensions from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-required-extensions.test.ts[2m > [22m[2man application's required extensions in Studio[2m > [22m[2mgives no page another application's list
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/required-extensions from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/app-pages/application-required-extensions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+[90mstderr[2m | tests/unit/application-computers/application-computer-event-relay.test.ts[2m > [22m[2mApplicationComputerEventRelay[2m > [22m[2ma failure (binding gone, journal append failed) is given up and the next event is still journaled
+[22m[39m[2026-12-26T09:34:26.711Z] [WARN] [application-computers] The ready event of computer cmp_6 was not delivered to its application: Error: journal is locked
+
+[90mstderr[2m | tests/unit/application-computers/application-computer-event-relay.test.ts[2m > [22m[2mApplicationComputerEventRelay[2m > [22m[2ma failure (binding gone, journal append failed) is given up and the next event is still journaled
+[22m[39m[2026-12-26T09:34:26.713Z] [WARN] [application-computers] The ready event of computer cmp_7 was not delivered to its application: Error: binding binding-gone of application pkg::app-a is not found
+
+ [32m✓[39m tests/unit/application-computers/application-computer-event-relay.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 522[2mms[22m[39m
+ [32m✓[39m tests/unit/distribution/distribution.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on stop, reload and link trust, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/stop from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on stop, reload and link trust, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/reload from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on stop, reload and link trust, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on stop, reload and link trust, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/app-pages/application-page-computers.test.ts[2m > [22m[2man application page's computer list (Studio)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-computers.test.ts[2m > [22m[2man application page's computer list (Studio)[2m > [22m[2mNAS-70 a page token of another application is 404 APPLICATION_PAGE_NOT_FOUND and lists nothing
+[22m[39mNode request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/pkg%3Aother%3Aother-app/[REDACTED]/computers from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-computers.test.ts[2m > [22m[2man application page's computer list (Studio)[2m > [22m[2mNAS-71 a phone is refused 403 NODE_ROUTE_NOT_PERMITTED and no credential 401, before the service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/application-pages/pkg%3Adesk%3Acomputer-desk/[REDACTED]/computers from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/app-pages/application-page-computers.test.ts[2m > [22m[2man application page's computer list (Studio)[2m > [22m[2mNAS-71 a phone is refused 403 NODE_ROUTE_NOT_PERMITTED and no credential 401, before the service
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/application-pages/pkg%3Adesk%3Acomputer-desk/[REDACTED]/computers from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/app-pages/application-page-computers.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-definition/internal-agents.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-definition/internal-agents.test.ts[2m > [22m[2mthe internal attribute in agent-config.json (REQ-001)[2m > [22m[2mGraphQL carries it for the badge
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/agent-definition/internal-agents.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-processors.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-processors.test.ts[2m > [22m[2mAgentDefinitionService processor filtering[2m > [22m[2mstrips mandatory processors on create
+[22m[39mAgent Definition created successfully with ID: test-id
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-processors.test.ts[2m > [22m[2mAgentDefinitionService processor filtering[2m > [22m[2mstrips mandatory processors on update
+[22m[39mAgent Definition with ID test-id updated successfully.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-processors.test.ts[2m > [22m[2mAgentDefinitionService processor filtering[2m > [22m[2mannounces a saved application-owned agent, which has no folder reload to announce it (autobyteus-324)
+[22m[39mAgent Definition with ID bundle-agent__706b67__617070__777269746572 updated successfully.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-processors.test.ts[2m > [22m[2mAgentDefinitionService processor filtering[2m > [22m[2mannounces a saved application-owned agent, which has no folder reload to announce it (autobyteus-324)
+[22m[39mAgent Definition with ID shared-id updated successfully.
+
+ [32m✓[39m tests/unit/agent-definition/agent-definition-service-processors.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[90mstdout[2m | tests/unit/desktop-streams/desktop-viewers.test.ts[2m > [22m[2mDesktopViewers[2m > [22m[2madmits 4 streams node-wide and refuses the 5th
+[22m[39m[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=owner open=4 max=4
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=phone open=4 max=4
+
+[90mstdout[2m | tests/unit/desktop-streams/desktop-viewers.test.ts[2m > [22m[2mDesktopViewers[2m > [22m[2madmits 2 streams per phone and refuses its 3rd while other viewers still fit
+[22m[39m[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=phone mode=view viewer=phone open=2 max=2
+
+[90mstdout[2m | tests/unit/desktop-streams/desktop-viewers.test.ts[2m > [22m[2mDesktopViewers[2m > [22m[2mcounts owner viewers node-wide only
+[22m[39m[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=phone open=4 max=4
+
+[90mstdout[2m | tests/unit/desktop-streams/desktop-viewers.test.ts[2m > [22m[2mDesktopViewers[2m > [22m[2mreleases a place when a stream ends
+[22m[39m[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=owner open=4 max=4
+
+ [32m✓[39m tests/unit/desktop-streams/desktop-viewers.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/agent-definitions/definition-avatars.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-container-spec.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-docker-pull.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/unit/scripts/build-release/cleanup-codex-e2e-run-history.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-definition/team-local-agent-discovery.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/agent-definition/team-local-agent-discovery.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+[90mstderr[2m | tests/unit/computers/computer-images-and-records.test.ts[2m > [22m[2mComputerRecordsStore (autobyteus-808 C-B)[2m > [22m[2mleaves out an entry it cannot read (the released shape included) and keeps the others
+[22m[39m[2026-12-26T09:34:33.382Z] [WARN] [computers.records] Computer record 1 in computers.json cannot be read; it is left out.
+[2026-12-26T09:34:33.383Z] [WARN] [computers.records] Computer record 2 in computers.json cannot be read; it is left out.
+[2026-12-26T09:34:33.383Z] [WARN] [computers.records] Computer record 3 in computers.json cannot be read; it is left out.
+[2026-12-26T09:34:33.383Z] [WARN] [computers.records] Computer record 4 in computers.json cannot be read; it is left out.
+[2026-12-26T09:34:33.383Z] [WARN] [computers.records] Computer record 5 in computers.json cannot be read; it is left out.
+[2026-12-26T09:34:33.383Z] [WARN] [computers.records] Computer record 6 in computers.json cannot be read; it is left out.
+
+[90mstderr[2m | tests/unit/computers/computer-images-and-records.test.ts[2m > [22m[2mComputerRecordsStore (autobyteus-808 C-B)[2m > [22m[2man unreadable file reads as no computers and is kept as it is until the next write
+[22m[39m[2026-12-26T09:34:33.384Z] [WARN] [computers.records] computers.json cannot be read; no computer is listed: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+ [32m✓[39m tests/unit/computers/computer-images-and-records.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/app-config/application-configuration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/computers/computers-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-browser-close.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 455[2mms[22m[39m
+     [33m[2m✓[22m[39m asks which process the browser is, closes it, and ends only when that process has ended [33m 386[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts[2m > [22m[2mMediaUrlTransformerProcessor[2m > [22m[2mderives filenames from clean URLs
+[22m[39mAgent run 'test_agent': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts[2m > [22m[2mMediaUrlTransformerProcessor[2m > [22m[2mfalls back to media UUID for opaque URLs
+[22m[39mAgent run 'test_agent': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts[2m > [22m[2mMediaUrlTransformerProcessor[2m > [22m[2mprocesses multiple URLs concurrently
+[22m[39mAgent run 'test_agent': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts[2m > [22m[2mMediaUrlTransformerProcessor[2m > [22m[2memits media segment events
+[22m[39mAgent run 'test_agent': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+ [32m✓[39m tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+[90mstdout[2m | tests/integration/services/settings/server-settings-service.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/integration/services/settings/server-settings-service.integration.test.ts[2m > [22m[2mServerSettingsService with persisted AppConfig[2m > [22m[2mpersists the normal numeric setting write across reload, then persists clearing it
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+Updated config file path to /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+Loading environment from: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+◇ injected env (3) from ../../../../../../../tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+DB DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/db
+LOGS DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/logs
+DOWNLOAD DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/download
+MEMORY DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+Updated config file path to /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+Loading environment from: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+◇ injected env (1) from ../../../../../../../tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+DB DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/db
+LOGS DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/logs
+DOWNLOAD DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/download
+MEMORY DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+Updated config file path to /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+Loading environment from: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env
+◇ injected env (1) from ../../../../../../../tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn
+DB DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/db
+LOGS DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/logs
+DOWNLOAD DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/download
+MEMORY DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-g0jJOn/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/integration/services/settings/server-settings-service.integration.test.ts[2m > [22m[2mServerSettingsService with persisted AppConfig[2m > [22m[2mretains credential rejection, system-managed and retired guards, and custom semantics
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW
+Updated config file path to /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/.env
+Loading environment from: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/.env
+◇ injected env (3) from ../../../../../../../tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW
+DB DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/db
+LOGS DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/logs
+DOWNLOAD DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/download
+MEMORY DIRECTORY: /tmp/ab94t-fgsW4b/server-settings-service-Ng1OcW/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+Added new custom server setting: IR006_CUSTOM_SETTING
+Server setting 'IR006_CUSTOM_SETTING' updated
+Server setting 'IR006_CUSTOM_SETTING' deleted
+
+[90mstderr[2m | tests/integration/services/settings/server-settings-service.integration.test.ts[2m > [22m[2mServerSettingsService with persisted AppConfig[2m > [22m[2mretains credential rejection, system-managed and retired guards, and custom semantics
+[22m[39mError updating server setting 'AUTOBYTEUS_STREAM_PARSER'
+
+ [32m✓[39m tests/integration/services/settings/server-settings-service.integration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/computers/shared-folders-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts[2m > [22m[2mAgentDefinitionService skill names[2m > [22m[2mpersists skill names on create
+[22m[39mAgent Definition created successfully with ID: test-id
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts[2m > [22m[2mAgentDefinitionService skill names[2m > [22m[2mpersists the ticked extensions on create and update, in the order ticked, and leaves them when absent
+[22m[39mAgent Definition created successfully with ID: test-id
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts[2m > [22m[2mAgentDefinitionService skill names[2m > [22m[2mpersists the ticked extensions on create and update, in the order ticked, and leaves them when absent
+[22m[39mAgent Definition with ID test-id updated successfully.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts[2m > [22m[2mAgentDefinitionService skill names[2m > [22m[2mpersists the ticked extensions on create and update, in the order ticked, and leaves them when absent
+[22m[39mAgent Definition with ID test-id updated successfully.
+
+[90mstdout[2m | tests/unit/agent-definition/agent-definition-service-skills.test.ts[2m > [22m[2mAgentDefinitionService skill names[2m > [22m[2mpersists skill names on update
+[22m[39mAgent Definition with ID test-id updated successfully.
+
+ [32m✓[39m tests/unit/agent-definition/agent-definition-service-skills.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/architecture/build-release/server-package-contents.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 26320[2mms[22m[39m
+ [32m✓[39m tests/unit/api/websocket/computers/node-desktop.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/unit/personal-settings/personal-setting-record.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts[2m > [22m[2mAgentDefinitionService integration[2m > [22m[2mreturns created definitions from file persistence
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts[2m > [22m[2mAgentDefinitionService integration[2m > [22m[2mreturns created definitions from file persistence
+[22m[39mAgent Definition created successfully with ID: file-mapping-agent-0-3c39ce77-1aab-42c6-a7ec-ad63fbba9341
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts[2m > [22m[2mAgentDefinitionService integration[2m > [22m[2mreturns created definitions from file persistence
+[22m[39mAgent Definition created successfully with ID: file-mapping-agent-1-6aa1f63b-65c8-402b-9b0a-a9c43f3e322c
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts[2m > [22m[2mAgentDefinitionService integration[2m > [22m[2mreturns created definitions from file persistence
+[22m[39mAgent Definition created successfully with ID: file-mapping-agent-2-15901729-ea22-4fce-ae53-78bff356050d
+
+[90mstdout[2m | tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts[2m > [22m[2mAgentDefinitionService integration[2m > [22m[2mreturns created definitions from file persistence
+[22m[39mInitialized server settings service with 43 predefined settings
+
+ [32m✓[39m tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 407[2mms[22m[39m
+     [33m[2m✓[22m[39m returns created definitions from file persistence [33m 381[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-customization/processors/prompt/prompt-context-builder.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /var/autobyteus/ws-1
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/var/autobyteus/ws-1'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /var/autobyteus/ws-1
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/var/autobyteus/ws-1'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /app/data
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/app/data'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /tmp/workspace
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/tmp/workspace'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /home/user
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/home/user'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /opt/run
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/opt/run'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for /var/log
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path '/var/log'.
+
+[90mstdout[2m | tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts[2m > [22m[2mWorkspacePathSanitizationProcessor[2m > [22m[2msanitizes workspace paths for C:\Users\Test\Project
+[22m[39mAgent run 'test_agent': Sanitized user message by removing workspace path 'C:\Users\Test\Project'.
+
+ [32m✓[39m tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/api/websocket/app-pages/running-applications.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/settings/person-picture-access.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/app-pages/application-link-settings-route.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m tests/unit/person-profile/person-profile-service.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/api/graphql/types/settings/server-settings.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-docker-endpoint.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/computers/computer-readiness.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/architecture/build-release/server-runtime-dependencies.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 9786[2mms[22m[39m
+     [33m[2m✓[22m[39m are all production dependencies [33m 9784[2mms[22m[39m
+ [32m✓[39m tests/unit/api/security/application-page-origin.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-definition/agent-definition-config-semantic-memory.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-definition/processor-defaults.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/built-in-agents/built-in-agent-templates.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/node-desktop/node-desktop-availability.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-definition/agent-definition-change-signal.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m71 passed[39m[22m[90m (71)[39m
+[2m      Tests [22m [1m[32m625 passed[39m[22m[90m (625)[39m
+[2m   Start at [22m 10:32:51
+[2m   Duration [22m 154.73s[2m (transform 6.07s, setup 5.67s, import 28.47s, tests 54.75s, environment 8ms)[22m
+
+EXIT 0 at 2026-12-26 10:35

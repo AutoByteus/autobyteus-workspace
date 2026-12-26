@@ -318,7 +318,7 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
       throw new AgentCreationError("AutoByteus runtime workspace path is unavailable.");
     }
 
-    const runtimeToolExposure = resolveAutoByteusRuntimeAgentToolExposure(
+    const runtimeToolExposure = await resolveAutoByteusRuntimeAgentToolExposure(
       agentDef,
       options.memberExecutionContext,
     );

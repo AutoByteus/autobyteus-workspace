@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-12-generated-graphql-current.log
+# check: IMP-12
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch)
+# commit: ccc85b288c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:23 CET, load 9.60 10.09 13.24
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3383ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  13.45s (transform 6.92s, setup 221ms, import 9.35s, tests 3.38s, environment 0ms)
+exit 0

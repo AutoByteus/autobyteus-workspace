@@ -1,0 +1,10 @@
+voice-input test 'stop aborts start before listening', second repair (every start held back 60 s; at the end no server process is left). macOS arm64, Node v22.23.1
+Why the first repair failed (seed 11): the second start brings the built-in server up properly before the endpoint is chosen.
+## whole file, small delays, seeds 1-40
+failed: 0 of 40
+# pass 23
+## mutation: a cut-off start answers at once and leaves its server
+not ok 1 - stop aborts start before listening; no stale late start after a provider change
+  error: '{"language":"auto","provider":{"kind":"endpoint","url":"http://127.0.0.1:58900","model":null,"hasApiKey":false},"status":{"ready":true,"state":"ready","reason":{"code":"ready-server","host":"127.0.0.1:58900"},"message":"Recordings go to 127.0.0.1:58900."},"builtIn":{"available":true,"prepared":{"runtimeVersion":"0.4.1","modelId":"sample"}}}'
+# pass 0
+# fail 1

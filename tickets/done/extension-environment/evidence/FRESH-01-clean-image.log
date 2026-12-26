@@ -1,0 +1,8 @@
+# case: FRESH-01
+# command: node scripts/desktop-package/verify-clean-image-runtime.mjs <the AppImage built in the container> (the job's clean-image step, run on the host's Docker)
+# commit: ad27ceeaf1
+# environment: host Docker, ubuntu:24.04
+# date: 2026-12-26 11:26
+
+Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+EXIT 0 at 2026-12-26 11:26

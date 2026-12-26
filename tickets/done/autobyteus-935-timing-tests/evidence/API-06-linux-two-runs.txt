@@ -1,0 +1,22 @@
+# check: API-06
+# command: probes/implementation-two-runs.sh <clone> <work> 5 2 (two 'node --test tests/computer-engine.test.mjs' at once)
+# commit: ext 7665027a22, base ae4dba9
+# environment: Lima VM on this Mac: Ubuntu 24.04.5 arm64, 4 CPU, 8 GiB; Node v22.24.0; forced, broken and two-runs checks ran side by side
+# date: 2026-12-26 12:22, recorded by api_e2e_engineer
+
+change 7665027a220addba9eccfc1b0cc933e869edaab7, base ae4dba9, node v22.24.0, Linux aarch64, 2026-12-26 12:19, load 0.56, 0.69, 0.89
+change pair 1 run 1: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 1 run 2: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 2 run 1: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 2 run 2: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 3 run 1: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 3 run 2: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 4 run 1: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 4 run 2: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 5 run 1: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+change pair 5 run 2: exit 0, # tests 87 # pass 87 # fail 0 # cancelled 0 
+base pair 1 run 1: exit 0, # tests 86 # pass 86 # fail 0 # cancelled 0 
+base pair 1 run 2: exit 0, # tests 86 # pass 86 # fail 0 # cancelled 0 
+base pair 2 run 1: exit 0, # tests 86 # pass 86 # fail 0 # cancelled 0 
+base pair 2 run 2: exit 0, # tests 86 # pass 86 # fail 0 # cancelled 0 
+end, 12:20, load 2.73, 1.38, 1.12

@@ -16,6 +16,7 @@ import {
 } from "./runtime-memory-event-payload.js";
 import { RuntimeToolTraceSequencer } from "./runtime-tool-trace-sequencer.js";
 import {
+  ACCOUNT_CHANGE_NOTICE_SENDER_ID,
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
   DELEGATION_NOTICE_SENDER_ID,
@@ -47,6 +48,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   TASK_DELEGATION_NOTICE_SENDER_ID,
   // autobyteus-771: what became of a delegation that waited at the delegation card (started, cancelled).
   DELEGATION_NOTICE_SENDER_ID,
+  // autobyteus-959: the notice that continues a run after the account of its runtime changed.
+  ACCOUNT_CHANGE_NOTICE_SENDER_ID,
 ]);
 
 type SegmentState = {

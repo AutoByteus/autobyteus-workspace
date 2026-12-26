@@ -90,7 +90,7 @@ export class ClaudeSessionBootstrapper {
     }
     const configuredSkillBindings =
       this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, profileKindOf(runContext.config));
-    const runtimeToolExposure = resolveRuntimeAgentToolExposure(
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
       runContext.config.memberExecutionContext,
     );

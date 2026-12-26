@@ -38,6 +38,9 @@ export type MemberAvailableAgentsLister = () => Promise<readonly AvailableCollab
 /** A member's outgoing handoff rules as they are now (a team run's rules follow its definition). */
 export type MemberOutgoingHandoffsReader = () => readonly CollaborationHandoff[];
 
+/** The tools of a member's Team as they are now (none once the Team's definition is gone). */
+export type MemberTeamToolNamesReader = () => Promise<readonly string[]>;
+
 export class MemberCollaborationContext {
   /** The member's outgoing handoff rules, read on each call (`get_handoff_rules`, the prompt's Handoffs section). */
   readonly outgoingHandoffs: MemberOutgoingHandoffsReader;
@@ -81,6 +84,8 @@ export class MemberExecutionContext {
    */
   readonly inOrganization: boolean;
   readonly authoredEnclosingScopeInstruction: string | null;
+  /** Team tools, which the agent gets on top of its own, read on each call; null where it is a member of no Team. */
+  readonly teamToolNames: MemberTeamToolNamesReader | null;
   readonly collaboration: MemberCollaborationContext;
   readonly tasks: MemberTaskCapability;
 
@@ -90,6 +95,7 @@ export class MemberExecutionContext {
     collaborationRole: MemberCollaborationRole;
     inOrganization: boolean;
     authoredEnclosingScopeInstruction?: string | null;
+    teamToolNames: MemberTeamToolNamesReader | null;
     collaboration: MemberCollaborationContext;
     tasks: MemberTaskCapability;
   }) {
@@ -101,6 +107,8 @@ export class MemberExecutionContext {
     if (typeof input.inOrganization !== "boolean") throw new Error("inOrganization is required.");
     this.inOrganization = input.inOrganization;
     this.authoredEnclosingScopeInstruction = optional(input.authoredEnclosingScopeInstruction);
+    if (input.teamToolNames !== null && typeof input.teamToolNames !== "function") throw new Error("teamToolNames is required.");
+    this.teamToolNames = input.teamToolNames;
     this.collaboration = new MemberCollaborationContext(input.collaboration);
     this.tasks = requireMemberTaskCapability(input.tasks);
     if (!sameRootExecutionIdentity(this.identity.root, this.tasks.root)) {

@@ -1,0 +1,38 @@
+Commit IDs of autobyteus-959 before and after the delivery rewrite (2026-12-26)
+
+Before the first push, delivery rewrote the ticket's 29 commits, which were not yet on any remote:
+author and committer identities that were not a @localhost identity became the team identity,
+and the computer's name in the "hostname" fields of evidence/API-REP-03-rerun-failed-files.log
+became <host>. Messages, dates and every other file are unchanged.
+The ticket's reports cite the old IDs; this table gives the pushed commit for each.
+
+old         new         subject
+c1cd7aa05f  67f7080fc2  docs(ticket): requirements approved, design for continuing agents after an account switch (autobyteus-959, SR-002)
+bd26ed3175  178aeb5c0a  docs(ticket): design revised after the first architecture review (autobyteus-959, SR-003)
+4086f82284  f2769be0bf  docs(ticket): wording after the architecture review's pass (autobyteus-959, AR-004)
+4e1fe10629  173df00a15  refactor(server): the wake of stopped runs gets its own owner (autobyteus-959)
+b22dcf2db8  09d508a424  feat(server): the account change notice, and a hand-over a notice carried counts as delivered (autobyteus-959)
+ccc85b288c  8d44ab543d  feat(server): a change of account continues the agents it stopped
+c31b808e22  8e29c93983  feat(web): the account switch says that stopped agents continue by themselves
+ceb7208570  a4591d9fdd  fix(server): a unit of an Org is continued after an account change (autobyteus-959)
+9fe458e199  3302c3d0d9  test: account switch suites and probes expect stopped agents to continue (autobyteus-959)
+66dd2bcc32  c1e3259105  docs: what happens to agents after an account change (autobyteus-959)
+c073a56041  c37e3eb1f4  test: the desktop card case releases the continued run's own limit (autobyteus-959)
+fa91cfd0f1  1bb907d2a7  test: the phone's limit case reads the card after it loaded the accounts
+c5a91fe6e5  208ddb5184  docs(autobyteus-959): implementation handoff, evidence, follow-ups and architecture review documents
+d743cea213  9cad2f47e5  docs(autobyteus-959): the two base failures were already recorded by earlier tickets
+ae61ec3193  d8828743e0  docs(ticket): evidence decision for Antigravity, the real program on a local model (autobyteus-959, DEC-006)
+9f9c821d5d  bfbc6c97c8  docs(ticket): hand the Antigravity evidence decision to API/E2E (autobyteus-959)
+b9be8a3bb6  74e066709f  test(autobyteus-959): cover the account-change continuation at the usage limit, after a restart and for Org agents
+803397e467  53687b4471  docs(autobyteus-959): API/E2E round 1, evidence and follow-ups (fail: Org agents after a restart)
+90d905fedb  9b29dbc122  docs(autobyteus-959): API/E2E module cycle check
+e3918eee5c  51b375c532  docs(autobyteus-959): SR-005, find limit-stopped runs in the history and open an Org before its agent
+22c1ae56b5  12bfca8b3b  docs(autobyteus-959): SR-006, a Stop inside a Team or Org holds at an account switch
+7af18de991  162f383dc0  docs(autobyteus-959): record the design review's pass, correct AR-008
+b91da7da13  b8ee6a5609  fix(autobyteus-959): continue limit-stopped runs after a restart; a person's Stop stays stopped
+74e331956e  4e581bd195  test(autobyteus-959): give two fake team managers getManagedTeamRun
+7ffed03cd9  0a0106facc  docs(autobyteus-959): IR-002 handoff and check evidence; record the code review
+b0c36e2194  35b655b491  test(autobyteus-959): a Stop holds one turn; a quiet delegated Team's member continues
+423eda03e4  e6b6cefa6c  test(autobyteus-959): a failure the person already continued is not continued again
+cd5cfd58bf  b35bf1527e  docs(autobyteus-959): API/E2E round 2 result: Pass, with evidence
+18edd24c5b  d9e6f50cfa  docs(autobyteus-959): record the source review and the test-code review (Pass)

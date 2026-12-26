@@ -81,6 +81,11 @@ describe("turn failure records", () => {
       expect(openTurnFailureOf(run.dir)).toBeNull();
     });
 
+    it("is continued by the account change's notice too (autobyteus-959)", () => {
+      run.user("turn-1").failure("turn-1").continueNotice("turn-2", "account_change").assistant("turn-2");
+      expect(turnFailureStateOf(run.dir, "turn-1")).toEqual({ kind: "continued" });
+    });
+
     it("is continued by Model Routing's continue sender too", () => {
       run.user("turn-1").failure("turn-1").continueNotice("turn-2", "model_routing").assistant("turn-2");
       expect(turnFailureStateOf(run.dir, "turn-1")).toEqual({ kind: "continued" });

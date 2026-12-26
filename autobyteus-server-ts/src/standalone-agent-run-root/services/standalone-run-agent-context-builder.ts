@@ -57,6 +57,8 @@ export class StandaloneRunAgentContextBuilder {
       collaborationRole: collaboration.role,
       inOrganization: collaboration.inOrganization,
       authoredEnclosingScopeInstruction: instruction,
+      // A run hosted here is an Agent of its own, a member of no Team.
+      teamToolNames: null,
       collaboration: new MemberCollaborationContext({
         outgoingHandoffs: () => collaboration.placement?.handoffs() ?? [],
         deliverLogicalMessage: async (message) => {

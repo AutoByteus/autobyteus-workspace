@@ -1,0 +1,201 @@
+// Temporary (autobyteus-959 API/E2E UI-02): a person's Stop with the pages' own buttons, then use again, restart, Switch.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+export async function stopThenSwitchCase({ page, node, fakes, frontendUrl, gql, accounts, prompt, complete, open, waitFor, assert, shot, restart, record }) {
+  const kind = 'codex_app_server';
+  const model = 'gpt-5.6-luna';
+  const NOTICE = '[Platform notice — account change]';
+  const CONTINUE = 'Continue the task where it was left off.';
+  const list = accounts(kind);
+  const added = list.locator('li').filter({ hasText: 'Studio' });
+  const workspaceRootPath = path.join(node.dataRoot, 'workspace');
+  const facts = [];
+  const note = (text) => { facts.push(text); record(facts); console.log('UI959 ' + text); };
+  const turns = async () => (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8').catch(() => ''))
+    .split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const turnsWith = async (word) => (await turns()).filter((turn) => JSON.stringify(turn.text).includes(word));
+  const files = async (name) => (await fs.readdir(node.dataRoot, { recursive: true })).filter((file) => path.basename(file) === name);
+  const agentDefinition = async (name) => (await gql(node, 'mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
+    { i: { name, role: 'assistant', description: name, instructions: 'Help.', toolNames: [] } })).createAgentDefinition.id;
+  const teamDefinition = async (name, members) => (await gql(node, 'mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}',
+    { i: { name, description: name, instructions: 'Work.', coordinatorMemberName: members[0][0],
+      nodes: members.map(([memberName, ref]) => ({ memberName, ref, refScope: 'SHARED' })) } })).createAgentTeamDefinition.id;
+
+  await fakes.set('codex-workspaces', 'pair');
+  await fakes.set('codex-track-accounts', 'yes');
+  await fakes.set('codex-turn', 'complete');
+  await fakes.set('codex-account', 'signedIn'); // the other cases, which sign in, are skipped
+  page.setDefaultTimeout(90000);
+  await open();
+  await page.locator('[data-testid="agent-runtimes-check-again"]').click();
+  await list.getByTestId('account-add').waitFor();
+  await list.getByTestId('account-add').click();
+  await prompt(kind);
+  await complete(kind);
+  await added.getByTestId('account-switch').waitFor();
+
+  const launch = { runtimeKind: kind, llmModelIdentifier: model, autoExecuteTools: true, workspaceRootPath };
+  const tracker = (await gql(node, 'mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
+    { i: { agentDefinitionId: await agentDefinition('Parcel tracker'), ...launch } })).createAgentRun.runId;
+  const [lead, helper, clerk, crewLead, crewWorker] = [await agentDefinition('Depot lead'), await agentDefinition('Depot helper'),
+    await agentDefinition('Clerk'), await agentDefinition('Crew lead'), await agentDefinition('Crew worker')];
+  const depot = await teamDefinition('Depot', [['lead', lead], ['helper', helper]]);
+  const teamRunId = (await gql(node, 'mutation($i:CreateAgentTeamRunInput!){createAgentTeamRun(input:$i){success message teamRunId}}', { i: {
+    teamDefinitionId: depot, teamConfigs: [{ teamAddress: '/', ...launch }],
+    memberConfigs: [{ memberAddress: '/lead', agentDefinitionId: lead, ...launch }, { memberAddress: '/helper', agentDefinitionId: helper, ...launch }] } })).createAgentTeamRun.teamRunId;
+  const crew = await teamDefinition('Crew', [['lead', crewLead], ['worker', crewWorker]]);
+  const orgDefinitionId = (await gql(node, 'mutation($i:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$i){id}}', { i: {
+    name: 'Parcelorg', description: 'Org', instructions: 'Work.', handoffs: [], members: [
+      { memberName: 'direct', ref: clerk, refType: 'AGENT', refScope: 'SHARED' },
+      { memberName: 'crew', ref: crew, refType: 'AGENT_TEAM', refScope: 'SHARED' }] } })).createAgentOrgDefinition.id;
+  const newOrgRun = async () => {
+    const orgRunId = (await gql(node, 'mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}', { i: {
+      agentOrgDefinitionId: orgDefinitionId, agentOverrides: [], rootConfiguration: { runtimeKind: kind, llmModelIdentifier: model, llmConfig: null, autoExecuteTools: true, workspaceRootPath } } })).createAgentOrgRun.agentOrgRunId;
+    const config = async () => (await gql(node, 'query($id:String!){getAgentOrgRunConfig(orgRunId:$id){isActive executionTree}}', { id: orgRunId })).getAgentOrgRunConfig;
+    const agents = (await config()).executionTree.rootOrg.members.flatMap((one) => one.members ?? [one]);
+    return { orgRunId, idOf: (address) => agents.find((one) => one.address === address).agentRunId, isActive: async () => (await config()).isActive };
+  };
+  const stoppedOrg = await newOrgRun();
+  const keptOrg = await newOrgRun();
+  const direct = stoppedOrg.idOf('/direct');
+  const orgCrewLead = stoppedOrg.idOf('/crew/lead');
+  const worker = keptOrg.idOf('/crew/worker');
+  const orgIsActive = stoppedOrg.isActive;
+
+  const cards = page.getByTestId('turn-failure-card');
+  const accountRows = page.getByTestId('system-task-notification-label').filter({ hasText: 'Account change' });
+  const gotoWorkspace = async () => {
+    await page.goto(frontendUrl + '/workspace', { waitUntil: 'domcontentloaded' });
+    const workspace = page.locator('[data-test="workspace-row"]', { hasText: /^\s*workspace\s*$/ }).first();
+    await workspace.waitFor({ timeout: 90000 });
+    if (await workspace.getAttribute('aria-expanded') !== 'true') await workspace.locator('button').first().click();
+  };
+  const openTracker = async () => {
+    await gotoWorkspace();
+    const row = page.locator('[data-test="workspace-agent-row"]', { hasText: 'Parcel tracker' }).first();
+    if (await row.getAttribute('aria-expanded') !== 'true') await row.click();
+    await page.locator(`[data-test="workspace-agent-run-row"][data-run-id="${tracker}"]`).first().click();
+  };
+  const openMember = async (address) => {
+    await gotoWorkspace();
+    const member = page.locator(`[data-test="workspace-team-member-${teamRunId}-${address}"]`).first();
+    if (!await member.isVisible().catch(() => false)) {
+      const run = page.locator(`[data-test="workspace-team-row-${teamRunId}"]`).first();
+      if (!await run.isVisible().catch(() => false)) await page.locator('[data-test^="workspace-team-definition-row-"]', { hasText: 'Depot' }).first().click();
+      await run.click();
+    }
+    await member.click();
+  };
+  const openOrgAgent = async (agentRunId, orgRunId = stoppedOrg.orgRunId) => {
+    await gotoWorkspace();
+    const agent = page.locator(`[data-test="agent-org-agent-row-${agentRunId}"]`).first();
+    if (!await agent.isVisible().catch(() => false)) {
+      const run = page.locator(`[data-test="agent-org-run-open-${orgRunId}"]`).first();
+      if (!await run.isVisible().catch(() => false)) await page.locator(`[data-test="agent-org-definition-${orgDefinitionId}"]`).first().click();
+      await run.click();
+      await page.waitForTimeout(1500);
+      for (const toggle of await page.locator(`[data-test="agent-org-run-disclosure-${orgRunId}"][aria-expanded="false"]`).all()) await toggle.click();
+      if (!await agent.isVisible().catch(() => false)) for (const team of await page.locator('[data-test^="agent-org-team-row-"]').all()) await team.click();
+    }
+    await agent.click();
+  };
+  const send = async (words) => {
+    const composer = page.locator('main textarea:visible').last();
+    await page.waitForTimeout(4000); // the opened run finishes loading
+    await waitFor('the composer keeps ' + words, async () => {
+      await composer.fill(words);
+      await page.waitForTimeout(1500);
+      return await composer.inputValue() === words;
+    }, 90000);
+    await composer.press('Enter');
+    await waitFor('the composer lets go of ' + words, async () => await composer.inputValue() === '', 90000);
+    await waitFor(words + ' reaches Codex', async () => (await turnsWith(words)).length === 1, 90000);
+  };
+  const sendToLimit = async (words) => {
+    await fakes.set('release-limit', 'complete');
+    await send(words);
+    await cards.first().waitFor({ timeout: 60000 });
+  };
+  const stopFromSettings = async (name) => {
+    await page.locator('[data-test="workspace-header-edit-config"]').first().click();
+    const stop = page.locator('[data-test="existing-run-stop"]').first();
+    await stop.waitFor({ timeout: 30000 });
+    note(`${name}: the settings Stop is labelled "${await stop.getAttribute('aria-label') ?? await stop.getAttribute('title')}"`);
+    await shot(`UI-02-${name}-stop-button`);
+    await stop.click();
+    await waitFor(name + ' stopped', async () => await page.locator('[data-test="existing-run-stop"]').count() === 0, 60000);
+  };
+
+  try {
+    await fakes.set('codex-turn', 'holdLimit');
+    await openTracker(); await sendToLimit('tracker at the limit');
+    await openMember('/helper'); await sendToLimit('helper at the limit');
+    note('member card: ' + (await cards.first().innerText()).replace(/\s+/g, ' '));
+    await openOrgAgent(direct); await sendToLimit('clerk at the limit');
+    note('Org agent card: ' + (await cards.first().innerText()).replace(/\s+/g, ' '));
+    await openOrgAgent(worker, keptOrg.orgRunId); await sendToLimit('worker at the limit');
+    note('kept Org Team member card: ' + (await cards.first().innerText()).replace(/\s+/g, ' '));
+    await fakes.set('codex-turn', 'complete');
+
+    await openMember('/helper'); await cards.first().waitFor(); await stopFromSettings('member');
+    await openOrgAgent(direct); await cards.first().waitFor(); await stopFromSettings('org');
+    await waitFor('the Org is stopped', async () => !await orgIsActive(), 30000);
+    note('notes written after the two Stops: ' + (await files('stopped_turn_failure.json')).length);
+
+    await openMember('/lead'); await send('the Team is used again');
+    await openOrgAgent(orgCrewLead); await send('the Org is used again');
+    await waitFor('the Org runs again', orgIsActive, 30000);
+    note('the Org runs again after a message to its crew lead');
+
+    await restart();
+    await openMember('/lead');
+    note(`after the restart the stopped Org is running: ${await orgIsActive()}; the kept Org is running: ${await keptOrg.isActive()}`);
+    const before = (await turns()).length;
+    await open();
+    await added.getByTestId('account-switch').click();
+    await waitFor('Studio in use', async () => (await added.getAttribute('data-active')) === 'true', 60000);
+    await waitFor('the two nobody stopped are continued', async () => (await turnsWith(NOTICE)).length === 2, 60000);
+    await page.waitForTimeout(8000);
+    const afterSwitch = (await turns()).slice(before);
+    note(`turns started by the Switch: ${afterSwitch.length}; account change notices: ${(await turnsWith(NOTICE)).length}`);
+    assert(afterSwitch.length === 2 && (await turnsWith(NOTICE)).length === 2, 'only the two nobody stopped are continued: ' + JSON.stringify(afterSwitch));
+    assert(afterSwitch.every((turn) => turn.account !== 'default'), 'on the account switched to');
+    assert(!await orgIsActive(), 'the stopped Org is not opened by the Switch');
+    assert(await keptOrg.isActive(), 'the Org of the continued member is shown running');
+
+    await openOrgAgent(worker, keptOrg.orgRunId); await cards.first().waitFor({ timeout: 60000 });
+    await waitFor('the notice row in the Org Team member conversation', async () => await accountRows.count() === 1, 60000);
+    note('kept Org Team member after the Switch: notice rows ' + await accountRows.count() + ', Continue buttons ' + await cards.first().getByTestId('turn-failure-continue').count());
+    await shot('UI-02-kept-org-shows-its-work');
+
+    await openTracker(); await waitFor('tracker notice row', async () => await accountRows.count() === 1, 60000);
+    await shot('UI-02-control-continued');
+    await openMember('/helper'); await cards.first().waitFor({ timeout: 60000 });
+    await waitFor('Continue on the member card', async () => await cards.first().getByTestId('turn-failure-continue').count() === 1, 60000);
+    assert(await accountRows.count() === 0, 'no account change row for the stopped member');
+    await shot('UI-02-member-stays-stopped');
+    await cards.first().getByTestId('turn-failure-continue').click();
+    await waitFor('the member starts at Continue', async () => (await turnsWith(CONTINUE)).length === 1, 60000);
+    await page.waitForTimeout(2000);
+    await shot('UI-02-member-continued');
+    note('member Continue: turn on ' + ((await turnsWith(CONTINUE))[0].account === 'default' ? 'the old account' : 'the account switched to'));
+    assert((await turnsWith(CONTINUE))[0].account !== 'default', 'Continue runs on the account switched to');
+
+    await openOrgAgent(direct); await cards.first().waitFor({ timeout: 60000 });
+    await waitFor('Continue on the Org agent card', async () => await cards.first().getByTestId('turn-failure-continue').count() === 1, 60000);
+    assert(await accountRows.count() === 0, 'no account change row for the stopped Org agent');
+    await shot('UI-02-org-agent-stays-stopped');
+    await cards.first().getByTestId('turn-failure-continue').click();
+    await waitFor('the Org agent starts at Continue', async () => (await turnsWith(CONTINUE)).length === 2, 60000);
+    await waitFor('its Org runs', orgIsActive, 30000);
+    await page.waitForTimeout(2000);
+    await shot('UI-02-org-agent-continued');
+    assert((await turnsWith(CONTINUE))[1].account !== 'default', 'Continue runs on the account switched to');
+    note(`account change notices at the end: ${(await turnsWith(NOTICE)).length}; Continue turns: ${(await turnsWith(CONTINUE)).length}`);
+    assert((await turnsWith(NOTICE)).length === 2, 'still two notices');
+  } finally {
+    await fakes.set('release-limit', '');
+    await fakes.set('codex-turn', 'complete');
+  }
+}

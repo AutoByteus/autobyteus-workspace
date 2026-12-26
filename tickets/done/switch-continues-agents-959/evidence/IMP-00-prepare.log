@@ -1,0 +1,7 @@
+==== excerpt of /tmp/check-logs-959/IMP-00-prepare.log
+# check: IMP-00
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm test:integration:prepare)
+# commit: 4086f82284
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 08:54 CET, load 20.30 25.81 27.93
+exit 0

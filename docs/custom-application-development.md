@@ -415,8 +415,9 @@ results are checked as bounded MCP-safe content before they leave the worker.
 The host derives `context.caller.applicationId`, `bindingId`, `agentRunId`, and
 optional `memberAddress` from the live application binding. Do not accept those
 values as model-supplied routing arguments. A declaration is also not a grant:
-the relevant Agent or Team member must select the name through its normal
-`toolNames` configuration.
+the name must be selected through the normal `toolNames` configuration, either
+the Agent's own or, for a Team member, the Team's (its `team-config.json`, for
+every member).
 
 Claude and Codex application runs receive selected application tools through a
 live tokenless Agent Tools MCP run-session on the process-owned dedicated

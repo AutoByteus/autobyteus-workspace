@@ -1,0 +1,23 @@
+The end of a cut-off look reported late (probes/late-look.mjs), prototype tests, macOS arm64, Node v22.23.1
+-- server part of ae4dba9
+late by 50 ms: 0 of 3 failed
+late by 100 ms: 0 of 3 failed
+late by 125 ms: 0 of 3 failed
+late by 150 ms: 0 of 3 failed
+late by 175 ms: 0 of 3 failed
+late by 200 ms: 0 of 3 failed
+    + actual - expected     +   true     -   false     + actual - expected     +   true     -   false late by 225 ms: 2 of 3 failed
+    + actual - expected     +   true     -   false     + actual - expected     +   true     -   false late by 250 ms: 2 of 3 failed
+    + actual - expected     +   true     -   false     + actual - expected     +   true     -   false     + actual - expected     +   true     -   false late by 300 ms: 3 of 3 failed
+    + actual - expected     +   true     -   false late by 350 ms: 1 of 3 failed
+-- look() keeps the signal it started with
+late by 50 ms: 0 of 3 failed
+late by 100 ms: 0 of 3 failed
+late by 125 ms: 0 of 3 failed
+late by 150 ms: 0 of 3 failed
+late by 175 ms: 0 of 3 failed
+late by 200 ms: 0 of 3 failed
+late by 225 ms: 0 of 3 failed
+late by 250 ms: 0 of 3 failed
+late by 300 ms: 0 of 3 failed
+late by 350 ms: 0 of 3 failed

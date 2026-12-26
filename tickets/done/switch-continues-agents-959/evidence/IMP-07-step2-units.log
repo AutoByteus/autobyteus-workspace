@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-07-step2-units.log
+# check: IMP-07
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/restart-resume tests/unit/agent-memory tests/unit/runtime-handover-notices tests/unit/agent-execution/turn-failures --maxWorkers=3 --no-watch)
+# commit: 4e1fe10629
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:09 CET, load 6.41 11.46 19.38
+# note: 47 per-file pass or skip lines left out; the summary counts them
+ Test Files  47 passed (47)
+      Tests  406 passed (406)
+   Duration  31.59s (transform 4.59s, setup 2.33s, import 14.51s, tests 10.29s, environment 2ms)
+exit 0

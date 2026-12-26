@@ -31,7 +31,7 @@ export const GetAgentOrgReferencedAgent = gql`
 export const GetAgentOrgReferencedTeam = gql`
   query GetAgentOrgReferencedTeam($id: String!) {
     agentTeamDefinition(id: $id) {
-      id name description instructions category avatarUrl revision handoffs { from to rules }
+      id name description instructions category avatarUrl revision handoffs { from to rules } toolNames
       ownershipScope ownerOrgId ownerOrgName coordinatorMemberName
       ownerTeamId ownerTeamName ownerApplicationId ownerApplicationName ownerPackageId ownerLocalApplicationId
       defaultLaunchConfig { llmModelIdentifier runtimeKind llmConfig }

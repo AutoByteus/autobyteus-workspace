@@ -60,6 +60,7 @@ export class ApplicationRuntimeDefinitionValidator {
       return;
     }
     validateRuntimeKind(team.defaultLaunchConfig?.runtimeKind, label, diagnostics);
+    this.validateToolNames(applicationId, team.toolNames, label, diagnostics);
     try {
       const members = await this.teamTraversal.collectLeafAgentMembers(definitionId);
       for (const member of members) {
@@ -104,16 +105,7 @@ export class ApplicationRuntimeDefinitionValidator {
     label: string,
     diagnostics: string[],
   ): void {
-    const toolRegistry = this.dependencies.toolRegistry ?? defaultToolRegistry;
-    for (const toolName of definition.toolNames) {
-      if (
-        !toolRegistry.getToolDefinition(toolName)
-        && !this.dependencies.applicationAgentToolCatalog
-          .getDeclarationSnapshot(applicationId, toolName)
-      ) {
-        diagnostics.push(`${label}: tool '${toolName}' is not registered`);
-      }
-    }
+    this.validateToolNames(applicationId, definition.toolNames, label, diagnostics);
     const resolvedSkills = new Map(
       this.dependencies.skillService.resolveConfiguredSkillsForAgent(definition, "application")
         .map((skill) => [skill.name, skill]),
@@ -127,5 +119,24 @@ export class ApplicationRuntimeDefinitionValidator {
       }
     }
     validateRuntimeKind(definition.defaultLaunchConfig?.runtimeKind, label, diagnostics);
+  }
+
+  /** An agent's tools and a Team's tools are registered tools, or tools the application declares. */
+  private validateToolNames(
+    applicationId: string,
+    toolNames: readonly string[],
+    label: string,
+    diagnostics: string[],
+  ): void {
+    const toolRegistry = this.dependencies.toolRegistry ?? defaultToolRegistry;
+    for (const toolName of toolNames) {
+      if (
+        !toolRegistry.getToolDefinition(toolName)
+        && !this.dependencies.applicationAgentToolCatalog
+          .getDeclarationSnapshot(applicationId, toolName)
+      ) {
+        diagnostics.push(`${label}: tool '${toolName}' is not registered`);
+      }
+    }
   }
 }

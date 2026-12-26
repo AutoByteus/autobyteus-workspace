@@ -1,0 +1,86 @@
+{
+  "result": "Pass",
+  "cases": {
+    "en": {
+      "app": {
+        "title": "Requires Desk needs Desk Thing",
+        "lines": [
+          "Desk Thing isn't available on this computer."
+        ],
+        "links": 0,
+        "checkAgain": 0
+      },
+      "extension": {
+        "state": "Not available on this computer",
+        "sentence": "Works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.",
+        "install": 0
+      },
+      "detail": [
+        "Desk Thing",
+        "Not available on this node."
+      ],
+      "field": {
+        "text": "Not available on this node.",
+        "ticked": true,
+        "enabled": true
+      }
+    },
+    "zh-CN": {
+      "app": {
+        "title": "Requires Desk 需要 桌面替身",
+        "lines": [
+          "桌面替身 在这台电脑上不可用。"
+        ],
+        "links": 0,
+        "checkAgain": 0
+      },
+      "extension": {
+        "state": "本电脑不可用",
+        "sentence": "适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 Wayland 的 KDE。",
+        "install": 0
+      },
+      "detail": [
+        "桌面替身",
+        "在此节点上不可用。"
+      ],
+      "field": {
+        "text": "在此节点上不可用。",
+        "ticked": true,
+        "enabled": true
+      }
+    },
+    "secondNode": {
+      "title": "Requires Desk needs Desk Thing",
+      "lines": [
+        "Desk Thing isn't available on Second Node."
+      ],
+      "links": 0,
+      "checkAgain": 0
+    }
+  },
+  "browserErrors": [],
+  "error": null,
+  "node": {
+    "extensions": {
+      "userDesktop": {
+        "name": "KDE",
+        "version": null,
+        "session": "wayland"
+      },
+      "extensions": [
+        {
+          "id": "desk-thing",
+          "state": "notAvailableHere",
+          "notAvailableReason": "desktop",
+          "requiredDesktops": [
+            {
+              "name": "GNOME",
+              "session": "wayland",
+              "minVersion": "48"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

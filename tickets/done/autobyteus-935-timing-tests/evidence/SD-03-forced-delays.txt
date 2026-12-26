@@ -1,0 +1,24 @@
+Base ae4dba9 + probes/forced-delays.patch, macOS arm64, Node v22.23.1,  6:48  up 12:32, 7 users, load averages: 32.15 21.71 16.85
+not ok 1 - a disk macOS refuses is said at the form, and nothing is kept
+  error: 'A folder is being shared.'
+ok 2 - a folder neither way takes away is said, and Disconnect stays there to press again
+ok 3 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+# pass 2
+# fail 1
+not ok 1 - a stop during start leaves no program running; without the node's socket the start says so
+  error: |-
+    +   message: 'Not on your Tailscale network yet. Sign in with Tailscale below.',
+    -   message: 'Starting the network program…',
+    message: 'Starting the network program…'
+    message: 'Not on your Tailscale network yet. Sign in with Tailscale below.'
+# pass 0
+# fail 1
+not ok 1 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  error: |-
+      assert.ok(running('sleep 41.25'))
+not ok 2 - Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+  error: |-
+    +   'limactl stop --force c'
+    0: 'limactl stop --force c'
+# pass 0
+# fail 2

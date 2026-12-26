@@ -240,7 +240,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
    * a change applies from its next model call.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    const exposure = resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
     const before = this.getToolNames();
     const descriptor = this.agentToolSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
     return { kind: isSameToolNameSet(before, descriptor.enabledTools) ? "unchanged" : "applied", toolNames: [...descriptor.enabledTools] };

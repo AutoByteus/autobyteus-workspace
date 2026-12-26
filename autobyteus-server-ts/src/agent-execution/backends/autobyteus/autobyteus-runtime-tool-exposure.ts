@@ -2,6 +2,7 @@ import type { AgentDefinition } from "../../../agent-definition/domain/models.js
 import type { MemberExecutionContext } from "../../../agent-collaboration/execution/domain/member-execution-context.js";
 import {
   buildRuntimeAgentToolExposure,
+  selectedToolNames,
   type RuntimeAgentToolExposure,
 } from "../../shared/runtime-agent-tool-exposure.js";
 
@@ -14,20 +15,19 @@ export const AUTOBYTEUS_DEFAULT_TOOL_NAMES = [
 
 /**
  * Resolves the native runtime's effective exposure without changing persisted
- * agent configuration. Common normalization and team-tool composition remain
- * owned by the runtime-neutral exposure builder.
+ * agent configuration. Which names a run selects (its own, then its Team's) and
+ * their normalization with the collaboration tools stay with the runtime-neutral
+ * exposure module.
  */
-export const resolveAutoByteusRuntimeAgentToolExposure = (
+export const resolveAutoByteusRuntimeAgentToolExposure = async (
   agentDefinition: Pick<AgentDefinition, "id" | "toolNames" | "extensionIds"> | null,
   memberExecutionContext?: MemberExecutionContext | null,
-): RuntimeAgentToolExposure => {
-
-  return buildRuntimeAgentToolExposure(
+): Promise<RuntimeAgentToolExposure> =>
+  buildRuntimeAgentToolExposure(
     [
       ...AUTOBYTEUS_DEFAULT_TOOL_NAMES,
-      ...(agentDefinition?.toolNames ?? []),
+      ...await selectedToolNames(agentDefinition?.toolNames, memberExecutionContext),
     ],
     memberExecutionContext,
     agentDefinition?.extensionIds,
   );
-};

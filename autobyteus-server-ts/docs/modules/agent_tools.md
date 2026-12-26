@@ -97,7 +97,11 @@ other runtimes' Agent Tools MCP session accept the same arguments:
 
 `src/agent-execution/shared/runtime-agent-tool-exposure.ts` is the common
 runtime-neutral boundary before native schemas or Agent Tools MCP projection.
-It trims and deduplicates configured `AgentDefinition.toolNames`. For every
+It trims and deduplicates the selected tool names: the agent's own
+`AgentDefinition.toolNames`, then, for a member of an agent Team, the
+[Team's tools](./agent_team_definition.md#team-tools) (`selectedToolNames`,
+reading `MemberExecutionContext.teamToolNames` each time, so resolving is
+asynchronous). For every
 run with a `MemberExecutionContext`, `automaticCollaborationToolNames(context)`
 then unions:
 
@@ -140,8 +144,9 @@ application's run gets them only from the computer engine extension (see
 
 The native AutoByteus backend owns an additional runtime-derived baseline. For
 ordinary native standalone or team runs, it prepends exactly `run_bash`,
-`read_file`, `edit_file`, and `write_file` before delegating to the shared
-normalization and team-tool composition. The baseline is deduplicated with
+`read_file`, `edit_file`, and `write_file` before the selected names (the
+agent's own, then its Team's) and delegating to the shared
+normalization and collaboration-tool composition. The baseline is deduplicated with
 configured names, materialized through the existing native registry, and never
 written back to `AgentDefinition.toolNames`. Mixed-team filtering may remove
 legacy local task tools but does not remove any foundation tool. The existing
@@ -177,7 +182,7 @@ Direct native compaction bypasses Agent construction entirely and sends no tool
 schemas to its isolated LLM. The former exact-ID Memory Compactor empty-tool
 exception is removed. It must not be used to infer tool exposure for ordinary
 agents: even an ordinary empty persisted `toolNames` set receives the native
-four-tool baseline and applicable Team tools.
+four-tool baseline, its Team's tools and the applicable collaboration tools.
 
 Claude Agent SDK and Codex App Server continue to call the runtime-neutral
 boundary directly. They do not inherit the native baseline; their configured
@@ -254,7 +259,8 @@ the same strict shape.
 registered together by `register-agent-discovery-tools.ts`) are **opt-in** tools
 (REQ-001; autobyteus-261 DEC-401; autobyteus-492): they are registered in the tool registry
 (category Agent Communication) so they appear in the tool picker, and an agent gets
-one only when its definition's `toolNames` select it. None is ever added
+one only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), select it. None is ever added
 automatically. `RuntimeAgentToolExposure.listAvailableAgentsEnabled`,
 `listPeerNodesEnabled` and `listRunningAgentsEnabled` record the selection. All have the same availability:
 a sender whose member context can list (a run that can delegate).
@@ -318,7 +324,8 @@ reaches only addresses already in its run.
 
 `list_available_agent_runtimes` (`src/agent-tools/agent-runtimes/`, registered by
 `register-agent-runtimes-tools.ts`, category System) is an **opt-in** tool: it is in the
-tool picker, and an agent gets it only when its definition's `toolNames` list it. It takes
+tool picker, and an agent gets it only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), list it. It takes
 an optional `runtime` ID and an optional `node` (a peer node's name from `list_peer_nodes`; autobyteus-771 DEC-017)
 and needs no member context, so standalone agents can use it too. It returns
 this node's `AvailableAgentRuntimesReport` (with `node`, that node's own report, asked through `PeerDiscoveryChannel`;

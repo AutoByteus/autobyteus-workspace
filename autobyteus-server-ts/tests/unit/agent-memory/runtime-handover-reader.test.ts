@@ -6,7 +6,8 @@ import { readPendingRuntimeHandover } from "../../../src/agent-memory/services/r
 
 /**
  * Whether a hand-over is pending is derived from the raw traces (I-11): the first record of the active file is the hand-over
- * marker and no `user` record follows it. The scan is read-only and bounded.
+ * marker and no record of an input that carried it follows: a `user` record, or a platform notice with a `preface`
+ * (autobyteus-959). The scan is read-only and bounded.
  */
 describe("readPendingRuntimeHandover", () => {
   let dir: string;
@@ -32,6 +33,22 @@ describe("readPendingRuntimeHandover", () => {
     expect(readPendingRuntimeHandover(dir)).toBeNull();
     write(marker, { ...user("rt_peer"), sender_id: "peer-agent" });
     expect(readPendingRuntimeHandover(dir)).toBeNull();
+  });
+
+  it("is done once a platform notice carried it: its row keeps the hand-over's text as `preface` (autobyteus-959)", () => {
+    const carried = { id: "rt_notice", trace_type: "system_task_notification", sender_id: "system.account_change",
+      content: "[Platform notice — account change]", preface: "[System: runtime hand-over]", turn_id: "turn_0001" };
+    write(marker, candidate, carried);
+    expect(readPendingRuntimeHandover(dir)).toBeNull();
+    write(marker, { ...carried, sender_id: "system.failed_turn_continue" });
+    expect(readPendingRuntimeHandover(dir)).toBeNull();
+  });
+
+  it("is still pending after notices that carried no hand-over", () => {
+    const notice = { id: "rt_notice", trace_type: "system_task_notification", sender_id: "system.background_task_notifier",
+      content: "A background task finished.", turn_id: "turn_0001" };
+    write(marker, candidate, notice, { ...notice, id: "rt_empty", preface: "" });
+    expect(readPendingRuntimeHandover(dir)).toMatchObject({ markerTraceId: "rt_marker" });
   });
 
   it("a run that never switched, a missing file and an empty file have none; the first record decides", () => {

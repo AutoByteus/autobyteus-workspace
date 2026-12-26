@@ -174,7 +174,7 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     const revision = node.bindingRevision
     try {
       const { data, errors } = await getApolloClient().mutate({ mutation, variables })
-      const result = Object.values(data ?? {})[0] as { code: string | null; workingAgentsStopped?: number | null; agentsNotStopped?: number | null } | undefined
+      const result = Object.values(data ?? {})[0] as { code: string | null; agentsNotStopped?: number | null } | undefined
       if (errors?.length || !result || revision !== node.bindingRevision) return { code: 'ACCOUNT_ACTION_FAILED' }
       if (!result.code && [UseAgentRuntimeAccount, RemoveAgentRuntimeAccount, EndAgentRuntimeSignIn].includes(mutation)) forgetNodeRuntimeReading()
       await refresh()

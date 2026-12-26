@@ -18,6 +18,24 @@ export class ExtensionUpdateFailureGql {
   @Field(() => String) message!: string;
 }
 
+/** A desktop an extension says it needs (autobyteus-94); `session` and `minVersion` are `null` for "any". */
+@ObjectType()
+export class ExtensionDesktopGql {
+  @Field(() => String) name!: string;
+  @Field(() => String, { nullable: true }) session!: string | null;
+  @Field(() => String, { nullable: true }) minVersion!: string | null;
+}
+
+/** The desktop of the user signed in on the node's computer, in which the node was started (autobyteus-94). */
+@ObjectType()
+export class UserDesktopGql {
+  @Field(() => String) name!: string;
+  /** Read for GNOME only; `null` otherwise. */
+  @Field(() => String, { nullable: true }) version!: string | null;
+  /** `XDG_SESSION_TYPE`: `wayland`, `x11`, or what else the system says. */
+  @Field(() => String, { nullable: true }) session!: string | null;
+}
+
 /** One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field. */
 @ObjectType()
 export class ExtensionItemGql {
@@ -35,10 +53,12 @@ export class ExtensionItemGql {
   @Field(() => [String]) agentTools!: string[];
   /** The names of the skills it gets; known once the extension is installed. */
   @Field(() => [String]) agentSkills!: string[];
+  /** The desktops it says it needs; empty when it names none. */
+  @Field(() => [ExtensionDesktopGql]) requiredDesktops!: ExtensionDesktopGql[];
   /** `notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`. */
   @Field(() => String) state!: string;
   @Field(() => String, { nullable: true }) catalogVersion!: string | null;
-  /** `platform` · `newerAutoByteus` · `container` (autobyteus-736: needs the computer's own network). */
+  /** `platform` · `newerAutoByteus` · `container` (autobyteus-736: needs the computer's own network) · `desktop`. */
   @Field(() => String, { nullable: true }) notAvailableReason!: string | null;
   @Field(() => ExtensionProgressGql, { nullable: true }) progress!: ExtensionProgressGql | null;
   @Field(() => String, { nullable: true }) installedVersion!: string | null;
@@ -68,6 +88,8 @@ export class ExtensionListGql {
   @Field(() => String) catalog!: string;
   /** This node's `<os>-<cpu>`. */
   @Field(() => String) platform!: string;
+  /** The user's desktop this node sees; `null` when it sees none. */
+  @Field(() => UserDesktopGql, { nullable: true }) userDesktop!: UserDesktopGql | null;
   @Field(() => [ExtensionItemGql]) extensions!: ExtensionItemGql[];
 }
 
@@ -77,6 +99,7 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   platforms: [...item.platforms],
   agentTools: [...item.agentTools],
   agentSkills: [...item.agentSkills],
+  requiredDesktops: item.requiredDesktops.map((desktop) => ({ ...desktop })),
   messageTranslations: item.messageTranslations ? { ...item.messageTranslations } : null,
   turnOffWarning: item.turnOffWarning ? JSON.parse(JSON.stringify(item.turnOffWarning)) : null,
   removeWarning: item.removeWarning ? JSON.parse(JSON.stringify(item.removeWarning)) : null,
@@ -84,7 +107,8 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   updateFailure: item.updateFailure ? { ...item.updateFailure } : null,
 });
 const toList = (list: ExtensionList): ExtensionListGql => ({
-  catalog: list.catalog, platform: list.platform, extensions: list.extensions.map(toItem),
+  catalog: list.catalog, platform: list.platform, userDesktop: list.userDesktop ? { ...list.userDesktop } : null,
+  extensions: list.extensions.map(toItem),
 });
 
 const refused = async <T>(operation: () => Promise<T>): Promise<T> => {

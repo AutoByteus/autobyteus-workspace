@@ -1,0 +1,39 @@
+Check: IMP-13
+Command: pnpm -C autobyteus-web test:e2e:interrupt-result-presentation; then a temporary copy that logs refused requests, and one that also answers GET /rest/voice-input
+Commit: 576623eb15
+Environment: Linux x64 (kernel 7.0), Node 22.23.2, Google Chrome headless
+Date: 2026-12-26
+
+== as committed (fails)
+Error: Interrupt result presentation probe failed after cleanup: browser-console:error: 10 console:error event(s): Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+  Failed to load resource: net::ERR_CONNECTION_REFUSED
+exit 1
+
+== refused requests (temporary copy)
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+REQUEST-FAILED GET http://127.0.0.1:65534/rest/voice-input
+
+== with that one request answered (temporary copy)
+Interrupt result presentation probe passed. Evidence: <output>/evidence.json
+exit 0
+  533-BR-001-standalone-refused: Pass
+  533-BR-002-standalone-double-press-accepted: Pass
+  533-BR-003-standalone-connection-lost-while-stopping: Pass
+  533-BR-004-team-member-refused: Pass
+  533-BR-005-team-member-double-press-accepted: Pass

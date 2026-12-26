@@ -38,7 +38,7 @@
           {{ t('extensions.page.loading') }}
         </p>
 
-        <ExtensionCard v-for="item in otherItems" :status-in-page="item.id === 'voice-input'" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+        <ExtensionCard v-for="item in otherItems" :status-in-page="item.id === 'voice-input'" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :user-desktop="store.list?.userDesktop ?? null" :on-windows="windowNode.isWindowsOwnWindow" :can-install="store.canInstall">
           <template v-if="item === windowsEngineCardFallback" #unavailable>
             {{ t('extensions.computerEngine.notAvailableYet') }}
           </template>
@@ -67,7 +67,7 @@
         <!-- autobyteus-737 (REQ-014): the private network's providers, grouped by their role (never by their id). -->
         <section v-if="providerItems.length" id="network-providers" class="flex flex-col gap-4" data-testid="extensions-network-providers">
           <h3 class="pt-2 text-sm font-semibold uppercase tracking-wide text-gray-500">{{ t('extensions.page.networkProviders') }}</h3>
-          <ExtensionCard v-for="item in providerItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <ExtensionCard v-for="item in providerItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :user-desktop="store.list?.userDesktop ?? null" :on-windows="windowNode.isWindowsOwnWindow" :can-install="store.canInstall">
             <template #before-page>
               <PrivateNetworkBlockedNotice />
             </template>
@@ -130,7 +130,7 @@ const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
   const text = { name: t('extensions.computerEngine.name'), description: t('extensions.computerEngine.summary') };
   return {
     id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
-    state: 'notAvailableHere', platforms: [], agentTools: [], agentSkills: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
+    state: 'notAvailableHere', platforms: [], agentTools: [], agentSkills: [], requiredDesktops: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
     catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
     progress: null, message: null, messageTranslations: null, turnOffWarning: null, failureMessage: null, update: null, updateFailure: null,
   };

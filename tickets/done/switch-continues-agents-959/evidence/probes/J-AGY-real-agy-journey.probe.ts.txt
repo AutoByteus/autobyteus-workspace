@@ -1,0 +1,149 @@
+// 959 probe (DEC-006): the REAL Antigravity program through a Switch, on a scripted local model, the program behind a loopback-only fence
+// (the server stays outside it: it needs the setuid `ps`, which a sandboxed process cannot start, to stop background processes).
+// The stand-in keeps the sign-ins and readings; an agent's own stream-json command runs the real program (as 498's API-10g2).
+import "reflect-metadata";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
+
+const fake = await vi.hoisted(async () => {
+  const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
+  const runtime = prepareFakeRuntimes({ label: "account-switch-agy-real" });
+  vi.stubEnv("DISPLAY", ":42");
+  vi.stubEnv("HOME", runtime.root);
+  vi.stubEnv("PATH", runtime.binDir + ":" + process.env.PATH);
+  // The product must remove these for an added account.
+  vi.stubEnv("GEMINI_API_KEY", "invented-inherited");
+  vi.stubEnv("GOOGLE_API_KEY", "invented-inherited");
+  return runtime;
+});
+const states = fakeRuntimeState(fake.stateDir);
+const KIND = "antigravity_cli", MODEL = "gemini-3.8-flash-low", NOTICE = "[Platform notice — account change]", SLEEP = "sleep 5987";
+type Request = { account: string; text: string; lastText: string; rule: string };
+const requests: Request[] = [];
+let node: RuntimeAccountsNode;
+let model: http.Server;
+
+beforeAll(async () => {
+  model = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => { body += chunk; });
+    req.on("end", () => {
+      const contents = (body ? JSON.parse(body).contents : []) ?? [];
+      const last = contents.at(-1) ?? {};
+      const lastText = (last.parts ?? []).map((part: any) => part.text ?? "").join(" ");
+      const answered = (last.parts ?? []).some((part: any) => part.functionResponse);
+      const account = String(req.headers["x-goog-api-key"] ?? "none").replace("invented-", "");
+      const rule = answered ? "after-tool" : lastText.includes(NOTICE) ? "notice" : lastText.includes("SCRIPT_BACKGROUND") ? "background"
+        : lastText.includes("SCRIPT_HOLD") ? "hold" : "text";
+      requests.push({ account, text: JSON.stringify(contents), lastText: JSON.stringify(last), rule });
+      if (rule === "hold") return; // the model never answers: the agent stays in its turn
+      const journal = /read (\/\S+?\/work_journal\/[\w.-]+\.md) completely/.exec(lastText.replace(/\n/g, " "))?.[1];
+      const parts = rule === "background" ? [{ functionCall: { name: "run_command", args: { CommandLine: SLEEP, IsDaemon: true, WaitMsBeforeAsync: 500, toolSummary: "Background sleep" } } }]
+        : rule === "notice" && journal ? [{ functionCall: { name: "read_file", args: { Path: journal } } }]
+        : [{ text: rule === "after-tool" ? "Done with that step." : "Scripted reply." }];
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.end("data: " + JSON.stringify({ candidates: [{ content: { role: "model", parts }, finishReason: "STOP", index: 0 }],
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 }, modelVersion: "local" }) + "\n\n");
+    });
+  });
+  await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));
+  const url = "http://127.0.0.1:" + (model.address() as { port: number }).port;
+
+  const real = process.env.PROBE_AGY!, fence = process.env.PROBE_FENCE!;
+  const standin = path.join(fake.binDir, "agy"), kept = path.join(fake.root, "stub", "agy");
+  fs.mkdirSync(path.dirname(kept));
+  fs.renameSync(standin, kept);
+  fs.writeFileSync(standin, `#!/bin/sh
+case "$*" in
+  *"--input-format stream-json"*)
+    if [ "$HOME" = "${fake.root}" ]; then slot=own; else slot=added; fi
+    echo "$slot $$ \${GEMINI_API_KEY+GEMINI_API_KEY} \${GOOGLE_API_KEY+GOOGLE_API_KEY}" >> "${fake.stateDir}/real-agy"
+    unset GOOGLE_API_KEY
+    export GEMINI_API_KEY="invented-$slot" GOOGLE_GEMINI_BASE_URL="${url}"
+    exec /usr/bin/sandbox-exec -f "${fence}" "${real}" --settings '{"modelProvider":"gemini"}' "$@" ;;
+esac
+exec "${kept}" "$@"
+`, { mode: 0o700 });
+  states.set("agy-account", "signedIn");
+  node = await startRuntimeAccountsNode(fake, [KIND]);
+}, 120_000);
+
+afterAll(async () => {
+  try { await node?.close(); }
+  finally {
+    model.closeAllConnections(); model.close();
+    vi.unstubAllEnvs();
+    await fake.dispose();
+  }
+}, 60_000);
+
+const sleeping = () => execFileSync("/bin/ps", ["-axo", "command"], { encoding: "utf8" }).split("\n").filter((line) => line.trim().endsWith(SLEEP)).length;
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+it("real agy: an agent in its turn and an idle one with a background command both continue once after a Switch; an idle one is not woken", async () => {
+  const say = (...line: unknown[]) => console.log("P959", ...line);
+  say("program", execFileSync(process.env.PROBE_AGY!, ["--version"], { encoding: "utf8" }).trim());
+  const fenced = (...command: string[]) => { try { execFileSync("/usr/bin/sandbox-exec", ["-f", process.env.PROBE_FENCE!, ...command], { stdio: "pipe" }); return "reachable"; }
+    catch (error) { return String((error as { stderr?: Buffer }).stderr ?? "").trim().split("\n").at(-1) ?? "refused"; } };
+  say("fence, outside address:", fenced(process.execPath, "-e", 'require("net").connect(443,"192.0.2.1").on("connect",()=>process.exit(0)).on("error",e=>{process.stderr.write(e.code);process.exit(1)})'));
+  say("fence, the person's Antigravity folder:", fenced("/bin/ls", process.env.PROBE_REAL_HOME + "/.gemini"));
+  const added = await node.login(KIND);
+  const [working, waiting, idle] = [await node.singleAgent(KIND, MODEL), await node.singleAgent(KIND, MODEL), await node.singleAgent(KIND, MODEL)];
+  const done = (agent: typeof idle) => agent.frames.some((frame) => frame.type === "TURN_COMPLETED") && agent.status() === "idle";
+  try {
+    idle.send("hello from the idle one");
+    await until(() => done(idle), "the idle agent answered", 60_000);
+    waiting.send("SCRIPT_BACKGROUND start the long command");
+    await until(() => done(waiting) && waiting.frames.some((frame) => frame.type === "BACKGROUND_TASK_UPDATED"), "a background task is reported at turn end", 60_000);
+    say("background task frame", JSON.stringify(waiting.frames.find((frame) => frame.type === "BACKGROUND_TASK_UPDATED")!.payload).slice(0, 300));
+    say("background processes before the Switch", sleeping());
+    expect(sleeping()).toBeGreaterThan(0);
+    working.send("SCRIPT_HOLD work on the invented parcel");
+    await until(() => requests.some((one) => one.rule === "hold") && working.status() === "running", "the working agent is in its turn", 60_000);
+    expect(waiting.status()).toBe("idle");
+    const before = requests.length;
+
+    const began = Date.now();
+    expect(await node.actionsFor(KIND)("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    say("switch answered after ms", Date.now() - began);
+    await until(() => requests.slice(before).filter((one) => one.rule === "after-tool").length >= 2, "both continue and read their journal", 90_000);
+    await until(() => working.status() === "idle" && waiting.status() === "idle", "both idle again", 30_000);
+    await pause(3_000);
+    const after = requests.slice(before);
+    say("requests after the Switch", after.map((one) => one.account + ":" + one.rule).join(" "));
+    expect(after.every((one) => one.account === "added")).toBe(true);
+    expect(after.filter((one) => one.rule === "notice")).toHaveLength(2);
+    for (const [agent, words, unfinished, old] of [[working, "working", true, "SCRIPT_HOLD work on the invented parcel"], [waiting, "waiting", false, "SCRIPT_BACKGROUND start the long command"]] as const) {
+      const own = after.filter((one) => one.text.includes(agent.runId));
+      const first = own[0]!;
+      expect(first.rule, words + ": its first request on the new account is the notice").toBe("notice");
+      expect(first.lastText, words).toContain("runtime hand-over");
+      expect(first.lastText.includes("Your previous turn did not finish"), words + " turn unfinished").toBe(unfinished);
+      expect(first.lastText).toContain("If you started any background tasks, they were stopped.");
+      expect(own.find((one) => one.rule === "after-tool")!.lastText, words + " read its journal with the program's tool").toContain(old);
+      expect((await node.chatOf(agent.runId)).split(NOTICE), words + ": the notice shows once after a reload").toHaveLength(2);
+      say(words, "notice as the program sent it:", first.lastText.slice(first.lastText.indexOf("[Platform notice"), first.lastText.indexOf("[Platform notice") + 520));
+    }
+    expect(after.filter((one) => one.text.includes(idle.runId))).toHaveLength(0);
+    expect(idle.status()).toBe("offline");
+    say("background processes after the Switch", sleeping());
+    expect(sleeping()).toBe(0);
+    const programs = states.read("real-agy")!.trim().split("\n");
+    say("real program starts (account, pid, inherited key variables seen):", programs.map((line) => line.replace(/ \d+/, "")).join(" | "));
+    expect(programs.filter((line) => line.startsWith("added")).every((line) => !/API_KEY/.test(line))).toBe(true);
+
+    const next = requests.length;
+    waiting.send("and the next thing");
+    await until(() => requests.length > next && waiting.status() === "idle", "a following message is answered", 60_000);
+    expect(requests[next]!.account).toBe("added");
+    expect(requests[next]!.lastText).not.toContain("runtime hand-over");
+  } finally {
+    for (const agent of [working, waiting, idle]) { agent.socket.terminate(); await agent.stop(); }
+  }
+}, 420_000);

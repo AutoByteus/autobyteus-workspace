@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-09-step3-units.log
+# check: IMP-09
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/restart-resume tests/unit/runtime-management tests/unit/api/graphql/runtime-management tests/unit/agent-execution/backends/shared tests/unit/agent-execution/turn-failures tests/unit/agent-collaboration/delegation tests/unit/compositions --maxWorkers=3 --no-watch)
+# commit: b22dcf2db8
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:14 CET, load 9.29 9.56 16.03
+# note: 119 per-file pass or skip lines left out; the summary counts them
+ Test Files  119 passed (119)
+      Tests  1016 passed (1016)
+   Duration  171.38s (transform 9.48s, setup 5.40s, import 44.07s, tests 111.10s, environment 6ms)
+exit 0

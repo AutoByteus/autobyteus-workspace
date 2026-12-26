@@ -32,5 +32,5 @@ export const ownRuntimeAccounts = () => {
   };
 };
 export const accountStatusFixture = () => ({
-  accounts: getRuntimeAccounts(), stopOutdatedRuns: async () => ({ workingStopped: 0, notStopped: 0 }),
+  accounts: getRuntimeAccounts(), restartOutdatedRuns: async () => ({ notStopped: 0 }),
 });

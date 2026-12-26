@@ -38,7 +38,7 @@ describe("extension description (contract §1, §3)", () => {
       ...describeTestExtension(), icon: "ignored.png", translations: { "zh-CN": { name: "你好", description: "说你好" }, bad: { name: 1 } },
     });
     expect(description).toEqual({ ...describeTestExtension(), translations: { "zh-CN": { name: "你好", description: "说你好" } }, provides: null,
-      networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [] });
+      networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [], requires: null });
     // autobyteus-661: the optional role; an unknown one reads as none.
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "private-network" }).provides).toBe("private-network");
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "vpn" }).provides).toBeNull();
@@ -156,7 +156,7 @@ describe("ExtensionPackageInstaller (contract §2, §3)", () => {
     const files = { "extension.json": JSON.stringify(description), "server/index.mjs": "export default {}", "ui/index.html": "<p>" };
 
     const withLink = await archiveOf(files, async (dir) => { await fs.symlink("/etc/passwd", path.join(dir, "ui", "secret")); return ["ui/secret"]; });
-    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [] };
+    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [], requires: null };
     web.files.set(entry.packageUrl, withLink);
     const sha256 = (await import("node:crypto")).createHash("sha256").update(withLink).digest("hex");
     await expect(installer.stage({ ...entry, sha256 }, path.join(root, "staged"))).rejects.toThrow(/entry it may not have: ui\/secret/);

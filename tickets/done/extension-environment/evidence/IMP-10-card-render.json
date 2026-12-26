@@ -1,0 +1,184 @@
+{
+  "check": "IMP-10",
+  "command": "scratch render script: five test-owned built nodes, Nuxt dev server, headless Chrome",
+  "commit": "d1ac2769b7",
+  "environment": "Linux x64 (kernel 7.0), Node 22.23.2, Google Chrome headless",
+  "date": "2026-12-26",
+  "report": {
+    "cases": {
+      "en:kde:own": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland."
+        ]
+      },
+      "en:gnome46:own": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. This computer runs GNOME 46.0 with Wayland.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. This computer runs GNOME 46.0 with Wayland."
+        ]
+      },
+      "en:gnome50x11:own": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. This computer runs GNOME 50.1 with X11.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. This computer runs GNOME 50.1 with X11."
+        ]
+      },
+      "en:none:own": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. AutoByteus does not see a desktop here.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. AutoByteus does not see a desktop here."
+        ]
+      },
+      "en:none:windows": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. This computer runs Windows.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. This computer runs Windows."
+        ]
+      },
+      "en:none:other": {
+        "card": "Desktop Control 2.0.1 Not available on this computer Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Works on GNOME 48 or newer with Wayland. AutoByteus does not see a desktop here.",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "Works on GNOME 48 or newer with Wayland. AutoByteus does not see a desktop here."
+        ]
+      },
+      "en:fits:own": {
+        "card": "Desktop Control 2.0.1 Not installed Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Install",
+        "installButtons": 1,
+        "focusable": 1,
+        "otherNotAvailable": []
+      },
+      "zh-CN:kde:own": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 Wayland 的 KDE。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 Wayland 的 KDE。"
+        ]
+      },
+      "zh-CN:gnome46:own": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 Wayland 的 GNOME 46.0。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 Wayland 的 GNOME 46.0。"
+        ]
+      },
+      "zh-CN:gnome50x11:own": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 X11 的 GNOME 50.1。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是使用 X11 的 GNOME 50.1。"
+        ]
+      },
+      "zh-CN:none:own": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。AutoByteus 在这里看不到桌面。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。AutoByteus 在这里看不到桌面。"
+        ]
+      },
+      "zh-CN:none:windows": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是 Windows。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。本电脑运行的是 Windows。"
+        ]
+      },
+      "zh-CN:none:other": {
+        "card": "桌面控制 2.0.1 本电脑不可用 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 适用于使用 Wayland 的 GNOME 48 或更高版本。AutoByteus 在这里看不到桌面。",
+        "installButtons": 0,
+        "focusable": 0,
+        "otherNotAvailable": [
+          "适用于使用 Wayland 的 GNOME 48 或更高版本。AutoByteus 在这里看不到桌面。"
+        ]
+      },
+      "zh-CN:fits:own": {
+        "card": "桌面控制 2.0.1 未安装 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如标准的 Ubuntu 桌面。无需下载。 安装",
+        "installButtons": 1,
+        "focusable": 1,
+        "otherNotAvailable": []
+      }
+    },
+    "pageErrors": [],
+    "node:kde": {
+      "catalog": "verified",
+      "userDesktop": {
+        "name": "KDE",
+        "version": null,
+        "session": "wayland"
+      }
+    },
+    "node:none": {
+      "catalog": "verified",
+      "userDesktop": null
+    },
+    "node:gnome50x11": {
+      "catalog": "verified",
+      "userDesktop": {
+        "name": "GNOME",
+        "version": "50.1",
+        "session": "x11"
+      }
+    },
+    "node:fits": {
+      "catalog": "verified",
+      "userDesktop": {
+        "name": "GNOME",
+        "version": "50.1",
+        "session": "wayland"
+      }
+    },
+    "node:gnome46": {
+      "catalog": "verified",
+      "userDesktop": {
+        "name": "GNOME",
+        "version": "46.0",
+        "session": "wayland"
+      }
+    },
+    "en:narrow": {
+      "cardWidth": 358,
+      "sentenceInsideCard": true,
+      "cardScrolls": false,
+      "pageScrolls": false
+    },
+    "zh-CN:narrow": {
+      "cardWidth": 358,
+      "sentenceInsideCard": true,
+      "cardScrolls": false,
+      "pageScrolls": false
+    },
+    "before-answer:kde:own": {
+      "desktopSentenceShown": false
+    },
+    "read-failed:kde:own": {
+      "desktopSentenceShown": false,
+      "desktopCards": 0,
+      "error": "The node could not be read (test)."
+    },
+    "before-answer:none:windows": {
+      "desktopSentenceShown": false
+    },
+    "read-failed:none:windows": {
+      "desktopSentenceShown": false,
+      "desktopCards": 0,
+      "error": "The node could not be read (test)."
+    }
+  }
+}

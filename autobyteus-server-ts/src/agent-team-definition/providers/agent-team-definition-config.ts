@@ -19,6 +19,7 @@ type AgentTeamDefinitionConfigFile = Readonly<{
   coordinatorMemberName: string;
   members: readonly AgentTeamDefinitionConfigMember[];
   handoffs: readonly CollaborationHandoff[];
+  toolNames: readonly string[];
   avatarUrl: string | null;
   defaultLaunchConfig: DefaultLaunchConfig | null;
 }>;
@@ -104,6 +105,13 @@ const parseMember = (value: unknown, index: number): AgentTeamDefinitionConfigMe
   });
 };
 
+const parseToolNames = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return fail("toolNames must be an array.");
+  const names = value.map((name, index) => requiredString(name, `toolNames[${index}]`));
+  if (new Set(names).size !== names.length) return fail("toolNames must not name a tool twice.");
+  return names;
+};
+
 export const parseAgentTeamDefinitionConfig = (
   value: unknown,
 ): AgentTeamDefinitionConfigFile => {
@@ -112,6 +120,7 @@ export const parseAgentTeamDefinitionConfig = (
     "coordinatorMemberName",
     "members",
     "handoffs",
+    "toolNames",
     "avatarUrl",
     "defaultLaunchConfig",
   ], "AgentTeam Definition Config");
@@ -122,6 +131,7 @@ export const parseAgentTeamDefinitionConfig = (
     coordinatorMemberName: requiredString(candidate.coordinatorMemberName, "coordinatorMemberName"),
     members: candidateMembers.map(parseMember),
     handoffs: normalizeCollaborationHandoffs(candidate.handoffs),
+    toolNames: parseToolNames(candidate.toolNames),
     avatarUrl: candidate.avatarUrl as string | null,
     defaultLaunchConfig: parseDefaultLaunchConfig(candidate.defaultLaunchConfig),
   };
@@ -141,6 +151,7 @@ export const parseAgentTeamDefinitionConfig = (
     ...parsed,
     members: Object.freeze([...parsed.members]),
     handoffs: Object.freeze(cloneCollaborationHandoffs(parsed.handoffs)),
+    toolNames: Object.freeze([...parsed.toolNames]),
   });
 };
 
@@ -150,7 +161,8 @@ const pickOwnKeys = (value: Record<string, unknown>, keys: readonly string[]): R
 
 export const readAgentTeamDefinitionConfig = (value: unknown): AgentTeamDefinitionConfigFile => {
   const source = asRecord(value, "AgentTeam Definition Config");
-  const candidate = pickOwnKeys(source, ["coordinatorMemberName", "members", "handoffs", "avatarUrl", "defaultLaunchConfig"]);
+  const candidate = pickOwnKeys(source, ["coordinatorMemberName", "members", "handoffs", "toolNames", "avatarUrl", "defaultLaunchConfig"]);
+  if (candidate['toolNames'] === undefined) candidate['toolNames'] = [];
   if (candidate['avatarUrl'] === undefined) candidate['avatarUrl'] = null;
   if (candidate['defaultLaunchConfig'] === undefined) candidate['defaultLaunchConfig'] = null;
   if (Array.isArray(candidate['members'])) {
@@ -178,6 +190,7 @@ export const buildAgentTeamDefinitionConfig = (
     refScope: member.refScope,
   })),
   handoffs: cloneCollaborationHandoffs(definition.handoffs),
+  toolNames: [...definition.toolNames],
   avatarUrl: definition.avatarUrl ?? null,
   defaultLaunchConfig: definition.defaultLaunchConfig
     ? {
