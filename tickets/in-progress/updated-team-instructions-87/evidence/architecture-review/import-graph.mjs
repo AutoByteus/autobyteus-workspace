@@ -1,4 +1,4 @@
-// ARCH-REV-001: file import graph of autobyteus-server-ts/src, type-only imports included; checks the design's planned edges.
+// ARCH-REV-001, ARCH-REV-002: file import graph of autobyteus-server-ts/src, type-only imports included; checks the design's planned edges.
 // Run: node import-graph.mjs <autobyteus-server-ts/src> <autobyteus-server-ts/node_modules/typescript/lib/typescript.js>
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'
 const [,, src, tsPath] = process.argv; const ts = createRequire(tsPath)(tsPath)
@@ -7,7 +7,8 @@ const g=new Map(); for(const f of files){const s=ts.createSourceFile(f,fs.readFi
 const v=n=>{if((ts.isImportDeclaration(n)||ts.isExportDeclaration(n))&&n.moduleSpecifier)add(n.moduleSpecifier.text);if(ts.isCallExpression(n)&&n.expression.kind===ts.SyntaxKind.ImportKeyword&&n.arguments[0]&&ts.isStringLiteral(n.arguments[0]))add(n.arguments[0].text);if(ts.isImportTypeNode(n)&&ts.isLiteralTypeNode(n.argument))add(n.argument.literal.text);ts.forEachChild(n,v)};v(s);g.set(path.relative(src,f),out)}
 const reach=(a,b)=>{const prev=new Map([[a,null]]),q=[a];while(q.length){const x=q.shift();if(x===b){const p=[];let y=x;while(y){p.unshift(y);y=prev.get(y)}return p}for(const w of g.get(x)??[])if(!prev.has(w)){prev.set(w,x);q.push(w)}}return null}
 const o='application-orchestration/services/',T=o+'application-catalog-transition-service.ts',R=o+'application-run-control-service.ts',F=o+'running-applications-feed.ts',M='application-orchestration/domain/models.ts',E='runtime-management/domain/observed-run-lifecycle-event.ts'
-const edges=[[T,R],[R,F],...['application-run-observer-service','application-run-binding-launch-service','application-orchestration-recovery-service','application-run-ownership-service','application-orchestration-host-service'].map(x=>[o+x+'.ts',M]),['agent-team-execution/services/team-run-service.ts',E],[o+'application-run-observer-service.ts',E]]
+const A='agent-collaboration/domain/agent-team-address.ts',S='application-agent-streaming/services/application-agent-stream-runtime-source.ts'
+const edges=[[T,R],[R,F],[o+'application-reentry-service.ts',o+'application-run-binding-continuation-service.ts'],[M,A],[S,A],...['application-run-observer-service','application-run-binding-launch-service','application-orchestration-recovery-service','application-run-ownership-service','application-orchestration-host-service'].map(x=>[o+x+'.ts',M]),['agent-team-execution/services/team-run-service.ts',E],[o+'application-run-observer-service.ts',E]]
 for(const[a,b]of edges){if(!g.has(a)||!g.has(b)){console.log('MISSING',a,b);continue}console.log(a.split('/').pop(),'->',b.split('/').pop(),'| exists',g.get(a).has(b),'| back path',reach(b,a)?.join(' > ')??'none')}
 console.log('feed imports',[...g.get(F)].join(', '));console.log('files',files.length)
 const at=[...g.get('agent-team-execution/services/team-run-service.ts')];console.log('agent-team-execution -> orchestration',[...g].filter(([k,s])=>k.startsWith('agent-team-execution/')&&[...s].some(x=>x.startsWith('application-orchestration/'))).map(([k])=>k))
