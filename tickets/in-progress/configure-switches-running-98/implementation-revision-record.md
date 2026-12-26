@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A (raises DI-01) | `Initial Baseline` | SR-005, ARCH-REV-003 | In progress: steps 1–3, 5, 6, DI-01 and DI-02 done; step 4 waits for autobyteus-97 |
+| IR-002 | `/solution_designer`, message: autobyteus-97 is merged into `origin/personal` | N/A | `Continuation` | IR-001, SR-008, ARCH-REV-006 | Complete: step 4 done, base merged; ready for code review |
 
 ## Revision Entries
 
@@ -42,3 +43,20 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - autobyteus-844 kept a header switch pending until the next message. A live switch now starts the new runtime at once, so two picks leave two rows, and a pick taken back starts a new session with a hand-over.
 - Sent to the Solution Designer on 2026-12-26, recommending that it is accepted.
 - Decided: option A, accepted (DEC-014, SR-008, `13b9eebab0`). No code change; the SW-04, SW-06 and SW-07 expectations stand. A stopped conversation and a team member keep the re-edit: covered by SW-08 and TM-01b of the switch e2e; `application_orchestration.md` names both behaviours.
+
+### IR-002 — A waiting switch is applied at rest, before an input, a reopen or a Continue, and after a restart
+
+- Triggering role, report path, and round: `/solution_designer`, message of 2026-12-26 (autobyteus-97 merged at `3fb004b0a4`; step 4 and the FAILED tests can go on).
+- Triggering finding IDs: N/A.
+- Classification: Continuation of IR-001 (the step that waited for a prerequisite).
+- Prior authoritative result: IR-001, in progress.
+- Current authoritative result: complete. Merge of `origin/personal` `5712e96675` (autobyteus-97 and 959) as `bc19279c48`; one conflict, `docs/custom-application-development.md`, both rules kept. Step 4 as `dd13c17017`, its end-to-end cases after it.
+- Related solution revision IDs: SR-008.
+- Related architecture-review revision IDs: ARCH-REV-006.
+- Related code-review, API/E2E and delivery revision IDs: N/A.
+- Why recorded: completes the design's Change Sequence.
+- Approved behavior or requirement IDs affected: REQ-003, REQ-006, REQ-007, REQ-008; AC-003, AC-007, AC-015.
+- Implementation delta: `AGENT_AT_REST` from `ObservedRunLifecycle`; the four triggers of one operation; disposed first at shutdown. Files in `implementation-handoff.md`.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-18 onward.
+- Next recipient or routing: `/code_reviewer` (Medium, High).
+- Remaining limitations or risks: see the handoff's Known Risks. Live Codex, Claude and AGY runtimes were not run.

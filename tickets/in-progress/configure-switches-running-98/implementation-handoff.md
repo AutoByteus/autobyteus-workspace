@@ -16,7 +16,8 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - Supplemental task artifacts: none
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework: N/A (first implementation round)
+- Triggering rework: none. The second round (step 4) started on the Solution Designer's notice that autobyteus-97 is merged.
+- autobyteus-97 in `origin/personal` (`3fb004b0a4`) was checked against the design's Current-State Read before step 4: its three facts hold, and "failed, then at rest" is the order reached. No Design Impact.
 
 ## Current Implementation Summary
 
@@ -25,11 +26,11 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - A model picked in a chat is saved in Configure for that agent or team member, and the other conversations follow.
 - An open chat of a switched conversation gets a turn end without a turn, so it reads its page again and stays connected. A FAILED binding is no longer read as `ended`.
 - DI-01: a single agent's run nobody has spoken in starts like a new one, in every chat.
-- **Not yet there (step 4):** applying a waiting switch when an agent comes to rest, before an input, before a reopen or Continue, and after a restart. Today a waiting row is applied only by the next Save.
+- A waiting switch is applied by that same operation, at whichever comes first: the run comes to rest (not working and no background task; also after a failed turn), before the application's next input, before a reopen or Continue, and at the start or reload of the application. Shutdown stops following before the runs are quiesced.
 
 - Implementation cycle: `Initial`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-005, SR-006, SR-007, SR-008
 - Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-005, ARCH-REV-006
 - Related code-review, API/E2E, delivery revision IDs: N/A
@@ -52,9 +53,9 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 | --- | --- | --- | --- |
 | UC-001, UC-004, UC-005 | Save/Reset switches every existing conversation of the agent, hand-picked ones too | `orch/services/application-orchestration-host-service.ts` → `application-launch-save-service.ts` → `server/application-platform/launch-configuration/application-launch-configuration-service.ts` (override + rows) → `application-run-binding-continuation-service.ts` `applyWaitingSwitches` → `server/agent-execution/services/switch-quiet-run-as-owner.ts` | Implemented |
 | UC-002 | Team: only the members whose launch changed | the same, rows per member → `application-execution-scope.ts` `saveMemberLaunch` → `AgentTeamRunManager.updateSelections` | Implemented |
-| UC-003 | A working agent finishes, then switches | row kept, counted `waiting` | **Applying it at rest is step 4** |
-| UC-006 | Cannot switch: old model, reason shown, tried with the next message | `switch-quiet-run-as-owner.ts` (way back); counts and reason | Old model and reason implemented; **"tried with the next message" is step 4** |
-| UC-007 | A restart keeps the waiting switch | rows persisted | **Applying after restart is step 4** |
+| UC-003 | A working agent finishes, then switches | row kept, counted `waiting`; at rest: `server/runtime-management/domain/observed-run-lifecycle.ts` `AGENT_AT_REST` ← agent and team run reporters → `orch/services/application-run-observer-service.ts` `onAgentAtRest` → `application-run-binding-continuation-service.ts` `applyWaitingSwitches` | Implemented; a background task holds the switch until it ends |
+| UC-006 | Cannot switch: old model, reason shown, tried with the next message | `switch-quiet-run-as-owner.ts` (way back); counts and reason; next message: `application-orchestration-host-service.ts` `sendRunInput` → `continuation.beforeInput` (never rejects; the message is taken either way) | Implemented |
+| UC-007 | A restart keeps the waiting switch | rows persisted; `application-orchestration-recovery-service.ts` `resumeApplication` → `applyAllWaitingSwitches` (not awaited) | Implemented |
 | UC-008, UC-013 | Nobody has spoken: the first message runs on the new model; no lost-session line | `standalone-agent-run-lifecycle-service.ts` `restoreStarted` asks `AgentConversationActivityInspector`; the inspector also counts Model Routing's request to its router | Implemented |
 | UC-009 | A pick switches this conversation and is saved in Configure | `switchModel` → `launchSaveService.savePick` (only on `SWITCHED`) | Implemented; see Known Risks (pick taken back) |
 | UC-010, UC-011 | No launch difference, no switch | `orch/domain/conversation-switch.ts` | Unit tested |
@@ -65,11 +66,12 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 ## Key Files Or Areas
 
 - New, server: `orch/domain/conversation-switch.ts`, `orch/stores/application-conversation-switch-store.ts`, `orch/services/application-launch-save-service.ts`, `server/agent-execution/services/switch-quiet-run-as-owner.ts`, `standalone-activation-candidate-checks.ts` (moved out of the lifecycle service to keep it under the size limit).
+- Step 4: `server/runtime-management/domain/observed-run-lifecycle{,-event}.ts`, the two run reporters, `application-run-observer-service.ts`, `application-run-binding-continuation-service.ts`, `application-orchestration-host-service.ts`, `application-orchestration-recovery-service.ts`, `application-platform/runtime/` (construction order; `stop()` disposes the triggers first).
 - Page stream: `application-agent-stream-subscription.ts`, `application-agent-streaming-service.ts`, `application-agent-communication-session.ts` / `-service.ts`, `application-agent-conversation-service.ts`.
 - Contract: `autobyteus-agent-presentation-contracts/src/application-conversation-switches.ts` and its tracked `dist/`.
 - Web: `composables/useApplicationLaunchSetup.ts`, `utils/application/applicationSaveMessage.ts`, `ApplicationLaunchSetupPanel.vue`, `MobileApplicationConfigure.vue`, `localization/messages/{en,zh-CN}/applications.ts`.
 - Sample: `applications/socratic-math-teacher/frontend-src/socratic-tutor-session.ts`.
-- Docs: `GLOSSARY.md`, `docs/custom-application-development.md`, `autobyteus-web/docs/applications.md`, server `application_orchestration.md`, `application_communication_model.md`, `run_history.md`, `agent_runtimes.md`, `agent_memory.md`. They describe the step 4 triggers as the design does; check them when step 4 lands.
+- Docs: `GLOSSARY.md`, `docs/custom-application-development.md`, `autobyteus-web/docs/applications.md`, server `application_orchestration.md`, `application_communication_model.md`, `run_history.md`, `agent_runtimes.md`, `agent_memory.md`.
 
 ## Important Assumptions
 
@@ -80,6 +82,10 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - **Accepted change from autobyteus-844 (DI-02, DEC-014):** a live agent's switch starts at once, so two picks without a message leave two rows, and a pick taken back starts a new session with a hand-over. A stopped conversation and a team member still take a pick back without trace.
 - The plain start was read, not run, for Claude and the other external runtimes.
 - On the phone, Configure now stays open after a Save that says something about conversations (the design asks for the message at the agent or team; the screen used to close at once).
+- **The at-rest rule is applied literally:** it does not ask why a run came to rest. A stop by the application or in Studio cannot start a stopped run again, because the application's stops drop the observer first and Studio routes an application run's stop to the application host.
+- At shutdown, a preClose hook ends native command processes before the triggers are disposed. A background task ending there could start one more attempt; either outcome leaves a consistent state (switched, then stopped by shutdown; or the row stays). No code for it.
+- A switch that answers `waiting` although the binding is no longer working is tried once more after 1 s (bookkeeping that lags the status). If that fails too, the next input applies it.
+- `application-orchestration-host-service.ts` is at 492 non-empty lines of 500.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -99,7 +105,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - Shared structures remain tight: `Yes`
 - Design guidance reapplied: `Yes`
 - Deviations from a design principle: `None`
-- Size guardrails: `Yes`. Largest files after the change: `application-orchestration-host-service.ts` 491 non-empty lines, `standalone-agent-run-lifecycle-service.ts` 467; the largest change to one file is 192 lines.
+- Size guardrails: `Yes`. Largest files after the change: `application-orchestration-host-service.ts` 492 non-empty lines, `standalone-agent-run-lifecycle-service.ts` 467, `application-run-binding-continuation-service.ts` 431; the largest change to one file is 192 lines.
 - Deviation from the design's file table: the sample counts `TEXT_DELTA` as well as `TURN_STARTED` as a seen turn, and ignores only a `TURN_COMPLETED` without one (a page that connects during an answer sees no `TURN_STARTED`).
 
 ## Persisted Data Transition Check
@@ -113,6 +119,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 
 - No dependency change. A fresh worktree needs `pnpm -C autobyteus-server-ts prebuild` and `pnpm -C autobyteus-web exec nuxt prepare`; the two SDK `dist/` folders this leaves stay untracked.
 - A built test server takes 70–200 s to answer on this machine (HDD, load); e2e files that start several at once can end in `TEST_SERVER_START_TIMEOUT`.
+- Six test servers left running by my two phone probe runs (IMP-15) kept using the disk for three hours; I stopped them.
 - `test:integration:prepare` and the phone probe's SDK build left untracked `dist/` folders in the worktree (`applications/brief-studio`, application devkit, frontend SDK, backend SDK, SDK contracts). Never commit them.
 
 ## Test Impact Plan
@@ -178,7 +185,12 @@ Coverage decisions:
 | `standalone-agent-run-lifecycle-service.test.ts`, `standalone-session-renewal.test.ts` | `agent-runs` | `Needs Update` / `Replace` | REQ-011 | Fixtures get one spoken record; "nobody spoke" now means a plain start |
 | `integration/agent-execution/agent-runs/agent-run-service.integration.test.ts` | `agent-runs` | `Needs Update` | REQ-011 | Its restored runs get one spoken record |
 | `agent-conversation-activity-inspector.test.ts` | `memory` | `Needs Update` | REQ-011 | The router's request counts |
-| `agent-run-lifecycle-observation.test.ts`, team lifecycle tests (step 4) | `agent-runs`, `teams` | `Needs Update` | REQ-003; AC-003 | `AGENT_AT_REST` |
+| `agent-run-lifecycle-observation.test.ts`, `team-run-lifecycle-observer.test.ts`, `team-run-service.test.ts`, `application-run-failure-reporting.test.ts`, `application-agent-account-move.test.ts` (step 4) | `agent-runs`, `teams`, `app-runtime` | `Needs Update` | REQ-003; AC-003 | Lists of told phases gain `AGENT_AT_REST`, after `FAILED` / `WAITING` only |
+| `application-run-at-rest.test.ts` (step 4) | `app-runtime` | `Add` | REQ-003; AC-003, 015 | Turn end; a background task outlives the turn; failed, then rest; one Team member at rest while another works |
+| `observed-run-lifecycle.test.ts`, the continuation, recovery, host and platform lifecycle tests (step 4) | `app-runtime` | `Needs Update` | REQ-003, 006, 008 | The signal and the four triggers |
+| `tests/architecture/others/application-framework-boundaries.test.ts` (step 4) | `others` | `Needs Update` | — | The assembly result gained `bindingContinuation` |
+| `application-agent-conversation-switch.e2e.test.ts` SV-01 to SV-05 (step 4) | `app-pages` | `Add` | AC-001, 003, 007, 015 | Waiting, failed, team member, restart, two Saves before a message |
+| `application-agent-communication-ws.integration.test.ts`, `application-context-capabilities.integration.test.ts` (step 4) | `app-runtime` | `Needs Update` | — | Their empty `continuation` fake gained `beforeInput`. Found by running the integration folders: the search had not looked for empty fakes |
 | All other tests of the picked groups | — | `Still Valid` | — | They assert nothing this changes |
 
 - Selected to run: see Checks Run.
@@ -206,12 +218,27 @@ Environment for every row: Linux 7.0, Node 22, `env -i` with a scratch HOME (`TM
 | IMP-15 | rendered check on the phone (production `/mobile` bundle; the Save answer's counts injected) | `637a28b237` | `MobileApplicationConfigure.vue` | REQ-005, 006 | `Pass` | `IMP-15-phone-*` | `"sideways": 0`, `"en-closed": true`; MSP-86-1 itself passed in the same run |
 | IMP-16 | the other scripted server e2e files of `agent-runs`, `run-history`, `restart-resume` and `memory` (26 files) | `1353172609` | runs restored, read and searched | REQ-011 | `Pass` | `IMP-16-e2e-run-restoring-groups.log` | `22 passed \| 3 skipped` of 26 files; `removed-skill-access-mode-history` exceeds its own 120 s (two server starts) and passes in 137 s in a copy with longer limits |
 | IMP-17 | `vitest run tests/app-data-migrations tests/architecture tests/agent-work-journal tests/release`; then the three failed files and `tests/unit/application-agent-streaming` alone | `e10d51c1db`; rerun `850ed4bb66` | migrations, architecture rules, work journal, release scripts | all | `Pass` after one fix | `IMP-17-server-other-unit-folders.log` | whole run `2 failed \| 1094 passed` and one suite: the addressing-boundaries test read a line I had changed (fixed in `850ed4bb66`), two time limits on a busy disk; rerun `Tests  66 passed (66)` |
+| IMP-18 | server `test:unit` (all four folders) | `bed77ac15d` | server units, migrations, architecture, work journal | all | `Pass` | `IMP-18-server-test-unit.log` | `Tests  12378 passed \| 10 skipped`, `Test Files  1350 passed \| 5 skipped` |
+| IMP-19 | server `typecheck` gate | `360ab04319` (later: one test line removed) | server src and tests | — | `Pass` | `IMP-19-server-typecheck.log` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
+| IMP-20 | web `typecheck` gate on the merged tree | `dd13c17017` | web | — | `Pass` | `IMP-20-web-typecheck.log` | `test-file errors: 84 in 34 files (baseline 84 in 34 files)` |
+| IMP-21 | switch e2e (built server); `-t "TM-01"` again after the last test edit | `360ab04319`; `bed77ac15d` | Save and pick against busy, failed, restarted, unspoken-on-the-new-runtime conversations, over the page's chat socket | AC-001, 003, 007, 015; DS-005, DS-006 | `Pass` | `IMP-21-e2e-switch.log` | `Tests  17 passed (17)`, with `SV-01` to `SV-05` |
+| IMP-22 | the IMP-03 restart control again | `dd13c17017` source | hand-over after a restart, with autobyteus-959 | FU-002 | `Pass` | `IMP-22-handover-settled.md` | `TMP98 control {"handOver":false,"rows":1}` (was `true`) |
+| IMP-24 | server integration: the application, run-history, agent, team, org, collaboration, memory, restart-resume, tool-list and runtime-execution folders, and the other files that import application or run-lifecycle code | `bed77ac15d`; the two fakes `50c9a4f422` | the integration suites reached by step 4 and the merge | all | `Pass` | `IMP-24-server-integration.log` | first run `2 failed \| 230 passed` (the two fakes), rerun `3 passed (3)`, the others `87 passed (87)` |
 
 Module-cycle findings (disposition): the new server files join the existing large cyclic group only through type imports back to their owners (value imports are leaves); the folder edges `application-orchestration -> agent-execution`, `application-platform/execution -> runtime-management` and `application-platform/launch-configuration -> application-orchestration/domain` are in the design's ownership direction and add no reciprocal pair. No change needed.
 
-- The web suite, web typecheck and gates ran on commits before the last test-only commits; no web source or gate input changed after them.
-- Base merged this round: `No` (the base is merged when step 4 lands).
-- Not run, and why: live Codex, Claude and AGY runtimes (gated; left to API/E2E); `platform-notice-identity.e2e` (needs live Claude); everything about step 4 (not implemented yet).
+- IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-25 repeat them where step 4 or the merge reached them. IMP-08, 09, 14, 15 stand (no web, sample or Configure-page source changed after them on this ticket's side or in the base).
+- Not run, and why: live Codex, Claude and AGY runtimes (gated; left to API/E2E); `platform-notice-identity.e2e` (needs live Claude); a browser look at the header of an open chat following a Save (the socket events and the page read are checked; the released chat's redraw is not changed here); other workspaces' suites (`autobyteus-ts` and the web's own are untouched by step 4).
+- Base merged this round: `Yes`, `origin/personal` `5712e96675` (autobyteus-97, autobyteus-959) as `bc19279c48`.
+
+### Rerun plan after the merge
+
+- Merge commit `bc19279c48`; validated before it: `e10d51c1db`, with `850ed4bb66` for the one fix after it.
+- Own: 75 files (`a7fef927d4..99dc923cfd`). Incoming: 274 files (`99dc923cfd..bc19279c48`). No lockfile, Prisma, migration or test-setup change incoming.
+- Both: `GLOSSARY.md`, five server module documents, `application-run-access.ts` and `docs/custom-application-development.md`. The last is the only conflict: both rules kept; 97's "A failed run can work again" also names a conversation switched to another runtime or model.
+- Cheap gates: IMP-19, IMP-20, IMP-23.
+- Both, own and incoming: covered by the whole `test:unit` (IMP-18), the integration folders (IMP-24) and the end-to-end files (IMP-21, IMP-25). The whole unit set and not a selection: step 4 changes the run lifecycle signals and the application platform's wiring on top of 274 incoming files, so the reach cannot be bounded reliably.
+- Stands: the web suite, the sample application's tests and the rendered checks.
 
 ## Frontend Rendered-Result Check
 
@@ -226,6 +253,8 @@ Module-cycle findings (disposition): the new server files join the existing larg
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
+- Save while a real Codex or Claude agent runs a background task: the switch must wait for the task, then happen by itself.
+- Save while an agent works, then watch its open chat: the running answer completes on the old model, then the header names the new one without a reload.
 - A Save on an application's agent at rest, with real Codex and Claude: the new runtime starts with no input, the open chat shows the new model, the next message is answered. Only scripted runtimes ran here, and people use these two.
 - Another model of the same runtime (no row) and another runtime (one row and the hand-over): both are ordinary picks in Configure.
 - A conversation nobody has spoken in on Claude (an application opens the chat, the user saves another model, then writes): the plain start was read, not run, for external runtimes.
@@ -234,5 +263,5 @@ Module-cycle findings (disposition): the new server files join the existing larg
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-- The requirement's acceptance criteria on a built node with real runtimes; this round used scripted ones.
-- The behaviour that arrives with step 4 (a switch when the agent comes to rest, before an input, a reopen or a Continue, after a restart; FAILED bindings): not implemented yet.
+- The requirement's acceptance criteria on a built node with real runtimes and a real browser (AC-001 asks for the web app and Chrome); this round used scripted runtimes.
+- A switch that waits for a real background task of Codex or Claude to end.
