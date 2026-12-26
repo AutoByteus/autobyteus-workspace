@@ -85,3 +85,4 @@
 - CR-004 travels with it: `producers` of a Team target is removed
 - Intended behavior changed: No; REQ-005 and AC-004 say what REQ-004 already implied. Classification: unchanged, Medium / High
 - Next action: architecture review of this delta, then implementation
+- Review result: Pass, ARCH-REV-004 (commit `7ac0980873`); the reviewer sent the package to implementation. Open, Low: AR-009 (the reason given for the order in Brief Studio's catch-up is not true; the file found last is shown, as on the live path): the sentence is corrected by implementation
