@@ -40,6 +40,7 @@ const context = (input: {
     collaborationRole: input.role,
     inOrganization: input.inOrganization ?? input.rootKind === "agent_org",
     authoredEnclosingScopeInstruction: input.teamInstruction ?? null,
+    teamToolNames: null,
     collaboration: new MemberCollaborationContext({
       outgoingHandoffs: () => input.handoffs ? [handoff] : [],
       deliverLogicalMessage: async () => ({ accepted: true }),

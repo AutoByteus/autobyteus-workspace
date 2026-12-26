@@ -272,6 +272,7 @@ describe("CodexThreadBootstrapper", () => {
             root, memberAddress: "/collaborator", agentRunId: "run-1",
           }),
           teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false,
+          teamToolNames: null,
           collaboration: new MemberCollaborationContext({
             deliverLogicalMessage: async () => ({ accepted: true }),
           }),
@@ -299,6 +300,17 @@ describe("CodexThreadBootstrapper", () => {
       expect(restored.runtimeContext.threadId).toBe("thread-existing");
     },
   );
+
+  // autobyteus-965: a member's Team tools are part of the run's Agent Tools on this runtime, on create and restore.
+  it("gives a Team member the tools set on its Team", async () => {
+    const memberExecutionContext = testMemberExecutionContext({ agentRunId: "ping-run-1", teamToolNames: async () => ["open_tab"] });
+    const { bootstrapper, agentToolMcpRunSessions } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }) });
+    await bootstrapper.bootstrapForCreate(createRunContext({ memberExecutionContext }), testPreparationGuard(bootstrapper));
+    await bootstrapper.bootstrapForRestore(createRestoreRunContext({ memberExecutionContext }), testPreparationGuard(bootstrapper));
+    const activations = vi.mocked(agentToolMcpRunSessions.activateForRun).mock.calls;
+    expect(activations).toHaveLength(2);
+    for (const [activation] of activations) expect(activation.runtimeExposure.requestedToolNames).toContain("open_tab");
+  });
 
   it("tells a run started under a Project its Project on create and restore (REQ-006, DS-005)", async () => {
     const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }) });

@@ -172,8 +172,8 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.deps.skills.resolveSkillScope(definition)),
       assertPreparing: assertAccepting,
     });
+    const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     assertAccepting();
-    const exposure = resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     const descriptor = this.activateMcp(runId, config, workingDirectory, exposure);
     return { workingDirectory, definition, semanticMemory, descriptor };
   }

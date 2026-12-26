@@ -51,6 +51,7 @@ team-local, org-owned and application-owned agents alike. Its sources:
 - the agent package definition reloader's publisher (in-app saves, file edits
   and Reload; `agent-package-definition-feed-composition.ts`);
 - `AgentDefinitionService.updateAgentDefinition` for application-owned agents,
+  and `AgentTeamDefinitionService.updateDefinition` for application-owned Teams,
   which have no folder reload;
 - `ApplicationPackageCommandService` after a committed import, reload or removal.
 
@@ -59,7 +60,11 @@ team-local, org-owned and application-owned agents alike. Its sources:
 On each signal `ToolListUpdateService` runs one pass over the tracked runs (a
 signal during a pass asks for exactly one more pass). For each run it re-reads
 the run's definition (a missing definition leaves the run as it is) and calls
-`AgentRun.applyDefinitionTools(definition)`. The backend always resolves the
+`AgentRun.applyDefinitionTools(definition)`. The backend resolves it with the
+member context, so a team member's run also reads its
+[Team's tools](./agent_team_definition.md#team-tools) as they are now: a change
+of a Team's tools reaches its running members in the same pass, with the same
+notice as a change of an agent's own tools. The backend always resolves the
 definition against the tools available now, even an unchanged definition (a
 configured MCP tool may have come or gone), and returns `{ kind, toolNames }`.
 Whether anything changed is decided by the owner of the resolution:

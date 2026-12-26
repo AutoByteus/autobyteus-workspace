@@ -262,6 +262,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
     memberExecutionContextBuilder: { build: async ({ teamContext, agentNode, taskCapability }: any) => new MemberExecutionContext({
       identity: createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity(teamContext.teamRunId), memberAddress: agentNode.address, agentRunId: agentNode.agentRunId }),
       teamScoped: true, collaborationRole: "team_member", inOrganization: false,
+      teamToolNames: null,
       collaboration: new MemberCollaborationContext({ deliverLogicalMessage: async () => ({ accepted: true }) }), tasks: taskCapability }) } as never,
     taskRecords: new InMemoryTaskExecutionResources(),
     delegationIndex: noDelegations(), viewStreams: testViewStreams(),

@@ -56,6 +56,7 @@ const build = (
     teamScoped: true, collaborationRole: "team_member", inOrganization: false,
     identity,
     authoredEnclosingScopeInstruction: "Stay in scope.",
+    teamToolNames: null,
     collaboration: new MemberCollaborationContext({
       deliverLogicalMessage: async () => ({ accepted: true }),
     }),

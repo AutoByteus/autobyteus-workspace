@@ -55,4 +55,28 @@ describe('GroupableTagInput', () => {
     // Verify they share the same parent
     expect(input.element.parentElement).toBe(clearAllBtn?.element.parentElement);
   });
+
+  // A host form's Enter key presses the form's first submit button, so a picker button without a type adds tools.
+  it('has no submit button, so a host form never presses one of its buttons on Enter', () => {
+    const wrapper = mount(GroupableTagInput, {
+      props: {
+        modelValue: ['Tag1'],
+        source: { type: 'grouped', groups: [{ name: 'Group', tags: ['Tag1', 'Tag2'], allowAll: true }] }
+      }
+    });
+
+    const types = wrapper.findAll('button').map((button) => button.attributes('type'));
+    expect(types.length).toBeGreaterThanOrEqual(3);
+    expect(types.every((type) => type === 'button')).toBe(true);
+  });
+
+  it('keeps Enter in the search box from submitting the host form', () => {
+    const wrapper = mount(GroupableTagInput, { props: { modelValue: [], source: mockSource } });
+    const search = wrapper.findAll('input[type="text"]')[1]!;
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    search.element.dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).toBe(true);
+  });
 });

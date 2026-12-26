@@ -95,7 +95,11 @@ other runtimes' Agent Tools MCP session accept the same arguments:
 
 `src/agent-execution/shared/runtime-agent-tool-exposure.ts` is the common
 runtime-neutral boundary before native schemas or Agent Tools MCP projection.
-It trims and deduplicates configured `AgentDefinition.toolNames`. For every
+It trims and deduplicates the selected tool names: the agent's own
+`AgentDefinition.toolNames`, then, for a member of an agent Team, the
+[Team's tools](./agent_team_definition.md#team-tools) (`selectedToolNames`,
+reading `MemberExecutionContext.teamToolNames` each time, so resolving is
+asynchronous). For every
 run with a `MemberExecutionContext`, `automaticCollaborationToolNames(context)`
 then unions:
 
@@ -138,8 +142,9 @@ every run that is not an application's (see
 
 The native AutoByteus backend owns an additional runtime-derived baseline. For
 ordinary native standalone or team runs, it prepends exactly `run_bash`,
-`read_file`, `edit_file`, and `write_file` before delegating to the shared
-normalization and team-tool composition. The baseline is deduplicated with
+`read_file`, `edit_file`, and `write_file` before the selected names (the
+agent's own, then its Team's) and delegating to the shared
+normalization and collaboration-tool composition. The baseline is deduplicated with
 configured names, materialized through the existing native registry, and never
 written back to `AgentDefinition.toolNames`. Mixed-team filtering may remove
 legacy local task tools but does not remove any foundation tool. The existing
@@ -175,7 +180,7 @@ Direct native compaction bypasses Agent construction entirely and sends no tool
 schemas to its isolated LLM. The former exact-ID Memory Compactor empty-tool
 exception is removed. It must not be used to infer tool exposure for ordinary
 agents: even an ordinary empty persisted `toolNames` set receives the native
-four-tool baseline and applicable Team tools.
+four-tool baseline, its Team's tools and the applicable collaboration tools.
 
 Claude Agent SDK and Codex App Server continue to call the runtime-neutral
 boundary directly. They do not inherit the native baseline; their configured

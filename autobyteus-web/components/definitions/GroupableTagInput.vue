@@ -31,7 +31,7 @@
     <div class="mt-1 border border-gray-200 rounded-md bg-gray-50 max-h-96 overflow-y-auto">
       <div class="p-2 sticky top-0 bg-gray-50/95 z-10 backdrop-blur-sm">
         <div class="flex items-center gap-2">
-          <input type="text" v-model="searchTerm" :placeholder="$t('agents.components.agents.GroupableTagInput.search_available_items')" class="flex-1 px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:ring-indigo-500 focus:border-indigo-500">
+          <input type="text" v-model="searchTerm" @keydown.enter.prevent :placeholder="$t('agents.components.agents.GroupableTagInput.search_available_items')" class="flex-1 px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:ring-indigo-500 focus:border-indigo-500">
         </div>
       </div>
 
@@ -42,7 +42,7 @@
         <details v-for="group in filteredGroups" :key="group.name" class="border-t">
           <summary class="px-4 py-2 cursor-pointer font-medium text-gray-700 hover:bg-gray-100 flex justify-between items-center">
             <span>{{ group.name }}</span>
-            <button v-if="group.allowAll" @click.stop.prevent="emitAddAll(group.name)" class="px-2 py-1 text-xs font-medium text-indigo-700 bg-indigo-100 rounded-md hover:bg-indigo-200">{{ $t('agents.components.agents.GroupableTagInput.add_all') }}</button>
+            <button v-if="group.allowAll" type="button" @click.stop.prevent="emitAddAll(group.name)" class="px-2 py-1 text-xs font-medium text-indigo-700 bg-indigo-100 rounded-md hover:bg-indigo-200">{{ $t('agents.components.agents.GroupableTagInput.add_all') }}</button>
           </summary>
           <ul class="px-4 pb-2">
             <li v-for="tag in group.tags" :key="tag" @click="toggleTag(tag)" class="flex justify-between items-center p-2 rounded-md hover:bg-indigo-50 cursor-pointer">
