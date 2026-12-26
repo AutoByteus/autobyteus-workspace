@@ -30,3 +30,12 @@ Scratch (cleared at reboot): /private/tmp/951-api.4DpvA9
 | 2026-12-26 02:08:30 | API-40 | Started |  | clean agent, clean node, old Tailscale-style connection on the phone |
 | 2026-12-26 02:17:09 | API-40 | Completed | Pass | gpt-5.5 with two screen tools: connected in 4.5 min, one scan (WireGuard code in WireGuard), one tap; Claude CLI try hit the vault key's usage limit |
 | 2026-12-26 02:21:37 | CLEANUP | Completed | Pass | all nodes, emulator, sharing node stopped; scratch and build leftovers deleted; only the user's VPN listens |
+| 2026-12-26 02:49:35 | ROUND-2 | Started |  | CRR-004: rerun API-10, 11, 12, 20 at contract version 9 |
+| 2026-12-26 02:57:16 | API-10 | Completed | Pass | round 2 on beta 13: paired + connected; 1.1.0 'needs a newer AutoByteus', stays 1.0.0 |
+| 2026-12-26 02:57:16 | API-11 | Started |  | merged node on the beta 13 data |
+| 2026-12-26 02:58:34 | API-11 | Completed | Pass | contract 6 read as outdated; phone still connects; update offered |
+| 2026-12-26 02:58:34 | API-12 | Started |  | Update to 1.1.0 (contract 9), then restart the node |
+| 2026-12-26 03:00:29 | API-12 | Completed | Pass | 1.1.0 contract 9 On; phone kept, connected, unused entry gone; survives node restart |
+| 2026-12-26 03:02:15 | API-20 | Started |  | round 2: fresh merged node, add a phone |
+| 2026-12-26 03:05:16 | API-20 | Completed | Pass | merged node lists the real phone: connected, then paired; page moved on 2.0 s after the switch |
+| 2026-12-26 03:07:08 | CLEANUP-R2 | Completed | Pass | nodes, emulator stopped; scratch and SDK dist deleted; only the user's VPN listens |

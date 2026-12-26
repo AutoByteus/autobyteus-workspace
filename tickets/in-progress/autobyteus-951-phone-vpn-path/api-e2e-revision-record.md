@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer / `code-review-report.md` / round 1 | SR-007, ARCH-REV-003, IR-002, CRR-002 | N/A | `Pass` / 95% |
+| API-REV-002 | Code Reviewer / `code-review-report.md` / round 3 | SR-007, ARCH-REV-003, IR-003, CRR-004 | `Pass` / 95% | `Pass` / 95% |
 
 ## Revision Entries
 
@@ -31,3 +32,29 @@ None
 - Recommended owner: N/A
 - Remaining risks or untested scope: no real phone, no iPhone on a VPN, no network from outside; release pins and catalog are
   placeholders until release; AC-011 is the user's, AC-012 Delivery's. Follow-ups FU-004 and FU-005 added.
+
+### API-REV-002 — the merged tree at contract version 9
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` (CRR-004, Pass), round 3
+- Triggering finding or case IDs: none of mine. The base had published its own contract version 8, so this ticket's part
+  became version 9 and both bases were merged (CR-951-03, a review finding, resolved by IR-003)
+- Related revision IDs: SR-007, ARCH-REV-003, IR-003, CRR-004
+- Why recorded: a validation result on the merged tree
+- Coverage decisions or durable test paths changed: none
+- Cases: rerun API-10, 11, 12, 20; API-01–06 now rest on IMP-01, IMP-05/07/08, IMP-12, IMP-13; API-21–32 and API-40 stand
+  from round 1 (the code they exercise is unchanged by the merge)
+- Commands, environment, fixture, or broader-validation delta: the "before" node is now the newest release
+  `v1.5.21-beta.13` with its released phone app (was the merge-base with app 1.5.20); API-12 adds a node restart after the
+  update; same harness (`probes/api-e2e/`), new scratch folder, AVD and ports
+
+#### Prior Failure Resolution
+
+None (no API/E2E failure was open)
+
+- Canonical artifacts: `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md`,
+  `api-e2e-test-progress.md`, `evidence/API-*-r2-*`
+- Prior result and confidence: `Pass`, 95%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: N/A
+- Remaining risks or untested scope: unchanged from API-REV-001

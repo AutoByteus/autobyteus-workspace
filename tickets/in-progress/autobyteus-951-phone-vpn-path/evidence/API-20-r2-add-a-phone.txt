@@ -1,0 +1,20 @@
+API-20 (round 2)  Add a phone on a fresh merged node, up to a listed phone
+Date: 2026-12-26 04:05:16. Node: merged tree (0d040ee112), fresh data folder, 127.0.0.1:41953. Extension 1.1.0 (contract 9,
+sha256 535908e6217504b8) installed from my test catalog, program 0.2.0 (00d00b5). VPN: 10.0.2.2, UDP 52996.
+Phone: my emulator, WireGuard 1.0.20260315 (data cleared), this branch's debug APK.
+
+1. Install, Start, set address and port. 2. Add a phone: "Step 1 of 2", one code, "Scan with WireGuard", Waiting for the phone.
+3. WireGuard scans it with the virtual camera, creates the tunnel. 4. Switch on: the page shows "✓ The phone is on your
+   VPN. Next: connect AutoByteus" 2.0 s after the tap (within 5 s); API-20-r2-panel-on-the-vpn.png.
+5. Next -> Phone Setup: "The phone is on your VPN. Now connect AutoByteus on it." Turn on and show QR code.
+   GET /rest/private-network/phones: outdated false, "Phone", state connected, paired false.
+6. Press it: "Step 2 of 2", one code, "Scan with AutoByteus". App: "Home Mac is on your VPN" (API-20-r2-app-offer.png).
+7. Connect to Home Mac -> "Home Mac, Connected" (API-20-r2-app-connected.png). Phone Setup changes without a reload to
+   "sdk_gphone64_arm64 is connected to Home Mac."; Connected phones: "Connects through your VPN, Last seen now"
+   (API-20-r2-phone-setup-connected.png).
+
+GET /rest/private-network/phones at the end:
+{"server":{"name":"Home Mac","here":true,"port":52996},"outdated":false,"phones":[{"device":"dev_a23a71cf63fe2044","name":"sdk_gphone64_arm64","state":"connected","paired":true}]}
+The VPN program's devices (no keys):
+   phone sdk_gphone64_arm64 10.94.0.2 used/none seen
+Lines with a configuration or key name in the node's logs: 0; in the phone's log: 0. ERROR lines in node.log: 0.

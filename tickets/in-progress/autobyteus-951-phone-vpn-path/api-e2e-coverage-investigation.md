@@ -10,16 +10,17 @@
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-003)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-002)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-003)
 - Code Review Report: `code-review-report.md`
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-002, Pass)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-004, Pass)
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: N/A
-- Current Investigation Round: 1
-- Trigger: code review pass `CRR-002`, 2026-12-26
-- Prior Investigation Reviewed: N/A
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: code review pass `CRR-004` (round 3), 2026-12-26: both bases merged, this ticket's part is now contract
+  version 9 (beta 13 had published its own version 8). Round 1: `CRR-002`
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -27,8 +28,41 @@
 A phone's WireGuard code is shown only on the VPN extension's page; Phone Setup shows only AutoByteus's code. The page
 notices the phone and offers one next step. An unused code leaves no phone and no two phones share a name. While the
 port was never reached from outside, the page says so. Both phone apps recognise a scanned WireGuard code and give
-advice that fits the saved connection's kind of address. The extension contract goes to version 8 (extension 1.1.0,
-program `vpn-v0.2.0`). The UI spec is binding for every state and sentence. The task ends with a beta release.
+advice that fits the saved connection's kind of address. The extension contract goes to version 9 (extension 1.1.0,
+program `vpn-v0.2.0`; version 8 is the base's: extensions bring agent tools and skills). The UI spec is binding for every state and sentence. The task ends with a beta release.
+
+## Round 2: After The Base Merge And Contract Version 9
+
+Merged: AutoByteus `422c4228d3` (tag `v1.5.21-beta.13`) as `1b482c607b`, only documents after it; extension
+`origin/main` `8c817ef` as `8393c80`, then `1689baa`; program `00d00b5` unchanged. The merge's rerun plan is recorded in
+`implementation-handoff.md` (Checks Run, "Merge rerun plan"); I use it (`reusing-test-results.md`, "After a merge").
+
+What the merge reaches of round 1's journeys (`git diff 8438cb6123 HEAD`, `git diff a2e9622 1689baa`,
+`git diff 8fe116875f 422c4228d3`):
+
+| Changed By The Merge | Reaches | Consequence |
+| --- | --- | --- |
+| server extension host and manager (agent kits), node composition, tool loader | install, update, start and reading of the VPN's server part on a live node | API-10, 11, 12, 20 again |
+| `PHONE_STATE_CONTRACT_VERSION` 8 → 9 (server), `contractVersion` 9 (package) | whether the node reads the phones with their state | API-11 (6: outdated), API-12 and API-20 (9) again |
+| `ExtensionCard`, `extensionsStore`, `ExtensionsManager` | the VPN's card: update offer and update | seen in API-11, 12 |
+| package layout (all of `server/**`, `skills/**`) | what 1.1.0 packs | API-12, 20 install the new package |
+| Phone Setup, `utils/phoneAccess/`, the VPN page, phone apps, program | unchanged (page frame and server part: a number in a comment) | API-21 to API-32 and API-40 stand |
+| migrations, Prisma | none added by the base | — |
+
+Round 2 cases (IDs reused):
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-10 | UC-001; D-6 | UC-001, as written | released node state | Journey, rerun | node of `v1.5.21-beta.13` (what users run now), released extension 1.0.0, program 0.1.0; add a phone, pair app 1.5.20; publish 1.1.0 to it | the state the update starts from |
+| API-11 | UC-002; D-7 | Passed (round 1) | merged node on that data | Journey, rerun | start the merged node on the same data; Phone Setup, Extensions, the phone | contract 6 read by a node that reads 1 to 9 |
+| API-12 | UC-007; REQ-007; Persisted Data | Passed (round 1) | update to 1.1.0 (contract 9) | Journey, rerun | press Update; phones, tunnel, saved connection; then quit and start the node again, as every app restart does | the update path at version 9 |
+| API-20 | UC-001; AC-001 | UC-001, as written | page, program, merged node, WireGuard, app | Journey, rerun | fresh node: Add a phone, both codes by camera; phones list and program state | a real phone's state has not been read by the merged node |
+
+Standing from round 1 (not rerun): API-21 to API-32 and API-40 (the code they exercise is unchanged, table above).
+API-01 to API-06 now rest on IMP-01 (program), IMP-13 (server, web and extension tests at the merge), IMP-05/07/08
+(apps unchanged) and IMP-12 (whole-tree checks, test catalog).
+
+No durable coverage change is planned.
 
 ## Supported Scenarios And Real Usage
 
