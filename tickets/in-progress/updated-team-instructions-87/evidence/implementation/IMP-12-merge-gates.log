@@ -1,0 +1,56 @@
+Check: IMP-12
+Command: scripts/check_licensing.py; scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog; scripts/check_secrets.sh; pnpm check:module-cycles --base 5712e96675 and --ticket; web localization guard and audit
+Commit: 305b61e3f5
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- merge-final-licensing.log
+Licensing is consistent.
+exit 0
+--- merge-final-hygiene.log
+exit 0
+--- merge-final-catalog.log
+> autobyteus-workspace@ check:test-catalog <worktree>
+check:test-catalog: 3821 test files in 66 groups, 724 folder lines; OK
+exit 0
+--- merge-final-secrets.log
+secret gate: scanning 15 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+--- merge-cycles-full.log
+scope:     explicit (diagnostic only)
+base:      5712e96675c13c087d1f79206cdc97b555e5ef65
+candidate: 305b61e3f564fa2c95fbe2086ca4b3f95d0505c8 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: application-agent-streaming -> agent-collaboration  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-col
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+--- merge-cycles-ticket.log
+scope:     ticket (evidence before integration only)
+base:      5712e96675c13c087d1f79206cdc97b555e5ef65
+candidate: 305b61e3f564fa2c95fbe2086ca4b3f95d0505c8 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: application-agent-streaming -> agent-collaboration  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-col
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+--- merge-l10n-guard.log
+[guard:localization-boundary] Passed.
+--- merge-l10n-audit.log
+[audit:localization-literals] Passed with zero unresolved findings.
+
+Disposition of the 3 review findings: accepted. They are two new value imports, counted at three depths:
+models.ts and application-agent-stream-runtime-source.ts use getAgentTeamAddressBasename, the address owner's
+own function for a member's name, instead of reading addresses themselves. No new reciprocal folder pair.

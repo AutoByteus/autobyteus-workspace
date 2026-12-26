@@ -6,7 +6,7 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | `architecture_reviewer` / design-review-report.md / ARCH-REV-002 | `N/A` (AR-006, AR-007 noted to fix in passing; AR-008 from ARCH-REV-003) | `Initial Baseline` | `SR-005`, `SR-006`, `ARCH-REV-002`, `ARCH-REV-003` | TBD |
+| IR-001 | `architecture_reviewer` / design-review-report.md / ARCH-REV-002 | `N/A` (AR-006, AR-007 noted to fix in passing; AR-008 from ARCH-REV-003) | `Initial Baseline` | `SR-005`, `SR-006`, `ARCH-REV-002`, `ARCH-REV-003` | Implemented with `origin/personal` merged; ready for code review |
 
 ## Revision Entries
 
@@ -16,7 +16,7 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 - Triggering finding IDs: `N/A` for the baseline. AR-006 (two Dependency Rules rows) is fixed here. AR-007 (wording of UC-010) belongs to the Solution Designer and is resolved upstream. AR-008 (the second pass of DS-004 must not undo a Stop) is fixed here
 - Classification: `Initial Baseline`
 - Prior authoritative result: `N/A`
-- Current authoritative result: TBD
+- Current authoritative result: implemented as designed, `origin/personal` (`5712e96675`) merged, implementation checks passing; ready for code review
 - Related solution revision IDs: `SR-005`, `SR-006`
 - Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
 - Related code-review revision IDs: `N/A`
@@ -32,12 +32,17 @@ The current code and `implementation-handoff.md` are authoritative. This record 
   5. A returned application's open conversations at rest are ended and brought back on the new version (DS-004): all are ended before the first is brought back, so no old run holds a moved skill's folder (UC-014), and one the user stopped in between stays stopped (AR-008).
   6. Docs and glossary.
   - Beyond the sequence: both hosts add the team-change notice source to application runs, so REQ-004's "the remaining agents are told" holds.
+- Base merge before the first handoff (asked for by `solution_designer`; the design did not change):
+  - `MEMBERS` moved to where autobyteus-97 put the lifecycle report: `ObservedRunLifecycle.members()`, called by `team-run-lifecycle-observer.ts` before `attached()` and on each membership event
+  - Added proof that a second `ATTACHED` keeps the binding's members and former members, and that a member removed while it works leaves the reporter's running set when its own turn ends
+  - `member-team-context-builder.ts`: the ticket's fresh read and the base's per-call team tool names together
+  - Design case renumbered 80 → 84; two of the base's own test files (a helper and a lifecycle test) updated for the reporter's root and event types
 - Changed files or areas:
   - Server source: `agent-collaboration/execution/backends`, `agent-execution/services`, `agent-team-execution/{local,membership,services}`, `application-agent-streaming`, `application-orchestration/{domain,services}`, `application-packages`, `application-platform/{runtime,execution}`, `compositions`, `standalone-application-host`, `runtime-management/domain`
   - Web: `components/applications/ApplicationInstallDialog.vue`, `localization/messages/{en,zh-CN}/applicationsPage.ts`
   - Tests: server unit, integration and built-server e2e; web component spec; listing probe (P08)
   - Docs: `GLOSSARY.md`, `docs/custom-application-development.md`, eight server docs, the design spec's Dependency Rules (AR-006) and two sentences on the second pass (AR-008)
 - Deviations from the design (details in the handoff): a refused package replacement discards its staged folder; the window's new sentence is its own paragraph; a quiet run whose end is not accepted and whose Stop then throws is observed again; application runs get the team-change notice
-- Local validation and result: TBD (the handoff's Checks Run)
-- Next recipient or routing: from `get_handoff_rules` for Medium / High
+- Local validation and result: Pass, IMP-01 to IMP-12 (the handoff's Checks Run); implementation commit `36ceaaeef3`, merge commit `305b61e3f5`
+- Next recipient or routing: `/code_reviewer` (Medium / High)
 - Remaining limitations or risks: see the handoff's Known Risks and Downstream Coverage Hints

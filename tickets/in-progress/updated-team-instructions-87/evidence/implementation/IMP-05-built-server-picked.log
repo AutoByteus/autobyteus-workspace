@@ -1,0 +1,28 @@
+Check: IMP-05
+Command: vitest run <23 built-server files of the picked groups>; 3 files again after their old expectations were updated
+Commit: the tree committed as 36ceaaeef3
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- e2e-picked-1.log
+ FAIL  tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-11 Update keeps data, value and secret; Remove 
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker
+ FAIL  tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after
+--- e2e-picked-1.log
+ Test Files  3 failed | 19 passed | 1 skipped (23)
+      Tests  4 failed | 115 passed | 12 skipped (131)
+--- e2e-picked-rerun.log
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with shared provider keys > API-26 shared provider keys leave application secrets writable and removable locally
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with a locked vault > API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives 
+Error: TEST_SERVER_START_TIMEOUT
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > secrets of gone applications (autobyteus-39 AC-010…AC-012) > API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package remov
+Error: TEST_SERVER_START_TIMEOUT
+--- e2e-picked-rerun.log
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 27 passed (30)
+
+The 3 failures of the rerun are server start timeouts under machine load in API-26, API-28 and API-29;
+all three passed in e2e-picked-1, and the whole file is run again after the merge (IMP-10).
