@@ -86,7 +86,13 @@ export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntime
   };
 
   let count = 0;
-  const newFolder = () => { const folder = path.join(fake.root, "workspace-" + ++count); fs.mkdirSync(folder); return folder; };
+  /** The next free number: a client opened after a restart of the node finds the folders of the one before it. */
+  const newFolder = () => {
+    let folder: string;
+    do { folder = path.join(fake.root, "workspace-" + ++count); } while (fs.existsSync(folder));
+    fs.mkdirSync(folder);
+    return folder;
+  };
   const newDefinition = async (name: string) => (await client.post(
     "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
     { input: { name: name + " " + count, role: "assistant", instructions: "Help.", description: "Test", toolNames: [] } })).data.createAgentDefinition.id as string;

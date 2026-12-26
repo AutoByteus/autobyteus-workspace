@@ -165,3 +165,52 @@ it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent 
     await org.stop();
   }
 }, 120_000);
+
+it("an Org's Agent and its Team's Agent that stopped at the usage limit of the account that was left continue, once", async () => {
+  const [codex] = runtimes;
+  const { cli, kind, model, turns } = codex!;
+  const action = node.actionsFor(kind);
+  const added = await node.login(kind);
+  const org = await openOrg(kind, model);
+  const notices = () => records(turns).filter((turn) => JSON.stringify(turn.text).includes("[Platform notice — account change]"));
+  const before = notices().length;
+  /** The program's turn for this message fails at the usage limit: it is released once for each. */
+  const atLimit = async (address: string) => {
+    states.set("release-limit", "");
+    org.send(address, "limit at " + address);
+    await until(() => records(turns).some((turn) => JSON.stringify(turn.text).includes("limit at " + address)), address + " is in its turn", 20_000);
+    states.set("release-limit", "complete");
+    await until(() => org.statusOf(address) === "error", address + " fails at the limit", 20_000);
+  };
+  try {
+    states.set(cli + "-turn", "holdLimit");
+    await atLimit("/direct");
+    await atLimit("/crew/worker");
+    states.set(cli + "-turn", "complete");
+    states.set("release-limit", "");
+    expect(notices()).toHaveLength(before);
+
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    await until(() => notices().length >= before + 2, "both continue", 30_000);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const continued = notices().slice(before);
+    expect(continued.map((turn) => turn.account)).toEqual([added, added]);
+    for (const address of ["/direct", "/crew/worker"]) {
+      const own = continued.filter((turn) => JSON.stringify(turn.text).includes(`/${org.idOf(address)}/work_journal/`));
+      expect(own, address + " continues once").toHaveLength(1);
+      expect(JSON.stringify(own[0]!.text)).toContain("runtime hand-over");
+      expect(JSON.stringify(own[0]!.text)).toContain("Your previous turn did not finish");
+    }
+    await until(() => org.statusOf("/direct") === "idle" && org.statusOf("/crew/worker") === "idle", "both go on", 20_000);
+    expect(org.liveAgents().sort()).toEqual([org.idOf("/direct"), org.idOf("/crew/worker")].sort()); // nobody else is woken
+    expect((await action("use", "default")).code).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(notices()).toHaveLength(before + 2); // each failure was continued once
+    expect((await action("remove", added)).code).toBeNull();
+  } finally {
+    states.set("release-limit", "");
+    states.set(cli + "-turn", "complete");
+    org.socket.terminate();
+    await org.stop();
+  }
+}, 120_000);

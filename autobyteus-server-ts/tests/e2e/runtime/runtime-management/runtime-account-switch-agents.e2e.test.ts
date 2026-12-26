@@ -274,6 +274,64 @@ describe("agents at a Switch", () => {
         await limited.stop(); await stoppedByPerson.stop(); await t.stop();
       }
     }), 90_000);
+
+  it("the account switched to is at its limit too: no second try; the next Switch continues the agent once more", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const agent = await singleAgent();
+      const before = noticeCount();
+      const failures = () => agent.frames.filter((f) => f.type === "TURN_FAILED").length;
+      const releaseAtLimit = async (seen: number) => {
+        states.set("release-limit", "complete");
+        await until(() => failures() > seen, "the turn fails at the limit", 15_000);
+      };
+      try {
+        states.set("release-limit", ""); states.set("codex-turn", "holdLimit");
+        agent.send("limit on both"); await until(() => turnsWith("limit on both").length === 1, "in its turn", 15_000);
+        await releaseAtLimit(0);
+
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [first] = await noticesSince(before, 1);
+        expect(first!.account).toBe(id);
+        await releaseAtLimit(1); // the continued turn meets this account's limit
+        await pause(1_500);
+        expect(noticeCount()).toBe(before + 1); // it is not tried again and again
+
+        states.set("release-limit", ""); states.set("codex-turn", "complete");
+        expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [second] = await noticesSince(before + 1, 1);
+        expect(second!.account).toBe("default");
+        expect(textOf(second!)).toContain(HANDOVER);
+        await until(() => agent.status() === "idle", "it goes on");
+        await pause(600);
+        expect(noticeCount()).toBe(before + 2);
+      } finally {
+        states.set("release-limit", "");
+        agent.socket.terminate(); await agent.stop();
+      }
+    }), 90_000);
+
+  it("a continued agent whose program cannot start stays stopped, is not tried again, and goes on at the next message", () =>
+    withSecondAccount("inProgress", async (id, action) => {
+      const agent = await singleAgent();
+      const before = noticeCount();
+      try {
+        agent.send("works before a bad start"); await arrivedOnce("works before a bad start", "default", false);
+        states.set("codex-turn", "complete"); states.set("codex-start", "fail");
+        const startsBefore = starts().length;
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        await until(() => starts().length > startsBefore, "the platform tries to continue it", 15_000);
+        await pause(2_000);
+        expect(starts().length, "tried once").toBe(startsBefore + 1);
+        expect(noticeCount()).toBe(before); // no turn was started
+        expect(agent.isLive()).toBe(false);
+        expect(agent.status()).toBe("offline");
+
+        states.set("codex-start", "");
+        agent.send("after the bad start"); await arrivedOnce("after the bad start", id, true);
+        await until(() => agent.status() === "idle", "idle");
+        expect(noticeCount()).toBe(before);
+      } finally { states.set("codex-start", ""); agent.socket.terminate(); await agent.stop(); }
+    }), 60_000);
 });
 
 describe("a start that a Switch overtakes", () => {
@@ -537,12 +595,16 @@ const definition = async (name: string, toolNames: string[]) => (await node.clie
     instructions: "Help.", description: "Test", toolNames,
     defaultLaunchConfig: { runtimeKind: CODEX, llmModelIdentifier: "gpt-5.6-luna", llmConfig: null } } })).data.createAgentDefinition.id as string;
 
+/** The one definition the delegators delegate to: a second one of the same name would make its address ambiguous. */
+let delegatedWorker: Promise<string> | null = null;
+
 /** An agent with `delegate_task`, and what it does when it delegates: the call its program makes on the node's tool server. */
 const delegator = async () => {
-  await definition("Delegated worker", []);
+  const tasks = new Map<string, string>();
+  await (delegatedWorker ??= definition("Delegated worker", []));
   const workspaceRootPath = node.newFolder();
   const made = await node.client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
-    agentDefinitionId: await definition("Planner", ["delegate_task"]), workspaceRootPath, runtimeKind: CODEX,
+    agentDefinitionId: await definition("Planner", ["delegate_task", "update_task"]), workspaceRootPath, runtimeKind: CODEX,
     llmModelIdentifier: "gpt-5.6-luna", autoExecuteTools: true } });
   const runId = made.data.createAgentRun.runId as string;
   expect(runId, made.data.createAgentRun.message).toBeTruthy();
@@ -560,7 +622,14 @@ const delegator = async () => {
         arguments: { recipient_address: "/delegated_worker", description } }));
       const delegated = reply.match(/target_agent_run_id\\*"\s*:\s*\\*"([^"\\]+)/)?.[1];
       expect(delegated, reply).toBeTruthy();
+      const taskId = reply.match(/task_id\\*"\s*:\s*\\*"([^"\\]+)/)?.[1];
+      if (taskId) tasks.set(delegated!, taskId);
       return delegated!;
+    },
+    /** The delegator gives up the Task of this delegated run. */
+    cancelTaskOf: async (run: string) => {
+      const reply = JSON.stringify(await client.callTool({ name: "update_task", arguments: { task_id: tasks.get(run), status: "CANCELLED" } }));
+      expect(reply, reply).toContain("CANCELLED");
     },
     stop: async () => {
       await client.close();
@@ -611,4 +680,38 @@ describe("delegated runs", () => {
         appConfigProvider.config.set(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, grace ?? "");
       }
     }), 150_000);
+
+  it("an idle delegator is not woken, only its working delegated run is; a run whose Task was cancelled is not continued", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const agent = await delegator();
+      try {
+        agent.send("delegator plans"); await arrivedOnce("delegator plans", "default", false);
+        await agent.connect();
+
+        states.set("release-limit", ""); states.set("codex-turn", "holdLimit");
+        const givenUp = await agent.delegate("hopeless work");
+        await until(() => turnsWith("hopeless work").length === 1, "the run to give up is in its turn", 15_000);
+        states.set("codex-turn", "inProgress");
+        states.set("release-limit", "complete");
+        await until(() => AgentRunManager.getInstance().getActiveRun(givenUp)?.getStatusSnapshot().status === "error", "it fails at the limit", 15_000);
+        await agent.cancelTaskOf(givenUp);
+        const working = await agent.delegate("steady work");
+        await until(() => turnsWith("steady work").length === 1, "the other delegated run is in its turn", 15_000);
+        await until(() => agent.status() === "idle", "the delegator waits, idle");
+
+        states.set("codex-turn", "complete");
+        const before = noticeCount();
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [continued] = await noticesSince(before, 1);
+        await pause(1_500);
+        expect(noticeCount()).toBe(before + 1);
+        expect(continued!.account).toBe(id);
+        expect(textOf(continued!)).toContain(`/${working}/work_journal/`);
+        expect(activeRuns()).not.toContain(givenUp);
+      } finally {
+        states.set("release-limit", ""); states.set("codex-turn", "complete");
+        agent.socket.terminate();
+        await agent.stop();
+      }
+    }), 120_000);
 });
