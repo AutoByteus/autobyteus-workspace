@@ -4,7 +4,7 @@ import type { RunningAgents } from "../agent-collaboration/running/running-agent
 import type { CollaborationRootResolver } from "../compositions/collaboration-root-resolver.js";
 import type { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
 import { createConcurrencyLimiter } from "./concurrency-limiter.js";
-import type { RootHistoryState } from "./restart-resumer.js";
+import type { RootHistoryState } from "./root-wake-rule.js";
 import { readRunningRunRecord } from "./running-run-record.js";
 
 /** At most this many runs are brought back at once (QR-002, as restart resume). */
