@@ -1,0 +1,80 @@
+import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { readExtensionDescription } from "../../../src/extensions/domain/extension-description.js";
+import { createDeclaredAgentToolSnapshot } from "../../../src/declared-agent-tools/declared-agent-tool.js";
+import { ServerPartHost } from "../../../src/extensions/server-parts/server-part-host.js";
+import { ExtensionToolGateway } from "../../../src/extensions/agent-kits/extension-tool-gateway.js";
+import { COMPUTER_TOOL_MANIFESTS, computerToolError } from "../../../src/agent-tools/computers/computer-tool-manifest.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../../../src/agent-execution/backends/autobyteus/declared-agent-tool-native-schema.js";
+import { bindProcessComputerManager } from "../../../src/computers/computer-process-binding.js";
+import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
+import { harness } from "../computers/computer-manager-harness.js";
+
+const PACKAGE = path.resolve("../tickets/in-progress/autobyteus-961-computer-engine-agent-kit/contract-prototype");
+let root = ""; beforeAll(() => { root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "proto-961-"))); });
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
+const description = readExtensionDescription(JSON.parse(fs.readFileSync(path.join(PACKAGE, "extension.json"), "utf8")));
+
+/** What the adapter behind `ctx.computers` does with an error: a refusal passes, any other gets COMPUTER_TOOL_FAILED. */
+const coded = async (answer: Promise<unknown>) => answer.catch((error: Error) => {
+  throw error instanceof ComputerRefusal ? error : Object.assign(new Error(error.message, { cause: error }), { code: "COMPUTER_TOOL_FAILED" });
+});
+
+const setup = async () => {
+  const h = harness(root); const run = (runId: string) => ({ kind: "run" as const, runId });
+  const host = new ServerPartHost({ platform: "darwin-arm64", log: () => undefined, computers: () => ({
+    create: (id: string, input: never) => coded(h.manager.create(run(id), input)), runIn: (id: string, s: never, a: never, t: never) => coded(h.manager.runIn(run(id), s, a, t)),
+    stop: (id: string, s: never) => coded(h.manager.stopIn(run(id), s)), destroy: (id: string, c: string) => coded(h.manager.destroy(run(id), c)), list: (id: string) => coded(h.manager.listUsable(run(id))),
+  }) as never });
+  const part = await host.load("computer-engine", PACKAGE, path.join(root, "ext"), description, path.join(root, "vm"));
+  const gateway = new ExtensionToolGateway({
+    kits: { tool: (_id, name) => { const t = description.agentTools.find((x) => x.name === name); return t ? createDeclaredAgentToolSnapshot(t) : null; } },
+    calls: { callAgentTool: (_id, name, input) => part.callAgentTool(name, input) }, isApplicationRun: (id) => id === "run-application", agentNameOf: async () => "A" });
+  const call = (toolName: string, args: Record<string, unknown>, runId = "run-evaluator") => gateway.invoke({ extensionId: "computer-engine", toolName, runId, arguments: args });
+  return { h, call };
+};
+const norm = (v: unknown) => JSON.parse(JSON.stringify(v).replace(/cmp_[0-9a-z]+/g, "cmp_X").replace(/data-\d+/g, "data-N"));
+
+it("declares the texts and parameters the platform's tools have", () => {
+  const texts = description.agentTools.map((t) => [t.name, t.description.replace("in the Computers tab", "in Studio's Computers tab")]);
+  expect(texts).toEqual(COMPUTER_TOOL_MANIFESTS.map((m) => [m.name, m.description]));
+  description.agentTools.forEach((t, i) => {
+    const projected = new DeclaredAgentToolNativeSchemaProjector().project(t.inputSchema).toJsonSchemaDict();
+    expect(projected).toEqual(COMPUTER_TOOL_MANIFESTS[i]!.parameterSchema.toJsonSchemaDict());
+  });
+});
+
+it("answers every flow and refusal as the platform's tools do", async () => {
+  const flows: Array<[string, Record<string, unknown>, string?]> = [
+    ["create_computer", {}], ["create_computer", { name: "Books" }], ["list_computers", {}], ["run_in_computer", { computerName: "Books", argv: ["ls"] }],
+    ["run_in_computer", { computerName: "Books", argv: "[\"ls\",\"-la\"]", timeoutSeconds: 5 }], ["stop_computer", { computerName: "Books" }],
+    ["stop_computer", {}], ["stop_computer", { computerId: "a", computerName: "b" }], ["destroy_computer", { computerId: "cmp_none" }], ["destroy_computer", { computerId: " " }],
+    ["create_computer", { name: "Books" }], ["create_computer", { name: "X", autobyteus: { agentPackages: ["/p"] } }], ["create_computer", { nope: 1 }],
+    ["create_computer", { sharedFolders: [{ name: "not-listed" }] }], ["create_computer", { sharedFolders: "[{\"name\":\"autobyteus-shared\"}]" }],
+    ["create_computer", { autobyteus: { agentPackages: [] } }], ["run_in_computer", { computerId: "x", argv: [] }],
+    ["create_computer", { name: "Mine" }, "run-application"], ["run_in_computer", { computerName: "Books", argv: ["ls"] }, "run-application"],
+    ["create_computer", {}, "run-application"], ["list_computers", {}, "run-application"],
+  ];
+  const now = await setup(); const before = await setup(); bindProcessComputerManager(before.h.manager);
+  const table: string[] = [];
+  for (const [name, args, runId = "run-evaluator"] of flows) {
+    const a = await now.call(name, args, runId).then((r) => ({ isError: r.isError === true, value: r.structuredContent, text: JSON.parse((r.content[0] as { text: string }).text) }));
+    const m = COMPUTER_TOOL_MANIFESTS.find((x) => x.name === name)!;
+    const b = await m.execute(args, runId).then((value) => ({ isError: false, value }), (e) => ({ isError: true, value: computerToolError(e) }));
+    const same = JSON.stringify(norm({ isError: a.isError, value: a.value })) === JSON.stringify(norm(b)) && JSON.stringify(a.text) === JSON.stringify(a.value);
+    table.push(`${same ? "same" : "DIFF"} ${name} ${JSON.stringify(args)} ${runId} -> ${a.isError ? (a.value as { error: { code: string } }).error.code : "ok"}${same ? "" : `\n   now ${JSON.stringify(a.value)}\n   was ${JSON.stringify(b.value)}`}`);
+  }
+  expect(table.filter((line) => line.startsWith("same"))).toHaveLength(flows.length);
+  // An error that is no refusal: the disk is full while the computer is recorded.
+  const full = () => Promise.reject(Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" }));
+  now.h.manager.create = full as never; before.h.manager.create = full as never;
+  const failedNow = (await now.call("create_computer", {})).structuredContent;
+  const failedBefore = await COMPUTER_TOOL_MANIFESTS[0]!.execute({}, "run-evaluator").catch(computerToolError);
+  console.log("disk full:", JSON.stringify(failedNow));
+  expect(failedNow).toEqual(failedBefore);
+  bindProcessComputerManager(null);
+  console.log(table.join("\n"));
+  for (const [name, args] of [["run_in_computer", { computerId: "x", argv: "ls" }], ["run_in_computer", { computerId: "x", argv: ["ls"], timeoutSeconds: 601 }], ["destroy_computer", {}],
+    ["create_computer", { name: null }], ["create_computer", { autobyteus: null }]] as const)
+    console.log(name, JSON.stringify(args), "->", await now.call(name, args).catch((e: Error) => e.message));
+});
