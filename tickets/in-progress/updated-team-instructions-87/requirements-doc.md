@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: updated-team-instructions-87
 - Request / ticket: autobyteus-87 (Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
 - Approved by and reference: User, in the Solution Designer's conversation, 2026-12-26: DEC-002 ("when you install a new version, you basically just stop the application") and DEC-001 ("our platform support like the team structure already changed [...] it will automatically use the new handoff [...] And I think this applies to the agent teams for applications as well"; "I want to make it as simple"). The rest by the Solution Designer within the direction, user informed
-- Exact approved requirements baseline: SR-003, with DEC-006 and DEC-007 of SR-005 (Solution Designer, within the direction, user informed 2026-12-26)
+- Exact approved requirements baseline: SR-003, with DEC-006 and DEC-007 of SR-005 and UC-014 of SR-006 (Solution Designer, within the direction, user informed 2026-12-26)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -54,10 +54,11 @@
 | UC-007 | User | He edits a team or agent and writes in a conversation of it that is **still open** | The conversation keeps the text it was started with until it is stopped and continued | — | Passing through | So today (E1 `openRunAfterEdit`) | Same as current (DEC-003) | Supported Normal Scenario: the editors |
 | UC-008 | System | The updated team or agent **cannot be used**: the team is gone from the new version, its file cannot be read, or a new lead cannot be started | The conversation goes on as it was where it can; otherwise the message is answered with the reason | The existing texts | Passing through | Own teams: keep members, warning (`TEAM_RUN_DEFINITION_NOT_FOLLOWED`) | Same as current, now for applications too | Supported Explicit Edge Scenario: `agent_team_execution.md`, Membership Follows The Definition |
 | UC-009 | User | An **older version** is installed again | The same as an update: the older text and members count; a member that returns has its history | — | Changed | As UC-001 to UC-005 | As UC-001 to UC-005 | Supported Normal Scenario: installing any version over another |
-| UC-010 | User | The application was **not running** when it is replaced | It is not stopped, not marked stopped and not started; its open conversations stay open. One at rest goes on with the new version (DEC-006) | — | Passing through | So today (autobyteus-732), with the old texts | As the steps say | Supported Normal Scenario |
+| UC-010 | User | The application was **not running** when it is replaced | It is not stopped, not marked stopped and not started; its open conversations stay open. One at rest goes on with the new version (DEC-006) | — | Changed | So today (autobyteus-732), but with the old texts | As the steps say | Supported Normal Scenario |
 | UC-011 | System | Installing the new version **fails** and the old one is put back | The application stays stopped, with the old version; he enters it and goes on | The install's error; an agent that could not be stopped: the install fails with that reason and nothing is replaced. A folder's Reload has no old version to put back: the application is unavailable with the reason, as today (DEC-007) | Changed | The old version goes on running | As the steps say | Supported Explicit Edge Scenario: rollback in the package transition |
 | UC-012 | User | Another application is running while one is replaced | The other one runs on | — | Passing through | So today | Same as current | Supported Normal Scenario |
 | UC-013 | User | An existing conversation on **Grok Build or Antigravity** goes on after an update | It keeps the instructions it began with; its members are updated | — | Passing through | These two programs take the instructions only when a conversation begins | Same as current; follow-up FU-001 | Supported Normal Scenario; `prompt_engineering.md`, `agy-agent-run-backend-factory.ts` |
+| UC-014 | User | The new version **renamed or removed an agent, or moved a skill** to another folder | The new version's agents start, in a new conversation and in an earlier one whose agent still exists | A conversation whose agent is gone cannot be continued: the existing reason is shown. It continues when a version with that agent is installed again | Changed | Agents of the old version run on and hold the workspace's skill folders; the new agent cannot start ("Workspace skill path collision") and the chat stays unavailable | As the steps say | Supported Normal Scenario: reported from a real update of an application, 2026-12-26 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -70,7 +71,7 @@
 
 ### In Scope
 
-UC-001 to UC-006, UC-009 and UC-011.
+UC-001 to UC-006, UC-009, UC-010, UC-011 and UC-014.
 
 ### Out Of Scope
 
@@ -86,7 +87,7 @@ UC-001 to UC-006, UC-009 and UC-011.
 
 ### Preserved Behavior Boundary
 
-UC-007, UC-008, UC-010, UC-012, UC-013. A run copied from one configured place in an Org keeps its members, as today.
+UC-007, UC-008, UC-012, UC-013. A run copied from one configured place in an Org keeps its members, as today.
 
 ### Prerequisites
 
@@ -104,7 +105,7 @@ None.
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | An agent that starts, in a new or a continued conversation, or again after it was stopped inside an open team, gets the team's and its own instructions as they are at that moment. No restart of AutoByteus is ever needed for this. | UC-001, UC-002, UC-006, UC-009 | Must | "if the agent will restart, why don't we read the new team instruction?" | Agent instructions do this today (R2, R3) | The user |
-| REQ-002 | Installing over a running application first stops it exactly as Stop does: its program, its agents and its teams. It then stays stopped until the user enters it. A replaced application that was not running is not marked stopped. | UC-003, UC-004, UC-010, UC-012 | Must | The user's decision | Stop exists (autobyteus-732) | DEC-002 |
+| REQ-002 | Installing over a running application first stops it exactly as Stop does: its program, its agents and its teams. It then stays stopped until the user enters it. A replaced application that was not running is not marked stopped. | UC-003, UC-004, UC-010, UC-012, UC-014 | Must | The user's decision | Stop exists (autobyteus-732) | DEC-002 |
 | REQ-003 | Where the install asks before replacing, it says that the application and its agents stop and that he starts it again by entering it, when the application is running. | UC-004 | Must | Work under way is cut off | The question exists ("Replace {{name}}?") | DEC-002, wording Solution Designer |
 | REQ-004 | An existing conversation of an application's team follows the updated team: new members can be reached by its agents and by the application, removed ones leave, changed handoff rules count, and the remaining agents are told, all as in a team of the user's own today. | UC-005, UC-009 | Must | Without it a conversation cannot use a member the update dropped, or the new one | Own teams do this today | DEC-001 |
 | REQ-005 | The application sees the conversation's current members in its binding, under the same binding and team run. | UC-005 | Must | It writes to members by address | — | DEC-001 |
@@ -118,7 +119,7 @@ None.
 | AC ID | REQ | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001 | UC-001, UC-002, UC-009 | Application stopped, replaced by a newer version, entered; one conversation reopened, one started | Both: new team text and new agent text; the reopened one has its earlier messages | Installing the older version again gives the older texts | Built server, recorded endpoint |
-| AC-002 | REQ-002 | UC-003, UC-010 | Replaced while running, with an open team conversation and a single agent's | The application and its runs are stopped, and it stays stopped; after Enter both conversations are continued with the new texts and their history. An application that was not running is not stopped by the install; its open conversation, a single agent's and a team's, is then continued with the new texts | — | Built server, recorded endpoint |
+| AC-002 | REQ-002 | UC-003, UC-010, UC-014 | Replaced while running, with an open team conversation and a single agent's | The application and its runs are stopped, and it stays stopped; after Enter both conversations are continued with the new texts and their history. An application that was not running is not stopped by the install; its open conversation, a single agent's and a team's, is then continued with the new texts. In both cases, when the new version keeps a skill of the same name in another folder, two open conversations that use it both go on, and with a renamed agent a new conversation starts | — | Built server, recorded endpoint |
 | AC-003 | REQ-002, REQ-003 | UC-004, UC-012 | Replaced while an agent's turn is held open; another application runs | The turn is stopped, no old agent process is left, the conversation continues after Enter; the other application is untouched. The question names the stop, in English and Chinese, only when the application runs | — | Built server; component test |
 | AC-004 | REQ-004, REQ-005 | UC-005, UC-009 | The new version drops one member, adds one, changes a rule; the conversation goes on, running and after Stop and Enter | The application can write to the new member and it answers; a page connected to the whole team shows the new member's answers; the dropped one is refused with the existing reason; the binding lists the current members; the lead is told | The dropped member's return brings its history | Built server |
 | AC-005 | REQ-001 | UC-006, UC-007 | A team's and an agent's instructions are edited in the running server | New texts in a new run and in the stopped and continued run; also for a team member stopped alone inside its open team | The open run keeps its text until then | Built server, recorded endpoint |
@@ -167,7 +168,7 @@ None.
 | Requirement | Use Cases | Acceptance Criteria |
 | --- | --- | --- |
 | REQ-001 | UC-001, 002, 006, 009 | AC-001, AC-005 |
-| REQ-002 | UC-003, 004, 010, 012 | AC-002, AC-003 |
+| REQ-002 | UC-003, 004, 010, 012, 014 | AC-002, AC-003 |
 | REQ-003 | UC-004 | AC-003 |
 | REQ-004, REQ-005 | UC-005, 009 | AC-004 |
 | REQ-006 | UC-011 | AC-006 |

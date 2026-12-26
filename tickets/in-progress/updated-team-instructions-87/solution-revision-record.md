@@ -7,6 +7,7 @@
 | SR-003 | Requirements | The user's answer on members, 2026-12-26 | N/A | Ready for Approval | Approved | UC-005, REQ-004, REQ-005 | Requirements approved |
 | SR-004 | Design | SR-003 approved | N/A | Approved, no design | Design Ready | UC-001 to UC-013 | Architecture Design Complete, Medium / High |
 | SR-005 | Mixed | ARCH-REV-001 (Fail, Design Impact) | AR-001 to AR-005 | Design Ready | Design Ready | UC-005, 010, 011; REQ-006; AC-002, AC-004; DEC-006, DEC-007 | Architecture Design Complete, Medium / High |
+| SR-006 | Mixed | Finding of another ticket, by the Project Task Manager; ARCH-REV-002 | AR-007 | Design Ready | Design Ready | UC-010, UC-014; AC-002 | Architecture Design Complete, Medium / High |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -61,3 +62,14 @@
 - Classification: unchanged, Medium / High
 - Next action: architecture review, round 2
 - Review result: Pass, ARCH-REV-002 (commit `87a6c4e131`); the reviewer sent the package to implementation. Open, Low: AR-006 (two imports for the Dependency Rules table, added by implementation); AR-007 (UC-010 is "Changed", not "Passing through", since DEC-006: to correct with the next requirements edit)
+
+### SR-006 — The old version's agents release the skill folders before the new ones start
+
+- Phase and classification: Mixed, Refinement
+- Trigger: reported from another application's update: agents of a replaced version hold the workspace's skill folders, so a renamed agent cannot start. It passes the reality check (a real update; one cause) and belongs here (UC-003, REQ-002)
+- Already covered: a running application, by the Stop before the replacement
+- Changed: DS-004 ends all open conversations at rest first and brings them back afterwards, no longer one by one. UC-014 added, AC-002 extended
+- Not taken: ending only the runs of agents the new version no longer has. A skill can also move while its agent stays
+- AR-007: UC-010 is "Changed". AR-006: rows added by implementation
+- Intended behavior changed: No, within the direction. Classification: unchanged, Medium / High
+- Next action: architecture review of this delta; then implementation adapts `takeUpOpenConversationsAgain` and adds the tests
