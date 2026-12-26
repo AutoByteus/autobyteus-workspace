@@ -9,6 +9,7 @@
 | CRR-003 | `api-e2e-test-review-report.md` | Test-code review, API-REV-001 | Pass | Fail | CR-951-03 |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Pass | CR-951-03 |
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review, API-REV-002 | Pass | Not Applicable | None |
+| CRR-006 | `api-e2e-test-review-report.md` | Test-code review, API-REV-003 | Not Applicable | Pass | None |
 
 ## Revision Entries
 
@@ -141,3 +142,28 @@ None open.
 - Material score or classification changes: None
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: release placeholders; the contract number read again right before the merge; no real phone, no iPhone on a VPN, no connection from outside
+
+### CRR-006 — Test-code review after round 3: the extension's failed release job
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: test-code review after API/E2E, round 3, with the failure's origin confirmed
+- Review scope: autobyteus-extensions `dbd64c6a..d2067fe`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-50 to API-53
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Not Applicable` (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: a durable test changed. A test downloaded while `setTimeout` was faked, which ends the test file on Node 22.24; it now installs first, and the file refuses the old order on every version. The origin is test code
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: older tests (FU-007, FU-008) can fail the release job by chance; the Publish step has not run
