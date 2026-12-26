@@ -11,15 +11,15 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 - Design Spec Reviewed As Context: `T/design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `ui-ux-spec.md` of `phone-vpn-path-951` (design repository), `T/design-review-report.md`, `T/implementation-handoff.md`
 - Relevant Solution Revision IDs: SR-007
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `T/code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation ready for source review (IR-001)
-- Prior Review Round Reviewed: None
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-002
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `E` `59f9159..a2e9622` changes `ui/page.js`, `ui/phone.js` and the test file only, all inside CR-951-01 and CR-951-02; no interface, data shape or other program changed (`W` product code and `P` are as in round 1). The results of round 1 (CRR-001) stay valid for everything else
+- Trigger: both findings of CRR-001 fixed (IR-002)
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - API/E2E, delivery and failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -32,9 +32,9 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `P` `316b242..00d00b5`; `E` `3fead52..59f9159`; `W` `5d49ccd301..f257b76360` without `tickets/`
+- Changed implementation and behavior reviewed: `P` `316b242..00d00b5`; `E` `3fead52..a2e9622` (round 2: `59f9159..a2e9622`); `W` `5d49ccd301..f257b76360` without `tickets/`
 - Files / areas reviewed: every changed source file of the program, the extension (server part, page, texts), the node, the web app, the Android and the iPhone app with its share extension; the changed documents; the changed tests against their criteria
-- Explicit exclusions: `tickets/`; code not on a changed path. Recorded checks IMP-01 to IMP-10 were not run again (the code they exercise did not change after them)
+- Explicit exclusions: `tickets/`; code not on a changed path. Recorded checks IMP-01 to IMP-11 were not run again (the code they exercise did not change after them; IMP-02 was rerun on `a2e9622` by the implementer)
 
 ## Use Cases And Behavior Basis
 
@@ -51,7 +51,7 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | UC-002 | Confirmed | `GET phones` → `vpnPhoneStep` → sentence and one button; the link opens the panel through `ExtensionPageFrame.takeOpen`, once | |
 | UC-003 | Confirmed | Both apps: `WireGuardCode.matches` first in `NodeConnectionFlow.connect` → `VpnGuide.afterWireGuardCode`; iPhone share sheet: `keepsText` false, nothing stored or shown | |
 | UC-004 | Confirmed | `ConnectionWay` + on the VPN or not → `CantReachReason.unanswered`; offer first; Tailscale named for Tailscale addresses only | |
-| UC-005 | Confirmed, with one bug | Amber box and "How to open it" in the panel; the port saved there makes a new code. The form does not open while the page reports another problem: CR-951-01 | |
+| UC-005 | Confirmed | Amber box and "How to open it" in the panel; `changePhonePort` opens the form there whatever the page reports; `savePort` → `newPhone` makes the new code | |
 | UC-006 | Confirmed | `renew` → `newPhone(id)` in the row; `old` until the new code is used (`CodeUntil`), then `back`, or `on` with Next when never paired | |
 | UC-007 | Confirmed | `freeNameLocked`; `dropPhonesLocked` and `dropEndedPhonesLocked`, after the handshakes are noted; `Unused()` keeps every phone that connected once | |
 | UC-008 | Confirmed | `elsewhere` step; `phones` is `[]` on a joined computer | |
@@ -67,18 +67,20 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CG-1 | "Change the port" in a phone's panel closes the panel and opens nothing while the page reports a problem | SC-1 | The owner, while his domain provider is not answering or after his home address changed. One condition; after that he presses only what the page offers him | `changePort` takes the in-panel way only without any problem; else `openForm('', 'port', 'port')` closes the phone's panel, and the port form is drawn only in the blue note, which is hidden in these states | `T/evidence/CRR-001-probes.txt` 1 | `Promote` | This ticket | CR-951-01 |
-| CG-2 | A test's last steps assert nothing | Engineering contract: tests prove what they say (`TESTING.md`) | N/A | The comment names a case (the phone removed while its new code is open) that the test neither sets up nor checks | `E tests/private-network-autobyteus.test.mjs:579-581` | `Promote` | This ticket | CR-951-02 |
+| CG-1 (round 1) | "Change the port" in a phone's panel closes the panel and opens nothing while the page reports a problem | SC-1 | The owner, while his domain provider is not answering or after his home address changed. One condition; after that he presses only what the page offers him | `changePort` takes the in-panel way only without any problem; else `openForm('', 'port', 'port')` closes the phone's panel, and the port form is drawn only in the blue note, which is hidden in these states | `T/evidence/CRR-001-probes.txt` 1 | `Promote` | This ticket | CR-951-01, resolved |
+| CG-2 | A test's last steps assert nothing | Engineering contract: tests prove what they say (`TESTING.md`) | N/A | The comment names a case (the phone removed while its new code is open) that the test neither sets up nor checks | `E tests/private-network-autobyteus.test.mjs:579-581` | `Promote` | This ticket | CR-951-02, resolved |
 | CG-3 | A finished "is back on your VPN" panel hides the two Add buttons when the phone is removed in another window | UC-006 | Needs a second window on the same settings page, and the finished panel left open in the first | The panel has no row to stand in; a reload brings the buttons back | Same probe harness | `Reject` | | Too unlikely for a rule of its own |
 | CG-4 | "Phone is connected to …" may keep the old name "Phone" | UC-001 | Needs the page's question to fall into the few milliseconds between pairing and naming | A wrong name in a sentence until Close; the list is right after 2 s | Read in `private-network-phones.ts` `paired`, `followPhone` | `Reject` | | A timing coincidence |
+| CG-6 | On another network the open panel offers no port change | UC-005, REQ-006 | The owner takes his laptop away while a phone's code is open | A save there would make that network the computer's home and pin the address (`P server/address.go`, `setPublic`); the page adds no phone from there. The box at the top says why, the instructions stay | Read in `P`; page test "a problem that comes up…" | `Reject` | | The right answer: offering it would do harm |
+| CG-7 | While the domain provider refuses the password, a saved port makes no new code | UC-005, REQ-006 | The owner changed the password at his provider and now wants another port | `SetAddress` sends the update first and refuses the whole save (`DOMAIN_REFUSED`), as in 0.1.0. The sentence stands under the form, the code stays valid, and the box at the top offers "Enter password" | Read in `P server/address.go:108-111`; page test with `domainRefused` | `Reject` | | He is told the reason and has the way on beside it |
 | CG-5 | The extension's checksums are placeholders | Release contract | N/A | Install refuses instead of taking an unchecked program | `server/index.mjs` `programSource`; test "the package's own pins" | `Reject` (as a finding) | | Known and safe; a release step, see Residual Risks |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | `Fail` | CR-951-01; all other paths traced above hold, refusals and failing steps included | CR-951-01 |
-| Matches approved supplemental artifacts | 1 | `Fail` | Texts of UIS-001 to UIS-007, D-7, D-9 and D-10 compared in both languages: equal. "Change the port, in place": CR-951-01 | CR-951-01 |
+| Runtime correctness of each use case's changed path | 1 | `Pass` | All paths traced above hold, refusals and failing steps included; CR-951-01 resolved | |
+| Matches approved supplemental artifacts | 1 | `Pass` | Texts of UIS-001 to UIS-007, D-7, D-9 and D-10 compared in both languages: equal. "Change the port, in place" holds, picture IMP-11 | |
 | Data contract followed | 2 | `Pass` | K1 `state.go`; K2 `Phone`, `PhoneState`; K3 `PrivateNetworkContext`, `phoneOf`; K4 `followPhone`; K5 `PhoneSetupPhones`. `node` on the page's answer is between the page and its own server part | |
 | Persisted-data decision followed | 2 | `Pass` | `codeUntil,omitempty`; a 0.1.0 file is read as it is; `namePhonesApart` at open; no migration | |
 | Reusable owned structures | 2 | `Pass` | `types/vpnPhones.ts`, `ConnectionWay` in each app | |
@@ -100,13 +102,13 @@ Names: `W` the AutoByteus worktree, `E` the extensions worktree, `P` the VPN pro
 | Layout | 7 | `Pass` | | |
 | Naming | 8 | `Pass` | GLOSSARY "Added phone" follows the change | |
 | Patch-on-patch control | 9 | `Pass` | Clean replacement | |
-| Test scenarios and assertions | 11 | `Fail` | CR-951-02; the "Change the port" test uses the state without a problem only | CR-951-02 |
+| Test scenarios and assertions | 11 | `Pass` | The port change in the panel is tested under every value of `problem` that shows it, `portInUse` and `anotherNetwork` coming up with the panel open included; the removed phone is set up and asserted | |
 | Test fixtures and structure | 11 | `Pass` | One page harness, extended | |
 | No stale tests | 11 | `Pass` | `add` and POST cases replaced | |
 | Test plan: changed tests outside the picked groups | 11 | `Pass` | None | |
 | Test plan: folder and name of new tests | 11 | `Pass` | `ExtensionPageFrame.spec.ts` (`extensions`), `vpnPhoneStep.spec.ts` (`phone`), the apps' new tests | |
 | Test plan: catalog | 11 | `Pass` | IMP-10: 3778 files in 67 groups, OK | |
-| API/E2E readiness | 11 | `Pass` | After CR-951-01; the probes in `T/probes/` can be used again | |
+| API/E2E readiness | 11 | `Pass` | The probes in `T/probes/` can be used again | |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -115,7 +117,7 @@ Files over 220 changed lines, or near 500:
 | Source File | Before | After | `>500` | `>220` Delta | SoC / Ownership | Placement | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `E server/index.mjs` | 481 | 498 | `Pass` | `Pass` (40) | One self-contained module, by contract | Good | None | The next addition needs a second file |
-| `E ui/page.js` | 411 | 459 | `Pass` | `Pass` (119) | Panel split out | Good | None | None |
+| `E ui/page.js` | 411 | 461 | `Pass` | `Pass` | Panel split out | Good | None | None |
 | `E ui/phone.js` | new | 92 | `Pass` | `Pass` | One panel | Good | None | None |
 | `W MainActivity.kt` | 449 | 494 | `Pass` | `Pass` (92) | Screens only; decisions are in `VpnGuide` and `ConnectionAdvice` | Good | None | The next screen needs a split |
 | `W AppShellCoordinator.swift` | 263 | 353 | `Pass` | `Pass` (149) | The scanner's rule has its design-given home here | Good | None | None |
@@ -153,7 +155,7 @@ New or reclassified: None.
 
 ## The Implementer's Questions
 
-1. His choices under "Important Assumptions": all six are accepted. (1) follows the design and UIS-006. (2) an iPhone app can open no WireGuard. (3) the field stays between the page and its own server part. (4) follows REQ-006. (5) is accepted but for CR-951-01. (6) is the behavior of 0.1.0.
+1. His choices under "Important Assumptions": all six are accepted. (1) follows the design and UIS-006. (2) an iPhone app can open no WireGuard. (3) the field stays between the page and its own server part. (4) follows REQ-006. (5) is accepted, now with the two limits of IR-002 (CG-6, CG-7). (6) is the behavior of 0.1.0.
 2. Release placeholders: safe, an install refuses. The pin test accepts them only while no full set is there.
 3. Sizes: inside the limit; see the audit.
 
@@ -161,7 +163,7 @@ New or reclassified: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-951-01 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -171,27 +173,18 @@ New or reclassified: None.
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
 | 10 | `Cleanup Completeness` | 10 | |
-| 11 | `Tests And API/E2E Readiness` | 9.5 | CR-951-02 |
+| 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.7 / 10. Pass bar 9.2 in every category: not met in category 1.
+Overall: 10 / 10, no open finding. Pass bar 9.2 in every category: met. Categories 1 and 11 rose because CR-951-01 and CR-951-02 are resolved in the current code.
 
 ## Findings
 
-### CR-951-01 — "Change the port" in a phone's panel closes the panel and shows nothing while the page reports a problem
+No open finding.
 
-- Severity and category: `High`, category 1
-- Protects: UC-005, REQ-006, UIS-001 ("Change the port, in place"); candidate CG-1, scenario SC-1
-- Problem: `E private-network-autobyteus/ui/page.js:449` opens the form in the panel only when `view.problem` is empty. With `addressChanged`, `domainRefused` or `domainUnreachable` the press goes on to line 451, `openForm('', 'port', 'port')`. That closes the phone's panel, and the port form it asks for is drawn only in the blue note and in the "port in use" box, neither of which is shown in these states. The owner loses the code he was scanning and sees no form. In these three states the page still offers Add a phone and New code, and the amber box still offers Change the port. Shown with the project's own page harness (`T/evidence/CRR-001-probes.txt`)
-- Required action: in every state in which a phone's panel offers "Change the port", the press opens the form in that panel, and saving makes the new code. Keep the "port in use" box's own button as it is. Look at `anotherNetwork` too: a panel that was open when that problem came up has the same button. Add a page test for a state with a problem. One condition in one function; no design change
-- Classification and owner: `Local Fix`, implementation
+### Prior findings, resolved in round 2
 
-### CR-951-02 — a test ends with steps that check nothing
-
-- Severity and category: `Low`, category 11
-- Protects: a test proves what it says; candidate CG-2
-- Problem: `E tests/private-network-autobyteus.test.mjs:579-581` says "Removed while its new code stands in its row", then presses Close and Add a phone and ends. The case is not set up and nothing is asserted, so the rule it names (`ui/phone.js:56`) has no test
-- Required action: test that case, or remove the three lines
-- Classification and owner: `Local Fix`, implementation
+- **CR-951-01** (High, category 1), "Change the port" in a phone's panel closed the panel and showed nothing while the page reported a problem: **Resolved**. The panel's link has its own id and action (`E ui/page.js`, `changePhonePort`), without a condition on the page's problem; `portSteps` gets the id from its caller, so the note and the "port in use" box keep `changePort`. The form cannot stand twice on the page: `openForm` closes a phone's panel and `newPhone` closes every other
+- **CR-951-02** (Low, category 11), a test ended with steps that check nothing: **Resolved**. The phone is removed under its open new code; the case asserts that the panel is gone and both Add buttons are back, and fails without the rule (IMP-11)
 
 ## Follow-ups
 
@@ -199,11 +192,11 @@ Overall: 9.7 / 10. Pass bar 9.2 in every category: not met in category 1.
 
 ## Classification
 
-`Local Fix`, both findings.
+N/A (`Pass`)
 
 ## Recommended Recipient
 
-- `/implementation_engineer`
+- `/api_e2e_engineer`
 
 ## Residual Risks
 
@@ -212,11 +205,11 @@ Overall: 9.7 / 10. Pass bar 9.2 in every category: not met in category 1.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.7 / 10; category 1 is 7 (CR-951-01), category 11 is 9.5 (CR-951-02)
+- Score: 10 / 10, every category 10
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: one bounded bug on the extension's page; the design, the other programs and both phone apps have no finding
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: both findings of round 1 are resolved; nothing else changed
