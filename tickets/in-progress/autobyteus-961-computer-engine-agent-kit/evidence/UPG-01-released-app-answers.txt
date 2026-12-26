@@ -1,0 +1,53 @@
+autobyteus-961 UPG-01: released AutoByteus v1.5.20 (signed, notarized release asset), own data folder and scratch HOME,
+released Computer Engine 1.0.0 installed from the public catalog. Model gpt-5.5, native runtime. Paths below are scratch paths.
+Agent 'Old Names Tester' names create_computer, run_in_computer, stop_computer, destroy_computer, list_computers in toolNames (no extension tick).
+
+== Old Names Tester ==
+
+USER: Call create_computer with exactly these arguments: {"name":"Research","sharedFolders":[{"name":"team-docs"}]}
+  create_computer {"name": "Research", "sharedFolders": [{"name": "team-docs"}]}
+    -> {"computerId":"cmp_a7ac7fcc73","name":"Research","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_a7ac7fcc73/workspace","sharedFolders":[{"name":"team-docs","pathInComputer":"/home/autobyteus/shared/team-docs","access":"read"}]}
+
+USER: Call run_in_computer with exactly these arguments: {"computerName":"Research","argv":["bash","-lc","echo kept-961 > /home/vncuser/note-961.txt && cat /home/vncuser/note-961.txt && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+  run_in_computer {"computerName": "Research", "argv": ["bash", "-lc", "echo kept-961 > /home/vncuser/note-961.txt && cat /home/vncuser/note-961.txt && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"kept-961\nshared-961\n","truncated":false}
+
+USER: Call list_computers.
+  list_computers {}
+    -> {"computers":[{"computerId":"cmp_a7ac7fcc73","name":"Research","kind":"plain","state":"running","temporary":false,"folders":["team-docs"]}]}
+
+USER: Call create_computer with exactly these arguments: {}
+  create_computer {}
+    -> {"computerId":"cmp_51d6959a38","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_51d6959a38/workspace"}
+
+USER: Call run_in_computer on the computer you just created (use its computerId) with argv ["bash","-lc","echo hello-961"]. Then call destroy_computer with its computerId.
+  run_in_computer {"computerId": "cmp_51d6959a38", "argv": ["bash", "-lc", "echo hello-961"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"hello-961\n","truncated":false}
+  destroy_computer {"computerId": "cmp_51d6959a38"}
+    -> {"removed":true,"foldersKept":true}
+
+USER: Make these three calls, one after another, even though they may be refused: run_in_computer {"computerName":"Nope","argv":["true"]}; create_computer {"name":"Research"}; create_computer {"sharedFolders":[{"name":"invoices"}]}
+  run_in_computer {"computerName": "Nope", "argv": ["true"]}
+    -> Error executing tool 'run_in_computer' (ID: call_xb6v9PhD1rfRW1Ue5RaCMUfC): Error: {"error":{"code":"COMPUTER_NOT_FOUND","message":"There is no computer Nope on this node (list_computers lists the ones you may use; a temporary computer unused for 30 minutes is removed)."}}
+
+USER: Make these two calls, one after another, even though they may be refused: create_computer {"name":"Research"}; create_computer {"sharedFolders":[{"name":"invoices"}]}
+  create_computer {"name": "Research"}
+    -> Error executing tool 'create_computer' (ID: call_hzkw7giYI2qy7quABQbrIDeo): Error: {"error":{"code":"COMPUTER_NAME_TAKEN","message":"A computer named Research already exists: use that one, or choose another name."}}
+  create_computer {"sharedFolders": [{"name": "invoices"}]}
+    -> Error executing tool 'create_computer' (ID: call_TqDbrA0mMgj3ifurumEc3HHT): Error: {"error":{"code":"COMPUTER_SHARED_FOLDER_NOT_LISTED","message":"No shared folder is named 'invoices'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders."}}
+
+USER: Call stop_computer with exactly these arguments: {"computerName":"Research"} and then list_computers.
+  stop_computer {"computerName": "Research"}
+    -> {"computerId":"cmp_a7ac7fcc73","name":"Research","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]}
+  list_computers {}
+    -> {"computers":[{"computerId":"cmp_a7ac7fcc73","name":"Research","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]}]}
+
+== Agent Package Creator (definition from autobyteus-agents 650d4a4: toolNames + extensionIds) ==
+
+USER: Do not evaluate anything now. Just check your computer tools: create a temporary computer with create_computer {}, run argv ["bash","-lc","echo apc-961"] in it with run_in_computer (use its computerId), then destroy it with destroy_computer. Say each answer.
+  create_computer {}
+    -> {"computerId":"cmp_9918f2f519","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_9918f2f519/workspace"}
+  run_in_computer {"computerId": "cmp_9918f2f519", "argv": ["bash", "-lc", "echo apc-961"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"apc-961\n","truncated":false}
+  destroy_computer {"computerId": "cmp_9918f2f519"}
+    -> {"removed":true,"foldersKept":true}

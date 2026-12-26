@@ -1,0 +1,42 @@
+autobyteus-961 UPG-04 (AC-007 Mac, UC-007): same data folder as UPG-01..03. 'Update to 2.0.0' pressed in Settings -> Extensions while Research was running
+(confirm dialog: UPG-04-update-confirm.png). About 6 s later: Computer Engine 2.0.0 On, 'Gives agents: 5 tools and 1 skill. Used by: Agent Package Creator, Computer Desk Agent'
+(UPG-04-engine-200-on.png). Research then started from the Computers tab, and the test portal opened in its browser shows 'Signed in as tester-961' (UPG-04-after-both-updates-login.png;
+login server saw the cookie: 2026-12-26T13:01:01Z GET / signedIn=true).
+
+== Computer record, released app (before) against after both updates ==
+  computerId: same
+  owner: same
+  image: same
+  workspaceFolder: same
+  applied: same
+  createdAt: same
+  shared-folders.json: same
+
+== Agent Package Creator, new run after the update (tools and skill by its tick; AC-012 new version) ==
+USER: Do not evaluate anything now. Call run_in_computer with exactly these arguments: {"computerName":"Research","argv":["bash","-lc","cat /home/vncuser/note-961.txt; cat /home/autobyteus/shared/team-docs/readme.txt"]}. Then say the output, and then say which skills and which computer tools you have.
+  run_in_computer {"computerName": "Research", "argv": ["bash", "-lc", "cat /home/vncuser/note-961.txt; cat /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"kept-961\nshared-961\n","truncated":false}
+SAID:
+Output:
+```text
+kept-961
+shared-961
+```
+
+Skills I have:
+- agent-package-quality-check
+- agent-package-creation
+- agent-package-evaluation
+- autobyteus-computers
+
+Computer tools I have:
+- create_computer
+- run_in_computer
+- stop_computer
+- destroy_computer
+- list_computers
+
+System instructions of that run list the skill autobyteus-computers from
+  <data>/server-data/extensions/computer-engine/package/skills/autobyteus-computers/SKILL.md
+Observation (not a failure): each turn's resolve still logs "Skill 'autobyteus-computers' defined in agent definition 'Agent Package Creator' could not be resolved. Recording an
+unresolved binding" although the extension then supplies that skill (skill-service.ts drops the unresolved name).

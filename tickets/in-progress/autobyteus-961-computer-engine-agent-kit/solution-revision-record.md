@@ -11,6 +11,7 @@
 | SR-005 | Design | ARCH-REV-002 (Fail, Design Impact) | AR-004, AR-005 | Ready | Ready | UC-004, UC-011; AC-014; DS-002 | Both resolved; `Large`, `High` |
 | SR-006 | Requirements and design | The user, 2026-12-26 | AR-005 | Approved; Ready | Approved; Ready | UC-011, REQ-010, AC-014 withdrawn; DEC-008 | The user ticks the operator himself; `Large`, `High` |
 | SR-007 | Design | Implementation Engineer's question, 2026-12-26 | N/A | Ready | Ready | UC-002; REQ-002; AC-003 | The native adapter hands a JSON answer to the model once |
+| SR-008 | Evidence decision | API/E2E's request, 2026-12-26 | N/A | Approved; Ready | Approved; Ready | AC-007, R-01; DEC-009 | The Linux half runs on a node the Project Task Manager arranges |
 
 ## Revision Entries
 
@@ -71,3 +72,10 @@
 - Trigger: the Implementation Engineer: `ExtensionAgentTool` gives the model the whole answer object, so its JSON twice
 - Decision: his option (b). It also applies to other extensions' answers of this form, such as Desktop Control's; they lose only the repeat
 - One file, its contract unchanged: no new architecture review; the code review covers it. `Large`, `High` as before
+
+### SR-008 — The Linux half of AC-007
+
+- Classification: Evidence Decision (DEC-009); requirements and design unchanged
+- Trigger: the API/E2E engineer has no Linux x86_64 with KVM
+- Decision: Solution Designer; the direction is the Task's own ("For a check on Linux, tell the Project Task Manager")
+- Request: `linux-check-request.md`; sent to the Project Task Manager on 2026-12-26

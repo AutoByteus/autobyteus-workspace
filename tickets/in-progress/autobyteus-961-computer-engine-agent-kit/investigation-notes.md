@@ -7,7 +7,7 @@
 - Branch: `codex/autobyteus-961-computer-engine-agent-kit`; base and finalization target `origin/personal` at `a7fef927d4`
 - Other repositories read, nothing changed: autobyteus-extensions `origin/main` `ae4dba9`; autobyteus-skills and autobyteus-agents `origin/main`. Implementation makes its own worktrees there
 - Bootstrap: created 2026-12-26; `pnpm install --frozen-lockfile --offline` ran in the worktree; no blocker
-- Current solution revision: `SR-007`
+- Current solution revision: `SR-008`
 - Authorities read, 2026-12-26: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; the workspace's `DESIGN.md`; `data_migration_guideline.md` sections 1 to 3; parts of `TESTING.md` and `RELEASE.md`
 
 ## Request
