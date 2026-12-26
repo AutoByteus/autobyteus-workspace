@@ -1,6 +1,6 @@
 # Handoff: Architecture Design Complete (autobyteus-784, parts B, C, D)
 
-- Package: `autobyteus-784-test-fixes`, current revision SR-002
+- Package: `autobyteus-784-test-fixes`, current revision SR-003 (answers architecture review round 1, ARCH-REV-001)
 - Classification: `Architecture Design Complete`, `task_size=Medium`, `architectural_risk=High`
 - Route: `/architecture_reviewer` (rule for High risk)
 - Requested by: `/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`; Task autobyteus-784 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
@@ -19,6 +19,7 @@ Fix the test, not the product, unless the product is at fault. Don't weaken a te
 
 ## What Needs Review Most
 
+Round 2: Part B's table row 2, DS-004 with its tests, the shell helper's table and its report, the U03 rows. From round 1:
 `design-spec.md`, Part B: the table "Life of a published run" and the walks of UC-001 to UC-003. It is the only High-risk part. The rest is one web component and test code.
 
 ## Constraints
@@ -37,7 +38,7 @@ Fix the test, not the product, unless the product is at fault. Don't weaken a te
 
 ## Approval
 
-Requirements approved by the Solution Designer within the Task's direction at SR-001, user informed.
+Requirements approved by the Solution Designer within the Task's direction at SR-001, and the corrected table "Changed Assertions" with AC-003 at SR-003; user informed.
 
 ## Open Risks
 
@@ -46,4 +47,4 @@ Requirements approved by the Solution Designer within the Task's direction at SR
 
 ## Next Expected Action
 
-Architecture review. On a pass, implementation; the implementation engineer is on part A first, and part A keeps its priority.
+Architecture review, round 2: AR-001 to AR-006 and what they touch (`solution-revision-record.md`, SR-003). On a pass, implementation; the implementation engineer is on part A first, and part A keeps its priority.

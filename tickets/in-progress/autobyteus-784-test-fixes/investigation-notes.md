@@ -10,7 +10,7 @@
 - Base: `origin/personal` at `86f6cdb73d` (with autobyteus-959). The runs below were done at `402992cdf6`; between the two, only `mobile-accounts-902-cases.mjs` and `account-failure-cases.mjs` changed among the files named here.
 - Finalization target: `origin/personal`
 - Bootstrap result: done, no blocker
-- Current solution revision: `SR-001`
+- Current solution revision: `SR-003`
 - Authorities read: `references/requirements-engineering.md`, `finding-the-cause.md`, `ticket-scope.md`, `reality-check.md` (2026-12-26); `TESTING.md` (Rules, Browser probes); `DESIGN.md`
 
 ## Initial Request And Clarifications
@@ -58,12 +58,12 @@ Each named probe was run alone, on a clean checkout, with a temporary home and a
 | `composer/composer-mention-discoverability` | B03 | An accepted send waits in `state.pendingMessages` until the run takes it (autobyteus-688). The fixture reports only `conversation.messages` | Read in code; proven by the autobyteus-100 team (B01 to B04 pass) |
 | `conversation-view/system-instruction-activity` | SI-001A, then SI-001B | Since autobyteus-435 REQ-014 the text is shown whole, with no scrolling inside. The `pre` is therefore no longer a tab stop; its unit test says so too | Read in code, test and requirement |
 | `collaboration/task-agent-sibling-sidebar` | closing check | Its own run data lacks `application` | Failure text |
-| `workspaces/workspaces-sidebar-dock` | BR-001 | Unanswered `GetRunTree`, `CollaborationParticipantMessages`, and app-wide requests | Failure text |
-| `codex-runtime/codex-command-failure-detail` | closing check | Three app-wide sockets and three queries unanswered | Failure text |
+| `workspaces/workspaces-sidebar-dock` | BR-001 | Unanswered `GetRunTree`, `CollaborationParticipantMessages`, the pictures of definitions and the person's profile (its own rows), and what the shell asks | Failure text |
+| `codex-runtime/codex-command-failure-detail` | closing check | The shell's three sockets and three of its lists unanswered (its page shows the navigation) | Failure text |
 | `teams/agent-team-detail` | B01 | 404 for `/ws/update-notifications` and `/rest/voice-input` | Failure text; proven by the autobyteus-965 team |
-| `conversation-view/notice-row-presentation` | closing check | `/rest/voice-input` and `GetExtensions` unanswered | Request log |
+| `conversation-view/notice-row-presentation` | closing check | `/rest/voice-input` unanswered (2 requests) | Request log |
 | `conversation-view/interrupt-result-presentation` | closing check | `/rest/voice-input` unanswered (10 requests) | Request log |
-| `run-settings/fresh-run-auto-approval` | closing check | `GetFileShares` unanswered | Failure text |
+| `run-settings/fresh-run-auto-approval` | closing check | `GetFileShares` unanswered: a question of the composer's workspace menu, so the probe's own | Failure text |
 | `run-settings/existing-run-model-config` | — | Passes. Repaired on personal by `cc554df6cd` and `06cf2e1d45`; 863 FU-002 (a stopped run may change its runtime) is settled there too | Run |
 | `user-files/diagram-zoom-viewer` | BR-008; BR-002 when warm | Two races in the probe, D-1 | Proven for BR-008; traced for BR-002 |
 | `composer/chat-composer-menus-open-upward` | U03; U01 on another machine | P-2 for U03, D-2 for U01 | Measured |
@@ -73,13 +73,22 @@ Each named probe was run alone, on a clean checkout, with a temporary home and a
 
 ### The same gap elsewhere
 
-The autobyteus-965 team asked to look for the same gap in other fixture probes. Three more fail from it: `orgs/agent-org-draft-retention` (404s), `run-history/run-expand-motion` REM-08 (`agentDefinitions`, `agentTeamDefinitions` missing) and `teams/team-group-icon` (a refused request). Ten others pass (`runs.txt`, labels `o-*`).
+The autobyteus-965 team asked to look for the same gap in other fixture probes. Three more fail from it or from an unanswered question of their own rows: `orgs/agent-org-draft-retention` (404s), `run-history/run-expand-motion` REM-08 (`agentDefinitions`, `agentTeamDefinitions` missing) and `teams/team-group-icon` (a refused request). Ten others pass (`runs.txt`, labels `o-*`).
 
 `user-files/search-pdf-preview` fails for a one-line reason of its own: it writes `data/.env` before it creates `data`. With the folder created, both cases pass.
 
 `computers-panel` and `runtime-error-transport` need arguments that only a server suite provides. They are not broken.
 
-Why it keeps coming back: the app shell asks the node for things on every page (updates, extensions, dictation, definitions), and every probe answers them in its own copy. Each new question of the shell breaks a different set of probes.
+Why it keeps coming back: the window asks its node for things on every page, and every probe answers them in its own copy. Each new question of the window breaks a different set of probes.
+
+### What the shell asks
+
+Measured on an empty page (`evidence/probes/app-shell-requests.mjs`, `.txt`), in a browser window:
+
+- **Every page, also one without the app's layout:** `GET /rest/health`, `GET /rest/voice-input`, the sockets `/ws/agent-package-definitions` and `/ws/update-notifications`. No query. Only when the updates socket says "connected" does the window ask for `GetUpdateNotifications` and `GetUpdateAutomationSettings`; a socket that is accepted and stays silent leads to neither.
+- **Pages with the navigation, in addition:** `GetAgentDefinitions`, `GetAgentTeamDefinitions`, `GetAgentOrgDefinitions`, `GetAllWorkspaces`, `ListWorkspaceRunHistory`, `ListCollaborationRootHistory`, and the socket `/ws/applications/running`.
+
+`GetExtensions`, `GetFileShares`, `GetPersonProfile`, the queries for definitions' pictures and `/ws/run-status` are asked by single components (composer, workspace menu, message list, run rows). An earlier version of these notes called some of them app-wide; that was wrong.
 
 ### P-2. The model menu's last rows hang over the message box
 
@@ -141,7 +150,9 @@ Not affected.
 | `evidence/background-step/bsv-trace.txt` | Frames of both views at the base (P-1) | Evidence |
 | `evidence/background-step/prototype.patch` | Prototype of the fix | Evidence, not the design |
 | `evidence/probes/probe.sh`, `runs.txt` | How the probes were run, and each result | Evidence |
+| `evidence/probes/app-shell-requests.mjs`, `.txt` | What the shell asks on an empty page | Evidence |
 | `evidence/full-screen/check.mjs` | Full screen by browser (D-3) | Evidence |
+| `evidence/architecture-review/side-menu-hover.mjs` | The reviewer's check of the side menu's hover (AR-001) | Evidence |
 
 ## Unknowns And Risks
 

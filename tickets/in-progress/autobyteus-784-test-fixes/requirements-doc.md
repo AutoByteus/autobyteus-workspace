@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-003`
 - Package identifier: `autobyteus-784-test-fixes`
 - Request / ticket: Task autobyteus-784, parts B (was autobyteus-967), C and D (autobyteus-959 FU-008)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
-- Approved by and reference: Solution Designer within the direction (user informed); reference: SR-001 and the Solution Designer's message in its own conversation, 2026-12-26
-- Exact approved baseline: this document at SR-001
+- Approved by and reference: Solution Designer within the direction (user informed); reference: SR-001, SR-003 (the U03 row of "Changed Assertions") and the Solution Designer's messages in its own conversation, 2026-12-26
+- Exact approved baseline: this document at SR-003
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -76,7 +76,7 @@ As in the team's template: a blocking finding cites an ID of this document; new 
 | REQ-003 | In the model menu every runtime row can be reached inside the menu at every window size; opening a runtime's models works as before. | UC-004 | Must | P-2 | U03 |
 | REQ-004 | The named probes and tests pass on a clean checkout of `origin/personal`, without the user's data, account or environment. | UC-005 | Must | Task | Task |
 | REQ-005 | A probe still fails on a broken checked behavior, on an unexpected browser error and on a request it doesn't know. No list of tolerated errors gets longer for a cause named here. | UC-005 | Must | "Do not weaken a test" | Task |
-| REQ-006 | Answers to what the app shell asks on every page are kept in one place for the probes repaired here. | UC-005 | Must | The same gap has come back in at least five tickets | Notes, "The same gap elsewhere" |
+| REQ-006 | For the probes repaired here, the answers to what the app shell asks on every page are kept in one place. Questions of single components stay with their probe. | UC-005 | Must | The same gap has come back in at least five tickets | Notes, "The same gap elsewhere" |
 | REQ-007 | A probe that checks full screen uses the browser's own where the browser allows it, and otherwise a stand-in. Its result says which. | UC-005 | Must | D-3 | Task part C |
 | REQ-008 | A record says, for each changed assertion, what it checked before and what it checks now. | UC-005 | Must | Task | Task |
 
@@ -94,6 +94,8 @@ These are decided here; every other assertion stays as it is.
 | Header and links HL-13 | The newest released SDK sends no link request | The newest released SDK that sends none (found from its source, no fixed version) | D-4 |
 | Header and links, closing check | The browser reports the one blocked link exactly once | At least once, for that link only; nothing was opened | D-4 |
 | Composer menus U01 | Heading at 355 and 223 px | The group is centered in its area at all four sizes, not two; the other U01 checks stay | D-2 |
+| Composer menus U03, runtime list | Every runtime row lies inside the open menu | If the list doesn't scroll: the same. If it scrolls: the last row can be brought inside the menu with the wheel, and the last available one with the keyboard | A list that scrolls has rows out of sight (AR-002) |
+| Composer menus U03, side menu | Its `bottom` style is exactly −5 px, and its measured bottom edge is 5 px below its row's | The measured edge, as before; `top` still unset. The style's number depended on the side menu being inside the row | AR-002 |
 | Diagram BR-002, BR-008 | — | Same checks, after the viewer has settled and the focus is back | D-1 |
 | Extensions R3 | — | Same checks; the click waits until the settings frame stands still | D-5 |
 
@@ -103,7 +105,7 @@ These are decided here; every other assertion stays as it is.
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001 | UC-001 | BSV, unchanged | Passes 5 times in a row | At the base it fails | Scripted Antigravity, `RUN_AGY_FAILURE_E2E=1` |
 | AC-002 | REQ-001, REQ-002 | UC-001 to UC-003 | A run is read, claimed, listed or released while its stop is under way, and after the stop failed or ended | Read: not active, nothing released. Claim: refused as pending. Listed for a shutdown. After a failed stop: as before the stop. A runtime that died by itself: let go at the read | — | Unit tests of the registry and the run |
-| AC-003 | REQ-003 | UC-004 | U03 at its four window sizes with at least half of the runtimes unavailable | Passes: rows inside the menu, side menu open and usable, last row reachable by wheel and by keyboard | At the base it fails | Probe, component test |
+| AC-003 | REQ-003 | UC-004 | U03 at its four window sizes with at least half of the runtimes unavailable | Passes: rows inside the menu, side menu open and usable, last row reachable by wheel, last available one by keyboard; a pointer that crosses other rows on its way into the side menu keeps the runtime it opened | At the base it fails, except the pointer's way, which works today | Probe, component test |
 | AC-004 | REQ-004, REQ-006 | UC-005 | Every probe in scope, alone, on a clean checkout with a temporary home | Passes in 2 runs in a row, one of them warm | `chat-composer-menus-open-upward` U06 needs a Claude sign-in for tests; it is reported apart if none can be had | Runs |
 | AC-005 | REQ-005 | UC-005 | One planted fault for each changed assertion, and for each of: an unknown request, a console error | The probe fails and names it | — | Local, faults removed afterwards. An application whose text is cut off, a menu row outside, a missing area, and so on |
 | AC-006 | REQ-007 | UC-005 | Header-and-links and full-mode in Google Chrome and in a browser that allows full screen | Pass in both; the result says "stand-in" or "browser" | — | Runs |

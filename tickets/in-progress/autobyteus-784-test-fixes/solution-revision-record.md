@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-784, parts B, C, D | N/A | N/A | Approved | UC-001 to UC-005, REQ-001 to REQ-008, AC-001 to AC-008 | Baseline |
 | SR-002 | Design | Requirements approved | N/A | N/A | Ready | All | Design complete, `Medium` / `High` |
+| SR-003 | Design, one table of the requirements | ARCH-REV-001 (Fail, `Design Impact`) | AR-001 to AR-006 | Ready | Ready | UC-001, UC-004, UC-005, REQ-006, AC-003, "Changed Assertions" | All six accepted and resolved |
 
 ## Revision Entries
 
@@ -32,3 +33,22 @@
 - Handoff outcome: `Architecture Design Complete`, independent review first; `handoff.md`
 - Remaining gaps: U-1 and R-1 in the investigation notes, both accepted
 - Next action: architecture review
+
+### SR-003 — After architecture review round 1
+
+- Phase and classification: Design, Design Impact; one evidence-based correction of the requirements' table
+- Trigger: ARCH-REV-001, findings AR-001 to AR-006 (`design-review-report.md`)
+- Prior status: Ready. Current status: Ready
+- Reality check: all six accepted. AR-001 is what people do with a side menu every day; AR-002 to AR-005 are checks or answers that could not hold as written; AR-006 is readability.
+- Changes:
+  - AR-001: entering the side menu cancels a pending switch; DS-004 written; component test named
+  - AR-002: two U03 rows in "Changed Assertions"; AC-003 says how the last row is reached; the component test's change named
+  - AR-003: the helper, asked last, is the one that names an unknown request
+  - AR-004: what the shell asks was measured on an empty page; the design lists it with its answers. Several requests the notes called app-wide belong to single components; the notes are corrected
+  - AR-005: a run that is still active is never handed out for release
+  - AR-006: DS-002 and DS-003 say where they meet DS-001
+  - Two of the reviewer's suggestions taken: the comment on `isStale`, the attribute's name. The third is recorded as a tradeoff.
+- Intended behavior changed: `No`. The menu's hover is kept as it is today.
+- Approval impact: the "Changed Assertions" table and AC-003, approved again by the Solution Designer within the direction; user informed in the Solution Designer's conversation, 2026-12-26
+- Classification: unchanged, `Medium` / `High`
+- Next action: architecture review, round 2

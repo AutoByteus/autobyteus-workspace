@@ -1,0 +1,38 @@
+## sd784-shell
+9 GET /rest/health
+1 GET /rest/voice-input
+1 query GetAgentDefinitions
+1 query GetAgentOrgDefinitions
+1 query GetAgentTeamDefinitions
+1 query GetAllWorkspaces
+1 query GetUpdateAutomationSettings
+1 query GetUpdateNotifications
+2 query ListCollaborationRootHistory
+2 query ListWorkspaceRunHistory
+1 socket /ws/agent-package-definitions
+1 socket /ws/applications/running
+1 socket /ws/update-notifications
+[]
+## sd784-shell
+9 GET /rest/health
+1 GET /rest/voice-input
+1 query GetAgentDefinitions
+1 query GetAgentOrgDefinitions
+1 query GetAgentTeamDefinitions
+1 query GetAllWorkspaces
+1 query GetUpdateAutomationSettings
+1 query GetUpdateNotifications
+2 query ListCollaborationRootHistory
+2 query ListWorkspaceRunHistory
+1 socket /ws/agent-package-definitions
+1 socket /ws/applications/running
+1 socket /ws/update-notifications
+[]
+## sd784-shell-nolayout
+1 GET /rest/health
+1 GET /rest/voice-input
+1 query GetUpdateAutomationSettings
+1 query GetUpdateNotifications
+1 socket /ws/agent-package-definitions
+1 socket /ws/update-notifications
+[]
