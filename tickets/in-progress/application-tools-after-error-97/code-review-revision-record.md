@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / `IR-001` | N/A | `Fail`, 9.7 | CR-001 |
+| CRR-002 | `code-review-report.md` | Implementation Review / `IR-002` | `Fail`, 9.7 | `Pass`, 10 | CR-001 (resolved) |
 
 ## Revision Entries
 
@@ -27,3 +28,25 @@ None.
 - Material score or classification changes: initial; category 1 at 7, all others 10
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: a paused compaction of a native team member (candidate C-3), read and not run
+
+### CRR-002 — CR-001 resolved; paused compaction and internal-error turn are told
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2; scope: `Full Re-Audit` (the change reaches `autobyteus-ts` and every AutoByteus agent)
+- Triggering role and report: implementation engineer, `implementation-handoff.md`
+- Relevant revision IDs: `SR-004`, `SR-005`; `ARCH-REV-003`, `ARCH-REV-004`; `IR-002`; `API-REV-*` N/A; `DR-*` N/A
+- Prior authoritative result: `CRR-001`, `Fail`
+- Current authoritative result: `Pass`
+- What changed and why: the design now reads an error's three effects as three, tells a paused compaction once per pause, and lets the native runtime name the error that ends a turn as `terminal`. The code follows it.
+- Supported product scenario / material-premise basis changes: UC-009 and UC-010 approved upstream; `MP-003` confirmed
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open, High | `Resolved` | `team-run-lifecycle-observer.ts:47-49`; both senders tested through their real code, passing here and failing on the round 1 reporter (IMP-10) |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 from 7 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the paused compaction and the internal-error turn have not run on a real node
