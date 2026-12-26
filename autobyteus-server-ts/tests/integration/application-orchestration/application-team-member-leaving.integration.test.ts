@@ -113,7 +113,9 @@ const boundTeamAtWork = async () => {
     editTeam: async (members: Array<[string, string]>) => {
       current = definition(members);
       await new TeamDefinitionChangeListener({ liveRuns: () => manager.listActiveTeamRuns(), planner }).definitionsChanged();
-      await vi.waitFor(() => expect(binding.runtime).toMatchObject({ formerMemberRunIds: ["writer_9"] }));
+      await vi.waitFor(() => expect(binding.runtime).toMatchObject({
+        formerMembers: [{ memberAddress: "/writer", displayName: "writer", agentRunId: "writer_9" }],
+      }));
     },
     endTurn: async (agentRunId: string) => {
       runs.get(agentRunId)!.setStatus("idle");

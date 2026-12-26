@@ -23,7 +23,6 @@ describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
       subject: "TEAM_RUN" as const,
       teamRunId: "team-run-1",
       targetAgentRunId: "task-run-1",
-      producers: [{ agentRunId: "task-run-1", displayName: "Researcher" }],
     };
     await runtimeSource.whenSettled(target);
     runtimeSource.attach(target, (event) => captured.push(event));
@@ -79,7 +78,6 @@ describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
     const captured: any[] = [];
     runtimeSource.attach({
       subject: "TEAM_RUN" as const, teamRunId: "team-run-1", targetAgentRunId: null,
-      producers: [{ agentRunId: "writer-run", displayName: "writer" }],
     }, (event) => captured.push(event));
 
     listener({

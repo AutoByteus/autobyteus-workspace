@@ -128,7 +128,8 @@ describe("ApplicationRunOwnershipService", () => {
     const team = binding({ team: true });
     const { service } = harness({
       lookup: null,
-      storedBinding: { ...team, runtime: { ...team.runtime, formerMemberRunIds: ["removed-run-1"] } } as ApplicationAgentBindingRecord,
+      storedBinding: { ...team, runtime: { ...team.runtime, formerMembers: [
+        { memberAddress: "/checker", displayName: "checker", agentRunId: "removed-run-1" }] } } as ApplicationAgentBindingRecord,
     });
     const applicationBinding = { applicationId: "app-1", bindingId: "binding-1" };
 

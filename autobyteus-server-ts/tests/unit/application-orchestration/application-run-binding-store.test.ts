@@ -88,7 +88,7 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
     }
   });
 
-  it("keeps former members' runs in the record and only current members in the member rows (autobyteus-87)", async () => {
+  it("keeps former members in the record and only current members in the member rows (autobyteus-87)", async () => {
     const summaryOf = () => {
       const db = new DatabaseSync(databasePath, { readOnly: true });
       try {
@@ -101,20 +101,25 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
       } finally { db.close(); }
     };
     const team = buildTeamBinding();
+    const former = (agentRunId: string, memberAddress: `/${string}` = "/gone") =>
+      ({ memberAddress, displayName: memberAddress.slice(1), agentRunId });
+    const withFormer = (...formerMembers: ReturnType<typeof former>[]) =>
+      ({ ...team, runtime: { ...team.runtime, formerMembers } });
     // A record from before the field reads as it was, and an empty list is not written.
-    await store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: [] } });
-    expect(summaryOf().runtime).not.toHaveProperty("formerMemberRunIds");
+    await store.persistBinding(withFormer());
+    expect(summaryOf().runtime).not.toHaveProperty("formerMembers");
     await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(team);
 
-    const followed = { ...team, runtime: { ...team.runtime, formerMemberRunIds: ["agent-run-removed"] } };
+    // Former members' addresses need not be unique: the current member's, or one that left before.
+    const current = team.runtime.members[0]!.memberAddress;
+    const followed = withFormer(former("agent-run-removed", current), former("agent-run-removed-before", current));
     await store.persistBinding(followed);
     await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(followed);
     expect(summaryOf().rows).toEqual([{ agent_run_id: "agent-run-1" }]);
 
-    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: ["agent-run-1"] } }))
-      .rejects.toThrow("different Agent run IDs");
-    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMemberRunIds: "agent-run-removed" as never } }))
-      .rejects.toThrow("formerMemberRunIds must be a list");
+    await expect(store.persistBinding(withFormer(former("agent-run-1")))).rejects.toThrow("different Agent run IDs");
+    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMembers: "agent-run-removed" as never } }))
+      .rejects.toThrow("formerMembers must be a list");
   });
 
   it("writes only the current summary shape while retaining the private physical role constant", async () => {

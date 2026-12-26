@@ -58,8 +58,8 @@ export type ApplicationAgentBindingRecord = {
     definitionId: string;
     /** The run's current members; the run observer stores them as the team follows its definition. */
     members: ApplicationAgentTeamBindingMember[];
-    /** Runs of members the definition removed: still this binding's runs. Absent: none. Not in the public binding. */
-    formerMemberRunIds?: string[];
+    /** Members the definition removed, with the address each had: still this binding's runs. Absent: none. */
+    formerMembers?: ApplicationAgentTeamBindingMember[];
   };
   createdAt: string;
   updatedAt: string;
@@ -73,15 +73,21 @@ export const bindingRunIds = (record: ApplicationAgentBindingRecord): string[] =
   : [...new Set([
       record.runtime.teamRunId,
       ...record.runtime.members.map((member) => member.agentRunId),
-      ...(record.runtime.formerMemberRunIds ?? []),
+      ...(record.runtime.formerMembers ?? []).map((member) => member.agentRunId),
     ])];
 
-/** The stored entry of one current member of a Team binding; its name is the last part of its address. */
+/** The stored entry of one member of a Team binding, current or former; its name is the last part of its address. */
 export const bindingMember = (input: Readonly<{ memberAddress: string; agentRunId: string }>): ApplicationAgentTeamBindingMember => {
   const memberAddress = parseApplicationAgentMemberAddress(input.memberAddress);
   if (!memberAddress) throw new Error(`Application Team memberAddress '${input.memberAddress}' is invalid.`);
   return { memberAddress, displayName: getAgentTeamAddressBasename(memberAddress) ?? memberAddress, agentRunId: input.agentRunId };
 };
+
+const publicMember = (member: ApplicationAgentTeamBindingMember): ApplicationAgentTeamBindingMember => ({
+  memberAddress: member.memberAddress,
+  displayName: member.displayName,
+  agentRunId: member.agentRunId,
+});
 
 export const toPublicApplicationAgentBinding = (
   record: ApplicationAgentBindingRecord,
@@ -105,11 +111,10 @@ export const toPublicApplicationAgentBinding = (
           subject: "TEAM_RUN",
           teamRunId: record.runtime.teamRunId,
           definitionId: record.runtime.definitionId,
-          members: record.runtime.members.map((member) => ({
-            memberAddress: member.memberAddress,
-            displayName: member.displayName,
-            agentRunId: member.agentRunId,
-          })),
+          members: record.runtime.members.map(publicMember),
+          ...(record.runtime.formerMembers?.length
+            ? { formerMembers: record.runtime.formerMembers.map(publicMember) }
+            : {}),
         },
       };
 };

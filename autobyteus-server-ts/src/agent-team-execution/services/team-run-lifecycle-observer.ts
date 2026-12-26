@@ -92,8 +92,9 @@ export const observeRootTeamRunLifecycle = (
 
   const tellMembers = (): void => {
     const { members, formerMembers = [] } = root.getExecutionTreeSnapshot().rootTeam;
-    lifecycle.members(members.map((member) => ({ memberAddress: member.address, agentRunId: member.agentRunId })),
-      formerMembers.map((member) => member.agentRunId));
+    const observed = (member: { address: string; agentRunId: string }) =>
+      ({ memberAddress: member.address, agentRunId: member.agentRunId });
+    lifecycle.members(members.map(observed), formerMembers.map(observed));
   };
   // The members first: a binding is told ATTACHED with them already stored.
   tellMembers();

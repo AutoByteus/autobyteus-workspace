@@ -288,10 +288,10 @@ describe("TeamRunService current root lifecycle", () => {
     eventListener!({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP, payload: {} } as never);
 
     expect(observed).toEqual([
-      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMemberRunIds: [],
+      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMembers: [],
         members: [{ memberAddress: "/Coordinator", agentRunId: "run-1" }, { memberAddress: "/Reviewer", agentRunId: "run-2" }] }),
       expect.objectContaining({ phase: "ATTACHED", runId: "team-1" }),
-      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMemberRunIds: ["run-2"],
+      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMembers: [{ memberAddress: "/Reviewer", agentRunId: "run-2" }],
         members: [{ memberAddress: "/Coordinator", agentRunId: "run-1" }, { memberAddress: "/Editor", agentRunId: "run-3" }] }),
     ]);
     unsubscribe?.();

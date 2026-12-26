@@ -89,12 +89,13 @@ export class ApplicationRunBindingRecordCodec {
       throw new Error("Application run binding runtime subject or members are invalid.");
     }
     const members = runtime.members.map(member);
-    const former = runtime.formerMemberRunIds ?? [];
-    if (!Array.isArray(former)) throw new Error("Application Agent Team binding formerMemberRunIds must be a list.");
-    const formerMemberRunIds = former.map((runId) => string(runId, "Application Agent Team binding formerMemberRunIds entry"));
+    const former = runtime.formerMembers ?? [];
+    if (!Array.isArray(former)) throw new Error("Application Agent Team binding formerMembers must be a list.");
+    const formerMembers = former.map(member);
+    // A former member's address may have a new holder, or another former one: only current addresses are unique.
     const addresses = new Set(members.map((entry) => entry.memberAddress));
-    const runIds = new Set([...members.map((entry) => entry.agentRunId), ...formerMemberRunIds]);
-    if (addresses.size !== members.length || runIds.size !== members.length + formerMemberRunIds.length) {
+    const runIds = new Set([...members, ...formerMembers].map((entry) => entry.agentRunId));
+    if (addresses.size !== members.length || runIds.size !== members.length + formerMembers.length) {
       throw new Error("Application Agent Team binding members must have unique addresses, and members and former members different Agent run IDs.");
     }
     return Object.freeze({
@@ -104,7 +105,9 @@ export class ApplicationRunBindingRecordCodec {
         teamRunId: string(runtime.teamRunId, "Application Agent Team binding teamRunId"),
         definitionId: string(runtime.definitionId, "Application Agent Team binding definitionId"),
         members: Object.freeze(members) as ApplicationAgentTeamBindingMember[],
-        ...(formerMemberRunIds.length ? { formerMemberRunIds: Object.freeze(formerMemberRunIds) as string[] } : {}),
+        ...(formerMembers.length
+          ? { formerMembers: Object.freeze(formerMembers) as ApplicationAgentTeamBindingMember[] }
+          : {}),
       }),
     });
   }

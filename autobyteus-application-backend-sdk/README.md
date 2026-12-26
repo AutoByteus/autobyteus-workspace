@@ -152,6 +152,21 @@ const reviewerAddress = createApplicationAgentTeamMemberTargetAddress(
 
 The builders return fresh canonical `ApplicationAgentTargetAddress` values and validate only local binding/target structure. The root builder accepts either an Agent or Team binding. The team-member builder accepts an exact canonical rooted `memberAddress` that is present in the Team binding. The builders do not expose or accept physical run IDs and do not decide application activity, binding liveness, runtime availability, or authorization. Application Orchestration performs those authoritative checks and is the sole logical-to-physical translator whenever an address is connected, observed, or sent to.
 
+A Team binding follows the Team's definition. `members` lists the current members, and only they are targets.
+`formerMembers` lists those the definition removed, each with the address it had: a member that is removed or replaced
+while it works still finishes its turn, so a file it publishes or a computer it created can reach the application after
+it left. To find whose run that is, use `applicationMemberOfRun`, which looks in both lists and returns `null` for a
+single Agent's binding or an unknown run:
+
+```ts
+import { applicationMemberOfRun } from '@autobyteus/application-backend-sdk'
+
+const member = applicationMemberOfRun(teamBinding, artifact.runId)
+```
+
+`formerMembers` is absent when there are none, and on an older AutoByteus. A former member's address may have a new
+holder, so match on the run, not on the address.
+
 The shared address DTO remains directly constructible. Code that owns only a `bindingId` and immediately performs a one-shot send should not fetch a binding solely to use a builder:
 
 ```ts

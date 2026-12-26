@@ -19,11 +19,11 @@ const teamBinding = (status: ApplicationAgentBindingRecord["status"]): Applicati
 });
 
 const members = (
-  current: Array<[string, string]>, former: string[] = [], occurredAt = "2026-12-21T10:00:00.000Z",
+  current: Array<[string, string]>, former: Array<[string, string]> = [], occurredAt = "2026-12-21T10:00:00.000Z",
 ): ObservedRunLifecycleEvent => ({
   runtimeSubject: "TEAM_RUN", runId: "team-run-1", phase: "MEMBERS", occurredAt,
   members: current.map(([memberAddress, agentRunId]) => ({ memberAddress, agentRunId })),
-  formerMemberRunIds: former,
+  formerMembers: former.map(([memberAddress, agentRunId]) => ({ memberAddress, agentRunId })),
 });
 const phase = (value: "ATTACHED" | "FAILED" | "TERMINATED", errorMessage?: string): ObservedRunLifecycleEvent =>
   ({ runtimeSubject: "TEAM_RUN", runId: "team-run-1", phase: value, occurredAt: "2026-12-21T10:00:01.000Z",
@@ -60,16 +60,18 @@ const harness = async (initial: ApplicationAgentBindingRecord, reported: Observe
 describe("ApplicationRunObserverService members of a followed team", () => {
   const started: Array<[string, string]> = [["/writer", "run-writer"], ["/checker", "run-checker"]];
   const changed: Array<[string, string]> = [["/writer", "run-writer"], ["/editor", "run-editor"]];
+  const checkerLeft: Array<[string, string]> = [["/checker", "run-checker"]];
+  const formerChecker = [{ memberAddress: "/checker", displayName: "checker", agentRunId: "run-checker" }];
 
   it("stores the members reported before ATTACHED on an ended binding, then attaches it", async () => {
-    const { stored, replaceBindingLookups } = await harness(teamBinding("TERMINATED"), [members(changed, ["run-checker"]), phase("ATTACHED")]);
+    const { stored, replaceBindingLookups } = await harness(teamBinding("TERMINATED"), [members(changed, checkerLeft), phase("ATTACHED")]);
 
     expect(stored()).toMatchObject({ status: "ATTACHED", runtime: {
       members: [
         { memberAddress: "/writer", displayName: "writer", agentRunId: "run-writer" },
         { memberAddress: "/editor", displayName: "editor", agentRunId: "run-editor" },
       ],
-      formerMemberRunIds: ["run-checker"],
+      formerMembers: formerChecker,
     } });
     expect(replaceBindingLookups).toHaveBeenLastCalledWith("app-1", "binding-1",
       ["team-run-1", "run-writer", "run-editor", "run-checker"]);
@@ -79,19 +81,19 @@ describe("ApplicationRunObserverService members of a followed team", () => {
     const { emit, stored, persistBinding, transition } = await harness(teamBinding("ATTACHED"), [members(started), phase("ATTACHED")]);
     expect(persistBinding).not.toHaveBeenCalled(); // the same members: nothing to write
 
-    await emit(members(changed, ["run-checker"]));
-    expect(stored()).toMatchObject({ status: "ATTACHED", runtime: { formerMemberRunIds: ["run-checker"] }, updatedAt: "2026-12-21T10:00:00.000Z" });
+    await emit(members(changed, checkerLeft));
+    expect(stored()).toMatchObject({ status: "ATTACHED", runtime: { formerMembers: formerChecker }, updatedAt: "2026-12-21T10:00:00.000Z" });
 
     await emit(members([...changed, ["/checker", "run-checker"]], []));
     expect(stored().runtime.members.map((member) => member.memberAddress)).toEqual(["/writer", "/editor", "/checker"]);
-    expect((stored().runtime as { formerMemberRunIds?: string[] }).formerMemberRunIds).toEqual([]);
+    expect((stored().runtime as { formerMembers?: unknown[] }).formerMembers).toEqual([]);
     expect(persistBinding).toHaveBeenCalledTimes(2);
     expect(transition).not.toHaveBeenCalled();
   });
 
   it("keeps the members and former runs when a failed run works again and is told ATTACHED a second time", async () => {
     const { emit, stored, replaceBindingLookups } = await harness(teamBinding("ATTACHED"), [members(started), phase("ATTACHED")]);
-    await emit(members(changed, ["run-checker"]));
+    await emit(members(changed, checkerLeft));
     await emit(phase("FAILED", "usage limit"));
     expect(stored()).toMatchObject({ status: "FAILED", lastErrorMessage: "usage limit" });
     const followed = stored().runtime;
@@ -101,7 +103,7 @@ describe("ApplicationRunObserverService members of a followed team", () => {
 
     expect(stored()).toMatchObject({ status: "ATTACHED", lastErrorMessage: null });
     expect(stored().runtime).toEqual(followed);
-    expect(stored().runtime).toMatchObject({ formerMemberRunIds: ["run-checker"] });
+    expect(stored().runtime).toMatchObject({ formerMembers: formerChecker });
     expect(replaceBindingLookups).toHaveBeenLastCalledWith("app-1", "binding-1",
       ["team-run-1", "run-writer", "run-editor", "run-checker"]);
   });

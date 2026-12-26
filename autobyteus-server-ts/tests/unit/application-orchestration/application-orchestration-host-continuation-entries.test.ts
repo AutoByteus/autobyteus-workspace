@@ -24,8 +24,7 @@ const setup = () => {
   const authorizeTarget = vi.fn(async (_applicationId: string, address: { bindingId: string; memberAddress: string | null }) => ({
     binding: record("ATTACHED"),
     runtime: address.bindingId === "team"
-      ? { subject: "TEAM_RUN", teamRunId: "team-1", targetAgentRunId: address.memberAddress ? "m1" : null,
-        producers: [{ agentRunId: "m1", displayName: "A" }] }
+      ? { subject: "TEAM_RUN", teamRunId: "team-1", targetAgentRunId: address.memberAddress ? "m1" : null }
       : { subject: "AGENT_RUN", agentRunId: "run-1", producer: { agentRunId: "run-1", displayName: null } },
   }));
   const requireApplicationActive = vi.fn(async () => undefined);

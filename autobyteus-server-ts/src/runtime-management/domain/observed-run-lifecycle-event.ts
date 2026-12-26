@@ -18,12 +18,14 @@ type ObservedRun = {
   occurredAt: string;
 };
 
+export type ObservedTeamMember = Readonly<{ memberAddress: string; agentRunId: string }>;
+
 export type ObservedRunLifecycleEvent = ObservedRun & (
   | { phase: ObservedRunLifecyclePhase; errorMessage?: string | null }
   | {
     phase: "MEMBERS";
-    members: readonly Readonly<{ memberAddress: string; agentRunId: string }>[];
-    /** Runs of members the definition removed. */
-    formerMemberRunIds: readonly string[];
+    members: readonly ObservedTeamMember[];
+    /** Members the definition removed, with the address each had. */
+    formerMembers: readonly ObservedTeamMember[];
   }
 );

@@ -374,7 +374,8 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
 
   it("still reads a removed member's artifacts from its own folder, and no other binding's run (autobyteus-87)", async () => {
     const team = buildTeamBinding();
-    const binding = { ...team, runtime: { ...team.runtime, formerMemberRunIds: ["checker-member-run-1"] } } as ApplicationAgentBindingRecord;
+    const binding = { ...team, runtime: { ...team.runtime, formerMembers: [
+      { memberAddress: "/checker", displayName: "checker", agentRunId: "checker-member-run-1" }] } } as ApplicationAgentBindingRecord;
     const artifacts = { getPublishedArtifactsFromMemoryDir: vi.fn(async () => []), getRunPublishedArtifacts: vi.fn() };
     const resolveTeamMemberLocation = vi.fn(async () => ({ memoryDir: "/tmp/memory/agent_teams/team-run-1/checker-member-run-1" }));
     const hostService = new ApplicationOrchestrationHostService({
@@ -423,7 +424,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
             subject: "TEAM_RUN",
             teamRunId: "team-run-1",
             targetAgentRunId: "researcher-member-run-1",
-            producers: [{ agentRunId: "researcher-member-run-1", displayName: "Researcher" }],
           },
         })),
       } as never,
@@ -472,7 +472,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
             subject: "TEAM_RUN",
             teamRunId: "team-run-1",
             targetAgentRunId: "researcher-member-run-1",
-            producers: [{ agentRunId: "researcher-member-run-1", displayName: "Researcher" }],
           },
         })),
       } as never,

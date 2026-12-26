@@ -364,6 +364,10 @@ The old singular `publish_artifact` tool is not registered, exposed, allowlisted
 
 Application backends observe durable published artifacts through `artifactHandlers.persisted`, `publishedArtifacts.list(...)`, and `publishedArtifacts.readRevision(...)`.
 
+For a Team, the run that published a file is a member's run. Find the member with
+`applicationMemberOfRun(binding, runId)`, not by searching `binding.runtime.members`: the member may have left the Team
+since, and `members` lists only the current ones.
+
 ## Application-owned agent tools
 
 An application can publish business-specific tools to its own Agent and Team
@@ -605,9 +609,13 @@ restart of AutoByteus (autobyteus-87):
   ends as an idle shutdown ends it.
 - **Instructions are read at each agent's start,** so a continued conversation and a new one both get your new agent and
   team texts, with the history kept. Grok Build and Antigravity take instructions only when a conversation begins.
-- **A team's members follow your new definition.** `binding.runtime.members` lists the current ones; the others are told
-  of the change. You cannot write to a member you removed (the input is refused); if a later version adds it again, it
-  comes back with its conversation.
+- **A team's members follow your new definition.** `binding.runtime.members` lists the current ones and
+  `binding.runtime.formerMembers` those that left, each with the address it had; the members are told of the change. You
+  cannot write to a member you removed (the input is refused); if a later version adds it again, it comes back with its
+  conversation. A member removed or replaced while it works finishes its turn, so its files and computers can still
+  reach you: `applicationMemberOfRun(binding, agentRunId)` (backend and frontend SDK) finds a run's member in both
+  lists. To collect what was published while you were away, read the runs of both lists. `formerMembers` is absent when
+  no member left, and on an older AutoByteus.
 
 ## Continue a conversation with your agent
 
@@ -889,7 +897,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **The page lists them**: `await applicationClient.computers.list()` returns `ApplicationComputer[]`, oldest first:
   `{ computerId, state: "starting" | "ready", kind: "plain" | "autobyteus", agentRunId, bindingId }`. `kind:
   "autobyteus"` is a computer with AutoByteus (its own node). `agentRunId` is the run that created it (for a team, the
-  member's run: compare with `binding.runtime.members`). A computer being removed is not listed.
+  member's run: find the member with `applicationMemberOfRun(binding, agentRunId)`). A computer being removed is not
+  listed.
 - **The page shows a screen** with the separate entry `@autobyteus/application-frontend-sdk/computer-screen` (it bundles
   noVNC, so import it only where you show a screen):
 

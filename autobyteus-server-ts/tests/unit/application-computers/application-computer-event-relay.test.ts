@@ -22,6 +22,8 @@ const teamBinding = {
   bindingId: "binding-team", applicationId: APP,
   runtime: { subject: "TEAM_RUN", teamRunId: "team-1", definitionId: "team-def", members: [
     { memberAddress: "/Researcher", displayName: "Researcher", agentRunId: "run-member" },
+  ], formerMembers: [
+    { memberAddress: "/Writer", displayName: "Writer", agentRunId: "run-left" },
   ] },
 };
 
@@ -32,6 +34,7 @@ const harness = () => {
     "run-agent": { applicationId: APP, bindingId: "binding-agent" },
     "run-member": { applicationId: APP, bindingId: "binding-team" },
     "run-gone": { applicationId: APP, bindingId: "binding-gone" },
+    "run-left": { applicationId: APP, bindingId: "binding-team" },
   };
   const bindings: Record<string, unknown> = { "binding-agent": agentBinding, "binding-team": teamBinding };
   const appended: Array<{ family: string; binding: { bindingId: string }; producer: unknown; payload: unknown }> = [];
@@ -79,6 +82,14 @@ describe("ApplicationComputerEventRelay", () => {
       });
     },
   );
+
+  it("names a member that left the team: it may still have been working when it created the computer (autobyteus-87)", async () => {
+    const h = harness();
+    h.openGate();
+    h.announce({ type: "ready", computer: summary("cmp_6", "run-left") });
+    await vi.waitFor(() => expect(h.appended).toHaveLength(1));
+    expect(h.appended[0]!.producer).toEqual({ agentRunId: "run-left", displayName: "Writer" });
+  });
 
   it("no event for a user's own computer, for application_removed, run_deleted (SR-004) or start_failed", async () => {
     const h = harness();

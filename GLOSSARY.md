@@ -1086,8 +1086,8 @@ The Shared File System extension (autobyteus-834,
   addressable: a message to it, by address or run ID, is refused. If the definition adds it again (same address, same
   agent), it comes back as the same member with its conversation. Code, stored field, docs and UI use this one word;
   agent-facing text says it "left the team" or "is no longer a member of your team". An application's binding lists its
-  run's current members and keeps a former member's run ID apart (`formerMemberRunIds`): the run is still the
-  application's (its files and published artifacts), but the application cannot write to it.
+  run's current members and, apart, those that left, with the address each had (`formerMembers`): their runs are still
+  the application's (files and published artifacts), but the application cannot write to them.
 - **Leaving** (a member's state, `leaving: true` on a former member in a Team run's tree and on its run-tree row): a
   former member removed while its execution was live, still finishing its turn. It can still send and its approvals and
   interrupt still work, but it receives nothing; it stops when it is quiet, then it is former. It is leaving only while

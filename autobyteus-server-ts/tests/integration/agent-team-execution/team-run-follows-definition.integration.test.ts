@@ -107,7 +107,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
     const told: string[] = [];
     const stopObserving = observeRootTeamRunLifecycle(root, (listener) => manager.subscribeToLifecycle(root.teamRunId, listener),
       (event) => told.push(event.phase === "MEMBERS"
-        ? `MEMBERS ${event.members.map((member) => member.agentRunId).join(",")} former ${event.formerMemberRunIds.join(",")}`
+        ? `MEMBERS ${event.members.map((member) => member.agentRunId).join(",")} former ${event.formerMembers.map((member) => `${member.memberAddress}=${member.agentRunId}`).join(",")}`
         : event.phase));
     await expect(root.postMessage(new AgentInputUserMessage("write"), "writer_2")).resolves.toMatchObject({ accepted: true });
     runs.get("writer_2")!.setStatus("running");
@@ -118,13 +118,13 @@ describe("A live Team run follows its definition (reproduction)", () => {
 
     // Removed mid-turn: it is leaving, the binding's members are told, and the run still works.
     expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers).toEqual([expect.objectContaining({ agentRunId: "writer_2", leaving: true })]);
-    expect(told).toEqual(["MEMBERS lead_2,writer_2 former ", "ATTACHED", "WORKING", "MEMBERS lead_2 former writer_2"]);
+    expect(told).toEqual(["MEMBERS lead_2,writer_2 former ", "ATTACHED", "WORKING", "MEMBERS lead_2 former /writer=writer_2"]);
 
     // Its turn ends: its own status takes it out of the running members, before its run is stopped and released.
     runs.get("writer_2")!.setStatus("idle");
     await vi.waitFor(() => expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers![0]).not.toHaveProperty("leaving"));
-    await vi.waitFor(() => expect(told.at(-1)).toBe("MEMBERS lead_2 former writer_2"));
-    expect(told.slice(4)).toEqual(["WAITING", "MEMBERS lead_2 former writer_2"]);
+    await vi.waitFor(() => expect(told.at(-1)).toBe("MEMBERS lead_2 former /writer=writer_2"));
+    expect(told.slice(4)).toEqual(["WAITING", "MEMBERS lead_2 former /writer=writer_2"]);
     stopObserving();
   });
 

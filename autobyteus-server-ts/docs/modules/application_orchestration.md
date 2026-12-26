@@ -89,11 +89,15 @@ Application Team binding members and execution producers omit the redundant appl
 **A binding's members are its run's current ones** (autobyteus-87). An application's Team run follows its Team
 definition ([Agent Team Execution](./agent_team_execution.md#membership-follows-the-definition)). The run reports its
 members to the binding's observer when it is attached and after each change; the observer, the binding's one writer
-while the run is open, stores them and replaces the binding's lookups. The members that left are kept apart as
-`formerMemberRunIds` (absent means none, so an older record is read as before): their runs stay the application's for
-ownership, published artifacts, memory and deletion (`bindingRunIds`), but they are not in `members`, and input to one
-is refused like any address the team does not have. A page connected to the whole team hears a member that joined after
-it connected: a producer is named from the event's own member.
+while the run is open, stores them and replaces the binding's lookups. The members that left are kept apart in
+`formerMembers`, each with its run ID and the address it had (absent means none, so an older record is read as before):
+their runs stay the application's for ownership, published artifacts, memory and deletion (`bindingRunIds`), but they
+are not in `members`, and input to one is refused like any address the team does not have. Addresses are unique only
+within `members`; no run is in both lists. The public binding carries both lists, because an application has to tell
+whose a file or a computer is, also when its member left while it was still working: `applicationMemberOfRun(binding,
+agentRunId)` in the SDK contracts is the one lookup, used by the computer event relay, Brief Studio and Socratic Math
+Teacher. A page connected to the whole team hears a member that joined after it connected: a producer is named from the
+event's own member.
 
 `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })` provide application-owned read access to the shared published-artifact store after validating that the requested run still belongs to the calling application. These reads are for application/runtime consumers such as Brief Studio and Socratic reconciliation; the current web Artifacts tab is not a consumer of this API.
 

@@ -45,7 +45,8 @@ const buildRuntimeDescriptor = (binding: ApplicationAgentBindingRecord): BoundRu
 
 /** A Team binding's member runs, current and former, in one comparable value. */
 const memberRuns = (runtime: Extract<ApplicationAgentBindingRecord["runtime"], { subject: "TEAM_RUN" }>): string =>
-  JSON.stringify([runtime.members.map((member) => [member.memberAddress, member.agentRunId]), runtime.formerMemberRunIds ?? []]);
+  JSON.stringify([runtime.members, runtime.formerMembers ?? []].map((list) =>
+    list.map((member) => [member.memberAddress, member.agentRunId])));
 
 const createDeferredPromise = (): DeferredPromise => {
   let resolve!: () => void;
@@ -288,7 +289,7 @@ export class ApplicationRunObserverService {
     const runtime = {
       ...binding.runtime,
       members: event.members.map((member) => bindingMember(member)),
-      formerMemberRunIds: [...event.formerMemberRunIds],
+      formerMembers: event.formerMembers.map((member) => bindingMember(member)),
     };
     if (memberRuns(runtime) === memberRuns(binding.runtime)) return;
     const followed: ApplicationAgentBindingRecord = { ...binding, runtime, updatedAt: event.occurredAt };

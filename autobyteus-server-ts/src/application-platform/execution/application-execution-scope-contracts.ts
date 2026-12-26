@@ -61,7 +61,6 @@ export type ResolvedApplicationAgentExecutionTarget =
       subject: "TEAM_RUN";
       teamRunId: string;
       targetAgentRunId: string | null;
-      producers: readonly ApplicationExecutionProducer[];
     }>;
 
 export interface ApplicationAgentExecution {

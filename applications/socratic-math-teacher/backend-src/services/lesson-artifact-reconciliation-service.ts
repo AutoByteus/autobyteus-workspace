@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type {
-  ApplicationExecutionProducer,
-  ApplicationHandlerContext,
-  ApplicationPublishedArtifactEvent,
-  ApplicationAgentBinding,
-  ApplicationAgentTeamBinding,
+import {
+  applicationMemberOfRun,
+  type ApplicationExecutionProducer,
+  type ApplicationHandlerContext,
+  type ApplicationPublishedArtifactEvent,
+  type ApplicationAgentBinding,
+  type ApplicationAgentTeamBinding,
 } from "@autobyteus/application-backend-sdk";
 import { withAppDatabase, withTransaction } from "../repositories/app-database.js";
 import { createLessonMessageRepository } from "../repositories/lesson-message-repository.js";
@@ -18,20 +19,17 @@ const isTerminalBinding = (binding: ApplicationAgentBinding | ApplicationAgentTe
   TERMINAL_BINDING_STATUSES.has(binding.status);
 
 const resolveBindingRunIds = (binding: ApplicationAgentBinding | ApplicationAgentTeamBinding): string[] => {
-  if (binding.runtime.members.length > 0) {
-    return binding.runtime.members.map((member) => member.agentRunId);
+  if (binding.runtime.subject === "TEAM_RUN") {
+    return [...(binding.runtime.formerMembers ?? []), ...binding.runtime.members].map((member) => member.agentRunId);
   }
-  return [binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId];
+  return [binding.runtime.agentRunId];
 };
 
 const resolveProducerForRun = (
   binding: ApplicationAgentBinding | ApplicationAgentTeamBinding,
   runId: string,
 ): ApplicationExecutionProducer | null => {
-  if (binding.runtime.subject !== "TEAM_RUN") {
-    return null;
-  }
-  const member = binding.runtime.members.find((candidate) => candidate.agentRunId === runId) ?? null;
+  const member = applicationMemberOfRun(binding, runId);
   if (!member) {
     return null;
   }
