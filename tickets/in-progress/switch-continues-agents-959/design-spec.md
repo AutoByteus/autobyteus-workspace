@@ -148,7 +148,7 @@ Idle run that waited for a background task: without the second line. Stopped at 
 | Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | UC-001 to 005, 007 | - | Switch, finished sign-in, reading with another identity, Remove | The answer: runs stopped | `RuntimeAccountRestart` | Speed of the switch, D-8 |
-| DS-002 | Primary | UC-001 to 006, 008 | - | The runs to continue | A turn on the new account | `RunWaker` | The new behavior |
+| DS-002 | Primary | UC-001 to 008 | - | The runs to continue | A turn on the new account | `RunWaker` | The new behavior |
 | DS-003 | Bounded Local | UC-005 | DS-002 at its start | Runtime kind | Runs stopped at the limit of another account | `LimitStoppedRuns` | Loaded and unloaded runs alike |
 | DS-004 | Bounded Local | UC-002 | DS-001 before an idle run's stop | Idle run | Working or not | `RuntimeAccountRestart` | Codex tells only when asked |
 | DS-005 | Primary | UC-009 | - | Server start after an update | The woken runs' turns | `RestartResumer` | Must stay as it is |
