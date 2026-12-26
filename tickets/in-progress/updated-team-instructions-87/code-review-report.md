@@ -1,6 +1,6 @@
 # Code Review Report
 
-Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team member that is still working when its application's team is edited. Everything else reviewed is sound.
+Result of round 2: **Fail**, `Design Impact`. CR-001 and CR-002 are fixed. CR-003 is open: Brief Studio refuses the artifact of a member that finishes its turn after its team was edited, and closing that needs a decision on the platform's contract. CR-004 is a small cleanup the fix of CR-002 left behind.
 
 ## Review Round Meta
 
@@ -16,15 +16,15 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 - Relevant Architecture Review Revision IDs: ARCH-REV-002, ARCH-REV-003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: Implementation Engineer, IR-001 ready for source review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `1b9945bfa5` changes four source files on the paths of CR-001 and CR-002 only; it adds one method to an existing interface, with one caller. Categories 1, 3 to 6, 10 and 11 were judged again; the others are carried from CRR-001
+- Trigger: Implementation Engineer, IR-002: both findings fixed, and one finding of the same kind to classify
+- Prior Review Round Reviewed: 1 (CRR-001)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -37,10 +37,10 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: DS-001 to DS-005, `git diff 5712e96675 305b61e3f5` without the ticket folder (72 files); the hand-resolved merge of `305b61e3f5` (its re-merge diff for the server source); head `b21b3ff2f2`
+- Changed implementation and behavior reviewed: DS-001 to DS-005, `git diff 5712e96675 305b61e3f5` without the ticket folder (72 files); the hand-resolved merge of `305b61e3f5` (its re-merge diff for the server source); head `b21b3ff2f2`. Round 2: `git diff aec6628872 ed2023aea6` (code `1b9945bfa5`), and Brief Studio's artifact path from the platform's relay to its projection
 - Files / areas reviewed: every changed server source file and the install dialog in its changed parts, with the callers and readers each path depends on; the new and changed tests; the docs diffs
 - Explicit exclusions: `origin/personal` after `5712e96675` (`0398aec419`): not merged yet. A trial merge conflicts only in `docs/design-cases.md`
-- Checks run by this review: one probe for the two findings (below). The recorded checks IMP-01 to IMP-12 were read, not rerun
+- Checks run by this review: round 1, one probe for CR-001 and CR-002. Round 2, none: IMP-13 to IMP-17 were read, not rerun, and answer what the changed code needs
 
 ## Use Cases And Behavior Basis
 
@@ -55,7 +55,7 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 | --- | --- | --- | --- |
 | UC-001, UC-002, UC-006, UC-007, UC-009 | Confirmed | `member-team-context-builder.ts` reads the team at each build; `flat-team-agent-execution-handle.ts` builds the context at each start. The builder's cache is gone. An open run keeps its text | — |
 | UC-003, UC-004, UC-012 | Confirmed | `application-catalog-transition-service.ts` `runPackageTransitionExclusive` → `stopBeforeReplacement` for each application of the package, before `prepareParticipants`; the stop mark survives commit and rollback; other applications are not touched | — |
-| UC-005 | Confirmed; code incomplete (CR-001, CR-002) | Planner follows for application runs → `MEMBERS` → run observer → binding. Current members are right for messages and the public binding; a member still finishing its turn is not covered in two places | — |
+| UC-005 | Confirmed; incomplete (CR-003) | Planner follows for application runs → `MEMBERS` → run observer → binding. A member still finishing its turn keeps its application's tools and is reached by the whole-team Stop; its artifact is delivered to the application, which cannot place it | — |
 | UC-008 | Confirmed | Planner keeps the members and warns; integration case for a team that is gone | — |
 | UC-010, UC-014 | Confirmed | `takeUpOpenConversationsAgain`: every quiet open run is ended before the first is brought back; the second pass reads the binding again, so a Stop in between stands | — |
 | UC-011 | Confirmed | A failed Stop rejects before the preparation: nothing is replaced and nothing quarantined | — |
@@ -66,14 +66,16 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 | Scenario ID | Related IDs | Kind | Actor / Initiator | Goal Or Event | Entry Surface | Shape | Forward Path / Lifecycle | Expected Outcome | Independent Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-1 | UC-001 to UC-004, UC-010 to UC-014 | User / System | The user | Replace an application | Install, Update, Reinstall, Reload | Normal, explicit edges | DS-001, DS-002, DS-004 | As the use cases say | Requirements | Supported Normal and Explicit Edge | Use |
-| S-2 | UC-005, REQ-004, AC-004 ("running") | User | The user | Give a member's role to another agent, or drop a member, of an application's team | The team editor: it opens application-owned teams, lets a member be removed, another agent added and renamed, and its save is announced to live runs (`agent-team-definition-service.ts` `updateDefinition`). A shared team an application uses is edited the same way | Normal | Save → change signal → planner → tree (`leaving`) → `MEMBERS` → binding. The member at work finishes its turn | It keeps what a leaving member of an own team keeps: its tools and its interrupt | `agent_team_execution.md`, "Leaving": "A leaving member finishes its turn"; "A swap at the same address starts the new member while the old one finishes" | Supported Normal | Use |
+| S-2 | UC-005, REQ-004, AC-004 ("running") | User | The user | Give a member's role to another agent, or drop a member, of an application's team | The team editor: it opens application-owned teams, lets a member be removed, another agent added and renamed, and its save is announced to live runs (`agent-team-definition-service.ts` `updateDefinition`). A shared team an application uses is edited the same way | Normal | Save → change signal → planner → tree (`leaving`) → `MEMBERS` → binding. The member at work finishes its turn | It keeps what a leaving member of an own team keeps: its tools, its interrupt and the result of its work | `agent_team_execution.md`, "Leaving": "A leaving member finishes its turn"; "A swap at the same address starts the new member while the old one finishes" | Supported Normal | Use |
 
 ### Candidate Finding And Mechanism Gate
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | The application tool check refuses a leaving member once another agent has its address | S-2 | The user swaps the agent of a member because he wants another agent in that role. He does not wait for the old one: nothing asks him to. No coincidence: a turn lasts minutes, and calling the application's tools is what these agents do | The old member calls its application's tool → refused → "Application tool execution failed." → what it worked on is not saved. On the base its address stayed its own, because application teams did not follow (read, not run) | Probe; `application-run-ownership-service.ts:152-159` | Promote | This ticket | CR-001 |
-| C-2 | The page's Stop for a whole team skips a leaving member | S-2 | After the edit he sees the removed member still working in the application's page and presses Stop to end that. One reason, no coincidence | `authorizeTarget` lists current members only → the member at work is not interrupted; the page goes on showing its output. On the base it stayed a listed member (read, not run) | Probe; `application-agent-target-authorization-service.ts:110`, `application-orchestration-host-service.ts:308-314`; `docs/custom-application-development.md:643` | Promote | This ticket | CR-002 |
+| C-1 | The application tool check refuses a leaving member once another agent has its address | S-2 | The user swaps the agent of a member because he wants another agent in that role. He does not wait for the old one: nothing asks him to. No coincidence: a turn lasts minutes, and calling the application's tools is what these agents do | The old member calls its application's tool → refused → "Application tool execution failed." → what it worked on is not saved. On the base its address stayed its own, because application teams did not follow (read, not run) | Probe; `application-run-ownership-service.ts:152-159` | Promote | This ticket | CR-001 (resolved) |
+| C-2 | The page's Stop for a whole team skips a leaving member | S-2 | After the edit he sees the removed member still working in the application's page and presses Stop to end that. One reason, no coincidence | `authorizeTarget` lists current members only → the member at work is not interrupted; the page goes on showing its output. On the base it stayed a listed member (read, not run) | Probe; `application-agent-target-authorization-service.ts:110`, `application-orchestration-host-service.ts:308-314`; `docs/custom-application-development.md:643` | Promote | This ticket | CR-002 (resolved) |
+| C-6 | Brief Studio refuses the artifact of a leaving member | S-2 | As C-1. Publishing is the last step of the writer's and the researcher's turn, so it happens in every such case. No coincidence | `publish_artifacts` succeeds for the agent → relay → event with the current members and the producer's run and name → Brief Studio looks for the run's member address in `binding.runtime.members` → throws → the relay logs it. The catch-up lists current members only. The user never sees the draft | IMP-17; `brief-artifact-reconciliation-service.ts:47, 117-120, 163-168`; `application-published-artifact-relay-service.ts` `buildArtifactEvent`. The application's file is the same as on the base, where the binding kept the launch members (read, not run) | Promote | This ticket: the change of the public `members` introduced it | CR-003 |
+| C-7 | `producers` of a Team target has no reader any more | Clean cut (no dead code in touched modules) | N/A (structure) | Its last reader, `interruptRun`, now asks the Team run | `grep` over `src` and `tests`: written in one place, read nowhere | Promote | This ticket | CR-004 |
 | C-3 | Enter pressed while the package is being replaced starts the old program | S-1 | — | After the preparation the application is `REENTERING`, and `enterApplication` refuses through `requireApplicationActive` | `application-backend-api-gateway-service.ts:93-118` | Reject | — | Not reachable |
 | C-4 | The stream source also imports `ApplicationExecutionProducerProjector` from `agent-execution/domain`, not named in the design's Dependency Rules | Dependency contract | N/A (structure) | The module pair existed before | IMP-12: no new reciprocal pair | Reject | — | No problem caused |
 | C-5 | Deviation 4: both hosts add the team-change notice to application runs | REQ-004, AC-004 | — | Reuses `TeamChangeNoticeSource` and the existing notice composition; without it the remaining agents are not told | `application-execution-profile-builder.ts`; the e2e asserts it | Reject | — | Needed and well placed |
@@ -82,7 +84,7 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | All paths trace to the approved outcome except S-2's two | CR-001, CR-002 |
+| Runtime correctness | 1 | Fail | CR-001 and CR-002 are fixed. One consumer of the changed `members` still fails in S-2 | CR-003 |
 | Approved behavior-defining supplements | 1 | N/A | None | — |
 | Data contract followed | 2 | Pass | `members`, `formerMemberRunIds` written by the observer only; the codec omits an empty list and refuses a duplicate run | — |
 | Persisted-data transition decision followed | 2 | Pass | `Directly Usable — No Migration`; a missing field reads as none, no version branch | — |
@@ -91,27 +93,27 @@ Result: **Fail**, `Local Fix`, two findings (CR-001, CR-002), both on a team mem
 | Data-flow spine preserved | 3 | Pass | DS-001 to DS-005 in the design's order; the merge reports members through `ObservedRunLifecycle`, before `attached()` | — |
 | Off-spine concern clarity | 3 | Pass | Notice, lookup rows and running feed stay behind their owners | — |
 | Task design health assessment | 4 | Pass | Both copies of the team's text removed, as decided | — |
-| Ownership boundaries | 4 | Pass | The observer remains the binding's writer; run control the only writer of the stop mark | — |
+| Ownership boundaries | 4 | Pass | Who may act and who is at work is now the Team run's answer, not a comparison with the binding's copy. The observer remains the binding's writer; run control the only writer of the stop mark | — |
 | Existing capability reuse | 4 | Pass | Stop's own steps (`stopNow`), the own teams' planner and notice | — |
 | Repeated coordination ownership | 4 | Pass | The binding queue and run control's per-application order keep their owners | — |
 | No unjustified duplication | 4 | Pass | — | — |
 | Empty indirection | 4 | Pass | None added | — |
 | Authoritative Boundary Rule | 4 | Pass | The transition calls run control, not its parts | — |
-| Dependency graph | 5 | Pass | IMP-12, `check:module-cycles` against `5712e96675`: 0 new reciprocal folder pairs; its 3 review lines are two value imports of the address owner's function, both in the design's Dependency Rules (AR-006) | — |
+| Dependency graph | 5 | Pass | IMP-12, `check:module-cycles` against `5712e96675`: 0 new reciprocal folder pairs; its 3 review lines are two value imports of the address owner's function, both in the design's Dependency Rules (AR-006). IMP-16 after the fix: the same | — |
 | Visible dependencies | 5 | Pass | New dependencies are passed in; no fallback lookup | — |
-| Interface boundary clarity | 6 | Pass | `stopBeforeReplacement`, `takeUpOpenConversationsAgain`, `members`: one subject each | — |
+| Interface boundary clarity | 6 | Pass | `stopBeforeReplacement`, `takeUpOpenConversationsAgain`, `members`, `interruptTeam`: one subject each | — |
 | Separation of concerns | 7 | Pass | — | — |
 | File placement | 7 | Pass | — | — |
 | Flat-vs-over-split layout | 7 | Pass | — | — |
 | Naming quality | 8 | Pass | "former", "leaving", "members" keep their team meanings | — |
 | Patch-on-patch complexity | 9 | Pass | The merge moved the report instead of wrapping it | — |
-| Test scenarios and assertions | 11 | Pass | Requirement-aligned; the missing swap and whole-team Stop cases come with the fixes | — |
-| Fixtures reusable | 11 | Pass | — | — |
+| Test scenarios and assertions | 11 | Pass | Requirement-aligned. `application-team-member-leaving.integration.test.ts` runs the real chain for a removed and a replaced member, fails on the source before the fix, and also covers the end of the turn | — |
+| Fixtures reusable | 11 | Pass | The driven team run and the scope harness are shared, not copied | — |
 | No stale tests | 11 | Pass | Old expectations updated, not kept beside new ones | — |
 | Tests outside the picked groups | 11 | Pass | None: every changed test file has a row in the handoff's plan | — |
-| Added tests' folder and name | 11 | Pass | Four added files, each in its group's folder | — |
-| Catalog entries and check | 11 | Pass | IMP-12: `check:test-catalog` OK | — |
-| API/E2E readiness | 11 | Pass | Ready once the two findings are fixed | — |
+| Added tests' folder and name | 11 | Pass | Five added files, each in its group's folder | — |
+| Catalog entries and check | 11 | Pass | IMP-16: `check:test-catalog` OK | — |
+| API/E2E readiness | 11 | Pass | Ready once CR-003 is decided and CR-004 removed | — |
 
 Merge rerun plan: IMP-08 to IMP-12 cover the resolved files, the files both sides changed, the shared lifecycle report and the built server.
 
@@ -151,7 +153,9 @@ Non-empty lines at `5712e96675` and `305b61e3f5`.
 | `web: localization/messages/en/applicationsPage.ts` | 88 | 89 | Pass | Pass (+1/−0) | Pass | Pass | None | None |
 | `web: localization/messages/zh-CN/applicationsPage.ts` | 85 | 86 | Pass | Pass (+1/−0) | Pass | Pass | None | None |
 
-`configured-agent-execution-handle.ts` is at the limit (500). The handoff says it did not grow; it grew by one line.
+After round 2 (`1b9945bfa5`): `application-orchestration-host-service.ts` 488, `application-run-ownership-service.ts` 152, `application-execution-scope.ts` 290 → 302, `application-execution-scope-contracts.ts` 152 → 157. All pass.
+
+`configured-agent-execution-handle.ts` is at the limit (500); the handoff now says so.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -159,17 +163,19 @@ Non-empty lines at `5712e96675` and `305b61e3f5`.
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | The optional field is version-agnostic |
 | No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules | Pass | `summaryCache`, the construction step, the run-ID collectors, `bindingContainsRunId`, `resolveTeamAgentProducer` are gone |
+| Dead code removed in the touched files and modules | Fail | CR-004. `summaryCache`, the construction step, the run-ID collectors, `bindingContainsRunId`, `resolveTeamAgentProducer` are gone |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-None.
+| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
+| --- | --- | --- | --- | --- |
+| `producers` of the `TEAM_RUN` target: `application-execution-scope-contracts.ts:64`, `application-agent-target-authorization-service.ts:110-116` | `DeadCode` | Written, never read | A list of members that nobody uses invites the next reader into CR-002's fault | CR-004 |
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, already in the change
 - Why: application teams follow their definition; a replacement stops the application
-- Files or areas likely affected by the fixes: none if the documented behavior is restored
+- Files or areas likely affected by CR-003: `docs/custom-application-development.md` (`:608` members, `:888` computers) and the comment in `application-computers.ts:14`, which tell a developer to find a run in `binding.runtime.members`; that no longer finds a member that is leaving
 
 ## Additional Material Premise Validation
 
@@ -179,41 +185,44 @@ None new or reclassified. Upstream decisions stand.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001, CR-002 |
-| 2 | `Data Contract And Data-Model Tightness` | 10 | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-003 |
+| 2 | `Data Contract And Data-Model Tightness` | 10, carried from CRR-001 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
 | 5 | `Dependency Graph And Direction` | 10 | — |
 | 6 | `API / Interface / Query / Command Clarity` | 10 | — |
-| 7 | `Separation Of Concerns And File Placement` | 10 | — |
-| 8 | `Naming Quality And Local Readability` | 10 | — |
-| 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
-| 10 | `Cleanup Completeness` | 10 | — |
+| 7 | `Separation Of Concerns And File Placement` | 10, carried from CRR-001 | — |
+| 8 | `Naming Quality And Local Readability` | 10, carried from CRR-001 | — |
+| 9 | `No Backward-Compatibility / No Legacy Retention` | 10, carried from CRR-001 | — |
+| 10 | `Cleanup Completeness` | 8 | CR-004 |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.7. The bar is not met in category 1.
+Overall: 9.5. The bar is not met in categories 1 and 10.
 
 ## Findings
 
-Shared evidence: `evidence/code-review/CRR-001-leaving-member-probe.log`, with its source beside it. It runs the real team manager, planner, team factory, run observer, tool check, target authorization and `interruptRun`; the members' agent runs and the binding store are stand-ins. The control (team not edited) passes.
+CR-001 and CR-002 are resolved; the verification is in `code-review-revision-record.md`, CRR-002.
 
-### CR-001 — A member that was swapped while it works loses its application's tools
-
-- Severity and category: `High`, category 1
-- Protects: REQ-004, AC-004, UC-005 (S-2, C-1); `agent_team_execution.md`, "Leaving"
-- Problem: `application-run-ownership-service.ts:152-159` looks up the current member at the caller's address and refuses the call when that member has another run. After a swap the address belongs to the new agent, so the old one, still finishing its turn, is refused: "does not own configured producer". Its agent reads "Application tool execution failed." At that moment the binding lists the run in `formerMemberRunIds`, and the team root accepts it (`authorizeIdentity`). A member removed without a successor is allowed, so the two cases differ. Before this change application teams kept their members, so the same check passed (read in the base code, not run)
-- Required action: let a member that is finishing its turn call its application's tools after a swap. The check right after it, `requireLiveTeamMember`, already asks the team root for run, address and liveness, so the address comparison against the binding can probably go; keep the refusal of a run that is not the team's. Add a swap case
-- Why proportionate: one condition in one file
-- Classification and owner: `Local Fix`, Implementation Engineer
-
-### CR-002 — The page's Stop for a whole team misses a member that is finishing its turn
+### CR-003 — An application cannot place the artifact of a member that finishes its turn after a team edit
 
 - Severity and category: `High`, category 1
-- Protects: REQ-004, UC-005 (S-2, C-2); `docs/custom-application-development.md:643`: without a `memberAddress`, "every member that is working stops"; "Leaving": its own interrupt still works
-- Problem: `interruptRun` (`application-orchestration-host-service.ts:308-314`) interrupts the `producers` of `authorizeTarget`, which are the binding's current members (`application-agent-target-authorization-service.ts:110`). A member removed or swapped while it works is not among them, so Stop leaves the one agent that works running, while the page connected to the whole team still shows its output (DS-005). The root takes that member's interrupt when asked. Before this change it stayed in the list, so Stop reached it (read in the base code, not run)
-- Required action: a Stop for the whole team also reaches members that are leaving. The team root knows them; the binding's `formerMemberRunIds` also holds members that stopped long ago, so do not simply interrupt all of them. Add a case for a removed member at work. An address that names a removed member stays refused (AC-004)
-- Why proportionate: one method, with the fact asked from its owner
-- Classification and owner: `Local Fix`, Implementation Engineer
+- Protects: REQ-004, UC-005 (S-2, C-6); `agent_team_execution.md`, "Leaving": such a member finishes its turn
+- Problem: Brief Studio finds a producer's member address in `binding.runtime.members` (`brief-artifact-reconciliation-service.ts:163-168`). Since this ticket that list holds only current members, and the artifact event names its producer by run and display name, without an address. So the draft of a member removed or replaced while working is refused: "Brief Studio binding does not contain producer AgentRun …". The agent was told that publishing worked, the platform only logs the refusal, and the catch-up reads the same list (`:117-120`), so the draft never appears in the brief. It remains among the run's published artifacts
+- Cause: the design keeps former members out of the public binding (rejected alternative "Keeping removed members in `members`") and lists the server's readers of the members, not the applications that read the public list. Any application that maps a run to its member this way has the same gap; the developer guide tells them to for computers (`:888`)
+- Required action: the design's owner decides how an application learns the member address of a run that is leaving, and the change follows it. The implementation handoff lists three choices. Facts for the decision:
+  - (a) The event's producer also carries the member address. The platform knows it, and it serves every application. The catch-up would still not list a former member's artifacts if the live delivery is missed.
+  - (b) Brief Studio remembers run and address. It closes the gap in one application and adds a second copy of a platform fact there.
+  - (c) An application does not take a leaving member's late output. That narrows REQ-004, so it needs the requirements' approval, and the member's work is lost to the user.
+- Why proportionate: it is the ordinary end of the same turn whose tools and Stop were just repaired. No mechanism is prescribed here
+- Classification and owner: `Design Impact`, Solution Designer
+
+### CR-004 — `producers` of a Team target is written and never read
+
+- Severity and category: `Medium`, category 10
+- Protects: no dead code in the touched modules (C-7)
+- Problem: `interruptRun` was the last reader. The field is still declared (`application-execution-scope-contracts.ts:64`) and built (`application-agent-target-authorization-service.ts:110-116`), and test fixtures still fill it
+- Required action: remove the field for `TEAM_RUN`, its construction and the fixtures' values. The `AGENT_RUN` target's `producer` is read and stays
+- Classification and owner: `Local Fix`, Implementation Engineer; it goes with the change for CR-003
 
 ## Follow-ups
 
@@ -221,14 +230,15 @@ Shared evidence: `evidence/code-review/CRR-001-leaving-member-probe.log`, with i
 
 ## Classification
 
-`Local Fix`, implementation-owned. The approved behavior and the design's structure stand; two readers of a binding's members were not adapted to a member that is leaving. The design's reader table names both files without this state, and the architecture review noted that `interruptRun` reads `producers`; neither calls for a design revision.
+`Design Impact` (CR-003) decides the route; CR-004 is an implementation-owned `Local Fix` that travels with it. CR-003 is this ticket's: the ticket changed what the public `members` mean. It is not a `Local Fix`, because each way to close it changes the platform's contract, an application's stored state or the approved behavior. Medium / High is unchanged.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (implementation-owned Local Fix before executable coverage). The fix returns through source review.
+- `/solution_designer` (Design Impact that needs a design revision). The result returns through implementation and source review.
 
 ## Residual Risks
 
+- No built-server test drives a whole-team Stop of an application's team; the real chain runs in process (IMP-13). A case for API/E2E.
 - `origin/personal` moved to `0398aec419`. Its merge, the renumbered design case and the full mode of `check:module-cycles` are still due.
 - FU-004 (two configuration cases near Vitest's 5 s limit) can disturb API/E2E runs under load.
 
@@ -238,7 +248,7 @@ Shared evidence: `evidence/code-review/CRR-001-leaving-member-probe.log`, with i
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7/10; category 1: 7 (CR-001, CR-002)
+- Score: overall 9.5/10; category 1: 7 (CR-003); category 10: 8 (CR-004)
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Deviation 4 and the merge, the two points the handoff asked about, are sound
+- Recommended Recipient: `/solution_designer`
+- Notes: CR-003 was missed in round 1, which searched the server's readers of the members and not the applications' own
