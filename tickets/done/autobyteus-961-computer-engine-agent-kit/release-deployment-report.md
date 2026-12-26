@@ -17,7 +17,7 @@ No stable release. `task_size` Large, `architectural_risk` High, reviewed route.
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, status `Updated`
-- Delivery revision record: `delivery-revision-record.md`, current `DR-002`
+- Delivery revision record: `delivery-revision-record.md`, current `DR-003`
 
 ## Initial Delivery Integration Refresh
 
@@ -59,4 +59,67 @@ No stable release. `task_size` Large, `architectural_risk` High, reviewed route.
 
 ## Release Results
 
-Pending: filled in after the release.
+### Merges and tags
+
+| Repository | Result |
+| --- | --- |
+| autobyteus-workspace `personal` | `5712e96675..952f099851` (ticket merge), then release commit `0398aec419`; tag `v1.5.21-beta.16` |
+| autobyteus-extensions `main` | `5395d69..d4108b0` (ticket merge), tag `computer-engine-v2.0.0` on `d4108b0`, then catalog commit `93bfd4d` |
+| autobyteus-agents `main` | `c083f6b..e5a82b5` (merge of pull request 244: the tick, and autobyteus-965 FU-001) |
+
+### Checks before the tag, on merged state `952f099851`
+
+- Licensing, artifact hygiene, secret gate (`v1.5.21-beta.15..HEAD`, 105 commits), release trust, extensions catalog
+  (built-in key equals the repository key, assets present) and applications listing (verified, 2 entries): pass
+- Release smoke: Codex 3/3, Grok 3/3 and a Grok 1.x and 2.x tool call, Antigravity 2/2, AutoByteus 2/2: pass. Claude 3/3:
+  failed on the account's weekly limit, so the script exited 1. **Waived by the user** (2026-12-26, asked to wait for the
+  reset or skip: "Yeah skip."). A real `claude` with a scripted model passed earlier (CLA-01); no live Claude model turn
+  ran on this change. The notes list this as a known gap
+- Signed-in Grok 2.x release turn, run on its own: pass. Grok usage stayed within the guide's limit
+
+### Release `v1.5.21-beta.16`
+
+| Workflow (run) | Result |
+| --- | --- |
+| Android (51998900047) | success |
+| Server Docker (51998900096) | success |
+| Desktop (51998900156) | success |
+| iOS (51998900049) | success on attempt 2 (tests passed; uploaded to App Store Connect) |
+
+- Release: pre-release, 30 assets, all uploaded; updater files published after the server files. Latest stable stays
+  `v1.5.20`
+- Notes: "What you need to do" from autobyteus-959, 965, 97 and 961, then the change list. Claude and Linux gaps listed
+- Release failures: iOS attempt 1, platform (known flaky simulator case, autobyteus-784 F-4): `DemoUITests`
+  `testTryDemoThenLeaveDemoThenColdLaunch`, "Failed to terminate org.autobyteus.mobile", 1 of 10 UI tests; unit tests
+  passed. Action: reran the failed job
+
+### Computer Engine 2.0.0 and catalog
+
+- Extension release run 52003417990: success. `computer-engine-2.0.0.tar.gz` and its `.sha256`; public download digest
+  matches, contents equal the tag
+- Catalog run 52003560946: success. Public catalog equals `main`; its signature verifies with the repository key and the
+  app's built-in key; only the Computer Engine entry changed (2.0.0, contract 10)
+- Install on an isolated node (throwaway data folder, the public catalog): pass. Not installed, then installed `2.0.0`, enabled and ready, with the five
+  computer tools and the `autobyteus-computers` skill. The node was built from the released source; folder deleted after
+
+### Agent package
+
+- Pull request 244 merged; the private-information check passed
+
+### Deviations
+
+- Claude rows of the release smoke waived by the user (above)
+- The release notes were edited before all four workflows had succeeded (guide, "Beta notes with a user action", step 3):
+  the desktop update was already offered to installs, and users needed the actions with it
+- Proposed guide fix (not applied): step 3 could say "once the updater files are published" instead of "after all four
+  workflows have succeeded"
+
+### Tickets whose notes were used
+
+autobyteus-959, 965, 97 and 961.
+
+### User checkouts
+
+- autobyteus-agents: fast-forwarded to `e5a82b5`; autobyteus-extensions: fast-forwarded to `93bfd4d`
+- autobyteus-workspace-superrepo: fast-forwarded to `952f099851` after the merge; brought up to date again after this
+  record is pushed (final commit in the terminal message). Its uncommitted files are left as they are

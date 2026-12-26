@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | Code Reviewer's handoff after CRR-002 | N/A | Blocked: six conflicts with `personal` `611f31392b` | `release-deployment-report.md`, `evidence/DEL-commit-id-map.txt` |
 | DR-002 | Code Reviewer's handoff of the merged state (CRR-003, API-REV-002, CRR-004) | Blocked | Evidence sufficient; finalizing | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md` |
+| DR-003 | Merge, release and publication done | Finalizing | Delivery completed | `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `linux-check-request.md` |
 
 ## Revision Entries
 
@@ -45,3 +46,20 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Next recipient/action: delivery merges, runs the pre-tag checks and releases
 - Remaining blockers, rollback concerns, or untested scope: none blocking; untested scope as in `handoff-summary.md`
+
+### DR-003 — Merged, released and published
+
+- Delivery round and trigger: 3; delivery's own release steps after DR-002
+- Prior authoritative result: DR-002, finalizing
+- Current authoritative result: `Completed`
+- Merged: `personal` `952f099851`, extensions `main` `d4108b0`, agents `main` `e5a82b5`
+- Published: `v1.5.21-beta.16` (`0398aec419`), `computer-engine-v2.0.0`, catalog `93bfd4d`; trial install on an isolated node passed
+- Deviations: Claude smoke rows waived by the user; notes edited before all workflows ended (report)
+- autobyteus-965 FU-001: done (agents pull request 244)
+- The node-update item is in the published beta notes (`evidence/DEL-beta-notes.md`), from autobyteus-959 and 965; this
+  ticket's `release-notes.md` holds its own two steps and the applications item
+- Terminal return to the Solution Designer: `Delivery Completed`
+- Next recipient/action: the Solution Designer checks the receipt and forwards `linux-check-request.md` to the Task Manager (DEC-010)
+- Remaining blockers, rollback concerns, or untested scope: no blocker; Linux unchecked; no live Claude model turn; app journeys
+  listed in `handoff-summary.md` not repeated on the merged state. FU-961-01 open
+

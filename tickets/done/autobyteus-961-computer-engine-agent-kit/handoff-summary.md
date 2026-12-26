@@ -28,6 +28,10 @@
 
 - Beta, Computer Engine 2.0.0, catalog entry and agent package (`release-request.md`). No stable release.
 - The beta also carries autobyteus-959, 965 and 97.
+- Done: `v1.5.21-beta.16`, `computer-engine-v2.0.0`, its catalog entry and agents pull request 244. A trial install of
+  2.0.0 from the public catalog on an isolated node passed. Details in `release-deployment-report.md`.
+- Users: update the desktop app and nodes together, then the Computer Engine, then tick it on agents. An installed
+  application that names the old computer tools does not start until its author updates it.
 
 ## Follow-ups
 

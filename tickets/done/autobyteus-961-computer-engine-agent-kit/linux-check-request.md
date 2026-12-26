@@ -13,7 +13,8 @@ Decision: DEC-010 (the user, 2026-12-26): done by the Linux side after the relea
 
 ## Steps
 
-`<BETA>` is the released AutoByteus tag that carries this ticket. Everything is public: no bundle is needed.
+`<BETA>` is `v1.5.21-beta.16`, the released tag that carries this ticket (repository `AutoByteus/autobyteus-workspace`).
+The engine tags are `computer-engine-v1.0.0` and `computer-engine-v2.0.0`. Everything is public: no bundle is needed.
 
 1. In the short folder: a clone of autobyteus-workspace-superrepo at `<BETA>`, and two clones of autobyteus-extensions, one at `computer-engine-v1.0.0` and one at `computer-engine-v2.0.0`.
 2. `pnpm install --frozen-lockfile`, then `pnpm --filter "autobyteus-server-ts..." run build`.
