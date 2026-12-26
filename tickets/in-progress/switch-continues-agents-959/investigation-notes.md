@@ -6,7 +6,7 @@
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, `codex/switch-continues-agents-959`
 - Base: `origin/personal` @ `e1f0d68ee4`; finalization target: `origin/personal`
 - Bootstrap: done; dependencies installed
-- Current solution revision: SR-003
+- Current solution revision: SR-004
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, the templates
 - Architecture phase, authorities read (2026-12-26): `design-principles.md`, `DESIGN.md`, `design-examples.md` (Example 9, Case 8), the design template; `TESTING.md` in part
 - Status: requirements and architecture phases complete
@@ -63,6 +63,7 @@ Paths under `autobyteus-server-ts/src/` unless named.
 | E-21 | A new sign-in by the same person stops the runs of that account ("however it ended"), but account and identity stay the same, so the old conversation is opened again and there is no hand-over. The Sign in button shows only on a signed-out account | `runtime-management/agent-runtimes/runtime-account-actions.ts:93`, `conversation-account.ts:23`, `AgentRuntimeAccounts.vue:47`; e2e "the same person", `runtime-account-switch-agents.e2e.test.ts:312` | Read; found by ARCH-REV-001 |
 | E-22 | A hand-over counts as delivered only by a `user` row. An input shown as a notice writes none, so the hand-over comes again at the run's next start. The notice row's `preface` holds the carried text, and only the hand-over is stored there | `agent-memory/services/runtime-handover-reader.ts:16`, `agent-execution/input/agent-run-input-rows.ts`, `autobyteus-ts/src/agent/message/platform-input-preface-metadata.ts:76` | Read; reproduced by the architecture reviewer (MP-002) |
 | E-23 | `RunningAgents.isOutsideCollaboration` answers for live runs only. `createRunFailureFacts` answers owner and folder of stopped ones too | `running-agents.ts:52`, `compositions/run-failure-facts.ts:15` | Read |
+| E-24 | The real `agy` 1.6.4 runs on a local model without a sign-in: `agy --settings '{"modelProvider":"gemini"}' -p ...` with `GEMINI_API_KEY=<fake>` and `GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:<port>`, in a throwaway `HOME`. One request, `POST /v1beta/models/<model>:streamGenerateContent?alt=sse`, and the scripted reply came back. Not tried: a tool call, a background command, AutoByteus in between. AutoByteus starts it the same way for a relay key (`runtime-management/antigravity-relay-launch.ts`), but a relay run has no account, so a Switch does not touch it. For a Switch the settings and variables have to come from a wrapper given as `ANTIGRAVITY_CLI_COMMAND`, below the product's own account launch, which removes the key variables; the wrapper answers the sign-in and its status, as 498's adapter did for Grok 2 (API-10g2) | Probe, 2026-12-26, removed again | Run |
 
 Known and left: a run that another computer started here, stopped at the limit and not loaded since a restart, is not found by `openLocalRuns()`; Continue remains.
 

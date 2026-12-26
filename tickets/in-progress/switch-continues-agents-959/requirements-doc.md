@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-001)
-- Current solution revision ID: SR-003 (wording and one edge case, DEC-005; intended behavior as approved in SR-001)
+- Current solution revision ID: SR-004 (evidence decision DEC-006 only; SR-003: wording and one edge case, DEC-005; intended behavior as approved in SR-001)
 - Package identifier: `switch-continues-agents-959`
 - Request / ticket: Task `autobyteus-959`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -139,6 +139,7 @@ None.
 | DEC-002 | Only at the Switch button, or at every stop for a changed account? | One rule or two | Three things use the same stop (E-1) | The agent's situation is the same. One rule: every such stop | Solution Designer | Decided |
 | DEC-003 | Which agents count as working? | Codex tells about background tasks only when asked | The meaning used after an update, Codex asked included | Same way as after an update, the user's words | Solution Designer | Decided |
 | DEC-005 | What tells the facts when the same person signs in again and another message comes first? | There the old session goes on, so no hand-over exists | Keep a pending notice; or nothing | Two coincidences (Rejected Scenarios), and the session still holds the interrupted step; only the line about background tasks is missing. A pending notice would be new state for it. Nothing is built. The user was told, 2026-12-26 | Solution Designer | Decided |
+| DEC-006 | Evidence for AC-001 and AC-002 on Antigravity: API/E2E found no way to run the real program without the user's sign-in | A decision about proof, not behavior | Accept the stand-in proof; the user tries it; the live test with his sign-in; or the real program on a local model | The real `agy` can use a local model since 1.6 (probed with 1.6.4: fake key, throwaway home, local server, one full reply; E-24), so none of the user's accounts or quota is needed. **Arrange that environment** (details: E-24). If the product's account launch cannot be tested that way in a reasonable effort, the stand-in proof is accepted for Antigravity as a low, bounded risk: an agent stays stopped as today, nothing is lost; the hand-over itself was checked with two real accounts in 498. No second question needed; the report says which of the two it was | Solution Designer | Decided |
 | DEC-004 | A setting to turn it off? | More to learn | — | No: after an update there is none either, and the user can stop an agent | Solution Designer | Decided |
 
 ## Traceability

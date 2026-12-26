@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | All | Approved by the user, 2026-12-26, DEC-001: yes |
 | SR-002 | Design | Architecture investigation and design | N/A | SR-001, no design | Design Ready | AC-003, AC-005, UC-006, REQ-004 (wording); all in design | Medium size, High risk |
 | SR-003 | Design | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-002 | Design Ready | UC-005, 006, 007; REQ-002; AC-007; DEC-005 | Design corrected; back to review |
+| SR-004 | Evidence | API/E2E's request, Antigravity | N/A | SR-003 | Decided | AC-001, AC-002; DEC-006 | Real program on a local model |
 
 ### SR-001 — Working agents continue by themselves after an account switch
 
@@ -35,3 +36,10 @@
 - Requirements: approved behavior unchanged. Size/risk unchanged: Medium, High.
 - Next action: architecture review, round 2.
 - Review result: Pass, ARCH-REV-002 (2026-12-26), sent by the reviewer to the Implementation Engineer. AR-004 (Low, wording) corrected here: REQ-004 and AC-005 name DEC-005, DS-002 names UC-007. No renewed review.
+
+### SR-004 — Evidence decision for Antigravity
+
+- Classification: `Evidence Decision`. Trigger: API/E2E's request of 2026-12-26 (`api-e2e-coverage-investigation.md`), criteria AC-001 and AC-002 on Antigravity.
+- Decision: DEC-006, by the Solution Designer. The request's premise (no local model setting) is out of date; the real program runs on a local model (E-24). The fallback is accepted in advance as low, bounded risk.
+- Requirements, design, size/risk: unchanged. No renewed approval or review.
+- Next action: API/E2E runs it, or uses the fallback and says so.
