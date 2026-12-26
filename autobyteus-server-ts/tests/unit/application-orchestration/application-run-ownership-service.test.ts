@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { AgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationRunOwnershipService } from "../../../src/application-orchestration/services/application-run-ownership-service.js";
 
@@ -203,14 +204,47 @@ describe("ApplicationRunOwnershipService", () => {
       .rejects.toThrow();
   });
 
-  it("rejects a non-attached producer even though historical ownership remains readable", async () => {
-    const { service } = harness({ storedBinding: binding({ status: "TERMINATING" }) });
+  // autobyteus-97: `FAILED` says what happened last, not that the run has ended, so its tools stay.
+  it.each(["ATTACHED", "FAILED"] as const)("admits the tool call of a %s run, standalone and Team member", async (status) => {
+    await expect(harness({ storedBinding: binding({ status }) }).service.requireLiveApplicationToolProducer({
+      applicationId: "app-1",
+      bindingId: "binding-1",
+      producer: { kind: "agent", agentRunId: "agent-run-1" },
+    })).resolves.toMatchObject({ agentRunId: "agent-run-1" });
+
+    const team = harness({ storedBinding: binding({ status, team: true }) });
+    await expect(team.service.requireLiveApplicationToolProducer({
+      applicationId: "app-1",
+      bindingId: "binding-1",
+      producer: { kind: "team_member", rootTeamRunId: "team-run-1", memberAddress: "/worker" as AgentTeamAddress, agentRunId: "member-run-1" },
+    })).resolves.toMatchObject({ agentRunId: "member-run-1", memberAddress: "/worker" });
+    expect(team.requireLiveTeamMember).toHaveBeenCalledOnce();
+  });
+
+  it.each(["TERMINATING", "TERMINATED", "ORPHANED"] as const)(
+    "refuses the tool call of a %s run even though historical ownership remains readable",
+    async (status) => {
+      const { service } = harness({ storedBinding: binding({ status }) });
+
+      await expect(service.requireLiveApplicationToolProducer({
+        applicationId: "app-1",
+        bindingId: "binding-1",
+        producer: { kind: "agent", agentRunId: "agent-run-1" },
+      })).rejects.toThrow("is not live");
+    },
+  );
+
+  it("refuses a member that is not live, also while the Team run reads FAILED", async () => {
+    const { service } = harness({
+      storedBinding: binding({ status: "FAILED", team: true }),
+      requireLiveTeamMember: async () => { throw new Error("member is not live"); },
+    });
 
     await expect(service.requireLiveApplicationToolProducer({
       applicationId: "app-1",
       bindingId: "binding-1",
-      producer: { kind: "agent", agentRunId: "agent-run-1" },
-    })).rejects.toThrow("not currently attached");
+      producer: { kind: "team_member", rootTeamRunId: "team-run-1", memberAddress: "/worker" as AgentTeamAddress, agentRunId: "member-run-1" },
+    })).rejects.toThrow("member is not live");
   });
 
   it("authorizes configured and dynamically spawned Team members through live Team topology", async () => {

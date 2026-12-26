@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs-959/IMP-27-phone-account-cases.log
+# check: IMP-27
+# command: (cd autobyteus-web; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.W9eLI4H6Lo COREPACK_HOME=<home>/.cache/node/corepack pnpm test:e2e:mobile-shell --cases=MSP-902-2,MSP-902-5 --output-dir=/tmp/check-logs-959/phone-final)
+# commit: fa91cfd0f1
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 10:15 CET, load 8.08 9.00 10.24
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-902-2,MSP-902-5 --output-dir=/tmp/check-logs-959/phone-final
+[mobile-shell] MSP-902-2 …
+[mobile-shell] MSP-902-2 Pass
+[mobile-shell] MSP-902-5 …
+[mobile-shell] MSP-902-5 Pass
+exit 0

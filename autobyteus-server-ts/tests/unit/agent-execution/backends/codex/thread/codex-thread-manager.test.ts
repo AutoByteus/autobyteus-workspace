@@ -51,6 +51,7 @@ const createRunContext = (
               memberAddress: `/${runId}`,
               agentRunId: runId,
             },
+            teamToolNames: null,
             collaboration: { outgoingHandoffs: () => [], deliverLogicalMessage: async () => ({ accepted: true }) },
             tasks: testMemberTaskCapability(input.teamRunId),
           })

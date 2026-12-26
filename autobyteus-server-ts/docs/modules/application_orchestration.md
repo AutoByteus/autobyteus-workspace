@@ -361,7 +361,10 @@ failures remain fail-closed as a query error or mutation `INTERNAL_ERROR`.
 
 The agent tool gateway uses a separate check on the same service:
 `requireLiveApplicationToolProducer` verifies that the route's producer belongs
-to an `ATTACHED` binding. The gateway's reader type, `ApplicationAgentToolProducerReader`,
+to a live binding, `ATTACHED` or `FAILED` (a `FAILED` run can work again, see
+[Run failure and recovery](#run-failure-and-recovery)). A `TERMINATING`,
+`TERMINATED` or `ORPHANED` binding and a team member that is not live are
+refused. The gateway's reader type, `ApplicationAgentToolProducerReader`,
 lives beside the route identity in `application-agent-tools/domain/application-agent-tool-route.ts`.
 
 ## Event Ingress, Dispatch, And Published Artifacts
@@ -373,6 +376,27 @@ Runtime-visible lifecycle events use the application-owned orchestration journal
 - Runtime lifecycle owners append `RUN_STARTED`, `RUN_TERMINATED`, `RUN_FAILED`, and `RUN_ORPHANED` events through `ApplicationExecutionEventIngressService`.
 - The application computer relay (`src/application-computers/application-computer-event-relay.ts`, autobyteus-752) appends `COMPUTER_READY` (`payload: { computerId, kind }`) and `COMPUTER_REMOVED` (`payload: { computerId, kind, reason }`) through `appendComputerEvent`, in the order the computer manager announces them and once the startup gate is ready. `binding` is the owning binding, `producer` the creating run (`displayName`: the team member's name, else `null`). Backend handler keys: `computerReady`, `computerRemoved`. See [computers.md](./computers.md#computers-for-applications).
 - Every appended record gets a stable `eventId` plus monotonically increasing `journalSequence`.
+
+### Run failure and recovery
+
+The run's owner reports its lifecycle (`ObservedRunLifecycleEvent`) and `ApplicationRunObserverService` writes it to the
+binding. `ObservedRunLifecycle` (`src/runtime-management/domain/observed-run-lifecycle.ts`) holds the rule both reporters
+share, for a single agent (`agent-run-lifecycle-observer.ts`) and for a root team (`team-run-lifecycle-observer.ts`):
+
+- `FAILED` is told once for each failure, and the report goes on. It ends only with `TERMINATED`.
+- When an agent of a failed run works again, the run counts as `ATTACHED` again: the status is written, the last error
+  cleared, and no second `RUN_STARTED` is appended. In a team, one member that works on brings the run back although
+  another failed.
+- A team member's failures are:
+  - a `terminal` `ERROR`, or, where a failed turn has only a passing `ERROR` (the native runtime), the member's `error`
+    status after `TURN_FAILED`. Each turn is told once: the reporter remembers the last turns it told
+    (`REMEMBERED_TURNS`), so Codex's several errors for one failed turn are one failure;
+  - an `ERROR` that names no effect (the Antigravity program ended in a turn, a message that was not sent), each one;
+  - a paused compaction (`COMPACTION_BLOCKED`), once for each pause, with the text that says how to retry.
+
+  A `diagnostic` `ERROR` is one the runtime mends and is no failure.
+- A single agent's failure is its `error` status, after it worked or after it left an earlier `error` status with a
+  reported error.
 
 ### Lifecycle dispatch
 

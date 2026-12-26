@@ -12,6 +12,9 @@ export const NO_APPLICATION_RUNS: ApplicationRunOf = async () => null;
 /** The routing ports of a run service in a test with no peers and no applications. */
 export const NO_ROUTED_RUNS = Object.freeze({ peerRunOf: NO_PEER_RUNS, applicationRunOf: NO_APPLICATION_RUNS });
 
+/** A test where no Stop is noted against a failed turn (autobyteus-959): the Team and Org run services require the owner. */
+export const NO_TURN_FAILURE_STOPS = Object.freeze({ record: async (): Promise<void> => undefined });
+
 /** The run list's application visibility in a test with no installed applications: every run is listed, none refused. */
 export const NO_APPLICATION_RUN_VISIBILITY = new ApplicationRunVisibility({
   owners: { ownersOfRuns: async () => new Map(), folderOwner: async () => null },

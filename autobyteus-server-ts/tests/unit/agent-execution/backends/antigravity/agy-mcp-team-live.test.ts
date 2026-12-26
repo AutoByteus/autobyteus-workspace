@@ -35,6 +35,7 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
       return new MemberExecutionContext({ teamScoped: true, collaborationRole: "team_member", inOrganization: false, identity: createCollaborationMemberExecutionIdentity({ root,
         memberAddress: "/coordinator", agentRunId: "org-live-member" }),
       authoredEnclosingScopeInstruction: "You coordinate this organization.",
+      teamToolNames: null,
       collaboration: new MemberCollaborationContext({ deliverLogicalMessage: deliver }),
       tasks: { root, delegationSource: async () => { throw new Error("unused"); }, ownedTaskOf: () => null,
         submitTaskResult: async () => { throw new Error("unused"); },

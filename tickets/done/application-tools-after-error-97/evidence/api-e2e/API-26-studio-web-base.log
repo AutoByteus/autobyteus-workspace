@@ -1,0 +1,18 @@
+# API-26-studio-web-base: 2026-12-26T17:32:33.757Z
+node ready, AutoByteus agent run note_keeper_4ec6db1bfe3e47caacae2af673e0c265
+PASS 1 the first message is answered
+PASS 1 status is at rest after it :: "Idle"
+memory folder made unwritable (2 folders; a write gives EACCES); releasing the model's answer
+after the failed turn: {"status":"Running","cards":[]}
+FAIL 2 the conversation shows one failed turn :: []
+FAIL 2 the failed turn names the reason :: []
+FAIL 2 the status is Error (not working) :: "Running"
+memory folder writable again
+FAIL 3 the next message reaches the model :: ["hello","lost"]
+FAIL 3 the next message is answered :: "red after an execution failure: Error: EACCES: permission denied, open '/tmp/ab97-api-e2e-scratch/ab97-web-native-kjd0i0/data/memory/agents/note_keeper_4ec6db1bfe3e47caacae2af673e0c265/working_context_snapshot.json.tmp' Show Details You AFT:say#after Queued Context Files (0) (drag, paste, or upload)"
+FAIL 3 status is at rest, no error left :: "Running"
+FAIL 3 still one failed turn shown :: []
+after a reload of the page (recorded, not asserted): {"status":"Running","cards":0,"hasReply":false}
+page errors: []
+browser, static web server, node and scripted model stopped; scratch removed
+RESULT FAIL (7): 2 the conversation shows one failed turn | 2 the failed turn names the reason | 2 the status is Error (not working) | 3 the next message reaches the model | 3 the next message is answered | 3 status is at rest, no error left | 3 still one failed turn shown

@@ -25,8 +25,9 @@ const members = (
   members: current.map(([memberAddress, agentRunId]) => ({ memberAddress, agentRunId })),
   formerMemberRunIds: former,
 });
-const phase = (value: "ATTACHED" | "TERMINATED"): ObservedRunLifecycleEvent =>
-  ({ runtimeSubject: "TEAM_RUN", runId: "team-run-1", phase: value, occurredAt: "2026-12-21T10:00:01.000Z" });
+const phase = (value: "ATTACHED" | "FAILED" | "TERMINATED", errorMessage?: string): ObservedRunLifecycleEvent =>
+  ({ runtimeSubject: "TEAM_RUN", runId: "team-run-1", phase: value, occurredAt: "2026-12-21T10:00:01.000Z",
+    ...(errorMessage === undefined ? {} : { errorMessage }) });
 
 const harness = async (initial: ApplicationAgentBindingRecord, reported: ObservedRunLifecycleEvent[]) => {
   let stored = initial;
@@ -86,5 +87,22 @@ describe("ApplicationRunObserverService members of a followed team", () => {
     expect((stored().runtime as { formerMemberRunIds?: string[] }).formerMemberRunIds).toEqual([]);
     expect(persistBinding).toHaveBeenCalledTimes(2);
     expect(transition).not.toHaveBeenCalled();
+  });
+
+  it("keeps the members and former runs when a failed run works again and is told ATTACHED a second time", async () => {
+    const { emit, stored, replaceBindingLookups } = await harness(teamBinding("ATTACHED"), [members(started), phase("ATTACHED")]);
+    await emit(members(changed, ["run-checker"]));
+    await emit(phase("FAILED", "usage limit"));
+    expect(stored()).toMatchObject({ status: "FAILED", lastErrorMessage: "usage limit" });
+    const followed = stored().runtime;
+
+    // The reporter tells no MEMBERS with it (autobyteus-97: a run that works again is ATTACHED again).
+    await emit(phase("ATTACHED"));
+
+    expect(stored()).toMatchObject({ status: "ATTACHED", lastErrorMessage: null });
+    expect(stored().runtime).toEqual(followed);
+    expect(stored().runtime).toMatchObject({ formerMemberRunIds: ["run-checker"] });
+    expect(replaceBindingLookups).toHaveBeenLastCalledWith("app-1", "binding-1",
+      ["team-run-1", "run-writer", "run-editor", "run-checker"]);
   });
 });

@@ -14,6 +14,7 @@ export const GetAgentTeamDefinitions = gql`
       coordinatorMemberName
       revision
       handoffs { from to rules }
+      toolNames
       ownershipScope
       ownerTeamId
       ownerTeamName

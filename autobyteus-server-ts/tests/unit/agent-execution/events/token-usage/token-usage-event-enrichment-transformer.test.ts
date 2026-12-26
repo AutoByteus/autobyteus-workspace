@@ -33,6 +33,7 @@ const runContext = new AgentRunContext({
         memberAddress: '/planner/worker',
         agentRunId: 'member-run-1',
       },
+      teamToolNames: null,
       collaboration: { outgoingHandoffs: () => [], deliverLogicalMessage: async () => ({ accepted: true }) },
       tasks: testMemberTaskCapability('team-run-1'),
     }),

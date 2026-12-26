@@ -1072,7 +1072,7 @@ for `TaskStop`, as for `Read`, `Glob` and `Grep`. Anthropic can switch `Monitor`
 leaves it out of the session's tools. Every other built-in,
 including new ones added by future SDK releases, is absent from model context.
 Claude's native subagent and multi-agent tools are not exposed; AutoByteus
-`delegate_task`, `send_message_to`, and the Team tools replace them. As a safety
+`delegate_task`, `send_message_to`, and the other collaboration tools replace them. As a safety
 net, `disallowedTools: ["AskUserQuestion", "Agent", "Task", "Workflow",
 "SendMessage", "ListAgents"]` keeps the clarification-question tool and the
 native multi-agent tools hidden and blocked even if the enabled list is widened.
@@ -1139,7 +1139,7 @@ sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`, Claude agents cannot run background
 commands, and a warning is logged at each process open. Unset it (and any
 `BASH_*_TIMEOUT_MS` you did not intend) to get AutoByteus' defaults. The
 intrinsic Agent Tools MCP descriptor alone
-is marked `alwaysLoad: true` so required Team tools are ready on the first
+is marked `alwaysLoad: true` so required collaboration tools are ready on the first
 turn. Tool exposure, the MCP descriptor, system-prompt capture, and the
 selected-model binding are resolved once per process open.
 
@@ -1450,9 +1450,11 @@ runtime shutdown and runs cleanup.
 
 A non-interrupt native turn failure is also operation-scoped when memory repair
 can complete. `AgentTurnRunner` terminalizes unmatched native calls through the
-memory-owned protocol-safety boundary, publishes a diagnostic recovered event,
-settles the turn as recovered, and lets the still-live worker return to idle for
-a later message. A missing persisted result is represented as one matching raw
+memory-owned protocol-safety boundary, publishes the error as the end of its turn
+(effect `terminal`), settles the turn as recovered, and lets the still-live worker
+return to idle for a later message. The run shows it as any failed turn
+(`TURN_FAILED`, status `error`); it does not stay `running`. A missing persisted
+result is represented as one matching raw
 and working-context tool error, never fabricated success. If repair/persistence
 itself fails, the turn remains terminally errored. This recovery rule does not
 add a universal timeout to unrelated native tools.

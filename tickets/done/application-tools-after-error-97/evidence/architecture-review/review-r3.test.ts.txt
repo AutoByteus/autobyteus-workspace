@@ -1,0 +1,92 @@
+/**
+ * ARCH-REV-003 probe (autobyteus-97). To run: put it in tests/unit/application-orchestration/arch-r3-tmp/ beside
+ * `base-team-run-service.ts` (team-run-service.ts of a7fef927d4) and `sr004-observer.ts` (team-run-lifecycle-observer.ts of
+ * 27a851b1e5 with the three rows of SR-004), both with their imports pointed at ../../../../src/.
+ * the real native agent, AgentRun, transformer, adapter and reporters; the model is scripted.
+ */
+import { appendFileSync } from "node:fs";
+import fs from "node:fs";
+import path from "node:path";
+import { it, vi } from "vitest";
+import { AgentInputUserMessage } from "autobyteus-ts";
+import { createRecoveryFixture, eventually, ORIGINAL_A, summary } from "../../agent-execution/recovery-native-fixture.js";
+import { AgentRunPresentationAdapter } from "../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { toTeamAgentEvent } from "../../../../src/agent-team-execution/services/team-agent-event-adapter.js";
+import { TeamRunEventSourceType } from "../../../../src/agent-team-execution/domain/team-run-event.js";
+import { observeRunLifecycle } from "../../../../src/agent-execution/services/agent-run-lifecycle-observer.js";
+import { NO_ROUTED_RUNS } from "../../../helpers/run-routing-fakes.js";
+import { TeamRunService as Base } from "./base-team-run-service.js";
+import { observeRootTeamRunLifecycle as sr004 } from "./sr004-observer.js";
+const OUT = process.env.TEST_R3_OUT ?? "/tmp/ab97-r3-out.txt";
+const say = (s: string) => appendFileSync(OUT, `${s}\n`);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const setup = async () => {
+  const f = await createRecoveryFixture();
+  const id = f.run.runId;
+  const execution = createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: id });
+  const listeners: any[] = [];
+  const root: any = { teamRunId: "team", getLeafAgentStatusSnapshots: () => [], subscribeToEvents: (l: any) => { listeners.push(l); return vi.fn(); } };
+  const see = (to: string[]) => (e: any) => { to.push(e.phase === "FAILED" ? `FAILED(${e.errorMessage?.slice(0, 90)})` : e.phase); };
+  const told = { base: [] as string[], team: [] as string[], single: [] as string[] };
+  await new Base({ ...NO_ROUTED_RUNS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() }, teamDefinitionService: {}, teamRunHistoryCatalogService: {}, workspaceManager: {}, definitionAdmissionService: {} } as any).observeTeamRunLifecycle("team", see(told.base));
+  sr004(root, () => vi.fn(), see(told.team));
+  observeRunLifecycle({ followRun: (_i: string, l: any) => { l(f.run); return vi.fn(); }, whenSettled: async () => undefined } as any, f.run, see(told.single));
+  const seen: string[] = [];
+  f.run.subscribeToEvents((event: any) => {
+    if (event.eventType === "AGENT_STATUS") seen.push(`STATUS ${event.payload.status}`);
+    else if (/TURN|ERROR|COMPACTION_(BLOCKED|RESUMED)/.test(event.eventType)) seen.push(`${event.eventType}${event.payload.error_effect ? `(${event.payload.error_effect} ${event.payload.code})` : ""}`);
+    try { const a = new AgentRunPresentationAdapter(() => execution).adapt(event);
+      if (a.kind === "publish") for (const l of listeners) l({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: toTeamAgentEvent(a.event, execution) });
+    } catch (e) { seen.push(`ADAPT ${String(e).slice(0, 80)}`); }
+  });
+  const report = (label: string) => {
+    say(`\n== ${label}\nrun events: ${seen.filter((s, i) => s !== seen[i - 1]).join(", ")}\nstatus now: server ${f.run.getStatusSnapshot().status}; native ${f.native.currentStatus}, active turn ${f.native.context.state.activeTurn ? "yes" : "none"}`);
+    say(`base team : ${told.base.join(", ")}\nSR-004 team: ${told.team.join(", ")}\nsingle     : ${told.single.join(", ")}`);
+  };
+  return { f, told, report };
+};
+it("a turn whose memory file cannot be written (real file error), and messages after it", async () => {
+  const { f, report } = await setup();
+  const dir: string = (f.native.context.config as any).memoryDir;
+  const all = (fs.readdirSync(dir, { recursive: true }) as string[]).map((p) => path.join(dir, p)).concat(dir);
+  for (const p of all.filter((x) => fs.statSync(x).isDirectory())) fs.chmodSync(p, 0o555);
+  await f.run.postUserMessage(new AgentInputUserMessage("work"));
+  await wait(3000);
+  for (const p of all.filter((x) => fs.statSync(x).isDirectory())) fs.chmodSync(p, 0o755);
+  report("memory folder not writable during the turn");
+  const before = f.parent.requests.length;
+  const r = await f.run.postUserMessage(new AgentInputUserMessage("next message"));
+  await wait(15000); say(`next message: accepted ${JSON.stringify(r)?.slice(0, 200)}; model requests before ${before}, 15 s later ${f.parent.requests.length}; input entries ${JSON.stringify(f.run.getInputStateSnapshot().entries).slice(0, 300)}`);
+  report("15 s after the next message");
+  await f.close();
+}, 90000);
+it("Recovered sent as the end of its turn (effect terminal at its source)", async () => {
+  const { f, report } = await setup();
+  const notifier: any = (f.native.context as any).statusManager.notifier;
+  const send = notifier.notifyAgentErrorOutputGeneration.bind(notifier);
+  notifier.notifyAgentErrorOutputGeneration = (e: any) => send(e.code === "AgentTurnRunner.Recovered" ? { ...e, classification: { ...e.classification, effect: "terminal" } } : e);
+  const memory: any = f.native.context.state.memoryManager;
+  const original = memory.appendWorkingContextUserMessage.bind(memory);
+  memory.appendWorkingContextUserMessage = () => { memory.appendWorkingContextUserMessage = original; throw new Error("EPERM: operation not permitted, rename"); };
+  await f.run.postUserMessage(new AgentInputUserMessage("work"));
+  await wait(2000); report("what-if: the same error sent as the end of its turn");
+  const before = f.parent.requests.length;
+  await f.run.postUserMessage(new AgentInputUserMessage("next message"));
+  await wait(3000); say(`next message: model requests before ${before}, 3 s later ${f.parent.requests.length}`);
+  report("what-if, after the next message");
+  await f.close();
+}, 60000);
+it("a compaction that pauses twice, then a Stop", async () => {
+  const { f, report } = await setup();
+  f.compress.mockRejectedValue(new Error("compaction model down"));
+  const state = () => (f.native.context.state.memoryManager as any).getCompactionRecovery();
+  void f.submit(ORIGINAL_A, "A");
+  await eventually(() => state()?.state === "awaiting_user"); await wait(200);
+  const first = state().failureEpoch;
+  void f.submit("retry", "B");
+  await eventually(() => state()?.state === "awaiting_user" && state().failureEpoch !== first); await wait(300);
+  report("paused, retried, paused again");
+  await f.run.interrupt(null as any); await wait(1500); report("then a Stop");
+  await f.close();
+}, 60000);

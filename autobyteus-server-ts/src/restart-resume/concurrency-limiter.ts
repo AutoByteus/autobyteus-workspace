@@ -1,6 +1,6 @@
 /**
  * A semaphore over async work: at most `limit` run at once; the work holds a slot only while it runs. Shared by the
- * restart resumer's posts and the running-run restorer's restores (autobyteus-638: extracted verbatim from the resumer).
+ * wake's posts (`RunWaker`) and the running-run restorer's restores (autobyteus-638: extracted verbatim from the resumer).
  */
 export const createConcurrencyLimiter = (limit: number) => {
   let running = 0;

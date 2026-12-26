@@ -97,6 +97,9 @@ export class MemberExecutionContextBuilder {
       collaborationRole: scope.role,
       inOrganization: await this.tree.collaborationTreeOf(root).inOrganization(),
       authoredEnclosingScopeInstruction: instructing?.instructions?.trim() || null,
+      teamToolNames: scope.role === "team_member" && scope.instructionDefinition
+        ? this.teamToolNamesReader(scope.instructionDefinition.definitionId)
+        : null,
       collaboration,
       tasks: input.taskCapability,
     });
@@ -110,5 +113,10 @@ export class MemberExecutionContextBuilder {
     const space = ContainedTeamAddressSpace.of(unit.containedIn)!;
     const orgAddress = space.toOrg(agentNode.address);
     return () => membership.stateOf(agentNode.agentRunId) === "current" ? [...space.rulesToOrg(teamRules()), ...unit.orgRulesFrom(orgAddress)] : [];
+  }
+
+  /** Reads the Team on each call, so a member gets the tools its Team has now. */
+  private teamToolNamesReader(teamDefinitionId: string): () => Promise<readonly string[]> {
+    return async () => (await this.teamDefinitionService.getDefinitionById(teamDefinitionId))?.toolNames ?? [];
   }
 }

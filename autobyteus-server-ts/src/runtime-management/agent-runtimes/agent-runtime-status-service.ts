@@ -229,8 +229,8 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
       if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
       // Written first: what starts from here on starts on the new account.
       this.dependencies.accounts.use(kind, id);
-      const { workingStopped, notStopped } = await this.dependencies.stopOutdatedRuns(kind);
-      return { workingAgentsStopped: workingStopped, agentsNotStopped: notStopped };
+      const { notStopped } = await this.dependencies.restartOutdatedRuns(kind);
+      return { agentsNotStopped: notStopped };
     });
   }
 

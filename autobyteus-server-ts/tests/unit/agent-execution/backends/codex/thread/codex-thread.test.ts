@@ -100,6 +100,7 @@ const createMemberExecutionContext = () =>
       memberAddress: "/ping",
       agentRunId: "ping-run-1",
     },
+    teamToolNames: null,
     collaboration: { outgoingHandoffs: () => [], deliverLogicalMessage: async () => ({ accepted: true }) },
     tasks: testMemberTaskCapability("team-1"),
   });

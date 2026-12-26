@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readAgentTeamDefinitionConfig as read, parseAgentTeamDefinitionConfig as parse } from '../../../src/agent-team-definition/providers/agent-team-definition-config.js';
-const config = () => ({ coordinatorMemberName: 'lead', members: [{ memberName: 'lead', ref: 'writer', refScope: 'shared' }], handoffs: [], avatarUrl: null, defaultLaunchConfig: null });
+const config = () => ({ coordinatorMemberName: 'lead', members: [{ memberName: 'lead', ref: 'writer', refScope: 'shared' }], handoffs: [], toolNames: [] as string[], avatarUrl: null, defaultLaunchConfig: null });
 describe('Team input projection, separate from canonical writer validation', () => {
   it('ignores arbitrary metadata at each consumed shape, clones open llmConfig and leaves input untouched', () => {
     const input = { ...config(), schemaVersion: 900, custom: ['opaque'], members: [{ ...config().members[0], refType: 'agent_team', arbitrary: {} }],
@@ -20,6 +20,19 @@ describe('Team input projection, separate from canonical writer validation', () 
     if (mode === 'undefined') input['defaultLaunchConfig'] = undefined;
     expect(read(input)).toEqual(config());
     if (mode !== 'null') expect(() => parse(input)).toThrow();
+  });
+  // autobyteus-965: the Team's tools. A file without them reads as none; the writer always writes them.
+  it('reads a Team without toolNames as having none, and keeps the names in their order', () => {
+    const input: Record<string, unknown> = config(); delete input['toolNames'];
+    expect(read(input).toolNames).toEqual([]);
+    expect(() => parse(input)).toThrow();
+    const output = read({ ...config(), toolNames: ['write_file', 'cmr_echo', 'read_file'] });
+    expect(output.toolNames).toEqual(['write_file', 'cmr_echo', 'read_file']);
+    expect(Object.isFrozen(output.toolNames)).toBe(true);
+    expect(parse(output)).toEqual(output);
+  });
+  it.each([null, 'read_file', {}, [1], [null], [''], [' read_file'], ['read_file', 'read_file']])('rejects toolNames %j', toolNames => {
+    expect(() => read({ ...config(), toolNames })).toThrow(/toolNames/);
   });
   it.each(['coordinatorMemberName', 'members', 'handoffs'])('does not invent required %s', key => {
     const input: Record<string, unknown> = config(); delete input[key]; expect(() => read(input)).toThrow();

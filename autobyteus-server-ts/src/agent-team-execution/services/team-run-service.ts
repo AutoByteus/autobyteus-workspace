@@ -1,5 +1,5 @@
-import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
+import type { TurnFailureStops } from "../../agent-execution/turn-failures/turn-failure-stops.js";
 import { RUN_NOT_ACTIVE, type AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { TeamRunCopiedFrom } from "../domain/team-run-execution-tree.js";
@@ -10,7 +10,7 @@ import type { RemoteInboundQuery, StoredRemoteLinkCheck } from "../../agent-coll
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
 import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-run-identity-allocator.js";
 import { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
-import type { ObservedRunLifecycleEvent, ObservedRunLifecyclePhase } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
+import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import {
   RunOwnedByApplicationError,
   type ApplicationRunOf,
@@ -21,8 +21,8 @@ import { canonicalizeWorkspaceRootPath } from "../../workspaces/workspace-path-u
 import { getWorkspaceManager, type WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import type { RootTeamRun } from "../domain/root-team-run.js";
 import type { AgentLaunchConfiguration } from "../domain/team-run-config.js";
-import { TeamRunEventSourceType } from "../domain/team-run-event.js";
 import { AgentTeamRunManager } from "./agent-team-run-manager.js";
+import { observeRootTeamRunLifecycle } from "./team-run-lifecycle-observer.js";
 import { TeamRunIdentityAllocator } from "./team-run-identity-allocator.js";
 import {
   FlatTeamTopologyPlanner,
@@ -113,6 +113,7 @@ export class TeamRunService {
   private readonly admission: Pick<DefinitionAdmissionService, "requireAvailable">;
   private readonly peerRunOf: PeerRunOf;
   private readonly applicationRunOf: ApplicationRunOf;
+  private readonly turnFailureStops: Pick<TurnFailureStops, "record">;
 
   constructor(options: {
     agentTeamRunManager?: AgentTeamRunManager;
@@ -130,8 +131,11 @@ export class TeamRunService {
     peerRunOf: PeerRunOf;
     /** An installed application's run (autobyteus-732, SR-007): its routed Stop goes to the app's host. */
     applicationRunOf: ApplicationRunOf;
+    /** Notes which failed turns a person's Stop ended (autobyteus-959). */
+    turnFailureStops: Pick<TurnFailureStops, "record">;
   }) {
     if (!options?.peerRunOf || !options.applicationRunOf) throw new Error("peerRunOf and applicationRunOf are required.");
+    if (!options.turnFailureStops) throw new Error("turnFailureStops is required.");
     this.manager = options.agentTeamRunManager ?? AgentTeamRunManager.getInstance();
     this.definitions = options.teamDefinitionService ?? AgentTeamDefinitionService.getInstance();
     this.catalog = options.teamRunHistoryCatalogService ?? getTeamRunHistoryCatalogService();
@@ -142,6 +146,7 @@ export class TeamRunService {
     this.admission = options.definitionAdmissionService ?? DefinitionAdmissionService.getInstance();
     this.peerRunOf = options.peerRunOf;
     this.applicationRunOf = options.applicationRunOf;
+    this.turnFailureStops = options.turnFailureStops;
   }
 
   async createTeamRun(input: CreateTeamRunInput): Promise<RootTeamRun> {
@@ -317,8 +322,13 @@ export class TeamRunService {
   }
   /** The owner's Stop (autobyteus-80): stops the team run here and records it; called by its application's scope only. */
   async terminateTeamRunAsOwner(teamRunId: string): Promise<boolean> {
+    // A unit of an Org is stopped with its Org, also at a server shutdown, which is nobody's Stop: the Org's Stop notes it.
+    const unit = Boolean(this.manager.getManagedTeamRun(teamRunId)?.getExecutionTreeSnapshot().containedIn);
     const success = await this.manager.terminateTeamRun(teamRunId);
-    if (success) await this.catalog.recordTeamRunTerminated({ teamRunId });
+    if (success) {
+      if (!unit) await this.turnFailureStops.record({ kind: "agent_team", runId: teamRunId });
+      await this.catalog.recordTeamRunTerminated({ teamRunId });
+    }
     return success;
   }
   /** The owner's idle shutdown (autobyteus-789): the root's all-or-nothing quiet preparation; recorded as the owner's Stop. */
@@ -344,7 +354,10 @@ export class TeamRunService {
     if (await this.applicationRunOf(normalized)) throw new RunOwnedByApplicationError(normalized, "it belongs to an application's team");
     const root = this.getActiveTeamRun(normalized);
     if (!root) return { accepted: false, code: RUN_NOT_ACTIVE, message: "its team is not running" };
-    return root.executeAgentCommand(required(memberRunId, "memberRunId"), { kind: "stop" });
+    const member = required(memberRunId, "memberRunId");
+    const stopped = await root.executeAgentCommand(member, { kind: "stop" });
+    if (stopped.accepted) await this.turnFailureStops.record({ kind: "agent_team", runId: normalized }, member);
+    return stopped;
   }
   /** DS-5 (contract T-1, `model.py` `stop`; CR-461-001): as `AgentRunService.stopForTaskClosure`, for a team run. */
   async stopForTaskClosure(teamRunId: string, stillClosed: () => boolean): Promise<"stopped" | "kept_open" | "not_stopped"> {
@@ -362,45 +375,8 @@ export class TeamRunService {
   async observeTeamRunLifecycle(teamRunId: string, listener: (event: ObservedRunLifecycleEvent) => void): Promise<(() => void) | null> {
     const root = await this.resolveActiveTeamRun(teamRunId);
     if (!root) return null;
-    const emit = (phase: ObservedRunLifecyclePhase): void =>
-      listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase, occurredAt: new Date().toISOString() });
-    const emitMembers = (): void => {
-      const { members, formerMembers = [] } = root.getExecutionTreeSnapshot().rootTeam;
-      listener({
-        runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "MEMBERS", occurredAt: new Date().toISOString(),
-        members: members.map((member) => ({ memberAddress: member.address, agentRunId: member.agentRunId })),
-        formerMemberRunIds: formerMembers.map((member) => member.agentRunId),
-      });
-    };
-    emitMembers();
-    emit("ATTACHED");
-    // Working (autobyteus-732): a leaf member's status is `running`; told on change, and at once when it already works.
-    const leafStatuses = new Map(root.getLeafAgentStatusSnapshots()
-      .map((snapshot) => [snapshot.execution.agentRunId, snapshot.details.status] as const));
-    const anyRunning = (): boolean => [...leafStatuses.values()].includes("running");
-    let working = anyRunning();
-    if (working) emit("WORKING");
-    const offLifecycle = this.manager.subscribeToLifecycle(root.teamRunId, (snapshot) => {
-      if (!snapshot.isActive) listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "TERMINATED", occurredAt: new Date().toISOString() });
-    });
-    const offEvents = root.subscribeToEvents((event) => {
-      if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) emitMembers();
-      if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "AGENT_STATUS") {
-        leafStatuses.set(event.execution.agentRunId, event.payload.details.status);
-        if (anyRunning() !== working) {
-          working = !working;
-          emit(working ? "WORKING" : "WAITING");
-        }
-      }
-      if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "ERROR") {
-        const { message, keyProblem } = event.payload.details;
-        listener({
-          runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "FAILED", occurredAt: new Date().toISOString(),
-          errorMessage: applicationErrorText(message, keyProblem),
-        });
-      }
-    });
-    return () => { offEvents(); offLifecycle(); };
+    return observeRootTeamRunLifecycle(root,
+      (onLifecycle) => this.manager.subscribeToLifecycle(root.teamRunId, onLifecycle), listener);
   }
 
   private safeTerminate(teamRunId: string): Promise<void> {

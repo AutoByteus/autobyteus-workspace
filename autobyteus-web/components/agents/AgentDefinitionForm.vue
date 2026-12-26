@@ -125,14 +125,7 @@
             <PersonalSettingMark :base="personalBase" :active="isPersonal('TOOLS')" :busy="resetting !== null" @reset="resetPersonal('TOOLS')" />
           </div>
           <p class="text-sm text-gray-500 mb-2">{{ $t('agents.components.agents.AgentDefinitionForm.select_available_tools_for_the_agent') }}</p>
-          <GroupableTagInput
-            :model-value="formData['tool_names']"
-            @update:model-value="formData['tool_names'] = $event"
-            :source="getComponentSource('tool_names')"
-            :placeholder="$t('agents.components.agents.AgentDefinitionForm.add_tools')"
-            :loading="toolStore.loading"
-            @add-all="handleAddAllTools"
-          />
+          <DefinitionToolsField v-model="formData['tool_names']" />
         </div>
       </div>
     </fieldset>
@@ -205,7 +198,6 @@ import { Icon } from '@iconify/vue';
 import { reactive, watch, toRefs, computed, onMounted, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useAgentDefinitionOptionsStore } from '~/stores/agentDefinitionOptionsStore';
-import { useToolManagementStore } from '~/stores/toolManagementStore';
 import { useSkillStore } from '~/stores/skillStore';
 import { useFileUploadStore } from '~/stores/fileUploadStore';
 import DefinitionLaunchPreferencesSection from '~/components/launch-config/DefinitionLaunchPreferencesSection.vue';
@@ -216,8 +208,9 @@ import PersonalSettingsNote from '~/components/definitions/PersonalSettingsNote.
 import { usePersonalSettingReset } from '~/composables/usePersonalSettingReset';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import type { PersonalSetting } from '~/types/personalSettings';
-import GroupableTagInput from '~/components/agents/GroupableTagInput.vue';
-import type { GroupedSource, FlatSource } from '~/components/agents/GroupableTagInput.vue';
+import GroupableTagInput from '~/components/definitions/GroupableTagInput.vue';
+import type { FlatSource } from '~/components/definitions/GroupableTagInput.vue';
+import DefinitionToolsField from '~/components/definitions/DefinitionToolsField.vue';
 import {
   normalizeDefaultLaunchConfig,
   toEditableDefaultLaunchConfig,
@@ -240,26 +233,14 @@ const formClass = computed(() => (props.variant === 'embedded'
 
 // Stores
 const optionsStore = useAgentDefinitionOptionsStore();
-const toolStore = useToolManagementStore();
 const skillStore = useSkillStore();
 const fileUploadStore = useFileUploadStore();
 const { t } = useLocalization();
 
 // Fetch required data on mount
-onMounted(async () => {
+onMounted(() => {
   optionsStore.fetchAllAvailableOptions();
   skillStore.fetchAllSkills();
-  if (toolStore.getLocalToolsByCategory.length === 0) {
-    toolStore.fetchLocalToolsGroupedByCategory();
-  }
-  if (toolStore.getMcpServers.length === 0) {
-    await toolStore.fetchMcpServers();
-  }
-  toolStore.getMcpServers.forEach(server => {
-    if (toolStore.getToolsForServer(server.serverId).length === 0) {
-      toolStore.fetchToolsForServer(server.serverId);
-    }
-  });
 });
 
 const componentFields = computed(() => [
@@ -271,20 +252,6 @@ const componentFields = computed(() => [
   { name: 'tool_invocation_preprocessor_names', camelCase: 'toolInvocationPreprocessorNames', label: t('agents.components.agents.AgentDefinitionForm.field.toolInvocationPreprocessors.label'), placeholder: t('agents.components.agents.AgentDefinitionForm.field.toolInvocationPreprocessors.placeholder'), helpText: t('agents.components.agents.AgentDefinitionForm.field.toolInvocationPreprocessors.help') },
   { name: 'lifecycle_processor_names', camelCase: 'lifecycleProcessorNames', label: t('agents.components.agents.AgentDefinitionForm.field.lifecycleProcessors.label'), placeholder: t('agents.components.agents.AgentDefinitionForm.field.lifecycleProcessors.placeholder'), helpText: t('agents.components.agents.AgentDefinitionForm.field.lifecycleProcessors.help') },
 ]);
-
-const toolSource = computed((): GroupedSource => {
-  const localToolGroups = toolStore.getLocalToolsByCategory.map(group => ({
-    name: group.categoryName,
-    tags: group.tools.map(t => t.name),
-    allowAll: true,
-  }));
-  const mcpServerGroups = toolStore.getMcpServers.map(server => ({
-    name: `MCP: ${server.serverId}`,
-    tags: toolStore.getToolsForServer(server.serverId).map(t => t.name),
-    allowAll: true,
-  }));
-  return { type: 'grouped', groups: [...localToolGroups, ...mcpServerGroups] };
-});
 
 const skillSource = computed((): FlatSource => {
   return {
@@ -301,10 +268,7 @@ const processorFieldMap: { [key: string]: keyof typeof optionsStore } = {
   'lifecycle_processor_names': 'lifecycleProcessors',
 };
 
-const getComponentSource = (fieldName: string): GroupedSource | FlatSource => {
-  if (fieldName === 'tool_names') {
-    return toolSource.value;
-  }
+const getComponentSource = (fieldName: string): FlatSource => {
   if (fieldName === 'skill_names') {
     return skillSource.value;
   }
@@ -401,23 +365,6 @@ const resetPersonal = (setting: PersonalSetting) => runReset(
 
 /** The package's picture, shown while the user has none (the definition's shown picture when it had no user one). */
 const packageAvatarUrl = computed(() => (!isCreateMode.value && !initialData.value?.userAvatarUrl ? initialData.value?.avatarUrl || null : null));
-
-function handleAddAllTools(groupName: string) {
-  let toolsToAdd: string[] = [];
-  const mcpPrefix = 'MCP: ';
-  if (groupName.startsWith(mcpPrefix)) {
-    const serverId = groupName.substring(mcpPrefix.length);
-    toolsToAdd = toolStore.getToolsForServer(serverId).map(t => t.name);
-  } else {
-    const categoryGroup = toolStore.getLocalToolsByCategory.find(g => g.categoryName === groupName);
-    if (categoryGroup) {
-      toolsToAdd = categoryGroup.tools.map(t => t.name);
-    }
-  }
-  const currentTools = formData.tool_names;
-  const newToolSet = new Set([...currentTools, ...toolsToAdd]);
-  formData.tool_names = Array.from(newToolSet);
-}
 
 function handleAddAllSkills() {
   const allSkills = skillStore.skills.map(s => s.name);

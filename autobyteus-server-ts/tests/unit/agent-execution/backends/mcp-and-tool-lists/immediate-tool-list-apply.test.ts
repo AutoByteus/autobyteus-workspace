@@ -97,7 +97,7 @@ describe("AutoByteus applyDefinitionTools", () => {
       isActive: () => true,
       removeAgent: async () => true,
       tools: {
-        exposureOf: (def: { toolNames: string[] }) => buildRuntimeAgentToolExposure(def.toolNames),
+        exposureOf: async (def: { toolNames: string[] }) => buildRuntimeAgentToolExposure(def.toolNames),
         build: build as never,
       } as never,
     });

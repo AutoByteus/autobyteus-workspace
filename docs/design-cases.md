@@ -607,7 +607,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -621,6 +621,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 - **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.
 - **Why it mattered:** the import broke a standing boundary rule, and the cleanup would have run in one of two places that handle the same event (gone applications).
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
+- **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
 
 ### Case 45: An Interface Declared Beside Its Implementer, So The Asker's Module Depends Back (autobyteus-752, SR-006)
 
@@ -983,7 +984,50 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
 
-### Case 80: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+### Case 80: Not Loaded Read As Stopped By The User (autobyteus-959, CRR-002 CR-002)
+
+Principle 19 (walk the use cases, also in other states); see also Case 70.
+
+- **The design said:** after an account switch, agents that had stopped at the usage limit continue. They are looked for in every loaded run and every open delegated run; "a run the user stopped or archived is not loaded".
+- **What it missed:** the sentence was read backwards. After a restart most runs are not loaded, though nobody stopped them, and an Org's agents never are. They were skipped without a word in the log. The design even claimed "also after a restart", but had checked only that a failure is continued once, not that it is found.
+- **How it was found:** the API/E2E stage restarted the built server between the limit and the switch.
+- **The fix adopted:** the runs come from the history lists, by the same rule that decides whether a run may be started. The prototype then showed a second gap: an Org's agent, started alone, worked while its Org's page said "stopped", so the Org is opened first.
+- **How to notice it:** when a design looks for something among what is loaded or running, walk it once right after a restart, for each kind of run. Ask which record says the thing exists, and use that one.
+- **Again in the same ticket (ARCH-REV-003 AR-005):** "stopped by the user" was then read from the run's history row. A Stop of one Team member is not in it, and a Stop of a whole Team or Org is wiped by the next message to any of its agents, so the switch started agents he had stopped. A Stop is now kept with the failed turn it ended. Before using a stored fact, ask who clears it and whether every way to do the thing writes it.
+
+### Case 81: "Told Once" Checked With One Event Per Failure (autobyteus-97, AR-001)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** a team tells an application each failure once. An error that ended a turn is a failure, and the reporter remembers the last turn it told.
+- **What it missed:** one failed Codex turn arrives as two or three such errors. A usage-limit classification repeats an earlier turn's failure, sometimes after the next turn has failed too. One failure was told twice, and two were told four times.
+- **How it was found:** the architecture review sent Codex's own notifications through the real converter. The designer's reproduction had sent one invented error per failure, so it passed.
+- **The fix adopted:** the reporter remembers every told turn, as many as the source of the event can repeat.
+- **How to notice it:** for a rule that says "once", list everything that can repeat the event and in which order, and test it with events made by the real source, not by hand. "The last one" as memory is enough only when nothing can come late.
+
+### Case 82: A Field With Three Values Read As Two (autobyteus-97, CR-001)
+
+Principle 8 (no required behavior by absence); Principle 14 (list who writes a field before giving it a new reader).
+
+- **The design said:** an agent's error is a failure when its effect is `terminal`; any other error is one the runtime mends.
+- **What it missed:** the effect has a third value, none. The two senders that name none report real failures: a program that died in the middle of a turn, and a message that could not be sent. The application would no longer have been told. A paused compaction, sent as a passing error, was lost in the same way.
+- **How it was found:** the code review read every sender of the error and ran the two through their real code. The architecture review and the tests had confirmed the row as written; one test even asserted it.
+- **The fix adopted:** only the value that says "the turn goes on" means mended. No value counts as a failure, so a sender that forgets it is told, not lost.
+- **How to notice it:** a rule that ends in "any other". List the field's values, "none" included, and for each its senders and what happens after it. When something was reported for every case before, list the cases that will no longer be reported, and decide each.
+
+### Case 83: A Known Failure Left Out On A Path That Was Only Read (autobyteus-97, AR-003)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** when an agent's turn stops on an internal error, the application need not be told. The runtime calls it "recovered", the agent is idle, and its tools work.
+- **What it missed:** the runtime had recovered the agent, not the turn. It sent the error as one the turn survives, and nothing said that the turn was over. The server read "working" for good and held back the next message. The application would have waited for a run that never answers.
+- **How it was found:** the architecture review made the error happen in the real agent and then sent a second message.
+- **The fix adopted:** the sender names the error as the end of the turn. The existing way of a failed turn then does the rest, for a team and a single agent.
+- **How to notice it:** a decision to leave out something that was reported before. Run that case, with the step after it, before deciding. When a consumer needs a rule for one error code, look first whether the sender names the error wrongly.
+
+### Case 84: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+
+Cited as Case 80 in autobyteus-87's records (renumbered at the merge of the base: autobyteus-959's Case 80 was merged first).
 
 Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
 

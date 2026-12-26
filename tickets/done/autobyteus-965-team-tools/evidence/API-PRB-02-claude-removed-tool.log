@@ -1,0 +1,8 @@
+# PRB-02 (temporary probe, real Claude Code 2.1.358 on the real Studio server, scripted local model; code 556c2ff1e1). Temporary console.log of tools/list and list_changed in the clone's src, restored afterwards.
+DIAG965 tools/list agtrun_0 ["list_projects","create_task","cmr_echo","get_handoff_rules","send_message_to","delegate_task","search_memory"]
+DIAG965 list_changed agtrun_0 streams 1
+DIAG965 tools/list agtrun_0 ["create_task","search_memory","cmr_echo","get_handoff_rules","send_message_to","delegate_task"]
+DIAG965 list_changed agtrun_0 streams 1
+DIAG965 tools/list agtrun_0 ["create_task","search_memory","get_handoff_rules","send_message_to","delegate_task"]
+PRB-02 {"ownRemoval":{"removed":"list_projects","stillOffered":1,"notice":"Your tools changed. No longer available: list_projects."},"teamRemoval":{"removed":"cmr_echo","stillOffered":1},"callOfRemovedTool":{"type":"tool_result","content":"<tool_use_error>Error: No such tool available: mcp__autobyteus_agent_tools__cmr_echo. Its MCP server 'autobyteus_agent_tools' is connected but does not offer this tool here. Continue without it.</tool_use_error>","is_error":true,"tool_use_id":"toolu_8"}}
+      Tests  2 passed (2)

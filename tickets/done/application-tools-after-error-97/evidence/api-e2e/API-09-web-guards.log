@@ -1,0 +1,11 @@
+# API-09
+# command: bash -c pnpm -C autobyteus-web guard:web-boundary && echo "web-boundary ok" && pnpm -C autobyteus-web guard:localization-boundary && echo "localization-boundary ok" && pnpm -C autobyteus-web audit:localization-literals && echo "localization-literals ok" (in /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error)
+# commit: 791582d04e; env -i, Node v22.23.2, Linux; 2026-12-26 17:24
+
+> autobyteus@1.5.21-beta.14 guard:web-boundary /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+> autobyteus@1.5.21-beta.14 guard:localization-boundary /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+exit 0

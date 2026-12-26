@@ -1,0 +1,373 @@
+IMP-01 — temporary real-run probe (source copy; it ran from autobyteus-server-ts/tests/e2e/zz-team-tools-probe/ and was removed after)
+Command: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs TEAM_TOOLS_PROBE_EVIDENCE_DIR=<ticket>/evidence pnpm -C autobyteus-server-ts exec vitest run tests/e2e/zz-team-tools-probe tests/e2e/personal-settings --no-watch
+Code under test: the source tree of the IR-001 implementation commit
+Environment: macOS 26 (Darwin 25.6.0), real Studio HTTP/GraphQL/WebSocket server, scripted AGY CLI, real stdio MCP server; no model, no provider
+Date: 2026-12-26
+
+import "reflect-metadata";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { projectionByOwnRun } from "../helpers/own-run-reads.js";
+import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { until } from "../helpers/agy-runtime-error-fixture.js";
+import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
+
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
+
+/**
+ * IMPLEMENTATION PROBE (autobyteus-965), temporary: the acceptance criteria joined on a real Studio server with the
+ * scripted AGY CLI and a real stdio MCP server. Not a durable test; API/E2E owns executable coverage.
+ */
+const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
+const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
+const suite = enabled ? describe : describe.skip;
+const FIXTURE = fileURLToPath(new URL("../../../../autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs", import.meta.url));
+const AGY = "antigravity_cli";
+const MODEL = "gemini-3.8-flash-low";
+type Rec = Record<string, any>;
+
+const callTool = (name: string, args: object) => `CALL_TOOL:${JSON.stringify({ name, arguments: args })}`;
+const segment = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+const objectsIn = (value: unknown): Rec[] => {
+  if (Array.isArray(value)) return value.flatMap(objectsIn);
+  if (!value || typeof value !== "object") return [];
+  return [value as Rec, ...Object.values(value).flatMap(objectsIn)];
+};
+const stringsWith = (conversation: unknown, prefix: string): string[] => objectsIn(conversation).flatMap((record) => Object.values(record))
+  .filter((value): value is string => typeof value === "string" && value.startsWith(prefix));
+const toolResult = (called: string): Rec => {
+  const raw = JSON.parse(called) as Rec;
+  if (raw.structuredContent && typeof raw.structuredContent === "object") return raw.structuredContent;
+  const text = raw.content?.find?.((part: any) => part.type === "text")?.text;
+  try { return JSON.parse(text); } catch { return { text: text ?? called, isError: raw.isError === true }; }
+};
+
+
+suite("Team tools probe", () => {
+  let base = "", dataDir = "", workspace = "", packageRoot = "", app: FastifyInstance | undefined, url!: URL;
+  const sockets: WebSocket[] = [];
+  const runIds: string[] = [];
+  const roots: Array<{ kind: "team" | "org"; id: string }> = [];
+  const savedEnv = new Map<string, string | undefined>();
+  const evidence: Record<string, unknown> = {};
+  let managerId = "";
+  let teamRunId = "";
+  const members: Record<string, string> = {};
+  const graphql = async <T = any>(query: string, variables?: Rec): Promise<T> => {
+    const response = await fetch(new URL("/graphql", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await response.json() as { data?: T; errors?: unknown[] };
+    if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+    return body.data;
+  };
+  const write = async (file: string, content: string) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, content); };
+  const writeAgent = (dir: string, name: string, toolNames: string[]) => Promise.all([
+    write(path.join(dir, "agent.md"), `---\nname: ${name}\ndescription: ${name} agent\n---\n\nFollow the user's request.\n`),
+    write(path.join(dir, "agent-config.json"), `${JSON.stringify({ toolNames, skillNames: [], avatarUrl: null, defaultLaunchConfig: null }, null, 2)}\n`),
+  ]);
+  const git = (...args: string[]) => spawnSync("git", args, { cwd: packageRoot, encoding: "utf8" });
+  const conversation = async (runId: string) => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
+  const toolsOf = (text: string) => (JSON.parse(text.slice("TOOLS:".length)) as Rec[]).map((tool) => tool.name as string).sort();
+  /** Sends one message to a run and returns the run's newest reply starting with `prefix`. */
+  const openRun = async (runId: string) => {
+    const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
+    sockets.push(socket);
+    const frames: Rec[] = [];
+    socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
+    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    await until(() => frames.some((frame) => frame.type === "CONNECTED"), "run stream ready");
+    const ask = async (content: string, prefix: string, ms = 60_000) => {
+      const before = stringsWith(await conversation(runId), prefix).length;
+      sendE2eSendMessageCommand(socket, { agent_run_id: runId, content });
+      let replies: string[] = [];
+      await until(async () => { replies = stringsWith(await conversation(runId), prefix); return replies.length > before; }, `${prefix} reply to ${content.slice(0, 60)}`, ms);
+      return replies[replies.length - 1]!;
+    };
+    return { ask };
+  };
+  const startRun = async (agentDefinitionId: string) => {
+    const created = (await graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
+      { input: { agentDefinitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: AGY } })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+    runIds.push(created.runId);
+    return created.runId as string;
+  };
+  /** The tools a delegated copy's first turn listed (its first message carries `LIST_TOOLS`); read from the host's collaboration. */
+  const copyTools = async (_hostRunId: string, memberAddress: string, runId: string) => {
+    // A copy is a run of its own (autobyteus-461 rule 2): read by its own run, never through its host.
+    const copyConversation = async () => (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), runId))?.conversation;
+    let text: string | undefined;
+    await until(async () => { text = stringsWith(await copyConversation(), "TOOLS:")[0]; return Boolean(text); }, `the copy ${memberAddress} ${runId}'s tool list`, 90_000);
+    return toolsOf(text!);
+  };
+  const runConfig = () => ({ workspaceRootPath: workspace, llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: AGY });
+  /** Opens a Team or Org root's view stream (the channel the app sends member messages on). */
+  const openView = async (route: "agent-team" | "agent-org", rootId: string) => {
+    const socket = new WebSocket(`ws://${url.host}/ws/${route}/${rootId}`);
+    sockets.push(socket);
+    const frames: Rec[] = [];
+    socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
+    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    const snapshot = route === "agent-team" ? "TEAM_EXECUTION_VIEW_SNAPSHOT" : "ROOT_EXECUTION_VIEW_SNAPSHOT";
+    await until(() => frames.some((frame) => frame.type === snapshot), `${route} view ready`);
+    return socket;
+  };
+  /** Sends `LIST_TOOLS` to one member and returns the tools of its first `TOOLS:` reply. */
+  const memberTools = async (send: () => void, conversationOf: () => Promise<unknown>, label: string) => {
+    send();
+    let text: string | undefined;
+    await until(async () => { text = stringsWith(await conversationOf(), "TOOLS:")[0]; return Boolean(text); }, `${label}'s tool list`, 90_000);
+    return toolsOf(text!);
+  };
+
+  const TEAM_FIELDS = "id toolNames personalSettings personalSettingsBase revision";
+  const teamDefinition = async (id: string) => (await graphql(`query{agentTeamDefinitions{${TEAM_FIELDS}}}`)).agentTeamDefinitions.find((team: Rec) => team.id === id) as Rec;
+  const setTeamTools = async (id: string, toolNames: string[]) => {
+    const { revision } = await teamDefinition(id);
+    return (await graphql(`mutation($input:UpdateAgentTeamDefinitionInput!){updateAgentTeamDefinition(input:$input){${TEAM_FIELDS}}}`,
+      { input: { id, toolNames, expectedRevision: revision } })).updateAgentTeamDefinition as Rec;
+  };
+  const resetTeamTools = async (id: string) => (await graphql(`mutation($id:String!){resetAgentTeamPersonalSetting(definitionId:$id,setting:TOOLS){${TEAM_FIELDS}}}`, { id })).resetAgentTeamPersonalSetting as Rec;
+  const personalJson = async () => JSON.parse(await fs.readFile(path.join(dataDir, "agent-packages", "personal-settings.json"), "utf8").catch(() => "{}")) as Rec;
+
+  const startTeam = async (teamDefinitionId: string) => {
+    const created = (await graphql(`mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}`,
+      { input: { teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...runConfig() }], memberConfigs: [
+        { memberAddress: "/lead", agentDefinitionId: teamDefinitionId === "tt-crew" ? "team-local-agent:tt-crew:lead" : "tt-helper", ...runConfig() },
+        { memberAddress: "/worker", agentDefinitionId: "tt-worker", ...runConfig() }] } })).createAgentTeamRun;
+    expect(created.success, created.message).toBe(true);
+    const id = created.teamRunId as string;
+    roots.push({ kind: "team", id });
+    const tree = (await graphql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}`, { id })).getTeamRunResumeConfig.executionTree;
+    const runs: Record<string, string> = {};
+    for (const member of flattenE2eConfiguredAgentExecutions(tree)) runs[member.memberAddress] = member.agentRunId;
+    return { id, runs };
+  };
+  const memberConversation = async (root: string, agentRunId: string) => historyEntriesOfFrames((await graphql(
+    `query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+    { id: root, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+  /** Sends one message to a team member and returns its newest reply starting with `prefix`. */
+  const askMember = async (root: string, agentRunId: string, content: string, prefix: string) => {
+    const view = await openView("agent-team", root);
+    const before = stringsWith(await memberConversation(root, agentRunId), prefix).length;
+    sendE2eSendMessageCommand(view, { agent_run_id: agentRunId, content });
+    let replies: string[] = [];
+    await until(async () => { replies = stringsWith(await memberConversation(root, agentRunId), prefix); return replies.length > before; }, `${prefix} reply of ${agentRunId}`, 90_000);
+    view.terminate();
+    return replies[replies.length - 1]!;
+  };
+  const listNow = async (root: string, agentRunId: string) => toolsOf(await askMember(root, agentRunId, "LIST_TOOLS", "TOOLS:"));
+  /** Asks until the member's list satisfies `done` (the update pass is asynchronous). */
+  const listUntil = async (root: string, agentRunId: string, done: (tools: string[]) => boolean, label: string) => {
+    let tools: string[] = [];
+    await until(async () => { tools = await listNow(root, agentRunId); return done(tools); }, label, 90_000);
+    return tools;
+  };
+  const noticesOf = async (root: string, agentRunId: string) => objectsIn(await memberConversation(root, agentRunId))
+    .flatMap((record) => Object.values(record)).filter((value): value is string => typeof value === "string" && value.includes("Your tools changed."));
+  const counts = (tools: string[]) => tools.filter((name, index) => tools.indexOf(name) !== index);
+
+  beforeAll(async () => {
+    base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "team-tools-probe-")));
+    dataDir = path.join(base, "server-data");
+    workspace = path.join(base, "workspace");
+    packageRoot = path.join(base, "tt-local-package");
+    await fs.mkdir(workspace, { recursive: true });
+    await fs.mkdir(dataDir, { recursive: true });
+    await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    await writeAgent(path.join(packageRoot, "agents", "tt-worker"), "TT Worker", ["list_projects"]);
+    await writeAgent(path.join(packageRoot, "agents", "tt-helper"), "TT Helper", []);
+    await write(path.join(packageRoot, "agent-teams", "tt-crew", "team.md"), "---\nname: TT Crew\ndescription: TT Crew team\n---\n\nCoordinate.\n");
+    // No `toolNames`: a Team saved before this change (AC-009).
+    await write(path.join(packageRoot, "agent-teams", "tt-crew", "team-config.json"), `${JSON.stringify({ coordinatorMemberName: "lead",
+      members: [{ memberName: "lead", ref: "lead", refScope: "team_local" }, { memberName: "worker", ref: "tt-worker", refScope: "shared" }],
+      handoffs: [], avatarUrl: null, defaultLaunchConfig: null }, null, 2)}\n`);
+    await writeAgent(path.join(packageRoot, "agent-teams", "tt-crew", "agents", "lead"), "TT Lead", []);
+    for (const args of [["init", "-q"], ["add", "-A"], ["-c", "user.email=e2e@example.invalid", "-c", "user.name=e2e", "commit", "-qm", "package"]]) {
+      expect(git(...args).status).toBe(0);
+    }
+    for (const [key, value] of Object.entries({ AGY_FAKE_CASE: "linked_skills", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: undefined, AUTOBYTEUS_SKILLS_PATHS: undefined })) {
+      savedEnv.set(key, process.env[key]);
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+    appConfigProvider.config.setCustomAppDataDir(dataDir);
+    const started = await startStudioE2eRuntimeServer();
+    app = started.fastify; url = started.mainUrl;
+    await graphql(`mutation($input:ImportAgentPackageInput!){importAgentPackage(input:$input){packageId}}`, { input: { sourceKind: "LOCAL_PATH", source: packageRoot } });
+    managerId = (await graphql(`mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`,
+      { input: { name: "TT Manager", role: "manager", description: "Delegates (probe)", instructions: "Delegate.", toolNames: ["delegate_task"] } })).createAgentDefinition.id;
+    // A configured MCP server: its tool is `cmr_echo`.
+    await graphql("mutation($input: McpServerInput!) { configureMcpServer(input: $input) { savedConfig { __typename } } }",
+      { input: { serverId: "cmr", transportType: "STDIO", enabled: true, toolNamePrefix: "cmr", stdioConfig: { command: process.execPath, args: [FIXTURE], cwd: base, env: [] } } });
+    const discovered = (await graphql("mutation($id: String!) { discoverAndRegisterMcpServerTools(serverId: $id) { success message } }", { id: "cmr" })).discoverAndRegisterMcpServerTools;
+    expect(discovered.success, discovered.message).toBe(true);
+  }, 180_000);
+
+  afterAll(async () => {
+    for (const runId of runIds) await graphql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}`, { id: runId }).catch(() => undefined);
+    for (const root of roots) {
+      await (root.kind === "team"
+        ? graphql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: root.id })
+        : graphql(`mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}`, { id: root.id })).catch(() => undefined);
+    }
+    for (const socket of sockets) socket.terminate();
+    if (app) await app.close();
+    for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+    const dir = process.env.TEAM_TOOLS_PROBE_EVIDENCE_DIR;
+    if (dir) {
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, "IMP-01-team-tools-probe.json"), `${JSON.stringify(evidence, null, 2)}\n`);
+    }
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 120_000);
+
+  it("AC-009: a Team saved without the setting opens with no tools and its members have only their own", async () => {
+    const definition = await teamDefinition("tt-crew");
+    expect(definition).toMatchObject({ toolNames: [], personalSettings: [], personalSettingsBase: "PACKAGE" });
+    const team = await startTeam("tt-crew");
+    teamRunId = team.id; Object.assign(members, team.runs);
+    const lead = await listNow(teamRunId, members["/lead"]!);
+    const worker = await listNow(teamRunId, members["/worker"]!);
+    expect(lead).not.toContain("list_projects");
+    expect(worker).toContain("list_projects");
+    for (const tools of [lead, worker]) expect(tools).not.toContain("cmr_echo");
+    evidence.ac009 = { definition, teamRunId, lead, worker };
+  }, 240_000);
+
+  it("AC-003 + AC-005: a package Team's tools are the user's own setting; running members take them without a restart and hear of it", async () => {
+    const saved = await setTeamTools("tt-crew", ["create_task", "cmr_echo", "list_projects", "no_such_tool"]);
+    expect(saved).toMatchObject({ toolNames: ["create_task", "cmr_echo", "list_projects", "no_such_tool"], personalSettings: ["TOOLS"] });
+    expect(git("status", "--porcelain").stdout).toBe("");
+    const settings = await personalJson();
+    const result: Rec = { saved, settings };
+    for (const address of ["/lead", "/worker"]) {
+      const tools = await listUntil(teamRunId, members[address]!, (list) => list.includes("create_task") && list.includes("cmr_echo"), `${address} gets the Team tools`);
+      expect(tools).toEqual(expect.arrayContaining(["create_task", "cmr_echo", "list_projects"]));
+      expect(tools).not.toContain("no_such_tool"); // missing on this node: left out, the member still works (AC-002)
+      expect(counts(tools)).toEqual([]);           // each once
+      const notices = await noticesOf(teamRunId, members[address]!);
+      expect(notices.join("\n")).toContain("cmr_echo");
+      expect(notices.join("\n")).toContain("create_task");
+      result[address] = { tools, notices: [...new Set(notices)] };
+    }
+    evidence.ac003_005 = result;
+  }, 300_000);
+
+  it("AC-002: a new run starts every member with its own and the Team's tools, and a member calls the MCP tool", async () => {
+    const team = await startTeam("tt-crew");
+    const result: Rec = { teamRunId: team.id };
+    for (const address of ["/lead", "/worker"]) {
+      const tools = await listNow(team.id, team.runs[address]!);
+      expect(tools).toEqual(expect.arrayContaining(["create_task", "cmr_echo", "list_projects"]));
+      expect(tools).not.toContain("no_such_tool");
+      expect(counts(tools)).toEqual([]);
+      result[address] = tools;
+    }
+    const called = await askMember(team.id, team.runs["/lead"]!, callTool("cmr_echo", { text: "team-tool-echo" }), "CALLED:");
+    expect(called).toContain("team-tool-echo");
+    result.called = called;
+    await graphql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: team.id });
+    evidence.ac002 = result;
+  }, 300_000);
+
+  it("AC-004: a removed Team tool stays with the member whose own tools list it", async () => {
+    await setTeamTools("tt-crew", ["cmr_echo"]);
+    const lead = await listUntil(teamRunId, members["/lead"]!, (list) => !list.includes("list_projects") && !list.includes("create_task"), "lead loses the removed tools");
+    const worker = await listUntil(teamRunId, members["/worker"]!, (list) => !list.includes("create_task"), "worker loses the removed tool");
+    expect(lead).toContain("cmr_echo");
+    expect(worker).toEqual(expect.arrayContaining(["cmr_echo", "list_projects"]));
+    evidence.ac004 = { lead, worker, leadNotices: [...new Set(await noticesOf(teamRunId, members["/lead"]!))], workerNotices: [...new Set(await noticesOf(teamRunId, members["/worker"]!))] };
+  }, 300_000);
+
+  it("AC-005: Reset returns the package's setting and running members follow", async () => {
+    const reset = await resetTeamTools("tt-crew");
+    expect(reset).toMatchObject({ toolNames: [], personalSettings: [] });
+    const lead = await listUntil(teamRunId, members["/lead"]!, (list) => !list.includes("cmr_echo"), "lead follows the reset");
+    const worker = await listUntil(teamRunId, members["/worker"]!, (list) => !list.includes("cmr_echo"), "worker follows the reset");
+    expect(worker).toContain("list_projects");
+    expect(git("status", "--porcelain").stdout).toBe("");
+    evidence.ac005reset = { reset, lead, worker, settings: await personalJson() };
+  }, 300_000);
+
+  it("AC-008: a stopped Team run opened again has the Team's tools as they are now", async () => {
+    await graphql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: teamRunId });
+    await setTeamTools("tt-crew", ["update_task", "cmr_echo"]);
+    const lead = await listNow(teamRunId, members["/lead"]!);
+    const worker = await listNow(teamRunId, members["/worker"]!);
+    expect(lead).toEqual(expect.arrayContaining(["update_task", "cmr_echo"]));
+    expect(worker).toEqual(expect.arrayContaining(["update_task", "cmr_echo", "list_projects"]));
+    evidence.ac008 = { teamRunId, lead, worker };
+  }, 300_000);
+
+  it("AC-006: a delegated copy of the Team has the Team's tools", async () => {
+    const managerRun = await startRun(managerId);
+    const called = await (await openRun(managerRun)).ask(callTool("delegate_task", { recipient_address: `/${segment("TT Crew")}`, description: "LIST_TOOLS" }), "CALLED:", 90_000);
+    const result = toolResult(called.slice("CALLED:".length));
+    expect(result.delegated, JSON.stringify(result)).toBe(true);
+    const coordinator = result.target_team_coordinator_agent_run_id as string;
+    const tools = await copyTools(managerRun, `/${segment("TT Crew")}/lead`, coordinator);
+    expect(tools).toEqual(expect.arrayContaining(["update_task", "cmr_echo"]));
+    const managerTools = toolsOf(await (await openRun(managerRun)).ask("LIST_TOOLS", "TOOLS:"));
+    expect(managerTools).not.toContain("cmr_echo");
+    evidence.ac006copy = { coordinator, tools, managerTools };
+  }, 300_000);
+
+  it("AC-006: in an Org the Team's members have them; the Org's own agent does not", async () => {
+    const orgId = (await graphql(`mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}`,
+      { input: { name: "TT Org", description: "Org (probe)", instructions: "Follow requests.", handoffs: [], members: [
+        { memberName: "worker", ref: "tt-worker", refType: "AGENT", refScope: "SHARED" },
+        { memberName: "crew", ref: "tt-crew", refType: "AGENT_TEAM", refScope: "SHARED" }] } })).createAgentOrgDefinition.id as string;
+    const created = (await graphql(`mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}`,
+      { input: { agentOrgDefinitionId: orgId, rootConfiguration: runConfig(), teamOverrides: [], agentOverrides: [] } })).createAgentOrgRun;
+    expect(created.success, created.message).toBe(true);
+    const orgRunId = created.agentOrgRunId as string;
+    roots.push({ kind: "org", id: orgRunId });
+    const tree = (await graphql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`, { id: orgRunId })).getAgentOrgRunConfig.executionTree;
+    const runOf = (address: string) => objectsIn(tree).find((record) => record.address === address && typeof record.agentRunId === "string")?.agentRunId as string;
+    const view = await openView("agent-org", orgRunId);
+    const tools: Record<string, string[]> = {};
+    for (const address of ["/worker", "/crew/lead", "/crew/worker"]) {
+      const agentRunId = runOf(address);
+      expect(agentRunId, `${address} in ${JSON.stringify(tree)}`).toBeTruthy();
+      tools[address] = await memberTools(() => view.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
+        root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId, command_id: randomUUID(), message_id: randomUUID(),
+        dedupe_key: randomUUID(), content: "LIST_TOOLS", context_file_paths: [], image_urls: [] } })),
+      async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: orgRunId, a: agentRunId })).getAgentOrgMemberRunProjection?.conversation ?? []), `Org member ${address}`);
+    }
+    expect(tools["/crew/lead"]).toEqual(expect.arrayContaining(["update_task", "cmr_echo"]));
+    expect(tools["/crew/worker"]).toEqual(expect.arrayContaining(["update_task", "cmr_echo", "list_projects"]));
+    expect(tools["/worker"]).toContain("list_projects");
+    for (const name of ["update_task", "cmr_echo"]) expect(tools["/worker"]).not.toContain(name);
+    evidence.ac006org = { orgRunId, tools };
+  }, 300_000);
+
+  it("AC-007: a member's agent run on its own has only its own tools", async () => {
+    const run = await startRun("tt-worker");
+    const tools = toolsOf(await (await openRun(run)).ask("LIST_TOOLS", "TOOLS:"));
+    expect(tools).toContain("list_projects");
+    for (const name of ["update_task", "cmr_echo"]) expect(tools).not.toContain(name);
+    evidence.ac007 = { run, tools };
+  }, 180_000);
+
+  it("AC-001 (server part): the user's own Team saves its tools in team-config.json and its members have them", async () => {
+    const created = (await graphql(`mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){${TEAM_FIELDS}}}`,
+      { input: { name: "TT Own", description: "Own team (probe)", instructions: "Coordinate.", coordinatorMemberName: "lead", handoffs: [], toolNames: ["cmr_echo"],
+        nodes: [{ memberName: "lead", ref: "tt-helper", refScope: "SHARED" }, { memberName: "worker", ref: "tt-worker", refScope: "SHARED" }] } })).createAgentTeamDefinition as Rec;
+    expect(created).toMatchObject({ toolNames: ["cmr_echo"], personalSettings: [], personalSettingsBase: null });
+    const stored = JSON.parse(await fs.readFile(path.join(dataDir, "agent-teams", created.id, "team-config.json"), "utf8"));
+    expect(stored.toolNames).toEqual(["cmr_echo"]);
+    const team = await startTeam(created.id);
+    const lead = await listNow(team.id, team.runs["/lead"]!);
+    expect(lead).toContain("cmr_echo");
+    evidence.own = { created, stored, lead };
+  }, 300_000);
+});

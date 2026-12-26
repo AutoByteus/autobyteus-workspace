@@ -1,0 +1,33 @@
+==== excerpt of /tmp/check-logs-959/IMP-44-module-cycles-sr006.log
+# check: IMP-44
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.hTi1Szpa27 COREPACK_HOME=<home>/.cache/node/corepack pnpm check:module-cycles --ticket)
+# commit: b91da7da13
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 15:02 CET, load 30.72 29.08 28.83
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 80 members; prior groups [80]; members that were in no cyclic group: none
+    new edge inside the group: restart-resume -> model-routing  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:7 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts (T)
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 3/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:8 -> autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-ac
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 248 members; prior groups [248]; members that were in no cyclic group: none
+    new edge inside the group: agent-org-execution/services -> agent-execution/turn-failures  T/V/D 1/0/0  autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts:4 -> autobyteus-server-ts/src/agen
+    new edge inside the group: compositions -> agent-collaboration/domain  T/V/D 2/0/0  autobyteus-server-ts/src/compositions/restart-resume-composition.ts:1 -> autobyteus-server-ts/src/agent-collaboration/domain/org-con
+    new edge inside the group: restart-resume -> agent-collaboration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/root-history.ts:1 -> autobyteus-server-ts/src/agent-collaboration/domain/org-container-por
+    new edge inside the group: restart-resume -> agent-execution/backends  T/V/D 0/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/shared/conversa
+    new edge inside the group: restart-resume -> agent-execution/turn-failures  T/V/D 2/2/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:5 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-
+    new edge inside the group: restart-resume -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:7 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts
+    new edge inside the group: restart-resume -> run-history/services  T/V/D 3/0/0  autobyteus-server-ts/src/restart-resume/root-history.ts:8 -> autobyteus-server-ts/src/run-history/services/agent-org-run-history-catalog
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 2/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:9 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 282 members; prior groups [282]; members that were in no cyclic group: none
+    new edge inside the group: agent-org-execution/services -> agent-execution/turn-failures  T/V/D 1/0/0  autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts:4 -> autobyteus-server-ts/src/agen
+    new edge inside the group: compositions -> agent-collaboration/domain  T/V/D 2/0/0  autobyteus-server-ts/src/compositions/restart-resume-composition.ts:1 -> autobyteus-server-ts/src/agent-collaboration/domain/org-con
+    new edge inside the group: restart-resume -> agent-collaboration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/root-history.ts:1 -> autobyteus-server-ts/src/agent-collaboration/domain/org-container-por
+    new edge inside the group: restart-resume -> agent-execution/backends/shared  T/V/D 0/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/shared/c
+    new edge inside the group: restart-resume -> agent-execution/turn-failures  T/V/D 2/2/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:5 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-
+    new edge inside the group: restart-resume -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:7 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts
+    new edge inside the group: restart-resume -> run-history/services  T/V/D 3/0/0  autobyteus-server-ts/src/restart-resume/root-history.ts:8 -> autobyteus-server-ts/src/run-history/services/agent-org-run-history-catalog
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 2/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:9 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (T)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

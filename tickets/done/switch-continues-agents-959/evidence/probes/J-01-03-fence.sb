@@ -1,0 +1,11 @@
+(version 1)
+(allow default)
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+
+(deny file-read* file-write* (subpath "<home>/.claude") (literal "<home>/.claude.json") (literal "<home>/.codex/auth.json") (literal "<home>/.codex/config.toml") (subpath "<home>/.codex/sessions") (subpath "<home>/.gemini") (subpath "<home>/Library/Keychains") (subpath "<home>/.autobyteus") (subpath "<home>/.autobyteus-test"))
+(deny file-read-data file-write* (literal "<home>/.grok/auth.json"))
+(deny file-write* (subpath "<home>/.codex") (subpath "<home>/.grok") (subpath "<home>/.local") (subpath "<home>/Library"))
+(deny process-exec (literal "/usr/bin/security") (literal "/usr/bin/open"))
+(deny mach-lookup (global-name "com.apple.securityd") (global-name "com.apple.SecurityServer") (global-name "com.apple.coreservices.launchservicesd"))
+(allow process-exec (literal "/bin/ps") (with no-sandbox))

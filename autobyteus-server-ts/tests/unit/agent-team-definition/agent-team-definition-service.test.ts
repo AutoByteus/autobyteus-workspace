@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AgentTeamDefinition,
@@ -6,6 +9,8 @@ import {
 } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
 import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { createInMemoryPackageDefinitions } from "../../helpers/agent-package-definitions-test-support.js";
+import { PersonalSettingsService } from "../../../src/personal-settings/services/personal-settings-service.js";
+import { PersonalSettingsStore } from "../../../src/personal-settings/stores/personal-settings-store.js";
 
 const agent = (memberName: string, ref = `agent-${memberName}`) => new TeamMember({
   memberName,
@@ -174,6 +179,65 @@ describe("AgentTeamDefinitionService flat Team authority", () => {
       const cleared = await service().updateDefinition("team-1", new AgentTeamDefinitionUpdate({ avatarUrl: value, expectedRevision: "rev-1" }));
       expect(cleared.avatarUrl).toBeNull();
     }
+  });
+
+  // autobyteus-965: the Team's tools.
+  it("keeps the Team's tools when the field is absent or null, and replaces them with a list, [] included", async () => {
+    const teams = service();
+    const save = (revision: string, toolNames?: string[] | null) => {
+      stored = new AgentTeamDefinition({ ...stored!, revision });
+      reconcile();
+      return teams.updateDefinition("team-1", new AgentTeamDefinitionUpdate({ toolNames, expectedRevision: revision }));
+    };
+    expect((await save("rev-1", ["read_file", "cmr_echo"])).toolNames).toEqual(["read_file", "cmr_echo"]);
+    expect((await save("rev-2")).toolNames).toEqual(["read_file", "cmr_echo"]);
+    expect((await save("rev-2", null)).toolNames).toEqual(["read_file", "cmr_echo"]);
+    expect((await save("rev-2", [])).toolNames).toEqual([]);
+  });
+
+  it("saves a package Team's tools as the user's own setting and leaves the package's files", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "team-personal-tools-"));
+    const file = path.join(dir, "personal-settings.json");
+    try {
+      const packaged = new AgentTeamDefinition({ ...definition({ id: "team-1", revision: "rev-1" }), toolNames: ["read_file"] });
+      stored = packaged;
+      definitions.seed("agent_team", packaged, [], "registered_package");
+      (provider as Record<string, unknown>).rendersDifferently = vi.fn(() => false);
+      const teams = new AgentTeamDefinitionService({
+        fileStore: provider as never, packageDefinitions: definitions.packageDefinitions, agentDefinitionService: agents as never,
+        personalSettings: new PersonalSettingsService({ store: new PersonalSettingsStore(() => file) }),
+      });
+
+      const saved = await teams.updateDefinition("team-1", new AgentTeamDefinitionUpdate({ toolNames: ["read_file", "cmr_echo"], expectedRevision: "rev-1" }));
+      expect(saved.toolNames).toEqual(["read_file", "cmr_echo"]);
+      expect(provider.update).not.toHaveBeenCalled();
+      expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ "agent_team:team-1": { toolsAdded: ["cmr_echo"] } });
+      expect((await teams.getPersonalSettingsView("team-1")).settings).toEqual(["TOOLS"]);
+
+      expect((await teams.resetPersonalSetting("team-1", "TOOLS")).toolNames).toEqual(["read_file"]);
+      expect((await teams.getDefinitionById("team-1"))?.toolNames).toEqual(["read_file"]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("announces an application-owned Team's save, which no folder reload covers; a shared Team's save only reloads", async () => {
+    const changeSignal = { notifyChanged: vi.fn() };
+    const id = "bundle-team__pkg-1__brief-studio__launch-team";
+    const applicationOwned = definition({ id, revision: "rev-1" });
+    applicationOwned.ownershipScope = "application_owned";
+    reconcile();
+    const teams = new AgentTeamDefinitionService({
+      fileStore: provider as never, packageDefinitions: definitions.packageDefinitions, agentDefinitionService: agents as never, changeSignal,
+    });
+    await teams.updateDefinition("team-1", new AgentTeamDefinitionUpdate({ description: "Shared edit.", expectedRevision: "rev-1" }));
+    expect(changeSignal.notifyChanged).not.toHaveBeenCalled();
+    expect(definitions.reloader.reloadFoldersNow).toHaveBeenCalledTimes(1);
+
+    stored = applicationOwned;
+    await teams.updateDefinition(id, new AgentTeamDefinitionUpdate({ toolNames: ["read_file"], expectedRevision: "rev-1" }));
+    expect(changeSignal.notifyChanged).toHaveBeenCalledOnce();
+    expect(definitions.reloader.reloadFoldersNow).toHaveBeenCalledTimes(1);
   });
 
   it("deletes only an existing shared Team", async () => {

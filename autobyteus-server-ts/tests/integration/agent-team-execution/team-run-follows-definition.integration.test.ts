@@ -9,19 +9,26 @@ import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-b
 import { TeamRunContext } from "../../../src/agent-team-execution/domain/team-run-context.js";
 import { TeamRunEventSourceType } from "../../../src/agent-team-execution/domain/team-run-event.js";
 import { TeamRun } from "../../../src/agent-team-execution/domain/team-run.js";
-import type { FlatTeamExecutionFactory } from "../../../src/agent-team-execution/local/flat-team-execution-factory.js";
+import { FlatTeamExecutionFactory } from "../../../src/agent-team-execution/local/flat-team-execution-factory.js";
 import { FlatTeamExecutionContext } from "../../../src/agent-team-execution/local/flat-team-execution-context.js";
 import { TeamChangeNoticeSource } from "../../../src/agent-team-execution/membership/team-change-notice-source.js";
 import { TeamDefinitionChangeListener } from "../../../src/agent-team-execution/membership/team-definition-change-listener.js";
 import { TeamMembershipPlanner } from "../../../src/agent-team-execution/membership/team-membership-planner.js";
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
+import { AgentRunEventType, stampForDelivery } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { observeRootTeamRunLifecycle } from "../../../src/agent-team-execution/services/team-run-lifecycle-observer.js";
+import { AgentRunMemoryLocator } from "../../../src/agent-collaboration/execution/services/agent-run-memory-locator.js";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentTeamDefinition, TeamMember } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
 import type { RunModelSelectionValidator } from "../../../src/llm-management/services/run-model-selection-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { testAgentNode, testMemberExecutionContext, testTeamRunConfig } from "../../fixtures/current-team-run-fixtures.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import { testViewStreams } from "../../helpers/view-streams.js";
-import { NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS } from "../../helpers/explicit-host-collaborators.js";
+import {
+  NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS, OFFERED_MODEL_EXECUTION_FACTORY,
+} from "../../helpers/explicit-host-collaborators.js";
+import { testActivationManager } from "../../fixtures/agent-run-preparation-fixtures.js";
 import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
@@ -75,7 +82,102 @@ const definition = (members: string[], handoffs: Array<{ from: string; to: strin
   handoffs,
 });
 
+/** A member's run whose status the test sets; it tells each change to its subscribers as a real AgentRun does. */
+const drivenAgentRun = (runId: string) => {
+  let status = "idle";
+  const listeners = new Set<(event: unknown) => void>();
+  const quiet = () => ({ cancel: vi.fn(), commit: () => ({ finish: async () => ({ accepted: true as const }) }) });
+  return {
+    runId,
+    bindExecutionAdmissionFence: vi.fn(),
+    isActive: () => true,
+    getPlatformAgentRunId: () => null,
+    getStatusSnapshot: () => ({ status }),
+    subscribeToEvents: (listener: (event: unknown) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
+    setStatus(next: "idle" | "running") {
+      status = next;
+      const event = stampForDelivery({ eventType: AgentRunEventType.AGENT_STATUS, runId, statusHint: null, payload: { status } });
+      listeners.forEach((listener) => listener(event));
+    },
+    postUserMessage: vi.fn(async () => ({ accepted: true as const })),
+    prepareTermination: async () => quiet(),
+    tryPrepareTerminationIfQuiescent: async () => status === "running" ? null : quiet(),
+  };
+};
+
+/** The real flat Team factory; only the members' agent runs are stand-ins. */
+const realFactory = (memoryDir: string) => {
+  const runs = new Map<string, ReturnType<typeof drivenAgentRun>>();
+  const factory = new FlatTeamExecutionFactory({
+    executionFactory: OFFERED_MODEL_EXECUTION_FACTORY,
+    agentRunManager: testActivationManager({
+      newPreparation: async ({ config, runId }: { config: { runtimeKind: RuntimeKind }; runId: string }) => {
+        const run = drivenAgentRun(runId);
+        runs.set(runId, run);
+        return { runId, runtimeKind: config.runtimeKind, platformAgentRunId: `platform-${runId}`,
+          commitPublication: () => run, abort: async () => ({ kind: "aborted" as const }) };
+      },
+      tryPrepareAgentRunTerminationIfQuiescent: (run: ReturnType<typeof drivenAgentRun>) => run.tryPrepareTerminationIfQuiescent(),
+      releaseExactRun: async () => ({ accepted: true as const }),
+    }) as never,
+    memoryLocator: new AgentRunMemoryLocator({ memoryDir }),
+    activityInspector: { inspect: () => ({ kind: "none" }) } as never,
+  });
+  return { factory, runs };
+};
+
 describe("A live Team run follows its definition (reproduction)", () => {
+  it("tells an observer the followed members; a removed member counts as working until its own turn ends", async () => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-removed-member-status-"));
+    tempDirs.push(memoryDir);
+    let current = definition(["lead", "writer"], []);
+    const planner = new TeamMembershipPlanner({
+      teamDefinitions: { getDefinitionById: async () => current, listLoadIssues: async () => [] },
+      agentDefinitions: { getAgentDefinitionById: async () => null },
+      usability: { check: async (input: { inherited: unknown }) => ({ verdicts: [], inherited: { usable: true, launch: input.inherited } }) } as never,
+      agentRunIds: { allocateForAgentDefinition: async (id: string) => `${id}-run` },
+    });
+    const { factory: flat, runs } = realFactory(memoryDir);
+    const manager = new AgentTeamRunManager({
+      membershipPlanner: planner, changeNotices: new TeamChangeNoticeSource(),
+      delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
+      flatTeamExecutionFactory: flat,
+      memberExecutionContextBuilder: { build: vi.fn(async ({ teamContext, agentNode }) => testMemberExecutionContext({
+        rootTeamRunId: teamContext.rootIdentity.rootRunId, memberAddress: agentNode.address, agentRunId: agentNode.agentRunId,
+      })) } as never,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator,
+      remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    });
+    const config = testTeamRunConfig({
+      rootTeamRunId: "team_2", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
+      children: [testAgentNode("/lead", { agentRunId: "lead_2" }), testAgentNode("/writer", { agentRunId: "writer_2" })],
+      handoffs: [],
+    });
+    const root = await manager.createTeamRun({ config, teamDefinitionName: "Root Team" });
+    const told: string[] = [];
+    const stopObserving = observeRootTeamRunLifecycle(root, (listener) => manager.subscribeToLifecycle(root.teamRunId, listener),
+      (event) => told.push(event.phase === "MEMBERS"
+        ? `MEMBERS ${event.members.map((member) => member.agentRunId).join(",")} former ${event.formerMemberRunIds.join(",")}`
+        : event.phase));
+    await expect(root.postMessage(new AgentInputUserMessage("write"), "writer_2")).resolves.toMatchObject({ accepted: true });
+    runs.get("writer_2")!.setStatus("running");
+    await vi.waitFor(() => expect(told).toContain("WORKING"));
+
+    current = definition(["lead"], []);
+    await new TeamDefinitionChangeListener({ liveRuns: () => manager.listActiveTeamRuns(), planner }).definitionsChanged();
+
+    // Removed mid-turn: it is leaving, the binding's members are told, and the run still works.
+    expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers).toEqual([expect.objectContaining({ agentRunId: "writer_2", leaving: true })]);
+    expect(told).toEqual(["MEMBERS lead_2,writer_2 former ", "ATTACHED", "WORKING", "MEMBERS lead_2 former writer_2"]);
+
+    // Its turn ends: its own status takes it out of the running members, before its run is stopped and released.
+    runs.get("writer_2")!.setStatus("idle");
+    await vi.waitFor(() => expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers![0]).not.toHaveProperty("leaving"));
+    await vi.waitFor(() => expect(told.at(-1)).toBe("MEMBERS lead_2 former writer_2"));
+    expect(told.slice(4)).toEqual(["WAITING", "MEMBERS lead_2 former writer_2"]);
+    stopObserving();
+  });
+
   it("adds a member and a rule; then removes a member, which is refused by run ID with the exact text", async () => {
     const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-"));
     tempDirs.push(memoryDir);

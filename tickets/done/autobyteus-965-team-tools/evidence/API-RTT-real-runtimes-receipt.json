@@ -1,0 +1,1733 @@
+{
+  "versions": {
+    "claude": "2.1.358 (Claude Code)",
+    "codex": "codex-cli 0.180.0",
+    "grok": "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]",
+    "deepseek": "0.3.0-rc.5",
+    "antigravity": "1.6.4"
+  },
+  "steps": {
+    "claude:start": {
+      "offeredInRequest": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ],
+      "has": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "DeferredToolPlaceholder",
+        "send_message_to"
+      ],
+      "echoResult": "{\"tool_use_id\":\"toolu_2\",\"type\":\"tool_result\",\"content\":[{\"type\":\"text\",\"text\":\"echo-claude-2\"}]}"
+    },
+    "codex:start": {
+      "offeredInRequest": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ],
+      "has": [
+        "cmr_echo",
+        "list_projects",
+        "create_task"
+      ],
+      "echoResult": "[{\"type\":\"input_text\",\"text\":\"Wall time: 0.1323 seconds\\nOutput:\"},{\"type\":\"input_text\",\"text\":\"echo-codex-4\"}]"
+    },
+    "grok:start": {
+      "offeredInRequest": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ],
+      "has": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "mcp_auth",
+        "search_memory",
+        "send_message_to"
+      ],
+      "echoResult": "echo-grok-6"
+    },
+    "deepseek:start": {
+      "offeredInRequest": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ],
+      "has": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ],
+      "echoResult": "{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_18\",\"content\":[{\"type\":\"text\",\"text\":\"echo-deepseek-8\"}],\"is_error\":false}"
+    },
+    "native:start": {
+      "offeredInRequest": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ],
+      "has": [
+        "list_projects",
+        "create_task",
+        "cmr_echo"
+      ],
+      "echoResult": "{\"content\":[{\"type\":\"text\",\"text\":\"echo-native-10\"}]}"
+    },
+    "antigravity:start": {
+      "offeredInRequest": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ],
+      "has": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "echoResult": "{\"output\":\"echo-antigravity-12\"}"
+    },
+    "claude:changed": {
+      "has": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "DeferredToolPlaceholder",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": "{\"type\":\"tool_result\",\"content\":\"<tool_use_error>Error: No such tool available: mcp__autobyteus_agent_tools__cmr_echo. Its MCP server 'autobyteus_agent_tools' is connected but does not offer this tool here. Continue without it.</tool_use_error>\",\"is_error\":true,\"tool_use_id\":\"toolu_28\"}"
+    },
+    "codex:changed": {
+      "has": [
+        "list_projects",
+        "create_task",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": null
+    },
+    "grok:changed": {
+      "has": [
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "mcp_auth",
+        "search_memory",
+        "send_message_to",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": null
+    },
+    "deepseek:changed": {
+      "has": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "update_task",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": null
+    },
+    "native:changed": {
+      "has": [
+        "list_projects",
+        "create_task",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": null
+    },
+    "antigravity:changed": {
+      "has": [
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo."
+      ],
+      "callOfRemovedTool": null
+    },
+    "claude:removed": {
+      "has": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "DeferredToolPlaceholder",
+        "update_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": "{\"type\":\"tool_result\",\"content\":\"<tool_use_error>Error: No such tool available: mcp__autobyteus_agent_tools__cmr_echo. Its MCP server 'autobyteus_agent_tools' is connected but does not offer this tool here. Continue without it.</tool_use_error>\",\"is_error\":true,\"tool_use_id\":\"toolu_40\"}"
+    },
+    "codex:removed": {
+      "has": [
+        "list_projects",
+        "create_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": null
+    },
+    "grok:removed": {
+      "has": [
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "mcp_auth",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": null
+    },
+    "deepseek:removed": {
+      "has": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": null
+    },
+    "native:removed": {
+      "has": [
+        "list_projects",
+        "create_task"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": null
+    },
+    "antigravity:removed": {
+      "has": [
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "Your tools changed. Now available: update_task. No longer available: cmr_echo.",
+        "Your tools changed. No longer available: update_task."
+      ],
+      "callOfRemovedTool": null
+    }
+  },
+  "models": {
+    "/claude": "haiku",
+    "/codex": "gpt-5.5",
+    "/grok": "grok-4.5",
+    "/deepseek": "deepseek-v4-flash",
+    "/native": "openai-compatible:provider_team_tools_local:team-tools-local",
+    "/antigravity": "gemini-3.8-flash-low"
+  },
+  "unhandled": [
+    "GET /v1/api-key"
+  ],
+  "requests": [
+    {
+      "at": "2026-12-26T17:34:51.656Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "list",
+        "seq": 1
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:51.749Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 2
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:51.886Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 2
+      },
+      "afterTool": true,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:52.917Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 3
+      },
+      "afterTool": false,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:52.925Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 3
+      },
+      "afterTool": true,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:52.973Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "echo",
+        "seq": 4
+      },
+      "afterTool": false,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:52.978Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "echo",
+        "seq": 4
+      },
+      "afterTool": true,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:34:53.120Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "echo",
+        "seq": 4
+      },
+      "afterTool": true,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.281Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 5
+      },
+      "afterTool": false,
+      "tools": [
+        "session_title"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.336Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 5
+      },
+      "afterTool": false,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.444Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 5
+      },
+      "afterTool": true,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.493Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 5
+      },
+      "afterTool": false,
+      "tools": []
+    },
+    {
+      "at": "2026-12-26T17:35:01.685Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "echo",
+        "seq": 6
+      },
+      "afterTool": false,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.867Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "echo",
+        "seq": 6
+      },
+      "afterTool": true,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:01.915Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "echo",
+        "seq": 6
+      },
+      "afterTool": false,
+      "tools": []
+    },
+    {
+      "at": "2026-12-26T17:35:01.916Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "echo",
+        "seq": 6
+      },
+      "afterTool": false,
+      "tools": []
+    },
+    {
+      "at": "2026-12-26T17:35:03.934Z",
+      "protocol": "anthropic",
+      "path": "/anthropic/v1/messages",
+      "turn": {
+        "member": "deepseek",
+        "action": "list",
+        "seq": 7
+      },
+      "afterTool": false,
+      "tools": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.101Z",
+      "protocol": "anthropic",
+      "path": "/anthropic/v1/messages",
+      "turn": {
+        "member": "deepseek",
+        "action": "echo",
+        "seq": 8
+      },
+      "afterTool": false,
+      "tools": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.280Z",
+      "protocol": "anthropic",
+      "path": "/anthropic/v1/messages",
+      "turn": {
+        "member": "deepseek",
+        "action": "echo",
+        "seq": 8
+      },
+      "afterTool": true,
+      "tools": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.555Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 9
+      },
+      "afterTool": false,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.602Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 9
+      },
+      "afterTool": true,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.711Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "echo",
+        "seq": 10
+      },
+      "afterTool": false,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:04.879Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "echo",
+        "seq": 10
+      },
+      "afterTool": true,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:05.653Z",
+      "protocol": "gemini",
+      "path": "/v1beta/models/gemini-3.8-flash:streamGenerateContent",
+      "turn": {
+        "member": "antigravity",
+        "action": "list",
+        "seq": 11
+      },
+      "afterTool": false,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:05.729Z",
+      "protocol": "gemini",
+      "path": "/v1beta/models/gemini-3.8-flash:streamGenerateContent",
+      "turn": {
+        "member": "antigravity",
+        "action": "echo",
+        "seq": 12
+      },
+      "afterTool": false,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:05.861Z",
+      "protocol": "gemini",
+      "path": "/v1beta/models/gemini-3.8-flash:streamGenerateContent",
+      "turn": {
+        "member": "antigravity",
+        "action": "echo",
+        "seq": 12
+      },
+      "afterTool": true,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:05.958Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "list",
+        "seq": 13
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__update_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:06.165Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 14
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__update_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:06.170Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 14
+      },
+      "afterTool": true,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__update_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:06.416Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 15
+      },
+      "afterTool": false,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:06.424Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 15
+      },
+      "afterTool": true,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:07.812Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 16
+      },
+      "afterTool": false,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:07.929Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 16
+      },
+      "afterTool": true,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:07.968Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 16
+      },
+      "afterTool": false,
+      "tools": []
+    },
+    {
+      "at": "2026-12-26T17:35:08.814Z",
+      "protocol": "anthropic",
+      "path": "/anthropic/v1/messages",
+      "turn": {
+        "member": "deepseek",
+        "action": "list",
+        "seq": 17
+      },
+      "afterTool": false,
+      "tools": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "mcp__autobyteus_agent_tools__update_task",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.020Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 18
+      },
+      "afterTool": false,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.073Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 18
+      },
+      "afterTool": true,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.230Z",
+      "protocol": "gemini",
+      "path": "/v1beta/models/gemini-3.8-flash:streamGenerateContent",
+      "turn": {
+        "member": "antigravity",
+        "action": "list",
+        "seq": 19
+      },
+      "afterTool": false,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.450Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "list",
+        "seq": 20
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__update_task"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.656Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 21
+      },
+      "afterTool": false,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__update_task",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.663Z",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "turn": {
+        "member": "claude",
+        "action": "echo",
+        "seq": 21
+      },
+      "afterTool": true,
+      "tools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__cmr_echo",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__update_task",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.898Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 22
+      },
+      "afterTool": false,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:09.905Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "codex",
+        "action": "find",
+        "seq": 22
+      },
+      "afterTool": true,
+      "tools": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "apply_patch",
+        "view_image",
+        "tool_search",
+        "web_search"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:11.686Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 23
+      },
+      "afterTool": false,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:11.818Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 23
+      },
+      "afterTool": true,
+      "tools": [
+        "Shell",
+        "Glob",
+        "CreateGoal",
+        "UpdateGoal",
+        "Grep",
+        "Await",
+        "Read",
+        "Delete",
+        "StrReplace",
+        "Write",
+        "EditNotebook",
+        "TodoWrite",
+        "WebSearch",
+        "SendFeedback",
+        "GetMcpTools",
+        "ListMcpResources",
+        "FetchMcpResource",
+        "SwitchMode",
+        "CallMcpTool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:11.869Z",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "turn": {
+        "member": "grok",
+        "action": "find",
+        "seq": 23
+      },
+      "afterTool": false,
+      "tools": []
+    },
+    {
+      "at": "2026-12-26T17:35:12.767Z",
+      "protocol": "anthropic",
+      "path": "/anthropic/v1/messages",
+      "turn": {
+        "member": "deepseek",
+        "action": "list",
+        "seq": 24
+      },
+      "afterTool": false,
+      "tools": [
+        "apply_patch",
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "mcp__autobyteus_agent_tools__send_message_to",
+        "read",
+        "read_image",
+        "read_mcp_resource",
+        "skill",
+        "todo_write",
+        "web_fetch",
+        "web_search",
+        "write"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:12.903Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 25
+      },
+      "afterTool": false,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:12.947Z",
+      "protocol": "chat",
+      "path": "/v1/chat/completions",
+      "turn": {
+        "member": "native",
+        "action": "find",
+        "seq": 25
+      },
+      "afterTool": true,
+      "tools": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ]
+    },
+    {
+      "at": "2026-12-26T17:35:13.131Z",
+      "protocol": "gemini",
+      "path": "/v1beta/models/gemini-3.8-flash:streamGenerateContent",
+      "turn": {
+        "member": "antigravity",
+        "action": "list",
+        "seq": 26
+      },
+      "afterTool": false,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "generate_image",
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource",
+        "manage_task"
+      ]
+    }
+  ]
+}

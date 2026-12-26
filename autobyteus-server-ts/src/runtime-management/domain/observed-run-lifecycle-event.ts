@@ -1,10 +1,13 @@
 /**
- * A bound run's lifecycle as its observer sees it. `WORKING` / `WAITING` (autobyteus-732): the run is (or is no longer)
- * doing work: an agent whose status is `running`, a team with a leaf member `running`. Sent on change, and `WORKING`
- * right after `ATTACHED` when the run is already working.
+ * A bound run's lifecycle as its observer sees it, built only by `ObservedRunLifecycle`.
  *
- * `MEMBERS` (autobyteus-87): a Team run's members now, as it follows its definition. Sent before `ATTACHED`, and after
- * every membership change.
+ * `ATTACHED`: at the start of the report, and again when a run that failed works again (before that `WORKING`).
+ * `WORKING` / `WAITING` (autobyteus-732): the run is (or is no longer) doing work: an agent whose status is `running`, a
+ * team with a leaf member `running`. Sent on change, and `WORKING` right after `ATTACHED` when the run is already working.
+ * `FAILED`: a failure, once each; the report goes on after it. `TERMINATED`: the last one.
+ *
+ * `MEMBERS` (autobyteus-87): a Team run's members now, as it follows its definition. Sent before the first `ATTACHED`,
+ * and after every membership change.
  */
 export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
 

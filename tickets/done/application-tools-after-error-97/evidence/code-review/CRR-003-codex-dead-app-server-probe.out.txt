@@ -1,0 +1,11 @@
+CRR-003, origin of API-25. Commit c0d8643381 (product code 5ba1d1b9ba), Node 22.23.2, Linux, 2026-12-26.
+Probe: CRR-003-codex-dead-app-server-probe.test.ts.txt. Real CodexThreadManager, thread router, client manager and client;
+the app-server is a scripted process, killed with SIGKILL at rest. "otherProcess=1": one more process of its group is alive and
+ignores SIGTERM, which holds the short moment for about 2 s.
+
+PROBE runs=1 otherProcess=1: still registered 4 s later [false]; release failures []; then Stop: fulfilled, registered [false]
+PROBE runs=2 otherProcess=1: still registered 4 s later [true,true]; release failures ["Error: Codex app server client is not started.","Error: Codex app server client is not started."]; then Stop: fulfilled,fulfilled, registered [false,false]
+PROBE runs=2 otherProcess=0: still registered 4 s later [false,false]; release failures []; then Stop: fulfilled,fulfilled, registered [false,false]
+
+This ticket changes nothing under agent-execution/backends, runtime-management/codex or agent-execution/input
+(git diff --stat a7fef927d4..HEAD on these folders is empty).
