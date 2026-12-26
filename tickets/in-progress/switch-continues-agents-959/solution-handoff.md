@@ -44,3 +44,10 @@ Requirements approved by the user (SR-001), including DEC-001: agents that had s
 ## Next action
 
 Architecture review of SR-003, round 2; on Pass, implementation as the reviewer's rules say.
+
+## Evidence decision, SR-004 (to API/E2E, 2026-12-26)
+
+- `Evidence Decision`, DEC-006, criteria AC-001 and AC-002 on Antigravity. Decided by the Solution Designer; the user was told.
+- Arrange a safe environment: the real `agy` on a local model with a fake key, through a wrapper, behind the fence (E-24 in `investigation-notes.md`).
+- If the account launch cannot be tested that way in a reasonable effort: the stand-in proof is accepted; the report names it as the untested scope.
+- Requirements and design unchanged; the ticket goes on where it is.
