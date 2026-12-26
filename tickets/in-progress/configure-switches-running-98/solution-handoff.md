@@ -1,11 +1,11 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-008 (answers DI-02 of the implementation); for architecture review round 6, on the difference to SR-007 (`074b119042`)
+- Result: `Architecture Design Complete`, SR-009 (answers CR-001 of the code review, CRR-001); for architecture review round 7, on the difference to SR-008 with its wording correction (`462e126f58`)
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26 (requirements, "Approved by and reference")
 - Task size `Medium`, architectural risk `High` (new stored record, live runs replaced while turns and inputs arrive, changed REST answer, changed effect of a pick on the binding)
-- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. The implementation of steps 1 to 3, 5 and 6 is committed (`91d6daa465`)
+- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. The whole implementation is committed (`84639b0a2e`), with `origin/personal` and autobyteus-97 in it
 - Evidence state: the premise of step 2 was run by the Implementation Engineer (`evidence/IMP-01-unspoken-conversation.md`); the rest was read. SR-006 decides what that run showed: a single agent's conversation nobody has spoken in starts plainly, in `restoreStarted`, for every standalone run (DEC-013, DS-002). SR-007: the Model Router's request counts as conversation
 - Order: autobyteus-97 merges first; design step 4 starts on it (design, Change Sequence)
 - Open risks: design, Risks; above all autobyteus-97's final form and the unmerged autobyteus-959, to be checked before the merge
@@ -21,7 +21,7 @@
 
 ## Expected next
 
-Architecture review of SR-008's difference. The implementation goes on; then code review, API/E2E and delivery by the team's rules.
+Architecture review of SR-009's difference; then the implementation of CR-001 to CR-003, code review again, API/E2E and delivery by the team's rules.
 
 ## Documents
 

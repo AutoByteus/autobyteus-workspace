@@ -96,3 +96,15 @@
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 6, on this difference
 - Wording corrected after ARCH-REV-006 (Pass): AR-009, a row only for a switch that starts a new session
+
+## SR-009 (2026-12-26): a pick is saved whatever the other models do (CR-001)
+
+- Trigger: code review CRR-001, Fail: CR-001 (`Design Impact`, High)
+- Prior result: SR-008, passed (ARCH-REV-006); implementation complete
+- Reality check: his model server is off, a member fails, he picks another model: ordinary use, and the reason for the pick
+- Decision: a pick's save checks no model. Not the reviewer's "only the member it changes": the switch has just checked that one, and a second check can only refuse what already happened
+- Requirements: REQ-010 unchanged; AC-012 names the case
+- Design: DS-001, DS-004, file mapping, walk, guidance. CR-002's one type named
+- Intended behavior changed: `No`
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 7, on this difference; then implementation of CR-001 to CR-003

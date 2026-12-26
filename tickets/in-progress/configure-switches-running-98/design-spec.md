@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008` (answers DI-02 of the implementation; builds on autobyteus-97's design)
-- Approved requirements baseline: `requirements-doc.md`, SR-008; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-014 by the Solution Designer within that direction
+- Current solution revision ID: `SR-009` (answers CR-001 of the code review; builds on autobyteus-97's design)
+- Approved requirements baseline: `requirements-doc.md`, SR-009; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-014 by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -205,7 +205,7 @@ b-2        | /writer        | claude_...   | model-c              | {"reasoning_
 
 ## Spine Narratives (Mandatory)
 
-**DS-001.** `LaunchSaveService.save` gives the configuration service the slot's change and a function that turns "effective launch before, after" into rows. The service evaluates both, validates as today, and writes override and rows in one transaction. It then applies the waiting switches of the reached bindings, at most 4 bindings at once (each may start a runtime), and builds the counts from their results. An unreadable launch before (an invalid saved override) counts as "every leaf changed"; an unusable launch after yields no rows. A failure in one conversation never fails the Save.
+**DS-001.** `LaunchSaveService.save` gives the configuration service the slot's change and a function that turns "effective launch before, after" into rows. The service evaluates both, validates as today (a Save of Configure; for a pick see DS-004), and writes override and rows in one transaction. It then applies the waiting switches of the reached bindings, at most 4 bindings at once (each may start a runtime), and builds the counts from their results. An unreadable launch before (an invalid saved override) counts as "every leaf changed"; an unusable launch after yields no rows. A failure in one conversation never fails the Save.
 
 **DS-002.** `switchAgent` keeps its checks. The live case no longer ends the binding: it calls one new owner operation of the lifecycle, which answers `not_quiet`, `refused` or `switched`, when the start is known. A message arriving meanwhile waits in the lane and is answered by the runtime the lane turn ends with.
 
@@ -220,7 +220,7 @@ A stopped conversation (TERMINATED) and a team member start with their next mess
 
 What counts as conversation: a message, an answer, and an input that gives the agent its work but is shown as a notice. There are two of those: a delegation's work packet, counted today, and Model Routing's request to its router (`MODEL_ROUTER_REQUEST_SENDER_ID`), which the inspector now counts too. Without it a router that had only used its tool would lose its session at the next start. Every other platform notice goes to an agent that has worked before, so none of them is counted (all senders in `system-task-notification-senders.ts` checked).
 
-**DS-004.** Only a `SWITCHED` pick is saved. `savePick` finds the slots whose `defaultExecutionResourceRef` equals the binding's; none: nothing more happens. It takes the slot's saved override, sets runtime, model and settings (for a team in `memberProfiles` for that member, everything else kept) and runs the same save. When Configure already shows that launch nothing is saved. The picked conversation is on it already, so its save writes no row for it; a `REFUSED` pick, a runtime that did not start included, is not saved. A failing save is logged; the pick itself stands.
+**DS-004.** Only a `SWITCHED` pick is saved. `savePick` finds the slots whose `defaultExecutionResourceRef` equals the binding's; none: nothing more happens. It takes the slot's saved override, sets runtime, model and settings (for a team in `memberProfiles` for that member, everything else kept) and runs the same save, with one difference: **whether the models can be used now is not checked.** The switch has just accepted the picked model, and for a live agent started it. The other members' and the team's shared models are not what the person chose here; one of them may be down, and that is often why he picks (CR-001). What stays checked: the entry, its package defaults and the shape of the override. `upsertOverride` gets this as an explicit argument, so Configure's Save keeps its check and no caller skips it unnoticed. A member that is still on a model that is down stays so in Configure, which shows it as today. When Configure already shows that launch nothing is saved. The picked conversation is on it already, so its save writes no row for it; a `REFUSED` pick, a runtime that did not start included, is not saved. A failing save is logged; the pick itself stands.
 
 **DS-005.** Four triggers, one operation:
 1. *At rest:* the observer service tells `AGENT_AT_REST` as `onAgentAtRest(applicationId, bindingId)`. `ObservedRunLifecycle` gets `agentActivity(agentRunId, status, backgroundTasksRunning)`: an agent works while its status is `running` or a background task runs; it emits `AGENT_AT_REST` when an agent that worked no longer does. Both reporters call it with each status, and with the first snapshots, as the last step of handling that status. So a single agent's `FAILED` is stored before the attempt reads the binding, and a run that was stopped or started again without work gives no signal: a switch that fails after the stop can't start itself again and again. If an agent still counts as working although the binding does not, it is tried once more after 1 s (a dispatch that has not returned yet).
@@ -380,7 +380,7 @@ All collaborators come by constructor from `create-application-orchestration-ser
 | `orch/stores/application-conversation-switch-store.ts` | Add | Table, list, remove, row helpers |
 | `orch/stores/application-launch-override-store.ts` | Modify | Upsert and remove take the rows, same transaction |
 | `orch/stores/application-run-binding-store.ts` | Modify | `deleteBinding` removes the rows |
-| `application-platform/launch-configuration/application-launch-configuration-service.ts` | Modify | Launch before and after; answers view and reached bindings |
+| `application-platform/launch-configuration/application-launch-configuration-service.ts` | Modify | Launch before and after; answers view and reached bindings; the model check is an explicit argument of `upsertOverride`, off only for a pick |
 | `orch/services/application-run-binding-continuation-service.ts` | Modify | `applyWaitingSwitches`, `beforeInput`, `applyAllWaitingSwitches`, `onConversationSwitched`; live `switchAgent`; reopen and Continue apply first; a pick removes its row |
 | `orch/services/application-orchestration-host-service.ts` | Modify | Delegates save and reset; saves a `SWITCHED` pick; applies before input |
 | `orch/services/application-run-observer-service.ts` | Modify | `onAgentAtRest` |
@@ -484,6 +484,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 | UC-013 the Model Router answered a request with its tool only, then a restart | `Fixed` | It read as empty and would have lost its session (AR-008): its request counts |
 | UC-009 pick, "Switch and continue", team member, refused | `Pass` | Continue follows in the queue as today |
 | UC-009 two picks, or a pick taken back, no message between | `Fixed` | The change from 844 was not named (DI-02): accepted, DEC-014 |
+| UC-009 pick for a team member while another member's, or the shared, model is down | `Fixed` | The save checked every model and was refused; only the log said so (CR-001): a pick's save checks none. The other conversations' switch checks the changed member only (`planTeamLaunchSave`), so they follow |
 | UC-009 pick, message at once | `Fixed` | The new connection could be closed (AR-005): nothing is closed |
 | UC-012 page with an unanswered input | `Pass` | Not told; its turn's end makes the page read |
 | UC-012 page that listens itself (the sample) | `Fixed` | It would wait for an answer that does not come: corrected |
@@ -497,6 +498,8 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - Unit tests of `standalone-agent-run-lifecycle-service.test.ts` that restore a run from an empty folder: give the fixture one `user` record; do not weaken the rule for them. New tests: `none` (own runtime, external runtime, another account) starts plainly, keeps `startedAt`, writes no marker; `indeterminate` is restored; a lost session with a conversation is renewed as before.
 - Inspector tests, beside those of the work packet: a runtime request with tool records and no text is `present`; other notices still `none`. `docs/modules/agent_memory.md` names what counts.
 - `application-agent-conversation-switch.e2e.test.ts` SW-04, SW-06, SW-07: expect DEC-014. Keep one case of a stopped conversation, or a member, whose pick is taken back without a trace. `application_orchestration.md` names both.
+- `savePick` with the **real** configuration service, a team and a model server that is off: one member picked; both picked one after the other; the shared default on it too. Each time Configure holds the pick and the other conversation gets its waiting switch. Configure's own Save is still refused then. One of these on the built server (AC-012).
+- One type for a conversation's launch: the SDK's `ApplicationAgentModelChoice`; `ConversationLaunch` and `ApplicationMemberLaunch` go (CR-002).
 - Docs of the rule: `docs/modules/run_history.md` (session renewal), `docs/modules/agent_runtimes.md` (its last sentence on accounts), `GLOSSARY.md`, *Session renewal*. `run_history.md` also says "an application run never has a pending switch": untrue, correct it.
 - The probe `probes/implementation-switch-at-save.mjs` stays as the ticket's proof of AC-016.
 - `application-orchestration-host-service.ts` has 493 lines: it only delegates.

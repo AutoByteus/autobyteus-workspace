@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-008`
+- Current solution revision ID: `SR-009`
 - Package identifier: `configure-switches-running-98`
 - Request / ticket: autobyteus-98, Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
 - Approved by and reference: the user, 2026-12-26, in the Solution Designer's conversation, answering DEC-001 to DEC-003. His words: "when I click the bot [...] the chat component has the wrong [runtime] and the model. And that area should automatically reflect the saved one [...] it will be a platform notice that [...] [runtime] switch [...] If we had picked another model by hand in the chat, it should also switch [...] to make it more consistent, I think we need to make the application also synchronize that to the application configuration." Read back to him the same day as: yes to all three recommendations, plus that a pick in the chat is saved in Configure. DEC-007 to DEC-009 follow from it and are the Solution Designer's
-- Exact approved requirements baseline: this document, SR-002; SR-004 to SR-008 make it precise within that direction (UC-009, REQ-006, REQ-007, REQ-009, REQ-011; DEC-009 to DEC-014), the user informed
+- Exact approved requirements baseline: this document, SR-002; SR-004 to SR-009 make it precise within that direction (UC-009, REQ-006, REQ-007, REQ-009, REQ-011; DEC-009 to DEC-014), the user informed
 - Behavior-defining supplements: `None`
 
 ## Problem And Desired Outcome
@@ -109,7 +109,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 | AC-008 | REQ-001 | UC-008 | Open the chat, send nothing, save B, send the first message | B answers | — | As AC-001 |
 | AC-009 | REQ-009 | UC-012 | An application built with the released SDK, whose backend records the run events it is told | It is told no end of the run; its chat sends and receives afterwards | — | As AC-001 |
 | AC-010 | REQ-005, REQ-006 | UC-001 | Configure on the application page, in the entered application and on the phone, in both languages | The texts of REQ-005 and REQ-006 | autobyteus-86's sentence remains anywhere | Component tests and rendered pages |
-| AC-012 | REQ-010 | UC-009 | Two conversations of one agent; pick another model in one. The same for a member of a team of two. | Configure shows the pick (for the team: for that member only) with the folder unchanged; the other conversation answers on it too; a new conversation starts on it | Configure still shows the old model; the other member switched | As AC-001 |
+| AC-012 | REQ-010 | UC-009 | Two conversations of one agent; pick another model in one. The same for a member of a team of two. | Configure shows the pick (for the team: for that member only) with the folder unchanged; the other conversation answers on it too; a new conversation starts on it. For the team the same holds while another member's model can't be used just now, except that a new conversation starts only when every member's model can be used, as today | Configure still shows the old model; the other member switched | As AC-001 |
 | AC-013 | REQ-010 | UC-009 | A pick that is refused | Configure and the other conversations are unchanged | — | Service test |
 | AC-016 | REQ-011 | UC-008, UC-013 | Nobody has spoken: (a) an application reopens it; (b) Save of another model of the same runtime; (c) Save of a runtime that does not start; then the first message. AutoByteus's own runtime and one with sessions of its own | It is answered: (a) as before, (b) by the new model, (c) by the old one; in (a) and (b) the chat has no line about a lost session and the agent gets no hand-over | A refused message; "The saved … session of this run was no longer available" | As AC-001 |
 | AC-011 | REQ-001 | UC-005 | "Reset to defaults" after AC-001 | The conversation answers on the application's own model | — | As AC-001 |

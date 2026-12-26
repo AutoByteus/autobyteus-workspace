@@ -75,3 +75,9 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - `Read`: a team member's activation asks the activity inspector first and starts plainly for `none`; autobyteus-498 did the same for a single agent, for an account change only. autobyteus-599 (session renewal) says nothing about a run without a conversation.
 - `Read`: the inspector reads the active and the closed journals; `user`, `assistant` and a delegation's work packet count; damage is `indeterminate`.
 - After ARCH-REV-004 (`Read`): the Model Router's request is a notice (`model-routing/services/model-router.ts`, `originalContent: null`) that the inspector does not count; the reviewer ran it (notice, tool call, tool result: `none`). Of all platform notice senders only this one and the work packet can be an agent's first input. The account case (autobyteus-498) has the same gap today.
+
+### CR-001, a pick refused by Configure's check (2026-12-26, `Read` at `eb28b719e8`; probe by the Code Reviewer)
+
+- `requireApplicationCurrentModelSelections` checks every leaf and every team scope. Of AutoByteus's own runtime it asks the server of a dynamic model (own server, OpenAI-compatible endpoint), so one that is off refuses the save: `evidence/code-review/CRR-001-pick-not-saved-result.txt`.
+- The switch checks the picked model itself before it answers `SWITCHED`: `standalone-in-place-runtime-switch.ts`, `team-member-runtime-switch.ts`. A follower's switch checks the changed member only: `planTeamLaunchSave`.
+- A new conversation needs a runnable configuration (`requireRunnableConfiguration`), every member's model included; unchanged.
