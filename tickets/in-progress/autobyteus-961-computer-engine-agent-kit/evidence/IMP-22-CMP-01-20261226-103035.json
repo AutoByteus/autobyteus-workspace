@@ -1,0 +1,106 @@
+{
+  "readyMs": 6834,
+  "resultKeys": [
+    "computerId",
+    "node",
+    "sharedFolders",
+    "workspaceFolder"
+  ],
+  "agents": [
+    {
+      "name": "Computer Worker",
+      "address": "/computer_worker"
+    }
+  ],
+  "sharedFolders": [
+    {
+      "name": "inputs",
+      "pathInComputer": "/home/autobyteus/shared/inputs",
+      "access": "read"
+    }
+  ],
+  "limits": "6442450944 4000000000 bridge",
+  "hostPeers": [
+    {
+      "name": "cmp_81e2e190a9",
+      "paired": true,
+      "relation": "own",
+      "computer": true
+    }
+  ],
+  "network": "internet 200 host 200",
+  "computerPeers": [
+    {
+      "name": "host",
+      "paired": true
+    }
+  ],
+  "availability": {
+    "available": true,
+    "refusalCode": null
+  },
+  "runtimeStates": {
+    "codex_app_server": "SIGNED_IN",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_IN",
+    "grok_build": "SIGNED_IN",
+    "deepseek_harness": "SIGNED_IN"
+  },
+  "turns": {
+    "autobyteus": {
+      "model": "gpt-5.5",
+      "completed": true,
+      "errors": []
+    },
+    "codex_app_server": {
+      "model": "gpt-5.6-luna",
+      "completed": true,
+      "errors": []
+    },
+    "grok_build": {
+      "model": "grok-4.20-0309-non-reasoning",
+      "completed": true,
+      "errors": []
+    }
+  },
+  "relayedLines": {
+    "openai/apiKey/200": 2,
+    "xai/apiKey/200": 18
+  },
+  "relayedPaths": [
+    "openai/apiKey POST /v1/responses -> 200",
+    "openai/apiKey POST /v1/responses -> 200",
+    "xai/apiKey GET /v1/api-key -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/api-key -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey GET /v1/models -> 200",
+    "xai/apiKey POST /v1/responses -> 200",
+    "xai/apiKey POST /v1/responses -> 200"
+  ],
+  "directTurns": {
+    "autobyteus": {
+      "model": "gpt-5.5",
+      "completed": true
+    }
+  },
+  "c5LinesDuringDirectTurns": [
+    {
+      "fromComputer": true,
+      "relay": "xai",
+      "path": "/v1/responses",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# check: IMP-16, case J-01 (R-02, AC-010): every command of the shipped skill in a real computer
+# what: a built node installed the package packed from the extensions branch from a test-signed catalog; the real
+#       provider brought the engine up; an agent with only the Computer Engine tick (scripted evaluator) made the calls
+# commit: server content of d3ad6cc557 (APFS clone), extensions fa44233
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; temporary case, not committed
+# date: 2026-12-26T09:18
+
+install: {"item": {"state": "installed", "ready": true, "installedVersion": "2.0.0", "message": "Stopped: starts when a computer starts"}}
+
+{
+  "listing": {
+    "exitCode": 0,
+    "workspace": true
+  },
+  "page": {
+    "exitCode": 0,
+    "timedOut": false,
+    "stdout": "Example Domain\n",
+    "truncated": false
+  },
+  "shot": "PNG",
+  "pageBytes": 85783,
+  "launcher": {
+    "exitCode": 0,
+    "stdout": "{\"schema_version\":\"1\",\"ok\":true,\"command\":\"open-tab\",\"result\":{\"tab_id\":\"D8F6365A77A6943B3A46677F8F5C61BA\",\"url\":\"https://example.com/\",\"title\":\"Example Domain\"}}\n"
+  },
+  "listed": [
+    {
+      "kind": "plain",
+      "state": "running",
+      "temporary": true
+    }
+  ],
+  "destroyed": {
+    "removed": true,
+    "foldersKept": true
+  }
+}

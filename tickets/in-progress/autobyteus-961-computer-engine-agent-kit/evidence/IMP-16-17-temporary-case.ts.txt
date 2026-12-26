@@ -1,0 +1,191 @@
+/**
+ * TEMPORARY (autobyteus-961 implementation join; not committed). Both branches on one real machine: a built node installs
+ * the package packed from the extensions branch from a test-signed catalog, the real provider brings the real engine up,
+ * and agents with nothing but the Computer Engine tick work in real computers: the scripted evaluator runs every command
+ * of the shipped skill, a real native model keeps a named computer, and a real external-runtime model runs a long command.
+ */
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { prepareLiveHome } from "../helpers/live-test-home.js";
+import { removeOwnedTestRuntime, startBuiltTestServer } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
+import { EngineTestNode, engineOf, enginePackage, evidenceWriter, wait, type Json } from "./helpers/engine-test-node.js";
+
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
+const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
+const SKILLS = process.env.JOINED_SKILLS?.trim() ?? "";
+const EVIDENCE_DIR = process.env.JOINED_EVIDENCE_DIR?.trim() || "";
+const CODEX_LOGIN = process.env.JOINED_CODEX_LOGIN?.trim() ?? "";
+const VAULT = capturedTestVaultSetting();
+const evidence = evidenceWriter(EVIDENCE_DIR);
+const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
+
+/** The engine test node, with the test vault and the real home's Codex login through a throwaway CODEX_HOME. */
+class JoinedNode extends EngineTestNode {
+  override async start(): Promise<void> {
+    this.node = await startBuiltTestServer({
+      runtimeRoot: this.runtimeRoot,
+      testVaultSetting: VAULT,
+      environment: {
+        HOME: this.home, PATH: `${this.shim}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+        ANTIGRAVITY_CLI_COMMAND: FIXTURE, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: this.toolLog,
+        AGY_FAKE_TOOL_TIMEOUT_MS: "1200000", ...this.catalog.nodeEnvironment(), ...this.extra,
+      },
+      timeoutMs: 180_000,
+    });
+    this.url = `http://127.0.0.1:${this.node.port}`;
+    this.evaluator = await this.newRun();
+  }
+}
+
+type Frame = { type: string; payload: Json };
+
+describe.skipIf(!PACKAGE || !SKILLS)("autobyteus-961 joined on a real machine", () => {
+  const catalog = new TestExtensionCatalog();
+  let node: JoinedNode;
+  let codexHome = "";
+  let workspace = "";
+  const computerIds = new Set<string>();
+
+  beforeAll(async () => {
+    await catalog.start();
+    codexHome = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "joined-codex-")));
+    if (CODEX_LOGIN) fs.symlinkSync(CODEX_LOGIN, path.join(codexHome, "auth.json"));
+    node = new JoinedNode("jn", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS, CODEX_HOME: codexHome }, { evidenceDir: EVIDENCE_DIR });
+    prepareLiveHome(node.home);
+    workspace = path.join(node.home, "agent-workspace");
+    fs.mkdirSync(workspace);
+    await node.start();
+    const { description, built } = await enginePackage(PACKAGE, JSON.parse(fs.readFileSync(path.join(PACKAGE, "extension.json"), "utf8")).version);
+    catalog.publish([catalog.entry(description, built.bytes)]);
+    expect((await extensionList(node.url, true)).catalog).toBe("verified");
+    expect((await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID)).errors ?? []).toEqual([]);
+    const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 1_500_000, []);
+    evidence("J-install", { item: { state: item.state, ready: item.ready, installedVersion: item.installedVersion, message: item.message } });
+    expect(item).toMatchObject({ state: "installed", ready: true });
+  }, 1_800_000);
+
+  afterAll(async () => {
+    if (node?.node) {
+      for (const id of computerIds) await node.rest("DELETE", `/computers/${id}`).catch(() => undefined);
+      node.keepOutput();
+      await node.halt().catch(() => undefined);
+    }
+    const engine = engineOf(node, EVIDENCE_DIR);
+    if (fs.existsSync(path.join(node.extensionFolder, "data", "lima", "bin", "limactl")) && fs.existsSync(node.shortDir)) {
+      await engine.limactl("stop", "--force", "c");
+      await engine.limactl("delete", "--force", "c");
+    }
+    evidence("J-cleanup", { machineProcesses: engine.machineProcesses() });
+    await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
+    node?.dispose();
+    fs.rmSync(codexHome, { recursive: true, force: true });
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+  }, 600_000);
+
+  const call = async (name: string, args: Json) => {
+    const outcome = await node.callTool(name, args);
+    expect(outcome.ok, `${name}: ${outcome.code}: ${outcome.message ?? outcome.text}`).toBe(true);
+    return outcome.result!;
+  };
+  const inside = async (computer: Json, argv: string[], timeoutSeconds = 180) => {
+    const result = await call("run_in_computer", { ...computer, argv, timeoutSeconds });
+    return result as { exitCode: number; stdout?: string; stderr?: string; timedOut: boolean };
+  };
+  const modelOf = async (runtimeKind: string, wanted: RegExp): Promise<string> => {
+    const catalogOf = (await node.gql(
+      "mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
+      { p: "OPENAI", r: runtimeKind })).ensureProviderModelCatalog.llmModels as Json[];
+    const found = catalogOf.find((m) => wanted.test(m.modelIdentifier));
+    if (!found) throw new Error(`no ${runtimeKind} model for ${wanted}: ${catalogOf.map((m) => m.modelIdentifier).join(", ")}`);
+    return found.modelIdentifier;
+  };
+  /** An agent with only the tick, and one message to it; every frame of the turn. */
+  const realTurn = async (label: string, runtimeKind: string, model: string, llmConfig: Json | null, content: string) => {
+    const definition = (await node.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
+      input: { name: `${label}-${randomUUID().slice(0, 6)}`, role: "assistant", description: "961 joined", category: "test",
+        instructions: "Do the task with your tools, then answer in one short paragraph.", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] },
+    })).createAgentDefinition.id as string;
+    const created = (await node.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
+      input: { agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: model, autoExecuteTools: true, runtimeKind, llmConfig },
+    })).createAgentRun;
+    expect(created.success, String(created.message)).toBe(true);
+    const frames: Frame[] = [];
+    const ws = new WebSocket(`${node.url.replace("http", "ws")}/ws/agent/${created.runId}?access_token=${encodeURIComponent(node.node!.ownerCredential)}`);
+    ws.on("message", (data) => { try { frames.push(JSON.parse(String(data)) as Frame); } catch { /* not a frame */ } });
+    await new Promise((resolve, reject) => { ws.once("open", resolve); ws.once("error", reject); });
+    const id = `joined-${randomUUID()}`;
+    const started = Date.now();
+    ws.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { message_id: id, dedupe_key: `agent_run_input:joined:${id}`,
+      context_file_paths: [], image_urls: [], content } }));
+    const finished = () => frames.some((f) => f.type === "TURN_COMPLETED" || (f.type === "ERROR" && f.payload?.error_effect !== "diagnostic"));
+    while (!finished() && Date.now() - started < 1_500_000) await wait(500);
+    ws.close();
+    if (EVIDENCE_DIR) fs.writeFileSync(path.join(EVIDENCE_DIR, `${label}-frames.jsonl`), frames.map((f) => JSON.stringify(f)).join("\n"));
+    const summary = { model, tookMs: Date.now() - started, completed: frames.some((f) => f.type === "TURN_COMPLETED"),
+      errors: frames.filter((f) => f.type === "ERROR").map((f) => `${f.payload?.code}: ${String(f.payload?.message ?? "").slice(0, 200)}`) };
+    evidence(label, summary);
+    return { frames, summary, text: JSON.stringify(frames) };
+  };
+
+  it("J-01: every command of the shipped skill runs in a real computer", async () => {
+    const skill = fs.readFileSync(path.join(PACKAGE, "skills", "autobyteus-computers", "SKILL.md"), "utf8");
+    const script = skill.split("```js\n")[1]!.split("```")[0]!;
+    const created = await call("create_computer", {});
+    computerIds.add(created.computerId);
+    const computer = { computerId: created.computerId as string };
+    const hostWorkspace = created.workspaceFolder as string;
+    fs.writeFileSync(path.join(hostWorkspace, "page.mjs"), script);
+    fs.cpSync(path.join(SKILLS, "browser-automation"), path.join(hostWorkspace, "browser-automation"), {
+      recursive: true, filter: (source) => !/(^|\/)(\.venv|node_modules|__pycache__|tests|tickets)(\/|$)/.test(source) });
+    const listing = await inside(computer, ["bash", "-lc", "ls -la"], 120);
+    const page = await inside(computer, ["node", "page.mjs", "https://example.com"]);
+    const png = path.join(hostWorkspace, "page.png");
+    const shot = fs.existsSync(png) ? fs.readFileSync(png).subarray(1, 4).toString("latin1") : null;
+    const launcher = await inside(computer, ["env", "BROWSER_AUTOMATION_ATTACH_ONLY=1", "bash",
+      "/home/autobyteus/workspace/browser-automation/scripts/browser", "open-tab", "--url", "https://example.com"], 600);
+    const listed = await call("list_computers", {});
+    const destroyed = await call("destroy_computer", computer);
+    evidence("J-01", { listing: { exitCode: listing.exitCode, workspace: listing.stdout?.includes("page.mjs") }, page, shot,
+      pageBytes: shot ? fs.statSync(png).size : 0, launcher: { exitCode: launcher.exitCode, stdout: launcher.stdout?.slice(0, 600), stderr: launcher.stderr?.slice(-900) },
+      listed: (listed.computers as Json[]).map((c) => ({ kind: c.kind, state: c.state, temporary: c.temporary })), destroyed });
+    expect(listing.exitCode).toBe(0);
+    expect(page).toMatchObject({ exitCode: 0 });
+    expect(page.stdout).toContain("Example Domain");
+    expect(shot).toBe("PNG");
+    expect(launcher.exitCode, `${launcher.stdout}\n${launcher.stderr}`).toBe(0);
+  }, 1_800_000);
+
+  it("J-02: a native model with only the tick keeps a named computer, opens a page, takes a screenshot and stops it", async () => {
+    const turned = await realTurn("J-02-native", "autobyteus", await modelOf("autobyteus", /gpt-5\.5$/), null,
+      "Keep a computer for later that is named \"Joined notes\" (create it if you do not have it). In it, open https://example.com "
+      + "in its browser the way your computers skill describes, take a screenshot into the computer's workspace, and tell me the "
+      + "page title. When you are done, stop the computer. Do not delete it.");
+    const listed = await node.rest("GET", "/computers");
+    const kept = (listed.body.computers as Json[]).find((c) => c.owner?.name === "Joined notes");
+    if (kept) computerIds.add(kept.computerId);
+    evidence("J-02-computer", { found: Boolean(kept), state: kept?.state ?? null });
+    expect(turned.summary.completed, turned.summary.errors.join("; ")).toBe(true);
+    expect(kept, "the named computer is kept").toBeTruthy();
+    expect(kept!.state).toBe("stopped");
+    expect(turned.text).toContain("Example Domain");
+  }, 1_800_000);
+
+  it("J-03: an external-runtime model with only the tick runs one command of almost ten minutes", async () => {
+    const turned = await realTurn("J-03-codex", "codex_app_server", "gpt-6.1-terra", { reasoning_effort: "medium" },
+      "Use the computer named \"Joined notes\". Run exactly this one command in it with run_in_computer, with timeoutSeconds 600, "
+      + "and wait for its result: argv [\"bash\",\"-lc\",\"sleep 585 && echo long-done\"]. Do not run it in the background. "
+      + "Then tell me its output and stop the computer.");
+    expect(turned.summary.completed, turned.summary.errors.join("; ")).toBe(true);
+    expect(turned.summary.tookMs).toBeGreaterThan(585_000);
+    expect(turned.text).toContain("long-done");
+  }, 1_800_000);
+});
