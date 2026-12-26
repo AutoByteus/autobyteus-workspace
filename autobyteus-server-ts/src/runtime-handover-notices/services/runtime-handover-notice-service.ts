@@ -20,9 +20,9 @@ type HandoverState =
 
 /**
  * The hand-over notice of an agent runtime switch (autobyteus-316), a platform notice source. Whether a hand-over is pending is
- * derived from the run's raw traces once per publication (the marker is the active file's first record and no `user` record
- * follows it) and cached until the run is published or released again, so no flag is stored and nothing is lost with a
- * process. The text is built from the run's journals (made current first) and handed over with the next external input;
+ * derived from the run's raw traces once per publication (the marker is the active file's first record and no input that
+ * carried it follows, see `readPendingRuntimeHandover`) and cached until the run is published or released again, so no flag
+ * is stored and nothing is lost with a process. The text is built from the run's journals (made current first) and handed over with the next external input;
  * delivery settles it, a notice that was not forwarded stays pending. Facts only; no model writes it. It knows nothing of the
  * activation: the lifecycle never calls it.
  */

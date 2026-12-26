@@ -1,0 +1,274 @@
+// 959 probe (AC-001, AC-002): a REAL vendor program through a Switch, on a scripted model on loopback, the program behind a
+// fence (no outside network, the person's sign-ins unreadable). The stand-in keeps the sign-ins and readings; an agent's own
+// command runs the real program (498's API-10 method). The server is outside the fence.
+import "reflect-metadata";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { gunzipSync, zstdDecompressSync } from "node:zlib";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { startGrokLocalModel, offeredTools } from "../../../support/grok-local-model.js";
+import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
+
+const CLI = "@CLI@" as "codex" | "claude" | "grok";
+const fake = await vi.hoisted(async () => {
+  const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
+  const runtime = prepareFakeRuntimes({ label: "account-switch-real", grokInstalled: true });
+  vi.stubEnv("DISPLAY", ":42");
+  vi.stubEnv("HOME", runtime.root);
+  vi.stubEnv("CODEX_HOME", runtime.root + "/codex");
+  vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", runtime.root + "/missing/dsh");
+  vi.stubEnv("PATH", runtime.binDir + ":" + process.env.PATH);
+  return runtime;
+});
+const states = fakeRuntimeState(fake.stateDir);
+const kind = { codex: "codex_app_server", claude: "claude_agent_sdk", grok: "grok_build" }[CLI];
+const modelName = { codex: "gpt-5.6-luna", claude: "claude-fake-sonnet", grok: "grok-4.7" }[CLI];
+const SLEEP = { codex: "sleep 5988", claude: "sleep 5989", grok: "" }[CLI];
+const NOTICE = "[Platform notice — account change]";
+const reportsTasks = CLI !== "grok"; // Grok Build reports no background tasks
+type Request = { rule: string; text: string; last: string };
+const requests: Request[] = [];
+let shapes = 0;
+let node: RuntimeAccountsNode;
+let closeModel: () => Promise<void> = async () => {};
+const real = process.env["PROBE_BIN_" + CLI.toUpperCase()]!, fence = process.env.PROBE_FENCE!;
+const processLog = () => path.join(fake.stateDir, "real-programs");
+
+type Turn = { rule: "background" | "hold" | "notice" | "after-tool" | "text"; journal: string | null };
+/** What the scripted model does, from the newest item of the conversation it is sent. */
+const decide = (body: any): Turn => {
+  const items: any[] = body.messages ?? body.input ?? [];
+  // The newest item of the conversation itself: a program may put its own instructions after it (Claude Code 2.1.358 does).
+  const last = [...items].reverse().find((item) => item.role !== "system" && item.role !== "developer") ?? {};
+  const json = JSON.stringify(last);
+  const answered = last.role === "tool" || /tool_result|call_output|tool_call_output/.test(json);
+  const rule = answered ? "after-tool" : json.includes(NOTICE) ? "notice" : json.includes("SCRIPT_BACKGROUND") ? "background"
+    : json.includes("SCRIPT_HOLD") ? "hold" : "text";
+  const journal = /read (\/[^" ]*?\/work_journal\/[\w.-]+\.md) completely/.exec(json.replace(/\\n/g, " "))?.[1] ?? null;
+  requests.push({ rule, text: JSON.stringify(body), last: json });
+  return { rule, journal };
+};
+
+const startModel = async (): Promise<string> => {
+  if (CLI === "grok") {
+    const model = await startGrokLocalModel("invented-local-model-only");
+    model.steps.push(...Array.from({ length: 60 }, () => async (request: any) => {
+      const { rule, journal } = decide(request);
+      if (rule === "hold") { await new Promise<void>(() => {}); }
+      const read = (offeredTools(request) as string[]).find((name) => /^read(_file)?$/i.test(name));
+      if (rule === "notice" && journal && read) return { name: read, args: { path: journal } };
+      return rule === "after-tool" ? "Done with that step." : "Scripted reply.";
+    }));
+    closeModel = () => model.close();
+    return model.url;
+  }
+  const server = http.createServer(async (req, res) => {
+    const chunks: Buffer[] = [];
+    for await (const piece of req) chunks.push(piece as Buffer);
+    const raw = Buffer.concat(chunks), encoding = req.headers["content-encoding"];
+    if (!req.url?.includes("/responses") && !req.url?.includes("/messages")) return res.writeHead(404).end();
+    const body = JSON.parse((encoding === "zstd" ? zstdDecompressSync(raw) : encoding === "gzip" ? gunzipSync(raw) : raw).toString());
+    if (req.url.includes("count_tokens")) return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ input_tokens: 100 }));
+    if (shapes++ < 4) console.log("P959", CLI, "model request shape", req.url, "tools", body.tools?.length ?? 0, "items", (body.input ?? body.messages ?? []).map((item: any) => (item.type ?? "message") + ":" + (item.role ?? "-")).join(","));
+    // A title or other side request has no tools. Codex declares its tools in an input item, not in `tools`.
+    const side = !body.tools?.length && !(body.input ?? []).some((item: any) => item.type === "additional_tools");
+    const { rule, journal } = side ? { rule: "text", journal: null } as Turn : decide(body);
+    const n = requests.length + 1 + (side ? 1000 : 0);
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    const event = (e: { type: string; [key: string]: unknown }) => res.write("event: " + e.type + "\ndata: " + JSON.stringify(e) + "\n\n");
+    const command = rule === "background" ? SLEEP : rule === "notice" && journal ? "cat '" + journal + "'" : null;
+    const words = command === null ? (rule === "hold" ? "Partial answer" : rule === "after-tool" ? "Done with that step." : "Scripted reply.") : null;
+    if (CLI === "codex") {
+      const id = "r" + n;
+      const call = rule === "background" ? "text(JSON.stringify(await tools.exec_command({cmd:" + JSON.stringify(command) + ",yield_time_ms:1000})));"
+        : "text(await tools.exec_command({cmd:" + JSON.stringify(command) + "}));";
+      const item = words === null ? { type: "custom_tool_call", id: "ctc_" + n, call_id: "call_" + n, name: "exec", namespace: "functions", input: call, status: "completed" }
+        : { type: "message", id: "m" + id, role: "assistant", status: "completed", content: [{ type: "output_text", text: words }] };
+      event({ type: "response.created", response: { id, status: "in_progress" } });
+      if (words !== null) {
+        event({ type: "response.output_item.added", output_index: 0, item: { ...item, status: "in_progress", content: [] } });
+        event({ type: "response.output_text.delta", item_id: (item as any).id, output_index: 0, content_index: 0, delta: words });
+      }
+      if (rule === "hold") return;
+      event({ type: "response.output_item.done", output_index: 0, item });
+      event({ type: "response.completed", response: { id, status: "completed", output: [item], usage: { input_tokens: 200, output_tokens: 12, total_tokens: 212 } } });
+    } else {
+      const tool = rule === "background" ? { name: "Bash", input: { command, run_in_background: true } } : { name: "Read", input: { file_path: journal } };
+      event({ type: "message_start", message: { id: "msg_" + n, model: body.model, type: "message", role: "assistant", content: [], stop_reason: null, usage: { input_tokens: 200, output_tokens: 0 } } });
+      event({ type: "content_block_start", index: 0, content_block: words === null ? { type: "tool_use", id: "toolu_" + n, name: tool.name, input: {} } : { type: "text", text: "" } });
+      event({ type: "content_block_delta", index: 0, delta: words === null ? { type: "input_json_delta", partial_json: JSON.stringify(tool.input) } : { type: "text_delta", text: words } });
+      if (rule === "hold") return;
+      event({ type: "content_block_stop", index: 0 });
+      event({ type: "message_delta", delta: { stop_reason: words === null ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 12 } });
+      event({ type: "message_stop" });
+    }
+    res.end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  closeModel = async () => { server.closeAllConnections(); server.close(); };
+  return "http://127.0.0.1:" + (server.address() as { port: number }).port;
+};
+
+beforeAll(async () => {
+  const url = await startModel();
+  if (CLI === "codex") {
+    fs.mkdirSync(fake.root + "/codex", { recursive: true });
+    fs.writeFileSync(fake.root + "/codex/config.toml", `model = "gpt-5"
+model_provider = "local_probe"
+cli_auth_credentials_store = "file"
+web_search = "disabled"
+[model_providers.local_probe]
+name = "Offline"
+base_url = "${url}/v1"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
+[features]
+apps = false
+plugins = false
+hooks = false
+[analytics]
+enabled = false
+`);
+  } else if (CLI === "claude") {
+    const home = process.env.CLAUDE_CONFIG_DIR!;
+    vi.stubEnv("ANTHROPIC_BASE_URL", url);
+    vi.stubEnv("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1");
+    vi.stubEnv("DISABLE_AUTOUPDATER", "1");
+    fs.writeFileSync(path.join(home, "settings.json"), JSON.stringify({ apiKeyHelper: "echo invented-local-placeholder" }));
+  } else {
+    vi.stubEnv("GROK_DISABLE_AUTOUPDATER", "1");
+  }
+  states.set(CLI + "-account", "signedIn");
+  if (CLI === "codex") states.set("codex-track-accounts", "yes");
+  const standin = path.join(fake.binDir, CLI), kept = path.join(fake.root, "stub", CLI);
+  fs.mkdirSync(path.dirname(kept));
+  fs.renameSync(standin, kept);
+  const ownHome = { codex: fake.root + "/codex", claude: process.env.CLAUDE_CONFIG_DIR!, grok: "" }[CLI];
+  const slotOf = CLI === "grok"
+    ? `case "\${GROK_AUTH_PATH-none}" in none) slot=own ;; *) slot=added ;; esac
+    export XAI_API_KEY=invented-local-model-only GROK_XAI_API_BASE_URL="${url}"`
+    : `case "${CLI === "codex" ? "$CODEX_HOME" : "$CLAUDE_CONFIG_DIR"}" in "${ownHome}") slot=own ;; *) slot=added ;; esac`;
+  const pattern = CLI === "grok" ? "*agent*stdio*" : "*app-server*|\"" + fake.root + "/workspace-\"*--input-format*";
+  fs.writeFileSync(standin, `#!/bin/sh
+case "$PWD:$*" in
+  "${fake.root}/workspace-"${pattern})
+    ${slotOf}
+    echo "$slot $$ $(basename "$PWD") $*" >> "${processLog()}"
+    exec /usr/bin/sandbox-exec -f "${fence}" "${real}" "$@" ;;
+esac
+exec "${kept}" "$@"
+`, { mode: 0o700 });
+  node = await startRuntimeAccountsNode(fake, [kind]);
+}, 120_000);
+
+afterAll(async () => {
+  try { await node?.close(); }
+  finally {
+    await closeModel();
+    vi.unstubAllEnvs();
+    await fake.dispose();
+  }
+}, 60_000);
+
+const sleeping = () => SLEEP ? execFileSync("/bin/ps", ["-axo", "pid=,command="], { encoding: "utf8" }).split("\n").filter((line) => line.includes(SLEEP)) : [];
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const programs = () => (fs.existsSync(processLog()) ? fs.readFileSync(processLog(), "utf8").trim().split("\n") : []);
+
+it(`real ${CLI}: an agent in its turn${reportsTasks ? " and an idle one with a background command" : ""} continues once after a Switch; an idle one is not woken`, async () => {
+  const say = (...line: unknown[]) => console.log("P959", CLI, ...line);
+  say("program", execFileSync(real, ["--version"], { encoding: "utf8", env: { HOME: fake.root, PATH: "/usr/bin:/bin" } }).trim().split("\n")[0]);
+  const fenced = (command: string) => execFileSync("/usr/bin/sandbox-exec", ["-f", fence, "/bin/sh", "-c", "(" + command + ") 2>&1; true"], { encoding: "utf8" }).trim();
+  const outside = fenced("/usr/bin/nc -v -z -G 3 1.1.1.1 443");
+  const signIns = ["/.claude.json", "/.codex/auth.json", "/.grok/auth.json"].map((file) => fenced(": < <home>" + file + " && echo OPENED"));
+  say("fence, outside address:", outside);
+  say("fence, the person's sign-ins:", signIns.join(" | "));
+  expect(outside).toContain("Operation not permitted");
+  for (const answer of signIns) { expect(answer).not.toContain("OPENED"); }
+  const added = await node.login(kind);
+  const working = await node.singleAgent(kind, modelName), idle = await node.singleAgent(kind, modelName);
+  const waiting = reportsTasks ? await node.singleAgent(kind, modelName) : null;
+  const all = [working, idle, ...(waiting ? [waiting] : [])];
+  const done = (agent: typeof idle) => agent.frames.some((frame) => frame.type === "TURN_COMPLETED") && agent.status() === "idle";
+  try {
+    idle.send("hello from the idle one");
+    await until(() => done(idle), "the idle agent answered", 90_000);
+    if (waiting) {
+      waiting.send("SCRIPT_BACKGROUND start the long command");
+      await until(() => done(waiting) && waiting.frames.some((frame) => frame.type === "BACKGROUND_TASK_UPDATED") || false, "a background task is reported at turn end", CLI === "codex" ? 6_000 : 60_000) // Codex sends no event: its terminals are listed on demand
+        .catch((error) => say("no background task frame:", String(error), "frames", waiting.frames.map((frame) => frame.type).join(",")));
+      say("background task frames", waiting.frames.filter((frame) => frame.type === "BACKGROUND_TASK_UPDATED").map((frame) => JSON.stringify(frame.payload).slice(0, 220)).join(" / "));
+      say("background processes before the Switch", sleeping().length);
+      expect(done(waiting), "idle after starting the command").toBe(true);
+      expect(sleeping().length).toBeGreaterThan(0);
+    }
+    working.send("SCRIPT_HOLD work on the invented parcel");
+    await until(() => requests.some((one) => one.rule === "hold") && working.status() === "running", "the working agent is in its turn", 90_000);
+    await pause(500);
+    const before = requests.length, startedBefore = programs().length;
+    const liveBefore = all.map((agent) => agent.frames.length);
+
+    const began = Date.now();
+    expect(await node.actionsFor(kind)("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    say("switch answered after ms", Date.now() - began);
+    const expected = waiting ? 2 : 1;
+    await until(() => requests.slice(before).filter((one) => one.rule === "after-tool" && one.text.includes(NOTICE)).length >= expected,
+      "continued runs read their journals", 120_000);
+    await until(() => working.status() === "idle" && (!waiting || waiting.status() === "idle"), "idle again", 60_000);
+    await pause(4_000);
+    const after = requests.slice(before);
+    say("model requests after the Switch", after.map((one) => one.rule).join(" "));
+    say("program starts after the Switch", programs().slice(startedBefore).map((line) => line.slice(0, 120)).join(" | "));
+    say("program starts before the Switch", programs().slice(0, startedBefore).map((line) => line.slice(0, 120)).join(" | "));
+    expect(programs().slice(startedBefore).every((line) => line.startsWith("added"))).toBe(true);
+    expect(after.filter((one) => one.rule === "notice")).toHaveLength(expected);
+    const cases = [[working, "working", true, "SCRIPT_HOLD work on the invented parcel"], ...(waiting ? [[waiting, "waiting", false, "SCRIPT_BACKGROUND start the long command"] as const] : [])] as const;
+    for (const [agent, words, unfinished, old] of cases) {
+      const own = after.filter((one) => one.text.includes(`/${agent.runId}/work_journal/`));
+      const first = own[0]!;
+      expect(first.rule, words + ": its first request on the new account is the notice").toBe("notice");
+      expect(first.last, words).toContain("runtime hand-over");
+      expect(first.last.includes("Your previous turn did not finish"), words + " turn unfinished").toBe(unfinished);
+      expect(first.last).toContain("If you started any background tasks, they were stopped.");
+      expect(own.find((one) => one.rule === "after-tool")!.last, words + " read its journal with the program's tool").toContain(old);
+      const notice = first.last.slice(first.last.indexOf("[Platform notice"));
+      expect(notice, words + ": no account email or folder in the notice").not.toMatch(/@example\.invalid|agent-runtime-accounts|FAKE-SECRET/);
+      const mentions = agent.frames.slice(liveBefore[all.indexOf(agent)]).filter((frame) => JSON.stringify(frame).includes(NOTICE));
+      say(words, "live frames that mention the notice:", mentions.map((frame) => frame.type).join(",") || "none");
+      for (const frame of mentions) say(words, frame.type, "holds:", JSON.stringify(frame.payload).slice(0, 260));
+      const live = mentions.filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION");
+      expect(live, words + ": the notice appears once, live").toHaveLength(1);
+      expect((await node.chatOf(agent.runId)).split(NOTICE), words + ": and once after a reload").toHaveLength(2);
+      say(words, "notice as the program sent it:", notice.slice(0, 460));
+    }
+    expect(after.filter((one) => one.text.includes(`/${idle.runId}/work_journal/`))).toHaveLength(0);
+    expect(idle.status()).toBe("offline");
+    if (waiting) {
+      say("background processes after the Switch", sleeping().length, sleeping().join(" | ").slice(0, 300));
+      const next = requests.length;
+      waiting.send("and the next thing");
+      await until(() => requests.length > next && waiting.status() === "idle", "a following message is answered", 60_000);
+      expect(requests[next]!.last).not.toContain("runtime hand-over");
+      // Compare: an ordinary message to the agent that was left idle restores it, without the platform continuing it.
+      const startsThen = programs().length, asked = requests.length;
+      idle.send("an ordinary message after the Switch");
+      await until(() => requests.length > asked && idle.status() === "idle", "the idle agent answers", 60_000);
+      say("program starts for one ordinary restore after the Switch", programs().slice(startsThen).map((line) => line.slice(0, 120)).join(" | "));
+      expect(requests.slice(asked).some((one) => one.text.includes(`/${idle.runId}/work_journal/`)), "handed over").toBe(true);
+      expect(requests.slice(asked).some((one) => one.rule === "notice")).toBe(false);
+    }
+  } catch (error) {
+    say("state at the failure", all.map((agent) => agent.status()).join(","), "requests", requests.map((one) => one.rule).join(" "), "programs", programs().join(" | "));
+    say("frames", all.map((agent) => agent.frames.map((frame) => frame.type).slice(-12).join(",")).join(" || "));
+    say("last request", (requests.at(-1)?.last ?? "").slice(0, 1200));
+    throw error;
+  } finally {
+    for (const agent of all) { agent.socket.terminate(); await agent.stop(); }
+    say("background processes at the end", sleeping().length);
+    for (const line of sleeping()) { try { process.kill(Number(line.trim().split(" ")[0]), "SIGKILL"); } catch {} }
+  }
+}, 480_000);

@@ -1,0 +1,7 @@
+# check: IMP-14
+# command: (cd autobyteus-web; pnpm test:e2e:mobile-shell --cases=MSP-902-4 --output-dir=<temporary>)
+# commit: c31b808e22 + the probe edits committed in 9fe458e199
+# environment: Darwin 25.6.0 arm64, Node v22, env -i with a temporary HOME
+# date: 2026-12-26 09:32 CET
+[mobile-shell] MSP-902-4 Pass
+mobile-shell probe: Pass

@@ -1,0 +1,10 @@
+==== excerpt of /tmp/check-logs-959/IMP-20-web-guards.log
+# check: IMP-20
+# command: (cd autobyteus-web; bash -c pnpm -s guard:web-boundary && pnpm -s guard:localization-boundary && pnpm -s audit:localization-literals)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:49 CET, load 7.85 13.88 15.81
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0

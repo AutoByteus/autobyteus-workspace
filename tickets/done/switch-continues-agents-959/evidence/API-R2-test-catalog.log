@@ -1,0 +1,11 @@
+# case: REP-06
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959; pnpm check:test-catalog)
+# commit: 7ffed03cd9 ; uncommitted:  M autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/ 
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 17:09:39 CET, load 29.33 35.02 51.81
+
+> autobyteus-workspace@ check:test-catalog <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3802 test files in 66 groups, 722 folder lines; OK
+exit 0
