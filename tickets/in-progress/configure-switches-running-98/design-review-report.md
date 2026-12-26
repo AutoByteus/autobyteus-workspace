@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-008, `Approved`)
+- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-009, `Approved`)
 - Upstream Investigation Notes: `investigation-notes.md` (same folder)
 - Upstream Solution Revision Record: `solution-revision-record.md` (same folder)
 - Reviewed Design Spec: `design-spec.md` (same folder)
-- Supplemental Task Artifacts Reviewed: `evidence/IMP-01-unspoken-conversation.md`, its two probe results `evidence/IMP-01-trial-fix.patch` and `evidence/IMP-02-pick-taken-back.md`; DI-01 in `implementation-revision-record.md`
-- Relevant Solution Revision IDs: `SR-008` (difference to `SR-007`)
+- Supplemental Task Artifacts Reviewed: `evidence/IMP-01-unspoken-conversation.md`, its two probe results, `evidence/IMP-01-trial-fix.patch`, `evidence/IMP-02-pick-taken-back.md`, `code-review-report.md` (CRR-001) and `evidence/code-review/CRR-001-pick-not-saved-result.txt`; DI-01 in `implementation-revision-record.md`
+- Relevant Solution Revision IDs: `SR-009` (difference to `SR-008`, with its wording correction `462e126f58`)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-006`
-- Current Review Round: 6
-- Trigger: SR-008, the Solution Designer's answer to DI-02 of the implementation
-- Prior Review Round Reviewed: 5 (`ARCH-REV-005`, Pass on SR-007)
-- Latest Authoritative Round: 6
-- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `13b9eebab0`; base `a7fef927d4`. The implementation is committed (`91d6daa465`); it was read only where SR-008 speaks of it, which is no code review. Two built classes were run on invented records in round 4; everything else was read. Sections not touched by SR-006 to SR-008 are carried from ARCH-REV-003.
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-009, the Solution Designer's answer to CR-001 of the code review (CRR-001, Fail)
+- Prior Review Round Reviewed: 6 (`ARCH-REV-006`, Pass on SR-008)
+- Latest Authoritative Round: 7
+- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `50308a159e`; design base `a7fef927d4`. The implementation is committed; it was read only where SR-008 and SR-009 speak of it, which is no code review. Two built classes were run on invented records in round 4; the Code Reviewer's probe shows CR-001; everything else was read. Sections not touched by SR-006 to SR-009 are carried from ARCH-REV-003.
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.
 
@@ -34,7 +34,7 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 - Scope guardrail confirmed: yes. Folders, delegated runs, other products' runs and the SDK are outside.
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
-- Remaining material ambiguity: `None`. The requirement changes of SR-004 to SR-008 stay inside the user's direction; the Solution Designer tells the user of DEC-010 to DEC-014. DEC-014 replaces a detail of autobyteus-844; it follows from what the user asked for here (stop, switch, start when he saves). UC-013 reaches past applications, but UC-008 needs the rule, and one rule for one fact is right.
+- Remaining material ambiguity: `None`. The requirement changes of SR-004 to SR-009 stay inside the user's direction; the Solution Designer tells the user of DEC-010 to DEC-014. DEC-014 replaces a detail of autobyteus-844; it follows from what the user asked for here (stop, switch, start when he saves). UC-013 reaches past applications, but UC-008 needs the rule, and one rule for one fact is right.
 - Use cases missing from the design: none. The Model Router's own run, missing in SR-006, is covered. A run that works on after a failed turn, missing in SR-002, is covered by autobyteus-97's report going on after `FAILED`.
 - Statements about existing code the design relies on: opened at their places, and true. New in this round: "every other platform notice goes to an agent that has worked before". Checked for each sender: skill and tool-list notices are posted only while the run's status is `running`, else they wait for its next input; usage-limit, continue, restart, delegation and background-task notices follow the agent's own work; the runtimes' own notices follow a turn; team changes reach team members only. Checked in this round: both kinds of commit (`continuationFor`, `applyRuntimeSelection`), every failure in and after `persistAndPublish`, and the readers of `ended` in the packages, samples and server (only the released chat's `load`; the server's own `working` is computed from it).
 
@@ -51,6 +51,14 @@ Checked for SR-008, in the code: where a switch still waits for the next message
 - Team member, Save: `updateSelections` → `planTeamLaunchSave` uses them too.
 - The hand-over after two switches names the newest closed journal with work entries (`runtime-handover-notice-builder.ts`), not the empty one between: true.
 - Resuming the session that was left needs new stored state: true. After the start neither its ID nor the pending switch is stored.
+
+Checked for SR-009, in the code:
+
+- The switch checks the picked model before it answers `SWITCHED`, for a live and a stopped agent (`StandaloneInPlaceRuntimeSwitch.plan`) and for a member (`TeamMemberRuntimeSwitch`): true.
+- The switch of the other conversations checks the changed member only: true. `saveMemberLaunch` sends one patch; `resolveTeamRunSelectionTargets` makes targets of the patches only, and `planTeamLaunchSave` validates those. It is the one plan for a live and a stopped Team.
+- Readers of a saved override that could rely on its models having been usable: none. The only reader is the launch configuration service's own view. It works the state of the models out again at each read (`hostCapabilityValidator`), and a new conversation starts only if that reading is `RUNNABLE` (`requireRunnableConfiguration`). `application-definition-runtime-readiness.ts` uses the same view. A model can go down after any Save, so no reader could rely on it before either.
+- `Reset` already writes an override's removal and its waiting switches without this check.
+- A pick cannot make an application less ready: it only replaces one launch by one that has just been accepted.
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -144,6 +152,7 @@ Each claim in the design about imports: `Pass`. No application SDK depends on `@
 | Interface / API / Query / Command / Method | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `save`, `savePick` | Pass | Pass | Pass | Low | Pass |
+| `upsertOverride`, the model check as an explicit argument | Pass | Pass | Pass | Low | Pass |
 | `applyWaitingSwitches` | Pass | Pass | Pass | Low | Pass |
 | `switchQuietRunInPlace` | Pass | Pass | Pass | Low | Pass |
 | `saveMemberLaunch` | Pass | Pass | Pass | Low | Pass |
@@ -169,7 +178,7 @@ Empty indirection check: `Pass`. `saveMemberLaunch` maps the Team's results; `co
 
 | Shared Structure / Type / Schema | One Clear Meaning Per Field? | Redundant Attributes Removed? | Overlapping Representation Risk Is Controlled? | Shared Core Vs Specialized Variant / Composition Decision Is Sound? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ConversationSwitch` | Pass | Pass | Pass | N/A | Pass | — |
+| `ConversationSwitch` | Pass | Pass | Pass | N/A | Pass | Built on the one launch type, the SDK's `ApplicationAgentModelChoice` (CR-002); no new edge |
 | `ApplicationConversationSwitches` | Pass | Pass | Pass | N/A | Pass | — |
 
 Derived consumers of a changed structure listed with a decision for each: `Pass`
@@ -216,7 +225,7 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 
 ## Design Walk Verdict
 
-`Pass`. Walked for SR-006 to SR-008:
+`Pass`. Walked for SR-006 to SR-009:
 
 - Which runs reach the question: every started standalone run without a pending switch: Studio's, applications', delegated copies, the Model Router's.
 - What each holds after its first input: a person's, an application's or another agent's message is a `user` record, written before the model answers. A delegation's work packet counts. So a stop, a crash or a failed turn after the input leaves `present`. AutoByteus's own runtime writes an `assistant` record for each answer of the model, also an empty one.
@@ -226,6 +235,7 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 - The Model Router's run: its request counts now. Answered with its tool only, stopped before its closing line, or not answered at all: `present`, so it resumes as today. A router run created and never asked: `none`, plain start, nothing lost. The account case is corrected by the same condition.
 - The plain start itself: `activatePrepared` keeps `startedAt`, stores the new session's ID, and an uncommitted record leaves the run as it was. AutoByteus's own runtime and Codex: proved by the trial fix.
 - Two switches of a live agent without a message, or one taken back (SR-008): each stops, commits and starts; nothing is pending; the next message carries one hand-over that names the journal with the work. A stopped conversation and a member: no trace. Works as DEC-014 says.
+- A pick for a member while another member's or the shared model is down (SR-009): switched → saved, the other launches as they were → the other conversations get a row for that member only → its own check passes → they follow. Configure shows the pick and, as today, the model that is down. Both members picked one after the other, and the shared default down too: works. A new conversation starts once every model can be used, as today. Works.
 - The way back to the old launch for an unspoken run, reopen, another account, a second switch: work.
 - The walks of rounds 2 and 3 that passed are unchanged.
 
@@ -268,6 +278,18 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 - Reachability: `Reachable`
 - Review consequence: AR-008, resolved by SR-007
 
+### `MP-7` — a pick while another member's model is down
+
+- Related approved requirement or established contract: REQ-010, AC-012
+- Relevant use case(s): UC-009
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger: the application's team runs on the user's own model server, the server is off, a member's answer fails, he taps "Switch and continue"
+- Support evidence: UC-009 names the failed answer; Configure offers such models
+- Forward path: `switchModel` → `SWITCHED` → `savePick` → `upsertOverride` → `requireApplicationCurrentModelSelections` over every leaf and team scope → refused → only a log line
+- Lifecycle preconditions and material consequence: none beyond the trigger; the chat switches, Configure and the other conversations do not
+- Reachability: `Reachable`
+- Review consequence: CR-001 of the code review, resolved in the design by SR-009. ARCH-REV-001 to ARCH-REV-006 passed "runs the same save" without asking what that save refuses
+
 MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-revision-record.md`).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
@@ -276,24 +298,17 @@ MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-
 
 ## Review Decision
 
-`Pass`. DEC-014 is a sound decision, and what the design says about stopped conversations and team members holds in the code. One `Low` finding about a sentence is open.
+`Pass`. CR-001 is resolved in the design. Leaving out the check is right: a check of the picked member would repeat the switch's own and could only refuse what has already happened. No finding is open.
 
 ## Findings
 
-### AR-009 — `Low`, category 1: not every switch leaves a row
-
-- Protects: UC-009, REQ-007
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: DEC-014 ("one "Agent runtime changed" row each") and the design's Key Tradeoffs ("two switches without a message give two rows") read as true for every switch. A switch that goes on with the same session writes no row, as today: another model of Codex or Claude, a larger model of AutoByteus's own runtime, a new thinking level.
-- Evidence: `run-model-selection-service.ts` `continuationFor`; the row is the hand-over marker, written only for `hand_over`; SW-07 expects no row
-- Required update: say "a row for each switch that starts a new session" when either document is next changed, and write it so in `application_orchestration.md`. Nothing that is built changes.
-- Recipient: Solution Designer
+`None`. AR-009 is resolved: DEC-014 and Key Tradeoffs name a row only for a switch that starts a new session.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-009 (`Low`) |
+| 1 | `Use Cases And Behavior Basis` | 10 | — |
 | 2 | `Data Contract And Persisted Data` | 10 | — |
 | 3 | `Data-Flow Spines` | 10 | — |
 | 4 | `Boundary Encapsulation` | 10 | — |
@@ -305,8 +320,8 @@ MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-
 | 10 | `Removal And Legacy` | 10 | — |
 | 11 | `Design Walk` | 10 | — |
 
-- Pass bar: `9.5` in every applicable category: met. Categories 1 and 11 were checked again for SR-008; the others are carried from ARCH-REV-005.
-- Overall: `9.95/10`
+- Pass bar: `9.5` in every applicable category: met. Categories 1, 3, 4, 7, 8 and 11 were checked again for SR-009; the others are carried from ARCH-REV-006.
+- Overall: `10/10`
 
 ## Classification
 
@@ -319,6 +334,8 @@ Implementation Engineer; the Solution Designer is informed
 ## Residual Risks
 
 - For implementation; not findings:
+  - `autobyteus-server-ts/docs/modules/application_orchestration.md`, *A pick in a chat*: say that a pick's save does not check whether the models can be used.
+  - Make the argument of `upsertOverride` required, without a default, so that a new caller has to choose.
   - A wrong pick on a live agent, corrected at once, costs the old session's own memory of details. The user should hear this in these words when DEC-014 is reported to him.
   - `docs/modules/agent_memory.md`: that `indeterminate` restores a single agent (round 5) is for the code review to check.
   - Step 4 and the FAILED tests rest on autobyteus-97, which is in review and not merged. The design's Risks say what to check on the merged code, and to return a changed rule as a Design Impact.
@@ -333,5 +350,5 @@ Implementation Engineer; the Solution Designer is informed
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.95/10`; category 1: 9.5 (AR-009, `Low`)
+- Score: overall `10/10`; every category 10
 - Notes: the requirements and the design were not edited.

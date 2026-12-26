@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A (raises DI-01) | `Initial Baseline` | SR-005, ARCH-REV-003 | In progress: steps 1–3, 5, 6, DI-01 and DI-02 done; step 4 waits for autobyteus-97 |
 | IR-002 | `/solution_designer`, message: autobyteus-97 is merged into `origin/personal` | N/A | `Continuation` | IR-001, SR-008, ARCH-REV-006 | Complete: step 4 done, base merged; ready for code review |
+| IR-003 | `/architecture_reviewer`, message: ARCH-REV-007 Pass on SR-009; code review CRR-001 | CR-001, CR-002, CR-003 | `Local Fix` with a revised design (CR-001) | IR-002, CRR-001, SR-009, ARCH-REV-007 | Complete: ready for code review |
 
 ## Revision Entries
 
@@ -60,3 +61,24 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Focused validation: `implementation-handoff.md`, Checks Run IMP-18 to IMP-26.
 - Next recipient or routing: `/code_reviewer` (Medium, High).
 - Remaining limitations or risks: see the handoff's Known Risks. Live Codex, Claude and AGY runtimes were not run.
+
+### IR-003 — A pick is saved whether or not the other models can be used (CR-001 to CR-003)
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-007 (Pass on SR-009), which answers `code-review-report.md`, CRR-001.
+- Triggering finding IDs: CR-001 (High), CR-002 (Medium), CR-003 (Low).
+- Classification: implementation of the revised design (CR-001 was a `Design Impact`); `Local Fix` (CR-002, CR-003).
+- Prior authoritative result: IR-002 complete; code review `Fail`.
+- Current authoritative result: complete, commit `a81b33000e`.
+- Related solution revision IDs: SR-009. Architecture review: ARCH-REV-007. Code review: CRR-001. API/E2E and delivery: N/A.
+- Why recorded: rework after review.
+- Behavior or requirement IDs affected: UC-009, REQ-010, AC-012.
+- Implementation delta:
+  - `upsertOverride` takes a required `{ requireUsableModels }` before the rows' function; `savePick` passes `false`, Configure's Save `true`. The entry, the package's values and the override's shape are checked for both.
+  - `ApplicationAgentModelChoice` replaces `ConversationLaunch` and `ApplicationMemberLaunch`.
+  - `application_orchestration.md`, "A pick in a chat", says the save checks no model.
+  - Tests: `application-picked-model-save.test.ts` (new), `SV-06` in the switch end-to-end file, the two service tests.
+  - CR-003: the two rows, and four more small test edits the plan had not named, in the handoff's Test Impact Plan.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-27 to IMP-30. The new unit cases and `SV-06` were seen to fail on the unfixed code first.
+- Found on the way, unchanged by this ticket: a running AutoByteus keeps the model list it has read from a model server, so Configure's check refuses a server that was switched off only after AutoByteus restarts without it.
+- Next recipient or routing: `/code_reviewer` (Medium, High).
+- Remaining limitations or risks: live Codex, Claude and AGY runtimes were not run.

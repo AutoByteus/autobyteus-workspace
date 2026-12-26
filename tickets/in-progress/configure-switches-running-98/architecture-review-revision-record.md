@@ -12,6 +12,7 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-004 | Round 4 / SR-006 (DI-01) | SR-006 | Pass | Fail | 9.8; 8 (category 1) | AR-007, AR-008 |
 | ARCH-REV-005 | Round 5 / SR-007 | SR-007 | Fail | Pass | 10; 10 | AR-008 |
 | ARCH-REV-006 | Round 6 / SR-008 (DI-02) | SR-008 | Pass | Pass | 9.95; 9.5 (category 1) | AR-009 |
+| ARCH-REV-007 | Round 7 / SR-009 (CR-001) | SR-009 | Pass | Pass | 10; 10 | AR-009 |
 
 ## Revision Entries
 
@@ -151,3 +152,25 @@ The latest `design-review-report.md` is authoritative.
 - Score change and the resolved or new findings behind it: 10 to 9.95. Category 1: 10 to 9.5 (AR-009)
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: autobyteus-97 can still change; the take-back of a team member was read, not run
+
+### ARCH-REV-007 — SR-009: a pick is saved whatever the other models do
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 7; SR-009 (`50308a159e`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-009; CR-001 of the Code Reviewer
+- Relevant solution revision IDs: `SR-009`
+- Prior authoritative decision: `Pass` (ARCH-REV-006), which did not hold for UC-009 in a team (CR-001)
+- Current authoritative decision: `Pass`
+- What changed in the review result: every earlier round had passed "runs the same save" without asking what that save refuses. The design's answer is right. No reader of a saved override relies on its models having been usable.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open, Low | Resolved | SR-008 corrected (`462e126f58`) | DEC-014 and Key Tradeoffs: a row only for a switch that starts a new session |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.95 to 10. Category 1: 9.5 to 10 (AR-009)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: autobyteus-97 is not merged; that the other conversations follow while a model is down was read, not run

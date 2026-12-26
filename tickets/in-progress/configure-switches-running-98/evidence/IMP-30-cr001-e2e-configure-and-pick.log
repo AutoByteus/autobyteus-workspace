@@ -1,0 +1,27 @@
+Check: IMP-30
+Command: the end-to-end files that save in Configure or pick a model: launch-settings, standalone-conversation-switch, reload-repair, setup-without-default import, import-codex-launch; then the usage-limit suite with RUN_USAGE_LIMIT_SWITCH_E2E=1
+Commit: a81b33000e
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## cr001-e2e-configure.log
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  23:39:40
+   Duration  298.04s (transform 13.55s, setup 601ms, import 24.42s, tests 233.59s, environment 1ms)
+
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 180415ms
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 20088ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 16016ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 9651ms
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 7424ms
+
+## cr001-e2e-usage-limit.log
+
+ Test Files  1 passed (1)
+      Tests  33 passed | 5 skipped (38)
+   Start at  23:44:39
+   Duration  444.41s (transform 615ms, setup 334ms, import 535ms, tests 406.21s, environment 0ms)
+
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 406206ms

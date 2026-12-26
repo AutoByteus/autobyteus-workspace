@@ -1,6 +1,6 @@
 # Implementation Handoff
 
-Status: **ready for code review**. The design's Change Sequence (steps 1–6) and the DI-01 decision are implemented, and `origin/personal` `9f784903c0` is merged; the branch is not pushed. Code head: `25249ada28` (the commit that adds these documents follows it). Code and test commits: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`, `850ed4bb66` (first round); `dd13c17017`, `360ab04319`, `bed77ac15d`, `50c9a4f422` (step 4); `689f0209dc`, `734a69223f` (baseline fixes). Merges of the base: `bc19279c48`, `5f7280d0d8`, `25249ada28`.
+Status: **ready for code review**, round 2 (IR-003: CR-001 to CR-003). The design's Change Sequence (steps 1–6), the DI-01 decision and SR-009 are implemented, and `origin/personal` `9f784903c0` is merged (not moved since); the branch is not pushed. Code head: `a81b33000e` (the commit that adds these documents follows it). Code and test commits: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`, `850ed4bb66` (first round); `dd13c17017`, `360ab04319`, `bed77ac15d`, `50c9a4f422` (step 4); `689f0209dc`, `734a69223f` (baseline fixes); `a81b33000e` (review findings). Merges of the base: `bc19279c48`, `5f7280d0d8`, `25249ada28`.
 
 Paths are under the worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`; `server/` is `autobyteus-server-ts/src/`, `orch/` is `server/application-orchestration/`.
 
@@ -8,15 +8,15 @@ Paths are under the worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-
 
 All in `tickets/in-progress/configure-switches-running-98/`.
 
-- Upstream review applicability: independent architecture review selected (Medium, High); Pass at ARCH-REV-005 and, on SR-008, ARCH-REV-006.
-- Requirements doc: `requirements-doc.md` (SR-007, approved by the user 2026-12-26; SR-008 adds DEC-014)
+- Upstream review applicability: independent architecture review selected (Medium, High); Pass at ARCH-REV-005, on SR-008 at ARCH-REV-006 and on SR-009 at ARCH-REV-007.
+- Requirements doc: `requirements-doc.md` (SR-007, approved by the user 2026-12-26; SR-008 adds DEC-014; SR-009 names the team case in AC-012)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-008 current)
-- Design spec: `design-spec.md` (SR-008)
+- Solution revision record: `solution-revision-record.md` (SR-009 current)
+- Design spec: `design-spec.md` (SR-009)
 - Supplemental task artifacts: none
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework: none. The second round (step 4) started on the Solution Designer's notice that autobyteus-97 is merged.
+- Triggering rework: `code-review-report.md` (CRR-001, Fail: CR-001 to CR-003), answered in the design by SR-009 and passed at ARCH-REV-007. The second round (step 4) started on the Solution Designer's notice that autobyteus-97 is merged.
 - autobyteus-97 in `origin/personal` (`3fb004b0a4`) was checked against the design's Current-State Read before step 4: its three facts hold, and "failed, then at rest" is the order reached. No Design Impact.
 
 ## Current Implementation Summary
@@ -26,15 +26,16 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - A model picked in a chat is saved in Configure for that agent or team member, and the other conversations follow.
 - An open chat of a switched conversation gets a turn end without a turn, so it reads its page again and stays connected. A FAILED binding is no longer read as `ended`.
 - DI-01: a single agent's run nobody has spoken in starts like a new one, in every chat.
+- A pick's save does not check whether the models can be used now (SR-009, CR-001): another member's model, or the team's shared one, may be on a server that is off. Configure's own Save checks as before.
 - A waiting switch is applied by that same operation, at whichever comes first: the run comes to rest (not working and no background task; also after a failed turn), before the application's next input, before a reopen or Continue, and at the start or reload of the application. Shutdown stops following before the runs are quiesced.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (CRR-001)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
-- Related solution revision IDs: SR-005, SR-006, SR-007, SR-008
-- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-005, ARCH-REV-006
-- Related code-review, API/E2E, delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: SR-005, SR-006, SR-007, SR-008, SR-009
+- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-005, ARCH-REV-006, ARCH-REV-007
+- Related code-review, API/E2E, delivery revision IDs: CRR-001; N/A; N/A
+- Triggering finding IDs: CR-001, CR-002, CR-003
 
 ## Routing Classification (Mandatory)
 
@@ -57,7 +58,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 | UC-006 | Cannot switch: old model, reason shown, tried with the next message | `switch-quiet-run-as-owner.ts` (way back); counts and reason; next message: `application-orchestration-host-service.ts` `sendRunInput` → `continuation.beforeInput` (never rejects; the message is taken either way) | Implemented |
 | UC-007 | A restart keeps the waiting switch | rows persisted; `application-orchestration-recovery-service.ts` `resumeApplication` → `applyAllWaitingSwitches` (not awaited) | Implemented |
 | UC-008, UC-013 | Nobody has spoken: the first message runs on the new model; no lost-session line | `standalone-agent-run-lifecycle-service.ts` `restoreStarted` asks `AgentConversationActivityInspector`; the inspector also counts Model Routing's request to its router | Implemented |
-| UC-009 | A pick switches this conversation and is saved in Configure | `switchModel` → `launchSaveService.savePick` (only on `SWITCHED`) | Implemented; see Known Risks (pick taken back) |
+| UC-009 | A pick switches this conversation and is saved in Configure | `switchModel` → `launchSaveService.savePick` (only on `SWITCHED`) → `upsertOverride` with `requireUsableModels: false` | Implemented; also while another member's model can't be used (CR-001); see Known Risks (pick taken back) |
 | UC-010, UC-011 | No launch difference, no switch | `orch/domain/conversation-switch.ts` | Unit tested |
 | UC-012 | Installed applications keep working | binding stays ATTACHED, known events only (`conversationChanged` → turn end) | Implemented |
 
@@ -155,10 +156,11 @@ Picked groups:
 | `web-shell` | English and Chinese texts in `localization/messages` | — |
 | `stream-contracts` | A type is added to `@autobyteus/agent-presentation-contracts` (its `dist/` is tracked) | — |
 | `others` | Every ticket | — |
+| `runtime-management` | An end-to-end file of the group switches application runs between accounts; its expectation of a failed binding was stale (baseline, added with CRR-001) | — |
 
 Unaffected areas:
 
-- No runtime backend, system prompt or tool set changes: `autobyteus-runtime`, `codex-runtime`, `claude-runtime`, `antigravity-runtime`, `acp-runtime`, `grok-runtime`, `deepseek-runtime`, `agent-tools`, `mcp-and-tool-lists`, `skills`, `runtime-management`, `llm-providers`.
+- No runtime backend, system prompt or tool set changes: `autobyteus-runtime`, `codex-runtime`, `claude-runtime`, `antigravity-runtime`, `acp-runtime`, `grok-runtime`, `deepseek-runtime`, `agent-tools`, `mcp-and-tool-lists`, `skills`, `llm-providers`.
 - No stored data of another feature changes owner or shape; the one new table is read only by application orchestration: `migrations`, `memory-sync`, `work-journal`, `context-files`, `user-files`, `projects`.
 - Server composition and startup order do not change (the start trigger is inside application recovery): `server-lifecycle`, `remote-collaboration`.
 - Features not touched: `composer`, `run-settings`, `background-tasks`, `compaction`, `token-usage`, `agent-definitions`, `agent-packages`, `file-explorer`, `workspaces`, `file-shares`, `terminal`, `app-catalog`, `computers`, `node-access`, `remote-access`, `extensions`, `settings`, `updates`, `ios-app`, `android-app`, `desktop-shell`, `message-gateway`, `ts-llm`, `ts-tools`, `ts-agent`, `ts-memory`, `ts-other`, `build-release`.
@@ -172,6 +174,7 @@ Search (tracked files, `git grep`):
 | `ended: true` for a `FAILED` binding (replaced) | `ended` in application and conversation tests | `application-agent-conversation.e2e.test.ts`, `application-agent-conversation-codex-failure.e2e.test.ts`, `application-agent-conversation-service.test.ts` |
 | autobyteus-86's sentence (replaced) | the English and Chinese text | `ApplicationLaunchSetupPanel.newConversationsNote.spec.ts`, `MobileApplicationConfigure.spec.ts`, `tests/e2e/phone/mobile-applications-789-cases.mjs` |
 | `upsertOverride`, `removeOverride`, `ApplicationLaunchOverrideStore`, the PUT/DELETE answer | owner names and the route | `application-launch-configuration-service.test.ts`, `application-launch-override-store.test.ts`, `application-launch-settings.e2e.test.ts`, `application-owner-actions*.test.ts`, `applicationSetupFixtures.ts`, `useApplicationLaunchSetup.spec.ts` |
+| `upsertOverride` gets a required argument (CR-001) | owner name | `application-launch-configuration-service.test.ts`, `application-launch-save-service.test.ts`; the two store tests call the store's method of the same name, unchanged |
 | `ApplicationRunBindingStore.deleteBinding` | owner name | `application-run-binding-store.test.ts`, `application-run-binding-deletion.integration.test.ts` |
 | `observeAgentRunLifecycle`, `ObservedRunLifecycleEvent` (step 4) | names | `agent-run-lifecycle-observation.test.ts`, `team-run-service.test.ts` |
 | Restoring a run nobody has spoken in (replaced) | unit tests that restore from an empty memory folder | `standalone-agent-run-lifecycle-service.test.ts`, `standalone-session-renewal.test.ts`, `agent-conversation-activity-inspector.test.ts`, `agent-run-service.integration.test.ts` (found by running the integration suite: the search had covered unit tests only) |
@@ -202,6 +205,12 @@ Coverage decisions:
 | `tests/architecture/others/application-framework-boundaries.test.ts` (step 4) | `others` | `Needs Update` | — | The assembly result gained `bindingContinuation` |
 | `application-agent-conversation-switch.e2e.test.ts` SV-01 to SV-05 (step 4) | `app-pages` | `Add` | AC-001, 003, 007, 015 | Waiting, failed, team member, restart, two Saves before a message |
 | `application-agent-communication-ws.integration.test.ts`, `application-context-capabilities.integration.test.ts` (step 4) | `app-runtime` | `Needs Update` | — | Their empty `continuation` fake gained `beforeInput`. Found by running the integration folders: the search had not looked for empty fakes |
+| `e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` | `agent-runs` | `Needs Update` | REQ-010 | A pick is saved in Configure, so each round resets it first; the history round gets prior work of its own (`637a28b237`) |
+| `e2e/runtime/runtime-management/application-account-switch.e2e.test.ts` | `runtime-management` | `Needs Update` | — | Baseline, not this change: autobyteus-97 makes a failed binding `ATTACHED` again (`734a69223f`) |
+| `helpers/observed-application-run.ts`, `application-run-visibility.integration.test.ts`, `application-key-problem.test.ts`, `application-team-input-root-dispatch.test.ts` | `app-runtime` | `Needs Update` | — | Their fakes gained the new ports and facts |
+| `unit/application-orchestration/application-picked-model-save.test.ts` (CR-001) | `app-runtime` | `Add` | REQ-010; AC-012 | A pick is saved while a model of the Team can't be used; Configure's own Save is still refused. Real save and configuration services and stores |
+| `application-launch-configuration-service.test.ts`, `application-launch-save-service.test.ts` (CR-001) | `app-runtime` | `Needs Update` | REQ-010 | The new argument: Configure's Save requires usable models, a pick's save does not |
+| `application-agent-conversation-switch.e2e.test.ts` SV-06 (CR-001) | `app-pages` | `Add` | AC-012 | The same on a built server with its model server off |
 | All other tests of the picked groups | — | `Still Valid` | — | They assert nothing this changes |
 
 - Selected to run: see Checks Run.
@@ -238,14 +247,18 @@ Environment for every row: Linux 7.0, Node 22, `env -i` with a scratch HOME (`TM
 | IMP-24 | server integration: the application, run-history, agent, team, org, collaboration, memory, restart-resume, tool-list and runtime-execution folders, and the other files that import application or run-lifecycle code | `bed77ac15d`; the two fakes `50c9a4f422` | the integration suites reached by step 4 and the merge | all | `Pass` | `IMP-24-server-integration.log` | first run `2 failed \| 230 passed` (the two fakes), rerun `3 passed (3)`, the others `87 passed (87)` |
 | IMP-25 | the server e2e files that step 4 and the merges reach (built server), one file at a time, with the integration and unit files the second merge reaches; usage-limit suite with `RUN_USAGE_LIMIT_SWITCH_E2E=1` | `5f7280d0d8`; configuration `689f0209dc`; account switch `734a69223f` | Configure, application chat, run control, account switch, usage-limit picker | AC-001, 003, 007, 015; UC-009 | `Pass` after two baseline fixes (below) | `IMP-25-e2e-reached.log` | batches A `54 passed`, B1 `144 passed`, B2 `8 failed \| 128 passed \| 41 skipped` (the account-switch baseline), B3 `48 passed` with account switch `14 tests`, B4 `47 passed \| 5 skipped` (live cases) |
 | IMP-26 | server `typecheck` gate, catalog, licensing, artifact hygiene, `check:module-cycles`, this ticket's web specs, the sample app tests | `25249ada28` | the tree after the third merge | — | `Pass` | `IMP-26-checks-on-third-merge.log` | `production errors: 0`, `new reciprocal folder pairs: 0`, web `Tests  50 passed (50)`, sample `Tests  28 passed (28)` |
+| IMP-27 | the new unit cases, then `SV-06`, with source and build as reviewed, before the fix | `25249ada28` with the new tests | a pick's save with a model server off | AC-012 | `Fail`, as expected: the reproduction of CR-001 | `IMP-27-cr001-reproduced.log` | unit `3 failed \| 1 passed`; `SV-06`: Configure still shows `autobyteus` after a pick of Codex |
+| IMP-28 | vitest of `tests/unit/application-orchestration`, `application-platform`, `application-agent-streaming`, `standalone-application-host`, `tests/architecture`; server `typecheck`; `pnpm build`; catalog, licensing, hygiene, `check:module-cycles` | `a81b33000e` | the changed source and its callers | REQ-010 | `Pass` | `IMP-28-cr001-units-typecheck-gates.log` | `Tests  654 passed (654)`, `production errors: 0`, `new reciprocal folder pairs: 0` (the same 3 membership findings) |
+| IMP-29 | the whole switch end-to-end file on the new build; `SV-06` again after correcting its own helper | `a81b33000e` | chat pick, Configure Save, their followers | AC-012 and UC-009 | `Pass` | `IMP-29-cr001-e2e-switch.log` | `1 failed \| 17 passed (18)`, the failure being the case's helper (a Team run has no per-run metadata file); then `SV-06` `1 passed` |
+| IMP-30 | the other end-to-end files that save in Configure or pick a model; usage-limit suite with `RUN_USAGE_LIMIT_SWITCH_E2E=1` | `a81b33000e` | Configure's Save and Reset; application picks | REQ-001, 006, 010 | `Pass` | `IMP-30-cr001-e2e-configure-and-pick.log` | `Tests  20 passed (20)`; `33 passed \| 5 skipped` (live cases) |
 
 Module-cycle findings (disposition): the new server files join the existing large cyclic group only through type imports back to their owners (value imports are leaves); the folder edges `application-orchestration -> agent-execution`, `application-platform/execution -> runtime-management` and `application-platform/launch-configuration -> application-orchestration/domain` are in the design's ownership direction and add no reciprocal pair. No change needed.
 
-- IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-26 repeat them where step 4 or a merge reached them.
+- IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-30 repeat them where step 4, a merge or the review findings reached them.
 - IMP-10 to IMP-12 and IMP-16 are the first round's end-to-end runs. IMP-25 repeats the application, account-switch, usage-limit and error-termination files. The run-restoring, restart-resume and memory files were not repeated: step 4 changes no restore code.
 - IMP-08 (whole web suite) and IMP-14, 15 (rendered checks) stand. The base brought web changes of other tickets, none in a source file of this ticket's Configure work; the web typecheck (IMP-20, IMP-23) and this ticket's web specs (IMP-26) pass on the merged tree.
 - Not run, and why: live Codex, Claude and AGY runtimes (gated; left to API/E2E); `platform-notice-identity.e2e` (needs live Claude); a browser look at the header of an open chat following a Save (the socket events and the page read are checked; the released chat's redraw is not changed here); other workspaces' suites (`autobyteus-ts` and the web's own are untouched by step 4).
-- Base merged this round: `Yes`, three times: `origin/personal` `5712e96675` (autobyteus-97, autobyteus-959) as `bc19279c48`; `0398aec419` (autobyteus-961, v1.5.21-beta.16) as `5f7280d0d8`; `9f784903c0` (autobyteus-784 iOS release tests, autobyteus-105 records) as `25249ada28`.
+- Base merged this round: `No` for IR-003 (`origin/personal` has not moved since `25249ada28`). For IR-002, three times: `origin/personal` `5712e96675` (autobyteus-97, autobyteus-959) as `bc19279c48`; `0398aec419` (autobyteus-961, v1.5.21-beta.16) as `5f7280d0d8`; `9f784903c0` (autobyteus-784 iOS release tests, autobyteus-105 records) as `25249ada28`.
 
 ### Rerun plan after the merge
 
@@ -271,6 +284,12 @@ Module-cycle findings (disposition): the new server files join the existing larg
 - Incoming: the iOS app and its release workflow, `RELEASE.md`, `docs/ios_mobile_access.md` and ticket folders. No file of the server, the web app, a package or a test this ticket runs; no conflict.
 - Cheap gates and typecheck: IMP-26. Nothing else is reached.
 
+### Rerun plan after the review findings (IR-003)
+
+- Change: `upsertOverride`'s argument and the pick's save; one launch type (types only); one document; tests.
+- Reached: the application unit folders, the architecture tests, typecheck and the gates (IMP-28); every end-to-end file that saves in Configure or picks a model (IMP-29, IMP-30).
+- Stands: the rest of `test:unit` (IMP-18), server integration (IMP-24: none of it calls the changed method), web typecheck, web specs and sample app tests (IMP-23, IMP-26: no web, contract or sample source changed).
+
 ## Frontend Rendered-Result Check
 
 - Affected surfaces / journeys: an application's Configure on the computer and the phone: the standing sentence, and the message after Save or Reset.
@@ -284,6 +303,7 @@ Module-cycle findings (disposition): the new server files join the existing larg
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
+- A pick while another model of the team is on a server that is off (CR-001): a running AutoByteus keeps the model list it has read, so restart it without the server first; only then does Configure's own Save refuse, which shows the case is real.
 - Save while a real Codex or Claude agent runs a background task: the switch must wait for the task, then happen by itself.
 - Save while an agent works, then watch its open chat: the running answer completes on the old model, then the header names the new one without a reload.
 - A Save on an application's agent at rest, with real Codex and Claude: the new runtime starts with no input, the open chat shows the new model, the next message is answered. Only scripted runtimes ran here, and people use these two.
