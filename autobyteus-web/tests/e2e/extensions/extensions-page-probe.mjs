@@ -61,6 +61,19 @@ const waitFor = async (description, fn, ms = 30000) => {
   }
   throw new Error(`Timed out waiting for ${description}${lastError ? `: ${lastError.message}` : ''}`);
 };
+/** Waits until the element's place and size are the same in three looks 100 ms apart. */
+const standsStill = async (locator, ms = 30000) => {
+  const deadline = Date.now() + ms;
+  let last, same = 0;
+  while (Date.now() < deadline) {
+    const place = JSON.stringify(await locator.boundingBox());
+    same = place === last ? same + 1 : 1;
+    last = place;
+    if (same === 3) return;
+    await sleep(100);
+  }
+  throw new Error('Timed out waiting for the element to stand still');
+};
 const choosePort = () => new Promise((resolve, reject) => {
   const socket = net.createServer();
   socket.once('error', reject);
@@ -284,6 +297,9 @@ try {
     const frame = page.frameLocator('[data-testid="extension-page-voice-input"] iframe');
     await frame.locator('#provider').selectOption('built-in');
     assert((await nodeSettings()).provider === null, 'selection alone does not download');
+    // Choosing "Built-in" makes the settings page taller, and the app resizes its frame a moment later. A click by
+    // position made in that moment reaches nothing.
+    await standsStill(page.locator('[data-testid="extension-page-voice-input"] iframe'));
     const started = Date.now();
     await frame.locator('#use-built-in').click();
     await frame.locator('#status-word').filter({ hasText: /^Ready$/ }).or(frame.locator('#retry')).first().waitFor({ timeout: 1800000 });
