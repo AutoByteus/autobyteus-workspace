@@ -3,7 +3,8 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-013, REQ-001 to REQ-007 | Superseded in part by SR-002 |
-| SR-002 | Requirements | The user's answers, 2026-12-26 | N/A | Ready for Approval | Ready for Approval | UC-003, 004, 006, 007, 010 to 012; REQ-001 to 003, 006 | Waits for DEC-001 (members) |
+| SR-002 | Requirements | The user's answers, 2026-12-26 | N/A | Ready for Approval | Ready for Approval | UC-003, 004, 006, 007, 010 to 012; REQ-001 to 003, 006 | Approved with SR-003 |
+| SR-003 | Requirements | The user's answer on members, 2026-12-26 | N/A | Ready for Approval | Approved | UC-005, REQ-004, REQ-005 | Requirements approved |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -25,3 +26,11 @@
 - Intended behavior changed: Yes
 - Approval impact: DEC-002 approved by the user's words; DEC-001 (members) still needs his yes
 - Next action: his answer, then the architecture phase
+
+### SR-003 — Application teams follow a changed team with the platform's existing mechanism
+
+- Phase and classification: Requirements, approval
+- Trigger: the user, 2026-12-26: "I feel like we have that. And I think this applies to the agent teams for applications as well"; "I want to make it as simple"
+- Current status: requirements Approved (baseline SR-003); design not started
+- Changed: DEC-001 decided (A). Intended behavior as written in SR-002
+- Next action: architecture phase

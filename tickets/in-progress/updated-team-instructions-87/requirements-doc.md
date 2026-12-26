@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Ready for Approval`
-- Current solution revision ID: SR-002
+- Status: `Approved`
+- Current solution revision ID: SR-003
 - Package identifier: updated-team-instructions-87
 - Request / ticket: autobyteus-87 (Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
-- Approved by and reference: open. DEC-002 is the user's own decision (his answers in the Solution Designer's conversation, 2026-12-26). Only DEC-001 (members) still needs his yes; asked there the same day
-- Exact approved requirements baseline: none yet
+- Approved by and reference: User, in the Solution Designer's conversation, 2026-12-26: DEC-002 ("when you install a new version, you basically just stop the application") and DEC-001 ("our platform support like the team structure already changed [...] it will automatically use the new handoff [...] And I think this applies to the agent teams for applications as well"; "I want to make it as simple"). The rest by the Solution Designer within the direction, user informed
+- Exact approved requirements baseline: SR-003
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -101,8 +101,6 @@ None.
 
 ## Requirements
 
-Written with the recommended answer to DEC-001.
-
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | An agent that starts, in a new or a continued conversation, or again after it was stopped inside an open team, gets the team's and its own instructions as they are at that moment. No restart of AutoByteus is ever needed for this. | UC-001, UC-002, UC-006, UC-009 | Must | "if the agent will restart, why don't we read the new team instruction?" | Agent instructions do this today (R2, R3) | The user |
@@ -156,7 +154,7 @@ None.
 
 | ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | After an update, does a continued conversation of an application also get the new version's team **members**? | Documented today: it keeps its members | A: yes. B: new instructions, old members | **A.** With B the new instructions can name a member that is not there, and a dropped member already fails today. Own teams follow already. | User | `Needs user` |
+| DEC-001 | After an update, does a continued conversation of an application also get the new version's team **members**? | Documented today: it keeps its members | A: yes. B: new instructions, old members | **A.** With B the new instructions can name a member that is not there, and a dropped member already fails today. Own teams follow already. The user, 2026-12-26: the platform's existing following of a changed team "applies to the agent teams for applications as well", as simple as possible. | User | Decided by the user: A |
 | DEC-002 | He installs while the application runs | Agents would run on with old instructions beside the new program and tools | A: stop it with its agents, install, he starts it again. B: stop and start again by itself. C: working agents finish first | **A**, the user's own decision, 2026-12-26: "when you install a new version, you basically just stop the application [...] we should stop the agent or agent team which is running. And then after installing [...] the user will start the application again [...] continue the previously run agent or agent team". | User | Decided by the user |
 | DEC-003 | He edits a team or agent of his own while its conversation is open | Documented today: the open conversation keeps its text until stopped and continued | A: new text from the next message. B: as today | **B.** The proposal A is withdrawn: the user's rule is that an agent reads the instructions when it starts, and one rule for both is simplest. | Solution Designer | Decided, user informed |
 | DEC-004 | An update brings another default model | — | — | Existing conversations keep their model; that is autobyteus-98's subject. | Solution Designer | Decided |
@@ -189,5 +187,5 @@ None.
 ## Readiness Check
 
 - Content ready for approval: Yes
-- Approval recorded: No
-- Remaining blocker: the user's answer to DEC-001
+- Approval recorded: Yes
+- Remaining blocker: none
