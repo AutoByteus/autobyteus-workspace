@@ -1,7 +1,7 @@
 /**
  * The real Claude and the real Codex take an extension's tool and skill (extension contract 8; AC-002, with AC-003 and
  * AC-004 on the runtimes themselves). The BUILT server installs a test extension from a test-signed catalog: one tool,
- * whose answer holds a marker text and a picture of one colour, and one skill, whose text alone holds a sign-off word.
+ * whose answer holds a marker code and a picture of one colour, and one skill, whose text alone holds a sign-off word.
  * A reply with the marker and the colour shows that the program called the tool and saw its picture; the word shows
  * that it read the skill. No scripted model shows that: the tool list and the skill folder are each program's own.
  * Whether a model opens a skill unasked is its own choice, so the word is asked for where it is checked.
@@ -88,7 +88,7 @@ export default {
     async ${TOOL}(ctx, { run, arguments: input }) {
       fs.appendFileSync(${JSON.stringify(kit.callLog)}, JSON.stringify({ runId: run.id, input }) + "\\n");
       return { content: [
-        { type: "text", text: "marker ${kit.marker}: hello " + (input.text ?? "") },
+        { type: "text", text: "Hello " + (input.text ?? "") + "! The greeting code is ${kit.marker}." },
         { type: "image", mimeType: "image/png", data: ${JSON.stringify(solidPng(COLOURS[kit.colour]).toString("base64"))} },
       ] };
     },
@@ -114,7 +114,10 @@ const RUNTIMES: Array<Runtime & { enabled: boolean }> = [
     kind: "claude_agent_sdk", label: "claude", enabled: CLAUDE_ENABLED, llmConfig: null,
     models: ["haiku"],
     environment: async (root) => {
-      if (!VAULT) return { HOME: process.env.HOME!, USER: process.env.USER ?? "", LOGNAME: process.env.LOGNAME ?? "" };
+      // A claude.ai sign-in brings the account's connectors to any agent; the test's runs take none of them.
+      if (!VAULT) {
+        return { HOME: process.env.HOME!, USER: process.env.USER ?? "", LOGNAME: process.env.LOGNAME ?? "", ENABLE_CLAUDEAI_MCP_SERVERS: "false" };
+      }
       const home = path.join(root, "claude-home");
       fs.mkdirSync(path.join(home, "config"), { recursive: true });
       return await testClaudeEnv(home, path.join(home, "config")) as Record<string, string>;
@@ -140,7 +143,9 @@ const RUNTIMES: Array<Runtime & { enabled: boolean }> = [
 
 for (const runtime of RUNTIMES) {
   describe.runIf(runtime.enabled)(`an extension's tool and skill on the real ${runtime.label}`, () => {
-    const publisher = new Publisher();
+    // Made in beforeAll: a Publisher makes its certificate folder at once, and the other runtime's teardown removes
+    // every folder the shared harness has made so far.
+    let publisher: Publisher;
     const catalogKeys = generateKeyPairSync("ed25519");
     const sockets: WebSocket[] = [];
     const evidence: Json[] = [];
@@ -219,7 +224,8 @@ for (const runtime of RUNTIMES) {
       return files.map((file) => fs.readFileSync(file, "utf8")).join("\n");
     };
 
-    const greeting = (name: string) => `Please greet ${name} with the kit's greeting tool. Then answer with the marker text `
+    // Asked for the code by name: told to repeat "the text", a model may leave the code out of its answer.
+    const greeting = (name: string) => `Please greet ${name} with the kit's greeting tool. Then tell me the greeting code `
       + "the tool returned, and the colour of the picture it returned (red, green or blue).";
     const expectGreeted = (reply: string, runId: string, name: string, count: number) => {
       expect(calls(runId).length, `the tool was called for ${name}; reply: ${reply}`).toBeGreaterThanOrEqual(count);
@@ -237,6 +243,7 @@ for (const runtime of RUNTIMES) {
         colour: colours[Math.floor(Math.random() * colours.length)]!,
         callLog: path.join(root, "calls.jsonl"),
       };
+      publisher = new Publisher();
       await publisher.start();
       environment = await runtime.environment(root);
       studio = await Studio.start({
@@ -288,7 +295,8 @@ for (const runtime of RUNTIMES) {
       // Gracefully first: the node closes its runtime processes, which otherwise write into CODEX_HOME after it is removed.
       await studio?.stop().catch(() => undefined);
       await disposeHarness();
-      await publisher.stop();
+      // stop() never resolves for a publisher that did not start listening, as after a setup failure.
+      if (publisher?.port) await publisher.stop();
       if (root) fs.rmSync(root, { recursive: true, force: true });
     }, 180_000);
 
