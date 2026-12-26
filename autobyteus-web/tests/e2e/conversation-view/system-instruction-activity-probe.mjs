@@ -226,7 +226,9 @@ try {
     assert.deepEqual(await cutOffText(codex.locator('pre')), [], 'Nothing of the text may be cut off on desktop');
 
     await page.setViewportSize({ width: 390, height: 844 });
-    const mobile = await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
+    // The app lays itself out again a moment after the resize: the side panel gives way to the strip.
+    await page.locator('[data-test="workspace-left-navigation-strip"]').waitFor();
+    const mobile =await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(mobile.scrollWidth <= mobile.clientWidth, `Mobile page overflow: ${JSON.stringify(mobile)}`);
     assert.deepEqual(await cutOffText(codex.locator('pre')), [], 'Nothing of the text may be cut off on mobile');
     await page.screenshot({ path: path.join(outputDir, 'mobile-expanded.png'), fullPage: true });
