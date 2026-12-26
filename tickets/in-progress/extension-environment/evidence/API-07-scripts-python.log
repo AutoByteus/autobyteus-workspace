@@ -1,0 +1,12 @@
+# case: API-07
+# command: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py scripts/tests/test_check_licensing.py scripts/tests/test_check_repository_artifact_hygiene.py scripts/tests/test_declared_imports.py scripts/tests/test_desktop_release_beta.py scripts/tests/test_desktop_release_clean_image_step.py scripts/tests/test_desktop_release_server_package_wait.py scripts/tests/test_desktop_release_trust_boundary.py scripts/tests/test_docker_build_context_sources.py scripts/tests/test_install_from_lockfile.py scripts/tests/test_merge_latest_mac_metadata.py scripts/tests/test_public_doc
+# commit: d7df8b2394 (git status, non-ticket changes: )
+# environment: Linux x64, Node v22.23.2, env -i, scratch HOME
+# date: 2026-12-26 10:29
+
+...........................................................................................s...................................s.....................................ssssss...........................................................................................................................................................
+----------------------------------------------------------------------
+Ran 326 tests in 147.299s
+
+OK (skipped=8)
+EXIT 0 at 2026-12-26 10:32

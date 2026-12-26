@@ -16,7 +16,10 @@
  *   say why (the messages the page shows);
  * - EXT-01g Remove deletes the extension;
  * - EXT-01h (autobyteus-94, Linux) on a node started in a KDE session, an extension that needs GNOME is listed with what
- *   it needs and refused, one that fits installs, and one that needs something unknown asks for a newer AutoByteus.
+ *   it needs and refused, one that fits installs, and one that needs something unknown asks for a newer AutoByteus;
+ * - EXT-01i (autobyteus-94, Linux) signed in to another desktop and started again, an installed extension stays, can be
+ *   turned off, on and removed, and its newer version that does not fit is neither offered nor installed; a node that
+ *   sees no desktop says so.
  *
  * Boundary: the built server on test-owned roots, loopback only, no model, no account, no real key; values are dummy.
  *
@@ -54,6 +57,12 @@ describe("extensions: install, update and remove through the signed catalog on a
   const strangerKeys = generateKeyPairSync("ed25519");
   let studio: Studio;
   let platform = "";
+  /** What the node's session tells it. EXT-01i changes it and restarts the node: its user signed in elsewhere. */
+  const nodeEnvironment: Record<string, string> = {
+    // What the node sees of its user's desktop (autobyteus-94); another desktop than GNOME, so no program is asked.
+    XDG_CURRENT_DESKTOP: "KDE",
+    XDG_SESSION_TYPE: "wayland",
+  };
 
   const publishCatalog = (entries: unknown[], signWith = catalogKeys.privateKey): void => {
     const bytes = Buffer.from(JSON.stringify({ extensions: entries }));
@@ -101,17 +110,11 @@ describe("extensions: install, update and remove through the signed catalog on a
 
   beforeAll(async () => {
     await publisher.start();
-    studio = await Studio.start({
-      label: "extensions",
-      publisher,
-      extraEnvironment: {
-        // What the node sees of its user's desktop (autobyteus-94); another desktop than GNOME, so no program is asked.
-        XDG_CURRENT_DESKTOP: "KDE",
-        XDG_SESSION_TYPE: "wayland",
-        AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${publisher.url}/extensions-catalog.json`,
-        AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalogKeys.publicKey.export({ type: "spki", format: "pem" }).toString(),
-      },
+    Object.assign(nodeEnvironment, {
+      AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${publisher.url}/extensions-catalog.json`,
+      AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalogKeys.publicKey.export({ type: "spki", format: "pem" }).toString(),
     });
+    studio = await Studio.start({ label: "extensions", publisher, extraEnvironment: nodeEnvironment });
   }, 300_000);
 
   afterAll(async () => { await publisher.stop(); }, 60_000);
@@ -268,4 +271,60 @@ describe("extensions: install, update and remove through the signed catalog on a
       state: "installed", ready: true, failureMessage: null, requiredDesktops: [{ name: "KDE", session: null, minVersion: null }],
     });
   }, 180_000);
+
+  it.skipIf(process.platform !== "linux")("EXT-01i signed in to another desktop, an installed extension stays and what does not fit is not offered", async () => {
+    const here = (await list(false)).platform;
+    const kde = { desktop: [{ name: "KDE" }] };
+    const desk = (id: string, name: string, version: string, requires?: unknown) =>
+      publishPackage(describeTestExtension({ id, name, version, platforms: [here], contractVersion: 8, ...(requires ? { requires } : {}) }));
+    // Installed in a KDE session: one says what it needs, one was released before extensions could say it.
+    const desks = [{ id: "held-desk", name: "Held Desk" }, { id: "older-desk", name: "Older Desk" }];
+    publishCatalog([await desk("held-desk", "Held Desk", "1.0.0", kde), await desk("older-desk", "Older Desk", "1.0.0")]);
+    await list(true);
+    for (const { id } of desks) {
+      expect((await mutation("installExtension", id)).errors).toBeUndefined();
+      expect(await settled(id)).toMatchObject({ state: "installed", ready: true });
+    }
+    // Their newer versions need KDE; where that fits, both are offered.
+    publishCatalog([await desk("held-desk", "Held Desk", "1.1.0", kde), await desk("older-desk", "Older Desk", "1.1.0", kde)]);
+    await list(true);
+    for (const { id } of desks) expect(await itemOf(id)).toMatchObject({ update: "available" });
+
+    Object.assign(nodeEnvironment, { XDG_CURRENT_DESKTOP: "XFCE", XDG_SESSION_TYPE: "x11" });
+    await studio.restart();
+    expect((await list(true)).userDesktop).toEqual({ name: "XFCE", version: null, session: "x11" });
+    const elsewhere = " works on KDE. This computer runs XFCE with X11.";
+    for (const { id, name } of desks) {
+      expect(await settled(id)).toMatchObject({
+        state: "installed", installedVersion: "1.0.0", enabled: true, ready: true, update: "none", notAvailableReason: null,
+      });
+      expect((await callEcho(id)).body.output.version).toBe("1.0.0");
+      const update = await mutation("updateExtension", id);
+      expect(update.errors?.[0]?.extensions?.code).toBe("EXTENSION_NOT_AVAILABLE");
+      expect(update.errors?.[0]?.message).toBe(`${name}${elsewhere}`);
+    }
+
+    const turn = (id: string, enabled: boolean) =>
+      studio.graphql(`mutation($id: String!, $enabled: Boolean!) { setExtensionEnabled(id: $id, enabled: $enabled) { id } }`, { id, enabled });
+    expect((await turn("held-desk", false)).errors).toBeUndefined();
+    expect(await itemOf("held-desk")).toMatchObject({ state: "installed", enabled: false });
+    expect((await callEcho("held-desk")).status).not.toBe(200);
+    expect((await turn("held-desk", true)).errors).toBeUndefined();
+    expect(await settled("held-desk")).toMatchObject({ state: "installed", enabled: true, ready: true });
+
+    expect((await mutation("removeExtension", "held-desk")).errors).toBeUndefined();
+    expect(await itemOf("held-desk", true)).toMatchObject({ state: "notAvailableHere", notAvailableReason: "desktop", installedVersion: null });
+    expect((await mutation("installExtension", "held-desk")).errors?.[0]?.message).toBe(`Held Desk${elsewhere}`);
+
+    // Started where no desktop is named, such as a node on a server.
+    delete nodeEnvironment.XDG_CURRENT_DESKTOP;
+    delete nodeEnvironment.XDG_SESSION_TYPE;
+    await studio.restart();
+    expect((await list(true)).userDesktop).toBeNull();
+    expect((await mutation("installExtension", "held-desk")).errors?.[0]?.message)
+      .toBe("Held Desk works on KDE. AutoByteus does not see a desktop here.");
+    expect(await settled("older-desk")).toMatchObject({ state: "installed", installedVersion: "1.0.0", ready: true, update: "none" });
+    expect((await mutation("removeExtension", "older-desk")).errors).toBeUndefined();
+    expect(await itemOf("older-desk", true)).toMatchObject({ state: "notAvailableHere", notAvailableReason: "desktop" });
+  }, 600_000);
 });

@@ -34,10 +34,10 @@ describe("ApplicationRequiredExtensionService on the real Extension Manager (aut
   let publisher: TestCatalogPublisher;
   const managers: ExtensionManager[] = [];
 
-  const newManager = (options: { runsInContainer?: boolean } = {}): ExtensionManager => {
+  const newManager = (options: { runsInContainer?: boolean; platform?: string } = {}): ExtensionManager => {
     const manager = composeExtensions({
       dataDir: root,
-      platform: TEST_PLATFORM,
+      platform: options.platform ?? TEST_PLATFORM,
       isDesktopNode: true,
       runsInContainer: options.runsInContainer ?? false,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem },
@@ -68,6 +68,7 @@ describe("ApplicationRequiredExtensionService on the real Extension Manager (aut
       await publisher.publishPackage(describeTestExtension({ translations: { "zh-CN": { name: "你好", description: "问好。" } } })),
       await publisher.publishPackage(describeTestExtension({ id: "newer", name: "Newer", contractVersion: Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1 })),
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", name: "Elsewhere", platforms: ["other-os-x64"] })),
+      await publisher.publishPackage(describeTestExtension({ id: "desk", name: "Desk", platforms: ["linux-x64"], contractVersion: 8, requires: { desktop: [{ name: "KDE" }] } })),
     ]);
     (globalThis as { __extensionTest?: unknown }).__extensionTest = {};
   });
@@ -136,8 +137,10 @@ describe("ApplicationRequiredExtensionService on the real Extension Manager (aut
     expect(await stateOf(manager)).toBe("notReady");
   });
 
-  it("says not available for no build here and for a node in a container, apart from needing a newer AutoByteus", async () => {
+  it("says not available for no build here, another desktop or a node in a container, apart from needing a newer AutoByteus", async () => {
     expect(await stateOf(newManager(), "elsewhere")).toBe("notAvailable");
+    // Only Linux is asked about its desktop, and this node sees none.
+    expect(await stateOf(newManager({ platform: "linux-x64" }), "desk")).toBe("notAvailable");
     expect(await stateOf(newManager(), "newer")).toBe("needsNewerAutoByteus");
   });
 

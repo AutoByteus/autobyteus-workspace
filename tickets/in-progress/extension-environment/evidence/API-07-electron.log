@@ -1,0 +1,81 @@
+# case: API-07
+# command: pnpm -C autobyteus-web test:electron electron/__tests__/appDataPaths.spec.ts electron/__tests__/localFileValidation.spec.ts electron/__tests__/logger.spec.ts electron/__tests__/nodeRegistryStore.spec.ts electron/__tests__/preload.spec.ts electron/__tests__/rendererConsoleDiagnostics.spec.ts electron/application/__tests__/desktop-shell/ApplicationShutdown.spec.ts electron/application/__tests__/desktop-shell/startWindowsNode.spec.ts electron/application/__tests__/desktop-shell/windowsIpc.spec.ts electron/browser/__tests__/browser-file-document-request.electron.spec.ts electron/browser
+# commit: d7df8b2394 (git status, non-ticket changes: )
+# environment: Linux x64, Node v22.23.2, env -i, scratch HOME
+# date: 2026-12-26 10:32
+
+
+> autobyteus@1.5.21-beta.14 test:electron /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-web
+> vitest --config ./electron/vitest.config.ts electron/__tests__/appDataPaths.spec.ts electron/__tests__/localFileValidation.spec.ts electron/__tests__/logger.spec.ts electron/__tests__/nodeRegistryStore.spec.ts electron/__tests__/preload.spec.ts electron/__tests__/rendererConsoleDiagnostics.spec.ts electron/application/__tests__/desktop-shell/ApplicationShutdown.spec.ts electron/application/__tests__/desktop-shell/startWindowsNode.spec.ts electron/application/__tests__/desktop-shell/windowsIpc.spec.ts electron/browser/__tests__/browser-file-document-request.electron.spec.ts electron/browser/__tests__/browser-file-document-request.spec.ts electron/browser/__tests__/browser-runtime.spec.ts electron/browser/__tests__/browser-screenshot-artifact-writer.spec.ts electron/browser/__tests__/browser-screenshot-capture.electron.spec.ts electron/browser/__tests__/browser-session-profile.spec.ts electron/browser/__tests__/browser-shell-controller.spec.ts electron/browser/__tests__/browser-tab-manager.spec.ts electron/browser/__tests__/browser-tab-observers.spec.ts electron/browser/__tests__/browser-tab-page-operations.spec.ts electron/browser/__tests__/browser-view-factory.spec.ts electron/browser/__tests__/register-browser-shell-ipc-handlers.spec.ts electron/launch-profile/__tests__/e2eDataRootSafety.spec.ts electron/launch-profile/__tests__/e2eLaunchPreflight.spec.ts electron/launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts electron/launch-profile/__tests__/electronLaunchProfile.spec.ts electron/links/__tests__/externalLinkIpc.spec.ts electron/local-file-protocol/__tests__/local-file-protocol.spec.ts electron/local-file-protocol/__tests__/local-file-response.spec.ts electron/server/__tests__/BackendPortAvailability.spec.ts electron/server/__tests__/BackendPortBindFaults.spec.ts electron/server/__tests__/BaseServerManager.spec.ts electron/server/__tests__/ManagedBackendShutdown.spec.ts electron/server/__tests__/PortOwnerInspectorFaults.spec.ts electron/server/__tests__/ServerForceStopTree.spec.ts electron/server/__tests__/ServerStatusManager.spec.ts electron/server/__tests__/StartupDelayLifecycle.spec.ts electron/server/__tests__/WindowsServerConnections.spec.ts electron/server/__tests__/WindowsServerManagerLayer.spec.ts electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts electron/server/__tests__/WindowsServerManagerShutdown.spec.ts electron/server/__tests__/platformServerEnvironment.spec.ts electron/server/__tests__/serverOutputLogging.spec.ts electron/server/__tests__/serverProcessTree.spec.ts electron/server/__tests__/serverRuntimeEnv.spec.ts electron/server/services/__tests__/AppDataService.spec.ts electron/server/services/__tests__/HealthChecker.spec.ts electron/shell/__tests__/workspace-shell-window-registry.spec.ts electron/shell/__tests__/workspace-shell-window.spec.ts electron/windows/__tests__/desktop-shell/windowsPortHolder.spec.ts electron/windows/__tests__/desktop-shell/windowsSetup.spec.ts electron/windows/__tests__/desktop-shell/windowsStorage.spec.ts electron/windows/__tests__/desktop-shell/wslHost.spec.ts electron/windows/__tests__/desktop-shell/wslLayer.spec.ts --run --maxWorkers=1
+
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-94-extension-environment/autobyteus-web/electron
+
+Downloading Electron binary...
+
+
+ ✓ browser/__tests__/browser-tab-manager.spec.ts (14 tests) 87ms
+ ✓ browser/__tests__/browser-shell-controller.spec.ts (12 tests) 19ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 56ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 115ms
+ ↓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests | 7 skipped)
+ ✓ local-file-protocol/__tests__/local-file-response.spec.ts (12 tests) 117ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 10ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 341ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 9ms
+ ↓ browser/__tests__/browser-file-document-request.electron.spec.ts (4 tests | 4 skipped)
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 16ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests) 26ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 26ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 48ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 66ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts (5 tests) 20ms
+ ✓ local-file-protocol/__tests__/local-file-protocol.spec.ts (6 tests) 13ms
+ ✓ server/__tests__/WindowsServerManagerLayer.spec.ts (6 tests) 64ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 18ms
+ ✓ application/__tests__/desktop-shell/windowsIpc.spec.ts (5 tests) 11ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (6 tests) 7ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1004,"pid":2040764,"absent":true}
+
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 1328ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1009ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 10ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 8ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 257ms
+ ✓ shell/__tests__/workspace-shell-window.spec.ts (4 tests) 6ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests) 9ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1927ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1923ms
+ ✓ browser/__tests__/browser-file-document-request.spec.ts (25 tests) 5ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 83ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts (5 tests) 9ms
+ ✓ browser/__tests__/browser-tab-page-operations.spec.ts (4 tests) 16ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 132ms
+ ✓ browser/__tests__/browser-view-factory.spec.ts (3 tests) 6ms
+ ✓ browser/__tests__/browser-session-profile.spec.ts (3 tests) 6ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 13ms
+ ✓ browser/__tests__/browser-runtime.spec.ts (1 test) 5ms
+ ✓ __tests__/logger.spec.ts (4 tests) 105ms
+ ✓ shell/__tests__/workspace-shell-window-registry.spec.ts (3 tests) 7ms
+ ✓ __tests__/preload.spec.ts (6 tests) 31ms
+ ✓ application/__tests__/desktop-shell/ApplicationShutdown.spec.ts (5 tests) 12ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 15ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 253ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 108ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts (10 tests) 22ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 4ms
+ ✓ browser/__tests__/browser-screenshot-artifact-writer.spec.ts (2 tests) 8ms
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 8ms
+ ✓ browser/__tests__/register-browser-shell-ipc-handlers.spec.ts (2 tests) 6ms
+ ✓ __tests__/localFileValidation.spec.ts (1 test) 7ms
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 11ms
+ ✓ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts (3 tests) 4ms
+ ✓ __tests__/appDataPaths.spec.ts (1 test) 3ms
+
+ Test Files  51 passed | 2 skipped (53)
+      Tests  378 passed | 11 skipped (389)
+   Start at  10:32:50
+   Duration  54.82s (transform 768ms, setup 0ms, collect 3.02s, tests 5.49s, environment 10ms, prepare 3.48s)
+
+EXIT 0 at 2026-12-26 10:33

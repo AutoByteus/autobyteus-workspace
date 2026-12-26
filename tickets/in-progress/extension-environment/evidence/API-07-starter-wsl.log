@@ -1,0 +1,669 @@
+# case: API-07
+# command: node --test autobyteus-server-ts/docker/starter/tests/node-starter.test.mjs autobyteus-server-ts/docker/starter/tests/package-store.test.mjs autobyteus-server-ts/docker/starter/tests/release-version.test.mjs autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs autobyteus-server-ts/docker/starter/tests/update-flow.test.mjs autobyteus-server-ts/docker/starter/tests/update-status.test.mjs autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs autobyteus-server-ts/docker/wsl/tests/layer.test.mjs autobyteus-server-ts/docker/wsl/tests/start.test.mjs autobyteus-server-ts/do
+# commit: d7df8b2394 (git status, non-ticket changes: )
+# environment: Linux x64, Node v22.23.2, env -i, scratch HOME
+# date: 2026-12-26 10:32
+
+TAP version 13
+# Subtest: boots the built-in package, serves its status to cli.mjs, and stops it on request
+ok 1 - boots the built-in package, serves its status to cli.mjs, and stops it on request
+  ---
+  duration_ms: 259.295806
+  type: 'test'
+  ...
+# Subtest: the server exit ends the starter with the server exit code
+ok 2 - the server exit ends the starter with the server exit code
+  ---
+  duration_ms: 166.487559
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+ok 3 - NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+  ---
+  duration_ms: 160.12361
+  type: 'test'
+  ...
+# Subtest: boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+ok 4 - boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+  ---
+  duration_ms: 253.629548
+  type: 'test'
+  ...
+# Subtest: without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+ok 5 - without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+  ---
+  duration_ms: 56.900023
+  type: 'test'
+  ...
+# Subtest: cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+ok 6 - cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+  ---
+  duration_ms: 222.723366
+  type: 'test'
+  ...
+# Subtest: the socket answers 400 INVALID_VERSION for a target that is not a release version
+ok 7 - the socket answers 400 INVALID_VERSION for a target that is not a release version
+  ---
+  duration_ms: 79.759452
+  type: 'test'
+  ...
+# Subtest: a first boot runs the built-in package and records it as current
+ok 8 - a first boot runs the built-in package and records it as current
+  ---
+  duration_ms: 14.347293
+  type: 'test'
+  ...
+# Subtest: an installed package newer than the built-in one keeps running (AC-006, older image)
+ok 9 - an installed package newer than the built-in one keeps running (AC-006, older image)
+  ---
+  duration_ms: 5.738405
+  type: 'test'
+  ...
+# Subtest: a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+ok 10 - a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+  ---
+  duration_ms: 7.437153
+  type: 'test'
+  ...
+# Subtest: an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+ok 11 - an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+  ---
+  duration_ms: 6.390752
+  type: 'test'
+  ...
+# Subtest: a built-in version that already ran on a newer image cannot be run by an older image
+ok 12 - a built-in version that already ran on a newer image cannot be run by an older image
+  ---
+  duration_ms: 2.440033
+  type: 'test'
+  ...
+# Subtest: a missing installed package, or one holding another version, is not run
+ok 13 - a missing installed package, or one holding another version, is not run
+  ---
+  duration_ms: 6.148684
+  type: 'test'
+  ...
+# Subtest: rollBackTrial makes the version before the trial current again
+ok 14 - rollBackTrial makes the version before the trial current again
+  ---
+  duration_ms: 3.760653
+  type: 'test'
+  ...
+# Subtest: removeLeftovers removes downloads, partial unpacks and self-check folders only
+ok 15 - removeLeftovers removes downloads, partial unpacks and self-check folders only
+  ---
+  duration_ms: 6.235142
+  type: 'test'
+  ...
+# Subtest: recognizes exactly the release grammar of release_versions.py
+ok 16 - recognizes exactly the release grammar of release_versions.py
+  ---
+  duration_ms: 4.877363
+  type: 'test'
+  ...
+# Subtest: orders versions by semver precedence, as release_versions.py does
+ok 17 - orders versions by semver precedence, as release_versions.py does
+  ---
+  duration_ms: 4.961445
+  type: 'test'
+  ...
+# Subtest: refuses to order a version it does not recognize
+ok 18 - refuses to order a version it does not recognize
+  ---
+  duration_ms: 1.646454
+  type: 'test'
+  ...
+# Subtest: starts the package with the C4 arguments, its folder as working directory and the starter socket
+ok 19 - starts the package with the C4 arguments, its folder as working directory and the starter socket
+  ---
+  duration_ms: 305.996341
+  type: 'test'
+  ...
+# Subtest: reports the server exit with its code, and kills what it left in its process group
+ok 20 - reports the server exit with its code, and kills what it left in its process group
+  ---
+  duration_ms: 330.602752
+  type: 'test'
+  ...
+# Subtest: a server that ignores SIGTERM is killed with its group after the stop limit
+ok 21 - a server that ignores SIGTERM is killed with its group after the stop limit
+  ---
+  duration_ms: 482.550562
+  type: 'test'
+  ...
+# Subtest: a start waits for a successful bind without connecting to the current listener
+ok 22 - a start waits for a successful bind without connecting to the current listener
+  ---
+  duration_ms: 470.841795
+  type: 'test'
+  ...
+# node:events:497
+#       throw er; // Unhandled 'error' event
+#       ^
+# Error: listen EADDRINUSE: address already in use 127.0.0.1:44809
+#     at Server.setupListenHandle [as _listen2] (node:net:1941:16)
+#     at listenInCluster (node:net:1998:12)
+#     at node:net:2207:7
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+# Emitted 'error' event on Server instance at:
+#     at emitErrorNT (node:net:1977:8)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+#   code: 'EADDRINUSE',
+#   errno: -98,
+#   syscall: 'listen',
+#   address: '127.0.0.1',
+#   port: 44809
+# }
+# Node.js v22.23.2
+# Subtest: a held port at the deadline is logged, then the real bind reports the failure
+ok 23 - a held port at the deadline is logged, then the real bind reports the failure
+  ---
+  duration_ms: 679.587727
+  type: 'test'
+  ...
+# Subtest: shutdown while waiting for the bind never launches a late server
+ok 24 - shutdown while waiting for the bind never launches a late server
+  ---
+  duration_ms: 253.905512
+  type: 'test'
+  ...
+# Subtest: a non-EADDRINUSE bind error ends the wait without retrying
+ok 25 - a non-EADDRINUSE bind error ends the wait without retrying
+  ---
+  duration_ms: 126.859722
+  type: 'test'
+  ...
+# Subtest: bind probe listens on the exact address and resolves only after close
+ok 26 - bind probe listens on the exact address and resolves only after close
+  ---
+  duration_ms: 1.302945
+  type: 'test'
+  ...
+# Subtest: port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+ok 27 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+  ---
+  duration_ms: 1.90266
+  type: 'test'
+  ...
+# Subtest: exitCodeOf reports a signal as 128 + its number
+ok 28 - exitCodeOf reports a signal as 128 + its number
+  ---
+  duration_ms: 0.26231
+  type: 'test'
+  ...
+# Subtest: 792: only the running package receives launch access and its own release on boot, switch and rollback
+ok 29 - 792: only the running package receives launch access and its own release on boot, switch and rollback
+  ---
+  duration_ms: 4552.809079
+  type: 'test'
+  ...
+# Subtest: AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+ok 30 - AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+  ---
+  duration_ms: 2772.358253
+  type: 'test'
+  ...
+# Subtest: an update that brings a data migration copies the data first and deletes the copy once confirmed
+ok 31 - an update that brings a data migration copies the data first and deletes the copy once confirmed
+  ---
+  duration_ms: 2779.612459
+  type: 'test'
+  ...
+# Subtest: AC-004: a new version that fails after the switch is rolled back, with the data as before
+ok 32 - AC-004: a new version that fails after the switch is rolled back, with the data as before
+  ---
+  duration_ms: 1246.982812
+  type: 'test'
+  ...
+# Subtest: refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+    # Subtest: 1.5.19: NO_PACKAGE_FOR_VERSION
+    ok 1 - 1.5.19: NO_PACKAGE_FOR_VERSION
+      ---
+      duration_ms: 140.734286
+      type: 'test'
+      ...
+    # Subtest: 1.5.20: SIGNATURE_INVALID
+    ok 2 - 1.5.20: SIGNATURE_INVALID
+      ---
+      duration_ms: 143.92339
+      type: 'test'
+      ...
+    # Subtest: 1.5.21: SIGNATURE_INVALID
+    ok 3 - 1.5.21: SIGNATURE_INVALID
+      ---
+      duration_ms: 136.381818
+      type: 'test'
+      ...
+    # Subtest: 1.5.22: DESCRIPTION_MISMATCH
+    ok 4 - 1.5.22: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 145.760089
+      type: 'test'
+      ...
+    # Subtest: 1.5.23: NEEDS_NEW_IMAGE
+    ok 5 - 1.5.23: NEEDS_NEW_IMAGE
+      ---
+      duration_ms: 132.031686
+      type: 'test'
+      ...
+    # Subtest: 1.5.24: ARCHIVE_MISMATCH
+    ok 6 - 1.5.24: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 136.500921
+      type: 'test'
+      ...
+    # Subtest: 1.5.25: ARCHIVE_MISMATCH
+    ok 7 - 1.5.25: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 142.16632
+      type: 'test'
+      ...
+    # Subtest: 1.5.26: SELF_CHECK_FAILED
+    ok 8 - 1.5.26: SELF_CHECK_FAILED
+      ---
+      duration_ms: 610.928035
+      type: 'test'
+      ...
+    # Subtest: 1.5.27: DESCRIPTION_MISMATCH
+    ok 9 - 1.5.27: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 140.214192
+      type: 'test'
+      ...
+    # Subtest: 1.5.28: DOWNLOAD_FAILED
+    ok 10 - 1.5.28: DOWNLOAD_FAILED
+      ---
+      duration_ms: 130.367739
+      type: 'test'
+      ...
+    1..10
+ok 33 - refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+  ---
+  duration_ms: 2090.324675
+  type: 'test'
+  ...
+# Subtest: CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+ok 34 - CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+  ---
+  duration_ms: 680.996417
+  type: 'test'
+  ...
+# Subtest: NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+ok 35 - NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+  ---
+  duration_ms: 267.875816
+  type: 'test'
+  ...
+# Subtest: request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+ok 36 - request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+  ---
+  duration_ms: 6128.447989
+  type: 'test'
+  ...
+# Subtest: tracks: stable is the latest redirect, beta the newest recognized release in the feed
+ok 37 - tracks: stable is the latest redirect, beta the newest recognized release in the feed
+  ---
+  duration_ms: 328.380296
+  type: 'test'
+  ...
+# Subtest: NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+# (node:2034905) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:2034905) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ok 38 - NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+  ---
+  duration_ms: 290.936882
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+ok 39 - NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+  ---
+  duration_ms: 193.164952
+  type: 'test'
+  ...
+# Subtest: the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+ok 40 - the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+  ---
+  duration_ms: 713.18819
+  type: 'test'
+  ...
+# Subtest: a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+ok 41 - a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+  ---
+  duration_ms: 1858.468526
+  type: 'test'
+  ...
+# Subtest: a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+ok 42 - a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+  ---
+  duration_ms: 636.622924
+  type: 'test'
+  ...
+# Subtest: a running node reports its version, server and the relation of a target version
+ok 43 - a running node reports its version, server and the relation of a target version
+  ---
+  duration_ms: 3.95372
+  type: 'test'
+  ...
+# Subtest: a node that needs a new image has no server and carries the message
+ok 44 - a node that needs a new image has no server and carries the message
+  ---
+  duration_ms: 0.544612
+  type: 'test'
+  ...
+# Subtest: update.json is read tolerantly and an interrupted update keeps its target
+ok 45 - update.json is read tolerantly and an interrupted update keeps its target
+  ---
+  duration_ms: 2.475998
+  type: 'test'
+  ...
+# Subtest: WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+ok 46 - WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+  ---
+  duration_ms: 206.653946
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 47 - build and archive reject missing
+  ---
+  duration_ms: 185.091404
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 48 - build and archive reject duplicate
+  ---
+  duration_ms: 216.498789
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 49 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 191.595285
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 50 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 287.561408
+  type: 'test'
+  ...
+# Subtest: archive rejects an X program that does not wait for the X server
+ok 51 - archive rejects an X program that does not wait for the X server
+  ---
+  duration_ms: 320.764314
+  type: 'test'
+  ...
+# Subtest: archive rejects a wait on dbus or on the X server itself
+ok 52 - archive rejects a wait on dbus or on the X server itself
+  ---
+  duration_ms: 110.121303
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 53 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 1.978894
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 54 - archive needs the actual server on its own port
+  ---
+  duration_ms: 3.728619
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 55 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 6.592207
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 56 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 5.350909
+  type: 'test'
+  ...
+# Subtest: a first run installs every file with its mode and writes the id
+ok 57 - a first run installs every file with its mode and writes the id
+  ---
+  duration_ms: 479.546906
+  type: 'test'
+  ...
+# Subtest: every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+ok 58 - every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+  ---
+  duration_ms: 287.530794
+  type: 'test'
+  ...
+# Subtest: a second run with the same files reports unchanged and writes nothing
+ok 59 - a second run with the same files reports unchanged and writes nothing
+  ---
+  duration_ms: 304.382815
+  type: 'test'
+  ...
+# Subtest: the id covers every file in the layer folder
+ok 60 - the id covers every file in the layer folder
+  ---
+  duration_ms: 131.396847
+  type: 'test'
+  ...
+# Subtest: a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+ok 61 - a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+  ---
+  duration_ms: 830.547449
+  type: 'test'
+  ...
+# Subtest: a shell script with a syntax error changes nothing
+ok 62 - a shell script with a syntax error changes nothing
+  ---
+  duration_ms: 392.419765
+  type: 'test'
+  ...
+# Subtest: a base.conf the desktop check rejects changes nothing
+ok 63 - a base.conf the desktop check rejects changes nothing
+  ---
+  duration_ms: 303.108912
+  type: 'test'
+  ...
+# Subtest: a base without start-vnc.sh changes nothing
+ok 64 - a base without start-vnc.sh changes nothing
+  ---
+  duration_ms: 328.96694
+  type: 'test'
+  ...
+# Subtest: a VNC script without the port to replace changes nothing
+ok 65 - a VNC script without the port to replace changes nothing
+  ---
+  duration_ms: 351.378062
+  type: 'test'
+  ...
+# Subtest: a missing layer file changes nothing
+ok 66 - a missing layer file changes nothing
+  ---
+  duration_ms: 194.648321
+  type: 'test'
+  ...
+# Subtest: an interrupted replace leaves no mark, and the next run completes and clears what was left
+ok 67 - an interrupted replace leaves no mark, and the next run completes and clears what was left
+  ---
+  duration_ms: 492.894986
+  type: 'test'
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 68 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 54.981438
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 69 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 476.001498
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 70 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 124.24488
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 71 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 26.697681
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 72 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 20.180893
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 73 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 22.924066
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 74 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 80.309517
+  type: 'test'
+  ...
+# Subtest: start removes a leftover X99 socket and lock before the desktop starts
+ok 75 - start removes a leftover X99 socket and lock before the desktop starts
+  ---
+  duration_ms: 84.788648
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 76 - no launch line refuses before starting anything
+  ---
+  duration_ms: 7.215163
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 77 - running mode: echo " mirrored "
+  ---
+  duration_ms: 97.694092
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 78 - running mode: echo nat
+  ---
+  duration_ms: 120.746861
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 79 - running mode: return 127
+  ---
+  duration_ms: 104.970314
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 80 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 118.147791
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 81 - running mode: echo mirrored-other
+  ---
+  duration_ms: 91.600237
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 82 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 197.437484
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 83 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 32.258786
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 84 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 136.603696
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 85 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 285.576429
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 86 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 192.378167
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 87 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 177.13192
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 88 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 156.941383
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 89 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 83.597394
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 90 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 116.405429
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 91 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 207.249165
+  type: 'test'
+  ...
+# Subtest: a listening X server starts the program at once, with its arguments unchanged
+ok 92 - a listening X server starts the program at once, with its arguments unchanged
+  ---
+  duration_ms: 112.156455
+  type: 'test'
+  ...
+# Subtest: the program starts only after a late X server listens
+ok 93 - the program starts only after a late X server listens
+  ---
+  duration_ms: 423.960742
+  type: 'test'
+  ...
+# Subtest: without an X server the program still starts after the bounded wait; a plain file is no server
+ok 94 - without an X server the program still starts after the bounded wait; a plain file is no server
+  ---
+  duration_ms: 1141.869464
+  type: 'test'
+  ...
+# Subtest: the default bound is 30 seconds of 0.1 s checks
+ok 95 - the default bound is 30 seconds of 0.1 s checks
+  ---
+  duration_ms: 633.631492
+  type: 'test'
+  ...
+1..95
+# tests 105
+# suites 0
+# pass 105
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24821.609262
+EXIT 0 at 2026-12-26 10:33
