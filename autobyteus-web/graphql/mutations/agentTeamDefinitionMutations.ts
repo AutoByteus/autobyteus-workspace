@@ -13,6 +13,7 @@ const AgentTeamDefinitionMutationFields = gql`
     coordinatorMemberName
     revision
     handoffs { from to rules }
+    toolNames
     ownershipScope
     ownerApplicationId
     ownerApplicationName

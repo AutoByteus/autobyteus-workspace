@@ -1,0 +1,11 @@
+autobyteus-965: ticket commits rewritten by delivery before the first push (author and committer identity only;
+trees, dates and messages are unchanged). Old id -> new id. Reports written earlier cite the old ids.
+
+575bc8b47a -> 1c26d3a079   docs(autobyteus-965): requirements and design for tools set on a Team
+6577f62e2f -> 3bfdb916ea   docs(autobyteus-965): correct the web design after the architecture review
+fe7d8846ac -> 7a59f1ac58   feat(autobyteus-965): give a Team's tools to every member
+c76bbe8ddb -> 71ea989546   docs(autobyteus-965): architecture review, implementation handoff and evidence
+556c2ff1e1 -> ceb87f4dde   docs(autobyteus-965): source review CRR-001, pass
+29c7a9daf2 -> a4366aa86a   test(autobyteus-965): end-to-end coverage for Team tools
+4e80a912a1 -> e3d9bfd832   docs(autobyteus-965): API/E2E round 1, pass, with evidence
+654643c562 -> 7c0a23d03f   docs(autobyteus-965): test-code review CRR-002, pass

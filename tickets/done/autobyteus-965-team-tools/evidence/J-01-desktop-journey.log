@@ -1,0 +1,34 @@
+# J-01 Team tools journey in an isolated desktop instance of the fresh-start build (BLD-01)
+# commit: 556c2ff1e1 (code fe7d8846ac), macOS 26 arm64, 2026-12-26T17:37Z
+# steps: pnpm isolated-app start --from-worktree; a script drives the window through its control port (playwright-core).
+#        Fixtures: two agents, a Team file without toolNames, a local package Team with toolNames [list_projects], one stdio MCP server (cmr).
+# screenshots: J-01-1 ... J-01-8 (English 1-6, Chinese 7-8)
+ok   fixture: MCP server discovered "Successfully discovered and registered 5 tools."
+ok   create: a coordinator is assigned "first member"
+ok   create: tools section starts empty []
+create: heading and help ["Tools", "Every member gets these tools, on top of its own."]
+create: local tool picked from group "Task Management"
+ok   create: chips hold the local tool and the MCP server's tools ["create_task", "cmr_echo", "cmr_add", "cmr_fail", "cmr_slow", "cmr_report_env_and_cwd"]
+ok   create: saved toolNames are the chips ["create_task", "cmr_echo", "cmr_add", "cmr_fail", "cmr_slow", "cmr_report_env_and_cwd"]
+ok   create: Team page lists them ["create_task", "cmr_echo", "cmr_add", "cmr_fail", "cmr_slow", "cmr_report_env_and_cwd"]
+ok   create: stored file holds them "j-new-team"
+ok   reopen: form shows the saved tools ["create_task", "cmr_echo", "cmr_add", "cmr_fail", "cmr_slow", "cmr_report_env_and_cwd"]
+ok   reopen: a Team of the user's own has no personal mark 0
+ok   remove: Team page no longer lists it ["cmr_echo", "cmr_add", "cmr_fail", "cmr_slow", "cmr_report_env_and_cwd"]
+ok   old Team: page says none "Tools None configured."
+ok   old Team: form has no chips []
+ok   old Team: saved again with none "Tools None configured."
+package: note line "Tools, avatar and runtime/model are your personal settings on this computer. Package updates keep them."
+ok   package: form shows the package's tool ["list_projects"]
+package: tool added from group "Task Management"
+ok   package: saved as the user's own setting {"id": "j-crew", "name": "J Package Team", "toolNames": ["list_projects", "create_task"], "personalSettings": ["TOOLS"], "personalSettingsBase": "PACKAGE"}
+ok   package: the package's file is unchanged "bytes equal"
+ok   package: Tools section is marked personal ["Personal Reset to the package's setting"]
+ok   package: Reset returns the package's tools in the form ["list_projects"]
+ok   package: Reset stored {"id": "j-crew", "name": "J Package Team", "toolNames": ["list_projects"], "personalSettings": [], "personalSettingsBase": "PACKAGE"}
+ok   agent page: shows the agent's own tool only ["list_projects"]
+ok   agent page: saved ["list_projects", "create_task"]
+zh-CN: form heading and help ["工具", "每个成员除自身工具外，还会获得这些工具。"]
+zh-CN: Team page with none "工具 没有配置。"
+browser errors []
+server log lines with ERROR or Unhandled: 15

@@ -209,7 +209,7 @@ export class CodexThreadBootstrapper {
     }
     const configuredSkillBindings =
       this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition);
-    const runtimeToolExposure = resolveRuntimeAgentToolExposure(
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
       runContext.config.memberExecutionContext,
     );

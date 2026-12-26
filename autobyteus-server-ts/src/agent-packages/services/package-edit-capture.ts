@@ -54,7 +54,9 @@ const valuesOf = (read: KindDefinitionReadResult): PersonalSettingValues | null 
     };
   }
   const definition = read.result.definition;
-  return { avatarUrl: definition.avatarUrl ?? null, defaultLaunchConfig: definition.defaultLaunchConfig ?? null };
+  // A Team has tools of its own; an Org has none.
+  const tools = "toolNames" in definition ? { toolNames: definition.toolNames } : {};
+  return { ...tools, avatarUrl: definition.avatarUrl ?? null, defaultLaunchConfig: definition.defaultLaunchConfig ?? null };
 };
 
 const comparedValues = (values: PersonalSettingValues): unknown[] =>
@@ -142,7 +144,7 @@ export class PackageEditCapture {
     return output;
   }
 
-  /** The definitions present and readable on both sides whose four settings differ; a warning for each unreadable one. */
+  /** The definitions present and readable on both sides whose personal settings differ; a warning for each unreadable one. */
   private editsOf(installed: ReadonlyMap<string, KindDefinitionReadResult>, onDisk: ReadonlyMap<string, KindDefinitionReadResult>): PackageEdit[] {
     const edits: PackageEdit[] = [];
     for (const [key, diskRead] of onDisk) {

@@ -1,6 +1,6 @@
 <template>
   <div v-if="base" class="mt-4 space-y-2 border-t border-slate-100 pt-4" data-test="org-personal-settings">
-    <PersonalSettingsNote :base="base" kind="collaboration" />
+    <PersonalSettingsNote :base="base" kind="agent_org" />
     <PersonalSettingMark :base="base" :active="isPersonal('AVATAR')" :busy="busy" @reset="reset('AVATAR')" />
     <p v-if="isPersonal('DEFAULT_LAUNCH_CONFIG') && org.defaultLaunchConfig" class="flex flex-wrap items-center gap-3 text-sm text-slate-700" data-test="org-personal-launch-config">
       <span>{{ t('personalSettings.orgLaunchConfig', { runtime: org.defaultLaunchConfig.runtimeKind ?? '', model: org.defaultLaunchConfig.llmModelIdentifier ?? '' }) }}</span>

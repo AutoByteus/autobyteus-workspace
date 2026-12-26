@@ -1,0 +1,319 @@
+{
+  "tt01": {
+    "fileBefore": {
+      "coordinatorMemberName": "lead",
+      "members": [
+        {
+          "memberName": "lead",
+          "ref": "tt-lead",
+          "refScope": "shared"
+        },
+        {
+          "memberName": "worker",
+          "ref": "tt-worker",
+          "refScope": "shared"
+        }
+      ],
+      "handoffs": [],
+      "avatarUrl": null,
+      "defaultLaunchConfig": null
+    },
+    "fileAfterSave": {
+      "coordinatorMemberName": "lead",
+      "members": [
+        {
+          "memberName": "lead",
+          "ref": "tt-lead",
+          "refScope": "shared"
+        },
+        {
+          "memberName": "worker",
+          "ref": "tt-worker",
+          "refScope": "shared"
+        }
+      ],
+      "handoffs": [],
+      "toolNames": [],
+      "avatarUrl": null,
+      "defaultLaunchConfig": null
+    },
+    "lead": [
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "worker": [
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "tt03": {
+    "/lead": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task, list_projects."
+      ]
+    },
+    "/worker": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "notices": [
+        "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task."
+      ]
+    }
+  },
+  "tt02": {
+    "stored": {
+      "coordinatorMemberName": "lead",
+      "members": [
+        {
+          "memberName": "lead",
+          "ref": "tt-lead",
+          "refScope": "shared"
+        },
+        {
+          "memberName": "worker",
+          "ref": "tt-worker",
+          "refScope": "shared"
+        }
+      ],
+      "handoffs": [],
+      "toolNames": [
+        "create_task",
+        "cmr_echo",
+        "list_projects"
+      ],
+      "avatarUrl": null,
+      "defaultLaunchConfig": null
+    },
+    "/lead": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "called": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"echo from /lead\"}]}"
+    },
+    "/worker": {
+      "tools": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "called": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"echo from /worker\"}]}"
+    }
+  },
+  "tt04": {
+    "lead": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "worker": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "leadNotices": [
+      "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task, list_projects.",
+      "[Platform notice — tools updated]\n\nYour tools changed. No longer available: create_task, list_projects."
+    ],
+    "workerNotices": [
+      "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo, create_task.",
+      "[Platform notice — tools updated]\n\nYour tools changed. No longer available: create_task."
+    ]
+  },
+  "tt05": {
+    "definition": {
+      "id": "tt-old",
+      "toolNames": [
+        "cmr_echo",
+        "create_task"
+      ],
+      "revision": "41eb46ff100eff386ca6f11acd56061a3791de24934d0e3ffe161ec2f11c6e7c",
+      "personalSettings": [],
+      "personalSettingsBase": null
+    },
+    "/lead": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "/worker": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "tt06": {
+    "aloneTools": [
+      "delegate_task",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "delegatedTools": [
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "otherTools": [
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ]
+  },
+  "tt07copy": {
+    "copyRunId": "tt_crew_c75020280fb540a4b46e4e348b76e936",
+    "coordinatorTools": [
+      "cmr_echo",
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "workerTools": [
+      "cmr_echo",
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "managerTools": [
+      "delegate_task",
+      "search_memory",
+      "send_message_to"
+    ]
+  },
+  "tt07org": {
+    "mountedTools": {
+      "/direct": [
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "/crew/lead": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "search_memory",
+        "send_message_to"
+      ],
+      "/crew/worker": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ]
+    },
+    "ownedTools": {
+      "/direct": [
+        "delegate_task",
+        "get_handoff_rules",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ],
+      "/squad/lead": [
+        "cmr_echo",
+        "create_task",
+        "delegate_task",
+        "get_handoff_rules",
+        "search_memory",
+        "send_message_to"
+      ]
+    }
+  },
+  "tt09": {
+    "saved": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ],
+    "afterReset": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to"
+    ],
+    "notices": [
+      "[Platform notice — tools updated]\n\nYour tools changed. Now available: update_task.",
+      "[Platform notice — tools updated]\n\nYour tools changed. No longer available: update_task."
+    ]
+  },
+  "tt08": {
+    "runId": "tt_crew_7af284d0952c4bc989201c4992e222de",
+    "lead": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ],
+    "worker": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to",
+      "update_task"
+    ]
+  }
+}

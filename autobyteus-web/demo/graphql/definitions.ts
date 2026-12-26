@@ -44,7 +44,7 @@ const teamDefinition = (world: DemoWorld, definition: DemoDefinition): GetAgentT
   instructions: descriptionOf(definition.name), category: null, avatarUrl: null, userAvatarUrl: null, coordinatorMemberName: definition.members[0]!, revision: null,
   ownershipScope: AgentTeamDefinitionOwnershipScope.Shared, ownerTeamId: null, ownerTeamName: null, ownerApplicationId: null,
   ownerApplicationName: null, ownerPackageId: null, ownerLocalApplicationId: null, personalSettings: [], personalSettingsBase: null,
-  handoffs: [], defaultLaunchConfig,
+  handoffs: [], toolNames: [], defaultLaunchConfig,
   nodes: definition.members.map((memberName) => ({ __typename: 'TeamMember', memberName, ref: memberRef(world, memberName, definition), refScope: AgentMemberRefScope.Shared })),
   loadIssues: [],
 });

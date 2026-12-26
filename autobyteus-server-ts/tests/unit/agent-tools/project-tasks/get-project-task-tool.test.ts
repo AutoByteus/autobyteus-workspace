@@ -193,18 +193,18 @@ describe("get_project_task caller scope (REQ-015, AC-013; AR-006, AR-008)", () =
 });
 
 describe("get_project_task exposure (REQ-016, AC-014)", () => {
-  it("is absent unless the agent definition lists it, on the MCP catalog and the native resolver; listed, it is created bound", () => {
+  it("is absent unless the agent definition lists it, on the MCP catalog and the native resolver; listed, it is created bound", async () => {
     registerProjectTaskTools();
     const catalog = new AgentToolMcpCatalog({ providers: [new ProjectTaskToolsMcpAdapterProvider()] });
     expect(catalog.resolveConfiguredSupportedToolNames(buildRuntimeAgentToolExposure(["list_project_tasks"]))).toEqual(["list_project_tasks"]);
     expect(catalog.resolveConfiguredSupportedToolNames(buildRuntimeAgentToolExposure(["get_project_task"]))).toEqual(["get_project_task"]);
-    const resolve = (toolNames: string[]) => {
+    const resolve = async (toolNames: string[]) => {
       const agentDefinition = new AgentDefinition({ name: "Worker", description: "d", instructions: "i", toolNames });
-      return resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure: resolveRuntimeAgentToolExposure(agentDefinition),
+      return resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure: await resolveRuntimeAgentToolExposure(agentDefinition),
         memberExecutionContext: member(() => null) as never, logger: { warn: vi.fn(), error: vi.fn() } });
     };
-    expect(resolve(["list_project_tasks"]).actualToolNames).toEqual(["list_project_tasks"]);
-    const listed = resolve(["get_project_task"]);
+    expect((await resolve(["list_project_tasks"])).actualToolNames).toEqual(["list_project_tasks"]);
+    const listed = await resolve(["get_project_task"]);
     expect(listed.actualToolNames).toEqual(["get_project_task"]);
     expect(listed.tools[0]).toBeInstanceOf(GetProjectTaskTool);
   });

@@ -1,0 +1,121 @@
+{
+ "startLead": [
+  "create_project",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "startWorker": [
+  "create_project",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "addLead": [
+  "create_project",
+  "create_task",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "addWorker": [
+  "create_project",
+  "create_task",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "reset": {
+  "toolNames": [],
+  "personalSettings": []
+ },
+ "recordAfterReset": {},
+ "resetLead": [
+  "delegate_task",
+  "get_handoff_rules",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "resetWorker": [
+  "delegate_task",
+  "get_handoff_rules",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "outsideWorker": [
+  "delegate_task",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "delegatedLead": [
+  "create_project",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "org /worker": [
+  "delegate_task",
+  "get_handoff_rules",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "org /crew/lead": [
+  "create_project",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "org /crew/worker": [
+  "create_project",
+  "delegate_task",
+  "get_handoff_rules",
+  "list_project_tasks",
+  "list_projects",
+  "search_memory",
+  "send_message_to"
+ ],
+ "own": {
+  "id": "own",
+  "toolNames": [
+   "create_project"
+  ]
+ },
+ "ownFile": {
+  "coordinatorMemberName": "w",
+  "members": [
+   {
+    "memberName": "w",
+    "ref": "pps-worker",
+    "refScope": "shared"
+   }
+  ],
+  "handoffs": [],
+  "toolNames": [
+   "create_project"
+  ],
+  "avatarUrl": null,
+  "defaultLaunchConfig": null
+ },
+ "git": ""
+}

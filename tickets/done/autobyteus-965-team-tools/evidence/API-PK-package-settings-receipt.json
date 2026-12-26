@@ -1,0 +1,531 @@
+{
+  "api02": {
+    "settings": {
+      "agent:writer": {
+        "toolsAdded": [
+          "generate_image"
+        ],
+        "toolsRemoved": [
+          "write_file"
+        ],
+        "skillsAdded": [
+          "review"
+        ],
+        "avatarUrl": "/rest/files/images/pps-e2e-personal.png",
+        "defaultLaunchConfig": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": null
+        }
+      },
+      "agent_team:crew": {
+        "avatarUrl": "/rest/files/images/pps-e2e-personal.png",
+        "defaultLaunchConfig": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": null
+        }
+      }
+    },
+    "writer": {
+      "__typename": "AgentDefinition",
+      "id": "writer",
+      "name": "writer",
+      "role": null,
+      "description": "writer agent",
+      "instructions": "writer instructions, revision 2.\n",
+      "category": null,
+      "avatarUrl": "/rest/files/images/pps-e2e-personal.png",
+      "userAvatarUrl": "/rest/files/images/pps-e2e-personal.png",
+      "toolNames": [
+        "read_file",
+        "tool_r2",
+        "generate_image"
+      ],
+      "inputProcessorNames": [],
+      "llmResponseProcessorNames": [],
+      "toolExecutionResultProcessorNames": [],
+      "toolInvocationPreprocessorNames": [],
+      "lifecycleProcessorNames": [],
+      "skillNames": [
+        "design",
+        "review"
+      ],
+      "skillScope": "CONFIGURED",
+      "extensionIds": [],
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "internal": false,
+      "semanticMemoryPath": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/package-personal-settings-e2e-NYH4RW/server-data/memory/semantic/writer",
+      "personalSettings": [
+        "TOOLS",
+        "SKILLS",
+        "AVATAR",
+        "DEFAULT_LAUNCH_CONFIG"
+      ],
+      "personalSettingsBase": "PACKAGE",
+      "defaultLaunchConfig": {
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "runtimeKind": "codex_app_server",
+        "llmConfig": null
+      },
+      "loadIssue": null
+    }
+  },
+  "api03": {
+    "settings": {
+      "agent:writer": {
+        "toolsAdded": [
+          "generate_image",
+          "mcp_local"
+        ],
+        "toolsRemoved": [
+          "write_file"
+        ],
+        "skillsAdded": [
+          "review"
+        ],
+        "avatarUrl": "/rest/files/images/pps-e2e-personal.png",
+        "defaultLaunchConfig": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": null
+        }
+      },
+      "agent_team:crew": {
+        "avatarUrl": "/rest/files/images/pps-e2e-personal.png",
+        "defaultLaunchConfig": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": null
+        }
+      },
+      "agent:reviewer": {
+        "toolsAdded": [
+          "search_web"
+        ],
+        "toolsRemoved": [
+          "read_file"
+        ],
+        "avatarUrl": "/rest/files/images/file-edit.png",
+        "defaultLaunchConfig": {
+          "runtimeKind": "claude_agent_sdk",
+          "llmModelIdentifier": "claude-fake-sonnet",
+          "llmConfig": null
+        }
+      }
+    },
+    "backup": "20261226T144445Z",
+    "backupFiles": [
+      "agents/reviewer/agent-config.json",
+      "agents/reviewer/agent.md",
+      "agents/writer/agent-config.json"
+    ]
+  },
+  "api06": {
+    "before": [
+      "20261226T144445Z",
+      "20261226T152145Z"
+    ],
+    "after": [
+      "20261226T152145Z",
+      "20261226T152245Z",
+      "20261226T152345Z",
+      "20261226T152445Z",
+      "20261226T152545Z"
+    ]
+  },
+  "api05": {
+    "refused": "GitHub repository not found, or it is private: https://github.com/pps-e2e/agents. This node's key vault is unavailable, so its GitHub token can't be used.",
+    "notification": {
+      "kind": "AGENT_PACKAGE",
+      "sourceId": "github:pps-e2e/agents",
+      "name": "pps-e2e/agents",
+      "repositoryUrl": "https://github.com/pps-e2e/agents",
+      "defaultBranch": "main",
+      "installedRevision": "0000000000000000000000000000000000000008",
+      "latestRevision": "0000000000000000000000000000000000000009",
+      "foundAt": "2026-12-26T16:02:46.021Z",
+      "read": false,
+      "state": "WAITING",
+      "handledRevision": null,
+      "handledAt": null,
+      "outcome": "AUTO_FAILED",
+      "outcomeReason": "GitHub repository not found, or it is private: https://github.com/pps-e2e/agents. This node's key vault is unavailable, so its GitHub token can't be used.",
+      "outcomeAt": "2026-12-26T16:02:46.041Z"
+    }
+  },
+  "api08": {
+    "kept": [
+      "personal-settings.json.unreadable-20261226T160246Z"
+    ]
+  },
+  "api09": {
+    "saved": {
+      "__typename": "AgentTeamDefinition",
+      "id": "crew",
+      "name": "crew",
+      "description": "crew team",
+      "instructions": "Coordinate, revision 8.\n",
+      "category": null,
+      "avatarUrl": null,
+      "userAvatarUrl": null,
+      "coordinatorMemberName": "writer",
+      "revision": "d94ea0e72b2609006e34d83ce11e006f1f77c44e632d751b8c60baecf14c6869",
+      "handoffs": [],
+      "toolNames": [
+        "generate_image",
+        "search_web"
+      ],
+      "ownershipScope": "SHARED",
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "personalSettings": [
+        "TOOLS",
+        "DEFAULT_LAUNCH_CONFIG"
+      ],
+      "personalSettingsBase": "PACKAGE",
+      "defaultLaunchConfig": {
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "runtimeKind": "codex_app_server",
+        "llmConfig": null
+      },
+      "nodes": [
+        {
+          "__typename": "TeamMember",
+          "memberName": "writer",
+          "ref": "writer",
+          "refScope": "SHARED"
+        },
+        {
+          "__typename": "TeamMember",
+          "memberName": "reviewer",
+          "ref": "reviewer",
+          "refScope": "SHARED"
+        }
+      ]
+    },
+    "updated": {
+      "__typename": "AgentTeamDefinition",
+      "id": "crew",
+      "name": "crew",
+      "description": "crew team",
+      "instructions": "Coordinate, revision 10.\n",
+      "category": null,
+      "avatarUrl": null,
+      "userAvatarUrl": null,
+      "coordinatorMemberName": "writer",
+      "revision": "87316fbf88a1652d67af673917b04216e3b2351107c5ee74f14b0485202bcb38",
+      "handoffs": [],
+      "toolNames": [
+        "team_r10",
+        "generate_image",
+        "search_web",
+        "hand_written"
+      ],
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "personalSettings": [
+        "TOOLS",
+        "DEFAULT_LAUNCH_CONFIG"
+      ],
+      "personalSettingsBase": "PACKAGE",
+      "defaultLaunchConfig": {
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "runtimeKind": "codex_app_server",
+        "llmConfig": null
+      },
+      "nodes": [
+        {
+          "__typename": "TeamMember",
+          "memberName": "writer",
+          "ref": "writer",
+          "refScope": "SHARED"
+        },
+        {
+          "__typename": "TeamMember",
+          "memberName": "reviewer",
+          "ref": "reviewer",
+          "refScope": "SHARED"
+        }
+      ],
+      "loadIssues": []
+    },
+    "reset": {
+      "__typename": "AgentTeamDefinition",
+      "id": "crew",
+      "name": "crew",
+      "description": "crew team",
+      "instructions": "Coordinate, revision 10.\n",
+      "category": null,
+      "avatarUrl": null,
+      "userAvatarUrl": null,
+      "coordinatorMemberName": "writer",
+      "revision": "87316fbf88a1652d67af673917b04216e3b2351107c5ee74f14b0485202bcb38",
+      "handoffs": [],
+      "toolNames": [
+        "team_r10"
+      ],
+      "ownershipScope": "SHARED",
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "personalSettings": [
+        "DEFAULT_LAUNCH_CONFIG"
+      ],
+      "personalSettingsBase": "PACKAGE",
+      "defaultLaunchConfig": {
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "runtimeKind": "codex_app_server",
+        "llmConfig": null
+      },
+      "nodes": [
+        {
+          "__typename": "TeamMember",
+          "memberName": "writer",
+          "ref": "writer",
+          "refScope": "SHARED"
+        },
+        {
+          "__typename": "TeamMember",
+          "memberName": "reviewer",
+          "ref": "reviewer",
+          "refScope": "SHARED"
+        }
+      ]
+    },
+    "backup": "20261226T160246Z",
+    "settings": {
+      "agent:writer": {
+        "toolsAdded": [
+          "after_restart"
+        ]
+      },
+      "agent_team:crew": {
+        "defaultLaunchConfig": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": null
+        }
+      },
+      "agent:reviewer": {
+        "toolsAdded": [
+          "not_captured"
+        ]
+      }
+    }
+  },
+  "requests": [
+    {
+      "url": "https://api.github.com/repos/pps-e2e/agents",
+      "method": "GET",
+      "phase": "import",
+      "answered": "repository"
+    },
+    {
+      "url": "https://api.github.com/repos/pps-e2e/agents/branches/main",
+      "method": "GET",
+      "phase": "import",
+      "answered": "branch 1"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000001",
+      "method": "GET",
+      "phase": "import",
+      "answered": "archive 1"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click",
+      "answered": "head 2"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000001",
+      "method": "GET",
+      "phase": "update-click",
+      "answered": "archive 1"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000002",
+      "method": "GET",
+      "phase": "update-click",
+      "answered": "archive 2"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-with-file-edits",
+      "answered": "head 3"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000002",
+      "method": "GET",
+      "phase": "update-click-with-file-edits",
+      "answered": "archive 2"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000003",
+      "method": "GET",
+      "phase": "update-click-with-file-edits",
+      "answered": "archive 3"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "automatic-pass",
+      "answered": "head 4"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "automatic-pass",
+      "answered": "head 4"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000003",
+      "method": "GET",
+      "phase": "automatic-pass",
+      "answered": "archive 3"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000004",
+      "method": "GET",
+      "phase": "automatic-pass",
+      "answered": "archive 4"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-5",
+      "answered": "head 5"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000004",
+      "method": "GET",
+      "phase": "update-click-5",
+      "answered": "archive 4"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000005",
+      "method": "GET",
+      "phase": "update-click-5",
+      "answered": "archive 5"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-6",
+      "answered": "head 6"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000005",
+      "method": "GET",
+      "phase": "update-click-6",
+      "answered": "archive 5"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000006",
+      "method": "GET",
+      "phase": "update-click-6",
+      "answered": "archive 6"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-7",
+      "answered": "head 7"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000006",
+      "method": "GET",
+      "phase": "update-click-7",
+      "answered": "archive 6"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000007",
+      "method": "GET",
+      "phase": "update-click-7",
+      "answered": "archive 7"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-8",
+      "answered": "head 8"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000007",
+      "method": "GET",
+      "phase": "update-click-8",
+      "answered": "archive 7"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000008",
+      "method": "GET",
+      "phase": "update-click-8",
+      "answered": "archive 8"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-installed-unavailable",
+      "answered": "head 9"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000008",
+      "method": "GET",
+      "phase": "update-click-installed-unavailable",
+      "answered": "404 8"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "automatic-installed-unavailable",
+      "answered": "head 9"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "automatic-installed-unavailable",
+      "answered": "head 9"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000008",
+      "method": "GET",
+      "phase": "automatic-installed-unavailable",
+      "answered": "404 8"
+    },
+    {
+      "url": "https://github.com/pps-e2e/agents.git/git-upload-pack",
+      "method": "POST",
+      "phase": "update-click-team-tools",
+      "answered": "head 10"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/0000000000000000000000000000000000000008",
+      "method": "GET",
+      "phase": "update-click-team-tools",
+      "answered": "archive 8"
+    },
+    {
+      "url": "https://codeload.github.com/pps-e2e/agents/tar.gz/000000000000000000000000000000000000000a",
+      "method": "GET",
+      "phase": "update-click-team-tools",
+      "answered": "archive 10"
+    }
+  ]
+}

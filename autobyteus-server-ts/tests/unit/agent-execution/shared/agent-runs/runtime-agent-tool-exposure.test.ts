@@ -65,6 +65,34 @@ describe("runtime-agent-tool-exposure", () => {
     );
   });
 
+  // autobyteus-965: a Team member also gets the tools set on its Team, read when tools are resolved.
+  it("adds the Team's tools to the member's own, each once, own first, with what they switch on", async () => {
+    let teamTools = ["open_tab", " cmr_echo ", "read_file"];
+    const member = testMemberExecutionContext({ teamToolNames: async () => teamTools });
+    const ownToolNames = ["read_file", "generate_image"];
+
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, member);
+    expect(exposure.requestedToolNames).toEqual([
+      "read_file", "generate_image", "open_tab", "cmr_echo",
+      "get_handoff_rules", "send_message_to", "delegate_task", "search_memory",
+    ]);
+    expect(exposure.enabledBrowserToolNames).toEqual(["open_tab"]);
+    expect(exposure.enabledMediaToolNames).toEqual(["generate_image"]);
+    expect(ownToolNames).toEqual(["read_file", "generate_image"]);
+
+    teamTools = [];
+    expect((await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, member)).requestedToolNames)
+      .toEqual(["read_file", "generate_image", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
+  });
+
+  it("gives a member of no Team, and a run with no member context, only its own tools", async () => {
+    const taskAgent = testMemberExecutionContext({ teamToolNames: null });
+    expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] }, taskAgent)).requestedToolNames)
+      .toEqual(["read_file", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
+    expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] })).requestedToolNames)
+      .toEqual(["read_file", "search_memory"]);
+  });
+
   it("does not expose removed legacy task tools, including submit/review task results, as task delegation tools", () => {
     const exposure = buildRuntimeAgentToolExposure([
       "create_tasks",
@@ -97,14 +125,14 @@ describe("runtime-agent-tool-exposure", () => {
     expect(exposure.publishArtifactsEnabled).toBe(true);
   });
 
-  it("adds no Task tool to an agent without a member context (no delegate_task either)", () => {
-    const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, null);
+  it("adds no Task tool to an agent without a member context (no delegate_task either)", async () => {
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, null);
     expect(exposure.requestedToolNames).toEqual(["run_bash", "search_memory"]);
     expect(exposure.enabledProjectTaskToolNames).toEqual([]);
   });
 
-  it("resolves a missing agent definition to an exposure with only the platform-given tools", () => {
-    expect(resolveRuntimeAgentToolExposure(null)).toEqual({
+  it("resolves a missing agent definition to an exposure with only the platform-given tools", async () => {
+    expect(await resolveRuntimeAgentToolExposure(null)).toEqual({
       requestedToolNames: ["search_memory"],
       extensionIds: [],
       enabledBrowserToolNames: [],
@@ -120,8 +148,8 @@ describe("runtime-agent-tool-exposure", () => {
     });
   });
 
-  it("deduplicates configured names and automatically adds the four Team runtime tools", () => {
-    const exposure = resolveRuntimeAgentToolExposure(
+  it("deduplicates configured names and automatically adds the four Team runtime tools", async () => {
+    const exposure = await resolveRuntimeAgentToolExposure(
       { toolNames: [" run_bash ", "run_bash", "send_message_to"] },
       memberExecutionContext,
     );
@@ -145,10 +173,10 @@ describe("runtime-agent-tool-exposure", () => {
     expect(exposure.getHandoffRulesEnabled).toBe(true);
   });
 
-  it("gives a member that belongs to no Team send_message_to, delegate_task, no task tool and not get_handoff_rules", () => {
+  it("gives a member that belongs to no Team send_message_to, delegate_task, no task tool and not get_handoff_rules", async () => {
     const host = new MemberExecutionContext({ ...memberExecutionContext, teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false });
     expect(automaticCollaborationToolNames(host)).toEqual(["send_message_to", "delegate_task"]);
-    const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["delegate_task", "run_bash"] }, host);
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["delegate_task", "run_bash"] }, host);
     expect(exposure.requestedToolNames).toEqual(["delegate_task", "run_bash", "send_message_to", "search_memory"]);
     expect(exposure.enabledProjectTaskToolNames).toEqual([]);
     expect(exposure.getHandoffRulesEnabled).toBe(false);
@@ -157,39 +185,39 @@ describe("runtime-agent-tool-exposure", () => {
   });
 
   describe("ticked extensions", () => {
-    it("carries the definition's ids once each, in the order ticked, and adds no tool name", () => {
-      const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"], extensionIds: ["b", "a", "b"] }, null);
+    it("carries the definition's ids once each, in the order ticked, and adds no tool name", async () => {
+      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"], extensionIds: ["b", "a", "b"] }, null);
       expect(exposure.extensionIds).toEqual(["b", "a"]);
       expect(exposure.requestedToolNames).toEqual(["run_bash", "search_memory"]);
     });
 
-    it("counts another set or another order as another exposure: the order decides who gets a shared name", () => {
+    it("counts another set or another order as another exposure: the order decides who gets a shared name", async () => {
       const of = (extensionIds: string[]) => resolveRuntimeAgentToolExposure({ toolNames: [], extensionIds }, null);
-      expect(isSameRuntimeAgentToolExposure(of(["a", "b"]), of(["a", "b"]))).toBe(true);
-      expect(isSameRuntimeAgentToolExposure(of(["a", "b"]), of(["b", "a"]))).toBe(false);
-      expect(isSameRuntimeAgentToolExposure(of(["a"]), of([]))).toBe(false);
+      expect(isSameRuntimeAgentToolExposure(await of(["a", "b"]), await of(["a", "b"]))).toBe(true);
+      expect(isSameRuntimeAgentToolExposure(await of(["a", "b"]), await of(["b", "a"]))).toBe(false);
+      expect(isSameRuntimeAgentToolExposure(await of(["a"]), await of([]))).toBe(false);
     });
   });
 
   describe("platform-given search_memory (autobyteus-496 AC-001)", () => {
-    it("gives search_memory to a definition that does not list it", () => {
-      const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, null);
+    it("gives search_memory to a definition that does not list it", async () => {
+      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, null);
       expect(exposure.requestedToolNames).toEqual(["run_bash", "search_memory"]);
       expect(toRuntimeAgentToolNameSet(exposure).has("search_memory")).toBe(true);
     });
 
-    it("gives it exactly once to a definition that lists it, in the configured position", () => {
-      const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["search_memory", " search_memory ", "run_bash"] }, null);
+    it("gives it exactly once to a definition that lists it, in the configured position", async () => {
+      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["search_memory", " search_memory ", "run_bash"] }, null);
       expect(exposure.requestedToolNames).toEqual(["search_memory", "run_bash"]);
     });
 
-    it("gives it to a definition with no tools and to a missing definition", () => {
-      expect(resolveRuntimeAgentToolExposure({ toolNames: [] }, null).requestedToolNames).toEqual(["search_memory"]);
-      expect(resolveRuntimeAgentToolExposure(null).requestedToolNames).toEqual(["search_memory"]);
+    it("gives it to a definition with no tools and to a missing definition", async () => {
+      expect((await resolveRuntimeAgentToolExposure({ toolNames: [] }, null)).requestedToolNames).toEqual(["search_memory"]);
+      expect((await resolveRuntimeAgentToolExposure(null)).requestedToolNames).toEqual(["search_memory"]);
     });
 
-    it("keeps a member's automatic collaboration tools and adds search_memory after them", () => {
-      const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, memberExecutionContext);
+    it("keeps a member's automatic collaboration tools and adds search_memory after them", async () => {
+      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, memberExecutionContext);
       expect(exposure.requestedToolNames).toEqual([
         "run_bash",
         "get_handoff_rules",

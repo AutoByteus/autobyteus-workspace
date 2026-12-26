@@ -347,7 +347,7 @@ fallback model-authored tool syntax.
 The semantic foundation is composed once and projected without provider-local
 rewording:
 
-| Runtime | Instruction boundary | Skills | Team tools |
+| Runtime | Instruction boundary | Skills | Collaboration tools |
 | --- | --- | --- | --- |
 | Native AutoByteus | `composeNativeAutoByteusPrompt` -> `AgentConfig.systemPrompt`, then the closed core terminal Skills append | Native metadata/path catalog | Server-owned local native schemas |
 | Codex App Server | `composeSharedCarpenterPrompt` -> thread `baseInstructions` | Provider discovery plus configured workspace materialization when needed | Session-scoped `autobyteus_agent_tools` MCP |

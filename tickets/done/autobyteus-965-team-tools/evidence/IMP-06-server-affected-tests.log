@@ -1,0 +1,87 @@
+IMP-06 — excerpt
+Command: pnpm -C autobyteus-server-ts exec vitest run <the 71 files below> --no-watch
+Code under test: commit fe7d8846ac (run on the same source before it was committed)
+Environment: macOS 26 (Darwin 25.6.0)
+Date: 2026-12-26
+
+ Test Files  65 passed | 6 skipped (71)
+      Tests  921 passed | 80 skipped (1001)
+   Start at  15:02:23
+   Duration  230.69s (transform 9.66s, setup 3.04s, import 54.19s, tests 167.02s, environment 4ms)
+exit 0
+
+Skipped by their live gates (6): codex-agent-tools-empty-list, codex-standalone-send-message-global-routing, grok-build-real-versions,
+search-memory-default-tool-live (run in IMP-11), claude-session-manager, codex-thread-bootstrapper.
+
+Files:
+tests/e2e/mcp/mcp-gateway-token.e2e.test.ts
+tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts
+tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts
+tests/e2e/runtime/codex-runtime/codex-standalone-send-message-global-routing.e2e.test.ts
+tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts
+tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts
+tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts
+tests/integration/agent-collaboration/team-member-reopen-failure.integration.test.ts
+tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts
+tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts
+tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts
+tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts
+tests/integration/application-backend/brief-package-team-prompt.integration.test.ts
+tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
+tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts
+tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts
+tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts
+tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts
+tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts
+tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts
+tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts
+tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts
+tests/unit/agent-execution/backends/claude/agent-tools-mcp/claude-agent-tools-mcp-materializer.test.ts
+tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts
+tests/unit/agent-execution/backends/claude/session/build-claude-session-mcp-servers.test.ts
+tests/unit/agent-execution/backends/claude/session/claude-session-integration-environment.test.ts
+tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+tests/unit/agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-materializer.test.ts
+tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts
+tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts
+tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts
+tests/unit/agent-execution/backends/codex/thread/codex-thread.test.ts
+tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts
+tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts
+tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts
+tests/unit/agent-execution/events/token-usage/token-usage-event-enrichment-transformer.test.ts
+tests/unit/agent-execution/prompt/collaboration/collaboration-prompt-sections.test.ts
+tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts
+tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts
+tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts
+tests/unit/agent-packages/package-edit-capture.test.ts
+tests/unit/agent-team-definition/agent-team-definition-config.test.ts
+tests/unit/agent-team-definition/agent-team-definition-service.test.ts
+tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts
+tests/unit/agent-team-execution/teams/member-team-context-builder.test.ts
+tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts
+tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts
+tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts
+tests/unit/agent-tools/project-tasks/get-project-task-tool.test.ts
+tests/unit/agent-tools/project-tasks/project-task-tools.test.ts
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts
+tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts
+tests/unit/application-platform/application-runtime-definition-validator.test.ts
+tests/unit/collaboration-definition-admission/definition-authoring.test.ts
+tests/unit/model-routing/model-router-tools.test.ts
+tests/unit/personal-settings/personal-setting-record.test.ts
+tests/unit/personal-settings/personal-settings-service.test.ts
+tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+tests/unit/standalone-agent-run-root/agent-runs/standalone-host-member-context-tools.test.ts

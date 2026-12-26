@@ -1,0 +1,12 @@
+# REPO-01..02 server unit and integration files of the picked test groups
+# commit: 556c2ff1e1 (code fe7d8846ac), fresh clone, after prepare:shared and test:integration:prepare
+# command (autobyteus-server-ts, env -i, temp HOME): pnpm exec vitest run $(server unit files of the picked groups: 642) $(integration files: 82)
+# result lines from the run:
+ Test Files  707 passed | 17 skipped (724)
+      Tests  6372 passed | 60 skipped (6432)
+   Start at  16:59:59
+   Duration  609.12s (transform 24.70s, setup 40.86s, import 316.48s, tests 179.42s, environment 41ms)
+exit 0
+
+# lines that report a failure (expected: none)
+0

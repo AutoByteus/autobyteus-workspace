@@ -1,0 +1,10 @@
+# PRB-01 (temporary probe, built server of 556c2ff1e1, scripted AGY): does an application-started run follow a change of its agent's OWN tools? Also the instrumented-server lines of APP-03's first diagnosis (temporary console.log in the clone's dist, restored afterwards): the signal fires, the pass runs, it tracks 0 runs for an application-started Team run.
+PRB-01 {"agentToolsSaved":["search_with_key","update_task"],"liveRunListsHaveNewTool":[false,false,false],"liveRunNotices":0,"nextApplicationRunHasNewTool":true}
+     ✓ APP-01: a member of a run the application starts has its own tools and its Team's, and runs the Team's MCP tool  1542ms
+     ✓ PRB-01: an application-started run and a change of its agent's own tools  10474ms
+--- instrumented server (diagnostic run of the save of the application's own Team while its application-started run is live)
+DIAG965 pass requested runs=0 closed=false
+DIAG965 pass requested runs=0 closed=false
+DIAG965 pass requested runs=0 closed=false
+DIAG965 saved owned=true signal=true listeners=4 personal=false
+DIAG965 pass requested runs=0 closed=false
