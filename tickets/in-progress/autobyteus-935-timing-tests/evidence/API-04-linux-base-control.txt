@@ -1,0 +1,71 @@
+# check: API-04
+# command: probes/api-series.sh on a clone at ae4dba9: base full 15, then base jitter seeds 1 2 3 4 5 6 7 8 9 10 101 102 103 104 105 106 107 108 109 110
+# commit: ext 7665027a22 (base ae4dba9)
+# environment: Lima VM (vz) on this Mac: Ubuntu 24.04.5 arm64, kernel 6.8.0-155, 4 CPU, 8 GiB, no mounts; Node v22.24.0 from nodejs.org (SHASUMS256 checked); fresh clone (base ae4dba9)
+# date: 2026-12-26 12:18, recorded by api_e2e_engineer
+
+series base: clone ae4dba9, node v22.24.0, Linux aarch64, started 2026-12-26 11:57:20, load 1.04
+base run 1: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 18 s | left behind 0 | load 1.15
+base run 2: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 26 s | left behind 0 | load 2.54
+base run 3: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 20 s | left behind 0 | load 2.57
+base run 4: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 22 s | left behind 0 | load 2.76
+base run 5: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 22 s | left behind 0 | load 2.91
+base run 6: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 20 s | left behind 0 | load 2.61
+base run 7: exit 1 | tests 261 pass 259 fail 2 cancelled 0 skipped 0 | 28 s | left behind 0 | load 2.32
+    not ok 187 - a disk macOS refuses is said at the form, and nothing is kept
+    not ok 203 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+    error: 'A folder is being shared.'
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+base run 8: exit 1 | tests 261 pass 260 fail 1 cancelled 0 skipped 0 | 27 s | left behind 0 | load 2.19
+    not ok 205 - turned off while an unmount that fails is still going on, a connection is not taken up again
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+base run 9: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 25 s | left behind 0 | load 2.63
+base run 10: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 17 s | left behind 0 | load 2.16
+base run 11: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 15 s | left behind 0 | load 2.11
+base run 12: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 15 s | left behind 0 | load 1.58
+base run 13: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 24 s | left behind 0 | load 1.93
+base run 14: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 22 s | left behind 0 | load 1.79
+base run 15: exit 0 | tests 261 pass 261 fail 0 cancelled 0 skipped 0 | 20 s | left behind 0 | load 1.77
+series base: ended 2026-12-26 12:03:11, load 1.77
+series base-jitter: clone ae4dba9, node v22.24.0, Linux aarch64, started 2026-12-26 12:03:11, load 1.77
+base-jitter seed 1: exit 1 | tests 261 pass 260 fail 1 cancelled 0 skipped 0 | 114 s | left behind 0 | load 1.36
+    not ok 187 - a disk macOS refuses is said at the form, and nothing is kept
+    error: 'A folder is being shared.'
+base-jitter seed 2: exit 1 | tests 261 pass 258 fail 3 cancelled 0 skipped 0 | 106 s | left behind 0 | load 0.49
+    not ok 167 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    not ok 199 - a refused folder is unmounted before its stream ends; an allowed one after
+    not ok 202 - after "Don’t Allow", Turn off and on keep the connection; a later start removes a folder that was left
+    error: |-
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+base-jitter seed 3: exit 1 | tests 261 pass 259 fail 2 cancelled 0 skipped 0 | 111 s | left behind 0 | load 0.46
+    not ok 167 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    not ok 198 - a folder macOS keeps umount from is taken away by the disk service, before the stream ends
+    error: |-
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+base-jitter seed 4: exit 1 | tests 261 pass 257 fail 4 cancelled 0 skipped 0 | 109 s | left behind 0 | load 0.61
+    not ok 167 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    not ok 176 - a stop during start leaves no program running; without the node's socket the start says so
+    not ok 199 - a refused folder is unmounted before its stream ends; an allowed one after
+    not ok 204 - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+    error: 'a VPN that connects while the page is open appears'
+    error: |-
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+    error: 'Laptop seeing Office Mac as connected did not happen'
+base-jitter seed 5: exit 1 | tests 261 pass 259 fail 2 cancelled 0 skipped 0 | 112 s | left behind 0 | load 0.61
+    not ok 167 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    not ok 187 - a disk macOS refuses is said at the form, and nothing is kept
+    error: |-
+    error: 'A folder is being shared.'
+base-jitter seed 6: exit 1 | tests 261 pass 259 fail 2 cancelled 0 skipped 0 | 109 s | left behind 0 | load 0.77
+    not ok 176 - a stop during start leaves no program running; without the node's socket the start says so
+    not ok 204 - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+    error: |-
+    error: 'Laptop seeing Office Mac as connected did not happen'
+base-jitter seed 7: exit 1 | tests 261 pass 260 fail 1 cancelled 0 skipped 0 | 117 s | left behind 0 | load 0.41
+    not ok 199 - a refused folder is unmounted before its stream ends; an allowed one after
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+base-jitter seed 8: exit 1 | tests 261 pass 260 fail 1 cancelled 0 skipped 0 | 114 s | left behind 0 | load 0.65
+    not ok 167 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    error: |-
+series base-jitter: stopped after 8 seeds on purpose (the plan had 20): 8 of 8 failed, enough to show the failures this VM and probe give

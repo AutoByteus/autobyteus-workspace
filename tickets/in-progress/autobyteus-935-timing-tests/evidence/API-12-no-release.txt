@@ -1,0 +1,18 @@
+# check: API-12
+# command: gh release list -R AutoByteus/<repo> -L 4 ; git ls-remote origin 'refs/heads/codex/autobyteus-935*' and refs/heads/main
+# commit: ext 7665027a22, ts 6a26edb60b (local only)
+# environment: macOS, gh, read-only
+# date: 2026-12-26 11:12, recorded by api_e2e_engineer
+
+== AutoByteus/autobyteus-extensions
+private-network-autobyteus 1.1.1	Latest	private-network-autobyteus-v1.1.1	2026-12-26T05:18:44Z
+desktop-control 2.0.0		desktop-control-v2.0.0	2026-12-26T02:22:14Z
+desktop-control 1.0.0		desktop-control-v1.0.0	2026-12-25T06:14:35Z
+private-network-autobyteus 1.0.0		private-network-autobyteus-v1.0.0	2026-12-25T01:08:41Z
+== AutoByteus/autobyteus-tailscale
+AutoByteus VPN 0.2.0		vpn-v0.2.0	2026-12-26T03:36:21Z
+AutoByteus VPN 0.1.0		vpn-v0.1.0	2026-12-25T00:45:47Z
+AutoByteus Tailscale 0.2.0	Latest	v0.2.0	2026-12-06T19:41:37Z
+AutoByteus Network 0.1.0		v0.1.0	2026-12-01T20:55:16Z
+== autobyteus-935-timing-tests: remote branches of this ticket: 0; remote main ae4dba9a29
+== autobyteus-935-tailscale: remote branches of this ticket: 0; remote main 00d00b5272
