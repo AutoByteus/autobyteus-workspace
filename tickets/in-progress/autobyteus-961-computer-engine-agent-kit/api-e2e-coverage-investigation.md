@@ -5,11 +5,11 @@ autobyteus-extensions worktree.
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (Approved, SR-006; DEC-009 added by SR-008)
+- Requirements Doc: `requirements-doc.md` (Approved, SR-006; DEC-009 by SR-008, replaced by DEC-010 in SR-009)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-006, SR-007, SR-008)
+- Solution Revision Record: `solution-revision-record.md` (SR-006 to SR-009)
 - Design Spec: `design-spec.md` (SR-007)
-- Supplemental Task Artifacts: `contract-prototype/`, `follow-ups.md`, `linux-check-request.md`
+- Supplemental Task Artifacts: `contract-prototype/`, `follow-ups.md`, `linux-check-request.md`, `release-request.md`
 - Design Review Report: `design-review-report.md` (Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-003)
 - Implementation Handoff: `implementation-handoff.md`
@@ -19,10 +19,10 @@ autobyteus-extensions worktree.
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: N/A
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: Code Reviewer's Pass, 2026-12-26; then the Solution Designer's instruction to merge E's `origin/main`
-  before live checks, and his evidence decision DEC-009
+  before live checks, his evidence decision DEC-009, and DEC-010, which replaces it
 - Prior Investigation Reviewed: none
 - Latest Authoritative Investigation: this file
 
@@ -122,7 +122,7 @@ Trees under validation:
 - References: `design-spec.md`, data contract and persisted data; `implementation-handoff.md`, Persisted Data check
 - Representative existing data: a computer that stays, with a file, a login and a shared folder, made by the released
   app `v1.5.20` with the released engine 1.0.0
-- Evidence planned: UPG-01 to UPG-05 on a Mac; LNX-01 on Linux (update of the engine only, DEC-009)
+- Evidence planned: UPG-01 to UPG-05 on a Mac. Linux is not tested in this ticket (DEC-010)
 - Migration-specific scenarios: N/A
 - Upstream ambiguity: none
 
@@ -196,6 +196,7 @@ Union, after reading the Test Impact Plan:
 | REU-06 | UC-009; AC-011 | No user sequence | Web card, journal | Reused | IMP-12, IMP-03 | Same |
 | REU-07 | UC-002, UC-003; AC-003, AC-005 | No user sequence | Computers on a running engine, incl. computers with AutoByteus | Reused | IMP-19, 21, 22, 23 | Ran on `fa44233`; none starts, stops or updates the engine in its own steps, and the merged change runs only when an engine command is cancelled or timed out |
 | REU-08 | UC-001; REQ-006 | No user sequence | Skill commands in a real computer | Reused | IMP-16 | Skill file unchanged |
+| REU-09 | UC-005; AC-008 | UC-005, as written | Engine 1.0.0 on the new node: routes behind Settings and Computers | Reused | IMP-20 `UPD-01` | Server source changed by one type-only edit since; added at the end of the round |
 | EXT-01 | REQ-002, release proof | No user sequence | E fresh clone of `1d26e8f`, Node 22.24.0 | Existing Test | `npm test`; `node scripts/pack.mjs computer-engine --expect-version 2.0.0` | - |
 | DC-01 | SR-007 | Passed | Real Desktop Control server part, real gateway and native adapter; scripted session program | Temporary Probe | Call each of its tools; compare what the model reads with the gateway's answer | The extension cannot be installed on a Mac (`linux-x64` only) |
 | ENG-01 | UC-007, UC-008 | No user sequence | Real engine, merged package | Existing Test | `computer-engine-live` CEL-01..13, QR-001 | - |
@@ -213,7 +214,7 @@ Union, after reading the Test Impact Plan:
 | LIVE-02 | Same | UC-001, as written | Codex runtime | Temporary Probe | The same task | Same |
 | LIVE-03 | UC-002; AC-003, AC-004 | UC-002, as written | Each tool and refusal on both runtimes | Temporary Probe | Create temporary, named, with a shared folder; run, list, stop, destroy; refusals; compare with UPG-01's answers | Same |
 | DESK-01 | UC-003; AC-005 | UC-003, as written | Computer Desk, live | Journey | Its agent creates and uses a temporary computer shown in the page; asked for a named one and for a computer of the user's | Sample application |
-| LNX-01 | UC-007, UC-002; AC-007 on Linux | UC-007, as written | Linux x86_64 node with KVM | Arranged (DEC-009) | `linux-check-request.md`; the node reports to me | No such machine here |
+| LNX-01 | UC-007, UC-002; AC-007 on Linux | UC-007, as written | Linux x86_64 node with KVM | Not run (DEC-010) | The Linux side checks the released beta (`linux-check-request.md`) | No such machine here |
 
 - Test progress log needed: Yes
 
@@ -260,8 +261,8 @@ None.
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
-| AC-007 on Linux, here | No x86_64 machine with KVM; the Windows test PC is off the network | Kept computers or tools fail on Linux | No | DEC-009: an arranged Linux node (LNX-01) |
-| The step from the released app, on Linux | DEC-009 accepts it without a Linux run | Low: the same records and machine as on a Mac | No | None |
+| AC-007 on Linux | No x86_64 machine with KVM; the Windows test PC is off the network | Kept computers or tools fail on Linux | No | DEC-010: the Linux side checks the released beta |
+| The step from the released app, on Linux | DEC-010 moves every Linux check after the release | Low: the same records and machine as on a Mac | No | Same |
 | A real Claude turn | The vault's Anthropic key is used up until 2027-01-01 | Low: the tools reach Claude over the same MCP route as Codex | No | None |
 | Antigravity, ACP, Grok, DeepSeek live with the engine's tools | AC-003 asks one native and one external runtime | Low: same MCP route | No | None |
 | AC-013 release notes | Delivery writes them | - | No | Delivery |
@@ -276,4 +277,4 @@ None.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: No (none planned)
 - Reroute Required Before Validation Execution: No
 - Recommended Owner If Reroute Required: N/A
-- Notes: DEC-009 decided the Linux proof; its result comes to me
+- Notes: DEC-009 arranged a Linux node; DEC-010 replaced it before anything ran there

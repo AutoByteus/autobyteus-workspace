@@ -3,12 +3,12 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: not yet created
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 1; Code Reviewer's Pass (CRR-001), then the Solution Designer's merge instruction and DEC-009
+- Round and trigger: 1; Code Reviewer's Pass (CRR-001), then the Solution Designer's merge instruction, DEC-009, and DEC-010, which replaces it
 - Prior round reviewed: none
 - Base merged since the prior round: N/A
-- Deviations from the investigation's plan, and why: (1) `ENG-03` not run: `UPG-03`/`UPG-04` ran the same update with the merged package on the released app's own data; (2) `APP-03` added during the run, and written into the plan after its first screenshot had been taken
+- Deviations from the investigation's plan, and why: (1) `ENG-03` not run: `UPG-03`/`UPG-04` ran the same update with the merged package on the released app's own data; (2) `APP-03` added during the run, and written into the plan after its first screenshot had been taken; (3) `REU-09` added at the end of the round, for the Shared folders route on engine 1.0.0; (4) `LNX-01` not run (DEC-010)
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-961-computer-engine-agent-kit/tickets/in-progress/autobyteus-961-computer-engine-agent-kit/evidence`
 
 ## Routing Classification
@@ -17,7 +17,7 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: to be set with the result
+- Proportional test-code review decision: `Not Applicable` (no durable test was added, changed or removed by API/E2E)
 
 ## Tested Builds And Environments
 
@@ -40,6 +40,7 @@
 | REU-06 | UC-009; AC-011 | Web card, journal | IMP-12, IMP-03 | - | Pass | handoff rows | - | Same |
 | REU-07 | UC-002, UC-003; AC-003, AC-005 | Computers on a running engine, computers with AutoByteus | IMP-19, 21, 22, 23 | - | Pass (`CMP-05` see Notes) | handoff rows | - | Ran on `fa44233`. Their own steps start, stop and update no engine, and the merged change runs only when an engine command is cancelled or timed out. `CMP-05` failed with the OpenAI model on one text: the relay refused with 403 and nothing reached a provider, but the OpenAI SDK keeps only `error.message`, so the code name is missing. This ticket changes neither the relay nor the model clients |
 | REU-08 | UC-001; REQ-006 | Skill commands in a real computer | IMP-16 | - | Pass | handoff rows | - | Skill file unchanged |
+| REU-09 | UC-005; AC-008 | Engine 1.0.0 on the new node: the routes behind Settings and the Computers tab | IMP-20 (`UPD-01`) | - | Pass | handoff rows | - | Since it ran, server source changed by one type-only edit; engine 1.0.0 is the released tag |
 | EXT-01 | REQ-002; release proof | E package and tests | Fresh clone; `npm test`; `node scripts/pack.mjs computer-engine --expect-version 2.0.0` | ENV-1 | Pass | `EXT-01-extensions-fresh-start.txt` | `# pass 265`, `# fail 0`; `computer-engine-2.0.0.tar.gz: OK` | The one skip is a Desktop Control case that needs `/usr/bin/python3` |
 | DC-01 | SR-007 | Real Desktop Control server part to the native model's reading | Probe: each tool's answer with a scripted session program, then through `withExtensionAgentTools` and the provider formatter | ENV-2 | Pass | `DC-01-desktop-control-native-answers.txt`, `DC-01-probe.test.ts.txt` | `click click_on_desktop 88 -> 13: {"done":true}`; `Tests  7 passed (7)` | No desktop and no model: the answers are the real handlers' |
 | ENG-01 | UC-007, UC-008 | Real engine, merged package | `computer-engine-live` | ENV-2 | Pass | `ENG-01-computer-engine-live.txt`, `ENG-01-CEL-10.json`, `ENG-01-CEL-11.json`, `ENG-01-CEL-13.json` | `Tests  14 passed (14)` | Includes the cases the merged command-runner change reaches |
@@ -55,22 +56,22 @@
 | LIVE-02 | UC-001, UC-002; AC-010, AC-003 | Codex runtime, real model, only the tick | The same two tasks as `LIVE-01` | ENV-4 | Pass | `LIVE-02-codex-transcript.txt`, `LIVE-02-codex-agent-screenshot.png` | `create_computer {"name": "Gallery"}` then `stop_computer`; `create_computer {}` then `destroy_computer` | Codex `gpt-6.1-terra` through a throwaway `CODEX_HOME` linked to the host login |
 | LIVE-03 | UC-002; AC-003, AC-004 | Every tool and refusal, native and Codex | Create (temporary, named, shared folder), run, list, stop, destroy; each refusal; compare with `UPG-01`'s answers and declarations | ENV-4 | Pass | `LIVE-03-native-answers.txt`, `LIVE-03-codex-answers.txt`, `LIVE-03-tool-declarations.txt` | `same fields in every answer; same codes`; `create_computer: 1 difference(s)` (`Studio's Computers tab` to `the Computers tab`); 0 for the others | Codex sent `argv` as JSON text and it was accepted. Computers with AutoByteus are not repeated here: `REU-07` (IMP-22) covers them |
 | DESK-01 | UC-003; AC-005 | Computer Desk, live | Import the sample, choose the model on its setup page; ask for a temporary computer, then a named one and one of the user's; Remove on the page | ENV-4 | Pass | `DESK-01-computer-desk.txt`, `DESK-01-page-temporary-computer-screen.png`, `DESK-01-page-removed-event.png` | `create_computer {}`; `"code":"COMPUTER_NOT_YOURS"` twice; `removed (removed_by_application)` | - |
-| APP-03 | UC-008; AC-008 | Settings computer list, new app | Show settings on the Computer Engine card; Delete `Atelier` from its menu and confirm | ENV-4 | Pass | `APP-03-settings-computer-list.png`, `APP-03-delete-confirm.png`, `APP-03-settings-after-delete.png` | Five computers before, `Atelier` gone after; `Its workspace folder stays on this computer.` | The list holds the computers agents made |
+| APP-03 | UC-008 | Settings computer list, new app, engine 2.0.0 | Show settings on the Computer Engine card; Delete `Atelier` from its menu and confirm | ENV-4 | Pass | `APP-03-settings-computer-list.png`, `APP-03-delete-confirm.png`, `APP-03-settings-after-delete.png` | Five computers before, `Atelier` gone after; `Its workspace folder stays on this computer.` | The list holds the computers agents made |
 | ENG-03 | UC-007; AC-007 | Engine update on a test node | - | - | Not Tested | - | - | Superseded, not run: see Deviations |
-| LNX-01 | UC-007, UC-002; AC-007 on Linux | Linux x86_64 with KVM | `linux-check-request.md` (UPD-01..03, `computer-engine-live`) on server `3b1ad430c5`, E `1d26e8f` | - | Not Tested | - | - | Arranged by DEC-009; waiting for the node's result |
+| LNX-01 | UC-007, UC-002; AC-007 on Linux | Linux x86_64 with KVM | - | - | Not Tested | - | - | DEC-010 (the user): the Linux side checks the released beta (`linux-check-request.md`). Nothing ran on Linux |
 
 ## Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | APP-01, LIVE-01 | Proven | - |
+| AC-001 | Yes | APP-01, LIVE-01 | Proven. After an untick the tools are gone on the next turn and a new conversation has neither tools nor skill; a running conversation gets the skill's removal notice one message later (O-2) | - |
 | AC-002 | Yes | APP-01, REU-01 | Proven | - |
 | AC-003 | Yes | LIVE-03, REU-04, REU-07 (with AutoByteus: IMP-22) | Proven | - |
 | AC-004 | No | REU-02, LIVE-03 (Codex) | Proven | - |
 | AC-005 | Yes | DESK-01 | Proven | - |
 | AC-006 | Yes | REU-03 | Proven | - |
-| AC-007 | Yes | Mac: UPG-01, UPG-03, UPG-04. Linux: LNX-01 | Not Proven (Linux half; Mac half proven) | DEC-009: an arranged Linux node runs the engine update and the tools. The step from the released app on Linux is accepted without a run |
-| AC-008 | Yes | UPG-03, APP-03 | Proven | - |
+| AC-007 | Yes | Mac: UPG-01, UPG-03, UPG-04. Linux: none | Proven on Mac. Linux part: Accepted Unverified Risk (DEC-010) | Untested on Linux x86_64: the engine update with a kept computer, and an agent's five tools. No such machine here, the Windows test PC was off the network, and DEC-009's node ran nothing before the user chose to check after the release |
+| AC-008 | Yes | UPG-03, REU-09 | Proven. The card, Computers tab, screen and login were used on engine 1.0.0. The list behind the card's `Show settings` was not opened on 1.0.0: its routes answered there (REU-09), and APP-03 used that screen on 2.0.0 | - |
 | AC-009 | Yes | UPG-02, REU-05 | Proven | - |
 | AC-010 | No | LIVE-01, LIVE-02 | Proven | - |
 | AC-011 | No | UPG-05, REU-06 | Proven | - |
@@ -84,32 +85,31 @@ journey, the live model runs and Computer Desk.
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 75% | 75% | UPG, APP, LIVE, DESK | The Linux half of AC-007, a critical criterion, is not proven | `LNX-01` |
+| Requirement and acceptance-criteria proof | 75% | 95% | UPG, APP, LIVE, DESK | Computers with AutoByteus rest on the implementation's recorded live run (REU-07); the two notes on AC-001 and AC-008 | - |
 | Changed-boundary execution directness | 90% | 98% | UPG-03..05, APP-01, LIVE-01..03, ENG-01..02 | Real package, real engine, real app, real models on a Mac | - |
 | Cross-boundary integration realism and mock gap | 75% | 95% | Same, DESK-01, DC-01 | Desktop Control's desktop is scripted in DC-01 (it installs on Linux only); no live Claude turn | A Linux desktop |
-| Environment, configuration, identity, and fixture fidelity | 75% | 90% | UPG-01..04 (released app and engine, real old data) | Mac only so far; build packaged locally; test catalog | `LNX-01` |
+| Environment, configuration, identity, and fixture fidelity | 75% | 95% | UPG-01..04 (released app and engine, real old data) | Build packaged locally; test catalog | The released beta |
 | Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | ENG-01, ENG-02, APP-01, LIVE-03, DESK-01 | Negligible on a Mac | - |
 | User-surface, browser, and desktop-shell confidence | 50% | 98% | UPG, APP, DESK | A Codex card shows a refusal's message only, as before | - |
-| Durable regression coverage quality and relevance | 95% | 95% | EXT-01, REU-01..08 | The released-to-new update is not a suite: it needs released binaries | - |
+| Durable regression coverage quality and relevance | 95% | 95% | EXT-01, REU-01..09 | The released-to-new update is not a suite: it needs released binaries | - |
 
 - Overall post-repository confidence: 79%
-- Overall final confidence: 92%
-- Calculation method: simple average of the seven categories
-- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-007 on Linux)
-- Any final applicable category below `90%`: `Yes` — requirement and acceptance-criteria proof (75%)
-- Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: the engine update and the tools on Linux x86_64
+- Overall final confidence: 96%
+- Calculation method: simple average of the seven categories, without the part DEC-010 accepted as unverified
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `Yes`
+- Confidence-limiting residual risks: none above negligible on a Mac; Linux x86_64 is untested (DEC-010)
 
 ## Broader Validation Decision (Mandatory)
 
-- Decision: `Required` (run on a Mac; the Linux part is `Blocked`, waiting for the arranged node)
+- Decision: `Required` (run on a Mac)
 - Execution mode: `Project Desktop Validation`, `Live API`, `Lifecycle`
 - Confidence gap or residual risk it addresses, and the expected gain: repository runs never went from the released app
   and engine to this build and package, and never showed the tick, the cards or an application's page to a real model
 - Browser validation needed, and why or why not: the desktop renderer was driven in the isolated app; no separate browser run
 - If `Not Required`: N/A
-- If `Blocked`: Linux x86_64 with KVM. No such machine is available to me and the Windows test PC is off the network;
-  DEC-009 arranges a Linux node, whose result comes to run `api_e2e_engineer_df71eb78e5bb4087b80d61111591f94f`
+- If `Blocked`: N/A. Linux x86_64 was not run: DEC-010 moves that check to after the release
 
 ## Desktop Application Validation
 
@@ -118,7 +118,8 @@ journey, the live model runs and Computer Desk.
 - Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: UPG-01..05, APP-01..03,
   DESK-01 (renderer); UPG-02, UPG-04 (restart and update). The ticket changes no shell behavior
 - Effect on any already-running desktop application: `None`; the installed app and `~/.autobyteus` were not opened
-- Behavior not directly proven and its confidence consequence: the desktop app on Linux (DEC-009 accepts the app step)
+- Behavior not directly proven and its confidence consequence: the desktop app, engine update and tools on Linux
+  (DEC-010, accepted)
 
 ## Persisted-Data Transition Checks
 
@@ -128,7 +129,7 @@ journey, the live model runs and Computer Desk.
 - Approved transition followed without an unnecessary migration: `Yes`
 - Cases proving the direct-use outcome: UPG-01, UPG-03, UPG-04
 - Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
-- Residual untested persisted-data risk: the same on Linux (LNX-01)
+- Residual untested persisted-data risk: a kept computer through the update on Linux (DEC-010, accepted)
 
 ## Compatibility / Legacy Scope Check
 
@@ -172,17 +173,20 @@ journey, the live model runs and Computer Desk.
 | Test catalog and login server | Yes | Stopped | Done |
 | Test vault sharing node (PID 32475) | Yes | Killed by PID after checking nothing was connected | Done |
 | Built server clone, released app copy, engine downloads, Node 22.24.0, scratch homes, throwaway `CODEX_HOME`, DC-01 probe | Yes | Deleted by exact name under `/private/tmp/aq961`; the host's Codex login file is untouched | Done |
-| Logs, case outputs and journey scripts in `/private/tmp/aq961` (3 MB) | Yes | Kept until the round ends | Kept |
+| Logs, case outputs and journey scripts in `/private/tmp/aq961` | Yes | Deleted at the end of the round; the proof is in `evidence/` | Done |
 | Merge of `origin/main` into the extensions branch (`1d26e8f76f`, local) | Yes | Kept: the tree under validation | Kept |
 
 ## Latest Authoritative Result
 
-- Result: `Blocked` (waiting for the Linux node's result under DEC-009). Every check that can run here has run and
-  passed; no defect of this ticket found
-- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-007 (Linux half, `LNX-01`);
-  AC-013 (Delivery)
-- Evidence decisions requested: AC-007 on Linux, 2026-12-26, decided as DEC-009 (arranged Linux node)
+- Result: `Pass` on server `3b1ad430c5` (source `a59c485884`), extensions `1d26e8f76f`, agents `650d4a4`. No defect of
+  this ticket found
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-007's Linux part, Accepted
+  Unverified Risk (DEC-010); AC-013, Not Proven here because Delivery writes the release notes
+- Evidence decisions requested: AC-007 on Linux, 2026-12-26: DEC-009 (arranged node), replaced by DEC-010 (check after
+  the release)
 - Preliminary classification and recommended owner (on `Fail`): N/A
-- Next recipient from `get_handoff_rules`: none while `Blocked`
-- Notes: to resume, judge the node's UPD-01..03 and `computer-engine-live` output for server `3b1ad430c5` and E
-  `1d26e8f`, set `LNX-01` and AC-007, rescore, add `API-REV-001` and hand off
+- Next recipient from `get_handoff_rules`: in the handoff message
+- Notes for the later stages: these results hold for the trees above. `personal` has moved (`release-request.md`), and
+  autobyteus-extensions `main` has Desktop Control 2.0.1, which DC-01 did not run. Where the merge meets the extension
+  description, manager, composition or server part host, the cases that exercise them are EXT-01, DC-01, ENG-01,
+  REU-04, REU-05, APP-01 and UPG-02/03

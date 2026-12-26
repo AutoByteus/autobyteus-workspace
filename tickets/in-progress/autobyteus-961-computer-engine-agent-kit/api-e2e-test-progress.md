@@ -31,3 +31,5 @@
 | 2026-12-26 13:20:01 | LIVE-03 | Completed | Pass | Codex part: every tool and refusal matches; argv sent as JSON text was accepted; the card shows the message only (converter unchanged) |
 | 2026-12-26 13:20:01 | APP-03 | Completed | Pass | Settings list on the new build holds all five computers; Delete of Atelier from its menu removed it |
 | 2026-12-26 13:20:01 | ENG-03 | Completed | Not Tested | superseded: UPG-03/04 ran the same update with the same package bytes |
+| 2026-12-26 17:58:55 | REU-09 | Completed | Pass | reused IMP-20 UPD-01: routes behind Settings and Computers answer with engine 1.0.0 |
+| 2026-12-26 17:58:55 | LNX-01 | Completed | Not Tested | DEC-010: the Linux side checks the released beta; nothing ran there; round closed |

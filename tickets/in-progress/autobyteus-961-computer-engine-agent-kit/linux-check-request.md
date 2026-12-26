@@ -1,6 +1,6 @@
-# Linux check of autobyteus-961: the Computer Engine's update and its tools
+# Linux check of autobyteus-961, on the released beta
 
-Decision: DEC-009. Requested by the Solution Designer of autobyteus-961. Proves the Linux half of AC-007 (REQ-005).
+Decision: DEC-010 (the user, 2026-12-26): done by the Linux side after the release. Proves the Linux half of AC-007 (REQ-005). The earlier request, before the release, was stopped before anything ran.
 
 **Question:** on Linux x86_64, does a computer that stays keep its file and its browser login when Computer Engine 1.0.0 is updated to 2.0.0, and do an agent's five computer tools work there? The same test passed on a Mac.
 
@@ -11,27 +11,19 @@ Decision: DEC-009. Requested by the Solution Designer of autobyteus-961. Proves 
 - Never use the node, the engine or the computers the user has there. The test starts its own node with its own data folder and its own engine. That data folder's path may have at most 69 bytes: work in a short folder such as `/var/tmp/l961`, not on tmpfs.
 - One heavy run at a time.
 
-## Files that come with this request
-
-| File | What it is |
-| --- | --- |
-| `superrepo-961.bundle` | Branch `codex/autobyteus-961-computer-engine-agent-kit` of autobyteus-workspace-superrepo, at `3b1ad430c5`. Needs `a7fef927d4` from `origin/personal` |
-| `extensions-961.bundle` | The same branch name of autobyteus-extensions, at `1d26e8f`. Needs `86347b6` and `ae4dba9` from `origin/main` |
-| `engine-update-case.ts.txt` | The test, cases UPD-01 to UPD-03 |
-
-The branches are not pushed: do not push them.
-
 ## Steps
 
-1. In the short folder, make fresh clones of both public repositories, `git fetch <bundle> codex/autobyteus-961-computer-engine-agent-kit`, and check out the two commits above. In a second clone of autobyteus-extensions check out tag `computer-engine-v1.0.0`: this is the released engine.
-2. `pnpm install --frozen-lockfile`, then build the server and what it needs: `pnpm --filter "autobyteus-server-ts..." run build`.
-3. Copy the test to `autobyteus-server-ts/tests/e2e/computers/zz-engine-update.e2e.test.ts`. It starts its agent with `runtimeKind: "antigravity_cli"`. If that program is not installed there, use an installed runtime and one of its models, and say so.
+`<BETA>` is the released AutoByteus tag that carries this ticket. Everything is public: no bundle is needed.
+
+1. In the short folder: a clone of autobyteus-workspace-superrepo at `<BETA>`, and two clones of autobyteus-extensions, one at `computer-engine-v1.0.0` and one at `computer-engine-v2.0.0`.
+2. `pnpm install --frozen-lockfile`, then `pnpm --filter "autobyteus-server-ts..." run build`.
+3. Copy `evidence/IMP-20-temporary-case.ts.txt` from this ticket's folder to `autobyteus-server-ts/tests/e2e/computers/zz-engine-update.e2e.test.ts`. It starts its agent with `runtimeKind: "antigravity_cli"`. If that program is not installed there, use an installed runtime and one of its models, and say so.
 4. Run it from the repository root. The first run downloads about 1 GB for each engine and an image of 1.1 GB.
 
    ```bash
    env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR=<private short folder> \
-     RUN_COMPUTER_ENGINE_LIVE_E2E=1 ZZ_RELEASED_PACKAGE=<extensions at the tag>/computer-engine \
-     COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<extensions at 1d26e8f>/computer-engine \
+     RUN_COMPUTER_ENGINE_LIVE_E2E=1 ZZ_RELEASED_PACKAGE=<extensions 1.0.0>/computer-engine \
+     COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<extensions 2.0.0>/computer-engine \
      COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=<evidence folder> \
      pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/zz-engine-update.e2e.test.ts --no-watch
    ```
@@ -45,8 +37,8 @@ The branches are not pushed: do not push them.
 - An agent's create, run and destroy work on engine 2.0.0.
 - The user's own node, engine and computers are as before.
 
-A failure is a result too: keep its output and do not change the code.
+A failure is a result too: keep its output and do not change the code. If a kept computer loses its file or login, say so at once: users on Linux get this update.
 
 ## Send back
 
-To the API/E2E engineer of autobyteus-961, run `api_e2e_engineer_df71eb78e5bb4087b80d61111591f94f`, and to the one who gave you this: pass or fail per case, the output and the JSON files, the system (distribution, kernel, QEMU version), the two commits, and what was changed or not run. No real address, computer name or account in these files: the ticket folder becomes public.
+To the Project Task Manager: pass or fail per case, the output and the JSON files, the system (distribution, kernel, QEMU version), the tags, and what was changed or not run. No real address, computer name or account in these files.

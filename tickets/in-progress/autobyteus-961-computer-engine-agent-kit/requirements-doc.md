@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-008` (evidence only: DEC-009)
+- Current solution revision ID: `SR-009` (evidence and release only: DEC-007, DEC-010)
 - Package identifier: `autobyteus-961-computer-engine-agent-kit`
 - Request / ticket: autobyteus-961, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (relaying the user, 2026-12-26)
@@ -133,9 +133,10 @@ None.
 | DEC-004 | The skill's name and place | A skill with that name is already public | A new name, or the same | The same name: an agent that has both then gets one skill, not two that disagree | Solution Designer | Decided |
 | DEC-005 | The public skill and Agent Package Creator now | They also serve the stable version, which cannot use the new engine | Remove now, or after a stable release | Agent Package Creator gets the tick in addition now; the old names and the public skill go with the first stable release that supports the new contract (FU-961-01) | Solution Designer | Decided |
 | DEC-006 | AutoByteus still knows five tool names in the chat and the journal | They will belong to the extension | Drop the card and the lines, invent a way for extensions to describe them, or name them in the contract | Name them in the contract as the role's tool names. Dropping loses "Open computer"; a general way for one extension is more than this needs | Solution Designer | Decided |
-| DEC-007 | When the catalog lists the new engine | See the catalog row above | Together with the beta, or with the next stable release | Not part of this design. The delivery engineer asks the user before the catalog release. Recommendation: with the beta, and a stable release soon after | User, at release | Open until release; blocks nothing before it |
+| DEC-007 | When the catalog lists the new engine | See the catalog row above | Together with the beta, or with the next stable release | Together with the beta: "we need to do merge and release" (Task autobyteus-971). The user knows that an AutoByteus without the needed contract cannot newly install the engine until a stable release | User, 2026-12-26 | Decided |
 | DEC-008 | Whether an agent package that does not use computers today gets the tick, such as the Computer Use Operator | It decides for the user | In the package, or by the user | The user ticks it himself: "It depends on the user. When they add it, then they get it." The tick is his personal setting and stays when the package is updated (`personal-settings-service.ts:66, 160`). Agent Package Creator keeps its tick, because it uses the tools today (DEC-005) | User, 2026-12-26 | Decided |
-| DEC-009 | How the Linux half of AC-007 is proven | No Linux x86_64 with KVM is available to the API/E2E engineer | (a) the Windows test PC with WSL2; (b) a Linux node through the Project Task Manager; (c) accept it unproven | (b): the Task asks for both systems and names this way. It runs the update of the engine and the tools (`linux-check-request.md`). Accepted without a Linux run: the step from the released app to this one, proven on the Mac; the change touches no record and no platform code. If no node can be found, (a) is next, not (c) | Solution Designer | Decided |
+| DEC-009 | How the Linux half of AC-007 is proven | No Linux x86_64 with KVM is available to the API/E2E engineer | (a) the Windows test PC with WSL2; (b) a Linux node through the Project Task Manager; (c) accept it unproven | (b): the Task asks for both systems and names this way. It runs the update of the engine and the tools (`linux-check-request.md`). Accepted without a Linux run: the step from the released app to this one, proven on the Mac; the change touches no record and no platform code. If no node can be found, (a) is next, not (c) | Solution Designer | Replaced by DEC-010 |
+| DEC-010 | When the Linux half of AC-007 is checked | The Linux check was to come before the release | Before, or after | After the merge and the beta, by the Linux side as separate work: "We can release and then ask the Linux version to do its separate work". Until then the update and the tools are unproven on Linux: a kept computer there could fail to start or lose its data. Low: no record and no platform code changes | User, 2026-12-26 | Decided; untested scope accepted until that check |
 
 ## Traceability
 
