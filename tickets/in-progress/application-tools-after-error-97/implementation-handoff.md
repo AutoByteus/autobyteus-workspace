@@ -94,9 +94,10 @@ All under `autobyteus-server-ts/`:
 - A single agent on the AutoByteus runtime has `FAILED` without an error text (TAE-2 reads `lastErrorMessage: null`), as
   on the base code. Recorded before implementation as FU-001.
 - The sample applications treat `FAILED` as final (FU-002).
-- autobyteus-98 builds on `ObservedRunLifecycle`. Its branch (`074b119042`) and autobyteus-87's (`9406bd1f71`) share no
-  changed file with this one.
-- `origin/personal` moved to `22fb84a7f5` (24 commits past the base); only `TEST-CATALOG.md` changed on both sides and a
+- autobyteus-98 builds on `ObservedRunLifecycle` and lands after this ticket. Its branch (`91d6daa465`) changes no
+  source file of this one, but a trial merge conflicts in `docs/custom-application-development.md` (both add text there;
+  its other two shared documents merge cleanly). autobyteus-87's branch (`bd19c8cbd4`) shares no changed file.
+- `origin/personal` moved to `402992cdf6` (26 commits past the base); only `TEST-CATALOG.md` changed on both sides and a
   trial merge is clean. The base is not merged into this branch.
 
 ## Task Design Health Assessment Implementation Check
