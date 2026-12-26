@@ -1,11 +1,25 @@
 # Handoff: autobyteus-959, after an account switch working agents continue by themselves
 
-- Classification: `Architecture Design Complete`; size `Medium`, architectural risk `High` (it starts agents by itself while others stop, moves the wake used after updates, removes one GraphQL field). Revision SR-003, which answers ARCH-REV-001
+- Classification: `Architecture Design Complete`; size `Medium`, architectural risk `High` (it starts agents by itself while others stop, moves the wake used after updates, removes one GraphQL field). Revision **SR-005**, which answers CRR-002 (CR-002, Design Impact)
 - Route: independent architecture review (rule: `architectural_risk=High`), `/architecture_reviewer`
 - Task: `autobyteus-959`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; asked by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, branch `codex/switch-continues-agents-959`, based on `origin/personal` @ `e1f0d68ee4` (the target has since gained documents of autobyteus-951 only). No source changed; only the ticket documents are committed, nothing pushed
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, branch `codex/switch-continues-agents-959`, based on `origin/personal` @ `e1f0d68ee4`. SR-003 is implemented and tested there; nothing pushed
 - Finalization target: `personal` on `origin`; no release without the user's word
 - Ticket folder: `tickets/in-progress/switch-continues-agents-959/`
+
+## What changed in SR-005 (review this)
+
+The case: agents stop at the usage limit, AutoByteus is restarted or updated, then the user switches. An Org's agents did not continue (E2E-02), nor would a member of a Team whose coordinator was idle. The finder looked only into loaded and delegated runs.
+
+1. **Where the finder looks:** in every run the history still has as present, by the same rule that lets a run be started: new `RootHistory` (`stateOf`, `present`). `DelegationIndex.openLocalRuns()` goes again.
+2. **An Org is opened before its agent is started** (`RunWaker`; `WakeTarget.org` replaces the implementation's `historyRoot`). Found while proving 1: without it the agents work while their Org's page says "stopped".
+3. REQ-005 and AC-006 name the restart now. Approved behavior unchanged.
+
+Proven with a prototype on the built server, removed again: E-25 to E-28. In the design: DS-002, DS-003, Ownership Map, Dependency Rules, Target Mapping, Tests, sequence step 6, Design Walk. New: `docs/design-cases.md` Case 80.
+
+For the same implementation round: CR-001, one sentence in `autobyteus-server-ts/docs/modules/agent_runtimes.md:258`.
+
+After an update, an Org's working agents still do not continue: FU-003, outside this ticket (AC-009).
 
 ## Request
 
@@ -13,11 +27,11 @@ The user, 2026-12-26: after an account switch he had to message each stopped age
 
 ## Approval
 
-Requirements approved by the user (SR-001), including DEC-001: agents that had stopped at the old account's usage limit continue too. SR-002 and SR-003 changed wording and evidence, and decided one edge case (DEC-005, told to the user). The design needs no approval of its own; the review's Pass counts as it.
+Requirements approved by the user (SR-001), including DEC-001: agents that had stopped at the old account's usage limit continue too. SR-002, SR-003 and SR-005 changed wording and evidence, and decided one edge case (DEC-005, told to the user). The design needs no approval of its own; the review's Pass counts as it.
 
 ## Read
 
-1. `requirements-doc.md`, 2. `design-spec.md`, 3. `investigation-notes.md` (E-10 to E-23), `solution-revision-record.md` as needed.
+1. `requirements-doc.md`, 2. `design-spec.md`, 3. `investigation-notes.md` (E-10 to E-28), `solution-revision-record.md` as needed.
 
 ## The design in short
 
@@ -32,7 +46,7 @@ Requirements approved by the user (SR-001), including DEC-001: agents that had s
 - Not verified: a real Codex ends its background terminals at the switch (AC-002). The design does not depend on it.
 - Real programs without anybody's accounts: 498's fenced way (`tickets/done/runtime-accounts-498/api-e2e-execution-coverage-report.md`, API-10*).
 - DEC-005: after a new sign-in by the same person, a message that comes before the automatic one does not say that background tasks were stopped.
-- No follow-ups, no prerequisites.
+- Follow-ups are in `follow-ups.md`; no prerequisites.
 
 ## Standing constraints
 
@@ -43,7 +57,7 @@ Requirements approved by the user (SR-001), including DEC-001: agents that had s
 
 ## Next action
 
-Architecture review of SR-003, round 2; on Pass, implementation as the reviewer's rules say.
+Architecture review of SR-005; on Pass, implementation as the reviewer's rules say.
 
 ## Evidence decision, SR-004 (to API/E2E, 2026-12-26)
 

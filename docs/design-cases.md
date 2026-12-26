@@ -982,3 +982,13 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
+
+### Case 80: Not Loaded Read As Stopped By The User (autobyteus-959, CRR-002 CR-002)
+
+Principle 19 (walk the use cases, also in other states); see also Case 70.
+
+- **The design said:** after an account switch, agents that had stopped at the usage limit continue. They are looked for in every loaded run and every open delegated run; "a run the user stopped or archived is not loaded".
+- **What it missed:** the sentence was read backwards. After a restart most runs are not loaded, though nobody stopped them, and an Org's agents never are. They were skipped without a word in the log. The design even claimed "also after a restart", but had checked only that a failure is continued once, not that it is found.
+- **How it was found:** the API/E2E stage restarted the built server between the limit and the switch.
+- **The fix adopted:** the runs come from the history lists, by the same rule that decides whether a run may be started. The prototype then showed a second gap: an Org's agent, started alone, worked while its Org's page said "stopped", so the Org is opened first.
+- **How to notice it:** when a design looks for something among what is loaded or running, walk it once right after a restart, for each kind of run. Ask which record says the thing exists, and use that one.

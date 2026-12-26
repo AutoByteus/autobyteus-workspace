@@ -6,6 +6,7 @@
 | SR-002 | Design | Architecture investigation and design | N/A | SR-001, no design | Design Ready | AC-003, AC-005, UC-006, REQ-004 (wording); all in design | Medium size, High risk |
 | SR-003 | Design | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-002 | Design Ready | UC-005, 006, 007; REQ-002; AC-007; DEC-005 | Design corrected; back to review |
 | SR-004 | Evidence | API/E2E's request, Antigravity | N/A | SR-003 | Decided | AC-001, AC-002; DEC-006 | Real program on a local model |
+| SR-005 | Design | CRR-002, Fail, Design Impact (E2E-02) | CR-002 | SR-003, implemented | Design Ready | UC-005, UC-003; REQ-005, AC-006 (wording) | Finder reads the history lists; an Org is opened before its agent |
 
 ### SR-001 — Working agents continue by themselves after an account switch
 
@@ -43,3 +44,14 @@
 - Decision: DEC-006, by the Solution Designer. The request's premise (no local model setting) is out of date; the real program runs on a local model (E-24). The fallback is accepted in advance as low, bounded risk.
 - Requirements, design, size/risk: unchanged. No renewed approval or review.
 - Next action: API/E2E runs it, or uses the fallback and says so.
+
+### SR-005 — Runs that a restart does not load
+
+- Classification: `Design Impact`. Trigger: `code-review-report.md`, CRR-002, CR-002; API/E2E case E2E-02.
+- Reality check: passes. Limits last for hours, and restarting or updating before the switch is ordinary.
+- Cause: SR-002 took "not loaded" to mean "stopped or archived by the user" and never walked UC-005 with nothing loaded. Added to `docs/design-cases.md` as Case 80.
+- Design: the finder's roots come from the history lists, by the same rule that lets a root be woken (`RootHistory`); `openLocalRuns()` goes. Found while proving it: an Org's agent would have worked while its Org's page said stopped, so `RunWaker` opens the Org first (`WakeTarget.org` replaces `historyRoot`). This also covers the Team with an idle coordinator and the peer-started run formerly recorded as left.
+- Requirements: behavior as approved. REQ-005 and AC-006 now name the restart; no renewed approval. The user was told.
+- Evidence: E-25 to E-28 (prototype on the built server, removed).
+- Size/risk: unchanged, Medium, High. For the same implementation round: CR-001 (one sentence in `agent_runtimes.md`).
+- Next action: architecture review of SR-005, then implementation.

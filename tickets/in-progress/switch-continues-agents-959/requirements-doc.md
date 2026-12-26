@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-001)
-- Current solution revision ID: SR-004 (evidence decision DEC-006 only; SR-003: wording and one edge case, DEC-005; intended behavior as approved in SR-001)
+- Current solution revision ID: SR-005 (REQ-005 and AC-006 now also name the restart, a clarification; SR-004: evidence decision DEC-006; SR-003: wording and one edge case, DEC-005; intended behavior as approved in SR-001)
 - Package identifier: `switch-continues-agents-959`
 - Request / ticket: Task `autobyteus-959`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -77,7 +77,7 @@ As in the team's template: a blocking finding cites an ID of this document; new 
 | REQ-002 | The agent is told once: the account of its runtime was switched or signed in again and it was stopped; its turn was interrupted, if it was; background tasks it started were stopped; which delegated runs continue. No email, name or folder of an account. | UC-001, 002, 003, 006 | Must | It must check what was cut off before repeating it | E-2 | User, 2026-12-26: "that message is very much not so much different from the system ... automatic upgrade ... It's just that it's due to a [account] switch. So that the agent can pick up its work again"; 498 REQ-010 |
 | REQ-003 | An agent that waited for nothing is not started, and one whose run or Task was closed meanwhile is not either. | UC-004, 008 | Must | Cost, and the user's own stop | E-2 | Task |
 | REQ-004 | If another message comes first, that one continues the agent and tells it the facts of REQ-002 with its hand-over; there is never a second automatic message for the same switch. Exception: DEC-005. | UC-006 | Must | No doubled work | E-2 | As after an update |
-| REQ-005 | An agent whose last turn failed on the usage limit of the runtime's account that was left, and that nobody has continued since, continues too. This includes a delegated one that AutoByteus has unloaded meanwhile. Once per failure. | UC-005 | Must | The usual reason to switch | E-4, E-5 | DEC-001 |
+| REQ-005 | An agent whose last turn failed on the usage limit of the runtime's account that was left, and that nobody has continued since, continues too. This includes one that is not loaded: a delegated one unloaded meanwhile, and after a restart of AutoByteus any single agent, Team or Org member. Not one that somebody stopped, archived or deleted. Once per failure. | UC-005 | Must | The usual reason to switch | E-4, E-5 | DEC-001 |
 | REQ-006 | The texts at the switch say that working agents continue by themselves, on desktop and phone, and no longer ask for a message. An agent that could not be stopped is named as today. | UC-001 to 005 | Must | The text must match | E-7 | Task |
 
 ## Acceptance Criteria
@@ -89,7 +89,7 @@ As in the team's template: a blocking finding cites an ID of this document; new 
 | AC-003 | REQ-001, 002 | UC-003 | A Team with a working and an idle member; a delegated run and its delegator both working | The working ones continue, the idle one stays stopped; the delegator's notice names the delegated run that continues. A delegator that was idle is not woken; it hears from its delegated run as usual | A failed one does not stop the others | Built server |
 | AC-004 | REQ-003 | UC-004, 008 | Idle agent; run archived or Task closed before the wake | No turn starts, no cost | Next message continues the idle agent, without this notice | Built server |
 | AC-005 | REQ-004 | UC-006 | A message arrives before the wake | One turn on the new account. The hand-over that this message carries says that the interrupted step was cut off and that earlier background tasks are no longer tracked; no automatic message follows. Exception: DEC-005 | — | Component level |
-| AC-006 | REQ-005 | UC-005 | Agents whose last turn failed at the old account's limit: one still loaded, one delegated and unloaded; Switch | Both continue once. One the user already continued, or that failed for another reason, does not | New account at its limit too: its card shows it, no loop | Built server; the failure may be scripted, since a real limit cannot be produced on demand |
+| AC-006 | REQ-005 | UC-005 | Agents whose last turn failed at the old account's limit: one still loaded, one delegated and unloaded; Switch. The same after a restart of AutoByteus, with an Org's agent and a member of its Team | Each continues once, and an Org shows its agents' work. One the user already continued, or that failed for another reason, does not | New account at its limit too: its card shows it, no loop | Built server; the failure may be scripted, since a real limit cannot be produced on demand |
 | AC-007 | REQ-001 | UC-007 | The sign-in of the account in use changes identity while an agent works | As AC-001. When the same person signs in again: it continues in its own session, and the notice is true for that too | — | Component level |
 | AC-008 | REQ-006 | UC-001 to 005 | Switch on desktop and phone, with and without working agents | The texts of the section below, in both languages | An agent could not be stopped: the present sentence | Web tests and one look at each page |
 | AC-009 | REQ-003 | UC-009 | An update restart | As before this change | — | Existing restart suites pass |
