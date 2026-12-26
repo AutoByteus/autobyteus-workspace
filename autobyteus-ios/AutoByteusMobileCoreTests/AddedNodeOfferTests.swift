@@ -38,7 +38,8 @@ final class AddedNodeOfferTests: XCTestCase {
     }
 
     private func until(_ condition: () -> Bool) async throws {
-        for _ in 0..<2_000 where !condition() { try await Task.sleep(nanoseconds: 1_000_000) }
+        let deadline = Date().addingTimeInterval(TestLimits.mustHappenSeconds)
+        while !condition() && Date() < deadline { try await Task.sleep(nanoseconds: 1_000_000) }
         XCTAssertTrue(condition())
     }
 

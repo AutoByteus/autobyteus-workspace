@@ -1,0 +1,38 @@
+{
+  "loggedBefore": true,
+  "before": {
+    "entry": {
+      "name": "Research",
+      "ownerKind": "user",
+      "kind": "plain",
+      "folders": [],
+      "state": "ready"
+    }
+  },
+  "updated": {
+    "state": "installed",
+    "installedVersion": "2.0.0",
+    "ready": true
+  },
+  "listedAfterUpdate": {
+    "name": "Research",
+    "ownerKind": "user",
+    "kind": "plain",
+    "folders": [],
+    "state": "stopped"
+  },
+  "start": 200,
+  "after": {
+    "entry": {
+      "name": "Research",
+      "ownerKind": "user",
+      "kind": "plain",
+      "folders": [],
+      "state": "ready"
+    },
+    "sameImage": true,
+    "sameContainer": true,
+    "file": "kept-file\n",
+    "loggedIn": true
+  }
+}

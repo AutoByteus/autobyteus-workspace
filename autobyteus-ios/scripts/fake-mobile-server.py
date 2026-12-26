@@ -14,6 +14,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == ADDED_PHONE_ROUTE and self.server.added_phone_name:
+            self.wait_as_added_computer()
             return self.send_json({"name": self.server.added_phone_name})
         if parsed.path == "/rest/remote-access/status":
             if self.server.status_delay_seconds > 0:
@@ -68,7 +69,13 @@ class Handler(BaseHTTPRequestHandler):
         origin = "http://%s:%d" % self.server.server_address[:2]
         payload = {"serverBaseUrl": origin, "pairingCode": "fake-ios-pairing-code", "serverName": self.server.added_phone_name}
         pairing = base64.urlsafe_b64encode(json.dumps(payload).encode("utf-8")).decode("ascii").rstrip("=")
+        self.wait_as_added_computer()
         self.send_json({"mobileUrl": "%s/mobile?pairing=%s" % (origin, pairing)})
+
+    def wait_as_added_computer(self):
+        # Local regression only: simulates an added computer that answers slowly.
+        if self.server.added_phone_delay_seconds > 0:
+            time.sleep(self.server.added_phone_delay_seconds)
 
     def send_json(self, value):
         body = json.dumps(value).encode("utf-8")
@@ -149,14 +156,19 @@ if __name__ == "__main__":
                         help="Delay each /rest/remote-access/status response (local slow-host regression; CI uses 0).")
     parser.add_argument("--added-phone-name", default=None,
                         help="autobyteus-945: answer the added-phone route as the computer of this name (AddedNodeUITests).")
+    parser.add_argument("--added-phone-delay-seconds", type=float, default=0.0,
+                        help="Delay each added-phone response (local slow-host regression; CI uses 0).")
     args = parser.parse_args()
     if args.status_delay_seconds < 0:
         parser.error("--status-delay-seconds must not be negative")
+    if args.added_phone_delay_seconds < 0:
+        parser.error("--added-phone-delay-seconds must not be negative")
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.phone_access_enabled = args.phone_access_enabled
     server.status_delay_seconds = args.status_delay_seconds
     server.video_path = args.video
     server.audio_path = args.audio
     server.added_phone_name = args.added_phone_name
+    server.added_phone_delay_seconds = args.added_phone_delay_seconds
     print(f"Fake AutoByteus node listening on http://{args.host}:{args.port}", flush=True)
     server.serve_forever()

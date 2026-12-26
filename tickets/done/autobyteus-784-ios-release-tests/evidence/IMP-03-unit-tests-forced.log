@@ -1,0 +1,167 @@
+check: IMP-03
+command: IMP-03-force-waits.py <copy> <variant>, then xcodebuild test of the core and hosted tests
+commit: base 402992cdf6; fix aaa60e1db1 (answers and noport reruns at ffc3dbf596)
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+######## base
+== base, plain   (full log unit-base-none-175014.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 17:51:28.190.
+	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.415 (16.514) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 17:51:49.221.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 6.161 (6.164) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+
+== base, body still arriving   (full log unit-base-body-180514.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' failed at 2026-12-26 18:05:54.078.
+	 Executed 129 tests, with 1 test skipped and 1 failure (0 unexpected) in 15.620 (15.677) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:06:06.930.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.812 (5.815) seconds
+test runner restarts: 0
+tests with an error: 1 AddedNodeFinderTests; 
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:63: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("http://10.94.0.1:8000/mobile?pairing=abc")")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost]' failed (0.024 seconds).
+** TEST FAILED **
+
+== base, every answer late   (full log unit-base-answers2-184112.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:46:48.366.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' failed at 2026-12-26 18:48:01.809.
+	 Executed 6 tests, with 3 tests skipped and 2 failures (0 unexpected) in 70.201 (70.204) seconds
+test runner restarts: 12
+tests with an error: 2 AddedNodeFinderTests; 6 AddedNodeOfferTests; 10 AuthorizedMediaLoaderReadAheadTests; 7 NodeConnectionFlowTests; 1 VoiceReplySizeTests; 
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:63: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("http://10.94.0.1:8000/mobile?pairing=abc")")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost]' failed (2.026 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:39: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Home Mac")")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute]' failed (2.023 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testAComputerThatDidNotAddThisPhoneEndsTheLook] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:41:41.193815+0100 xctest[3150:12782530] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testALaterAnswerThanThreeSecondsCountsAsNotFound] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:41:51.889263+0100 xctest[6277:12788523] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testAnAnswerInTimeIsNotUndoneByTheTimer] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:42:01.263769+0100 xctest[6290:12788930] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testLookingAgainKeepsAnOfferedComputerUntilTheNewAnswer] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:42:10.831454+0100 xctest[6312:12789525] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testOnTheVPNItLooksAndOffersTheComputer] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:42:20.083805+0100 xctest[6324:12789914] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeOfferTests.swift:42: error: -[AutoByteusMobileCoreTests.AddedNodeOfferTests testTheTapAsksForTheLinkAndCancelDropsIt] : XCTAssertTrue failed
+Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+2026-12-26 18:42:30.177476+0100 xctest[6994:12791324] Swift/RangeReplaceableCollection.swift:620: Fatal error: Can't remove first element from an empty collection
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testABurstOfSmallSequentialReadsMakesOneRequest] : failed - the read of 0…22999: not within 15.0 s; served []
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testABurstOfSmallSequentialReadsMakesOneRequest]' failed (15.029 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAChangedFileFailsTheReadInsteadOfMixingVersions] : failed - the read fails: not within 15.0 s; served ["bytes
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAChangedFileFailsTheReadInsteadOfMixingVersions]' failed (15.019 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAFarReadStartsItsOwnFetchAndTheIdleOneStops] : failed - the read of 0…22999: not within 15.0 s; served ["by
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAFarReadStartsItsOwnFetchAndTheIdleOneStops]' failed (15.022 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAGapBetweenCachedBytesIsFetchedAlone] : failed - the read of 0…3145727: not within 15.0 s; served ["bytes=0
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testAGapBetweenCachedBytesIsFetchedAlone]' failed (15.036 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCachedBytesAreHandedOverInBoundedSteps] : failed - the read of 0…4194303: not within 15.0 s; served ["bytes
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCachedBytesAreHandedOverInBoundedSteps]' failed (15.021 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCancellingOneReadKeepsTheFetchAnotherReadWaitsFor] : failed - the first bytes: not within 15.0 s; served ["by
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCancellingOneReadKeepsTheFetchAnotherReadWaitsFor]' failed (15.024 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkAReadBeyondTheFetchsRateStartsItsOwnFetchAndTheIdleOneStops] : failed - the read of 0…999: not
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkAReadBeyondTheFetchsRateStartsItsOwnFetchAndTheIdleOneStops]' failed (15.016 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkAReadTheFetchReachesWithinItsWaitWaitsForIt] : failed - the read of 0…999: not within 15.0 s; 
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkAReadTheFetchReachesWithinItsWaitWaitsForIt]' failed (15.020 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:83: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkASecondSeekBeforeTheFirstSeeksFetchHasARateIsJudgedByTheLinksRate] : failed - the read of 0…99
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testOverASlowLinkASecondSeekBeforeTheFirstSeeksFetchHasARateIsJudgedByTheLinksRate]' failed (15.010 seconds).
+
+== base, port opens after 10 s   (full log unit-base-lateport-180018.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' failed at 2026-12-26 18:01:37.391.
+	 Executed 129 tests, with 1 test skipped and 8 failures (0 unexpected) in 55.582 (55.641) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:01:52.545.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.846 (5.849) seconds
+test runner restarts: 0
+tests with an error: 2 AddedNodeFinderTests; 1 NodeMediaHTTPTests; 
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:63: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("http://10.94.0.1:8000/mobile?pairing=abc")")
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:64: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("[]") is not equal to ("["POST"]")
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:65: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("application/json")")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost]' failed (5.023 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:39: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Home Mac")")
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:40: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute] : XCTAssertEqual failed: ("[]") is not equal to ("["GET"]")
+base/autobyteus-ios/AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:41: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute] : XCTAssertEqual failed: ("[]") is not equal to ("["/rest/remote-access/added-phone"]")
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute]' failed (5.019 seconds).
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/NodeMediaHTTPTests.swift:39: error: -[AutoByteusMobileCoreTests.NodeMediaHTTPTests testARedirectIsRefusedAndNeverFollowed_theOtherHostReceivesNothing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(AutoByteusMobileCor
+base/autobyteus-ios/AutoByteusMobileCoreTests/Media/NodeMediaHTTPTests.swift:41: error: -[AutoByteusMobileCoreTests.NodeMediaHTTPTests testARedirectIsRefusedAndNeverFollowed_theOtherHostReceivesNothing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Bearer mra_ios_tes
+Test Case '-[AutoByteusMobileCoreTests.NodeMediaHTTPTests testARedirectIsRefusedAndNeverFollowed_theOtherHostReceivesNothing]' failed (10.026 seconds).
+** TEST FAILED **
+
+######## fix (plain: IMP-02)
+== fix, body still arriving   (full log unit-head-body-180759.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:08:26.416.
+	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 15.492 (15.564) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:08:35.180.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.825 (5.828) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+
+== fix, every answer late   (full log unit-head-answers2-182838.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:37:06.925.
+	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 496.257 (496.339) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:38:36.830.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 85.991 (85.995) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+
+== fix, port opens after 10 s   (full log unit-head-lateport-181859.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:20:50.679.
+	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 98.393 (98.469) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:21:00.421.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.834 (5.837) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+
+== fix, port cannot open (two tests)   (full log unit-head-noport2-183851.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' failed at 2026-12-26 18:41:00.828.
+	 Executed 2 tests, with 2 tests skipped and 2 failures (2 unexpected) in 120.107 (120.108) seconds
+test runner restarts: 0
+tests with an error: 2 AddedNodeFinderTests; 
+<unknown>:0: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost] : failed: caught error: "The test's HTTP server did not open its port; its state: waiting(POSIXErrorCode(rawValue: 49): Can't assign requested address)"
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheLinkIsAskedForWithAJSONPost]' failed (60.066 seconds).
+<unknown>:0: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute] : failed: caught error: "The test's HTTP server did not open its port; its state: waiting(POSIXErrorCode(rawValue: 49): Can't assign requested address)"
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testTheNameComesFromTheNodesAddedPhoneRoute]' failed (60.041 seconds).
+** TEST FAILED **
+
+######## set aside
+== base, a 2-byte body held back 1 s: no failure, so this forcing proves nothing   (full log unit-base-body-175210.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 17:52:48.115.
+	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.333 (17.408) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 17:53:02.483.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.887 (5.890) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+
+== fix at aaa60e1db1, port cannot open: the reason, then a crash in tearDown (fixed in ffc3dbf596)   (full log unit-head-noport-182115.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:27:29.574.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+test runner restarts: 6
+tests with an error: 6 AddedNodeFinderTests; 
+<unknown>:0: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testANodeThatNoLongerOffersThePhoneGivesNoLink] : failed: caught error: "The test's HTTP server did not open its port; its state: waiting(POSIXErrorCode(rawValue: 49): Can't assign requested address)"
+AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:13: Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value
+2026-12-26 18:22:22.737514+0100 xctest[41144:12629103] AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:13: Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value
+<unknown>:0: error: -[AutoByteusMobileCoreTests.AddedNodeFinderTests testAnythingButANamedNodeIsNotFound] : failed: caught error: "The test's HTTP server did not open its port; its state: waiting(POSIXErrorCode(rawValue: 49): Can't assign requested address)"
+AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:13: Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value
+2026-12-26 18:23:24.712734+0100 xctest[43574:12637416] AutoByteusMobileCoreTests/AddedNodeFinderTests.swift:13: Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value
+
+== fix, answers forced by delaying only the read at byte 0: it reordered two reads; replaced by a stalled queue   (full log unit-head-answers-180847.log, not committed)
+Test Suite 'AutoByteusMobileCoreTests.xctest' failed at 2026-12-26 18:17:15.122.
+	 Executed 129 tests, with 1 test skipped and 1 failure (0 unexpected) in 496.059 (496.136) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:18:45.094.
+	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 86.021 (86.025) seconds
+test runner restarts: 0
+tests with an error: 1 AuthorizedMediaLoaderReadAheadTests; 
+autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderReadAheadTests.swift:184: error: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCancellingOneReadKeepsTheFetchAnotherReadWaitsFor] : XCTAssertEqual failed: ("[Optional("bytes=200000-419430
+Test Case '-[AutoByteusMobileCoreTests.AuthorizedMediaLoaderReadAheadTests testCancellingOneReadKeepsTheFetchAnotherReadWaitsFor]' failed (20.054 seconds).
+** TEST FAILED **
+

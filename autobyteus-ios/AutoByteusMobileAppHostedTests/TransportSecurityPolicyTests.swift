@@ -51,8 +51,8 @@ final class TransportSecurityPolicyTests: XCTestCase {
         }
     }
 
-    // N-4 (ARCH-REV-005): bound the run's wall-clock time by probing every host concurrently, each still capped at
-    // the per-request 5 s timeout below, so eight hosts cost about 5 s total, not 40 s.
+    // N-4 (ARCH-REV-005): bound the run's wall-clock time by probing every host concurrently, so eight hosts cost about
+    // the longest one, at most 5 s when nothing stalls, not the sum of them.
     private static func probeAll(_ hosts: [String]) async -> [Outcome] {
         await withTaskGroup(of: Outcome.self) { group in
             for host in hosts {
@@ -68,7 +68,9 @@ final class TransportSecurityPolicyTests: XCTestCase {
 
     private static func probe(_ host: String) async -> Outcome {
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 5
+        // A host that must be refused gets its -1022 before any network traffic, so the limit is for a busy machine only.
+        // Any other outcome of an allowed host is equally good, so it is not waited for.
+        configuration.timeoutIntervalForRequest = mustBeRefused.contains(host) ? TestLimits.mustHappenSeconds : 5
         configuration.waitsForConnectivity = false
         let session = URLSession(configuration: configuration)
         let url = URL(string: "http://\(host):\(port)/rest/remote-access/status")!

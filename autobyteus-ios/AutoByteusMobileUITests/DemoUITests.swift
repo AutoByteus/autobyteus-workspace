@@ -128,7 +128,7 @@ final class DemoIPadUITests: XCTestCase {
 }
 
 /// What both demo test classes use.
-private let uiReadyTimeout: TimeInterval = 30
+private let uiReadyTimeout = TestLimits.mustHappenSeconds
 /// The demo's first page: the bundled build, its demo node and the run list (generous for a loaded CI simulator).
 private let demoLoadTimeout: TimeInterval = 90
 

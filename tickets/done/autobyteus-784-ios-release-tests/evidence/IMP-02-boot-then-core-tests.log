@@ -1,0 +1,27 @@
+check: IMP-02
+command: ac002.sh: simulator shut down, xcodebuild build, scripts/boot-ios-simulator.sh, xcodebuild test (core and hosted)
+commit: aaa60e1db1
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+boot step started 18:06:49 (simulator state before it: Shutdown), returned 18:07:00; its output:
+18:06:58 [2026-12-26 17:06:58 +0000] Status=4, isTerminal=NO, Elapsed=00:08.
+18:06:59 [2026-12-26 17:06:59 +0000] Status=4, isTerminal=NO, Elapsed=00:09.
+18:07:00 [2026-12-26 17:07:00 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:10.
+18:07:00 	Finished
+
+first core test:
+18:07:12 Test Case '-[AutoByteusMobileCoreTests.AddedNodeFinderTests testANodeThatNoLongerOffersThePhoneGivesNoLink]' started.
+
+18:07:28 Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-26 18:07:28.355.
+18:07:28 	 Executed 129 tests, with 1 test skipped and 0 failures (0 unexpected) in 15.333 (15.411) seconds
+--
+18:07:43 Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-26 18:07:43.788.
+18:07:43 	 Executed 6 tests, with 3 tests skipped and 0 failures (0 unexpected) in 5.888 (5.891) seconds
+18:07:59 ** TEST SUCCEEDED **
+
+skips:
+18:07:23 autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderTests.swift:22: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderTests testPlaysAtOnceSeeksByRangeReopensFromTheCacheAndFetchesAChangedFileAgain] : Test skipped
+18:07:42 autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceAudioInputTests.swift:36: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput] : Test skipped - Needs pregranted simulator
+18:07:42 autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceAudioInputTests.swift:36: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio] : Test skipped - Needs pregrant
+18:07:42 autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceAudioInputTests.swift:36: -[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio] : Test skipped - Needs pregranted

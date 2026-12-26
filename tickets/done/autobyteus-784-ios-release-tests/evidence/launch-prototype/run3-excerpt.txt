@@ -1,0 +1,9 @@
+Test Case '-[ProtoUITests.LaunchTests testA]' started.
+    t =     0.02s Open org.sd784.proto
+    t =     0.02s     Launch org.sd784.proto
+Test Case '-[ProtoUITests.LaunchTests testA]' passed (3.922 seconds).
+Test Case '-[ProtoUITests.LaunchTests testB]' started.
+    t =     3.02s Open org.sd784.proto
+    t =     3.03s     Launch org.sd784.proto
+    t =     3.03s         Terminate org.sd784.proto:10947
+Test Case '-[ProtoUITests.LaunchTests testB]' passed (63.171 seconds).

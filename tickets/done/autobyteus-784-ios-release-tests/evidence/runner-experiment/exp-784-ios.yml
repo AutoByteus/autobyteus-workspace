@@ -1,0 +1,61 @@
+name: Experiment 784 iOS simulator load (never merged)
+on:
+  push:
+    branches: [codex/autobyteus-784-ios-experiment]
+permissions:
+  contents: read
+concurrency:
+  group: exp-784-ios
+  cancel-in-progress: true
+env:
+  IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, submodules: recursive }
+      - run: autobyteus-ios/scripts/select-release-xcode.sh
+      - run: command -v xcodegen || brew install xcodegen
+      - uses: pnpm/action-setup@v4
+        with: { version: 10.28.2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: autobyteus-ios/scripts/prepare-demo-web.sh --build
+      - run: |
+          set -euo pipefail
+          autobyteus-ios/scripts/generate-project.sh
+          UDID="$(autobyteus-ios/scripts/select-ios-simulator.py)"
+          xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" MARKETING_VERSION=0.1.0 CURRENT_PROJECT_VERSION=1 AUTOBYTEUS_TEST_NODE_URL=http://127.0.0.1:29876/mobile AUTOBYTEUS_SMOKE_TESTS_REQUIRED=1 build-for-testing | tail -30
+          tar -C "$RUNNER_TEMP/dd/Build" -czf "$RUNNER_TEMP/products.tgz" Products
+      - uses: actions/upload-artifact@v4
+        with: { name: products, path: "${{ runner.temp }}/products.tgz", retention-days: 7 }
+  measure:
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        round: [1, 2]
+        variant: [base, shots, preboot, both]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - run: autobyteus-ios/scripts/select-release-xcode.sh
+      - uses: actions/download-artifact@v4
+        with: { name: products, path: "${{ runner.temp }}/in" }
+      - run: |
+          tar -C "$RUNNER_TEMP/in" -xzf "$RUNNER_TEMP/in/products.tgz"
+          exp784/run.sh "${{ matrix.variant }}" "$RUNNER_TEMP/out" "$RUNNER_TEMP/in/Products"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.variant }}-${{ matrix.round }}
+          path: |
+            ${{ runner.temp }}/out/*.log
+            ${{ runner.temp }}/out/*.txt
+          retention-days: 7
