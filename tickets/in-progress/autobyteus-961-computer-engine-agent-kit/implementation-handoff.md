@@ -12,32 +12,34 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-961-
 - Supplemental task artifacts: `<T>/contract-prototype/`, `<T>/follow-ups.md`, `<T>/solution-handoff.md`
 - Design review report: `<T>/design-review-report.md`
 - Architecture review revision record: `<T>/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial implementation)
+- Triggering rework report, revision record, or evidence, when applicable: IR-002, delivery's `Local Fix` (DR-001): `<T>/release-deployment-report.md`, `<T>/api-e2e-test-review-report.md` "Notes For Delivery"
 
 ## Current Implementation Summary
 
 The five computer tools and the skill `autobyteus-computers` now come with the Computer Engine extension (2.0.0, extension contract 10) and no longer with AutoByteus. Managing computers stays in AutoByteus; the extension reaches it through `ctx.computers`, given to the role `computer-engine` only. An application's run gets this extension's tools and skill, and no other extension's.
 
+**IR-002 (delivery's Local Fix):** `origin/personal` is merged into the server branch in two merges: `611f31392b` (`474f4fbf20`), then `3fb004b0a4` (autobyteus-97, `bef6cb0365`), which the Solution Designer asked for because `personal` moved during the first. The first had six conflicts, resolved as delivery listed them: the Claude and Codex bootstrappers pass the run's kind to the skill lookup and await the tool exposure; `process-run-supervisor.ts` takes `personal`'s imports; one comment in `extensions-composition.ts` names both inputs; the composer test keeps the ticket's case and awaits it; both design cases are kept. The second had one, `docs/design-cases.md`; the ticket's case is now Case 84. No behavior of the ticket changed. Checks and plan: "Base merge (IR-002)" below.
+
 | Repository (branch `codex/autobyteus-961-computer-engine-agent-kit`, not pushed) | Base | Commits |
 | --- | --- | --- |
-| Server: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/personal` `a7fef927d4` | `6bb342e1e9` (upstream documents as found), `c70f28e880` (contract 10, `ctx.computers`, kits, gateway, application reader), `d3ad6cc557` (tools removed, sample app, tests, documents, SR-007), `a59c485884` (type-only edit that keeps a file at 500 lines) |
-| Extensions: `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/main` `ae4dba9` | `f02a8fa` (tools, skill, tests), `fa44233` (results leave out empty fields) |
-| Agents: `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/main` `021fc75` | `650d4a4` (Agent Package Creator's tick) |
+| Server: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/personal` `3fb004b0a4` (IR-001: `a7fef927d4`) | `6bb342e1e9` (upstream documents as found), `c70f28e880` (contract 10, `ctx.computers`, kits, gateway, application reader), `d3ad6cc557` (tools removed, sample app, tests, documents, SR-007), `a59c485884` (type-only edit that keeps a file at 500 lines), then ticket records, `474f4fbf20` and `bef6cb0365` (IR-002 merges) |
+| Extensions: `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/main` `5395d69` (IR-001: `ae4dba9`) | `f02a8fa` (tools, skill, tests), `fa44233` (results leave out empty fields), merges by API/E2E and delivery up to `27a54b9`; `computer-engine/` unchanged |
+| Agents: `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/autobyteus-961-computer-engine-agent-kit` | `origin/main` `c083f6b` (IR-001: `021fc75`) | `650d4a4` (Agent Package Creator's tick), delivery's merge `211cbe3` |
 
 Two places where the move itself would have changed what an agent sees, both fixed:
 
 - The removed tools left `null`, `""`, `[]` and `{}` fields out of every result; the engine's handlers now do the same (`fa44233`).
 - The native runtime would have handed an extension's answer to the model as the whole result object, holding the same JSON twice. SR-007 (Solution Designer's decision (b)): a successful answer whose one text block holds the same value as its `structuredContent` goes to the model as that text alone, for every extension. So Desktop Control's answers of that form also reach the native model once, which SR-007 intends.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (delivery)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-006`, `SR-007`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-006`, `SR-007` (reviewed and validated; `SR-008`, `SR-009` are evidence and release only)
 - Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
-- Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`
+- Related API/E2E revision IDs: `API-REV-001`
+- Related delivery revision IDs: `DR-001`
+- Triggering finding IDs: `N/A` (the six merge conflicts of `DR-001`)
 
 ## Routing Classification (Mandatory)
 
@@ -282,7 +284,7 @@ All on macOS arm64, Node 22.23.1 unless a row says otherwise. Evidence files are
 | IMP-27 | Server build, then the server E2E files of the groups `agent-definitions`, `agent-packages`, `app-catalog`, `app-pages`, `agent-tools`, `extensions`, `mcp-and-tool-lists` and `skills`, live suites skipping themselves | S `a59c485884` (built) | macOS arm64, Node 22.23.1 | Definitions, packages, applications, extensions, tool lists, skills over the real boundaries | AC-002, AC-006, AC-009 | Pass | `IMP-27-*` | `42 passed | 16 skipped` files; `218 passed | 55 skipped` tests |
 | IMP-28 | `extension-agent-kit-live` on the real Codex (`KIT-LIVE-codex-A`, `-B`): built server, a test extension with one tool and one skill | S `a59c485884` (built) | macOS arm64, Node 22.23.1, this computer's Codex login in a throwaway `CODEX_HOME` | Kits and gateway on a real external runtime: tool and skill after a tick, after a node restart, gone after untick | AC-001 (tick, untick, on a test extension), REQ-005 | Pass | `IMP-28-*` | `2 passed | 3 skipped` (the three are the Claude cases and the skip note) |
 
-- Base merged this round: `No`
+- Base merged this round: `Yes` (IR-002, below). The rows above are IR-001's results.
 - Not run, and why (left to API/E2E, gated, needs a live system):
   - Linux (R-01): no Linux machine here; the investigation notes arrange it through the Project Task Manager.
   - `computer-engine-shared-kept-live` `SKL-01` to `SKL-12`: about an hour, with older engine files and two node images made from this worktree over a release image. The change reaches it (its agent steps call the tools). My one edit there removes the helper option `toolNames`, which the file's `MKC` cases exercise (IMP-18), and by reading, none of the messages it asserts is among the four reworded refusals. Worth a run.
@@ -292,6 +294,28 @@ All on macOS arm64, Node 22.23.1 unless a row says otherwise. Evidence files are
   - Antigravity, ACP, Grok and DeepSeek: no live run with the engine's tools or skill; their factory and bootstrapper tests ran in IMP-03.
   - The whole server E2E suite (about 30 minutes): only the picked groups' files that read the changed code (IMP-27 and the targeted runs above).
   - The released application, the isolated desktop app and its screens, Computer Desk live and a live Desktop Control call (see the last table).
+
+### Base merge (IR-002, delivery's Local Fix)
+
+Two merges, one round of reruns on the result. At 19:50 on 2026-12-26 `origin/personal` was `5712e96675`, two commits past the second merge, both autobyteus-97's ticket records; a trial merge is clean, and I did not merge them.
+
+- `origin/personal` `611f31392b` (74 commits: autobyteus-965, 959, 935, 94) into `91b9a35a57`. Sets: own 108 files (without `tickets/`), incoming 251, both 23.
+- Then `3fb004b0a4` (autobyteus-97), which landed while I worked; the Solution Designer asked for it before the reruns. Incoming 29 more, both 2 documents. It changes how an application's run keeps its tools after an error, and `autobyteus-ts`; the computer tools' path (computers, extensions, their composition, the MCP catalog, the native composer) reads none of the run ownership it changes.
+
+The server source validated before them is `a59c485884`; the merged commit tested is `bef6cb0365` (evidence IMP-29 to IMP-37). No conflict resolution decided new product behavior: each kept what both sides had. Plan (`TESTING.md` "After a merge"):
+
+| Step | What runs | Result |
+| --- | --- | --- |
+| 1. Cheap gates | `codegen:check` (incoming GraphQL operations), both typechecks, licensing, artifact hygiene, test catalog, module cycles (`--ticket` and against `origin/personal`), server build | Pass (IMP-29, IMP-30; `codegen:check` ran on `474f4fbf20`, 97 changes no GraphQL). Server typecheck: 0 production errors, test-file errors at the baseline 760; web typecheck passes; catalog 3820 files OK; no new reciprocal folder pair, four removed, the same three review findings (nine new edges) as IMP-11 |
+| 2. Files changed on both sides | Claude and Codex bootstrapper, run-backend factory (ACP, Antigravity, AutoByteus), process-run supervisor, extensions composition, application definition validator, extension manager, description, kits and parts, and `application-agent-tool` unit tests; the gated Codex bootstrapper integration file | Pass (IMP-31). The gated file (IMP-37, real `codex app-server`, no model turn): 3 pass, 1 fails as it does on `personal` (below) |
+| 3. Ticket's tests that exercise incoming files | Unit: runtime backends, `agent-tools/mcp`, `skills`, `extensions`, `computers`. Integration: kits composition, integration catalog, tool list updates, skill notices. E2E: the two extension agent-kit suites, signed catalog, required extensions, JSON-text lists, tool catalog, private skills; the live kit suite on the real Codex | Pass (IMP-31, IMP-32, IMP-33, IMP-36). Unit 4858 passed, 6 skipped (the Antigravity live files); integration 84 passed, 4 skipped (the gated file of step 2); E2E 101 passed, 2 skipped (the signed catalog's Linux-only cases); live Codex kit 2 passed, 3 skipped (the Claude cases and the skip note) |
+| 4. Incoming tests that exercise ticket files | autobyteus-965's E2E (team tools, scripted and real programs), 959's runtime-account and restart-resume tests, 94's extension tests; autobyteus-97's `application-tools-after-error.e2e`, its application run ownership and observed run lifecycle unit tests, and `agent-turn-runner.test.ts` in `autobyteus-ts` | Pass. Team tools 14 (IMP-34); real Claude, Codex, Grok, DeepSeek and native programs on a scripted model 15 (IMP-35, Antigravity left out as in 965's release round); 959 and 94 in IMP-31 and IMP-33; 97's E2E 8 (IMP-33), units and turn runner 9 (IMP-31) |
+| 5. Changed test environment | No lockfile, dependency, `tsconfig`, Vitest or setup change (the web's version number is the one manifest change). Changed helpers and fixtures that the ticket's tests import: `extension-packages.ts` (both sides; the incoming part adds an optional `requires`), `agent-package-definitions-test-support.ts`, `agent-tool-mcp-run-sessions-stub.ts`. Also 97's `codex-thread-event-harness.ts`, whose other users are rerun too | Their users ran in steps 2 to 4, except the gated live computer suites, which import `extension-packages.ts` (directly or through their helpers) and set no `requires`: their results stand |
+| 6. Lists both sides add to | The description's fields (incoming `requires` against the contract 10 fixed files), `docs/design-cases.md` numbering | Pass: `extension-contract-10.test.ts` (28) passes (IMP-31); it compares picked fields, so `requires` does not reach it. Design cases run to 84, each number once |
+
+**The one red (IMP-37):** `codex-thread-bootstrapper.integration.test.ts`, case D-19, expects a Codex app-server config without `tool_timeout_sec` and the semantic-memory `writable_roots`. It fails the same way on a clone of the merged worktree with every server source file set to `3fb004b0a4`, so it predates this ticket. It is already filed and sent (autobyteus-834 `FU-834-05`, urgent, to the Project Task Manager 2026-12-24), so I added no row.
+
+**What stands without a rerun:** the live computer suites on a real engine (IMP-13, IMP-18 to IMP-23): neither merge changes a computer source (one computer unit test is incoming and ran in IMP-31). What the merges did change on the way an agent gets the tools (bootstrappers, the now-awaited tool exposure, 94's extension requirements in the extension manager) ran on the merged commit in steps 2 to 4, not on a real engine. Also standing: the sample app (IMP-10) and the web specs (IMP-12), whose sources the merges do not touch; the conversation-order run (IMP-26, red on the base before); the extensions repository (IMP-09; delivery reports `npm test` 267 passing on `27a54b9`). The integration and first E2E runs started under a 1-minute load of 50 to 70; all passed.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
