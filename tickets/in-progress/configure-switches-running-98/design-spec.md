@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Current solution revision ID: `SR-007` (answers ARCH-REV-004; builds on autobyteus-97's design)
-- Approved requirements baseline: `requirements-doc.md`, SR-006; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-013 by the Solution Designer within that direction
+- Approved requirements baseline: `requirements-doc.md`, SR-007; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-013 by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
