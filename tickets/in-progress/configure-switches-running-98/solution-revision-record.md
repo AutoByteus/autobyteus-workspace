@@ -32,3 +32,19 @@
 - Intended behavior changed: `No`; no renewed approval
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: the running architecture review, on this revision
+
+## SR-004 (2026-12-26): answers to ARCH-REV-001
+
+- Trigger: architecture review, Fail on SR-003: AR-001, AR-002, AR-003, AR-005 (`Design Impact`), AR-004 (`Requirement Gap`)
+- Prior result: SR-003, reviewed and failed
+- AR-001: a FAILED agent is switched live and attached again; its binding never ends. Before an input: one queue operation
+- AR-002: the answer waits for the start; a failed start goes back to the old launch in the same lane turn (DEC-011)
+- AR-003: the row is compared with the run's launch before any stop; a pick's save writes no row for the picked conversation
+- AR-004: the open chat is told with a turn end and stays connected, so the question does not arise. The gap told to the user (a team that still works) is gone too. What remains: a stopped conversation's open chat (DEC-010)
+- AR-005: nothing is closed any more
+- Requirements: UC-006, REQ-006, REQ-007, REQ-009, AC-006 made precise; AC-014, AC-015, DEC-010, DEC-011 added; DEC-009 updated. REQ-009 loses its exception
+- Residual notes taken over: thin callers in the two long files, disposal of the retry, the same-runtime case in step 2
+- Follow-ups: FU-001 rewritten
+- Intended behavior changed: `No`: more of the approved outcome is kept; two limits are named. Within the direction, the user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 2

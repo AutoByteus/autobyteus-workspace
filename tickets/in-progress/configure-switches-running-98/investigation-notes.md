@@ -58,3 +58,12 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - The report goes on after `FAILED`, so no separate trigger for `FAILED` is needed: the status that carries the failure also ends the agent's work.
 - For a single agent the reporter handles the status first and tells `FAILED` in the same event; the observer service stores events one after another, while a switch runs in another queue. So the order of the two signals matters.
 - Applications that treat `FAILED` as the end exist: both samples (97, FU-002). They reopen an ended binding.
+
+### After ARCH-REV-001 (2026-12-26, `Read` at `a7fef927d4`; nothing was run)
+
+- All five findings hold against the code and pass the reality check: a runtime that is not signed in, a message after a failed answer, Configure open beside the chat, and an application's button that starts work are ordinary use.
+- Found besides: ending a FAILED binding closes the page's connection before the commit, so the open chat reads the old model. After a usage limit that is the user's own case.
+- `attachBinding` on a live run stores ATTACHED, clears the error and tells the backend nothing.
+- The released chat settles from the stored page on `turn_ended`, on a close, when its connection is ready, and after its own pick or Continue. Only the first can be caused by the server without ending the connection.
+- `ApplicationAgentTurnEndFilter` drops the first turn end after an `ERROR`; an announcement must not pass through it.
+- Pages of the installed applications were searched for own listeners: none; three use the ready-made chat. One application stops quiet agents itself. The sample `socratic-math-teacher` listens itself.
