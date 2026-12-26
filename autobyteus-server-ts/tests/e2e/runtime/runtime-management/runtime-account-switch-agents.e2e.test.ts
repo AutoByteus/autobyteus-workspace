@@ -337,6 +337,48 @@ describe("agents at a Switch", () => {
       }
     }), 90_000);
 
+  it("a stopped member sent on with Continue, into the limit again, is continued by the next Switch: the Stop held one turn", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const t = await team();
+      const helper = t.idOf("/helper");
+      const before = noticeCount();
+      const statusOf = () => AgentRunManager.getInstance().getActiveRun(helper)?.getStatusSnapshot().status;
+      const folder = async () => (await new AgentMemoryLocationService({ memoryDir: appConfigProvider.config.getMemoryDir() })
+        .listRootAgentMemoryDirs({ kind: "agent_team", runId: t.teamRunId })).get(helper)!;
+      const failedTurn = async () => openTurnFailureOf(await folder())!.turnId;
+      const stoppedTurn = async () => JSON.parse(fs.readFileSync(path.join(await folder(), "stopped_turn_failure.json"), "utf8")).turnId;
+      try {
+        states.set("codex-turn", "holdLimit"); states.set("release-limit", "complete");
+        t.send("/helper", "limit, stop, then Continue");
+        await until(() => statusOf() === "error", "the member stops at the limit", 15_000);
+        const memberFolder = await folder();
+        const first = await failedTurn();
+        expect(await t.stopMember("/helper")).toMatchObject({ success: true });
+        expect(await stoppedTurn()).toBe(first);
+
+        // He tries Continue on the same account, and the limit answers again.
+        states.set("release-limit", "complete");
+        t.socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { agent_run_id: helper, turn_id: first, switch_to: null } }));
+        await until(() => statusOf() === "error" && openTurnFailureOf(memberFolder)?.turnId !== first, "the limit again", 15_000);
+        const second = await failedTurn();
+        expect(await stoppedTurn()).toBe(first);
+        states.set("codex-turn", "complete");
+
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [continued] = await noticesSince(before, 1);
+        await pause(1_000);
+        expect(noticeCount()).toBe(before + 1);
+        expect(continued!.account).toBe(id);
+        expect(textOf(continued!)).toContain(`/${helper}/work_journal/`);
+        expect(textOf(continued!)).toContain(UNFINISHED);
+        expect(second).not.toBe(first);
+      } finally {
+        states.set("release-limit", "");
+        t.socket.terminate();
+        await t.stop();
+      }
+    }), 90_000);
+
   it("the account switched to is at its limit too: no second try; the next Switch continues the agent once more", () =>
     withSecondAccount("complete", async (id, action) => {
       const agent = await singleAgent();
@@ -688,6 +730,14 @@ const delegator = async () => {
       if (taskId) tasks.set(delegated!, taskId);
       return delegated!;
     },
+    /** The same call for a Team: the new Team run and the member its work goes to. */
+    delegateToTeam: async (address: string, description: string) => {
+      const reply = JSON.stringify(await client.callTool({ name: "delegate_task", arguments: { recipient_address: address, description } }));
+      const teamRunId = reply.match(/target_team_run_id\\*"\s*:\s*\\*"([^"\\]+)/)?.[1];
+      const coordinator = reply.match(/target_team_coordinator_agent_run_id\\*"\s*:\s*\\*"([^"\\]+)/)?.[1];
+      expect(coordinator, reply).toBeTruthy();
+      return { teamRunId: teamRunId!, coordinator: coordinator! };
+    },
     /** The delegator gives up the Task of this delegated run. */
     cancelTaskOf: async (run: string) => {
       const reply = JSON.stringify(await client.callTool({ name: "update_task", arguments: { task_id: tasks.get(run), status: "CANCELLED" } }));
@@ -776,4 +826,46 @@ describe("delegated runs", () => {
         await agent.stop();
       }
     }), 120_000);
+
+  it("a delegated Team whose member stopped at the limit and went quiet: the unloaded member continues, its idle delegator does not", () =>
+    withSecondAccount("complete", async (id, action) => {
+      const grace = appConfigProvider.config.get(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY);
+      appConfigProvider.config.set(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, "60000");
+      const [lead, helper] = [await node.newDefinition("Crew lead"), await node.newDefinition("Crew helper")];
+      const made = await node.client.post("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
+        name: "Delegated crew", description: "Team", instructions: "Work.", coordinatorMemberName: "lead",
+        nodes: [{ memberName: "lead", ref: lead, refScope: "SHARED" }, { memberName: "helper", ref: helper, refScope: "SHARED" }] } });
+      expect(made.errors).toBeUndefined();
+      const agent = await delegator();
+      try {
+        agent.send("delegator hands to a team"); await arrivedOnce("delegator hands to a team", "default", false);
+        await agent.connect();
+
+        states.set("codex-turn", "holdLimit"); states.set("release-limit", "complete");
+        const crew = await agent.delegateToTeam("/delegated_crew", "crew work");
+        await until(() => turnsWith("crew work").length === 1, "the delegated Team's member is in its turn", 15_000);
+        await until(() => !activeRuns().includes(crew.coordinator), "the delegated Team is unloaded", 90_000);
+        states.set("codex-turn", "complete");
+        await until(() => agent.status() === "idle", "the delegator waits, idle");
+        const folder = (await new AgentMemoryLocationService({ memoryDir: appConfigProvider.config.getMemoryDir() })
+          .listRootAgentMemoryDirs({ kind: "agent_team", runId: crew.teamRunId })).get(crew.coordinator)!;
+        expect(openTurnFailureOf(folder)).toMatchObject({ errorKind: "usage_limit" });
+        expect(fs.existsSync(path.join(folder, "stopped_turn_failure.json"))).toBe(false); // going quiet is nobody's Stop
+
+        const before = noticeCount();
+        expect(await action("use", id)).toMatchObject({ code: null, agentsNotStopped: 0 });
+        const [continued] = await noticesSince(before, 1);
+        await pause(1_500);
+        expect(noticeCount()).toBe(before + 1);
+        expect(continued!.account).toBe(id);
+        expect(textOf(continued!)).toContain(`/${crew.coordinator}/work_journal/`);
+        expect(textOf(continued!)).toContain(UNFINISHED);
+        expect(activeRuns()).toContain(crew.coordinator);
+      } finally {
+        states.set("release-limit", ""); states.set("codex-turn", "complete");
+        agent.socket.terminate();
+        await agent.stop();
+        appConfigProvider.config.set(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, grace ?? "");
+      }
+    }), 150_000);
 });
