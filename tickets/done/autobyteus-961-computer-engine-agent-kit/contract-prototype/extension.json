@@ -1,0 +1,141 @@
+{
+  "id": "computer-engine",
+  "name": "Computer Engine",
+  "description": "Draft for the contract prototype.",
+  "version": "0.0.0",
+  "contractVersion": 10,
+  "offeredOn": "every-node",
+  "provides": "computer-engine",
+  "platforms": [
+    "darwin-arm64",
+    "linux-x64"
+  ],
+  "agentTools": [
+    {
+      "name": "create_computer",
+      "description": "Create a computer: a Linux desktop with Chromium in its own container on this computer, with nothing of AutoByteus inside, no key and no login. Drive its browser from inside with run_in_computer; the user can watch and operate its screen in the Computers tab (for a login you cannot do, tell the user, then check the page yourself afterwards). sharedFolders (optional): folders from the user's Shared folders list, each at /home/autobyteus/shared/<name> with the access the user gave it (read, or read, write): {name} names a listed folder, \"autobyteus-shared\" (the user's AutoByteus-Shared folder) or a folder directly inside AutoByteus-Shared; {path, name} is a folder inside a listed one. A folder outside the list is refused (COMPUTER_SHARED_FOLDER_NOT_LISTED): ask the user to add it in Settings → Extensions → Computer Engine → Shared folders. autobyteus (optional): {agentPackages: [absolute folders]} makes it a computer with AutoByteus: a node from this release, paired with this node as a peer, sending its model calls through this node, with these agent packages imported. name (optional): a computer that stays, for work to come back to or when the user asks for one: a plain computer in the user's list under this name, with its files and logins kept when it stops. Later, any of the user's agents uses it by name. Only the user deletes it, and at most 8 can stay: at the limit use one of them, or ask the user to delete one. sharedFolders are then whole listed folders ({name}, never path). Returns computerId, its workspaceFolder on this computer (mapped to /home/autobyteus/workspace inside, the working folder of its commands: put inputs there, read results and screenshots there, never following links), sharedFolders, and node: null, or for a computer with AutoByteus {peerName (node in delegate_task), runMemoryFolder (transcripts of the delegated runs), agents, teams (with their addresses)}. Without a name it is temporary: removed after 30 minutes without use and when this node restarts; afterwards its computerId gives COMPUTER_NOT_FOUND: create a new one. Destroy it with destroy_computer when you are done. Before you create one with a name, look in list_computers: the user may already have it. The user's own computers (list_computers) need no create_computer: use them by name with run_in_computer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sharedFolders": {
+            "type": "array",
+            "description": "Folders from the user's Shared folders list, at /home/autobyteus/shared/<name>.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "A listed folder's name, autobyteus-shared, or a folder's name inside AutoByteus-Shared; with path: its name in the computer."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Optional: the absolute path of a folder inside a listed folder."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "autobyteus": {
+            "type": "object",
+            "description": "Present: a computer with AutoByteus, paired with this node, with these agent packages imported.",
+            "properties": {
+              "agentPackages": {
+                "type": "array",
+                "description": "Absolute paths of agent package folders to copy into the computer and import (at least one).",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "agentPackages"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Present: a computer that stays, in the user's list under this name (a plain one, without autobyteus)."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "run_in_computer",
+      "description": "Run one command inside a computer you may use, in /home/autobyteus/workspace: give computerId (yours, or any from list_computers) or computerName (one of the user's computers, as list_computers names it), exactly one; a stopped one is started first. argv is the program and its arguments as a list (no shell; use [\"bash\", \"-lc\", \"…\"] for one). timeoutSeconds 1 to 600, default 60; at the limit the command is stopped. Returns exitCode (null when it timed out), timedOut, stdout, stderr (each capped at 64 KiB) and truncated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "computerId": {
+            "type": "string",
+            "description": "The computer's ID (from create_computer or list_computers); or give computerName."
+          },
+          "computerName": {
+            "type": "string",
+            "description": "The name of one of the user's computers (from list_computers); or give computerId."
+          },
+          "argv": {
+            "type": "array",
+            "description": "The program and its arguments.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "Time limit in seconds (default 60); the command is stopped at it."
+          }
+        },
+        "required": [
+          "argv"
+        ]
+      }
+    },
+    {
+      "name": "stop_computer",
+      "description": "Stop a computer that stays (one with a name in list_computers) when you are done: its files, logins and settings are kept, and run_in_computer starts it again. Programs still running in it end. Give computerId or computerName, exactly one. Refused (COMPUTER_IN_USE) while it starts or a command runs in it. Do not stop it while the user works on its screen or a run you delegated to it is still working. A temporary computer is not stopped: destroy it. Returns the computer as list_computers shows it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "computerId": {
+            "type": "string",
+            "description": "The computer's ID (from create_computer or list_computers); or give computerName."
+          },
+          "computerName": {
+            "type": "string",
+            "description": "The name of one of the user's computers (from list_computers); or give computerId."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "destroy_computer",
+      "description": "Remove a temporary computer you created: its container and, for a computer with AutoByteus, its pairing with this node. Its workspace (and run-memory) folders on this computer are kept. One of the user's computers is never yours to remove (COMPUTER_NOT_YOURS).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "computerId": {
+            "type": "string",
+            "description": "The computer, from create_computer."
+          }
+        },
+        "required": [
+          "computerId"
+        ]
+      }
+    },
+    {
+      "name": "list_computers",
+      "description": "List the computers you may use: your own temporary ones and the user's computers (by their names), whoever created them. Returns computers: [{computerId, name (null for a temporary one), kind (plain | autobyteus), state (starting | running | stopped), temporary, folders}]. Use one with run_in_computer by computerId or computerName; of the user's computers, never delete, rename or change one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  ]
+}

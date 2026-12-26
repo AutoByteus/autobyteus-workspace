@@ -48,7 +48,7 @@ export const evidenceWriter = (dir: string) => (name: string, summary: Json) => 
 export type ToolOutcome = { ok: boolean; result: Json | null; code: string | null; message: string | null; text: string };
 
 /**
- * One test node: a built server on its own data root, the scripted AGY evaluator with the computer tools, and the
+ * One test node: a built server on its own data root, the scripted AGY evaluator with Computer Engine ticked, and the
  * recording `docker` first on its PATH.
  */
 export class EngineTestNode {
@@ -67,7 +67,7 @@ export class EngineTestNode {
     readonly name: string,
     readonly catalog: TestExtensionCatalog,
     readonly extra: Record<string, string> = {},
-    readonly options: Readonly<{ evidenceDir?: string; toolNames?: string[]; fixtureParent?: string }> = {},
+    readonly options: Readonly<{ evidenceDir?: string; fixtureParent?: string }> = {},
   ) {
     // A short data root: the machine's sockets live under it (ARCH-REV-003 note 5).
     this.runtimeRoot = allocateRuntime(name);
@@ -121,12 +121,14 @@ export class EngineTestNode {
     this.evaluator = await this.newRun();
   }
 
-  /** One more evaluator run with the same tools, for a case that needs another run; `callTool` speaks as `evaluator`. */
+  /**
+   * One more evaluator run with the same tools, for a case that needs another run; `callTool` speaks as `evaluator`.
+   * Its tools are what the installed Computer Engine brings an agent that ticks it (autobyteus-961).
+   */
   async newRun(): Promise<string> {
     const definition = (await this.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
       input: { name: `evaluator-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer engine live e2e",
-        instructions: "Answer in one short line.", category: "test",
-        toolNames: this.options.toolNames ?? ["create_computer", "run_in_computer", "destroy_computer"], skillNames: [] },
+        instructions: "Answer in one short line.", category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] },
     })).createAgentDefinition.id as string;
     const created = (await this.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
       input: { agentDefinitionId: definition, workspaceRootPath: this.home, llmModelIdentifier: "gemini-3.8-flash-low",
@@ -188,6 +190,15 @@ export class EngineTestNode {
     let parsed: any = null;
     try { parsed = text ? JSON.parse(text) : null; } catch { parsed = text.slice(0, 300); }
     return { status: response.status, body: parsed };
+  }
+
+  /**
+   * The user's New computer (the Computers tab's route). Without a usable engine it is refused with the code and text of
+   * the Computer Engine's state; an agent has no computer tool then (autobyteus-961).
+   */
+  async newComputerRefusal(): Promise<{ status: number; code: string | null; message: string | null }> {
+    const answered = await this.rest("POST", "/computers", { name: "Refusal check", kind: "plain", folders: [] });
+    return { status: answered.status, code: answered.body?.code ?? null, message: answered.body?.message ?? null };
   }
 
   private tools(): Json[] {
@@ -312,7 +323,7 @@ const packageFiles = (packageDir: string): { description: TestDescription; files
       else files[`${prefix}${entry.name}`] = fs.readFileSync(path.join(dir, entry.name), "utf8");
     }
   };
-  walk(path.join(packageDir, "ui"), "ui/");
+  for (const folder of ["ui", "skills"]) walk(path.join(packageDir, folder), `${folder}/`);
   return { description, files, serverSource: fs.readFileSync(path.join(packageDir, "server", "index.mjs"), "utf8") };
 };
 

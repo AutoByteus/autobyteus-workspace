@@ -5,7 +5,7 @@ import { buildCodexSandboxWorkspaceWriteConfig } from "./codex-sandbox-workspace
 import { getAgentSemanticMemory, preparedSemanticMemoryFolders, type AgentSemanticMemory } from "../../../../agent-memory/services/agent-semantic-memory.js";
 import type { ProviderPreparationGuard } from "../../provider-preparation-guard.js";
 import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-collision-policy.js";
-import type { AgentRunConfig } from "../../../domain/agent-run-config.js";
+import { profileKindOf, type AgentRunConfig } from "../../../domain/agent-run-config.js";
 import { getAgentTeamAddressBasename } from "../../../../agent-collaboration/domain/agent-team-address.js";
 import { AgentRunContext } from "../../../domain/agent-run-context.js";
 import { AgentDefinitionService } from "../../../../agent-definition/services/agent-definition-service.js";
@@ -170,9 +170,10 @@ export class CodexThreadBootstrapper {
   }
 
   /** The run's workspace skill holder, created by the factory when its preparation starts (one per run). */
-  createRunWorkspaceSkills(runId: string): RunWorkspaceSkills {
+  createRunWorkspaceSkills(runId: string, config: Pick<AgentRunConfig, "applicationExecutionContext">): RunWorkspaceSkills {
     return new RunWorkspaceSkills({
       runId,
+      runKind: profileKindOf(config),
       materializer: this.workspaceSkillMaterializer,
       skillService: this.skillService,
       planRequests: (input) => this.skillRequestPlanner.plan(input),
@@ -208,7 +209,7 @@ export class CodexThreadBootstrapper {
       throw new Error(`Agent definition '${runContext.config.agentDefinitionId}' was not found.`);
     }
     const configuredSkillBindings =
-      this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition);
+      this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, profileKindOf(runContext.config));
     const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
       runContext.config.memberExecutionContext,

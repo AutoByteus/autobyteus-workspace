@@ -768,8 +768,10 @@ The Shared File System extension (autobyteus-834,
   Electron's, the runtimes' and the iframes' sandboxes).
 - **Computer Engine** (autobyteus-770, 808): the extension (`computer-engine`, the role of the same name, contract
   version 4) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
-  first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
-  `COMPUTER_ENGINE_UNAVAILABLE`.
+  first computer and stopped after the last. It replaced Docker Desktop for computers. From Computer Engine 2.0.0
+  (contract version 10, autobyteus-961) it also brings agents the five computer tools and the skill
+  `autobyteus-computers`: an agent gets them when the engine is ticked for it, an application's agent too. A refusal for
+  it is `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with

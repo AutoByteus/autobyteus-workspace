@@ -41,10 +41,12 @@
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64 with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
- * is pulled into it at the first computer). Prerequisite: `pnpm -C autobyteus-server-ts build`.
+ * is pulled into it at the first computer) and COMPUTER_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine`
+ * folder, whose tools the app's agents and the user's run get). Prerequisite: `pnpm -C autobyteus-server-ts build`.
  * Run (repository root; about 20 minutes):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_COMPUTER_LIVE_E2E=1 \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
+ *     COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/computers/application-computers-live.e2e.test.ts --no-watch
  * APPLICATION_COMPUTERS_LIVE_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards no
  * container this test created is left (the failsafe removes them by exact name).
@@ -64,7 +66,9 @@ import {
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { buildComputerProbePackage, COMPUTER_PROBE_APPLICATION_ID } from "../../../fixtures/application-computers/build-package.mjs";
 import {
+  COMPUTER_ENGINE_ID,
   TestExtensionCatalog,
+  computerEnginePackageFolder,
   dockerCallsOf,
   engineDocker,
   installStandInEngine,
@@ -77,7 +81,8 @@ type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Json = Record<string, any>;
 
 const ENGINE = testEngineEndpoint();
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null;
+const PACKAGE = computerEnginePackageFolder();
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null && PACKAGE !== null;
 const AGY_CLI = path.resolve(import.meta.dirname, "../../../fixtures/agy-failure-cli.mjs");
 const SHORT_IDLE_HOOK = path.resolve(import.meta.dirname, "../../../fixtures/application-computers/short-idle-hook.mjs");
 const IDLE_MINUTES = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "3");
@@ -333,7 +338,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
   const userRun = async (): Promise<string> => {
     const definition = (await graphql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
       name: `cfa-user-${randomUUID().slice(0, 6)}`, role: "assistant", description: "a user's own run", instructions: "Use the tools.",
-      category: "test", toolNames: ["create_computer", "run_in_computer", "destroy_computer"], skillNames: [] } })).createAgentDefinition.id;
+      category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] } })).createAgentDefinition.id;
     const run = (await graphql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
       agentDefinitionId: definition, workspaceRootPath: tempFolder("user-ws"), llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
       runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
@@ -367,7 +372,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     await catalog.start();
     server = await start();
     url = server.serverUrl;
-    await installStandInEngine(url, catalog, ENGINE!);
+    await installStandInEngine(url, catalog, ENGINE!, PACKAGE!);
     // The import answers every installed package, so the new application is the one not listed before it.
     const applications = async () => (await graphql("{ listApplications { id localApplicationId packageId } }")).listApplications as Json[];
     for (const label of ["a", "b"]) {

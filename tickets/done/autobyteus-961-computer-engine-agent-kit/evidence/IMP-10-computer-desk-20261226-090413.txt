@@ -1,0 +1,16 @@
+# check: IMP-10
+# command: pnpm --filter @autobyteus/application-devkit... run build; pnpm install --frozen-lockfile --offline; pnpm -C applications/computer-desk typecheck, test, build, validate
+# commit: d3ad6cc557
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T09:04:22+0100
+
+==== excerpt of logs/computer-desk-090413.log
+== computer-desk typecheck
+== computer-desk test
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  217ms (transform 89ms, setup 0ms, import 114ms, tests 11ms, environment 0ms)
+== computer-desk build
+== computer-desk validate
+Package is valid: <worktree>/applications/computer-desk/dist/importable-package
+== all steps passed

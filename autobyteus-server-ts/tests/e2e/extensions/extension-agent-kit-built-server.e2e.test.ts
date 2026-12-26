@@ -15,7 +15,11 @@
  * - EAK-08 a restart while a run is mid-turn: the same;
  * - EAK-09 tick, untick, off, update and remove while a run is busy: the same turn already sees the change;
  * - EAK-10 off while a call of the tool is running: the turn ends and the next call is refused;
- * - EAK-11 team members: only the ticked member has the tool, and it hears of changes.
+ * - EAK-11 team members: only the ticked member has the tool, and it hears of changes;
+ * - EAK-12 a tool name the agent's definition still lists, but AutoByteus no longer has, does not keep the extension's
+ *   tool of that name from the agent (an agent package made for a release that had it built in); an answer that only
+ *   repeats its `structuredContent` as text reaches the native model once, as that text, and an answer with an image, or
+ *   whose text says something else, reaches it whole (autobyteus-961 AC-012, SR-007).
  *
  * The cases run on one node, in this order. No credentials.
  * Prerequisite: `pnpm -C autobyteus-server-ts build`.
@@ -32,7 +36,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { agentToolServerPart, buildTestPackage, describeTestExtension, testAgentTool, testSkillFiles } from "../../fixtures/extension-packages.js";
+import {
+  STRUCTURED_ANSWERS, agentToolServerPart, buildTestPackage, describeTestExtension, testAgentTool, testSkillFiles,
+} from "../../fixtures/extension-packages.js";
 import { disposeHarness, Publisher, Studio, type Json } from "../applications/helpers/listing-harness.js";
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
@@ -176,9 +182,9 @@ describe("an extension's tools and skills on a real node (built server, test ext
     return item?.state === "installed" && item.enabled && item.ready && item.installedVersion === version && item;
   }, `installed and ready at ${version}`);
 
-  const agentDefinition = async (name: string, extensionIds: string[]): Promise<string> => (await gql(
+  const agentDefinition = async (name: string, extensionIds: string[], toolNames = ["read_file"]): Promise<string> => (await gql(
     "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
-    { input: { name, role: "assistant", description: name, instructions: "Follow the request.", toolNames: ["read_file"], skillNames: [], extensionIds } },
+    { input: { name, role: "assistant", description: name, instructions: "Follow the request.", toolNames, skillNames: [], extensionIds } },
   )).createAgentDefinition.id as string;
   const tick = async (definitionId: string, extensionIds: string[]): Promise<void> => {
     await gql("mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}", { input: { id: definitionId, extensionIds } });
@@ -197,9 +203,9 @@ describe("an extension's tools and skills on a real node (built server, test ext
     expect(created.success, created.message).toBe(true);
     return created.runId as string;
   };
-  const nativeRun = async (label: string, extensionIds: string[]) => {
+  const nativeRun = async (label: string, extensionIds: string[], toolNames?: string[]) => {
     const agentName = `${label}-${randomUUID().slice(0, 6)}`;
-    const definitionId = await agentDefinition(agentName, extensionIds);
+    const definitionId = await agentDefinition(agentName, extensionIds, toolNames);
     return { definitionId, agentName, runId: await agentRun(definitionId, "autobyteus", modelId) };
   };
 
@@ -652,4 +658,17 @@ describe("an extension's tools and skills on a real node (built server, test ext
       expectRefused(lost.results[0]!);
     }
   }, 600_000);
+
+  it("EAK-12: a still-listed old name does not block the tool, and the native model reads a repeated answer once", async () => {
+    await gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:true){ id } }", { id: EXTENSION_ID });
+    await readyAt("3.0.0");
+    const run = await nativeRun("kit-answers", [EXTENSION_ID], ["read_file", TOOL]);
+    const mcpRunId = await agentRun(run.definitionId, "antigravity_cli", AGY_MODEL);
+    expect((await listedTools(await open(mcpRunId), mcpRunId)).filter((name) => name === TOOL)).toEqual([TOOL]);
+    const { results } = await turn(run.runId, "EAK-12", [greet({ text: "structured" }), greet({ text: "image" }), greet({ text: "differs" })]);
+    told["EAK-12-results"] = JSON.stringify(results);
+    expect(results[0]).toBe(STRUCTURED_ANSWERS.structured.content[0]!.text);
+    expect(JSON.parse(results[1]!)).toEqual(STRUCTURED_ANSWERS.image);
+    expect(JSON.parse(results[2]!)).toEqual(STRUCTURED_ANSWERS.differs);
+  }, 300_000);
 });

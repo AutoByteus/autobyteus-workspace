@@ -31,20 +31,21 @@ export class IntegrationAccessRule {
     catalog: Pick<IntegrationCatalog, "entries" | "isSourceRegistered">;
     definitions: DeliveryDefinitions;
     agentDefinitions: Readonly<{ getAgentDefinitionById(id: string): Promise<AgentDefinition | null> }>;
-    skills: Pick<SkillService, "resolveConfiguredSkillBindingsForAgent" | "isSkillDisabled">;
+    skills: Pick<SkillService, "resolveOwnSkillBindings" | "isSkillDisabled">;
   }>) {}
 
   /**
-   * The full check at run preparation: for each imported integration this app can deliver, whether the agent's
-   * effective skills (both scopes, disabled ones excluded) hold a resolved skill with the integration skill's name
-   * whose folder is the integration's folder. A same-named skill from anywhere else grants nothing.
+   * The full check at run preparation: for each imported integration this app can deliver, whether the agent's own
+   * skills (both scopes, disabled ones excluded) hold a resolved skill with the integration skill's name whose folder is
+   * the integration's folder. A same-named skill from anywhere else grants nothing; an extension's skill comes from its
+   * package, never from an integration's folder.
    */
   async grantsForAgent(agentDefinitionId: string): Promise<IntegrationGrant[]> {
     const entries = this.deps.catalog.entries().filter((entry) => this.deps.definitions.get(entry.id));
     if (entries.length === 0) return [];
     const agentDefinition = await this.deps.agentDefinitions.getAgentDefinitionById(agentDefinitionId);
     if (!agentDefinition) return [];
-    const skillRoots = new Set(this.deps.skills.resolveConfiguredSkillBindingsForAgent(agentDefinition)
+    const skillRoots = new Set(this.deps.skills.resolveOwnSkillBindings(agentDefinition)
       .flatMap((binding) => binding.kind === "resolved" && !binding.skill.isDisabled
         ? [`${binding.skill.name}\u0000${resolveReal(binding.skill.rootPath)}`]
         : []));

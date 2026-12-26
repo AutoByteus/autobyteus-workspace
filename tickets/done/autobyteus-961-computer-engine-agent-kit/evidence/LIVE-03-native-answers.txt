@@ -1,0 +1,41 @@
+autobyteus-961 LIVE-03 (AC-003): every tool and refusal, new build, engine 2.0.0, native gpt-5.5, agent with only the tick. Compare with UPG-01-released-app-answers.txt:
+same fields in every answer; same codes; the one wording change is COMPUTER_NOT_FOUND saying 'your list of computers shows' instead of 'list_computers lists' (REQ-002 allows it).
+The model sent argv as a list in the last call despite being asked for JSON text (JSON text input is covered by REU-02).
+
+USER: Call create_computer with exactly these arguments: {"name":"Study","sharedFolders":[{"name":"team-docs"}]}
+  create_computer {"name": "Study", "sharedFolders": [{"name": "team-docs"}]}
+    -> {"computerId":"cmp_b1cdb18788","name":"Study","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_b1cdb18788/workspace","sharedFolders":[{"name":"team-docs","pathInComputer":"/home/autobyteus/shared/team-docs","access":"read"}]}
+
+USER: Call run_in_computer with exactly these arguments: {"computerName":"Study","argv":["bash","-lc","echo hello-Study && cat /home/autobyteus/shared/team-docs/readme.txt"]}. Then call list_computers.
+  run_in_computer {"computerName": "Study", "argv": ["bash", "-lc", "echo hello-Study && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"hello-Study\nshared-961\n","truncated":false}
+  list_computers {}
+    -> {"computers":[{"computerId":"cmp_a7ac7fcc73","name":"Research","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]},{"computerId":"cmp_40fe6b512c","name":"Portal","kind":"plain","state":"stopped","temporary":false},{"computerId":"cmp_b1cdb18788","name":"Study","kind":"plain","state":"running","temporary":false,"folders":["team-docs"]}]}
+
+USER: Call create_computer with exactly these arguments: {}. Then call run_in_computer with its computerId and argv ["bash","-lc","echo temp"]. Then call destroy_computer with its computerId. Then call stop_computer with {"computerName":"Study"}.
+  create_computer {}
+    -> {"computerId":"cmp_9a6e33f2ea","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_9a6e33f2ea/workspace"}
+  run_in_computer {"computerId": "cmp_9a6e33f2ea", "argv": ["bash", "-lc", "echo temp"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"temp\n","truncated":false}
+  destroy_computer {"computerId": "cmp_9a6e33f2ea"}
+    -> {"removed":true,"foldersKept":true}
+  stop_computer {"computerName": "Study"}
+    -> {"computerId":"cmp_b1cdb18788","name":"Study","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]}
+
+USER: Make these calls one after another even though they may be refused: run_in_computer {"computerName":"Nope","argv":["true"]}; create_computer {"name":"Research"}; create_computer {"sharedFolders":[{"name":"invoices"}]}; destroy_computer {"computerId":"cmp_a7ac7fcc73"}
+  run_in_computer {"computerName": "Nope", "argv": ["true"]}
+    -> Error executing tool 'run_in_computer' (ID: call_bLcNr4DJ7HcLT9u6tcgJNhlj): Error: {"error":{"code":"COMPUTER_NOT_FOUND","message":"There is no computer Nope on this node (your list of computers shows the ones you may use; a temporary computer unused for 30 minutes is removed)."}}
+  create_computer {"name": "Research"}
+    -> Error executing tool 'create_computer' (ID: call_sKKlwh6kPkl1ZKybbfjTGvVm): Error: {"error":{"code":"COMPUTER_NAME_TAKEN","message":"A computer named Research already exists: use that one, or choose another name."}}
+  create_computer {"sharedFolders": [{"name": "invoices"}]}
+    -> Error executing tool 'create_computer' (ID: call_udexLMhlIncTRj9Wi7rC2c9O): Error: {"error":{"code":"COMPUTER_SHARED_FOLDER_NOT_LISTED","message":"No shared folder is named 'invoices'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders."}}
+  destroy_computer {"computerId": "cmp_a7ac7fcc73"}
+    -> Error executing tool 'destroy_computer' (ID: call_JqC7lg5jjbUF2NgbObGuxeKO): Error: {"error":{"code":"COMPUTER_NOT_YOURS","message":"Research is the user's computer: only the user deletes it."}}
+
+USER: For this one call, pass argv as a single JSON text string (not as a list): call run_in_computer with computerName "Study" and argv set to the string "[\"echo\",\"json-text\"]". Then call stop_computer with {"computerName":"Study"}.
+  run_in_computer {"computerName": "Study", "argv": ["echo", "json-text"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"json-text\n","truncated":false}
+  stop_computer {"computerName": "Study"}
+    -> {"computerId":"cmp_b1cdb18788","name":"Study","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]}
+
+The native model was handed each result as its JSON text once (working context, tool_payload.tool_result: {"exitCode":0,"timedOut":false,"stdout":"hello-Study\nshared-961\n","truncated":false}).

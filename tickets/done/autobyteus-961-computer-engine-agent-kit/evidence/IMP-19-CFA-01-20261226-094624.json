@@ -1,0 +1,84 @@
+{
+  "agentStatesSeen": [
+    "starting",
+    "ready"
+  ],
+  "pageList": [
+    {
+      "computerId": "cmp_dfa92cee04",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_7d898505f7444bb186447906635d5482",
+      "bindingId": "ac6e162f-7077-4727-8703-cef843e68ed1"
+    },
+    {
+      "computerId": "cmp_8279a7de47",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "operator_1cafbd74cd504e2c84c6a5acc83cd750",
+      "bindingId": "fbb0271e-61a2-46cf-bf43-6e12b180c821"
+    }
+  ],
+  "backendList": [
+    {
+      "computerId": "cmp_dfa92cee04",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_7d898505f7444bb186447906635d5482",
+      "bindingId": "ac6e162f-7077-4727-8703-cef843e68ed1"
+    },
+    {
+      "computerId": "cmp_8279a7de47",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "operator_1cafbd74cd504e2c84c6a5acc83cd750",
+      "bindingId": "fbb0271e-61a2-46cf-bf43-6e12b180c821"
+    }
+  ],
+  "events": [
+    {
+      "eventId": "9e262244-5ce5-4cf5-a05c-56f04208a855",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324669653936312532466c697665253246746d702532466366612d706b672d612d7a35487965722532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ac6e162f-7077-4727-8703-cef843e68ed1",
+      "producer": {
+        "agentRunId": "computer_agent_7d898505f7444bb186447906635d5482",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_dfa92cee04",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-26T08:46:37.473Z",
+      "deliveredAt": "2026-12-26T08:46:37.489Z"
+    },
+    {
+      "eventId": "aaf53fea-db7f-40a2-883d-82065c5170ac",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324669653936312532466c697665253246746d702532466366612d706b672d612d7a35487965722532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "fbb0271e-61a2-46cf-bf43-6e12b180c821",
+      "producer": {
+        "agentRunId": "operator_1cafbd74cd504e2c84c6a5acc83cd750",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_8279a7de47",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-26T08:46:41.084Z",
+      "deliveredAt": "2026-12-26T08:46:41.094Z"
+    }
+  ],
+  "teamMembers": [
+    {
+      "memberAddress": "/operator",
+      "displayName": "operator",
+      "agentRunId": "operator_1cafbd74cd504e2c84c6a5acc83cd750"
+    }
+  ],
+  "otherApp": {
+    "pageList": [],
+    "backendList": [],
+    "events": []
+  }
+}

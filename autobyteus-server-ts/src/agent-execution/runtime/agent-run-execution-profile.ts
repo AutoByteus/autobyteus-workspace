@@ -1,6 +1,6 @@
 import type { AgentRunBackendFactory } from "../backends/agent-run-backend-factory.js";
 import type { AgentRun } from "../domain/agent-run.js";
-import type { AgentRunConfig } from "../domain/agent-run-config.js";
+import type { AgentRunExecutionProfileKind } from "../domain/agent-run-config.js";
 import type { AgentRunInputPreface } from "../domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../domain/agent-run-lifecycle-observer.js";
 import type { AgentToolMcpRunSessionDeactivator } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -8,12 +8,6 @@ import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-co
 import type { PublishedArtifactSummary } from "../../services/published-artifacts/published-artifact-types.js";
 import { AgentCreationError } from "../errors.js";
 import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
-
-/**
- * Which rules a run runs with (autobyteus-80, DEC-007): `general` for the runs a person starts, `application` for the
- * runs an application started (and the members of its teams). Fixed for the run's whole life.
- */
-export type AgentRunExecutionProfileKind = "general" | "application";
 
 /**
  * Delivers an application's run's published artifacts to the application: while the run is live through its resource
@@ -47,15 +41,6 @@ export type AgentRunExecutionProfile = Readonly<{
   inputPreface: AgentRunInputPreface;
   lifecycleObserver: AgentRunLifecycleObserver;
 }>;
-
-/**
- * The one rule (autobyteus-80): a run started for an application's binding (its config, persisted in its metadata,
- * carries `applicationExecutionContext`) runs with the Application profile; every other run with the General profile.
- * The run's own record decides, never the caller, so a restore can never pick the other profile.
- */
-export const profileKindOf = (
-  config: Pick<AgentRunConfig, "applicationExecutionContext">,
-): AgentRunExecutionProfileKind => config.applicationExecutionContext ? "application" : "general";
 
 /** An application's run was activated while no Application profile is attached (the application platform is not running). */
 export class ApplicationExecutionUnavailableError extends AgentCreationError {

@@ -1,10 +1,8 @@
 import type { AgentRunBackendFactory } from "../../src/agent-execution/backends/agent-run-backend-factory.js";
 import type { AgentRunInputPreface } from "../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
-import type {
-  AgentRunExecutionProfile,
-  AgentRunExecutionProfileKind,
-} from "../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import type { AgentRunExecutionProfileKind } from "../../src/agent-execution/domain/agent-run-config.js";
+import type { AgentRunExecutionProfile } from "../../src/agent-execution/runtime/agent-run-execution-profile.js";
 import type { AgentToolMcpRunSessionDeactivator } from "../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { RuntimeKind } from "../../src/runtime-management/runtime-kind-enum.js";
 

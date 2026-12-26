@@ -1,0 +1,26 @@
+# check: IMP-33
+# command: the fourteen ungated E2E files of the merge plan on the built server, clean environment
+# commit: bef6cb0365 (merge of 3fb004b0a4 onto 474f4fbf20, which merged 611f31392b)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T19:39:55+0100
+
+==== excerpt of merge-e2e-192120.log
+19:29  up 1 day,  1:12, 8 users, load averages: 51.70 82.66 64.52
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (24 tests) 264450ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 225ms
+ ✓ tests/e2e/extensions/extension-agent-kit-built-server.e2e.test.ts (12 tests) 144495ms
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts (8 tests) 15824ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 39368ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13213ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (6 tests) 47666ms
+ ✓ tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts (4 tests) 46869ms
+ ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 9601ms
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (9 tests | 2 skipped) 5877ms
+ ✓ tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts (2 tests) 361ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 244ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 22936ms
+ ✓ tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts (2 tests) 91ms
+ Test Files  14 passed (14)
+      Tests  101 passed | 2 skipped (103)
+   Duration  638.86s (transform 8.90s, setup 787ms, import 25.28s, tests 611.22s, environment 1ms)
+19:39  up 1 day,  1:23, 8 users, load averages: 27.35 30.06 42.21

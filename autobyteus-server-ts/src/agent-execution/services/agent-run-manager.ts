@@ -5,7 +5,7 @@ import type {
   PreparedAgentRunTermination,
 } from "../domain/prepared-agent-run-termination.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../domain/agent-run-context.js";
-import { AgentRunConfig } from "../domain/agent-run-config.js";
+import { AgentRunConfig, profileKindOf, type AgentRunExecutionProfileKind } from "../domain/agent-run-config.js";
 import {
   AgentCreationError,
   AgentRunActivationError,
@@ -15,9 +15,7 @@ import {
 } from "../errors.js";
 import {
   ApplicationExecutionUnavailableError,
-  profileKindOf,
   type AgentRunExecutionProfile,
-  type AgentRunExecutionProfileKind,
 } from "../runtime/agent-run-execution-profile.js";
 import {
   AgentRunActivationRegistry,

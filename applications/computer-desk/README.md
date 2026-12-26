@@ -3,8 +3,9 @@
 A very small sample of computers for applications (autobyteus-752): one agent creates and uses computers, the page
 lists them and shows a screen, and the backend records their ready and removed events.
 
-- `src/agents/computer-desk-agent/`: the agent, with the computer tools `create_computer`, `run_in_computer` and
-  `destroy_computer` in its `agent-config.json`.
+- `src/agents/computer-desk-agent/`: the agent. Its `agent-config.json` ticks the Computer Engine
+  (`"extensionIds": ["computer-engine"]`), which gives it the computer tools (`create_computer`, `run_in_computer`,
+  `destroy_computer` and the rest) and their skill, `autobyteus-computers`.
 - `src/backend/index.ts`:
   - command `ask` sends the prompt to the agent (it starts the agent's run on the first prompt);
   - command `removeComputer` removes a computer with `context.computers.remove` (`removed_by_application`);

@@ -204,13 +204,13 @@ export class SkillResolver {
     return service.listSkills().map(skillMapper());
   }
 
-  /** The skills an agent gets from its ticked extensions, as its runs get them (the chat's `/` menu). */
+  /** The skills an agent gets from its ticked extensions, as its own runs get them (the chat's `/` menu). */
   @Query(() => [AgentExtensionSkill])
   async agentExtensionSkills(
     @Arg("agentDefinitionId", () => String) agentDefinitionId: string,
   ): Promise<AgentExtensionSkill[]> {
     const definition = await getStudioAgentDefinitionService().getAgentDefinitionById(agentDefinitionId);
-    return SkillService.getInstance().resolveExtensionSkillsForAgent(definition)
+    return SkillService.getInstance().resolveExtensionSkillsForAgent(definition, "general")
       .map(({ name, description }) => ({ name, description }));
   }
 

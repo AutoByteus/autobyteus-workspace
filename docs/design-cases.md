@@ -974,7 +974,7 @@ Principle 10 (one owner per fact); ownership boundaries.
 - **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
 - **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
 
-### Case 79: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003)
+### Case 79: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003; autobyteus-961, AR-002)
 
 Principle 3 (data contract first); `DESIGN.md` rule 9.
 
@@ -982,6 +982,7 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
 - **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
+- **Again in autobyteus-961 (AR-002):** the contract of `ctx.computers` named its answers "as in `computer-calls.ts` today", an internal file, and said nothing of errors that are no refusal. The draft then gave the agent `ENOSPC` where it had read `COMPUTER_TOOL_FAILED`. The fix: the fields stand in the contract, and AutoByteus gives every error its code.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
 
 ### Case 80: Not Loaded Read As Stopped By The User (autobyteus-959, CRR-002 CR-002)
@@ -1025,9 +1026,19 @@ Principle 19 (walk every use case); Principle 8 (no rule by assumption).
 - **The fix adopted:** the sender names the error as the end of the turn. The existing way of a failed turn then does the rest, for a team and a single agent.
 - **How to notice it:** a decision to leave out something that was reported before. Run that case, with the step after it, before deciding. When a consumer needs a rule for one error code, look first whether the sender names the error wrongly.
 
-### Case 84: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+### Case 84: Whose Agent Is It, Asked Of The Definition (autobyteus-961, AR-001)
 
-Cited as Case 80 in autobyteus-87's records (renumbered at the merge of the base: autobyteus-959's Case 80 was merged first).
+Principle 10 (one owner per fact: the ownership overlap check).
+
+- **The design said:** an application's agent gets only the Computer Engine's tools and skill. The tools asked the run whether an application started it. The skills asked the agent's definition whether an application owns it.
+- **What it missed:** an application also runs members of its own team and the user's own agents, and their definitions do not say so. Those agents would have got the skill of another extension without its tools. The overlap check listed who decides which extensions serve applications, but not who decides that an agent is an application's.
+- **How it was found:** the architecture review listed the forms an application's agent has and read each form's definition.
+- **The fix adopted:** the run answers for both, by the rule that already existed (`profileKindOf`). The skill lookup takes the answer as a required argument, and every caller is named with what it passes.
+- **How to notice it:** when a rule is about a run but the code at hand holds only a definition, list every way such a run can start, and ask whether the definition tells them apart.
+
+### Case 85: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+
+Cited as Case 80 and then as Case 84 in autobyteus-87's records (renumbered at each merge of the base: autobyteus-959's Case 80 and autobyteus-961's Case 84 were merged first).
 
 Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
 
@@ -1037,7 +1048,9 @@ Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
 - **The fix adopted:** neither holds the text. The handle holds a function and calls it at each start; the definition service, which already holds the current definition, is the only holder.
 - **How to notice it:** for each value given to an object when it is made, ask what else can happen to the object later (a stop and a start) and whether the value may have changed by then. For a cache, ask who clears it, and whether its source was slow at all.
 
-### Case 85: A Public List Changed Its Meaning, And Only The Server's Readers Were Searched (autobyteus-87, CR-003)
+### Case 86: A Public List Changed Its Meaning, And Only The Server's Readers Were Searched (autobyteus-87, CR-003)
+
+Cited as Case 85 in autobyteus-87's records before the merge of autobyteus-961.
 
 Principle 19 (walk every use case); Principle 10 (one owner per fact).
 

@@ -1,10 +1,11 @@
 import { toolResultRecord } from './toolResultRecord';
 
 /**
- * What Studio reads from the computer tools' calls (autobyteus-739). The tools reach Studio by their bare names on
- * every runtime (Agent Tools MCP names carry no server prefix in run events). A native tool's result is the object;
- * an Agent Tools MCP result is the same object as `structuredContent`, with its JSON text in `content`; a result
- * restored from history may be its JSON text.
+ * What Studio reads from the computer tools' calls (autobyteus-739). The tools are the Computer Engine extension's;
+ * their names belong to its role, `computer-engine`. They reach Studio by their bare names on every runtime (Agent
+ * Tools MCP names carry no server prefix in run events). A native result is the object's JSON text; an Agent Tools
+ * MCP result is the object as `structuredContent`, with its JSON text in `content`; a result restored from history
+ * may be its JSON text.
  */
 export const CREATE_COMPUTER_TOOL = 'create_computer';
 export const STOP_COMPUTER_TOOL = 'stop_computer';

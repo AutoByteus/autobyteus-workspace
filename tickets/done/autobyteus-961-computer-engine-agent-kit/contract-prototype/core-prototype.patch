@@ -1,0 +1,75 @@
+diff --git a/autobyteus-server-ts/src/extensions/agent-kits/extension-tool-gateway.ts b/autobyteus-server-ts/src/extensions/agent-kits/extension-tool-gateway.ts
+index f920fc22a0..1f93b42438 100644
+--- a/autobyteus-server-ts/src/extensions/agent-kits/extension-tool-gateway.ts
++++ b/autobyteus-server-ts/src/extensions/agent-kits/extension-tool-gateway.ts
+@@ -35,6 +35,13 @@ const notAvailable = (extensionId: string, toolName: string, cause?: unknown) =>
+   `The tool ${toolName} is not available now. Ask the user to open Settings → Extensions, install or turn on the extension `
+   + `${extensionId} there, and then try again.`, { cause });
+ 
++import { valueOrJsonText } from "autobyteus-ts/tools/tool-argument-json-text.js";
++const withJsonText = (schema: { properties?: Record<string, { type: string }> }, args: Record<string, unknown>) =>
++  Object.fromEntries(Object.entries(args).map(([name, value]) => {
++    const type = Object.hasOwn(schema.properties ?? {}, name) ? schema.properties![name]!.type : null;
++    return [name, type === "array" || type === "object" ? valueOrJsonText(value, type) : value];
++  }));
++
+ export class ExtensionToolGateway {
+   private readonly payloads = new DeclaredAgentToolPayloadValidator();
+ 
+@@ -48,16 +55,17 @@ export class ExtensionToolGateway {
+ 
+   async invoke(input: ExtensionToolInvocation): Promise<DeclaredAgentToolResult> {
+     const { extensionId, toolName, runId } = input;
+-    if (this.deps.isApplicationRun(runId)) {
++    if (this.deps.isApplicationRun(runId) && extensionId !== "computer-engine") {
+       throw new ExtensionToolError("call", "Extensions' tools are not available to an application's agents.");
+     }
+     const tool = this.deps.kits.tool(extensionId, toolName);
+     if (!tool) throw notAvailable(extensionId, toolName);
+     try {
+-      this.payloads.validateInput(tool, input.arguments);
++      const args = withJsonText(tool.declaration.inputSchema as never, input.arguments);
++      this.payloads.validateInput(tool, args);
+       const run = Object.freeze({ id: runId, agentName: await this.deps.agentNameOf(runId) });
+       return this.payloads.validateResult(
+-        await this.deps.calls.callAgentTool(extensionId, toolName, { run, arguments: input.arguments }));
++        await this.deps.calls.callAgentTool(extensionId, toolName, { run, arguments: args }));
+     } catch (error) {
+       if (error instanceof DeclaredAgentToolPayloadError) {
+         throw error.kind === "input"
+diff --git a/autobyteus-server-ts/src/extensions/domain/extension-description.ts b/autobyteus-server-ts/src/extensions/domain/extension-description.ts
+index 2c0340283e..7e32448288 100644
+--- a/autobyteus-server-ts/src/extensions/domain/extension-description.ts
++++ b/autobyteus-server-ts/src/extensions/domain/extension-description.ts
+@@ -29,7 +29,7 @@ import { errorMessage } from "./extension-error.js";
+  * the phones' `state` in the role action `phones` and the first page message's `open`: the page of an owner-run network
+  * adds its phones itself, which it cannot on an older AutoByteus.
+  */
+-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
++export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+ export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
+ 
+ /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
+diff --git a/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts b/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts
+index b02c2658fe..70f4b72d85 100644
+--- a/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts
++++ b/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts
+@@ -212,6 +212,7 @@ export class ServerPartHost {
+     ownNodes?(id: string): OwnNodesContext;
+     /** Core's list of file shares, for the same role: `read` asks the part's `shares` action now. */
+     sharesChanged?(read: () => Promise<unknown>): Promise<void>;
++    computers?(): Record<string, (...args: never[]) => Promise<unknown>>;
+   }>) {}
+ 
+   /**
+@@ -272,6 +273,10 @@ export class ServerPartHost {
+         open: (nodeId: string, input: unknown, to: Parameters<OwnNodesContext["open"]>[2]) => ownNodes(id).open(nodeId, input, to),
+       });
+     }
++    if (description?.provides === "computer-engine" && this.deps.computers) {
++      const computers = this.deps.computers;
++      Object.defineProperty(base, "computers", { get: () => computers(), enumerable: true });
++    }
+     if (description?.provides === "private-network" && privateNetwork) {
+       Object.defineProperty(base, "privateNetwork", {
+         get: () => {

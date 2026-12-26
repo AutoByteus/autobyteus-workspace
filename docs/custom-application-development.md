@@ -873,10 +873,14 @@ or are removed. The sample [`applications/computer-desk`](../applications/comput
 page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.md`](../LICENSING.md)).
 
 - **Say what it needs.** Declare `"requiredExtensions": ["computer-engine"]` ([Required extensions](#required-extensions)),
-  so the user hears that the engine is missing before the agent's `create_computer` refuses.
-- **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
-  `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
-  itself; its agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
+  so AutoByteus says on your application's page when the engine is missing or off; an agent has no computer tools then.
+- **The agent creates them.** Tick the Computer Engine for an agent of your application in its `agent-config.json`:
+  `"extensionIds": ["computer-engine"]`. That gives it the computer tools (`create_computer`, `list_computers`,
+  `run_in_computer`, `stop_computer`, `destroy_computer`) and the skill `autobyteus-computers`, from Computer Engine
+  2.0.0 on. It is the one extension whose tools and skills your application's agents get, your own agents and the
+  user's alike. The tool names no longer go in `toolNames`: an agent of your application that still names them there
+  does not start (`tool 'create_computer' is not registered`). An application cannot create a computer itself; its
+  agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
   `create_computer` with a `name` (a computer that stays in the user's list) refuses `COMPUTER_NOT_YOURS`, as does any
   use or stop (`stop_computer`) of the user's computers.
 - **An application's computers** are the computers created by the runs it owns: its bindings' runs and, for a team,
@@ -923,8 +927,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   A computer unused for 30 minutes is removed (`idle`); a screen in `control` mode counts as use, one in `view` does
   not.
 - **Studio only.** A standalone host has no computers: the page's `list()` and the backend's `list()` and `remove()`
-  throw `ApplicationComputersError` with code `COMPUTERS_NEED_STUDIO`, and the agent's `create_computer` refuses as
-  it does there today. Develop a computer application with `pnpm dev:studio`.
+  throw `ApplicationComputersError` with code `COMPUTERS_NEED_STUDIO`, and its agents get no computer tools (it has no
+  extensions). Develop a computer application with `pnpm dev:studio`.
 - **Errors.** The page's `list()` throws `ApplicationComputersError` with `COMPUTERS_NEED_STUDIO` (standalone) or
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's

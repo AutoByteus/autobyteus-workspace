@@ -18,8 +18,7 @@ import { SearchMemoryTool } from "../../../../src/agent-tools/memory/memory-nati
 import { ToolCategory } from "autobyteus-ts/tools/tool-category.js";
 import type { AgentToolMcpToolAdapter } from "../../../../src/agent-tools/mcp/agent-tool-mcp-adapter.js";
 import type { AgentToolMcpToolRouteTable } from "../../../../src/agent-tools/mcp/agent-tool-mcp-tool-route.js";
-import { createDeclaredAgentToolSnapshot, readDeclaredAgentTools } from "../../../../src/declared-agent-tools/declared-agent-tool.js";
-import { NO_EXTENSION_AGENT_KITS } from "../../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { loadedExtensionAgentKits } from "../../../fixtures/loaded-extension-agent-kits.js";
 import { setProcessExtensionAgentKits } from "../../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
 
 const sender = buildAgentRunMessageSenderContext({
@@ -220,22 +219,22 @@ const registerNodeMemoryTool = (registry: FakeToolRegistry): void => registry.re
 ));
 
 describe("AgentToolMcpCatalog and a ticked extension's tools", () => {
-  it("lists them for a user's run and never for an application's run (REQ-007, AC-008)", () => {
-    const tool = createDeclaredAgentToolSnapshot(readDeclaredAgentTools([{
-      name: "probe_say", description: "Says the words.", inputSchema: { type: "object", properties: {} },
-    }])[0]!);
-    setProcessExtensionAgentKits({ ...NO_EXTENSION_AGENT_KITS, toolsFor: () => [{ extensionId: "probe", tool }] });
+  it("lists every ticked one for a user's run and only the computer engine's for an application's run (AC-006)", async () => {
+    setProcessExtensionAgentKits(await loadedExtensionAgentKits([
+      { id: "probe", tools: ["probe_say"] }, { id: "engine", tools: ["engine_say"], provides: "computer-engine" },
+    ]));
     try {
-      // A shared agent with a tick, which an application's binding runs as well as the user.
-      const runtimeExposure = buildRuntimeAgentToolExposure(["submit_result"], null, ["probe"]);
+      // A shared agent with both ticked, which an application's binding runs as well as the user.
+      const runtimeExposure = buildRuntimeAgentToolExposure(["submit_result"], null, ["probe", "engine"]);
       const application = { ...buildApplicationAvailabilityContext("submit_result"), runtimeExposure };
       const listed = (context: Parameters<AgentToolMcpCatalog["resolveConfiguredSupportedToolNames"]>[0]) =>
         createCatalog(false).resolveConfiguredSupportedToolNames(context);
 
-      expect(listed({ runtimeExposure, sender, executionContext: {}, applicationAgentTools: null })).toEqual(["probe_say"]);
-      expect(listed(application)).toEqual(["submit_result"]);
+      expect(listed({ runtimeExposure, sender, executionContext: {}, applicationAgentTools: null }))
+        .toEqual(["probe_say", "engine_say"]);
+      expect(listed(application)).toEqual(["submit_result", "engine_say"]);
       // Also when the application offers this run no tools of its own.
-      expect(listed({ ...application, applicationAgentTools: null })).toEqual([]);
+      expect(listed({ ...application, applicationAgentTools: null })).toEqual(["engine_say"]);
     } finally {
       setProcessExtensionAgentKits(null);
     }

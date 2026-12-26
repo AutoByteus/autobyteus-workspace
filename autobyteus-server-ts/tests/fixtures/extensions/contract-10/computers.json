@@ -1,0 +1,15 @@
+[
+  { "why": "a temporary computer", "method": "create", "manager": "create",
+    "call": ["run-1", { "name": null, "sharedFolders": [], "autobyteus": null }] },
+  { "why": "a computer that stays, with shared folders", "method": "create", "manager": "create",
+    "call": ["run-1", { "name": "Research", "sharedFolders": [{ "name": "autobyteus-shared" }, { "name": "tax", "path": "/shared/listed/tax" }], "autobyteus": null }] },
+  { "why": "a computer with AutoByteus", "method": "create", "manager": "create",
+    "call": ["run-1", { "name": null, "sharedFolders": [], "autobyteus": { "agentPackages": ["/packages/example"] } }] },
+  { "why": "a command by ID, with the default time limit", "method": "runIn", "manager": "runIn",
+    "call": ["run-1", { "computerId": "cmp_0123456789" }, ["ls", "-la"], null] },
+  { "why": "a command by the user's name, with a time limit", "method": "runIn", "manager": "runIn",
+    "call": ["run-1", { "computerName": "Research" }, ["sleep", "1"], 30] },
+  { "why": "a stop by name", "method": "stop", "manager": "stopIn", "call": ["run-1", { "computerName": "Research" }] },
+  { "why": "a destroy", "method": "destroy", "manager": "destroy", "call": ["run-1", "cmp_0123456789"] },
+  { "why": "the list", "method": "list", "manager": "listUsable", "call": ["run-1"] }
+]

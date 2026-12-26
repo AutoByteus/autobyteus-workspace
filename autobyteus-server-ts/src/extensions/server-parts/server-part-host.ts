@@ -74,6 +74,26 @@ export type OwnNodesContext = Readonly<{
   open(nodeId: string, input: unknown, to: Readonly<{ socketPath: string; firstLine?: string }>): Promise<unknown>;
 }>;
 
+/** Which computer a call means (contract 10): its ID, or the name of one of the user's computers. */
+export type ComputerSelection = Readonly<{ computerId: string }> | Readonly<{ computerName: string }>;
+
+/**
+ * Given only to the `computer-engine` role (contract 10): the node's computers, for the run that called the tool. The
+ * node decides everything about them; the host only hands the answers on.
+ */
+export type ComputersContext = Readonly<{
+  create(runId: string, input: Readonly<{
+    /** `null`: temporary. A name: it stays, and `autobyteus` is null. */
+    name: string | null;
+    sharedFolders: readonly Readonly<{ name: string; path?: string }>[];
+    autobyteus: Readonly<{ agentPackages: readonly string[] }> | null;
+  }>): Promise<unknown>;
+  runIn(runId: string, computer: ComputerSelection, argv: readonly string[], timeoutSeconds: number | null): Promise<unknown>;
+  stop(runId: string, computer: ComputerSelection): Promise<unknown>;
+  destroy(runId: string, computerId: string): Promise<unknown>;
+  list(runId: string): Promise<unknown>;
+}>;
+
 /** One stream as the part holds it (contract 5). */
 export type ServerPartConnection = Readonly<{ ended: Promise<string>; end(): void }>;
 
@@ -89,6 +109,8 @@ type Context = Readonly<{
   ownNodes?: OwnNodesContext;
   /** The `shared-file-system` role (contract 5): a share was added or removed. It never rejects. */
   sharesChanged?(): Promise<void>;
+  /** The `computer-engine` role (contract 10). */
+  computers?: ComputersContext;
 }>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
@@ -212,6 +234,8 @@ export class ServerPartHost {
     ownNodes?(id: string): OwnNodesContext;
     /** Core's list of file shares, for the same role: `read` asks the part's `shares` action now. */
     sharesChanged?(read: () => Promise<unknown>): Promise<void>;
+    /** The node's computers, for the `computer-engine` role. */
+    computers?(): ComputersContext;
   }>) {}
 
   /**
@@ -258,7 +282,17 @@ export class ServerPartHost {
     const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
     const ownNodesRole = description?.provides === "shared-file-system";
     if ((description?.provides === "computer-engine" || ownNodesRole) && shortDir) base.shortDir = shortDir;
-    const { privateNetwork, hostNetwork, ownNodes, sharesChanged } = this.deps;
+    const { privateNetwork, hostNetwork, ownNodes, sharesChanged, computers } = this.deps;
+    if (description?.provides === "computer-engine" && computers) {
+      // Read at each call: the computers are composed after the extensions.
+      base.computers = Object.freeze<ComputersContext>({
+        create: (runId, input) => computers().create(runId, input),
+        runIn: (runId, computer, argv, timeoutSeconds) => computers().runIn(runId, computer, argv, timeoutSeconds),
+        stop: (runId, computer) => computers().stop(runId, computer),
+        destroy: (runId, computerId) => computers().destroy(runId, computerId),
+        list: (runId) => computers().list(runId),
+      });
+    }
     if (ownNodesRole && sharesChanged) {
       // Asked of the module itself, not through the gate of page actions: also while the extension is being updated.
       base.sharesChanged = () => sharesChanged(() => contained(async () => module.actions.shares!(ctx, { json: {}, bytes: null })))
