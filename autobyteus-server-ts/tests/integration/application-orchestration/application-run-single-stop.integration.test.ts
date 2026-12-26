@@ -23,7 +23,7 @@ import { ApplicationRunLookupStore } from "../../../src/application-orchestratio
 import type { ObservedRunLifecycleEvent } from "../../../src/runtime-management/domain/observed-run-lifecycle-event.js";
 import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 import { withStudioServices } from "../../helpers/studio-services.js";
-import { NO_PEER_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_PEER_RUNS, NO_TURN_FAILURE_STOPS } from "../../helpers/run-routing-fakes.js";
 
 const APP = "local-package::brief-studio";
 const AGENT_RUN = "app-agent-run-1";
@@ -140,7 +140,8 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
       applicationRunOf, peerRunOf: NO_PEER_RUNS,
     });
     const studioTeamRuns = new TeamRunService({
-      agentTeamRunManager: { terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
+      turnFailureStops: NO_TURN_FAILURE_STOPS,
+      agentTeamRunManager: { getManagedTeamRun: () => null, terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
       teamDefinitionService: unused, teamRunHistoryCatalogService: unused,
       workspaceManager: unused, tokenUsageReadiness: unused, definitionAdmissionService: unused,
       agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,

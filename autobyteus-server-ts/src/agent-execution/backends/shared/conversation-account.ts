@@ -12,6 +12,10 @@ type RunFolder = string | null | undefined;
 
 const FILE_NAME = "conversation_account.json";
 
+/** The same line, and, where both were read, the same person signed in on it. */
+const isSameAccount = (stored: ConversationAccount, account: ProcessAccount): boolean =>
+  stored.accountId === account.accountId && (!stored.identityId || !account.identityId || stored.identityId === account.identityId);
+
 const mayReopen = (runFolder: string, kind: RuntimeKind, conversationId: string, account: ProcessAccount): boolean => {
   let text: string;
   try { text = fs.readFileSync(path.join(runFolder, FILE_NAME), "utf8"); } catch (error) {
@@ -20,8 +24,19 @@ const mayReopen = (runFolder: string, kind: RuntimeKind, conversationId: string,
   }
   try {
     const stored = JSON.parse(text) as ConversationAccount;
-    return stored.runtimeKind === kind && stored.conversationId === conversationId && stored.accountId === account.accountId
-      && (!stored.identityId || !account.identityId || stored.identityId === account.identityId);
+    return stored.runtimeKind === kind && stored.conversationId === conversationId && isSameAccount(stored, account);
+  } catch { return false; }
+};
+
+/**
+ * Whether the run's stored conversation is known to be of this runtime and of another account, or another person, than
+ * `account` (autobyteus-959: a run that stopped at the usage limit of the account that was left). `false` when the file
+ * is missing or unreadable: not known.
+ */
+export const isConversationOnAnotherAccount = (kind: RuntimeKind, runFolder: string, account: ProcessAccount): boolean => {
+  try {
+    const stored = JSON.parse(fs.readFileSync(path.join(runFolder, FILE_NAME), "utf8")) as ConversationAccount;
+    return stored.runtimeKind === kind && !isSameAccount(stored, account);
   } catch { return false; }
 };
 

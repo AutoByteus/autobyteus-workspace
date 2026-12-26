@@ -55,6 +55,13 @@ conversation changes (autobyteus-98), its open connections get a
 an input of the connection is unanswered: the page reads the conversation again,
 which shows the new model. A client must not count it as an answer.
 
+`RUN_FAILED` and the binding status `FAILED` are not the run's end. The lifecycle
+report goes on: once the run works again, the binding is `ATTACHED` again with no
+last error, without an event of its own. An error the runtime mends within a turn
+is no run failure. A compaction that waits for the person is one, although its
+turn has not ended. See
+[Run failure and recovery](./application_orchestration.md#run-failure-and-recovery).
+
 The message preserves the failure reason after secret redaction. Missing API-key
 configuration may use the local setup message. The projector uses the failure
 code as text if the message is blank. It does not forward a raw exception,

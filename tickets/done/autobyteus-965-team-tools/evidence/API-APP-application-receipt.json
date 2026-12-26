@@ -1,0 +1,86 @@
+{
+  "app01": {
+    "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d31373938323937353437393133253246636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265",
+    "team": {
+      "id": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d31373938323937353437393133253246636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+      "name": "Probe Team",
+      "toolNames": [
+        "list_projects",
+        "cmr_echo"
+      ],
+      "revision": "b8ebdcc6b9630cf1a38bebed6ec48c2ba4cd05f9ce6ae126564a9f02450d368b",
+      "ownershipScope": "APPLICATION_OWNED",
+      "ownerApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d31373938323937353437393133253246636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265",
+      "personalSettings": [],
+      "personalSettingsBase": null
+    },
+    "teamRunId": "probe_team_2549a9c5982044c480c5c2b4f31d948e",
+    "tools": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "search_with_key",
+      "send_message_to"
+    ],
+    "called": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"from the application run\"}]}"
+  },
+  "app02": {
+    "refusals": [
+      "[{\"message\":\"Failed to update agent team definition: Definition source '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-team-tools-packages-22872-1798297547913/configuration-probe/applications/configuration-probe/agent-teams/probe-team' is part of the app's implementation and cannot be changed from the app.\",\"locations\":[{\"line\":1,\"column\":50}],\"path\":[\"updateAgentTeamDefinition\"],\"extensions\":{\"code\":\"AGENT_TEAM_DEFINITION_INVALID\"}}]",
+      "[{\"message\":\"Failed to update agent team definition: Definition source '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-team-tools-packages-22872-1798297547913/configuration-probe/applications/configuration-probe/agent-teams/probe-team' is part of the app's implementation and cannot be changed from the app.\",\"locations\":[{\"line\":1,\"column\":50}],\"path\":[\"updateAgentTeamDefinition\"],\"extensions\":{\"code\":\"AGENT_TEAM_DEFINITION_INVALID\"}}]"
+    ],
+    "tools": [
+      "cmr_echo",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "search_with_key",
+      "send_message_to"
+    ]
+  },
+  "app03": {
+    "saved": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "send_message_to"
+    ],
+    "notices": [
+      "[Platform notice — tools updated]\n\nYour tools changed. Now available: create_task. No longer available: cmr_echo."
+    ],
+    "nextApplicationRun": [
+      "create_task",
+      "delegate_task",
+      "get_handoff_rules",
+      "list_projects",
+      "search_memory",
+      "search_with_key",
+      "send_message_to"
+    ]
+  },
+  "app04": {
+    "ensureReady": {
+      "status": 503,
+      "body": {
+        "detail": "Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d3137393832393735343739313325324670726f62652d6d697373696e672d746f6f6c__70726f62652d6d697373696e672d746f6f6c' is currently quarantined: Application setup is required: probe-missing-tool/probe-team: tool 'not_on_this_node' is not registered; probe-missing-tool/slot:probeTeam: tool 'not_on_this_node' is not registered",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d3137393832393735343739313325324670726f62652d6d697373696e672d746f6f6c__70726f62652d6d697373696e672d746f6f6c",
+        "availabilityState": "QUARANTINED",
+        "retryable": true
+      }
+    },
+    "launch": {
+      "status": 503,
+      "body": {
+        "detail": "Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d3137393832393735343739313325324670726f62652d6d697373696e672d746f6f6c__70726f62652d6d697373696e672d746f6f6c' is currently quarantined: Application setup is required: probe-missing-tool/probe-team: tool 'not_on_this_node' is not registered; probe-missing-tool/slot:probeTeam: tool 'not_on_this_node' is not registered",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d7465616d2d746f6f6c732d7061636b616765732d32323837322d3137393832393735343739313325324670726f62652d6d697373696e672d746f6f6c__70726f62652d6d697373696e672d746f6f6c",
+        "availabilityState": "QUARANTINED",
+        "retryable": true
+      }
+    }
+  }
+}

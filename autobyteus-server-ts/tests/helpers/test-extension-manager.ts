@@ -16,4 +16,5 @@ export const testExtensionManager = (
   isDesktopNode: false,
   catalogSource: { url: "https://extensions.invalid/extensions-catalog.json", publicKeyPem: "" },
   fetch: async () => { throw new Error("tests do not fetch the extension catalog"); },
+  readUserDesktop: async () => null,
 });

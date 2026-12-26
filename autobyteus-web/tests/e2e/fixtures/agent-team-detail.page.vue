@@ -21,12 +21,13 @@ const team: AgentTeamDefinition = {
   instructions: Array.from({ length: 34 }, (_, i) => `Instruction ${i + 1}: preserve approved requirements and ownership boundaries.`).join('\n'),
   category: 'engineering', coordinatorMemberName: names[0]!, ownershipScope: 'SHARED',
   nodes: names.map((memberName, i) => ({ memberName, ref: i === 2 ? 'local-worker' : `probe-agent-${i}`, refScope: i === 2 ? 'TEAM_LOCAL' : 'SHARED' })),
+  toolNames: ['create_task', 'list_projects'],
   handoffs: Array.from({ length: 8 }, (_, i) => ({
     from: `/${names[i % names.length]}`, to: `/${names[(i + 1) % names.length]}`,
     rules: [`Handoff ${i + 1}: when this stage completes, pass the cumulative package.`, 'Preserve evidence and route findings to the accountable owner.'],
   })),
 }
-const researchTeam: AgentTeamDefinition = { ...team, id: 'probe-research', name: 'Research Team', ownershipScope: 'APPLICATION_OWNED', handoffs: [] }
+const researchTeam: AgentTeamDefinition = { ...team, id: 'probe-research', name: 'Research Team', ownershipScope: 'APPLICATION_OWNED', toolNames: [], handoffs: [] }
 useAgentTeamDefinitionStore().agentTeamDefinitions = [team, researchTeam]
 const agent = (id: string, name: string, ownerTeamId?: string): AgentDefinition => ({
   id, name, description: 'Probe member', role: 'Probe', instructions: 'Probe instructions',

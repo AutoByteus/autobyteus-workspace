@@ -1,0 +1,24 @@
+IMP-08 — excerpt
+Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run <paths> --maxWorkers=2
+Code under test: commit fe7d8846ac (run on the same source before it was committed)
+Environment: macOS 26 (Darwin 25.6.0)
+Date: 2026-12-26
+
+Run 1: components/{agentTeams,agents,agentOrgs,definitions}, localization, demo, stores/__tests__ (before the picker fix)
+ Test Files  1 failed | 179 passed (180)
+      Tests  1 failed | 1629 passed (1630)
+   Start at  14:36:35
+   Duration  92.12s (transform 7.15s, setup 267.35s, collect 17.70s, tests 22.77s, environment 24.08s, prepare 14.61s)
+exit 1
+The one failure was a new case of this change in AgentTeamDefinitionForm.spec.ts, corrected; rerun of components/{agentTeams,definitions}:
+ Test Files  10 passed (10)
+      Tests  60 passed (60)
+   Start at  14:38:19
+   Duration  10.64s (transform 4.69s, setup 33.41s, collect 1.84s, tests 411ms, environment 1.38s, prepare 973ms)
+
+Run 2, after the picker fix: components/{definitions,agents,agentTeams}
+ Test Files  18 passed (18)
+      Tests  114 passed (114)
+   Start at  15:10:14
+   Duration  13.89s (transform 3.60s, setup 17.77s, collect 2.42s, tests 807ms, environment 2.67s, prepare 1.58s)
+exit 0

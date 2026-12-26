@@ -1,0 +1,11 @@
+== autobyteus-tailscale 00d00b5, macOS arm64, go version go1.27.4 darwin/arm64;  7:09  up 12:53, 7 users, load averages: 46.28 42.82 32.97
+-- 300 ms between Watch and ready (forced):
+--- FAIL: TestSignInMachinesRelayAndHandOver (5.33s)
+    program_test.go:305: the first line is the ready event, not "status"
+--- FAIL: TestSignInMachinesRelayAndHandOver (5.32s)
+    program_test.go:305: the first line is the ready event, not "status"
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/program	11.118s
+FAIL
+-- unchanged, 15 times:
+   1 ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	180.752s

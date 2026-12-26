@@ -37,6 +37,7 @@ import {
   writeCustomFixture,
   type FixtureRow,
 } from "./acp-fake-agent-harness.js";
+import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 
 const DESCRIPTOR = {
   name: "autobyteus_agent_tools" as const, transport: "streamable_http" as const,
@@ -98,6 +99,15 @@ const withInitialize = (rows: FixtureRow[], patch: (result: Record<string, any>)
 });
 
 describe("AcpAgentRunBackendFactory", () => {
+  // autobyteus-965: a member's Team tools reach the run's Agent Tools MCP session on this runtime.
+  it("gives a Team member the tools set on its Team", async () => {
+    const { factory, mcpSessions } = createFactory(fixturePath("prompt"));
+    const member = testMemberExecutionContext({ agentRunId: "run-1", teamToolNames: async () => ["open_tab"] });
+    backends.push(await factory.beginPreparation({ kind: "new", config: config({ memberExecutionContext: member }), runId: "run-1" }).prepare() as AcpAgentRunBackend);
+    const activations = mcpSessions.activateForRun.mock.calls as unknown as Array<[{ runtimeExposure: { requestedToolNames: string[] } }]>;
+    expect(activations[0]![0].runtimeExposure.requestedToolNames).toContain("open_tab");
+  });
+
   it("creates a run bound to the agent session id with the composed prompt in the session rules (DS-001)", async () => {
     const { factory, recorded, workingDirectory } = createFactory(fixturePath("prompt"));
     const runConfig = config({ project: { projectId: "project_a1", name: "AutoByteus" } });

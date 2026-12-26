@@ -1,0 +1,9 @@
+Repair: ready before Watch. 00d00b5, go version go1.27.4 darwin/arm64
+--- a/internal/program/program.go
++++ b/internal/program/program.go
+-	go network.Watch(ctx, func(kind string) { channel.Event(kind, nil) })
++	go network.Watch(ctx, func(kind string) { channel.Event(kind, nil) })
+## repaired, count=20
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	242.646s
+## repaired, with 300 ms between ready and Watch, count=2
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	25.102s

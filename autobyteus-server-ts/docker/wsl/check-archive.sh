@@ -39,11 +39,21 @@ setpriv --reuid=1000 --regid=1000 --init-groups node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { runsInContainer } from './dist/server-addressing/runs-in-container.js'
 import { unavailableReason } from './dist/extensions/domain/extension-availability.js'
+import { readExtensionCatalogEntry } from './dist/extensions/domain/extension-description.js'
+import { userDesktopReader } from './dist/extensions/services/user-desktop.js'
 assert.equal(runsInContainer(), false)
 const platform = process.platform + '-' + process.arch
 assert.equal(platform, 'linux-x64')
-assert.equal(unavailableReason({ provides: 'computer-engine', contractVersion: 4, platforms: [platform] },
-  { platform, runsInContainer: runsInContainer() }), null)
+const userDesktop = await userDesktopReader(platform, process.env)()
+assert.equal(userDesktop, null)
+const host = { platform, runsInContainer: runsInContainer(), userDesktop }
+assert.equal(unavailableReason({ provides: 'computer-engine', contractVersion: 4, platforms: [platform], requires: null },
+  host), null)
+// autobyteus-94: this node has no desktop, so an extension that needs one is listed here without Install.
+const needsGnome = readExtensionCatalogEntry({ id: 'needs-gnome', name: 'Needs GNOME', description: '', version: '1.0.0',
+  contractVersion: 8, offeredOn: 'every-node', platforms: [platform], requires: { desktop: [{ name: 'GNOME' }] },
+  packageUrl: 'https://example.invalid/needs-gnome.tgz', sha256: '0'.repeat(64) })
+assert.equal(unavailableReason(needsGnome, host), 'desktop')
 JS
 du -sx --block-size=1 --exclude=/archive-check / | cut -f1
 CHECK

@@ -34,6 +34,8 @@ export class AgentTeamDefinition {
   nodes: TeamMember[];
   coordinatorMemberName: string;
   handoffs: CollaborationHandoff[];
+  /** Team tools: every member gets them, on top of its own. Nothing of them is stored in a run. */
+  toolNames: string[];
   avatarUrl?: string | null;
   defaultLaunchConfig: DefaultLaunchConfig | null;
   ownershipScope: AgentTeamDefinitionOwnershipScope;
@@ -58,6 +60,7 @@ export class AgentTeamDefinition {
     nodes: TeamMember[];
     coordinatorMemberName: string;
     handoffs?: readonly CollaborationHandoff[] | null;
+    toolNames?: readonly string[] | null;
     id?: string | null;
     avatarUrl?: string | null;
     defaultLaunchConfig?: DefaultLaunchConfig | null;
@@ -81,6 +84,7 @@ export class AgentTeamDefinition {
     this.nodes = options.nodes;
     this.coordinatorMemberName = options.coordinatorMemberName;
     this.handoffs = cloneCollaborationHandoffs(options.handoffs ?? []);
+    this.toolNames = [...(options.toolNames ?? [])];
     this.id = options.id ?? null;
     this.avatarUrl = options.avatarUrl ?? null;
     this.defaultLaunchConfig = options.defaultLaunchConfig ?? null;
@@ -107,6 +111,7 @@ export class AgentTeamDefinitionUpdate {
   nodes?: TeamMember[] | null;
   coordinatorMemberName?: string | null;
   handoffs?: CollaborationHandoff[] | null;
+  toolNames?: string[] | null;
   avatarUrl?: string | null;
   defaultLaunchConfig?: DefaultLaunchConfig | null;
   expectedRevision?: string | null;
@@ -119,6 +124,7 @@ export class AgentTeamDefinitionUpdate {
     nodes?: TeamMember[] | null;
     coordinatorMemberName?: string | null;
     handoffs?: readonly CollaborationHandoff[] | null;
+    toolNames?: readonly string[] | null;
     avatarUrl?: string | null;
     defaultLaunchConfig?: DefaultLaunchConfig | null;
     expectedRevision?: string | null;
@@ -132,6 +138,8 @@ export class AgentTeamDefinitionUpdate {
     this.handoffs = options.handoffs === undefined || options.handoffs === null
       ? null
       : cloneCollaborationHandoffs(options.handoffs);
+    // Absent or null leaves the Team's tools as they are; an empty list clears them.
+    this.toolNames = options.toolNames === undefined || options.toolNames === null ? null : [...options.toolNames];
     // Absent stays absent (the picture is kept); null clears it (autobyteus-669 S-2), as for the launch defaults.
     this.avatarUrl = options.avatarUrl;
     this.defaultLaunchConfig = options.defaultLaunchConfig;

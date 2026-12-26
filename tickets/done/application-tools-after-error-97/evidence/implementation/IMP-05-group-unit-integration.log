@@ -1,0 +1,9 @@
+Check: IMP-05
+Command: vitest run <the 307 server unit, integration and architecture files of app-runtime, agent-runs, teams, app-pages, autobyteus-runtime, others: pnpm test-catalog:files>
+Commit: the source and tests of 9d6efcf0d5
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+ Test Files  306 passed | 1 skipped (307)
+      Tests  2271 passed | 4 skipped (2275)

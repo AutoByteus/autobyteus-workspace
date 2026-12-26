@@ -29,9 +29,9 @@ describe("Project tool exposure and schemas across runtimes", () => {
   beforeEach(() => { snapshot = defaultToolRegistry.snapshot(); defaultToolRegistry.clear(); registerTools(); registerProjectTaskTools(); });
   afterEach(() => defaultToolRegistry.restore(snapshot));
 
-  const exposures = (toolNames: string[], context: MemberExecutionContext) => {
+  const exposures = async (toolNames: string[], context: MemberExecutionContext) => {
     const agentDefinition = new AgentDefinition({ name: "Agent", description: "Parity.", toolNames });
-    const runtimeToolExposure = resolveRuntimeAgentToolExposure(agentDefinition, context);
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(agentDefinition, context);
     const logger = { warn: vi.fn(), error: vi.fn() };
     const autobyteusAll = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure, senderRunId: "run-worker", memberExecutionContext: context, logger })
       .actualToolNames;
@@ -44,17 +44,17 @@ describe("Project tool exposure and schemas across runtimes", () => {
       autobyteusAll, codexAll, claudeAll, logger };
   };
 
-  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s without a Project tool selection has none on any runtime", (_label, context) => {
-    expect(exposures(["read_file"], context)).toMatchObject({ autobyteus: [], codex: [], claude: [] });
+  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s without a Project tool selection has none on any runtime", async (_label, context) => {
+    expect(await exposures(["read_file"], context)).toMatchObject({ autobyteus: [], codex: [], claude: [] });
   });
 
   it.each([
     [["create_project"], ["create_project"]],
     [["update_project"], ["update_project"]],
     [["create_project", "update_project"], ["create_project", "update_project"]],
-  ])("selecting %j gives exactly %j on every runtime", (selected, expected) => {
+  ])("selecting %j gives exactly %j on every runtime", async (selected, expected) => {
     for (const context of [teamMember, standaloneHost]) {
-      const result = exposures([...selected, "read_file"], context);
+      const result = await exposures([...selected, "read_file"], context);
       expect([result.autobyteus, result.codex, result.claude]).toEqual([expected, expected, expected]);
       expect(result.logger.error).not.toHaveBeenCalled();
       expect(result.logger.warn).not.toHaveBeenCalledWith(expect.stringMatching(/project/));
@@ -64,9 +64,9 @@ describe("Project tool exposure and schemas across runtimes", () => {
   it.each([
     [["create_or_update_project", "read_file"], []],
     [["create_or_update_project", "create_project", "update_project", "list_projects", "read_file"], ["create_project", "update_project"]],
-  ])("a definition that still lists the removed create_or_update_project launches without it and with every other listed tool on every runtime: %j", (selected, expected) => {
+  ])("a definition that still lists the removed create_or_update_project launches without it and with every other listed tool on every runtime: %j", async (selected, expected) => {
     for (const context of [teamMember, standaloneHost]) {
-      const result = exposures(selected, context);
+      const result = await exposures(selected, context);
       expect([result.autobyteus, result.codex, result.claude]).toEqual([expected, expected, expected]);
       expect(result.autobyteusAll).toContain("read_file");
       for (const all of [result.autobyteusAll, result.codexAll, result.claudeAll]) {

@@ -14,7 +14,7 @@ import { parseAgentOrgDefinitionConfig } from "../../../src/agent-org-definition
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map((p) => fs.rm(p, { recursive: true, force: true }))); });
 const teamConfig = () => ({ coordinatorMemberName: "lead", members: [{ memberName: "lead", ref: "agent", refScope: "shared" }],
-  handoffs: [], avatarUrl: null, defaultLaunchConfig: null });
+  handoffs: [], toolNames: [], avatarUrl: null, defaultLaunchConfig: null });
 const orgConfig = () => ({ members: [{ memberName: "team", ref: "agent-org-owned-team-opaque", refType: "agent_team", refScope: "org_local" }],
   handoffs: [], avatarUrl: null, defaultLaunchConfig: null });
 const familyCases = [
@@ -78,7 +78,7 @@ it("creates, edits, reloads and package-roundtrips both families with unchanged 
     const dir = path.join(root, `agent-${family}s`, family);
     const raw = JSON.parse(await fs.readFile(path.join(dir, `${family}-config.json`), "utf8"));
     expect(raw).not.toHaveProperty("schemaVersion");
-    expect(Object.keys(raw)).toHaveLength(family === "team" ? 5 : 4);
+    expect(Object.keys(raw)).toHaveLength(family === "team" ? 6 : 4);
     await fs.cp(path.dirname(dir), path.join(copy, `agent-${family}s`), { recursive: true });
   }
   const copied = providersAt(copy);

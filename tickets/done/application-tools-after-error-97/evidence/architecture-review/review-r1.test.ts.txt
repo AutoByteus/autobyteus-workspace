@@ -1,0 +1,98 @@
+/**
+ * To run: copy to autobyteus-server-ts/tests/unit/application-orchestration/<name>.test.ts (Node 22), as the reproduction one folder up.
+ * autobyteus-97 architecture review probe (invented data). Which phases a failed Codex turn gives when Codex's own
+ * notifications go through the real CodexThread, converter and lifecycle transformer, then the lifecycle reporters.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { createCodexThreadEventHarness } from "../../fixtures/codex-thread-event-harness.js";
+import { projectCodexAgentLifecycleSnapshot } from "../../../src/agent-execution/backends/codex/events/codex-status-projector.js";
+import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { AgentRunPresentationAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
+import { AgentRunEventType as Type, stampForDelivery, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { AgentTurnLifecycleState } from "../../../src/agent-execution/events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
+import { LifecycleStatusEventTransformer } from "../../../src/agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.js";
+import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
+import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import { toTeamAgentEvent } from "../../../src/agent-team-execution/services/team-agent-event-adapter.js";
+import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+
+const identity = (memberAddress: string, agentRunId: string) => createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team"), memberAddress, agentRunId });
+const a = identity("/a", "agent"), b = identity("/b", "other");
+
+const setUp = async (kind: "agent" | "team" | "team, another member works", runtimeKind = RuntimeKind.CODEX_APP_SERVER) => {
+  let onAgent!: (event: AgentRunEvent) => void, onTeam!: (event: TeamRunEvent) => void;
+  const run = { runId: "agent", isActive: () => true, getStatusSnapshot: () => ({ status: "idle" }), subscribeToEvents(l: typeof onAgent) { onAgent = l; return vi.fn(); } };
+  const works = kind === "team, another member works";
+  const root = { teamRunId: "team", getLeafAgentStatusSnapshots: () => works ? [{ execution: b, details: { status: "running" } }] : [], subscribeToEvents(l: typeof onTeam) { onTeam = l; return vi.fn(); } };
+  const phases: string[] = [];
+  const see = (e: { phase: string; errorMessage?: string | null }) => { phases.push(e.phase === "FAILED" ? `FAILED(${e.errorMessage})` : e.phase); };
+  if (kind === "agent") await new AgentRunService("/tmp/probe-97", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    agentRunManager: { getActiveRun: () => run, followRun: (_: string, f: (r: typeof run) => void) => { f(run); return vi.fn(); } } as never,
+    metadataService: {} as never, historyCatalogService: {} as never, workspaceManager: {} as never, provisioningService: {} as never, lifecycleService: {} as never }).observeAgentRunLifecycle("agent", see);
+  else await new TeamRunService({ ...NO_ROUTED_RUNS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
+    teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never, workspaceManager: {} as never, definitionAdmissionService: {} as never }).observeTeamRunLifecycle("team", see);
+  const transformer = new LifecycleStatusEventTransformer(() => null), lifecycleState = new AgentTurnLifecycleState();
+  const config = new AgentRunConfig({ agentDefinitionId: "def", runtimeKind, llmModelIdentifier: "model", autoExecuteTools: true, workspaceId: null, memoryDir: null });
+  const deliver = async (events: AgentRunEvent[], snapshot?: object) => {
+    for (const e of transformer.transform({ runContext: { runId: "agent", config, runtimeContext: null }, lifecycleState, events, ...(snapshot ? { runtimeLifecycleSnapshot: snapshot as never } : {}) }).map(stampForDelivery)) {
+      if (kind === "agent") { onAgent(e); continue; }
+      const adapted = new AgentRunPresentationAdapter(() => a).adapt(e);
+      if (adapted.kind === "publish") onTeam({ eventSourceType: TeamRunEventSourceType.AGENT, execution: a, payload: toTeamAgentEvent(adapted.event, a) });
+    }
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  const codex = createCodexThreadEventHarness("agent");
+  const notify = async (method: string, params: object) => {
+    const events: AgentRunEvent[] = codex.emitThroughThread({ method, params: params as never });
+    await deliver(events, projectCodexAgentLifecycleSnapshot({ ...codex.thread.getStatusSnapshotSource(), isActive: true }));
+    return events;
+  };
+  return { phases, deliver, notify, codex };
+};
+const error = { message: "limit reached", codexErrorInfo: "usageLimitExceeded" };
+const failTurn = async (run: Awaited<ReturnType<typeof setUp>>, id: string) => {
+  const seen: AgentRunEvent[] = [];
+  await run.notify("turn/started", { threadId: "t", turn: { id, status: "inProgress" } });
+  seen.push(...await run.notify("error", { threadId: "t", turnId: id, error, willRetry: false }));
+  seen.push(...await run.notify("turn/completed", { threadId: "t", turn: { id, status: "failed", error } }));
+  return seen.filter((e) => e.eventType === Type.ERROR).map((e) => [e.payload.code, e.payload.error_effect, e.payload.turn_id]);
+};
+
+describe.each(["agent", "team", "team, another member works"] as const)("review 97: %s", (kind) => {
+  it("Codex: one failed turn (`error`, then `turn/completed` failed), then a second one", async () => {
+    const run = await setUp(kind);
+    const errors = await failTurn(run, "t1");
+    const first = [...run.phases];
+    await failTurn(run, "t2");
+    console.log(kind, "\n  ERRORs of t1:", JSON.stringify(errors), "\n  after t1:", JSON.stringify(first), "\n  after t2:", JSON.stringify(run.phases.slice(first.length)));
+    expect(first.filter((p) => p.startsWith("FAILED")), "one failure of t1").toHaveLength(1);
+    expect(run.phases.filter((p) => p.startsWith("FAILED")), "one failure each").toHaveLength(2);
+  });
+  it("native: a failed turn, then another", async () => {
+    const run = await setUp(kind, RuntimeKind.AUTOBYTEUS);
+    const e = (eventType: Type, payload: Record<string, unknown>): AgentRunEvent => ({ eventType, payload, runId: "agent", statusHint: null });
+    for (const t of ["n1", "n2"]) {
+      await run.deliver([e(Type.TURN_STARTED, { turn_id: t, origin: "input" })]);
+      await run.deliver([e(Type.ERROR, { turn_id: t, error_scope: "turn", error_effect: "diagnostic", code: "LLM_ERROR", message: "503" })]);
+      await run.deliver([e(Type.ASSISTANT_COMPLETE, { is_error: true, content: "503" })]);
+      await run.deliver([e(Type.TURN_COMPLETED, { turn_id: t, reason: "completed" })]);
+    }
+    console.log(kind, "native:", JSON.stringify(run.phases));
+    expect(run.phases.filter((p) => p.startsWith("FAILED"))).toHaveLength(2);
+  });
+  it("Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed", async () => {
+    const run = await setUp(kind, RuntimeKind.CLAUDE_AGENT_SDK);
+    const e = (eventType: Type, payload: Record<string, unknown>): AgentRunEvent => ({ eventType, payload, runId: "agent", statusHint: null });
+    for (const t of ["c1", "c2"]) {
+      await run.deliver([e(Type.TURN_STARTED, { turn_id: t, origin: "input" })]);
+      await run.deliver([e(Type.ERROR, { turn_id: t, error_scope: "turn", error_effect: "terminal", code: "CLAUDE_RUNTIME_TURN_FAILED", message: `limit ${t}` })]);
+    }
+    for (const t of ["c1", "c2"]) await run.deliver([e(Type.ERROR_CLASSIFIED, { turn_id: t, error_kind: "usage_limit" })]);
+    console.log(kind, "late classification:", JSON.stringify(run.phases));
+    expect(run.phases.filter((p) => p.startsWith("FAILED"))).toHaveLength(2);
+  });
+});

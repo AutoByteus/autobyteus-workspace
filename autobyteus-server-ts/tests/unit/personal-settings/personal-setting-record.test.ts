@@ -34,7 +34,8 @@ describe("tolerant record reader (contract §4, V-B)", () => {
   });
 
   it.each([
-    ["a field not allowed on its kind", "agent_team", { toolsAdded: ["x"] }],
+    ["a field not allowed on its kind", "agent_team", { skillsAdded: ["x"] }],
+    ["tools on an Org", "agent_org", { toolsAdded: ["x"] }],
     ["an empty list", "agent", { toolsAdded: [] }],
     ["a duplicated list", "agent", { toolsAdded: ["a", "a"] }],
     ["the same name added and removed", "agent", { toolsAdded: ["a"], toolsRemoved: ["a"] }],
@@ -62,9 +63,9 @@ describe("record shape", () => {
     expect(toRecord({ toolsAdded: [] })).toBeNull();
   });
 
-  it("allows tools, skills and extensions on agents only; there is no semantic memory setting (autobyteus-554)", () => {
+  it("allows tools on agents and Teams, skills and extensions on agents only; there is no semantic memory setting (autobyteus-554)", () => {
     expect(settingsOfKind("agent")).toEqual(["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"]);
-    expect(settingsOfKind("agent_team")).toEqual(["AVATAR", "DEFAULT_LAUNCH_CONFIG"]);
+    expect(settingsOfKind("agent_team")).toEqual(["TOOLS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"]);
     expect(settingsOfKind("agent_org")).toEqual(["AVATAR", "DEFAULT_LAUNCH_CONFIG"]);
   });
 });

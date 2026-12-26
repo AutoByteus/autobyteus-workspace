@@ -1,0 +1,30 @@
+# TT suites, final runs. Code 556c2ff1e1 (product code fe7d8846ac), fresh clone, built server, scripted AGY CLI, real stdio MCP fixture, macOS 26, env -i with temp HOME.
+# Commands: see the header of each test file. --maxWorkers=1.
+## run 1 (package personal settings, 8 tests)
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (8 tests) 1810ms
+     ✓ API-06 (DEC-008): repeated updates with edits keep the latest 5 backups  344ms
+## run 2 (team runs, 10 tests)
+ ✓ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests) 21019ms
+     ✓ TT-01 (AC-009): a Team saved without the setting reads, runs and saves with no Team tools  1210ms
+     ✓ TT-03 (AC-003): tools added while members run reach each of them without a restart, named in its notice  375ms
+     ✓ TT-02 (AC-001, AC-002): the saved Team's file holds the tools, and a new run gives them to every member; an MCP tool runs  1496ms
+     ✓ TT-04 (AC-004): a removed Team tool stays with the member whose own tools list it  376ms
+     ✓ TT-05 (AC-002 alternate): a Team tool whose MCP server was removed is left out; the members still start  1347ms
+     ✓ TT-06 (AC-007): the member's agent on its own, or delegated on its own, has none; in another Team only that Team's  2334ms
+     ✓ TT-07 (AC-006): a delegated copy of the Team gives its members the tools; the delegator has not  1740ms
+     ✓ TT-07 (AC-006): in an Org a mounted Team's members and an Org-owned Team's members have them; the Org's own agent has not  2534ms
+     ✓ TT-09 (AC-005): members of a live run follow a package Team's own setting and its Reset  1111ms
+     ✓ TT-08 (AC-008): a stopped run opened again after a server restart has the Team's tools as they are then  4756ms
+## run 8 (application, 4 tests)
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 7070ms
+     ✓ APP-01: a member of a run the application starts has its own tools and its Team's, and runs the Team's MCP tool  1585ms
+     ✓ APP-02: an imported application's own Team is not written by the app: the save is refused and nothing changes  365ms
+     ✓ APP-03: with the folder also an agent package, a save reaches the member of a live Studio run of that Team  1942ms
+     ✓ APP-04: a Team that names a tool this node does not have keeps the application from being used, naming the tool  779ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit 0

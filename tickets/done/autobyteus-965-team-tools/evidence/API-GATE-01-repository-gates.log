@@ -1,0 +1,32 @@
+# GATE-01 server typecheck and test catalog check
+# commit: 556c2ff1e1 plus the new and updated test files, fresh clone, macOS 26, 2026-12-26T17:35Z
+# command: node ./scripts/typecheck.mjs (autobyteus-server-ts); node scripts/test-catalog/check.mjs (root)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 35.0s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+exit 0
+check:test-catalog: 3806 test files in 66 groups, 723 folder lines; OK
+
+# on the test commit 29c7a9daf2 (ticket worktree): hygiene, licensing, check:module-cycles --ticket, check:test-catalog
+## hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 132936
+exit 0
+## licensing
+Licensing is consistent.
+Tracked files scanned: 10459
+exit 0
+## module cycles (ticket)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+    new edge inside the group: components/agentTeams/form -> components/definitions  T/V/D 0/2/0  autobyteus-web/components/agentTeams/form/AgentTeamToolsSection.vue:17 -> autobyteus-web/components/definitions/Definition
+    new edge inside the group: components/agentTeams/form -> types  T/V/D 1/0/0  autobyteus-web/components/agentTeams/form/AgentTeamToolsSection.vue:19 -> autobyteus-web/types/personalSettings.ts (T)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## test catalog
+check:test-catalog: 3806 test files in 66 groups, 723 folder lines; OK
+exit 0
+# disposition of the one review item: recorded by implementation (implementation-handoff.md, under Checks Run) and checked by code review (IMP-10)
+# merge check against origin/personal 88bad7cab8: git merge-tree reports no conflict; files changed on both sides: GLOSSARY.md, docs/design-cases.md, autobyteus-web/generated/graphql.ts, one remote-collaboration unit test

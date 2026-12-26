@@ -93,6 +93,7 @@ describe("the shared-file-system role (contract 5)", () => {
         if (failToTake) throw new Error("not now");
         told.push(await read());
       },
+      readUserDesktop: async () => null,
     });
   });
 

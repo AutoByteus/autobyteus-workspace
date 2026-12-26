@@ -1,0 +1,18 @@
+# check: API-07
+# command: probes/api-series.sh <clone> … head full 10 (npm test, 10 in a row)
+# commit: ext 7665027a22 (base ae4dba9)
+# environment: macOS 26.7.5 (Darwin 25.6.0, arm64), Node v22.24.0 from nodejs.org (SHASUMS256 checked), fresh clone, own HOME, the system TMPDIR
+# date: 2026-12-26 11:05, recorded by api_e2e_engineer
+
+series head: clone 7665027, node v22.24.0, Darwin arm64, started 2026-12-26 11:05:34, load 31.42
+head run 1: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 65 s | left behind 0 | load 31.06
+head run 2: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 57 s | left behind 0 | load 31.64
+head run 3: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 57 s | left behind 0 | load 30.39
+head run 4: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 59 s | left behind 0 | load 36.85
+head run 5: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 63 s | left behind 0 | load 39.05
+head run 6: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 49 s | left behind 0 | load 23.19
+head run 7: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 57 s | left behind 0 | load 26.81
+head run 8: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 57 s | left behind 0 | load 44.79
+head run 9: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 58 s | left behind 0 | load 38.21
+head run 10: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 56 s | left behind 0 | load 41.48
+series head: ended 2026-12-26 11:15:37, load 41.48

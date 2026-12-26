@@ -426,7 +426,7 @@ describe("ToolListUpdateService", () => {
     // Recorded before the upgrade: the definition's own tools, without the platform-given search_memory.
     await fs.writeFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), JSON.stringify({ version: 1, toolNames: ["alpha"] }));
     // The restored backend has the tools the shared exposure rule gives it now.
-    const restoredTools = resolveRuntimeAgentToolExposure({ toolNames: ["alpha"] }, null).requestedToolNames;
+    const restoredTools = (await resolveRuntimeAgentToolExposure({ toolNames: ["alpha"] }, null)).requestedToolNames;
     expect(restoredTools).toEqual(["alpha", "search_memory"]);
     const restored = createAgentRun({
       runId: "run-upgraded", definitionId: "def", memoryDir, inputPreface: world.service,

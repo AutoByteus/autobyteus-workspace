@@ -1,0 +1,253 @@
+diff --git a/computer-engine/server/index.mjs b/computer-engine/server/index.mjs
+index bba8d5c..5078213 100644
+--- a/computer-engine/server/index.mjs
++++ b/computer-engine/server/index.mjs
+@@ -266,12 +266,14 @@ const run = (command, args, { env, timeoutMs, signal }) => new Promise((resolve)
+   let stdout = ''
+   let stderr = ''
+   let settled = false
+-  const killGroup = () => {
++  const killGroup = (rounds = 100) => {
+     try {
+       process.kill(-child.pid, 'SIGKILL')
+     } catch {
+       child.kill('SIGKILL')
++      return
+     }
++    if (rounds > 1) setTimeout(killGroup, 10, rounds - 1)
+   }
+   const onAbort = () => { killGroup(); settle({ code: null, stdout, stderr: `${stderr}\ncancelled`, cancelled: true }) }
+   const settle = (result) => {
+diff --git a/shared-file-system/server/index.mjs b/shared-file-system/server/index.mjs
+index 63f7a40..90a2858 100644
+--- a/shared-file-system/server/index.mjs
++++ b/shared-file-system/server/index.mjs
+@@ -757,10 +757,11 @@ function createConnections({ records, program, location, limits, host, shareTher
+   /** macOS may refuse AutoByteus the mounted folder; then it is asked again until it is allowed. */
+   async function look(ctx, c) {
+     if (!location.mac) return
+-    const { allowed } = await program.answer(ctx.dir, ['look', location.entry(c.name)], { signal: c.abort.signal, timeoutMs: 0 })
++    const { signal } = c.abort
++    const { allowed } = await program.answer(ctx.dir, ['look', location.entry(c.name)], { signal, timeoutMs: 0 })
+       .catch(() => ({ allowed: true }))
+     // A look cut off because the connection is being given up is no answer: what was last known stays, for `release`.
+-    if (c.abort.signal.aborted) return
++    if (signal.aborted) return
+     c.denied = allowed === false
+     if (c.denied) {
+       setTimeout(() => { if (c.denied && c.stream) void look(ctx, c) }, limits.lookAgainMs).unref()
+diff --git a/tests/computer-engine.test.mjs b/tests/computer-engine.test.mjs
+index c445e05..b4607c1 100644
+--- a/tests/computer-engine.test.mjs
++++ b/tests/computer-engine.test.mjs
+@@ -704,16 +704,16 @@ test('a stop during a start cancels it: limactl\'s process group killed, the mac
+   const ctx = await installed()
+   const part = engine()
+   await fs.rm(fake(ctx, 'calls.log'))
+-  await steer(ctx, 'hang-start', '41.25')
++  await steer(ctx, 'hang-start', `41.${process.pid}`)
+   const starting = part.actions.start(ctx, { json: { hostFolders: FOLDERS } })
+   await started(ctx)
+-  assert.ok(running('sleep 41.25'))
++  await until(async () => running(`sleep 41.${process.pid}$`), 'the start\'s program running')
+   const startedAt = Date.now()
+   assert.deepEqual(await part.actions.stop(ctx, { json: {} }), {})
+   await assert.rejects(starting, { message: TEXT.cancelled })
+   assert.ok(Date.now() - startedAt < 5_000, `stopped in ${Date.now() - startedAt} ms`)
+   assert.deepEqual(await limaCalls(ctx), ['limactl start c --tty=false', 'limactl stop --force c'])
+-  await until(async () => !running('sleep 41.25'), 'the start\'s process group gone')
++  await until(async () => !running(`sleep 41.${process.pid}$`), 'the start\'s process group gone')
+   assert.deepEqual(await part.status(ctx), { ready: true, message: TEXT.stopped })
+   // Later calls go on in call order.
+   await unsteer(ctx, 'hang-start')
+@@ -739,7 +739,7 @@ test('the lifecycle stop during a start cancels it within the bound, behind no a
+   const ctx = await installed()
+   const part = engine()
+   await fs.rm(fake(ctx, 'calls.log'))
+-  await steer(ctx, 'hang-start', '42.25')
++  await steer(ctx, 'hang-start', `42.${process.pid}`)
+   const starting = part.actions.start(ctx, { json: { hostFolders: FOLDERS } })
+   const queued = part.actions.start(ctx, { json: { hostFolders: FOLDERS } })
+   await started(ctx)
+@@ -749,7 +749,26 @@ test('the lifecycle stop during a start cancels it within the bound, behind no a
+   await assert.rejects(starting, { message: TEXT.cancelled })
+   await assert.rejects(queued, { message: TEXT.cancelled })
+   assert.deepEqual(await limaCalls(ctx), ['limactl start c --tty=false', 'limactl stop --force c'])
+-  await until(async () => !running('sleep 42.25'), 'the start\'s process group gone')
++  await until(async () => !running(`sleep 42.${process.pid}$`), 'the start\'s process group gone')
++})
++
++test('a program that one kill of the group misses is ended too', async (t) => {
++  const ctx = await installed()
++  const part = engine()
++  await fs.rm(fake(ctx, 'calls.log'))
++  await steer(ctx, 'hang-start', `43.${process.pid}`)
++  const starting = part.actions.start(ctx, { json: { hostFolders: FOLDERS } })
++  await until(async () => running(`sleep 43.${process.pid}$`), 'the start\'s program running')
++  const { kill } = process
++  let missed = false
++  t.mock.method(process, 'kill', (pid, signal) => {
++    if (pid < 0 && !missed) { missed = true; return kill.call(process, -pid, signal) }
++    return kill.call(process, pid, signal)
++  })
++  await part.stop(ctx)
++  await assert.rejects(starting, { message: TEXT.cancelled })
++  await until(async () => !running(`sleep 43.${process.pid}$`), 'the start\'s process group gone')
++  assert.ok(missed)
+ })
+ 
+ test('the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)', async () => {
+@@ -1251,7 +1270,7 @@ test('Linux lifecycle stop at the second host check invalidates a prepared fresh
+   }
+   await assert.rejects(part.install(ctx), { message: TEXT.cancelled })
+   assert.equal(checks, 2)
+-  assert.deepEqual(await limaCalls(ctx), [])
++  assert.ok(!(await limaCalls(ctx)).some((line) => line.startsWith('limactl start')))
+   assert.equal(await stamp(ctx), null)
+ })
+ 
+diff --git a/tests/private-network-own-vpn.test.mjs b/tests/private-network-own-vpn.test.mjs
+index b7bde95..8b33e40 100644
+--- a/tests/private-network-own-vpn.test.mjs
++++ b/tests/private-network-own-vpn.test.mjs
+@@ -195,6 +195,7 @@ test('the page: the facts in use, a VPN that connects while it is open, Stop usi
+   assert.ok(!/console\.(log|info|warn|error)/.test(html), 'the page logs nothing')
+   const script = html.slice(html.indexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'))
+   const calls = []
++  let open = 0
+   const intervals = []
+   const listeners = { window: [], document: [] }
+   let turnedOff = false
+@@ -206,13 +207,14 @@ test('the page: the facts in use, a VPN that connects while it is open, Stop usi
+     postMessage(message) {
+       if (!message.call) return
+       calls.push(message.call)
++      open += 1
+       const answer = turnedOff
+         ? Promise.reject(new Error('private-network-own-vpn is turned off on this node.'))
+         : part.actions[message.call](ctx, { json: message.input, bytes: null })
+       answer.then(
+         (output) => listeners.window.forEach((fn) => fn({ source: parent, data: { id: message.id, ok: true, output } })),
+         (error) => listeners.window.forEach((fn) => fn({ source: parent, data: { id: message.id, ok: false, error: error.message } })),
+-      )
++      ).finally(() => { open -= 1 })
+     },
+   }
+   const document = {
+@@ -229,7 +231,7 @@ test('the page: the facts in use, a VPN that connects while it is open, Stop usi
+     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
+     NodeFilter: { SHOW_TEXT: 4 },
+   })
+-  const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
++  const settle = async () => { do await new Promise((resolve) => setTimeout(resolve, 5)); while (open > 0) }
+   const tick = async () => { for (const timer of intervals) timer.fn(); await settle() }
+   await settle()
+   assert.ok(root.innerHTML.includes('No VPN found on this computer.'))
+diff --git a/tests/private-network-tailscale.test.mjs b/tests/private-network-tailscale.test.mjs
+index d2d81ca..d07f5d1 100644
+--- a/tests/private-network-tailscale.test.mjs
++++ b/tests/private-network-tailscale.test.mjs
+@@ -204,14 +204,19 @@ test('a program that stops is started again with its state; what it printed is l
+   assert.equal(crash, 'program stopped unexpectedly (exit 3): visit <link> with <auth key>')
+ })
+ 
+-test('a stop during start leaves no program running; without the node\'s socket the start says so', async () => {
++test('a stop during start leaves no program running; without the node\'s socket the start says so', async (t) => {
+   await part.install(ctxOf())
++  const { mkdir } = fs
++  let goOn
++  const held = new Promise((resolve) => { goOn = resolve })
++  const state = path.join(ctxOf().dir, 'state')
++  t.mock.method(fs, 'mkdir', async (folder, options) => { if (folder === state) await held; return mkdir(folder, options) })
+   const starting = part.start(ctxOf())
+   // While the start is in progress: starting.
+   assert.deepEqual(await part.status(ctxOf()), { ready: false, message: 'Starting the network program…' })
+   await part.stop(ctxOf())
++  goOn()
+   await starting.catch(() => undefined)
+-  await new Promise((r) => setTimeout(r, 200))
+   // CR-T5-005: the stop won: off, not "starting" (the app's approved wording for an installed extension that is off).
+   assert.deepEqual(await part.status(ctxOf()), { ready: false, message: 'Tailscale is installed but turned off on this node.' })
+   await assert.rejects(part.start(ctxOf([], [], null)), /does not give Tailscale its connection socket\. Update AutoByteus\./)
+diff --git a/tests/shared-file-system.test.mjs b/tests/shared-file-system.test.mjs
+index 554c02e..007fcc7 100644
+--- a/tests/shared-file-system.test.mjs
++++ b/tests/shared-file-system.test.mjs
+@@ -289,6 +289,7 @@ async function connected(options) {
+   await rowState(made.laptop, made.office, 'available')
+   await made.laptop.act('connect', { nodeId: made.office.nodeId, name: 'projects' })
+   await rowState(made.laptop, made.office, 'connected')
++  await until(async () => (await made.laptop.json('connections.json').catch(() => [])).length === 1, 'the record')
+   return made
+ }
+ 
+@@ -396,7 +397,7 @@ test('a disk macOS refuses is said at the form, and nothing is kept', async () =
+   assert.deepEqual(await office.act('share', { name: 'projects', folder }), {})
+   const state = await until(async () => {
+     const now = await office.state()
+-    return now.shareFailure && now
++    return now.shareFailure && !now.busy && now
+   }, 'the refusal')
+   // With what was typed, so that a page opened again shows it.
+   assert.deepEqual([state.share, state.shareFailure], [null, { code: 'notAllowed', disk: 'BigDisk', name: 'projects', folder }])
+@@ -799,6 +800,7 @@ test('a disk service still at work when stop() returned does not take a newer mo
+   await laptop.control('umount-blocked', true)
+   await laptop.control('diskutil-lingers', true) // the folder is gone, but the command returns a second later
+   await laptop.stop()
++  await until(() => !fsSync.existsSync(path.join(laptop.fake, 'diskutil-lingers')), 'the disk service taking the folder')
+   await letThrough(laptop)
+   await fs.rm(path.join(laptop.fake, 'umount-blocked'))
+   await laptop.start()
+@@ -806,6 +808,8 @@ test('a disk service still at work when stop() returned does not take a newer mo
+   await until(() => doors() === 1, 'the old door stopped')
+   assert.equal(await mounted(laptop, 'projects'), true)
+   assert.doesNotMatch(laptop.logs.join('\n'), /unmounting failed/)
++  await laptop.stop()
++  await until(() => doors() === 0, 'the last door stopped')
+ })
+ 
+ test('turned off while an unmount that fails is still going on, a connection is not taken up again', async () => {
+diff --git a/tests/voice-input.test.mjs b/tests/voice-input.test.mjs
+index d44860c..83e7762 100644
+--- a/tests/voice-input.test.mjs
++++ b/tests/voice-input.test.mjs
+@@ -1,5 +1,6 @@
+ // C-1..7 through the real part, a small launcher archive, and a loopback-only endpoint.
+ import assert from 'node:assert/strict'
++import { spawnSync } from 'node:child_process'
+ import { createHash } from 'node:crypto'
+ import fs from 'node:fs/promises'
+ import http from 'node:http'
+@@ -41,7 +42,7 @@ if (args[0] === 'prepare') {
+     log('up')
+     console.log(JSON.stringify({type: 'listening', port: server.address().port}))
+     if (process.env.TEST_CRASH) setTimeout(() => { console.error('Model crashed.'); process.exit(1) }, 100)
+-  }), 100)
++  }), Number(process.env.TEST_LOAD_MS ?? 100))
+ }
+ `
+ const archive = packTarGz([{ name: 'bin/voice-input-worker', data: Buffer.from(launcher) }])
+@@ -103,7 +104,7 @@ beforeEach(async () => {
+ afterEach(async () => {
+   await part.stop(ctx)
+   await fs.rm(ctx.dir, {recursive:true,force:true})
+-  for (const k of ['TEST_PAUSE','TEST_PREPARE_FAIL','TEST_CRASH','TEST_FAIL','TEST_EVENTS']) delete process.env[k]
++  for (const k of ['TEST_PAUSE','TEST_PREPARE_FAIL','TEST_CRASH','TEST_FAIL','TEST_LOAD_MS','TEST_EVENTS']) delete process.env[k]
+ })
+ 
+ test('Auto describes language detection in both locales and the HTML fallback', async () => {
+@@ -432,6 +433,7 @@ test('port taken: the saved address can be turned off and a new one used', async
+ })
+ 
+ test('stop aborts start before listening; no stale late start after a provider change', async () => {
++  process.env.TEST_LOAD_MS = '60000'
+   await builtIn()
+   await reach('loading')
+   const started = Date.now()
+@@ -440,5 +442,6 @@ test('stop aborts start before listening; no stale late start after a provider c
+   await part.start(ctx)
+   await endpoint()
+   await reach('ready-server')
++  await until(() => spawnSync('/usr/bin/pgrep', ['-f', ctx.dir]).status === 1)
+   assert.doesNotMatch(await events(), /up/)
+ })

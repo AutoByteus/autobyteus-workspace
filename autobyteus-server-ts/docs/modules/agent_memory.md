@@ -14,7 +14,8 @@ Claude `RuntimeMemoryEventAccumulator` flushes the turn's segments and then appe
 a native run the recorder subscribes only for `TURN_FAILED` and appends the record to the native file after the native runtime's own records. A usage-limit
 classification found later is a second record of the same turn. `AgentRunMemoryRecorder.memoryDirOf` names an attached run's directory for the readers.
 The reader (`agent-execution/turn-failures/turn-failure-records.ts`) and the history replay take the latest record of a turn. A run stored before this
-record existed has none and has no failures. A continue is recorded as a SYSTEM notice from `system.failed_turn_continue` ("Continue the task where it
+record existed has none and has no failures. A person's Stop notes the failed turn it ended in `stopped_turn_failure.json`
+beside the traces ([After an account change](restart_resume.md#after-an-account-change)). A continue is recorded as a SYSTEM notice from `system.failed_turn_continue` ("Continue the task where it
 was left off.") that memory records as a notice, never as a user message. See
 [Run events](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83).
 

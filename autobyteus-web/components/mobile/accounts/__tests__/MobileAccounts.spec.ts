@@ -132,12 +132,12 @@ describe('MobileAccounts: a switch', () => {
   it('asks first, naming the node and how many running agents will stop, with Cancel focused', async () => {
     const { state } = await ask(2);
     expect(sheetText()).toBe('Switch Codex App Server to ben@example.test?All its agents on Office Mac will use it.'
-      + '2 running agents will stop. Send them a message to continue.CancelSwitch');
+      + '2 running agents will stop. Those that are working or reached the usage limit continue by themselves.CancelSwitch');
     expect(document.activeElement).toBe(inSheet('mobile-switch-cancel'));
     expect(state.switchTo).not.toHaveBeenCalled();
   });
 
-  it.each([[1, '1 running agent will stop. Send it a message to continue.'], [0, null]])('says the right thing for %i running', async (running, line) => {
+  it.each([[1, '1 running agent will stop. If it is working or reached the usage limit, it continues by itself.'], [0, null]])('says the right thing for %i running', async (running, line) => {
     await ask(running);
     expect(inSheet('mobile-switch-running')?.textContent?.trim() ?? null).toBe(line);
   });
@@ -190,10 +190,11 @@ describe('MobileAccounts: a switch', () => {
 
   const who = (email: string) => ({ email, organization: null });
   const [ada, ben] = [who('ada@example.test'), who('ben@example.test')];
+  const switched = 'Agents now use ben@example.test. Those that were working or had reached the usage limit continue by themselves.';
   it.each<[string, MobileSwitchNote, string[]]>([
-    ['switched', { kind: 'switched', who: ben, from: ada, notStopped: 0 }, ['Agents use ben@example.test from their next message.']],
-    ['one not stopped', { kind: 'switched', who: ben, from: ada, notStopped: 1 }, ['Agents use ben@example.test from their next message.', '1 agent could not be stopped and still uses ada@example.test. Stop it, then continue.']],
-    ['two not stopped', { kind: 'switched', who: ben, from: ada, notStopped: 2 }, ['Agents use ben@example.test from their next message.', '2 agents could not be stopped and still use ada@example.test. Stop them, then continue.']],
+    ['switched', { kind: 'switched', who: ben, from: ada, notStopped: 0 }, [switched]],
+    ['one not stopped', { kind: 'switched', who: ben, from: ada, notStopped: 1 }, [switched, '1 agent could not be stopped and still uses ada@example.test. Stop it, then continue.']],
+    ['two not stopped', { kind: 'switched', who: ben, from: ada, notStopped: 2 }, [switched, '2 agents could not be stopped and still use ada@example.test. Stop them, then continue.']],
     ['a lost answer, another in use', { kind: 'answerLost', active: ada }, ['The connection was lost. Agents use ada@example.test now.']],
     ['signed out', { kind: 'ended', who: ben }, ['ben@example.test was signed out. Sign in on your computer to use it.']],
     ['not checked', { kind: 'unread', who: ben, active: ada }, ['Couldn\'t check ben@example.test. Agents still use ada@example.test.']],
@@ -207,7 +208,8 @@ describe('MobileAccounts: a switch', () => {
   it('adds the MCP sentence after a Claude Agent SDK switch', () => {
     const { wrapper } = show({ runtimes: [claude()], notes: { claude_agent_sdk: { kind: 'switched', who: ben, from: ada, notStopped: 0 } } });
     expect(wrapper.findAll('[data-testid="mobile-accounts-note-claude_agent_sdk"] p').map((line) => line.text())).toEqual([
-      'Agents use ben@example.test from their next message.', 'MCP servers you added in Claude Code stay with ada@example.test.',
+      'Agents now use ben@example.test. Those that were working or had reached the usage limit continue by themselves.',
+      'MCP servers you added in Claude Code stay with ada@example.test.',
     ]);
   });
 });

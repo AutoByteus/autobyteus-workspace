@@ -8,6 +8,7 @@ import {
 import { FileAgentTeamDefinitionProvider } from "../providers/file-agent-team-definition-provider.js";
 import { normalizeDefaultLaunchConfigInput } from "../../launch-preferences/default-launch-config.js";
 import { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
+import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
 import { assertValidFlatTeamDefinition } from "./flat-team-definition-validator.js";
 import { FlatTeamDefinitionResolver } from "./flat-team-definition-resolver.js";
 import { DefinitionEndpointCatalog, type DefinitionEndpointCatalogProjection } from "../../agent-collaboration/definition/definition-endpoint-catalog.js";
@@ -65,8 +66,10 @@ type AgentTeamDefinitionServiceOptions = {
   fileStore?: AgentTeamDefinitionFileStore;
   packageDefinitions?: AgentPackageDefinitions;
   agentDefinitionService?: Pick<AgentDefinitionService, "getAgentDefinitionById">;
-  /** The node's personal settings (avatar and runtime/model), applied on every package read; the process instance by default. */
+  /** The node's personal settings (tools, avatar and runtime/model), applied on every package read; the process instance by default. */
   personalSettings?: PersonalSettingsService;
+  /** Told when an application-owned Team is saved; a package Team's save is announced by its folder reload. */
+  changeSignal?: Pick<AgentDefinitionChangeSignal, "notifyChanged">;
 };
 
 const assertValidCoordinatorMember = (
@@ -127,6 +130,7 @@ const buildDefinitionUpdateCandidate = (
     ? updateData.coordinatorMemberName
     : existing.coordinatorMemberName,
   handoffs: hasUpdateValue(updateData.handoffs) ? updateData.handoffs : existing.handoffs,
+  toolNames: hasUpdateValue(updateData.toolNames) ? updateData.toolNames : existing.toolNames,
   // The user's picture: absent leaves it; null, "" and a definition-avatar address clear it (autobyteus-669 S-2).
   avatarUrl: updateData.avatarUrl !== undefined ? userAvatarInput(updateData.avatarUrl) ?? null : existing.avatarUrl,
   defaultLaunchConfig: updateData.defaultLaunchConfig === undefined
@@ -173,12 +177,14 @@ export class AgentTeamDefinitionService {
   private readonly packageDefinitions: AgentPackageDefinitions;
   private readonly agentDefinitionService: Pick<AgentDefinitionService, "getAgentDefinitionById">;
   private readonly personalSettings: PersonalSettingsService;
+  private readonly changeSignal: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
 
   constructor(options: AgentTeamDefinitionServiceOptions = {}) {
     this.fileStore = options.fileStore ?? new FileAgentTeamDefinitionProvider();
     this.packageDefinitions = options.packageDefinitions ?? getProcessAgentPackageDefinitions();
     this.agentDefinitionService = options.agentDefinitionService ?? AgentDefinitionService.getInstance();
     this.personalSettings = options.personalSettings ?? PersonalSettingsService.getInstance();
+    this.changeSignal = options.changeSignal ?? null;
   }
 
   /** The base value (no personal settings) and where it was read from; every write form starts from it. */
@@ -305,8 +311,8 @@ export class AgentTeamDefinitionService {
   }
 
   /**
-   * A save. For a package Team the avatar and runtime/model go to the personal settings file and
-   * the other fields to the Team's files, written only when their rendering changes; every other
+   * A save. For a package Team the tools, avatar and runtime/model go to the personal settings file
+   * and the other fields to the Team's files, written only when their rendering changes; every other
    * Team is written to its files as before. Returns the effective definition.
    */
   async updateDefinition(
@@ -327,7 +333,7 @@ export class AgentTeamDefinitionService {
     }
     const personal = base.sourceClass !== null && this.personalSettings.appliesTo("agent_team", definitionId, base.sourceClass);
     const candidate = buildDefinitionUpdateCandidate(existing, personal
-      ? new AgentTeamDefinitionUpdate({ ...updateData, ...keptText(updateData, existing), avatarUrl: undefined, defaultLaunchConfig: undefined })
+      ? new AgentTeamDefinitionUpdate({ ...updateData, ...keptText(updateData, existing), toolNames: undefined, avatarUrl: undefined, defaultLaunchConfig: undefined })
       : updateData);
     candidate.revision = updateData.expectedRevision;
     if (!personal || this.fileStore.rendersDifferently(existing, candidate)) {
@@ -341,12 +347,15 @@ export class AgentTeamDefinitionService {
       });
       const updated = await this.fileStore.update(candidate);
       await this.reloadOwningFolder(definitionId);
+      // An application-owned Team is read on demand, with no folder reload to announce it.
+      if (parseCanonicalApplicationOwnedTeamId(definitionId)) this.changeSignal?.notifyChanged();
       if (!personal) {
         logger.info(`Agent Team Definition with ID ${definitionId} updated successfully.`);
         return updated;
       }
     }
     this.personalSettings.setEdited("agent_team", definitionId, existing, {
+      ...(hasUpdateValue(updateData.toolNames) ? { toolNames: updateData.toolNames } : {}),
       // Absent leaves the personal avatar; null, "" and a definition-avatar address clear it, back to the base.
       ...(updateData.avatarUrl !== undefined ? { avatarUrl: userAvatarInput(updateData.avatarUrl) } : {}),
       ...(updateData.defaultLaunchConfig !== undefined
@@ -357,7 +366,7 @@ export class AgentTeamDefinitionService {
     return (await this.getDefinitionById(definitionId)) ?? this.effective(existing, base.sourceClass);
   }
 
-  /** Removes one personal setting (avatar or runtime/model) of a package Team; returns the effective definition. */
+  /** Removes one personal setting (tools, avatar or runtime/model) of a package Team; returns the effective definition. */
   async resetPersonalSetting(definitionId: string, setting: PersonalSetting): Promise<AgentTeamDefinition> {
     const base = await this.readBaseDefinition(definitionId);
     if (!base.definition) throw new Error(`Agent Team Definition with ID ${definitionId} not found.`);

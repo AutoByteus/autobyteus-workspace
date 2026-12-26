@@ -1,0 +1,48 @@
+==== excerpt of /tmp/check-logs-959/IMP-29-conversation-order.log
+# check: IMP-29
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.XO1Tzupkcx COREPACK_HOME=<home>/.cache/node/corepack bash -c pnpm test:conversation-order && pnpm test:native-input-history)
+# commit: fa91cfd0f1
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 10:25 CET, load 9.78 18.53 16.17
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies 83ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies 73ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn) 23ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed) 12ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero) 6ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied) 2ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed) 3ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file) 3ms
+      "run_id"
+      "run_summary_after_event"
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): t
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): too
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+   Duration  150.35s (transform 9.25s, setup 23.07s, collect 13.57s, tests 147.87s, environment 503ms, prepare 491ms)
+exit 1
