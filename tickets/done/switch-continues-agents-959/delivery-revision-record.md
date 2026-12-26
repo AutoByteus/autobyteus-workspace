@@ -13,12 +13,12 @@
 - Delivery round and trigger: round 1; test-code review passed
 - Triggering report: `api-e2e-execution-coverage-report.md` (API-REV-002, Pass, 95%), `api-e2e-test-review-report.md` (CRR-004, Pass)
 - Prior authoritative result: N/A
-- Current authoritative result: see `release-deployment-report.md`, Final Status
+- Current authoritative result: Delivery completed; merged into `personal` as `86f6cdb73d`, no release
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: `origin/personal` `402992cdf6` merged as `bd830ed263`; rerun plan passed
 - Verification and finalization state: evidence sufficient, no user check needed; no release
-- Terminal return to the Solution Designer: Not yet eligible
+- Terminal return to the Solution Designer: eligible; sent after this record commit
 - Why recorded: first completed delivery-stage result
 - Remaining untested scope: each vendor's handling of a second real account, at the user's next real switch

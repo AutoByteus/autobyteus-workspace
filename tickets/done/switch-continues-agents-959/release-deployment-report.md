@@ -96,18 +96,19 @@ Stands: every other result recorded by implementation and API/E2E. The other tic
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/switch-continues-agents-959`: Pending
-- Archived ticket path: pending
+- Ticket moved to `tickets/done/switch-continues-agents-959`: Yes
+- Archived ticket path: `tickets/done/switch-continues-agents-959/`
 
 ## Repository Finalization
 
 - Bootstrap context source: `solution-handoff.md` (`personal` on `origin`)
 - Ticket branch: `codex/switch-continues-agents-959`
-- Ticket branch commit / push: pending
+- Ticket branch commit / push: `0043fc3474`, pushed. Before the push, on that commit: Secret Gate passed (32 commits), privacy check passed, `check:module-cycles`, licensing and hygiene passed
 - Finalization target: `origin` `personal`
-- Merge into target / push: pending
-- User's checkout: pending
-- Repository finalization status: pending
+- Target advanced after verification: No (`402992cdf6`)
+- Merge into target / push: `86f6cdb73d` (`--no-ff`, tree identical to the ticket branch, Secret Gate passed again on 33 commits), pushed to `personal`; no pipeline was triggered
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): updated by fast-forward from `22fb84a7f5` to `86f6cdb73d`; its 55 uncommitted entries unchanged. Updated again after this record commit
+- Repository finalization status: Completed
 
 ## Release / Publication / Deployment
 
@@ -118,7 +119,11 @@ Stands: every other result recorded by implementation and API/E2E. The other tic
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`
-- Result: pending
+- Worktree removed and pruned: Completed. It held only build and test output beyond the tracked files
+- Local branches `codex/…` and `finalize/…`: deleted
+- Remote ticket branch: deleted, `ls-remote` shows none
+- Left in place: the other roles' test scratch in `/tmp` (`959-api`, `check-logs-959`, `959-*.txt`, `p959-*.log`)
+- Listed applications (`autobyteus-lead-radar`, `autobyteus-proofline`): neither uses the removed switch field
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -137,7 +142,9 @@ Revert the merge commit on `personal` if agents continue that should not (stoppe
 ## Final Status
 
 - Verification complete: Yes
-- Repository finalization complete: No (pending)
+- Repository finalization complete: Yes
 - Release/deployment: Not required
-- Cleanup: pending
+- Cleanup: Completed
 - Unresolved blocker: None
+- Successful terminal package eligible for return: Yes
+- Terminal package sent to the Solution Designer: sent after this record commit

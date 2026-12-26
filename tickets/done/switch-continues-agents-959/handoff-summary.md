@@ -4,6 +4,7 @@ After an account switch or a new sign-in, agents that were working, or had stopp
 
 - Size / risk / route: Medium / High / independent reviews (design review, source review, API/E2E, test-code review)
 - Delivery base: `origin/personal` at `402992cdf6`, merged into the ticket branch as `bd830ed263` (no conflicts)
+- Finalized: merged into `personal` on `origin` as `86f6cdb73d`; ticket worktree and branches removed
 - Release: none. The user has not asked for one; a release is available
 
 ## What changes for the user
