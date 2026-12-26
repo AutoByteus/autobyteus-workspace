@@ -10,7 +10,7 @@ final class AddedNodeFinderTests: XCTestCase {
     }
 
     override func tearDown() {
-        node.stop()
+        node?.stop()  // `nil` when the server did not start: the test has failed with that reason already.
     }
 
     private func finder(_ addresses: [String] = []) -> AddedNodeFinder {
