@@ -1,0 +1,88 @@
+# API-25: after the Codex app-server process dies at rest, the next message is refused for good (real Codex 0.180.0, stand-in provider), 2026-12-26 17:57
+# probes/parts/gone-probe.mjs, one fresh node per attempt, CLI run without the recorder wrapper. Temporary console line before the unsubscribe condition in
+# dist/.../codex/thread/codex-thread-manager.js, restored by checksum. base = the ticket's 6 changed runtime files at a7fef927d4.
+[HEAD node 1] [16:51:28.228] worked-before: killed [2838041]; sends ["accepted"]
+[HEAD node 1] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 1] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 1] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[HEAD node 1] node log: CODEX_THREAD_RELEASE_FAILED 0, "client is not started" 0
+[HEAD node 2] [16:52:09.815] worked-before: killed [2839919]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[HEAD node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 2] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[HEAD node 3] [16:52:49.813] worked-before: killed [2841747]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[HEAD node 3] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 3] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 3] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 3] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[HEAD node 4] [16:53:09.133] worked-before: killed [2844385]; sends ["accepted"]
+[HEAD node 4] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 4] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 4] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[HEAD node 4] node log: CODEX_THREAD_RELEASE_FAILED 0, "client is not started" 0
+[HEAD node 5] [16:53:48.568] worked-before: killed [2845517]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[HEAD node 5] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 5] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 5] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 5] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[HEAD node 6] [16:54:27.847] worked-before: killed [2846972]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[HEAD node 6] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 6] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[HEAD node 6] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[HEAD node 6] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[base node 1] [16:55:17.006] worked-before: killed [2847886]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[base node 1] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 1] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 1] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 1] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[base node 2] [16:55:56.626] worked-before: killed [2850668]; sends ["AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input.","AgentRun is not accepting input."]
+[base node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 2] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 2] node log: CODEX_THREAD_RELEASE_FAILED 2, "client is not started" 2
+[base node 3] [16:56:15.776] worked-before: killed [2852527]; sends ["accepted"]
+[base node 3] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 3] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 3] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[base node 3] node log: CODEX_THREAD_RELEASE_FAILED 1, "client is not started" 1
+[base node 4] [16:56:34.999] worked-before: killed [2853502]; sends ["accepted"]
+[base node 4] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 4] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 4] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[base node 4] node log: CODEX_THREAD_RELEASE_FAILED 0, "client is not started" 0
+[base node 5] [16:56:54.259] worked-before: killed [2854442]; sends ["accepted"]
+[base node 5] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 5] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 5] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[base node 5] node log: CODEX_THREAD_RELEASE_FAILED 1, "client is not started" 1
+[base node 6] [16:57:13.500] worked-before: killed [2855306]; sends ["accepted"]
+[base node 6] release {"settled":true,"hasThreadId":true,"shared":true,"gone":false,"started":false}
+[base node 6] release {"settled":true,"hasThreadId":true,"shared":true,"gone":true,"started":false}
+[base node 6] release {"settled":true,"hasThreadId":true,"shared":false,"gone":false,"started":true}
+[base node 6] node log: CODEX_THREAD_RELEASE_FAILED 0, "client is not started" 0
+
+# The inner error of CODEX_THREAD_RELEASE_FAILED (node log, HEAD):
+CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
+    at dist/agent-execution/backends/codex/thread/codex-thread-manager.js:140:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  [errors]: [
+    Error: Codex app server client is not started.
+        at CodexAppServerClient.ensureStarted (dist/runtime-management/codex/client/codex-app-server-client.js:269:19)
+        at CodexAppServerClient.request (dist/runtime-management/codex/client/codex-app-server-client.js:194:14)
+        at dist/agent-execution/backends/codex/thread/codex-thread-manager.js:112:45
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ]
+}
+CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
+    at dist/agent-execution/backends/codex/thread/codex-thread-manager.js:140:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+
+# The app-server's process group at a fresh node (parent, group, command): its plugin git fetch and its own children.
+  pid 2821185 ppid 2820960 pgrp 2820937 node application-worker-entry.js
+  pid 2821192 ppid 2820960 pgrp 2821192 codex app-server -c agents.enabled=false
+  pid 2821486 ppid 2821192 pgrp 2821486 codex-code-mode-host --listen 
+  pid 2821502 ppid 2821192 pgrp 2821192 git -c safe.bareRepository=explicit -C plugins-clone-BzqaHP fetch --depth 1 --no-tags plug
+  pid 2821503 ppid 2821502 pgrp 2821192 git remote-https plugins.git plugins.git
+  pid 2821504 ppid 2821503 pgrp 2821192 git-remote-https plugins.git plugins.git
+  pid 2821508 ppid 2821502 pgrp 2821192 git --shallow-file shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 2821502 on

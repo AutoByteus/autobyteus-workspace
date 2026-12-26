@@ -1,0 +1,16 @@
+# API-17, API-18, API-19: TAE-1 to TAE-8 at HEAD
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts --no-watch; env -i, TMPDIR on tmpfs, Node v22.23.2, Linux; 2026-12-26 18:07
+# commit: 559289209d plus the uncommitted test file
+
+TAE-5: RUN_FAILED journalled; while the helper's model call is held the binding reads {"status":"ATTACHED","lastErrorMessage":null}
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts (8 tests) 17103ms
+     ✓ TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (AC-004)  487ms
+     ✓ TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003)  428ms
+     ✓ TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is attached again (AC-005)  417ms
+     ✓ TAE-6 team: a member's turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011)  1546ms
+     ✓ TAE-7 single agent: a turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011)  1463ms
+     ✓ TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pause, attached after (AC-010)  8973ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  87.04s (transform 265ms, setup 308ms, import 47ms, tests 17.10s, environment 0ms)
+exit 0

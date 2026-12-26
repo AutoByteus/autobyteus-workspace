@@ -1,0 +1,51 @@
+# API-24: the text of a single Codex agent's failure (real Codex 0.180.0, stand-in provider; probes/parts/first-failure.mjs), 2026-12-26 17:35
+# HEAD 791582d04e build; base = the 6 changed runtime files transpiled from a7fef927d4 into dist (probes/base-dist.mjs), restored by checksum.
+## HEAD, 10 fresh runs (first failure, then a second after a turn that worked)
+[16:30:11.024] run 1: first with text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\"ty
+[16:30:15.156] run 2: first with text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\"ty
+[16:30:19.286] run 3: first with text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\"ty
+[16:30:23.380] run 4: first with text; second WITHOUT text; binding {"status":"FAILED","lastErrorMessage":null}
+[16:30:27.470] run 5: first WITHOUT text; second WITHOUT text; binding {"status":"FAILED","lastErrorMessage":null}
+[16:30:31.584] run 6: first WITHOUT text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:30:35.686] run 7: first with text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\"ty
+[16:30:39.816] run 8: first WITHOUT text; second WITHOUT text; binding {"status":"FAILED","lastErrorMessage":null}
+[16:30:43.909] run 9: first with text; second with text; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\"ty
+[16:30:47.980] run 10: first WITHOUT text; second WITHOUT text; binding {"status":"FAILED","lastErrorMessage":null}
+TALLY first failures: {"text":6,"none":4}; second failures: {"text":6,"none":4,"notReported":0}
+## base, 10 fresh runs (base reports no second failure)
+[16:31:15.609] run 1: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:31:27.654] run 2: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:31:39.655] run 3: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:31:51.689] run 4: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:32:03.810] run 5: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:32:15.884] run 6: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+[16:32:27.993] run 7: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:32:40.118] run 8: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:32:52.250] run 9: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{\
+[16:33:04.273] run 10: first with text; second not reported; binding {"status":"FAILED","lastErrorMessage":"{\"error\":{
+TALLY first failures: {"text":9,"none":1}; second failures: {"text":0,"none":0,"notReported":10}
+## HEAD, 40 fresh runs, first failure only
+TALLY first failures: {"text":29,"none":11}; second failures: {"text":0,"none":0,"notReported":0}
+## base, 40 fresh runs, first failure only
+TALLY first failures: {"text":35,"none":5}; second failures: {"text":0,"none":0,"notReported":0}
+## Deterministic replay of the logged event order into both reporters (probes/failure-text-order.mjs)
+bare status first (as logged) | base: RUN_FAILED texts [null]
+bare status first (as logged) | head: RUN_FAILED texts [null]
+ERROR first | base: RUN_FAILED texts ["the reason"]
+ERROR first | head: RUN_FAILED texts ["the reason"]
+
+## Real Claude Code 2.1.358 (stand-in Messages provider), 2026-12-26 18:01
+# HEAD: the reporter's input (temporary console line, restored by checksum)
+AB97DBG 1798304389767 AGENT_STATUS {"status":"error","background_tasks_running":0,"last_turn_failed":true,"recoverableBlock":null,"agent_id":"…"} => {"message":null,"keyProblem":null} worked true leftError true
+AB97DBG 1798304389771 TURN_FAILED {"turn_id":"solo_107b85b9876442d79dde2a8db5f1d518:turn:556a9a07-d910-4487-8a53-4f506c146906","code":"CLAUDE_RUNTIME_TURN_FAILED","message":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted pro => - worked false leftError false
+AB97DBG 1798304389771 ERROR {"code":"CLAUDE_RUNTIME_TURN_FAILED","message":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn ff1798304389445-1-one.","error_scope":"turn","error_effect":"terminal","t => - worked false leftError false
+AB97DBG 1798304389772 AGENT_STATUS {"status":"error","background_tasks_running":0,"last_turn_failed":true,"recoverableBlock":null,"agent_id":"…"} => {"message":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn ff1798304389445-1-one.","keyProblem":null} worked false left
+# HEAD, 2 fresh runs:
+TALLY first failures: {"text":0,"none":2}; second failures: {"text":0,"none":0,"notReported":0}
+# base, 5 fresh runs:
+[17:00:13.208] run 1: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+[17:00:25.428] run 2: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+[17:00:37.546] run 3: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+[17:00:49.696] run 4: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+[17:01:01.819] run 5: first WITHOUT text; second not reported; binding {"status":"FAILED","lastErrorMessage":null}
+TALLY first failures: {"text":0,"none":5}; second failures: {"text":0,"none":0,"notReported":5}

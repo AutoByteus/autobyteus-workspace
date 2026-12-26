@@ -1,0 +1,159 @@
+# API-10, 12, 13, 21: real Codex, stand-in provider; long-lived node (probes/runtime-host.mjs codex), commit 791582d04e, 2026-12-26 17:27
+PASS API-10 single: baseline tool call reaches the application :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-hello stored\\\"}]}\"}]"]
+PASS API-10 team: baseline tool call reaches the application :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-hello stored\\\"}]}\"}]"]
+RESULT PASS
+PASS API-10 single: the provider interrupted the answer once
+PASS API-10 single: the CLI reported it as an error it retries (willRetry) :: [[true,"Reconnecting... 1/5"]]
+PASS API-10 single: the application's tool ran after the error :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-mend stored\\\"}]}\"}]"]
+PASS API-10 single: binding ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-10 single: no RUN_FAILED journalled :: ["RUN_STARTED"]
+PASS API-10 single: the application was told no failure
+PASS API-10 team: the provider interrupted the answer once
+PASS API-10 team: the CLI reported it as an error it retries (willRetry) :: [[true,"Reconnecting... 1/5"]]
+PASS API-10 team: the application's tool ran after the error :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-mend stored\\\"}]}\"}]"]
+PASS API-10 team: binding ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-10 team: no RUN_FAILED journalled :: ["RUN_STARTED"]
+PASS API-10 team: the application was told no failure
+RESULT PASS
+[16:27:49.087] single refuse: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"other"],["turn/completed",null,"failed"]]
+PASS API-12 single round 1 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse1.\"}}"}
+PASS API-12 single round 1: one RUN_FAILED for this turn (1 in all) :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-12 single round 1: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse1.\"}}"],"ended":true,"working":false}
+PASS API-12 single round 1: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-refuse1-ok stored\\\"}]}\"}]"]
+PASS API-12 single round 1: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 single round 1: conversation no longer ended
+PASS API-12 single round 1: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED"]
+[16:27:51.877] single refuse: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"other"],["turn/completed",null,"failed"]]
+FAIL API-12 single round 2 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":null}
+PASS API-12 single round 2: one RUN_FAILED for this turn (2 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-12 single round 2: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse1.\"}}","{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse2.\"}}"],"ended":true,"working":false}
+PASS API-12 single round 2: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-refuse2-ok stored\\\"}]}\"}]"]
+PASS API-12 single round 2: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 single round 2: conversation no longer ended
+PASS API-12 single round 2: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+[16:27:54.665] single limit: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"usageLimitExceeded"],["turn/completed",null,"failed"]]
+FAIL API-12 single round 3 (limit): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":null}
+PASS API-12 single round 3: one RUN_FAILED for this turn (3 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+PASS API-12 single round 3: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse1.\"}}","{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse2.\"}}","You’ve hit your usage limit. Try again later."],"ended":true,"working":false}
+PASS API-12 single round 3: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-limit3-ok stored\\\"}]}\"}]"]
+PASS API-12 single round 3: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 single round 3: conversation no longer ended
+PASS API-12 single round 3: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+FAIL API-12 single: the application's backend was told 3 failures, each with a text :: ["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-refuse1.\"}}",null,null]
+[16:27:57.485] team refuse: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"other"],["turn/completed",null,"failed"]]
+PASS API-12 team round 1 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse1.\"}}"}
+PASS API-12 team round 1: one RUN_FAILED for this turn (1 in all) :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-12 team round 1: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse1.\"}}"],"ended":true,"working":false}
+PASS API-12 team round 1: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-refuse1-ok stored\\\"}]}\"}]"]
+PASS API-12 team round 1: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 team round 1: conversation no longer ended
+PASS API-12 team round 1: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED"]
+[16:28:00.272] team refuse: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"other"],["turn/completed",null,"failed"]]
+PASS API-12 team round 2 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse2.\"}}"}
+PASS API-12 team round 2: one RUN_FAILED for this turn (2 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-12 team round 2: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse1.\"}}","{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse2.\"}}"],"ended":true,"working":false}
+PASS API-12 team round 2: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-refuse2-ok stored\\\"}]}\"}]"]
+PASS API-12 team round 2: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 team round 2: conversation no longer ended
+PASS API-12 team round 2: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+[16:28:03.057] team limit: CLI notices [["thread/status/changed",null,"active"],["turn/started",null,"inProgress"],["thread/status/changed",null,"systemError"],["error",false,"usageLimitExceeded"],["turn/completed",null,"failed"]]
+PASS API-12 team round 3 (limit): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"You’ve hit your usage limit. Try again later."}
+PASS API-12 team round 3: one RUN_FAILED for this turn (3 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+PASS API-12 team round 3: the conversation shows the failed turn and reads ended :: {"failures":["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse1.\"}}","{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse2.\"}}","You’ve hit your usage limit. Try again later."],"ended":true,"working":false}
+PASS API-12 team round 3: the next turn's application tool runs :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-limit3-ok stored\\\"}]}\"}]"]
+PASS API-12 team round 3: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-12 team round 3: conversation no longer ended
+PASS API-12 team round 3: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+PASS API-12 team: the application's backend was told 3 failures, each with a text :: ["{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse1.\"}}","{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn team-refuse2.\"}}","You’ve hit your usage limit. Try again later."]
+RESULT FAIL (3): single round 2 (refuse): binding FAILED with a text | single round 3 (limit): binding FAILED with a text | single: the application's backend was told 3 failures, each with a text
+PASS API-13 the node runs its own CLI processes :: [2794909]
+[16:36:12.621] single: after the program ended, idle: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}; journal ["RUN_STARTED","RUN_FAILED"]
+PASS API-13 single: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}
+PASS API-13 single: the program's end while at rest told nothing new :: ["RUN_STARTED","RUN_FAILED"]
+[16:36:12.670] team: after the program ended, idle: {"status":"FAILED","lastErrorMessage":"Codex app server process closed unexpectedly (1)."}; journal ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-13 team: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":"Codex app server process closed unexpectedly (1)."}
+FAIL API-13 team: the program's end while at rest told nothing new :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-13 single: the next message is accepted :: {"error":null}
+PASS API-13 single: a new CLI process runs the application's tool :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result single-back stored\\\"}]}\"}]"]
+PASS API-13 single: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-13 single: conversation reads live
+PASS API-13 team: the next message is accepted :: {"error":null}
+PASS API-13 team: a new CLI process runs the application's tool :: ["[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"APP result team-back stored\\\"}]}\"}]"]
+PASS API-13 team: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-13 team: conversation reads live
+RESULT FAIL (1): team: the program's end while at rest told nothing new
+## rerun 2026-12-26 17:38: gone
+PASS API-13 the node runs its own CLI processes :: [2801198]
+[16:37:00.050] single: after the program ended, idle: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}; journal ["RUN_STARTED","RUN_FAILED"]
+PASS API-13 single: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}
+PASS API-13 single: what the program's end while at rest told: nothing :: {"added":[],"lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}
+[16:37:00.072] team: after the program ended, idle: {"status":"FAILED","lastErrorMessage":"Codex app server process closed unexpectedly (1)."}; journal ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-13 team: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":"Codex app server process closed unexpectedly (1)."}
+PASS API-13 team: what the program's end while at rest told: RUN_FAILED :: {"added":["RUN_FAILED"],"lastErrorMessage":"Codex app server process closed unexpectedly (1)."}
+FAIL API-13 single: the next message is accepted :: {"error":"AgentRun is not accepting input.","code":null}
+ERROR Error: Timed out: the application's answer for single-back at the provider; last []
+    at until (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/tickets/in-progress/application-tools-after-error-97/evidence/api-e2e/probes/lib.mjs:23:38)
+    at async Module.default (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/tickets/in-progress/application-tools-after-error-97/evidence/api-e2e/probes/parts/gone.mjs?run=1:33:23)
+    at async file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/tickets/in-progress/application-tools-after-error-97/evidence/api-e2e/probes/runtime-host.mjs:126:16
+--- provider requests: [{"what":"refuse","id":"single-gone","outputs":[]},{"what":"refuse","id":"team-gone","outputs":[]}]
+--- node log tail:
+ Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+Memory file missing: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/tests/.tmp/ab97-tmpfs/codex-1798303006911/memory/agents/solo_4ae4c25c7b8c40f8b952f17fac1a855d/raw_traces_manifest.json
+Creating new workspace for rootPath: /tmp/ab97-api-e2e-scratch/ab97-codex-WjJRl5/workspace
+Created metadata-only FileSystemWorkspace at /tmp/ab97-api-e2e-scratch/ab97-codex-WjJRl5/workspace.
+Reusing registered workspace ID: agent_ws_74cd10f5a51ada92807bbafb07729c1f44001ad2460b7e89f4fd00e72cb1a9f0
+Creating new workspace for rootPath: /tmp/ab97-api-e2e-scratch/ab97-codex-WjJRl5/workspace
+Created metadata-only FileSystemWorkspace at /tmp/ab97-api-e2e-scratch/ab97-codex-WjJRl5/workspace.
+Reusing registered workspace ID: agent_ws_74cd10f5a51ada92807bbafb07729c1f44001ad2460b7e89f4fd00e72cb1a9f0
+Memory file missing: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/tests/.tmp/ab97-tmpfs/codex-1798303006911/memory/agent_teams/pair_d8f7eb169474463db2ff8673d52ae148/lead_c86169c21cca4e7fae3e8fb6ba3f2cc9/raw_traces_manifest.json
+[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/tmp/ab97-api-e2e-scratch/ab97-codex-WjJRl5/workspace" pid=2801191 code=1 signal=null holders=2 cause="Codex app server process closed unexpectedly (1)."
+CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
+    at file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/agent-execution/backends/codex/thread/codex-thread-manager.js:140:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  [errors]: [
+    Error: Codex app server client is not started.
+        at CodexAppServerClient.ensureStarted (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js:269:19)
+        at CodexAppServerClient.request (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js:194:14)
+        at file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/agent-execution/backends/codex/thread/codex-thread-manager.js:112:45
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ]
+}
+CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
+    at file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/agent-execution/backends/codex/thread/codex-thread-manager.js:140:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  [errors]: [
+    Error: Codex app server client is not started.
+        at CodexAppServerClient.ensureStarted (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js:269:19)
+        at CodexAppServerClient.request (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js:194:14)
+        at file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error/autobyteus-server-ts/dist/agent-execution/backends/codex/thread/codex-thread-manager.js:112:45
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ]
+}
+
+RESULT FAIL (1): part error
+## rerun 2026-12-26 17:38: app-stop
+PASS API-21 single (FAILED): state before the Stop
+PASS API-21 single (FAILED): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-gone.\"}}"}
+PASS API-21 single (FAILED): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_FAILED","RUN_TERMINATED"]
+FAIL API-21 team (recovered): state before the Stop
+PASS API-21 team (recovered): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":"Codex app server process closed unexpectedly (1)."}
+PASS API-21 team (recovered): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_TERMINATED"]
+RESULT FAIL (1): team (recovered): state before the Stop
+## 2026-12-26 17:58: app-stop (API-21), fresh node
+PASS API-21 single (FAILED): state before the Stop
+PASS API-21 single (FAILED): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-stop.\"}}"}
+PASS API-21 single (FAILED): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_FAILED","RUN_TERMINATED"]
+PASS API-21 team (recovered): state before the Stop
+PASS API-21 team (recovered): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":null}
+PASS API-21 team (recovered): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_TERMINATED"]
+RESULT PASS
+## 2026-12-26 17:58: app-stop (API-21) rerun, team failed and recovered before its Stop
+PASS API-21 team: worked again before the Stop
+PASS API-21 team: journal holds the failure before the Stop :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-21 single (FAILED): state before the Stop
+PASS API-21 single (FAILED): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":"{\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The scripted provider refuses turn single-stop.\"}}"}
+PASS API-21 single (FAILED): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_FAILED","RUN_TERMINATED"]
+PASS API-21 team (recovered): state before the Stop
+PASS API-21 team (recovered): stays TERMINATED :: {"status":"TERMINATED","lastErrorMessage":null}
+PASS API-21 team (recovered): RUN_TERMINATED is the last thing journalled :: ["RUN_STARTED","RUN_FAILED","RUN_TERMINATED"]
+RESULT PASS
