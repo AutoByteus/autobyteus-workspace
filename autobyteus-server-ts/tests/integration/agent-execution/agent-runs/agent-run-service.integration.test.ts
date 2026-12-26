@@ -1,4 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { AgentRunService } from "../../../../src/agent-execution/services/agent-run-service.js";
 import { AgentRunProvisioningService } from "../../../../src/agent-execution/services/agent-run-provisioning-service.js";
@@ -44,6 +47,11 @@ const createCandidate = (input: {
     },
   };
 };
+
+/** A run that was spoken with: only such a run has a session to restore (autobyteus-98). */
+const SPOKEN_MEMORY_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "agent-run-service-memory-"));
+fs.writeFileSync(path.join(SPOKEN_MEMORY_DIR, "raw_traces_active.jsonl"), `${JSON.stringify({ id: "rt_1", ts: 1, trace_type: "user", content: "hello" })}\n`);
+afterAll(() => fs.rmSync(SPOKEN_MEMORY_DIR, { recursive: true, force: true }));
 
 const createMetadata = (input: {
   runId: string;
@@ -253,13 +261,13 @@ describe("AgentRunService integration", () => {
       const expectedPlatformAgentRunId = runtimeKind === RuntimeKind.AUTOBYTEUS
         ? null
         : persistedPlatformAgentRunId;
-      const persisted = createMetadata({
+      const persisted = { ...createMetadata({
         runId,
         runtimeKind,
         workspaceRootPath: `/tmp/${runtimeKind}`,
         platformAgentRunId: persistedPlatformAgentRunId,
         startedAt: "2026-08-17T20:05:00.000Z",
-      });
+      }), memoryDir: SPOKEN_MEMORY_DIR };
       const { run, candidate } = createCandidate({
         runId,
         runtimeKind,
