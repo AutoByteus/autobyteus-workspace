@@ -6,7 +6,7 @@
 - Repository mode: `Git`; worktree `autobyteus-worktrees/autobyteus-97-application-tools-after-error`, branch `fix/autobyteus-97-application-tools-after-error`
 - Base: `origin/personal` @ `a7fef927d4` (fetched 2026-12-26; no newer commit when the design was finished). Finalization target: `origin/personal`
 - Bootstrap: worktree created; `pnpm install --frozen-lockfile` and `pnpm -C autobyteus-server-ts run prepare:source` run. The untracked `dist/` of two SDK packages comes from that and is not to be committed.
-- Current revision: `SR-003`
+- Current revision: `SR-004`
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, `reality-check.md`, `design-principles.md`; repository `AGENTS.md`, `DESIGN.md`; `TESTING.md` in parts
 - Status: complete
 
@@ -73,6 +73,18 @@ As the requirements table; today's behavior is in the Source Log and below.
 | R-5 | Codex, one failed turn of a team member | Two terminal `ERROR` of one turn; base and SR-002 tell `FAILED` twice, every told turn remembered: once | Reproduced |
 | R-6 | Late usage-limit classification of two failed turns, team | Base 2, SR-002 4, every told turn remembered 2 | Reproduced (event order; real timing not measured) |
 
+**After CRR-001** (the corrected rules put for a moment into the branch at `27a851b1e5`, then removed; 2026-12-26):
+
+| ID | Scenario | Observation | Established |
+| --- | --- | --- | --- |
+| R-7 | Team member's Antigravity program ends in its turn (the reviewer's probe) | Base: `FAILED` with its text. SR-003: nothing. SR-004: `FAILED` with its text, once | Reproduced |
+| R-8 | Team member's message fails before it was sent (the same probe) | As R-7 | Reproduced |
+| R-9 | Native compaction pauses, is retried, pauses again, then the turn completes (`evidence/paused-compaction-probe.test.ts.txt`; events and snapshots written by hand after the runtime's own) | SR-004, team and single agent the same: `WAITING, FAILED` at each pause, `ATTACHED, WORKING` after each retry. The event published twice for a pause: told once. The single agent's text is empty (FU-001) | Reproduced |
+
+- With SR-004, the reporter's own tests, the key-problem test and the team service test: 49 of 50 pass; the one that fails asserts the old row (`team-run-lifecycle-observer.test.ts:36`).
+- **All senders of a run `ERROR`, read for their effect:** `terminal`: Claude, Codex (turn, app server closed, sign-in), Grok and the other ACP runtimes, Antigravity's failed result, a member that cannot start, an event the Team cannot present, the native runtime's failed recovery. `diagnostic`: Codex with `willRetry`, every other native error, a dropped display segment. None: Antigravity's program end, a message not sent. A Codex error outside any turn would name none either; its protocol always names the turn.
+- Native errors sent as `diagnostic` after which the agent does not go on: the failed model call (told through `TURN_FAILED`), the paused compaction (`llm-phase.ts:267-269`), and the turn stopped by an internal error (`agent-turn-runner.ts:148-165`; DEC-006, FU-003).
+
 - Not run: a real node; UC-005 and UC-008 (read only).
 - Temporary diagnostics: the probe and the prototype were in the worktree during the runs; the probe was moved to `evidence/`, the rest removed.
 - Command: `env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR=/tmp pnpm exec vitest run tests/unit/application-orchestration/<name>.test.ts --no-watch` in `autobyteus-server-ts` (Node 22).
@@ -108,6 +120,8 @@ As the requirements table; today's behavior is in the Source Log and below.
 | --- | --- | --- | --- | --- |
 | `evidence/reproduction.test.ts.txt` | Solution Designer | Failing reproduction to start from | AC-001 to AC-004 | Ready |
 | `evidence/architecture-review/` | Architecture reviewer | Probe and results for one `FAILED` per turn | AC-003, AC-005, AC-006 | Ready |
-| `follow-ups.md` | All roles | Follow-ups | — | FU-001, FU-002 |
+| `evidence/paused-compaction-probe.test.ts.txt` | Solution Designer | A paused compaction, team and single agent | AC-010 | Ready |
+| `evidence/code-review/` | Code reviewer | Probe for an error without an effect | AC-010 | Ready |
+| `follow-ups.md` | All roles | Follow-ups | — | FU-001 to FU-003 |
 
 Product design: `N/A — not applicable`.

@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Project Task autobyteus-97 | N/A | N/A | Approved | REQ-001 to REQ-006 | Baseline, approved within the direction |
 | SR-002 | Design | SR-001 | N/A | N/A | Ready | UC-001 to UC-008 | Design complete; Medium / High |
 | SR-003 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002 | Ready (failed review) | Ready | UC-003, UC-005, UC-006; REQ-004 | Each member turn told once; document list completed |
+| SR-004 | Mixed | CRR-001 (Fail, Design Impact) | CR-001 | Ready (implemented, failed code review) | Approved / Ready | UC-009 (preserved), REQ-002, REQ-004, AC-010, DEC-005, DEC-006 | An error that names no effect and a paused compaction are failures |
 
 ## SR-001 — requirements baseline (2026-12-26)
 
@@ -27,3 +28,14 @@
 - Added: `docs/design-cases.md` Case 80.
 - Intended behavior changed: `No`; approval of SR-001 stands. Classification unchanged: Medium / High.
 - Next action: architecture re-review.
+
+## SR-004 — a member's failure is told also when its error names no effect (2026-12-26)
+
+- Trigger: CRR-001, `Design Impact`, CR-001. Reality check passed: a program that dies and a session that cannot be opened again happen by themselves.
+- CR-001: the team table read the three values of an error's effect as two. Only `diagnostic` is mended; no effect is a failure.
+- The reviewer's question on the paused compaction: SR-003 had dropped it without saying so. It is told, as before this ticket and as for a single agent (DEC-005).
+- Found while reading all senders: a native turn stopped by an internal error is not told for a team any more, as for a single agent; left on purpose (DEC-006, FU-003).
+- Requirements: REQ-002 and REQ-004 say what "mended" and "real" mean; UC-009 and AC-010 name what the base already did. Approved by the Solution Designer within the direction ("An error a runtime mends by itself is no failure"), user informed in the conversation. Intended behavior changed: `No`; the preserved behavior is now named.
+- Changed in the design: team table, Terminology, Ownership Map, walks, inventory, tests to have. Added: `docs/design-cases.md` Case 81.
+- The rules were run (R-7 to R-9). Classification unchanged: Medium / High.
+- Next action: architecture re-review, then implementation of the delta on the branch at `27a851b1e5`.

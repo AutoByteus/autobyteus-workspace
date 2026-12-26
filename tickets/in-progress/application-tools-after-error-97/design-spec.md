@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Revision: `SR-003` (design; corrects `SR-002` after ARCH-REV-001); requirements approved at `SR-001` (Solution Designer within the direction, user informed)
+- Revision: `SR-004` (corrects `SR-003` after CRR-001); requirements approved at `SR-004` (Solution Designer within the direction, user informed)
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation: `investigation-notes.md`
@@ -44,7 +44,7 @@ The gate admits calls of every live binding. Both reporters use one rule for "wo
 
 ## Terminology
 
-`FAILED` (binding): the run's latest failure is not followed by work yet. It does not say the run has ended; `TERMINATED` and `ORPHANED` do. **Mended error**: an `ERROR` whose effect is not `terminal`.
+`FAILED` (binding): the run's latest failure is not followed by work yet. It does not say the run has ended; `TERMINATED` and `ORPHANED` do. **Mended error**: an `ERROR` whose effect is `diagnostic`: its sender says the turn goes on. An `ERROR` that names no effect (`null`) is a failure: its sender says nothing about it.
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -56,6 +56,7 @@ The gate admits calls of every live binding. Both reporters use one rule for "wo
 | UC-004 | Changed | `FAILED`, reporter closed | reporter stays; `running` → `ATTACHED`; program gone → next input starts it, reporter follows it | DS-003, DS-001 |
 | UC-005 | Changed | any error stops all members' tools | gate admits at once; the next `running` of the other member → `ATTACHED` | DS-002, DS-001 |
 | UC-006 | Passing through | `FAILED` + `RUN_FAILED` | the same; for a native member told when its turn has ended | DS-002, DS-003 |
+| UC-009 | Passing through | every `ERROR` of a member → `FAILED` | an `ERROR` without effect, or a paused compaction → `FAILED` | DS-002 |
 | UC-007 | Passing through | refused | refused | DS-001 |
 | UC-008 | Changed | stored `FAILED` refuses | gate admits; works again → `ATTACHED` | DS-001 |
 
@@ -113,7 +114,7 @@ ObservedRunLifecycle (runtime-management/domain/observed-run-lifecycle.ts; plann
 
 Team lifecycle reporter, observeRootTeamRunLifecycle (agent-team-execution/services/team-run-lifecycle-observer.ts; planned, moved)
 - Decides: which member events are a failure
-- Holds: per member, the failure its open turn declared; the turns already told
+- Holds: per member, the failure its open turn declared; the turns already told; the last compaction pause told
 - Used by: TeamRunService.observeTeamRunLifecycle, which keeps resolving the live root
 
 Agent lifecycle reporter, observeRunLifecycle (existing, modified)
@@ -151,7 +152,9 @@ class ObservedRunLifecycle {
 | `TURN_FAILED` | Of a turn told already: nothing. Else remember its turn and text |
 | `ERROR` with `errorEffect` `terminal` that names a turn told already | Nothing |
 | `ERROR` with `errorEffect` `terminal`, any other | A failure: `agentFailed` with its text; its turn (its own, else the declared one) is told; forget the declared failure |
-| `ERROR`, any other | No failure |
+| `ERROR` with `errorEffect` `diagnostic` | No failure |
+| `ERROR` that names no effect (`null`) | A failure of its own: `agentFailed` with its text. No turn is told by it, and a declared failure stays declared |
+| `COMPACTION_BLOCKED` | A failure: `agentFailed` with `recovery.message`, once for each pause (`block.operationId` and `block.failureEpoch`; the event is published again for the same pause). No turn is told by it |
 | `AGENT_STATUS` | `agentStatus`; then, if it is `error` and a failure is declared: `agentFailed` with that text; its turn is told; forget |
 
 **Each turn of a member is told once.** The reporter remembers the member's told turns, not only the last one, because both events come again for one failure:
@@ -160,6 +163,10 @@ class ObservedRunLifecycle {
 - A usage-limit classification repeats `TURN_FAILED`, for Claude, Grok and Antigravity possibly after the next turn has failed too.
 
 It remembers the last 32 told turns of a member, as many as `AgentTurnFailures` can repeat (`REMEMBERED_TURNS`, `agent-turn-failures.ts:10`). A terminal `ERROR` without a turn (a member that cannot start, a refused event) is always told.
+
+**Errors without an effect.** All senders of a run `ERROR` were read. Two name no effect, and both are failures: Antigravity's program ended in the turn (`agy-agent-run-backend.ts:380-383`; only `TURN_INTERRUPTED` follows), and a message that failed before it was sent (`unsent-input-failure-observer.ts:27-33`). Every sender that mends an error says `diagnostic`. So a missing effect counts as a failure: a new sender that forgets it is told, not lost.
+
+**A paused compaction** (AutoByteus runtime) sends a `diagnostic` `ERROR` and then `COMPACTION_BLOCKED`, and waits for the person. The event says the pause; the `ERROR` stays without effect here. A single agent is told through its status `error`, as today. After a retry the member is `running`: `ATTACHED`. Its text is "Compaction failed — send a message to retry", which says what to do; before, it was the runtime's own error text.
 
 Texts go through `applicationErrorText(message, keyProblem)`, as now. The fourth row carries Codex and the other runtimes, a member that cannot start, and a refused event; the last row the AutoByteus runtime, whose failed turn has only a passing `ERROR`. A status `error` without a declared failure tells nothing, so one that comes before its `ERROR` makes no second `RUN_FAILED`.
 
@@ -203,7 +210,7 @@ Key problems: `applicationErrorText` at both reporters, unchanged.
 | --- | --- | --- | --- |
 | "The run is working" | both reporters | One owner | `ObservedRunLifecycle` |
 | "This turn failed" | `AgentTurnFailures` (`TURN_FAILED`), reporters | Separate owners: the reporters read its result and decide only what to tell once | — |
-| Agent and team failure rules | canonical observer, team reporter | Separate owners: different event forms (`AgentRunEvent` payloads, presented team events). Folding the agent's in would also change when a paused compaction is told, which nobody asked | — |
+| Agent and team failure rules | canonical observer, team reporter | Separate owners: different event forms (`AgentRunEvent` payloads, presented team events). The agent's reads the status alone; the team also hears members that have no run yet | — |
 | "The run is live" for a tool call | gate, observer | One owner: the gate; status is its input | Gate no longer reads `FAILED` as ended |
 
 Second pass: no new overlap.
@@ -231,10 +238,10 @@ No process-wide binding or late-connected collaborator is added.
 | `application-orchestration/services/application-run-ownership-service.ts` | Modify | The gate |
 | `application-run-observer-service.ts`, `agent-run-canonical-failure-observer.ts`, `application-agent-tool-gateway.ts` | Keep | On the spines |
 | `docs/custom-application-development.md` (~609-624) | Modify | `RUN_FAILED` / `FAILED` for authors: a real failure, also of a turn; the run may work again, then its binding is `ATTACHED` again and no event says so; tools work meanwhile |
-| `autobyteus-server-ts/docs/modules/application_orchestration.md` (lifecycle ingress; `:343-346`, which says the tool gate requires an `ATTACHED` binding: now `ATTACHED` or `FAILED`), `application_communication_model.md:52` | Modify | The same rules for maintainers |
+| `autobyteus-server-ts/docs/modules/application_orchestration.md` (lifecycle ingress, "A team member's failure is …": all of the table's failures; `:343-346`, which says the tool gate requires an `ATTACHED` binding: now `ATTACHED` or `FAILED`), `application_communication_model.md:52` | Modify | The same rules for maintainers |
 | Tests of the investigation notes' table | Modify / extend | Below |
 
-`docs/design-cases.md`: Case 80 added with this revision (AR-001).
+`docs/design-cases.md`: Case 80 (AR-001) and Case 81 (CR-001) added with the revisions.
 
 ## Legacy Removal / Decommission Plan (Mandatory)
 
@@ -277,6 +284,9 @@ No compatibility path. No dead code found in the touched parts besides imports f
 | UC-006, cannot start | `runtime/terminal` → `FAILED` at every try, as today |
 | UC-006, status before its `ERROR` | Team: nothing declared → silent, then `ERROR` tells it with text. Agent: told at the status without text, the later text belongs to the same failure: one `RUN_FAILED`, as today. **First walk failed** for the team when a bare status `error` was a failure → only a declared one is |
 | UC-006, stop and idle shutdown | The host detaches the observer first and waits for the event in work, so no late `ATTACHED` follows `TERMINATED` |
+| UC-009, program dies in the turn | `ERROR` without effect → `WAITING`, `FAILED` with its text; status `offline`; `TURN_INTERRUPTED`: silent. The next message starts it: `ATTACHED`. **Failed in SR-003** (CR-001): "any other" took it for mended |
+| UC-009, message not sent | `ERROR` without effect → `FAILED`. While the member is in a turn, its next `running` → `ATTACHED` |
+| UC-009, paused compaction | `ERROR` diagnostic: silent; status `error`: nothing declared; `COMPACTION_BLOCKED` → `FAILED` once; retry → `ATTACHED`, `WORKING`; pauses again → one more `FAILED`; the turn may still fail later: its turn was not told, so it is told. **Lost in SR-003 without saying so** |
 | UC-007 | Statuses refused; a member not live refused by `requireLiveTeamMember` |
 | UC-008 | Stored `FAILED`: admitted; at a server start recovery observes it: `ATTACHED` at once, as today |
 | Ownership, dependencies | One owner for each item; no cycle |
@@ -286,5 +296,6 @@ No compatibility path. No dead code found in the touched parts besides imports f
 - Start from `evidence/reproduction.test.ts.txt`.
 - Unit tests to have: `ObservedRunLifecycle`; every row of the team table with events made by the real transformer; for a single agent, a team, and a team with another member at work, one `FAILED` per turn in the three sequences of `evidence/architecture-review/review-r1.test.ts.txt`: Codex's own notifications **through its real thread and converter**, the native failure, and the late classification after the next turn failed; agent repeats, reopened failed run, program gone; gate for all five statuses.
 - Real node, for a team and a single agent (AC-001 to AC-004): extend or follow `tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts`: the scripted model names an unknown tool, then calls the application's tool; and a refused model call, then a new message whose turn calls it. Assert the handler's answer in the model's request, the binding's status and the journal. A Codex connection loss with a scripted or live runtime is a welcome extra; its event form is covered by the unit rows.
+- For SR-004 (AC-010): change the test line that asserts the old row (`team-run-lifecycle-observer.test.ts:36`); add Antigravity's program end through its real backend and the message that was not sent (`evidence/code-review/CRR-001-error-without-effect-probe.test.ts.txt`), and the paused compaction for a team and a single agent (`evidence/paused-compaction-probe.test.ts.txt`).
 - `tests/architecture` lists some of the touched files by path; run it.
 - Name no private application anywhere. Do not commit the SDK packages' `dist/`.

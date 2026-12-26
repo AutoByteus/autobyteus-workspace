@@ -992,3 +992,13 @@ Principle 19 (walk every use case); Principle 8 (no rule by assumption).
 - **How it was found:** the architecture review sent Codex's own notifications through the real converter. The designer's reproduction had sent one invented error per failure, so it passed.
 - **The fix adopted:** the reporter remembers every told turn, as many as the source of the event can repeat.
 - **How to notice it:** for a rule that says "once", list everything that can repeat the event and in which order, and test it with events made by the real source, not by hand. "The last one" as memory is enough only when nothing can come late.
+
+### Case 81: A Field With Three Values Read As Two (autobyteus-97, CR-001)
+
+Principle 8 (no required behavior by absence); Principle 14 (list who writes a field before giving it a new reader).
+
+- **The design said:** an agent's error is a failure when its effect is `terminal`; any other error is one the runtime mends.
+- **What it missed:** the effect has a third value, none. The two senders that name none report real failures: a program that died in the middle of a turn, and a message that could not be sent. The application would no longer have been told. A paused compaction, sent as a passing error, was lost in the same way.
+- **How it was found:** the code review read every sender of the error and ran the two through their real code. The architecture review and the tests had confirmed the row as written; one test even asserted it.
+- **The fix adopted:** only the value that says "the turn goes on" means mended. No value counts as a failure, so a sender that forgets it is told, not lost.
+- **How to notice it:** a rule that ends in "any other". List the field's values, "none" included, and for each its senders and what happens after it. When something was reported for every case before, list the cases that will no longer be reported, and decide each.

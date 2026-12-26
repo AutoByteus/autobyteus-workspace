@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001` (requirements), `SR-003` (design)
+- Current solution revision ID: `SR-004` (requirements and design)
 - Package identifier: `application-tools-after-error-97`
 - Request / ticket: Project Task autobyteus-97 (urgent)
 - Requested by: `/project_task_manager`
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
 - Approved by and reference: `Solution Designer within the direction (user informed)`; the user approved the work on 2026-12-26 ("of course the team should fix it. [...] delegate to a software engineering team right now."); the Task states the outcome; no decision below needs the user. The user is informed in the Solution Designer's conversation.
-- Exact approved requirements baseline: this document at `SR-001`
+- Exact approved requirements baseline: this document at `SR-004` (`SR-001` with REQ-002 and REQ-004 stated more exactly, UC-009, DEC-005 and DEC-006)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -38,6 +38,7 @@
 | UC-004 | User | The same for a **single agent** | As UC-003 | The run's program is gone after the failure: the next message starts it again, as today, and it counts as attached | Changed | R-4 |
 | UC-005 | System | One member of a team fails while another works on | The other member's application tools work without a break; the binding counts as `ATTACHED` again; the application is still told the failure once | — | Changed | Code reading |
 | UC-006 | User | A run fails and stays at rest | As today: binding `FAILED` with the error text, one `RUN_FAILED`, the conversation reads as ended, Agent activity shows Failed; idle shutdown ends it; reopen attaches it | A member that could not be started; a missing key (text without private labels) | Passing through | `application-agent-conversation.e2e.test.ts` CONV-03 |
+| UC-009 | System | A **team** member's work stops for a reason that ends no turn with an answer: its program dies in the turn; its message fails before it was sent; the AutoByteus runtime's compaction fails and the turn waits for the person | As today: `FAILED` with a text the person can act on, one `RUN_FAILED`; it counts as attached once the member works again | After a retry the compaction fails again: told again | Passing through | Code review CR-001; notes R-7 to R-9 |
 | UC-007 | System | A tool call for a run that has ended (`TERMINATED`, `ORPHANED`), is ending (`TERMINATING`), or for a member that is not live | Refused, as today | — | Passing through | `application-run-ownership-service.ts:113-160` |
 | UC-008 | User | A run's binding was stored `FAILED` by an earlier version and the run is live or started again after the update | Its application tools work from the first call; it counts as attached once it works | — | Changed | Stored statuses, code reading |
 
@@ -66,7 +67,7 @@ Calls refused before the update are not repeated.
 
 ### Preserved Behavior Boundary
 
-UC-002, UC-006, UC-007. Application contract versions, stored shapes and the events' payloads do not change.
+UC-002, UC-006, UC-007, UC-009. Application contract versions, stored shapes and the events' payloads do not change.
 
 ### Prerequisites
 
@@ -82,9 +83,9 @@ None.
 | ID | Requirement | Use Cases | Priority | Rationale | Feasibility | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | An application tool call of a live run is admitted whatever errors the run had before, a stored `FAILED` included | UC-001, UC-003, UC-004, UC-005, UC-008 | Must | The refusal is the damage | N/A | Task |
-| REQ-002 | An error the runtime reports as mended or passing (it did not end the turn or the run) is no failure: no `FAILED`, no `RUN_FAILED`, for a team as for a single agent | UC-001, UC-002 | Must | The application acts on `RUN_FAILED` | N/A | Task |
+| REQ-002 | An error after which the run goes on without anybody's help is no failure: no `FAILED`, no `RUN_FAILED`, for a team as for a single agent | UC-001, UC-002 | Must | The application acts on `RUN_FAILED` | N/A | Task |
 | REQ-003 | A run that failed and works again, by any of its agents, counts as `ATTACHED` again, with its last error cleared and no `RUN_STARTED` | UC-003, UC-004, UC-005 | Must | The status must say what the run is | N/A | Task |
-| REQ-004 | A real failure is still told: `FAILED` with its text and one `RUN_FAILED` per failure, on every runtime, for a team as for a single agent | UC-003 to UC-006 | Must | Applications rely on it | N/A | Preserved |
+| REQ-004 | A real failure, one after which the agent stops until somebody or something acts, is still told, also when the runtime does not name its effect: `FAILED` with its text and one `RUN_FAILED` per failure, on every runtime, for a team as for a single agent | UC-003 to UC-006, UC-009 | Must | Applications rely on it | N/A | Preserved |
 | REQ-005 | Tool calls for ended or ending runs, for another application's run and for members that are not live stay refused | UC-007 | Must | Access boundary | N/A | Preserved |
 | REQ-006 | Installed applications and stored bindings need no change | UC-008 | Must | The installed application is affected now | N/A | Task |
 
@@ -98,6 +99,7 @@ None.
 | AC-004 | 001, 003, 004 | UC-004 | Single agent: the same | The same | The run's program is gone: the next message starts it and it is attached again | Unit and a real node |
 | AC-005 | 001, 003 | UC-005 | One member fails while another is in its turn | The other's tool call works; `ATTACHED` again while it works; one `RUN_FAILED` | — | Unit |
 | AC-006 | 004 | UC-006 | A failed turn at rest, team and single agent, also on the native runtime; a member that cannot start; a missing key | `FAILED`, text (no private label), one `RUN_FAILED`; read as ended; idle shutdown and reopen work | — | Existing tests CONV-03, key-problem, single-stop |
+| AC-010 | 004, 003 | UC-009 | A team member's Antigravity program ends in its turn; a member's message fails before it was sent; a native member's compaction pauses, is retried, pauses again | `FAILED` with its text and one `RUN_FAILED` for each; after the retry `ATTACHED` | — | Unit with the real backend, transformer and adapter |
 | AC-007 | 005 | UC-007 | A call for a `TERMINATED`, `ORPHANED` or `TERMINATING` binding, or a member that is not live | Refused | — | Unit |
 | AC-008 | 001, 006 | UC-008 | A binding stored `FAILED`, its run live | The first tool call works | — | Unit |
 | AC-009 | — | — | Delivery | Overlap with autobyteus-98 and autobyteus-87 checked before the merge; merged into `origin/personal`; an AutoByteus beta released by RELEASE.md; worktree and branch cleaned up; follow-ups recorded and sent | — | Delivery evidence |
@@ -143,6 +145,8 @@ None open.
 | DEC-002 | Is the application told that a failed run works again? | New event; or only the binding's status, which it can read | Status only. A new event changes the contract and needs application updates; the Task asks for the status | Solution Designer | Decided |
 | DEC-003 | A member failed, another works on: what does the binding say? | `FAILED` until the end; or attached again | Attached again, as the Task says; the failure was told by `RUN_FAILED` and stays in the conversation | Solution Designer | Decided |
 | DEC-004 | A single agent failed and its program is gone | Report the run as ended; or keep `FAILED`, as today | Keep. The next message starts it again today; an ended binding would refuse that message | Solution Designer | Decided |
+| DEC-005 | Is a paused compaction told to the application? | Not told (the turn is still open); or told, as before this ticket for a team and a single agent | Told. Nothing mends it: the agent waits until the person sends a message. Without `RUN_FAILED` the application would see an attached run that never answers | Solution Designer | Decided |
+| DEC-006 | An AutoByteus agent's turn stops on an internal error the runtime calls "recovered". A team was told only because it was told every error; a single agent is not told | Tell it from its error code; or leave it to the runtime's own rule | Leave it. The platform itself does not count that turn as failed (conversation, status, single agent). That rule is where it must be corrected (FU-003), then both kinds are told without a change here | Solution Designer | Decided |
 
 ## Traceability
 
@@ -151,13 +155,13 @@ None open.
 | REQ-001 | 001, 003, 004, 005, 008 | 001 to 005, 008 |
 | REQ-002 | 001, 002 | 001, 002 |
 | REQ-003 | 003, 004, 005 | 003, 004, 005 |
-| REQ-004 | 003 to 006 | 003, 004, 006 |
+| REQ-004 | 003 to 006, 009 | 003, 004, 006, 010 |
 | REQ-005 | 007 | 007 |
 | REQ-006 | 008 | 008 |
 
 ## Architecture Phase Input
 
-- Map UC-001 to UC-008. One rule for team and single agent.
+- Map UC-001 to UC-009. One rule for team and single agent.
 - Verify: what each runtime reports for a mended error and for a failed turn; what else reads `FAILED`.
 
 ## Readiness Check
