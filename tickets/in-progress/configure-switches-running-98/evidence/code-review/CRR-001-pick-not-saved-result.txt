@@ -1,0 +1,44 @@
+{
+ "name": "control: model server up",
+ "configureShows": {
+  "/writer": "codex_app_server/gpt-x",
+  "/reader": "autobyteus/LOCAL"
+ },
+ "otherConversationSwitched": 1,
+ "warnings": []
+}
+{
+ "name": "model server down, one member picked",
+ "configureShows": {
+  "/writer": "autobyteus/LOCAL",
+  "/reader": "autobyteus/LOCAL"
+ },
+ "otherConversationSwitched": 0,
+ "warnings": [
+  "A picked model could not be saved for binding 'c1': Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime."
+ ]
+}
+{
+ "name": "model server down, both members picked, no shared default",
+ "configureShows": {
+  "/writer": "autobyteus/LOCAL",
+  "/reader": "autobyteus/LOCAL"
+ },
+ "otherConversationSwitched": 0,
+ "warnings": [
+  "A picked model could not be saved for binding 'c1': Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime.",
+  "A picked model could not be saved for binding 'c1': Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime."
+ ]
+}
+{
+ "name": "model server down, both members picked, team's shared default on it too",
+ "configureShows": {
+  "/writer": "autobyteus/LOCAL",
+  "/reader": "autobyteus/LOCAL"
+ },
+ "otherConversationSwitched": 0,
+ "warnings": [
+  "A picked model could not be saved for binding 'c1': Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime.; Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime.",
+  "A picked model could not be saved for binding 'c1': Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime.; Model 'openai-compatible:home-server:local-model' is unavailable for the AutoByteus runtime."
+ ]
+}
