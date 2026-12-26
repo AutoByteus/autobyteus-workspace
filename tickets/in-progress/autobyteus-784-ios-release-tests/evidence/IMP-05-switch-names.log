@@ -1,0 +1,14 @@
+check: IMP-05
+command: strings search of every file of the built Debug and Release simulator apps (switch-names.sh)
+commit: ffc3dbf596
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+== Debug app: 320 files, built 18:57
+AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS in: AutoByteus.debug.dylib
+AUTOBYTEUS_UI_TEST_VPN_NODE in: AutoByteus.debug.dylib
+AUTOBYTEUS_RESET_SAVED_NODES in: AutoByteus.debug.dylib
+== Release app: 283 files, built 18:51
+AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS in: no file
+AUTOBYTEUS_UI_TEST_VPN_NODE in: no file
+AUTOBYTEUS_RESET_SAVED_NODES in: AutoByteus
