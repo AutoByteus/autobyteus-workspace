@@ -1,12 +1,13 @@
 # Code Review Revision Record
 
-`code-review-report.md` is authoritative for the current result. This record holds the history.
+`code-review-report.md` (source) and `api-e2e-test-review-report.md` (test code) are authoritative for the current results. This record holds the history.
 
 ## Revision Index
 
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, `IR-001` | N/A | Pass | None |
+| CRR-002 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-001` | Pass (CRR-001) | Not Applicable | CR-001 (`Low`, documents) |
 
 ## Revision Entries
 
@@ -34,3 +35,28 @@ None.
 - Material score or classification changes: None
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: autobyteus-extensions `origin/main` moved by 7 commits (autobyteus-935) during this review. The merge is clean and its tests pass, but no live run has used the merged engine package. The other open runs are under Residual Risks in the report
+
+### CRR-002 — No durable test changed; one correction to CRR-001
+
+- Canonical review report updated: `api-e2e-test-review-report.md`; `code-review-report.md` corrected
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, `Pass`, 96%
+- Relevant solution revision IDs: `SR-008`, `SR-009`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-001`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-001)
+- Current authoritative result: `Not Applicable` for the test code; the source review stays `Pass`
+- What changed in the review result and why: CRR-001 said that no document still describes the old way. That was wrong: a trial merge showed five lines with the old signature of the skill lookups (CR-001). Category 10 goes from 10 to 9.5
+- Supported product scenario / material-premise basis changes: none. AC-007 on Linux is accepted as unverified until the check after the release (DEC-010, the user)
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: CR-001, `Low`, for delivery's documentation sync
+- Material score or classification changes: overall 10 to 9.95; no classification change
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: `personal` moved by 73 commits. Six files conflict; the test-review report says what to keep in each. No run has used the merged source yet

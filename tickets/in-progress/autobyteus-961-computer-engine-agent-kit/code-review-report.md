@@ -18,7 +18,7 @@ Paths without a prefix are under `autobyteus-server-ts/src/`. "E" is the autobyt
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
+- Current Code Review Revision ID: `CRR-001`, corrected by `CRR-002` (CR-001)
 - Current Review Round: 1
 - Review Scope: `Full Review`
 - Trigger: `/implementation_engineer`, implementation ready for source review
@@ -160,10 +160,10 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, already done in the branch
+- Docs impact: `Yes`, done in the branch except five lines (CR-001)
 - Why: a contract version, a new `ctx` field and a new way for applications to get the tools
-- Files read: `docs/modules/{extensions,computers,agent_tools,agent_definition,skills}.md`, `docs/custom-application-development.md`, `GLOSSARY.md`, `docs/design-cases.md`, `autobyteus-web/docs/settings.md`, Computer Desk's README, E `README.md`. None still describes the old way
-- Left for delivery: the two steps of REQ-008 in the release notes (AC-013)
+- Files read: `docs/modules/{extensions,computers,agent_tools,agent_definition,skills}.md`, `docs/custom-application-development.md`, `GLOSSARY.md`, `docs/design-cases.md`, `autobyteus-web/docs/settings.md`, Computer Desk's README, E `README.md`. Corrected in CRR-002: I had written that none still describes the old way
+- Left for delivery: CR-001; the two steps of REQ-008 in the release notes (AC-013)
 
 ## Additional Material Premise Validation
 
@@ -190,14 +190,20 @@ New or reclassified premises: `None`.
 | 7 | `Separation Of Concerns And File Placement` | 10 | - |
 | 8 | `Naming Quality And Local Readability` | 10 | - |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | - |
-| 10 | `Cleanup Completeness` | 10 | - |
+| 10 | `Cleanup Completeness` | 9.5 | CR-001 |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: 10/10. The pass bar of 9.2 is met in every category.
+Overall: 9.95/10. The pass bar of 9.2 is met in every category. Category 10 was corrected in CRR-002.
 
 ## Findings
 
-None.
+### CR-001 — Five document lines still show the skill lookups without the run's kind
+
+- Severity and category: `Low`, category 10 (`Cleanup Completeness`). Found after CRR-001, recorded in CRR-002
+- Protects: REQ-005's rule that every skill lookup takes the run's kind (`design-spec.md`); a document in agreement with the code
+- Problem: `autobyteus-server-ts/docs/modules/agent_execution.md:114, 116` and `docs/modules/skills.md:278, 283, 309` write `resolveConfiguredSkillsForAgent(agentDefinition)`, `resolveConfiguredSkillBindingsForAgent(agentDefinition)` and `hasEffectiveSkills(agentDefinition)`. The second argument is required now. `skills.md:293` says so in words. The compiler catches a call written from these lines, so nothing breaks
+- Required action: write `(agentDefinition, run)` in the five places
+- Owner: delivery's documentation sync; no implementation round
 
 ## Follow-ups
 
@@ -225,6 +231,6 @@ N/A (`Pass`)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; no category below 10
+- Score: overall 9.95/10; category 10: 9.5 (CR-001, `Low`)
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes: a pass of the source, not of the running product
