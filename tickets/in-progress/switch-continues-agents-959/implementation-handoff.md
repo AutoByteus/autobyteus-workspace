@@ -6,7 +6,7 @@ The Test Impact Plan was written before the first code change; the other section
 
 All in `tickets/in-progress/switch-continues-agents-959/`.
 
-- Upstream review applicability and handoff-rule result: independent architecture review selected (Medium / High); passed, `ARCH-REV-002` for `SR-003`
+- Upstream review applicability and handoff-rule result: independent architecture review selected (Medium / High); passed, `ARCH-REV-004` for `SR-006`
 - Requirements doc: `requirements-doc.md` (approved by the user, `SR-001`)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
@@ -14,7 +14,8 @@ All in `tickets/in-progress/switch-continues-agents-959/`.
 - Supplemental task artifacts: `solution-handoff.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `N/A`
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md`, `code-review-revision-record.md`
+  (`CRR-002`: `CR-002`, `CR-001`); `api-e2e-execution-coverage-report.md` (`API-REV-001`, `E2E-02`)
 
 ## Current Implementation Summary
 
@@ -28,16 +29,20 @@ stopped them, and the agents that had stopped at the old account's usage limit. 
 - The hand-over that a notice carries counts as delivered, and the hand-over says an interrupted step was cut off.
 - The switch answers only `notStopped`; the field `workingAgentsStopped` is gone. Texts on desktop and phone say that
   stopped agents continue by themselves.
+- (`IR-002`, step 6) The finder takes its runs from the history (`RootHistory`), so it answers the same after a restart,
+  and an Org is opened before its unit is woken.
+- (`IR-002`, step 7) A person's Stop of a Team run, of one member or of an Org run notes the failed turn it ended
+  (`TurnFailureStops`); the finder leaves that turn alone, also when the Team or Org is used again.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
-- Related architecture-review revision IDs: `ARCH-REV-001`, `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-001` to `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-001` to `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`
+- Related API/E2E revision IDs: `API-REV-001`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-002`, `CR-001`, `AR-007`
 
 ## Routing Classification (Mandatory)
 
@@ -45,13 +50,13 @@ stopped them, and the agents that had stopped at the old account's usage limit. 
 - Architecture risk (`Low`/`High`): `High`
 - Design classification section / evidence reference: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale for confirmation or change: 38 source files, all inside existing owners; four new server
-  files, two removed. It starts agents by itself while others are stopped, moves the wake used after every update, and
-  removes a GraphQL field.
+- Evidence and rationale for confirmation or change: 42 source files against base `e1f0d68ee4`, all inside existing
+  areas; eight new server files, two removed. It starts agents by itself while others are stopped, moves the wake used
+  after every update, removes a GraphQL field and (`IR-002`) writes a new file at a person's Stop.
 - Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None`. No escalation trigger of the design fired. One point the design did
-  not cover is under Important Assumptions (a unit of an Org has no history row).
+- New design impact or escalation trigger: `None`. No escalation trigger of the design fired. One departure from step 7
+  is under Important Assumptions, for review.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -59,9 +64,9 @@ stopped them, and the agents that had stopped at the old account's usage limit. 
 | --- | --- | --- | --- |
 | UC-001 | A working agent continues by itself on the new account | `RuntimeAccountRestart.restartOutdatedRuns` -> `RunWaker.wake` with `AccountChangeNotices` | Done |
 | UC-002 | The same for an agent that waits for a background task | `RuntimeAccountRestart.stopNotingWork` (`inspectBackgroundWork`, 1 s) | Done; real runtimes not run |
-| UC-003 | Team and Org members and delegated runs; a delegator learns which continue | `RunWaker` order by `delegatedFrom`; `historyRoot` for a unit of an Org | Done |
+| UC-003 | Team and Org members and delegated runs; a delegator learns which continue | `RunWaker` order by `delegatedFrom`; `WakeTarget.org` for a unit of an Org (its history answers; the Org is opened first) | Done |
 | UC-004 | An idle agent stays stopped | Not a target of the wake | Preserved |
-| UC-005 | Runs stopped at the old account's limit continue | `LimitStoppedRuns.find`, claim through `TurnFailureClaims` | Done; with a scripted limit |
+| UC-005 | Runs stopped at the old account's limit continue, also after a restart; one a person stopped does not | `RootHistory.present` -> `LimitStoppedRuns.find` (`isTurnFailureStopped`), claim through `TurnFailureClaims` -> `RunWaker`; the Stop: `TeamRunService`, `AgentOrgRunService` -> `TurnFailureStops.record` | Done; with a scripted limit |
 | UC-006 | A message first: one turn, with the hand-over, no second message | `onlyAsFirstInput`; `runtime-handover-notice-builder.ts` | Done |
 | UC-007 | New sign-in or removed account: the same; the same person goes on in the old conversation | `RuntimeAccounts.onOutdated` -> the same owner | Done |
 | UC-008 | A closed Task, a stopped or archived run is not started | `RootWakeRule` before and after the restore | Done |
@@ -75,22 +80,36 @@ All under `autobyteus-server-ts/src/` unless said otherwise.
 
 - `restart-resume/runtime-account-restart.ts`, `limit-stopped-runs.ts`, `account-change-notice.ts`: new.
 - `restart-resume/run-waker.ts`, `root-wake-rule.ts`: the wake, moved out of `restart-resumer.ts`.
+- `restart-resume/root-history.ts` (`IR-002`, new): a root's stored state and the runs that are present; built in
+  `compositions/restart-resume-composition.ts`.
+- `agent-execution/turn-failures/turn-failure-stops.ts` (`IR-002`, new): the Stop's note and its only reader; built in
+  `process-run-supervisor.ts`, given to `TeamRunService` and `AgentOrgRunService`.
+- `agent-execution/runtime/application-run-access.ts` (`IR-002`): `createApplicationRunAccess`, moved out of the
+  supervisor so that it stays under 500 lines (`AR-007`).
 - `compositions/runtime-account-restart-composition.ts`: new; wired in `build-studio-server.ts`.
+- `agent-team-execution/services/team-run-service.ts`, `agent-org-execution/services/agent-org-run-service.ts`
+  (`IR-002`): the accepted Stop calls `TurnFailureStops.record`.
 - `agent-memory/services/runtime-handover-reader.ts`: a notice row with a `preface` delivers the hand-over.
 - `runtime-handover-notices/services/runtime-handover-notice-builder.ts`: the new last line.
 - `agent-execution/`: the sender `system.account_change`, `CONTINUE_SENDER_IDS`, `isConversationOnAnotherAccount`.
 - Removed: `agent-execution/services/runtime-account-run-stopper.ts`, `compositions/runtime-account-run-stopper.ts`.
 - `autobyteus-web/`: `SystemTaskNotificationSegment.vue` (label), `AgentRuntimeAccounts.vue`, texts en and zh-CN,
   the mutation and generated type.
-- Documents: `docs/modules/{restart_resume,agent_runtimes,run_history,run_events}.md`, `GLOSSARY.md`,
+- Documents: `docs/modules/{restart_resume,agent_runtimes,agent_memory,run_history,run_events}.md`, `GLOSSARY.md`,
   `autobyteus-web/docs/{settings,remote_access}.md`.
 
 ## Important Assumptions
 
 - **A unit of an Org has no history row of its own**, so the rule "not if its root was stopped or archived" is asked of
-  its Org's row (`WakeTarget.historyRoot`, set by the account restart). The design calls units "roots of their own" and
-  did not cover this; without it no Org agent was continued (IMP-15). An update restart was left as it is (AC-009); it
-  has the same gap (FU-003).
+  its Org's row (`WakeTarget.org`, set by the account restart; named `historyRoot` in `IR-001`, designed as `org` since
+  `SR-005`). An update restart was left as it is (AC-009); it has the same gap (FU-003).
+- **One departure from the design (step 7), for review.** The design has `terminateTeamRunAsOwner` note every Team run it
+  stopped. It does so only for a Team run that is not a unit of an Org. An Org's container stops its Team units through
+  the same method, also at a server shutdown (`stopAllAgentOrgRuns` -> `AgentOrgContainer.stop` -> `stopUnit` ->
+  `teamRuns.terminateTeamRun`), which is nobody's Stop; noting there left a member of an Org's Team uncontinued after a
+  restart, against REQ-005 and AC-006 (checked: IMP-41). The person's Stop of an Org is noted by
+  `AgentOrgRunService.terminate`, for all its units. No client stops a unit Team run alone: an Org Team member's Stop
+  button stops the Org run.
 - The notice is true for a switch and for a new sign-in by the same person (REQ-002; `ARCH-REV-002`).
 - DEC-005: after such a sign-in, a message that comes before the wake is not told of stopped background tasks. Nothing
   is built for it.
@@ -101,13 +120,20 @@ All under `autobyteus-server-ts/src/` unless said otherwise.
   path and delegated runs were not in the prototype either (investigation E-14).
 - Many runs woken at once start at most 3 at a time; if the new account is at its limit too, each shows its own card.
 - A unit whose Org cannot be read is judged by its own missing row and is not continued; the log says so.
+- Every account change now reads the three history lists and each present Org's file, and then one small account file
+  for every agent of every present run that is not live; traces are read only where the account differs. Not measured on
+  a large history.
+- A person's Stop now reads, for each agent of the stopped Team or Org, the end of its traces before it answers.
+- A Team or Org stopped before this version has no note, so its failed turn would be continued once it is used again
+  (design, "Persisted Data"; the investigation found none open in the user's data).
 
 ## Task Design Health Assessment Implementation Check
 
 - Reviewed change posture: `Behavior Change`
 - Reviewed root-cause classification: `Missing Invariant`
 - Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now`
-- Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
+- Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`, but for the one departure under Important
+  Assumptions
 - If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
 - Evidence / notes: both refactors are done (`RunWaker`; one late-composed owner instead of `bindStop`).
 
@@ -116,18 +142,20 @@ All under `autobyteus-server-ts/src/` unless said otherwise.
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed (Core Principle 17): `Yes` (both stoppers, the text
-  `note.working`, the field `workingAgentsStopped`)
+  `note.working`, the field `workingAgentsStopped`; in `IR-002` `DelegationIndex.openLocalRuns` and its test, so
+  `delegation-index.ts` is as on base)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
 - Changed source implementation files stayed within proactive size-pressure guardrails (no file taken over `>500` or grown while already over it by this change; files already over it and not grown added to `follow-ups.md`; `>220` assessed/acted on): `Yes`
-- Notes: the largest changed files are `delegation-index.ts` (499 non-empty lines) and `build-studio-server.ts` (497).
-  Both are near 500: the next change to either should split it.
+- Notes: the largest changed files are `build-studio-server.ts` (497 non-empty lines), `process-run-supervisor.ts`
+  (494, was 500) and `team-run-service.ts` (427). The next change to either of the first two should split it.
 
 ## Persisted Data Transition Check (When Applicable)
 
 - Approved decision (`Not Affected`/`Directly Usable — No Migration`/`Discard or Rebuild`/`Migration Required`): `Not Affected`
+  (no stored shape changes; `SR-006` adds one new file in an agent's memory folder, `stopped_turn_failure.json`)
 - Design-spec decision reference: "Persisted Data / State Transition Decision"
 - Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback: `Yes`
 - Direct-use evidence or discard/rebuild result, when applicable: `N/A`
@@ -137,8 +165,9 @@ All under `autobyteus-server-ts/src/` unless said otherwise.
 ## Environment Or Dependency Notes
 
 - No dependency or lockfile change.
-- The integration suites need `pnpm test:integration:prepare` once. Its untracked `dist/` folders were deleted at the
-  end.
+- The integration suites and `agent-runtimes-running-agents` need `pnpm test:integration:prepare` once. In `IR-002`
+  the `dist/` folders it added (Brief Studio, application devkit, frontend SDK) were deleted at the end; the two
+  untracked SDK `dist/` folders that were in the worktree before stay, uncommitted.
 - The built-server suites need `pnpm -C autobyteus-server-ts build`.
 - Server suites ran under `env -i` with a temporary `HOME`.
 
@@ -230,6 +259,31 @@ Coverage decisions:
 | probes `mobile-accounts-902-cases.mjs`, `account-failure-cases.mjs` | `phone`, `runtime-management` | `Needs Update` | AC-008 | Old texts |
 | All other tests of the picked groups | as picked | `Still Valid` | — | No name, text or shape they assert changes |
 
+### `IR-002` (steps 6 and 7)
+
+Planned from the design before the change. The picked groups stay; `run-history` and `orgs` now also cover the
+history reading and the Stop.
+
+| Name Or Owner | Tests Found (`git grep` over `autobyteus-server-ts/tests`) |
+| --- | --- |
+| `WakeTarget.historyRoot` -> `org` | `unit/restart-resume/{run-waker,runtime-account-restart}.test.ts` |
+| `RootHistoryState` (moved), `composeRestartResume` | `unit/restart-resume/{run-waker,restart-resumer,running-run-restorer}.test.ts` |
+| `DelegationIndex.openLocalRuns` (removed again), `delegations` of the finder and its composition | `delegation-index.test.ts`, `limit-stopped-runs.test.ts`, `runtime-account-restart.test.ts` |
+| `new TeamRunService` (a required `turnFailureStops`) | 11 unit and integration files; the fake is `NO_TURN_FAILURE_STOPS` in `helpers/run-routing-fakes.ts` |
+| `terminateTeamRunAsOwner`, `stopTeamRunMember`, `AgentOrgRunService.terminate` | `owner-and-routed-stop.test.ts`, `agent-org-run-service-history-order.test.ts`, `application-execution-scope.test.ts`, the account e2e suites |
+| `createApplicationRunRows`, `createApplicationConversationRuns` (wiring moved), `new ProcessRunSupervisor` | none by name; `process-run-supervisor-ownership.test.ts`, the application tests |
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `unit/restart-resume/root-history.test.ts` | `restart-resume` | `Add` | AC-003, 006 | The class: the three states, and the runs that are present |
+| `unit/agent-execution/turn-failures/turn-failure-stops.test.ts` | `agent-runs` | `Add` | AC-006 | The note: written for an open failure only, never throws, unreadable is no note |
+| `unit/restart-resume/limit-stopped-runs.test.ts` | `restart-resume` | `Needs Update` and `Add` | AC-006 | The finder asks the history; a noted turn is left alone, an earlier note is not |
+| `unit/restart-resume/run-waker.test.ts`, `runtime-account-restart.test.ts` | `restart-resume` | `Needs Update` and `Add` | AC-003 | `org`; the Org is opened first; a stopped Org is not opened |
+| `owner-and-routed-stop.test.ts`, `agent-org-run-service-history-order.test.ts` | `agent-runs`, `orgs` | `Add` cases | AC-006 | An accepted Stop notes, a refused one and a unit's stop do not |
+| e2e `runtime-account-switch-agents` | `runtime-management` | `Add` case | AC-006 | A stopped member, and a Team used again; his message and Continue still start it |
+| e2e `runtime-account-switch-org-units` | `runtime-management` | `Add` case | AC-003, 006 | A stopped and reused Org; a stopped Org stays closed |
+| e2e `runtime-account-switch-restart-built-server` | `runtime-management` | `Needs Update` (the reproduction of `E2E-02`, extended) | AC-003, 006 | After a restart: every stopped-at-the-limit run continues, none the person stopped; an idle coordinator |
+
 - Selected to run: see Checks Run.
 
 ## Checks Run
@@ -263,13 +317,41 @@ All on the ticket branch. Excerpts are in `evidence/`, each with its full comman
 | IMP-29 | `pnpm test:conversation-order` | `fa91cfd0f1` | macOS arm64, Node 22, `env -i` | recorder, stored history, web feed | preserved conversation order | Fail (8 of 85, all fail on base: IMP-30) | `evidence/IMP-29-conversation-order.log` | `8 failed | 77 passed (85)` |
 | IMP-30 | the failing file again, with the ticket's 31 changed or removed server and web source files put back to the base | `e1f0d68ee4` sources | the same | the same | — | Fail (the same 8) | `evidence/IMP-30-conversation-order-on-base.log` | `8 failed | 3 passed (11)` |
 | IMP-31 | `pnpm test:native-input-history` | `fa91cfd0f1` | the same | a harness that imports a module removed before this ticket | — | Fail (does not load; its files are as on base) | `evidence/IMP-31-native-input-history.log` | `Failed to resolve import` |
+| IMP-32 | `pnpm typecheck` with steps 6 and 7 | before the test updates, on `7af18de991` | macOS arm64, Node 22, `env -i` | server | — | Fail (7 test files not yet updated) | `evidence/IMP-32-typecheck-sr006.log` | `767 … (baseline 760` |
+| IMP-33 | vitest: restart-resume, turn failures, agent runs, Orgs, Teams, compositions, delegation, collaboration services (159 files) | the tree of `b91da7da13` (before a test's formatting and the e2e and document edits) | macOS arm64, Node 22, `env -i` | server units | AC-003, AC-006, AC-009 | Pass | `evidence/IMP-33-units-sr006.log` | `Tests  1204 passed (1204)` |
+| IMP-34 | `pnpm typecheck` | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i` | server | — | Pass | `evidence/IMP-34-typecheck-sr006-with-tests.log` | `production errors: 0`, test errors at baseline |
+| IMP-35 | `pnpm run build:full` | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i` | server | — | Pass | `evidence/IMP-35-build-server-sr006.log` | `exit 0` |
+| IMP-37 | vitest: the account e2e suites of agents, Org units and restart (built server) | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i` | account change on a real HTTP node, stand-in programs; delegated runs, Org units, restart | AC-003, AC-006, REQ-005 | Pass | `evidence/IMP-37-e2e-switch-restart-sr006.log` | `3 passed (3)`, `30 passed (30)` |
+| IMP-39 | `pnpm check:test-catalog` | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i` | the catalog | — | Pass | `evidence/IMP-39-test-catalog-sr006.log` | `exit 0` |
+| IMP-40, IMP-41 | `build:full` without the unit condition of `terminateTeamRunAsOwner`, then the restart case | `b91da7da13` with that condition removed | macOS arm64, Node 22, `env -i` | the one departure from the design | REQ-005, AC-006 | Fail, as expected: the Org Team member is not continued | `evidence/IMP-40-build-without-unit-check.log`, `evidence/IMP-41-restart-case-without-unit-check.log` | `"Org Team member": 0` |
+| IMP-42 | `pnpm run build:full` with the condition back | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i` | server | — | Pass | `evidence/IMP-42-build-server-restored.log` | `exit 0` |
+| IMP-44 | `pnpm check:module-cycles --ticket` | `b91da7da13` | macOS arm64, Node 22, `env -i` | folder dependencies | — | Pass (3 findings, below) | `evidence/IMP-44-module-cycles-sr006.log` | `result: no new reciprocal folder pair` |
+| IMP-43 | vitest: the other account e2e suites, the application account switch and the two built-server restart suites, gates on (9 files) | the tree of `b91da7da13` | macOS arm64, Node 22, `env -i`, built server, stand-in programs | `runtime-management`, application runs, update restart, the moved supervisor wiring | AC-008, AC-009 | Fail: 8 files pass (4 live skipped); 1 did not start (the Brief Studio package was not built in this worktree) | `evidence/IMP-43-e2e-rest-of-account-and-restart-sr006.log` | `1 failed | 8 passed (9)`, `Brief Studio importable package missing` |
+| IMP-45, IMP-46 | `pnpm test:integration:prepare`, then the suite that had not started | `b91da7da13` | macOS arm64, Node 22, `env -i`, built server, stand-in programs | Agent Runtimes running-agent count, application launch readiness | preserved behavior | Pass | `evidence/IMP-45-prepare-sr006.log`, `evidence/IMP-46-e2e-running-agents-after-prepare.log` | `Tests  4 passed (4)` |
+| IMP-47 | vitest: every server unit file of the picked groups and the two new files (797) | `b91da7da13` | macOS arm64, Node 22, `env -i` | server | AC-001 to AC-009 | Fail: 1 of 6515 (a fake team manager without `getManagedTeamRun`), 1 skipped | `evidence/IMP-47-server-unit-picked-sr006.log` | `1 failed | 796 passed (797)`, `N-302` |
+| IMP-48 | the failed file again, with the fake completed | the tree of `74e331956e` | macOS arm64, Node 22, `env -i` | the same | — | Pass | `evidence/IMP-48-remote-team-run-starter-after-fake.log` | `Tests  5 passed (5)` |
+| IMP-49 | vitest: every server integration file of the picked groups | the tree of `74e331956e` | macOS arm64, Node 22, `env -i` | server | AC-001 to AC-009 | Pass | `evidence/IMP-49-server-integration-picked-sr006.log` | `58 passed | 6 skipped`, `257 passed | 16 skipped` |
+| IMP-50 | `pnpm typecheck` with the two completed fakes | the tree of `74e331956e` | macOS arm64, Node 22, `env -i` | server | — | Pass | `evidence/IMP-50-typecheck-after-fakes.log` | `production errors: 0`, test errors at baseline |
 
 IMP-19 findings (disposition: accepted): new edges inside groups that were already cyclic (`restart-resume` to
 `model-routing`, `runtime-management`, `agent-execution`; `compositions` to `agent-collaboration/domain`), mostly
 type imports, all within the design's Dependency Rules. No new reciprocal folder pair.
 
+IMP-44 findings (disposition: accepted): as IMP-19, new edges inside already-cyclic groups; this round adds
+`RootHistory`'s imports of the history catalogs and the container port, and `agent-org-execution/services` to
+`agent-execution/turn-failures` (a type). All within the design's Dependency Rules; `turn-failure-stops.ts` adds no
+edge out of its folder. No new reciprocal folder pair.
+
+`74e331956e` changes two test fakes only (the second is in the integration list, `IMP-49`), so the other 796 unit
+files of `IMP-47` and the e2e runs hold.
+
+`IMP-36` was stopped by me before it finished (my new Continue case sent its command without `switch_to`); `IMP-37` is
+the run of the corrected files. `IMP-38` was the module check before the commit, which it cannot read.
+
 - Base merged this round: `No`
-- Changes after `66dd2bcc32` are to the two probe files only, so IMP-19 to IMP-24 hold.
+- In `IR-001`, changes after `66dd2bcc32` were to the two probe files only. `IR-002` changes server code, so its
+  server checks were run again (`IMP-32` on). The web checks (IMP-10 to 14, 25 to 28) were not run again: no web
+  source or spec has changed since; what the probes render from the server is covered again by `IMP-37` and `IMP-43`.
 - IMP-29 and IMP-31 are red on the base and are not this ticket's: follow-ups FU-004 and FU-005. Both were already
   recorded before this ticket (autobyteus-953 FU-004, autobyteus-823 FU-001).
 
@@ -285,6 +367,8 @@ type imports, all within the design's Dependency Rules. No new reciprocal folder
 
 ## Frontend Rendered-Result Check
 
+- `IR-002` changes no web or phone file and no rendered text: `Not Applicable` for this round. What follows is the
+  `IR-001` check.
 - Affected surfaces / journeys: the note after a switch on the Agent Runtimes page (desktop) and on the phone's
   Accounts; the phone's switch question; the new "Account change" row in a conversation; the failure card of a run that
   is continued by the platform.
@@ -310,6 +394,9 @@ type imports, all within the design's Dependency Rules. No new reciprocal folder
 - An Org with a working agent and a working Team member: the defect found here (IMP-15) was only in Org units.
 - A switch to an account that is also at its limit: one card per agent, no loop.
 - A switch immediately followed by a message to one stopped agent: one turn, one hand-over.
+- In the product: stop a Team member (and an Org member, which stops the Org) that shows the limit card, use the Team
+  or Org again, then switch: it stays stopped, and its Continue still starts it. Restart the app between the two once.
+- A server shutdown with an Org's Team member at the limit, then a restart and a switch: it continues.
 - When reading a failure card after a chat was reopened, wait until it shows the account's name: before that it shows
   its ordinary "continue later" line for a moment (unchanged behavior).
 

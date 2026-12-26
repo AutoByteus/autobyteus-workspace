@@ -1,0 +1,9 @@
+==== excerpt of /tmp/check-logs-959/IMP-34-typecheck-sr006-with-tests.log
+# check: IMP-34
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.4EQsb5kQMp COREPACK_HOME=<home>/.cache/node/corepack pnpm typecheck)
+# commit: 7af18de991
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 14:48 CET, load 14.60 28.65 32.73
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+exit 0

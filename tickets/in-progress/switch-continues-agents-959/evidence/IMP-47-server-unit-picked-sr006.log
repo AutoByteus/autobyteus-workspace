@@ -1,0 +1,14 @@
+==== excerpt of /tmp/check-logs-959/IMP-47-server-unit-picked-sr006.log
+# check: IMP-47
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.V7w9arTFyN COREPACK_HOME=<home>/.cache/node/corepack bash -c caffeinate -i pnpm exec vitest run $(cat /tmp/check-logs-959/srv-unit.txt) tests/unit/restart-resume/root-history.test.ts tests/unit/agent-execution/turn-failures/turn-failure-stops.test.ts --maxWorkers=4 --no-watch)
+# commit: b91da7da13
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 15:06 CET, load 16.31 19.53 24.47
+     × N-302: a created Team whose coordinator is not the resolved one is terminated, then refused 3ms
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > N-302: a created Team whose coordinator is not the resolv
+AssertionError: expected "vi.fn()" to be called once with arguments: [ 'studio_team_run' ]
+Number of calls: 0
+ Test Files  1 failed | 796 passed (797)
+      Tests  1 failed | 6513 passed | 1 skipped (6515)
+   Duration  583.18s (transform 16.02s, setup 32.25s, import 218.72s, tests 265.02s, environment 40ms)
+exit 1
