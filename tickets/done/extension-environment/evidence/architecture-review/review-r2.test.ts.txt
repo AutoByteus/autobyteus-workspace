@@ -1,0 +1,41 @@
+// Architecture review of autobyteus-94, round 2: reads of GNOME's version in SR-003's shape, with a stand-in that takes 30 ms.
+import fs from "node:fs/promises"; import os from "node:os"; import path from "node:path";
+import { it } from "vitest";
+import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { userDesktopReader } from "../../../src/extensions/services/user-desktop.js";
+import { unavailableReason } from "../../../src/extensions/domain/extension-availability.js";
+import { readExtensionCatalogEntry } from "../../../src/extensions/domain/extension-description.js";
+import { CATALOG_URL, describeTestExtension, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
+const G = { desktop: [{ name: "GNOME", session: "wayland", minVersion: "48" }] };
+const GNOME = { XDG_CURRENT_DESKTOP: "ubuntu:GNOME", XDG_SESSION_TYPE: "wayland" };
+const make = async (env: Record<string, string>, answer: (n: number) => string | null, platform = "linux-x64") => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "r94-")); const web = new TestWeb(); const publisher = new TestCatalogPublisher(web); (globalThis as any).__extensionTest = {};
+  const publish = async (version: string, requires: unknown) => { const entries = []; for (let i = 0; i < 6; i++) entries.push(await publisher.publishPackage(describeTestExtension({ id: `other-${i}`, platforms: ["linux-x64", "darwin-arm64"] })));
+    entries.push(await publisher.publishPackage(describeTestExtension({ id: "desktop-control", name: "Desktop Control", version, contractVersion: 8, needsThisComputer: true, platforms: ["linux-x64", "darwin-arm64"], requires } as any))); publisher.publishCatalog(entries); };
+  await publish("1.0.0", G); const c = { calls: 0, open: 0, most: 0 };
+  const m = composeExtensions({ dataDir: root, platform, isDesktopNode: true, runsInContainer: false, readUserDesktop: userDesktopReader(platform, env as any, async () => { const n = ++c.calls; c.most = Math.max(c.most, ++c.open); await new Promise((r) => setTimeout(r, 30)); c.open--; return answer(n); }),
+    catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch });
+  const card = (l: any) => { const e = l.extensions.find((x: any) => x.id === "desktop-control"); return `${e.state} ${e.notAvailableReason ?? ""} update=${e.update} | userDesktop ${JSON.stringify(l.userDesktop)}`; };
+  return { m, c, card, publish, done: async () => { await m.stopAll(); await fs.rm(root, { recursive: true }); } };
+};
+it("counts", async () => {
+  const out: string[] = []; const refused = async (p: Promise<unknown>) => { try { await p; return "accepted"; } catch (e: any) { return `${e.code}: ${e.message}`; } };
+  { const { m, c, card, done } = await make(GNOME, () => "50.1"); const [l] = await Promise.all([m.list({ refreshCatalog: true }), m.list({ refreshCatalog: true }), m.list({ refreshCatalog: true })]);
+    out.push(`GNOME, three lists at once: ${c.calls} read, ${c.most} at once | ${card(l)}`); await m.list({ refreshCatalog: false });
+    await m.install("desktop-control"); let l2: any; for (let i = 0; i < 300; i++) { l2 = await m.list({ refreshCatalog: false }); if (l2.extensions.find((x: any) => x.id === "desktop-control").state === "installed") break; await new Promise((r) => setTimeout(r, 10)); }
+    out.push(`  after Install and more lists: ${c.calls} read | ${card(l2)}`); await done(); }
+  { const { m, c, card, done } = await make(GNOME, (n) => n === 1 ? null : "50.1"); const a = await m.list({ refreshCatalog: true }); const first = c.calls; const b = await m.list({ refreshCatalog: false }); const second = c.calls; await m.list({ refreshCatalog: false });
+    out.push(`GNOME, the first read fails: list 1 ${first} read: ${card(a)}; list 2 ${second - first} read: ${card(b)}; list 3 ${c.calls - second}`); await done(); }
+  { const { m, c, done } = await make({ XDG_CURRENT_DESKTOP: "Budgie:GNOME", XDG_SESSION_TYPE: "x11" }, () => null); const l = await m.list({ refreshCatalog: true }); const first = c.calls; await m.list({ refreshCatalog: false }); out.push(`Budgie:GNOME without GNOME Shell: list 1 ${first} read, list 2 ${c.calls - first} | ${JSON.stringify(l.userDesktop)}`); await done(); }
+  { const { m, c, card, done } = await make({}, () => null); const l = await m.list({ refreshCatalog: true }); out.push(`The Windows app's node: ${c.calls} reads | ${card(l)}\n  Install: ${await refused(m.install("desktop-control"))}`); await done(); }
+  { const { m, c, card, done } = await make({}, () => null, "darwin-arm64"); const l = await m.list({ refreshCatalog: true }); out.push(`macOS: ${c.calls} reads | ${card(l)}`); await done(); }
+  { const { m, card, publish, done } = await make({ XDG_CURRENT_DESKTOP: "KDE", XDG_SESSION_TYPE: "wayland" }, () => null); await publish("1.0.0", undefined); await m.list({ refreshCatalog: true }); await m.install("desktop-control");
+    for (let i = 0; i < 300 && (await m.list({ refreshCatalog: false })).extensions.find((x) => x.id === "desktop-control")!.state !== "installed"; i++) await new Promise((r) => setTimeout(r, 10));
+    await publish("1.0.1", G); out.push(`Installed on KDE, newer version needs GNOME: ${card(await m.list({ refreshCatalog: true }))}\n  Update: ${await refused(m.update("desktop-control"))}`); await done(); }
+  console.log("\n" + out.join("\n"));
+});
+it("the archive check as SR-003 plans it", () => {
+  const platform = "linux-x64", host = { platform, runsInContainer: false, userDesktop: null };
+  console.log("\ncheck-archive, engine entry with requires null:", unavailableReason({ provides: "computer-engine", contractVersion: 4, platforms: [platform], requires: null } as any, host),
+    "| entry that needs GNOME:", unavailableReason(readExtensionCatalogEntry({ id: "x", name: "X", description: "", version: "1.0.0", contractVersion: 8, offeredOn: "every-node", platforms: [platform], requires: G, packageUrl: "https://e.invalid/x", sha256: "0".repeat(64) }), host));
+});

@@ -1,0 +1,23 @@
+# check: IMP-06
+# command: npm test, then node scripts/pack.mjs <id> --expect-version 1.0.0 for computer-engine and shared-file-system (.github/workflows/release-extension.yml; TESTING.md "Fresh-start build")
+# commit: 7665027a22 (autobyteus-extensions), a fresh clone
+# environment: macOS (Darwin 25.6.0 arm64), Node v22.24.0 from nodejs.org (checksum checked against SHASUMS256.txt), env -i with its own HOME and TMPDIR
+# date: 2026-12-26 10:49 to 10:50
+
+commit 7665027a22, 0 changed files, 2026-12-26 10:49, load 14.56 13.52 15.09
+node v22.24.0
+npm test exit 0
+# tests 262
+# pass 261
+# fail 0
+# cancelled 0
+# skipped 1
+# duration_ms 66223.301292
+dist/computer-engine-1.0.0.tar.gz ef1edaa6c77988bb70ff06cd0e7debd286e905003e2a3f4e49369fa80a35830f
+pack computer-engine exit 0
+dist/shared-file-system-1.0.0.tar.gz de58ae62a071c9df34c25e8c2a26cb3ce3b3e1f457ad0ca96521d12efa2bba11
+pack shared-file-system exit 0
+computer-engine-1.0.0.tar.gz: OK
+shared-file-system-1.0.0.tar.gz: OK
+git status after: 0 changed files
+end 10:50, load 21.48 15.52 15.70

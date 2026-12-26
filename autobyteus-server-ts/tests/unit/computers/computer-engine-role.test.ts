@@ -18,10 +18,10 @@ const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   platforms: ["darwin-arm64"], provides: "computer-engine", networkKind: null, state: "notInstalled", catalogVersion: "1.0.0",
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null,
   messageTranslations: null, turnOffWarning: null, starting: false, update: null, failureMessage: null, updateFailure: null,
-  ownerRun: false, needsSetup: false, removeWarning: null, agentTools: [], agentSkills: [], ...overrides,
+  ownerRun: false, needsSetup: false, removeWarning: null, agentTools: [], agentSkills: [], requiredDesktops: [], ...overrides,
 });
 const listOf = (extensions: ExtensionItem[], catalog: ExtensionList["catalog"] = "verified"): ExtensionList =>
-  ({ catalog, platform: "darwin-arm64", extensions });
+  ({ catalog, platform: "darwin-arm64", userDesktop: null, extensions });
 
 const scripted = (lists: { memory: ExtensionList; fetched?: ExtensionList }, provider: string | null = null) => {
   const extensions = {

@@ -1,0 +1,23 @@
+Prototype of the repairs (probes/prototype.patch) on ae4dba9, macOS arm64, Node v22.23.1
+-- group kill case without the server change:
+not ok 1 - PROTO a child that one kill of the group misses is killed too
+  error: "timed out waiting for the start's process group gone"
+-- with it:
+ok 1 - PROTO a child that one kill of the group misses is killed too
+jitter seed 1: # pass 261 # fail 0  load { 32.37 36.84 33.95 }
+jitter seed 2: # pass 261 # fail 0  load { 27.04 36.03 34.23 }
+jitter seed 3: # pass 261 # fail 0  load { 52.31 38.92 35.37 }
+jitter seed 4: # pass 261 # fail 0  load { 41.61 39.18 36.04 }
+jitter seed 5: # pass 261 # fail 0  load { 41.33 40.08 36.86 }
+jitter seed 6: # pass 261 # fail 0  load { 30.15 35.23 35.30 }
+jitter seed 7: # pass 261 # fail 0  load { 29.87 35.24 35.40 }
+jitter seed 8: # pass 261 # fail 0  load { 37.88 36.50 35.86 }
+jitter seed 9: # pass 261 # fail 0  load { 31.28 33.13 34.52 }
+jitter seed 10: # pass 261 # fail 0  load { 29.27 34.21 34.92 }
+jitter seed 11: # pass 261 # fail 0  load { 37.03 33.51 34.36 }
+jitter seed 12: # pass 261 # fail 0  load { 31.40 32.50 33.86 }
+jitter seed 13: # pass 261 # fail 0  load { 31.29 33.95 34.33 }
+jitter seed 14: # pass 260 # fail 1  load { 38.98 35.07 34.63 }
+not ok 205 - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+jitter seed 15: # pass 261 # fail 0  load { 23.88 32.62 33.87 }
+jitter seed 16: # pass 261 # fail 0  load { 21.16 29.37 32.48 }

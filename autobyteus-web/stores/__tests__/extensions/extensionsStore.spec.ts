@@ -19,11 +19,11 @@ vi.mock('~/services/extensions/extensionActionClient', () => ({ callExtensionAct
 import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../../extensionsStore'
 
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], agentTools: [], agentSkills: [], provides: null, networkKind: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], agentTools: [], agentSkills: [], requiredDesktops: [], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
   enabled: null, ready: null, message: null, messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
-const list = (items: ExtensionItem[], catalog: ExtensionList['catalog'] = 'verified') => ({ data: { extensions: { catalog, platform: 'darwin-arm64', extensions: items } } })
+const list = (items: ExtensionItem[], catalog: ExtensionList['catalog'] = 'verified') => ({ data: { extensions: { catalog, platform: 'darwin-arm64', userDesktop: null, extensions: items } } })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
 
 describe('extensionsStore (Settings → Extensions of this window\'s node)', () => {
@@ -197,7 +197,7 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
   it('autobyteus-737 REQ-014: the network providers are the installed extensions with the role; the one shown is the one on, else the installed one', () => {
     const store = useExtensionsStore()
     const network = (overrides: Partial<ExtensionItem>) => item({ provides: 'private-network', ...overrides })
-    const set = (items: ExtensionItem[]) => { store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: items } }
+    const set = (items: ExtensionItem[]) => { store.list = { catalog: 'verified', platform: 'darwin-arm64', userDesktop: null, extensions: items } }
     set([installed()])
     expect(store.networkProviders).toEqual([])
     expect(store.networkExtension).toBeNull()
@@ -217,10 +217,10 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
   it('autobyteus-737 REQ-016: a paired peer\'s provider by its id, and whether it is on; unknown until the list is read', () => {
     const store = useExtensionsStore()
     expect(store.peerNetworkProvider('tailscale')).toEqual({ item: null, on: null })
-    store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [installed({ id: 'tailscale', provides: 'private-network', enabled: false })] }
+    store.list = { catalog: 'verified', platform: 'darwin-arm64', userDesktop: null, extensions: [installed({ id: 'tailscale', provides: 'private-network', enabled: false })] }
     expect(store.peerNetworkProvider('tailscale')).toMatchObject({ item: { id: 'tailscale' }, on: false })
     expect(store.peerNetworkProvider('removed')).toEqual({ item: null, on: false })
-    store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [installed({ id: 'tailscale', provides: 'private-network' })] }
+    store.list = { catalog: 'verified', platform: 'darwin-arm64', userDesktop: null, extensions: [installed({ id: 'tailscale', provides: 'private-network' })] }
     expect(store.peerNetworkProvider('tailscale').on).toBe(true)
   })
 })

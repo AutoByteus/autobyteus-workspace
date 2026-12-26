@@ -547,7 +547,10 @@ or because Gradle's cache already holds a dependency the runner must download.
   catalog's `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` / `_PUBLIC_KEY` go in `extraEnvironment`), with `restart()`, a
   paired phone's credential and install-by-path calls
   (`saveFile`, `installPath`, `installFile`). `application-listing*.e2e.test.ts` and
-  `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Build first, run each file in a clean
+  `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Such a node sees no
+  user's desktop, so it refuses an extension that declares one unless `extraEnvironment` also gives
+  `XDG_CURRENT_DESKTOP` and `XDG_SESSION_TYPE`; a lowest GNOME version needs `gnome-shell` on the machine too.
+  Build first, run each file in a clean
   environment and one at a time (each starts several nodes). To see a desktop window bound to such a node, run the
   node with `startBuiltTestServer` as the user that owns the worktree's test roots, then, from the isolated
   instance's window, add it with `electronAPI.upsertNodeRegistry({ type: 'add', node })`, connect it with a setup

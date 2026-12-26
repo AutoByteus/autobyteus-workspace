@@ -1,0 +1,1049 @@
+# case: API-07
+# command: node --test scripts/application-sdk/application-sdk-release.test.mjs scripts/desktop-package/desktop-signing-witness.test.mjs scripts/desktop-package/desktop-trust-provision.test.mjs scripts/desktop-package/release-pipeline.test.mjs scripts/desktop-package/release-record.test.mjs scripts/desktop-package/verify-clean-image-runtime.test.mjs scripts/development/run-dev.test.mjs autobyteus-web/scripts/electron-e2e/__tests__/directElectronProcessAdapter.node-test.mjs autobyteus-web/scripts/electron-e2e/__tests__/electronE2ELaunchPreparation.node-test.mjs autobyteus-web/scripts/electron-e
+# commit: d7df8b2394 (git status, non-ticket changes: )
+# environment: Linux x64, Node v22.23.2, env -i, scratch HOME
+# date: 2026-12-26 10:29
+
+TAP version 13
+# Subtest: direct adapter spawns the exact artifact in a controllable process tree
+ok 1 - direct adapter spawns the exact artifact in a controllable process tree
+  ---
+  duration_ms: 15.312357
+  type: 'test'
+  ...
+# Subtest: direct launch failure preserves its primary error and retains the root when tree completion fails
+ok 2 - direct launch failure preserves its primary error and retains the root when tree completion fails
+  ---
+  duration_ms: 1.438537
+  type: 'test'
+  ...
+# Subtest: maps each host platform to its own build script, never the all-platform one
+ok 3 - maps each host platform to its own build script, never the all-platform one
+  ---
+  duration_ms: 5.739884
+  type: 'test'
+  ...
+# Subtest: refuses a platform without a build script and names it
+ok 4 - refuses a platform without a build script and names it
+  ---
+  duration_ms: 2.184084
+  type: 'test'
+  ...
+# Subtest: every mapped script exists in package.json
+ok 5 - every mapped script exists in package.json
+  ---
+  duration_ms: 13.40066
+  type: 'test'
+  ...
+# Subtest: builds with the script of the requested platform before preparing the launch
+ok 6 - builds with the script of the requested platform before preparing the launch
+  ---
+  duration_ms: 7.948688
+  type: 'test'
+  ...
+# Subtest: skips the build when build is false
+ok 7 - skips the build when build is false
+  ---
+  duration_ms: 6.357561
+  type: 'test'
+  ...
+# Subtest: refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+ok 8 - refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+  ---
+  duration_ms: 539.165692
+  type: 'test'
+  ...
+# Subtest: session disposes its owned root only after affirmative whole-tree completion
+ok 9 - session disposes its owned root only after affirmative whole-tree completion
+  ---
+  duration_ms: 13.801854
+  type: 'test'
+  ...
+# Subtest: session retains the root and fails when whole-tree completion is unconfirmed
+ok 10 - session retains the root and fails when whole-tree completion is unconfirmed
+  ---
+  duration_ms: 0.802433
+  type: 'test'
+  ...
+# Subtest: session rejects a non-affirmative controller result without disposing the root
+ok 11 - session rejects a non-affirmative controller result without disposing the root
+  ---
+  duration_ms: 0.338526
+  type: 'test'
+  ...
+# Subtest: foreign port occupancy is diagnostic and cannot veto owned-root disposal
+ok 12 - foreign port occupancy is diagnostic and cannot veto owned-root disposal
+  ---
+  duration_ms: 4.311501
+  type: 'test'
+  ...
+# Subtest: Playwright adapter lets Playwright own launch and exposes its application
+ok 13 - Playwright adapter lets Playwright own launch and exposes its application
+  ---
+  duration_ms: 5.629082
+  type: 'test'
+  ...
+# Subtest: verified Playwright launch rejection disposes an owned root and preserves the primary error
+ok 14 - verified Playwright launch rejection disposes an owned root and preserves the primary error
+  ---
+  duration_ms: 0.425563
+  type: 'test'
+  ...
+# Subtest: Playwright rejection retains caller-owned roots
+ok 15 - Playwright rejection retains caller-owned roots
+  ---
+  duration_ms: 0.725581
+  type: 'test'
+  ...
+# Subtest: Playwright rejection never replaces its primary error with disposal failure
+ok 16 - Playwright rejection never replaces its primary error with disposal failure
+  ---
+  duration_ms: 0.421948
+  type: 'test'
+  ...
+# Subtest: explicit executable file and macOS .app bundle both resolve to the binary
+ok 17 - explicit executable file and macOS .app bundle both resolve to the binary
+  ---
+  duration_ms: 20.657195
+  type: 'test'
+  ...
+# Subtest: explicit application errors carry APP_NOT_FOUND
+ok 18 - explicit application errors carry APP_NOT_FOUND
+  ---
+  duration_ms: 6.529733
+  type: 'test'
+  ...
+# Subtest: installed application has no default location on Linux
+ok 19 - installed application has no default location on Linux
+  ---
+  duration_ms: 0.408883
+  type: 'test'
+  ...
+# Subtest: installed application resolves from ~/Applications on macOS when present
+ok 20 - installed application resolves from ~/Applications on macOS when present
+  ---
+  duration_ms: 4.585693
+  type: 'test'
+  ...
+# Subtest: worktree discovery requires exactly one packaged executable
+ok 21 - worktree discovery requires exactly one packaged executable
+  ---
+  duration_ms: 8.513725
+  type: 'test'
+  ...
+# Subtest: resources directory follows the macOS bundle and Linux unpacked layouts
+ok 22 - resources directory follows the macOS bundle and Linux unpacked layouts
+  ---
+  duration_ms: 0.497994
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate accepts the required contract and newer ones
+ok 23 - isolated-launch gate accepts the required contract and newer ones
+  ---
+  duration_ms: 6.002537
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+ok 24 - isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+  ---
+  duration_ms: 8.108242
+  type: 'test'
+  ...
+# Subtest: packed AppImages are detected by magic or suffix without being executed
+ok 25 - packed AppImages are detected by magic or suffix without being executed
+  ---
+  duration_ms: 4.486511
+  type: 'test'
+  ...
+# Subtest: an extracted AppImage layout goes through the normal marker gate
+ok 26 - an extracted AppImage layout goes through the normal marker gate
+  ---
+  duration_ms: 3.416791
+  type: 'test'
+  ...
+# Subtest: isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+ok 27 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+  ---
+  duration_ms: 2.423166
+  type: 'test'
+  ...
+# Subtest: the test update feed reaches the app only through an explicit launch opt-in
+ok 28 - the test update feed reaches the app only through an explicit launch opt-in
+  ---
+  duration_ms: 0.458409
+  type: 'test'
+  ...
+# Subtest: a selector is an address; a blank one is not forwarded
+ok 29 - a selector is an address; a blank one is not forwarded
+  ---
+  duration_ms: 0.200321
+  type: 'test'
+  ...
+# Subtest: a loopback-only listener makes the port unavailable
+ok 30 - a loopback-only listener makes the port unavailable
+  ---
+  duration_ms: 17.376653
+  type: 'test'
+  ...
+# Subtest: selectListenerPort rejects the production port and honours exclusions
+ok 31 - selectListenerPort rejects the production port and honours exclusions
+  ---
+  duration_ms: 1.736801
+  type: 'test'
+  ...
+# Subtest: whole-tree controller waits for a delayed descendant after the root has exited
+ok 32 - whole-tree controller waits for a delayed descendant after the root has exited
+  ---
+  duration_ms: 102.213834
+  type: 'test'
+  ...
+# Subtest: whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+ok 33 - whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+  ---
+  duration_ms: 7.216119
+  type: 'test'
+  ...
+# Subtest: whole-tree controller fails when absence cannot be confirmed
+ok 34 - whole-tree controller fails when absence cannot be confirmed
+  ---
+  duration_ms: 5.513508
+  type: 'test'
+  ...
+# Subtest: POSIX process-group controller closes a detached group owned by an earlier invocation
+ok 35 - POSIX process-group controller closes a detached group owned by an earlier invocation
+  ---
+  duration_ms: 109.73831
+  type: 'test'
+  ...
+# Subtest: Windows cleanup fails closed when a late child remains after the root exits
+ok 36 - Windows cleanup fails closed when a late child remains after the root exits
+  ---
+  duration_ms: 18.237041
+  type: 'test'
+  ...
+# Subtest: Windows cleanup never targets a reused root PID with another creation identity
+ok 37 - Windows cleanup never targets a reused root PID with another creation identity
+  ---
+  duration_ms: 3.512045
+  type: 'test'
+  ...
+# Subtest: Windows cleanup accepts root absence only after targeting the captured creation identity
+ok 38 - Windows cleanup accepts root absence only after targeting the captured creation identity
+  ---
+  duration_ms: 0.72914
+  type: 'test'
+  ...
+# Subtest: relative paths resolve against INIT_CWD and are rejected without it
+ok 39 - relative paths resolve against INIT_CWD and are rejected without it
+  ---
+  duration_ms: 2.429327
+  type: 'test'
+  ...
+# Subtest: options are validated per command
+ok 40 - options are validated per command
+  ---
+  duration_ms: 1.788403
+  type: 'test'
+  ...
+# Subtest: the old editable vault switch is not a launch option
+ok 41 - the old editable vault switch is not a launch option
+  ---
+  duration_ms: 0.312461
+  type: 'test'
+  ...
+# Subtest: start has no default control port in the parser or usage text
+ok 42 - start has no default control port in the parser or usage text
+  ---
+  duration_ms: 0.355923
+  type: 'test'
+  ...
+# Subtest: runCli prints one schema-v1 JSON value and maps error categories to exit codes
+ok 43 - runCli prints one schema-v1 JSON value and maps error categories to exit codes
+  ---
+  duration_ms: 1.131041
+  type: 'test'
+  ...
+# Subtest: start launches detached with the isolated overlay, records the instance and reports its facts
+ok 44 - start launches detached with the isolated overlay, records the instance and reports its facts
+  ---
+  duration_ms: 44.213706
+  type: 'test'
+  ...
+# Subtest: start without --control-port skips a busy candidate and uses the next free port
+ok 45 - start without --control-port skips a busy candidate and uses the next free port
+  ---
+  duration_ms: 9.082621
+  type: 'test'
+  ...
+# Subtest: start without --control-port fails cleanly when no free candidate is found
+ok 46 - start without --control-port fails cleanly when no free candidate is found
+  ---
+  duration_ms: 7.334033
+  type: 'test'
+  ...
+# Subtest: parallel default starts get distinct control ports
+ok 47 - parallel default starts get distinct control ports
+  ---
+  duration_ms: 6.294884
+  type: 'test'
+  ...
+# Subtest: start without --control-port never picks an explicitly requested server port
+ok 48 - start without --control-port never picks an explicitly requested server port
+  ---
+  duration_ms: 3.925631
+  type: 'test'
+  ...
+# Subtest: start honors an explicit --control-port
+ok 49 - start honors an explicit --control-port
+  ---
+  duration_ms: 4.35832
+  type: 'test'
+  ...
+# Subtest: start refuses a busy explicit control port and names the owning instance
+ok 50 - start refuses a busy explicit control port and names the owning instance
+  ---
+  duration_ms: 11.242136
+  type: 'test'
+  ...
+# Subtest: readiness failure closes the group, removes the owned root and record, and reports the log tail
+ok 51 - readiness failure closes the group, removes the owned root and record, and reports the log tail
+  ---
+  duration_ms: 6.231123
+  type: 'test'
+  ...
+# Subtest: usage and environment errors happen before anything is launched
+ok 52 - usage and environment errors happen before anything is launched
+  ---
+  duration_ms: 9.411995
+  type: 'test'
+  ...
+# Subtest: Linux has no default installed app
+ok 53 - Linux has no default installed app
+  ---
+  duration_ms: 1.468949
+  type: 'test'
+  ...
+# Subtest: stop ends the group, deletes an owned root and removes the record
+ok 54 - stop ends the group, deletes an owned root and removes the record
+  ---
+  duration_ms: 5.737899
+  type: 'test'
+  ...
+# Subtest: stop of an instance whose app already quit sends no signal and still applies root disposal
+ok 55 - stop of an instance whose app already quit sends no signal and still applies root disposal
+  ---
+  duration_ms: 5.861176
+  type: 'test'
+  ...
+# Subtest: caller-provided roots are never deleted and --keep retains owned roots
+ok 56 - caller-provided roots are never deleted and --keep retains owned roots
+  ---
+  duration_ms: 33.897422
+  type: 'test'
+  ...
+# Subtest: restart keeps id, ports, data root and ownership flags
+ok 57 - restart keeps id, ports, data root and ownership flags
+  ---
+  duration_ms: 10.561576
+  type: 'test'
+  ...
+# Subtest: list reports liveness per record
+ok 58 - list reports liveness per record
+  ---
+  duration_ms: 21.19534
+  type: 'test'
+  ...
+# Subtest: --build builds the worktree before resolving its executable
+ok 59 - --build builds the worktree before resolving its executable
+  ---
+  duration_ms: 1.374971
+  type: 'test'
+  ...
+# Subtest: start refuses an app without isolated-launch support before any port, root or spawn work
+ok 60 - start refuses an app without isolated-launch support before any port, root or spawn work
+  ---
+  duration_ms: 3.906071
+  type: 'test'
+  ...
+# Subtest: start refuses a packed AppImage with extraction guidance as a usage error
+ok 61 - start refuses a packed AppImage with extraction guidance as a usage error
+  ---
+  duration_ms: 2.741802
+  type: 'test'
+  ...
+# Subtest: restart re-checks isolated-launch support and leaves the instance running when refused
+ok 62 - restart re-checks isolated-launch support and leaves the instance running when refused
+  ---
+  duration_ms: 6.321191
+  type: 'test'
+  ...
+# Subtest: --from-worktree launches the worktree build when it carries the marker
+ok 63 - --from-worktree launches the worktree build when it carries the marker
+  ---
+  duration_ms: 7.433664
+  type: 'test'
+  ...
+# Subtest: an isolated start and restart forward the test address but never an access key
+ok 64 - an isolated start and restart forward the test address but never an access key
+  ---
+  duration_ms: 3.898055
+  type: 'test'
+  ...
+# Subtest: instance args carry the control port, occlusion switches and identity marker
+ok 65 - instance args carry the control port, occlusion switches and identity marker
+  ---
+  duration_ms: 3.528252
+  type: 'test'
+  ...
+# Subtest: identity guard: absent group, reused pid, marked leader and leaderless live group
+ok 66 - identity guard: absent group, reused pid, marked leader and leaderless live group
+  ---
+  duration_ms: 0.53965
+  type: 'test'
+  ...
+# Subtest: readiness waits for backend health and the renderer main page
+ok 67 - readiness waits for backend health and the renderer main page
+  ---
+  duration_ms: 9.210912
+  type: 'test'
+  ...
+# Subtest: readiness reports an early exit and a timeout
+ok 68 - readiness reports an early exit and a timeout
+  ---
+  duration_ms: 20.120422
+  type: 'test'
+  ...
+# Subtest: records round-trip atomically and ignore unrelated or invalid files
+ok 69 - records round-trip atomically and ignore unrelated or invalid files
+  ---
+  duration_ms: 18.301636
+  type: 'test'
+  ...
+# Subtest: ids encode the control port and are unique
+ok 70 - ids encode the control port and are unique
+  ---
+  duration_ms: 6.05273
+  type: 'test'
+  ...
+# Subtest: default id resolution requires exactly one record
+ok 71 - default id resolution requires exactly one record
+  ---
+  duration_ms: 45.044755
+  type: 'test'
+  ...
+# Subtest: versions order like semantic versions
+ok 72 - versions order like semantic versions
+  ---
+  duration_ms: 6.29624
+  type: 'test'
+  ...
+# Subtest: the minimum is the earliest v* release that contains the last SDK source change
+ok 73 - the minimum is the earliest v* release that contains the last SDK source change
+  ---
+  duration_ms: 173.257381
+  type: 'test'
+  ...
+# Subtest: a change to the devkit source does not move the minimum
+ok 74 - a change to the devkit source does not move the minimum
+  ---
+  duration_ms: 83.587434
+  type: 'test'
+  ...
+# Subtest: a release on another branch does not count
+ok 75 - a release on another branch does not count
+  ---
+  duration_ms: 136.787399
+  type: 'test'
+  ...
+# Subtest: no release carries the SDK source: refuse with the fix
+ok 76 - no release carries the SDK source: refuse with the fix
+  ---
+  duration_ms: 59.748564
+  type: 'test'
+  ...
+# Subtest: uncommitted SDK source changes are refused
+ok 77 - uncommitted SDK source changes are refused
+  ---
+  duration_ms: 36.151663
+  type: 'test'
+  ...
+# Subtest: version sets the four versions, the starter ranges and the minimum
+ok 78 - version sets the four versions, the starter ranges and the minimum
+  ---
+  duration_ms: 94.262176
+  type: 'test'
+  ...
+# Subtest: version writes nothing when no release carries the SDK source, or the version is invalid
+ok 79 - version writes nothing when no release carries the SDK source, or the version is invalid
+  ---
+  duration_ms: 56.702694
+  type: 'test'
+  ...
+# Subtest: verify (branch run) checks versions and starter ranges, not the minimum
+ok 80 - verify (branch run) checks versions and starter ranges, not the minimum
+  ---
+  duration_ms: 39.467257
+  type: 'test'
+  ...
+# Subtest: verify reports a starter range that does not match the version
+ok 81 - verify reports a starter range that does not match the version
+  ---
+  duration_ms: 25.30797
+  type: 'test'
+  ...
+# Subtest: verify --tag checks the tag version and the committed minimum
+ok 82 - verify --tag checks the tag version and the committed minimum
+  ---
+  duration_ms: 91.379953
+  type: 'test'
+  ...
+# Subtest: verify --tag fails when no release carries the SDK source
+ok 83 - verify --tag fails when no release carries the SDK source
+  ---
+  duration_ms: 43.685722
+  type: 'test'
+  ...
+# Subtest: the command line: exit codes and usage
+ok 84 - the command line: exit codes and usage
+  ---
+  duration_ms: 30.007197
+  type: 'test'
+  ...
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 85 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 26.710699
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 86 - missing secret refuses
+  ---
+  duration_ms: 1.13264
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 87 - branch policy refuses
+  ---
+  duration_ms: 4.180612
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 88 - extra policy refuses
+  ---
+  duration_ms: 0.881671
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 89 - review gate refuses
+  ---
+  duration_ms: 0.758403
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 90 - setup claim refuses
+  ---
+  duration_ms: 0.557448
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 91 - public-only input refuses
+  ---
+  duration_ms: 4.113518
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 92 - secret updated at job start refuses
+  ---
+  duration_ms: 1.043394
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 93 - later creation refuses
+  ---
+  duration_ms: 1.253876
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 94 - recreated env refuses
+  ---
+  duration_ms: 5.508872
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 95 - anchor overwritten refuses
+  ---
+  duration_ms: 0.996678
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 96 - job failed refuses
+  ---
+  duration_ms: 8.985625
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 97 - wrong attempt refuses
+  ---
+  duration_ms: 0.915333
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 98 - wrong repo refuses
+  ---
+  duration_ms: 0.736246
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 99 - manual run refuses
+  ---
+  duration_ms: 0.699134
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 100 - unbound tag refuses
+  ---
+  duration_ms: 6.993759
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 101 - different signer code refuses
+  ---
+  duration_ms: 0.797424
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 102 - label only refuses
+  ---
+  duration_ms: 0.707844
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 103 - missing arch refuses
+  ---
+  duration_ms: 8.236104
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 104 - wrong version refuses
+  ---
+  duration_ms: 0.954141
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 105 - superseded asset refuses
+  ---
+  duration_ms: 0.875096
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 106 - wrong public key refuses
+  ---
+  duration_ms: 1.173192
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 107 - invalid arm64 signature refuses
+  ---
+  duration_ms: 4.227335
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 108 - metadata not record refuses
+  ---
+  duration_ms: 0.876384
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 109 - permission failure refuses
+  ---
+  duration_ms: 2.790837
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 110 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 4.262416
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 111 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 2.982722
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 112 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 4.748499
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 113 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.258082
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 114 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.278851
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 115 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.228826
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 116 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 4.134484
+  type: 'test'
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 117 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 1.208334
+  type: 'test'
+  ...
+# Subtest: ordered first setup, sole backup, no accidental replacement
+ok 118 - ordered first setup, sole backup, no accidental replacement
+  ---
+  duration_ms: 17.102279
+  type: 'test'
+  ...
+# Subtest: interruption after material write 1 cannot regenerate
+ok 119 - interruption after material write 1 cannot regenerate
+  ---
+  duration_ms: 1.400243
+  type: 'test'
+  ...
+# Subtest: interruption after material write 2 cannot regenerate
+ok 120 - interruption after material write 2 cannot regenerate
+  ---
+  duration_ms: 8.091505
+  type: 'test'
+  ...
+# Subtest: interruption after material write 3 cannot regenerate
+ok 121 - interruption after material write 3 cannot regenerate
+  ---
+  duration_ms: 2.509337
+  type: 'test'
+  ...
+# Subtest: interruption after material write 4 cannot regenerate
+ok 122 - interruption after material write 4 cannot regenerate
+  ---
+  duration_ms: 3.044579
+  type: 'test'
+  ...
+# Subtest: interruption after material write 5 cannot regenerate
+ok 123 - interruption after material write 5 cannot regenerate
+  ---
+  duration_ms: 5.591461
+  type: 'test'
+  ...
+# Subtest: interruption after material write 6 cannot regenerate
+ok 124 - interruption after material write 6 cannot regenerate
+  ---
+  duration_ms: 3.691724
+  type: 'test'
+  ...
+# Subtest: claimed or partial setup refuses before generation
+ok 125 - claimed or partial setup refuses before generation
+  ---
+  duration_ms: 0.888295
+  type: 'test'
+  ...
+# Subtest: stdin-only exact destination; child diagnostics not surfaced on failure
+ok 126 - stdin-only exact destination; child diagnostics not surfaced on failure
+  ---
+  duration_ms: 1.615642
+  type: 'test'
+  ...
+# Subtest: claim race is create-only; second operator cannot create file
+ok 127 - claim race is create-only; second operator cannot create file
+  ---
+  duration_ms: 1.839138
+  type: 'test'
+  ...
+# Subtest: explicit saved confirmation and exact backup identity required
+ok 128 - explicit saved confirmation and exact backup identity required
+  ---
+  duration_ms: 7.094392
+  type: 'test'
+  ...
+# Subtest: inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 129 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+  ---
+  duration_ms: 1.349414
+  type: 'test'
+  ...
+# Subtest: disposable rotation checks the prior witness and fingerprint; unused on production
+ok 130 - disposable rotation checks the prior witness and fingerprint; unused on production
+  ---
+  duration_ms: 11.273074
+  type: 'test'
+  ...
+# Subtest: unsafe directory or existing destination never overwritten
+ok 131 - unsafe directory or existing destination never overwritten
+  ---
+  duration_ms: 2.739135
+  type: 'test'
+  ...
+# Subtest: changed protection or lost claim refuses before upload and preserves custody
+ok 132 - changed protection or lost claim refuses before upload and preserves custody
+  ---
+  duration_ms: 4.130924
+  type: 'test'
+  ...
+# Subtest: CLI refuses tracing before it can acquire a claim or generate material
+ok 133 - CLI refuses tracing before it can acquire a claim or generate material
+  ---
+  duration_ms: 128.078261
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 134 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+  ---
+  duration_ms: 1.064369
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior signer executed but assets absent
+ok 135 - empty settings do not allow first provisioning: prior signer executed but assets absent
+  ---
+  duration_ms: 0.741671
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior ambiguous execution
+ok 136 - empty settings do not allow first provisioning: prior ambiguous execution
+  ---
+  duration_ms: 5.816531
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: active managed release
+ok 137 - empty settings do not allow first provisioning: active managed release
+  ---
+  duration_ms: 0.80224
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release metadata denied
+ok 138 - empty settings do not allow first provisioning: release metadata denied
+  ---
+  duration_ms: 0.611238
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: job metadata denied
+ok 139 - empty settings do not allow first provisioning: job metadata denied
+  ---
+  duration_ms: 4.67071
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release disappeared
+ok 140 - empty settings do not allow first provisioning: release disappeared
+  ---
+  duration_ms: 1.781093
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: previously observed run unavailable
+ok 141 - empty settings do not allow first provisioning: previously observed run unavailable
+  ---
+  duration_ms: 0.762817
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: unknown workflow code
+ok 142 - empty settings do not allow first provisioning: unknown workflow code
+  ---
+  duration_ms: 0.712052
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial release page
+ok 143 - empty settings do not allow first provisioning: partial release page
+  ---
+  duration_ms: 3.745694
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial asset listing
+ok 144 - empty settings do not allow first provisioning: partial asset listing
+  ---
+  duration_ms: 0.613737
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: attempt mismatch
+ok 145 - empty settings do not allow first provisioning: attempt mismatch
+  ---
+  duration_ms: 0.598777
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: missing signer
+ok 146 - empty settings do not allow first provisioning: missing signer
+  ---
+  duration_ms: 2.818897
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: earlier successful attempt later skipped
+ok 147 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+  ---
+  duration_ms: 0.775361
+  type: 'test'
+  ...
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 148 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+  ---
+  duration_ms: 7.03115
+  type: 'test'
+  ...
+# Subtest: scope conflict appearing during read-only history inspection still refuses before claim
+ok 149 - scope conflict appearing during read-only history inspection still refuses before claim
+  ---
+  duration_ms: 0.701702
+  type: 'test'
+  ...
+# Subtest: custody reserved during history inspection is preserved before any provisioning write
+ok 150 - custody reserved during history inspection is preserved before any provisioning write
+  ---
+  duration_ms: 4.110385
+  type: 'test'
+  ...
+# Subtest: production trust cannot use absent provisioning or a build-only key implicitly
+ok 151 - production trust cannot use absent provisioning or a build-only key implicitly
+  ---
+  duration_ms: 237.040105
+  type: 'test'
+  ...
+# Subtest: build-only trust is fresh, separate from supplied production public key
+ok 152 - build-only trust is fresh, separate from supplied production public key
+  ---
+  duration_ms: 55.570037
+  type: 'test'
+  ...
+# Subtest: signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 153 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+  ---
+  duration_ms: 825.198529
+  type: 'test'
+  ...
+# Subtest: canonical
+ok 154 - canonical
+  ---
+  duration_ms: 3.128287
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 155 - duplicate
+  ---
+  duration_ms: 0.645261
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 156 - unknown
+  ---
+  duration_ms: 0.232125
+  type: 'test'
+  ...
+# Subtest: missing
+ok 157 - missing
+  ---
+  duration_ms: 0.300993
+  type: 'test'
+  ...
+# Subtest: float
+ok 158 - float
+  ---
+  duration_ms: 0.286094
+  type: 'test'
+  ...
+# Subtest: channel
+ok 159 - channel
+  ---
+  duration_ms: 0.313362
+  type: 'test'
+  ...
+# Subtest: version
+ok 160 - version
+  ---
+  duration_ms: 0.274561
+  type: 'test'
+  ...
+# Subtest: writer
+ok 161 - writer
+  ---
+  duration_ms: 0.211456
+  type: 'test'
+  ...
+# Subtest: too-large
+ok 162 - too-large
+  ---
+  duration_ms: 0.516495
+  type: 'test'
+  ...
+# Subtest: no-newline
+ok 163 - no-newline
+  ---
+  duration_ms: 0.645138
+  type: 'test'
+  ...
+# Subtest: wrong-product
+ok 164 - wrong-product
+  ---
+  duration_ms: 0.293155
+  type: 'test'
+  ...
+# Subtest: wrong-signature
+ok 165 - wrong-signature
+  ---
+  duration_ms: 0.483899
+  type: 'test'
+  ...
+# Subtest: runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 166 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+  ---
+  duration_ms: 129.421474
+  type: 'test'
+  ...
+# Subtest: a container failure fails the check with the container message
+ok 167 - a container failure fails the check with the container message
+  ---
+  duration_ms: 118.876181
+  type: 'test'
+  ...
+# Subtest: a missing IMAGE argument or a missing docker fails loudly
+ok 168 - a missing IMAGE argument or a missing docker fails loudly
+  ---
+  duration_ms: 108.373269
+  type: 'test'
+  ...
+# Subtest: development template accepts exactly the approved credential-free schema
+ok 169 - development template accepts exactly the approved credential-free schema
+  ---
+  duration_ms: 2.895569
+  type: 'test'
+  ...
+# Subtest: materialization owns the fixed development data paths and routing keys
+ok 170 - materialization owns the fixed development data paths and routing keys
+  ---
+  duration_ms: 963.985489
+  type: 'test'
+  ...
+# Subtest: runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations
+ok 171 - runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations
+  ---
+  duration_ms: 0.796147
+  type: 'test'
+  ...
+# Subtest: occupied fixed ports are rejected before stack startup
+ok 172 - occupied fixed ports are rejected before stack startup
+  ---
+  duration_ms: 15.387242
+  type: 'test'
+  ...
+1..172
+# tests 172
+# suites 0
+# pass 172
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1738.038366
+EXIT 0 at 2026-12-26 10:29

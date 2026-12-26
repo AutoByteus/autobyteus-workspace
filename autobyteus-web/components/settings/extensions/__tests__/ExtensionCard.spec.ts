@@ -6,19 +6,22 @@ import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useOwnVpnStore } from '~/stores/ownVpnStore'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
-import type { ExtensionItem } from '~/types/extensions'
+import type { ExtensionItem, UserDesktop } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], agentTools: [], agentSkills: [], provides: null, networkKind: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], agentTools: [], agentSkills: [], requiredDesktops: [], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
   messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null,
   update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
-const render = (value: ExtensionItem, options: { canInstall?: boolean; platform?: string } = {}) => mount(ExtensionCard, {
-  props: { item: value, platform: options.platform ?? 'darwin-arm64', canInstall: options.canInstall ?? true },
+const render = (value: ExtensionItem, options: { canInstall?: boolean; platform?: string; userDesktop?: UserDesktop | null; onWindows?: boolean } = {}) => mount(ExtensionCard, {
+  props: {
+    item: value, platform: options.platform ?? 'darwin-arm64', canInstall: options.canInstall ?? true,
+    userDesktop: options.userDesktop ?? null, onWindows: options.onWindows ?? false,
+  },
   global: { stubs: { ExtensionPageFrame: true } },
 })
 const text = (wrapper: ReturnType<typeof render>, id: string) => wrapper.get(`[data-testid="${id}"]`).text()
@@ -124,6 +127,20 @@ describe('ExtensionCard', () => {
     const contract = render(item({ state: 'notAvailableHere', notAvailableReason: 'newerAutoByteus', catalogVersion: '2.0.0' }))
     expect(text(contract, 'extension-state-voice-input')).toBe('Not available')
     expect(text(contract, 'extension-not-available-voice-input')).toBe('Needs a newer AutoByteus. Update AutoByteus to install Voice Input 2.0.0.')
+  })
+
+  it('autobyteus-94: needs a desktop that is not here: the pill, what it works on and what this computer runs, no Install', () => {
+    const needsGnome = item({
+      id: 'desktop-control', name: 'Desktop Control', translations: null, state: 'notAvailableHere', notAvailableReason: 'desktop',
+      platforms: ['linux-x64'], requiredDesktops: [{ name: 'GNOME', session: 'wayland', minVersion: '48' }],
+    })
+    const onKde = render(needsGnome, { platform: 'linux-x64', userDesktop: { name: 'KDE', version: null, session: 'wayland' } })
+    expect(text(onKde, 'extension-state-desktop-control')).toBe('Not available on this computer')
+    expect(text(onKde, 'extension-not-available-desktop-control'))
+      .toBe('Works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.')
+    expect(onKde.find('[data-testid="extension-install-desktop-control"]').exists()).toBe(false)
+    expect(text(render(needsGnome, { platform: 'linux-x64', onWindows: true }), 'extension-not-available-desktop-control'))
+      .toBe('Works on GNOME 48 or newer with Wayland. This computer runs Windows.')
   })
 
   it('Removing: pill and bar while this window\'s Remove runs, no footer (V10-02)', () => {
