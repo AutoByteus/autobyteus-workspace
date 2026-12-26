@@ -2,10 +2,16 @@
  * What a team's lifecycle reporter takes for a member's failure (autobyteus-97): each kind of member event, made by the
  * real status transformer and presentation adapter. An error the runtime mends is none; each failed turn is told once.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { AgyAgentRunBackend } from "../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.js";
+import { AgentRunConfig } from "../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunEventType as Type } from "../../../../src/agent-execution/domain/agent-run-event.js";
+import { createUnsentInputFailureObserver } from "../../../../src/agent-execution/input/unsent-input-failure-observer.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
-import { createObservedRunSources, observePhases, OTHER } from "../../../helpers/observed-application-run.js";
+import { stubAgyCapsuleSkills } from "../../../fixtures/run-workspace-skills-fixtures.js";
+import { stubAgyAgentTools } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { noAgyReopen } from "../../../helpers/agy-program-opener-stub.js";
+import { AGENT, createObservedRunSources, observePhases, OTHER } from "../../../helpers/observed-application-run.js";
 
 const setUp = async (runtimeKind = RuntimeKind.CODEX_APP_SERVER, otherMemberStatus?: string) => {
   const sources = createObservedRunSources(otherMemberStatus ? { otherMemberStatus } : {});
@@ -28,12 +34,11 @@ const failNativeTurnSoFar = async (member: Member, turn: string) => {
 };
 
 describe("a team run's lifecycle report: which member events are a failure", () => {
-  it("takes no error the runtime mends for a failure, and no error without evidence", async () => {
+  it("takes no error the runtime mends for a failure", async () => {
     const { phases, member } = await setUp();
     await start(member, "t1");
     await turnError(member, "t1", "diagnostic", "Reconnecting... 1/5");
     await turnError(member, "t1", "diagnostic", "Reconnecting... 2/5");
-    await member.emit(Type.ERROR, { code: "CODE", message: "an error that names no effect" });
     await member.emit(Type.TURN_COMPLETED, { turn_id: "t1", reason: "completed" });
 
     expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING"]);
@@ -132,5 +137,55 @@ describe("a team run's lifecycle report: which member events are a failure", () 
     sources.endRootRun();
 
     expect(phases.at(-1)).toBe("TERMINATED");
+  });
+});
+
+describe("a team run's lifecycle report: errors that name no effect", () => {
+  it("tells the end of a member's Antigravity program in its turn, with its text", async () => {
+    const { phases, member } = await setUp(RuntimeKind.ANTIGRAVITY_CLI);
+    let close: (error: Error) => void = () => undefined;
+    const program = {
+      subscribe: () => () => undefined, onClose: (listener: typeof close) => { close = listener; return () => undefined; },
+      sendUserMessage: async () => undefined, stop: async () => undefined,
+    };
+    const config = new AgentRunConfig({
+      agentDefinitionId: "def", runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "model",
+      autoExecuteTools: true, workspaceId: null, memoryDir: null,
+    });
+    const backend = new AgyAgentRunBackend(
+      { runId: AGENT.agentRunId, config, runtimeContext: { conversationId: "3d5ce362-1127-4d6b-8259-4a2c04d7d876" } } as never,
+      program as never, noAgyReopen, { compactionDetection: false }, stubAgyAgentTools(AGENT.agentRunId),
+      stubAgyCapsuleSkills(AGENT.agentRunId), { accountId: "default", identityId: undefined, signInRevision: 0 } as never,
+      "/account/brain",
+    );
+    backend.subscribeToSourceEventBatches(async (events) => {
+      await member.deliver([...events], backend.getLifecycleSnapshot());
+    });
+    await backend.dispatchUserInput({ kind: "start_turn", message: { content: "work" } } as never);
+
+    close(new Error("exit 137"));
+
+    await vi.waitFor(() => expect(phases).toEqual(
+      ["ATTACHED", "WORKING", "WAITING", "FAILED(Antigravity runtime stopped unexpectedly.)"],
+    ));
+  });
+
+  it("tells a member's message that failed before it was sent", async () => {
+    const { phases, member } = await setUp();
+    const unsent = createUnsentInputFailureObserver({ runId: AGENT.agentRunId, publish: member.publish });
+
+    unsent({ kind: "failed", code: "RUNTIME_SESSION_REOPEN_FAILED", message: "The session could not be opened again." } as never);
+
+    expect(phases).toEqual(["ATTACHED", "FAILED(The session could not be opened again.)"]);
+  });
+
+  it("takes it for a failure of its own: the turn's declared failure is still told", async () => {
+    const { phases, member } = await setUp(RuntimeKind.AUTOBYTEUS);
+    await failNativeTurnSoFar(member, "n1");
+    await member.emit(Type.ERROR, { code: "CODE", message: "an error that names no effect" });
+
+    await member.emit(Type.TURN_COMPLETED, { turn_id: "n1", reason: "completed" });
+
+    expect(failuresIn(phases)).toEqual(["FAILED(an error that names no effect)", "FAILED(503 of n1)"]);
   });
 });

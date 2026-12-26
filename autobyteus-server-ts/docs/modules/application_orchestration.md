@@ -368,10 +368,14 @@ share, for a single agent (`agent-run-lifecycle-observer.ts`) and for a root tea
 - When an agent of a failed run works again, the run counts as `ATTACHED` again: the status is written, the last error
   cleared, and no second `RUN_STARTED` is appended. In a team, one member that works on brings the run back although
   another failed.
-- A team member's failure is a terminal `ERROR` for a turn not already told, or, where a failed turn has only a passing
-  `ERROR` (the native runtime), the member's `error` status after `TURN_FAILED`. An `ERROR` the runtime mends is none.
-  The reporter remembers the last turns it told (`REMEMBERED_TURNS`), so Codex's several errors for one failed turn are
-  one failure.
+- A team member's failures are:
+  - a `terminal` `ERROR`, or, where a failed turn has only a passing `ERROR` (the native runtime), the member's `error`
+    status after `TURN_FAILED`. Each turn is told once: the reporter remembers the last turns it told
+    (`REMEMBERED_TURNS`), so Codex's several errors for one failed turn are one failure;
+  - an `ERROR` that names no effect (the Antigravity program ended in a turn, a message that was not sent), each one;
+  - a paused compaction (`COMPACTION_BLOCKED`), once for each pause, with the text that says how to retry.
+
+  A `diagnostic` `ERROR` is one the runtime mends and is no failure.
 - A single agent's failure is its `error` status, after it worked or after it left an earlier `error` status with a
   reported error.
 

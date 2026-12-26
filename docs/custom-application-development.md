@@ -611,7 +611,8 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
   your backend as `RUN_FAILED` (the binding is `FAILED`).
 - **A failed run can work again:** `RUN_FAILED` means a real failure, also of a turn (besides the page stream's
-  `ERROR`). An error the runtime recovers from within a turn (a lost connection it retries, a tool call it answers with
+  `ERROR`): a turn failed, a message could not be sent to an agent, or a turn stopped to wait for your user because
+  its context could not be compacted (your user writes to try again). An error the runtime recovers from within a turn (a lost connection it retries, a tool call it answers with
   an error) is not one. `FAILED` is not the run's end: when the run works again (your user writes or continues the turn,
   or another member of the team works on), the binding is `ATTACHED` again with no last error, and no event says so;
   `context.agentExecution.get(bindingId)` reads it. Your application's tools work all along, also while the binding

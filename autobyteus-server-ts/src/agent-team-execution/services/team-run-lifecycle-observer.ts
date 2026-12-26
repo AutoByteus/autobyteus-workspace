@@ -15,11 +15,13 @@ type MemberFailures = {
    * failure reaches here more than once (Codex's several terminal errors of a turn, a late usage-limit classification).
    */
   readonly toldTurns: Set<string>;
+  /** The last paused compaction told, by its operation and failure count: its event is published again. */
+  toldPause: string | null;
 };
 
 /**
- * Which of a member's events is a failure. An error its runtime mends (not `terminal`) is none. Returns the text of a
- * failure to tell now, once per turn; a terminal error that names no turn is told every time.
+ * Which of a member's events is a failure. An error its runtime mends (`diagnostic`) is none. Returns the text of a
+ * failure to tell now: once per failed turn, once per paused compaction, and every time for an error that names no turn.
  */
 const failureToTell = (member: MemberFailures, event: TeamAgentEvent): { errorMessage: string } | null => {
   const told = (turnId: string | null, errorMessage: string): { errorMessage: string } => {
@@ -42,8 +44,19 @@ const failureToTell = (member: MemberFailures, event: TeamAgentEvent): { errorMe
     }
     case "ERROR": {
       const { errorEffect, turnId, message, keyProblem } = event.details;
-      if (errorEffect !== "terminal" || (turnId && member.toldTurns.has(turnId))) return null;
+      if (errorEffect === "diagnostic") return null;
+      // Without an effect it is a failure too (a program that ended, a message not sent), of no turn in particular.
+      if (errorEffect === null) return { errorMessage: applicationErrorText(message, keyProblem) };
+      if (turnId && member.toldTurns.has(turnId)) return null;
       return told(turnId ?? member.declared?.turnId ?? null, applicationErrorText(message, keyProblem));
+    }
+    // A compaction that waits for the person: the turn is held, not ended, so no turn counts as told.
+    case "COMPACTION_BLOCKED": {
+      const { block, recovery } = event.details;
+      const pause = `${block.operationId}:${block.failureEpoch}`;
+      if (!recovery || member.toldPause === pause) return null;
+      member.toldPause = pause;
+      return { errorMessage: recovery.message };
     }
     // The native runtime's failed turn has only a passing `ERROR`: its failure is the error status after it.
     case "AGENT_STATUS":
@@ -69,7 +82,7 @@ export const observeRootTeamRunLifecycle = (
   const memberOf = (agentRunId: string): MemberFailures => {
     let member = members.get(agentRunId);
     if (!member) {
-      member = { declared: null, toldTurns: new Set() };
+      member = { declared: null, toldTurns: new Set(), toldPause: null };
       members.set(agentRunId, member);
     }
     return member;

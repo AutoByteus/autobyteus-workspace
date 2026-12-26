@@ -4,59 +4,9 @@
  * stand-ins.
  */
 import { describe, expect, it, vi } from "vitest";
-import type { AgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
 import { AgentRunEventType as Type } from "../../../src/agent-execution/domain/agent-run-event.js";
-import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
-import { ApplicationBoundRunLifecycleGateway } from "../../../src/application-orchestration/services/application-bound-run-lifecycle-gateway.js";
-import { ApplicationRunObserverService } from "../../../src/application-orchestration/services/application-run-observer-service.js";
-import { ApplicationRunOwnershipService } from "../../../src/application-orchestration/services/application-run-ownership-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
-import { AGENT, createObservedRunSources, OTHER, type ObservedSubject } from "../../helpers/observed-application-run.js";
-
-const setUp = async (
-  subject: ObservedSubject,
-  stored: Partial<ApplicationAgentBindingRecord> = {},
-  options: { otherMemberStatus?: string } = {},
-) => {
-  const sources = createObservedRunSources(options);
-  let binding = {
-    applicationId: "app", bindingId: "binding", launchRequestId: "request", status: "ATTACHED",
-    executionResourceRef: { source: "bundle", kind: subject === "team" ? "AGENT_TEAM" : "AGENT", localId: "local" },
-    runtime: subject === "team"
-      ? { subject: "TEAM_RUN", teamRunId: "team", definitionId: "def",
-        members: [AGENT, OTHER].map((member) => ({ ...member, displayName: member.memberAddress })) }
-      : { subject: "AGENT_RUN", agentRunId: AGENT.agentRunId, definitionId: "def", members: [] },
-    createdAt: "", updatedAt: "", terminatedAt: null, lastErrorMessage: null,
-    ...stored,
-  } as ApplicationAgentBindingRecord;
-  const bindingStore = {
-    getBinding: async () => binding,
-    persistBinding: async (next: ApplicationAgentBindingRecord) => { binding = next; },
-  };
-  const journal: string[] = [];
-  const observer = new ApplicationRunObserverService({
-    lifecycleGateway: new ApplicationBoundRunLifecycleGateway({ agentExecution: sources.agents as never, teamExecution: sources.teams as never }),
-    bindingStore: bindingStore as never, lookupStore: { replaceBindingLookups: vi.fn() } as never,
-    ingressService: { appendBindingLifecycleEvent: async (event: { family: string }) => { journal.push(event.family); } } as never,
-    terminalTransitionService: {} as never,
-  });
-  const gate = new ApplicationRunOwnershipService({
-    startupGate: { awaitReady: async () => undefined } as never, lookupStore: {} as never,
-    bindingStore: bindingStore as never, teamExecution: { requireLiveTeamMember: async () => undefined } as never,
-  });
-  const callTool = (member: { agentRunId: string; memberAddress: string } = AGENT) => gate.requireLiveApplicationToolProducer({
-    applicationId: "app", bindingId: "binding",
-    producer: subject === "team"
-      ? { kind: "team_member", rootTeamRunId: "team", agentRunId: member.agentRunId, memberAddress: member.memberAddress as AgentTeamAddress }
-      : { kind: "agent", agentRunId: member.agentRunId },
-  }).then(() => "allowed", (error: Error) => error.message);
-  return {
-    sources, journal, callTool,
-    attach: () => observer.attachBinding(binding, { awaitInitialAttached: true }),
-    stop: () => observer.detachBinding("binding"),
-    state: () => ({ status: binding.status, lastErrorMessage: binding.lastErrorMessage }),
-  };
-};
+import { createBoundRun as setUp, OTHER } from "../../helpers/observed-application-run.js";
 
 const attached = { status: "ATTACHED", lastErrorMessage: null };
 

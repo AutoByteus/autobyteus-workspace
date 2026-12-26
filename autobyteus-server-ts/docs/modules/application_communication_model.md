@@ -54,7 +54,8 @@ a turn is a run lifecycle event (`RUN_FAILED`).
 `RUN_FAILED` and the binding status `FAILED` are not the run's end. The lifecycle
 report goes on: once the run works again, the binding is `ATTACHED` again with no
 last error, without an event of its own. An error the runtime mends within a turn
-is no run failure. See
+is no run failure. A compaction that waits for the person is one, although its
+turn has not ended. See
 [Run failure and recovery](./application_orchestration.md#run-failure-and-recovery).
 
 The message preserves the failure reason after secret redaction. Missing API-key
