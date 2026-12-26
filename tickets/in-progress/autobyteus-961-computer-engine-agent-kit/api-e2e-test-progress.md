@@ -33,3 +33,22 @@
 | 2026-12-26 13:20:01 | ENG-03 | Completed | Not Tested | superseded: UPG-03/04 ran the same update with the same package bytes |
 | 2026-12-26 17:58:55 | REU-09 | Completed | Pass | reused IMP-20 UPD-01: routes behind Settings and Computers answer with engine 1.0.0 |
 | 2026-12-26 17:58:55 | LNX-01 | Completed | Not Tested | DEC-010: the Linux side checks the released beta; nothing ran there; round closed |
+| 2026-12-26 18:58:32 | REU-10 | Completed | Pass | round 2: reused IMP-29..37 on bef6cb0365; only ticket files since |
+| 2026-12-26 18:58:32 | REU-11 | Completed | Pass | round 2: reused DR-001 npm test 267 and pack on E 27a54b9; my own pack of 27a54b9 is byte-identical to round 1 (6f8f874f) |
+| 2026-12-26 19:01:21 | ENG-01 | Started |  | round 2: merged server 673be21656 (source bef6cb0365), package E 27a54b9 |
+| 2026-12-26 19:07:44 | ENG-01 | Completed | Pass | 14/14 on merged server 673be21656 with E 27a54b9, 364 s; no VM left |
+| 2026-12-26 19:07:44 | CLA-01 | Started |  | real claude on merged built server, scripted model, test extension |
+| 2026-12-26 19:08:36 | CLA-01 | Completed | Pass | 3/3: tick, restart, tick/untick on a running agent, Team member; claude 2.1.358, scripted model |
+| 2026-12-26 19:08:36 | UPG-01 | Started |  | released v1.5.20 on a new data folder under a scratch HOME; engine 1.0.0 from the public catalog |
+| 2026-12-26 19:17:05 | UPG-01 | Completed | Pass | released v1.5.20 + engine 1.0.0: Research with team-docs, file kept-961r2, signed in on its screen |
+| 2026-12-26 19:17:48 | UPG-03 | Started |  | merged build on the same data, engine 1.0.0: card offers Update to 2.0.0, Show settings lists team-docs and Research |
+| 2026-12-26 19:18:31 | UPG-03 | Completed | Pass | card offers 2.0.0; settings list team-docs and Research on 1.0.0; neither agent has a computer tool |
+| 2026-12-26 19:18:31 | UPG-04 | Started |  | start Research on 1.0.0, Update to 2.0.0 while it runs, then file, sign-in, record |
+| 2026-12-26 19:21:14 | UPG-04 | Completed | Pass | Update to 2.0.0 (pressed while Research was Starting): same record, file, shared folder and sign-in; screen and Computers tab work; the ticked agent has the tools and skill |
+| 2026-12-26 19:24:40 | APP-01 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | APP-02 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | APP-03 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | LIVE-01 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | LIVE-02 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | TEAM-01 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |
+| 2026-12-26 19:24:40 | DESK-01 | Completed | Not Tested | round 2: not run on the merged state; round closed on the Solution Designer's instruction (beta urgent) |

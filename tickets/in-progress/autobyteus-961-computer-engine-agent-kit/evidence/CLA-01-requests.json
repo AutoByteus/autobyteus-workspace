@@ -1,0 +1,190 @@
+{
+  "steps": {
+    "A-new-run": {
+      "offeredTools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__greet_from_kit",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ],
+      "extensionToolOffered": 1,
+      "skillNamedInRequest": true,
+      "skillTextReturned": true,
+      "skillResult": {
+        "isError": false,
+        "text": "Launching skill: kit-greeting",
+        "images": []
+      },
+      "toolResult": {
+        "isError": false,
+        "text": "Hello echo-ada-2! The greeting code is MK-0ECCF67E. [Image: source: <TEST_ROOT>/claude-home/.claude/projects/-private-tmp-aq961-tmp-cla-probe-Op0YBl-workspace-cla-ticked/c26360fc-1846-4821-85f9-dc31dbe7e016/tool-results/mcp-autobyteus_agent_tools-blob-1798312073359-h9brko.png]",
+        "images": [
+          {
+            "mediaType": "image/png",
+            "sameBytes": true,
+            "length": 240
+          }
+        ]
+      },
+      "calls": [
+        {
+          "runId": "cla_ticked_23dbe4_d18e7dea82c64341ad719f77619e62f2",
+          "input": {
+            "text": "echo-ada-2"
+          }
+        }
+      ],
+      "skillLinks": [
+        ".claude/skills/kit-greeting"
+      ],
+      "errors": []
+    },
+    "A-after-restart": {
+      "extensionToolOffered": 1,
+      "toolResult": {
+        "isError": false,
+        "text": "Hello echo-ada-3! The greeting code is MK-0ECCF67E. [Image: source: <TEST_ROOT>/claude-home/.claude/projects/-private-tmp-aq961-tmp-cla-probe-Op0YBl-workspace-cla-ticked/c26360fc-1846-4821-85f9-dc31dbe7e016/tool-results/mcp-autobyteus_agent_tools-blob-1798312077962-t2lchq.png]",
+        "images": [
+          {
+            "mediaType": "image/png",
+            "sameBytes": true,
+            "length": 240
+          }
+        ]
+      },
+      "calls": 2,
+      "notices": [],
+      "skillLinks": [
+        ".claude/skills/kit-greeting"
+      ],
+      "errors": []
+    },
+    "B-unticked": {
+      "extensionToolOffered": 0,
+      "skillNamed": false,
+      "skillLinks": []
+    },
+    "B-ticked": {
+      "extensionToolOffered": 1,
+      "toolResult": {
+        "isError": false,
+        "text": "Hello echo-cy-5! The greeting code is MK-0ECCF67E. [Image: source: <TEST_ROOT>/claude-home/.claude/projects/-private-tmp-aq961-tmp-cla-probe-Op0YBl-workspace-cla-later/f4bf3e85-de81-4dbd-a2cd-c5137112d363/tool-results/mcp-autobyteus_agent_tools-blob-1798312084880-pi3f8x.png]",
+        "images": [
+          {
+            "mediaType": "image/png",
+            "sameBytes": true,
+            "length": 240
+          }
+        ]
+      },
+      "calls": 1,
+      "skillTextReturned": true,
+      "notices": [
+        "[Platform notice — tools updated]\\n\\nYour tools changed. Now available: greet_from_kit.\\n\\nSCRIPT-cy-echo-5",
+        "[Platform notice — skill updated]\\n\\nYour skill package `kit-greeting` is now available: How to greet somebody with the kit.\\nRead its instructions before work it governs: `/private/tmp/aq961/s/autobyteus-server-ts/tests/.tmp/app-lis"
+      ],
+      "skillLinks": [
+        ".claude/skills/kit-greeting"
+      ],
+      "errors": []
+    },
+    "B-unticked-again": {
+      "extensionToolStillListed": 1,
+      "callResult": {
+        "isError": true,
+        "text": "<tool_use_error>Error: No such tool available: mcp__autobyteus_agent_tools__greet_from_kit. Its MCP server 'autobyteus_agent_tools' is connected but does not offer this tool here. Continue without it.</tool_use_error>",
+        "images": []
+      },
+      "calls": 1,
+      "notices": [
+        "[Platform notice — tools updated]\\n\\nYour tools changed. Now available: greet_from_kit.\\n\\nSCRIPT-cy-echo-5",
+        "[Platform notice — skill updated]\\n\\nYour skill package `kit-greeting` is now available: How to greet somebody with the kit.\\nRead its instructions before work it governs: `/private/tmp/aq961/s/autobyteus-server-ts/tests/.tmp/app-lis",
+        "[Platform notice — tools updated]\\n\\nYour tools changed. No longer available: greet_from_kit.\\n\\nSCRIPT-cy-echo-7",
+        "[Platform notice — skill updated]\\n\\nYour skill package `kit-greeting` is no longer available.\\n\\nDo not rely on a skill that is no longer available.\\n\\nSCRIPT-cy-list-8"
+      ],
+      "errors": []
+    },
+    "T-team-member": {
+      "offeredTools": [
+        "Bash",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Monitor",
+        "NotebookEdit",
+        "Read",
+        "Skill",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "Write",
+        "mcp__autobyteus_agent_tools__create_task",
+        "mcp__autobyteus_agent_tools__delegate_task",
+        "mcp__autobyteus_agent_tools__get_handoff_rules",
+        "mcp__autobyteus_agent_tools__greet_from_kit",
+        "mcp__autobyteus_agent_tools__list_projects",
+        "mcp__autobyteus_agent_tools__search_memory",
+        "DeferredToolPlaceholder",
+        "mcp__autobyteus_agent_tools__send_message_to"
+      ],
+      "teamTool": 1,
+      "ownTool": 1,
+      "extensionTool": 1,
+      "skillNamed": true,
+      "toolResult": {
+        "isError": false,
+        "text": "Hello echo-greeter-9! The greeting code is MK-0ECCF67E. [Image: source: <TEST_ROOT>/claude-home/.claude/projects/-private-tmp-aq961-tmp-cla-probe-Op0YBl-workspace-team/07af6a1e-f4ab-4411-abde-039f9d93b664/tool-results/mcp-autobyteus_agent_tools-blob-1798312095762-fnwejr.png]",
+        "images": [
+          {
+            "mediaType": "image/png",
+            "sameBytes": true,
+            "length": 240
+          }
+        ]
+      },
+      "calls": 1
+    }
+  },
+  "claudeVersion": "2.1.358 (Claude Code)",
+  "model": "haiku",
+  "unhandled": [],
+  "calls": [
+    {
+      "runId": "cla_ticked_23dbe4_d18e7dea82c64341ad719f77619e62f2",
+      "input": {
+        "text": "echo-ada-2"
+      }
+    },
+    {
+      "runId": "cla_ticked_23dbe4_d18e7dea82c64341ad719f77619e62f2",
+      "input": {
+        "text": "echo-ada-3"
+      }
+    },
+    {
+      "runId": "cla_later_e94b39_e6f89a66a00c49fc89946e74323b6ff5",
+      "input": {
+        "text": "echo-cy-5"
+      }
+    },
+    {
+      "runId": "cla_member_d63edb_eb5973a6e1704da180aa165143f72df1",
+      "input": {
+        "text": "echo-greeter-9"
+      }
+    }
+  ]
+}

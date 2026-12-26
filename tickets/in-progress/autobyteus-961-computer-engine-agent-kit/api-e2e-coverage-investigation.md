@@ -20,7 +20,7 @@ autobyteus-extensions worktree.
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
 - Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
+- Current Investigation Round: 2 (see "Round 2" at the end)
 - Trigger: Code Reviewer's Pass, 2026-12-26; then the Solution Designer's instruction to merge E's `origin/main`
   before live checks, his evidence decision DEC-009, and DEC-010, which replaces it
 - Prior Investigation Reviewed: none
@@ -278,3 +278,83 @@ None.
 - Reroute Required Before Validation Execution: No
 - Recommended Owner If Reroute Required: N/A
 - Notes: DEC-009 arranged a Linux node; DEC-010 replaced it before anything ran there
+
+## Round 2: The Merged State (IR-002, CRR-003)
+
+Trigger: Code Reviewer's Pass on the merge of `personal` (CRR-003), 2026-12-26. Trees under validation: server
+`673be21656` (source `bef6cb0365`), E `27a54b9`, autobyteus-agents `211cbe3`. Requirements and design are unchanged.
+
+### Round 2 Independent Group Pick
+
+Written from the requirements, design, `TEST-CATALOG.md` and the diff of the base that was merged
+(`a7fef927d4..3fb004b0a4`: autobyteus-965, 959, 935, 94, 97), before the implementation handoff was opened in this round.
+Only the places where that base meets this ticket count.
+
+| Meeting Point | Groups |
+| --- | --- |
+| The tools a run gets: exposure is awaited in every runtime, and Team tools are given to members (965) | every `*-runtime`, `agent-tools`, `mcp-and-tool-lists`, `collaboration`, `teams`, `app-runtime`, `agent-definitions` |
+| Extension description, availability, manager and composition (94) | `extensions`, `computers`, `server-lifecycle` |
+| Application definition validator (965, 97) | `app-runtime`, `app-catalog` |
+| Server composition (959, 94) | `server-lifecycle`, `migrations`, `projects`, `remote-collaboration` |
+| Always | `others` |
+
+Not reached: `skills` and `work-journal` (the base changed neither owner), `conversation-view` (the computer card's
+files are unchanged; the one changed segment is the task-notification row).
+
+### Round 2 Plan, After Reading The Handoff And Reviews
+
+The recorded plans (`implementation-handoff.md` "Base merge (IR-002)", `release-deployment-report.md` "Rerun plan")
+cover the repository level on `bef6cb0365`. What no record covers: the merged server with a real engine, and the
+desktop app and released-app upgrade on the merged build. Both picks' groups ran at repository level (IMP-31 to IMP-36);
+nothing in them contradicts my pick.
+
+My earlier results, decided by what the merge reached:
+
+| Earlier Case | Decision | Reason |
+| --- | --- | --- |
+| EXT-01 | Reused as REU-11 | Delivery ran `npm test` (267) and the pack on a fresh clone of E `27a54b9` with the release job's Node |
+| DC-01 | Stands | Desktop Control 2.0.1 adds only `requires` to its manifest; its server part, the gateway and the native adapter are unchanged |
+| ENG-01 | Rerun | The merged extension manager and composition have not run a real engine |
+| ENG-02 | Stands | No computer source changed by either merge |
+| UPG-01, UPG-03, UPG-04 | Rerun | The merged manager reads the installed state the released app wrote, and the Extensions card changed |
+| UPG-02 | Stands | The released app and the Computer Engine's catalog entry are unchanged |
+| UPG-05 | Stands | The computer card and journal lines are unchanged |
+| APP-01, APP-02, APP-03 | Rerun | The agent editor and the Extensions page changed; tool exposure is now awaited |
+| LIVE-01, LIVE-02, DESK-01 | Rerun | Tool exposure is now awaited in every runtime; the application definition validator changed |
+| LIVE-03 | Stands | The gateway, declarations, refusal texts and computer code are unchanged |
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| REU-10 | UC-001 to UC-010 | No user sequence | Repository checks on `bef6cb0365` | Reused | IMP-29 to IMP-37 | Only ticket files changed since |
+| REU-11 | REQ-002; release proof | No user sequence | E package and tests on `27a54b9` | Reused | DR-001 | As above |
+| ENG-01 | UC-007, UC-008 | No user sequence | Real engine, merged server | Existing Test | `computer-engine-live` | - |
+| CLA-01 | UC-001, UC-002; AC-006 unchanged for a user's run | Passed | Real Claude program, merged built server, a ticked test extension, scripted model | Temporary Probe | The program is offered the extension's tool and skill, calls the tool, gets its answer | The Claude bootstrapper was resolved by hand; no live Claude turn is possible |
+| UPG-01 | UC-007; before-state | Passed | Released app `v1.5.20`, engine 1.0.0 | Journey | A kept computer with a shared folder, a file and a sign-in | Deleted after round 1 |
+| UPG-03 | UC-005, UC-008; AC-008 | Passed | Merged build, engine 1.0.0 | Journey | Card offers the update; `Show settings` list; no computer tool | - |
+| UPG-04 | UC-007; AC-007 | Passed | Same, after the update | Journey | Same computer, file and sign-in | - |
+| APP-01 | UC-001; AC-001 | UC-001, as written | Merged build | Journey | Tick in the editor, use, untick | - |
+| APP-02 | UC-010; AC-012 | UC-010, as written | Same | Journey | Agent Package Creator has the tools by its tick | - |
+| APP-03 | UC-008 | UC-008, as written | Same | Journey | Settings list and delete | - |
+| LIVE-01 | UC-001, UC-002; AC-003, AC-010 | UC-001, as written | Native, real model | Temporary Probe | A plain task on a computer | - |
+| LIVE-02 | Same | UC-001, as written | Codex, real model | Temporary Probe | The same task | - |
+| TEAM-01 | UC-001, UC-002 | Passed | A Team with a Team tool whose member ticks the engine | Journey | The member gets the five tools, the skill and the Team's tool, and uses a computer | Team tools (965) are a new way a member gets tools |
+| DESK-01 | UC-003; AC-005 | UC-003, as written | Computer Desk, merged build | Journey | A temporary computer; a named one refused | - |
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| CLA-01 | A user runs a Claude agent that has an extension ticked, and asks for something its tool does | Any Claude user of an extension | None | The model is scripted; the extension is a test one | Passed | |
+| TEAM-01 | A user sets a tool on a Team, one of whose agents ticks Computer Engine, and gives the Team a task | A user sharing tools across a Team (965) | None | None | Passed | |
+| UPG-01 | A user of the released app keeps a computer, saves a file and signs in there | As in round 1 | None | The login page is a local test page | Passed | |
+| UPG-03 | The app updates itself; the user has not updated the engine | Every user after the update | None | The update is done by starting the new build on the same data | Passed | |
+| UPG-04 | He updates the engine, then opens his computer | The same user | None | A test catalog lists the new package | Passed | |
+
+### Round 2 Scope Change (Solution Designer's Instruction, 2026-12-26, During The Run)
+
+The beta has become urgent: the autobyteus-97 fix in it is needed by the user. The instruction: finish the upgrade
+journey, close the round with no further cases unless a result gives a reason, reuse the round 1 results for anything
+the merges did not touch and say so. A defect still stops the release and is reported at once.
+
+When the instruction arrived, `ENG-01` and `CLA-01` had completed and `UPG-01` was running. The journey `UPG-01`,
+`UPG-03`, `UPG-04` is finished. `APP-01`, `APP-02`, `APP-03`, `LIVE-01`, `LIVE-02`, `TEAM-01` and `DESK-01` are not
+run on the merged state. The merges did reach some of what they exercise, so their round 1 results are not claimed for
+the merged state as a whole; the execution report says for each what did run there.
