@@ -1,0 +1,14 @@
+import { execFile } from "node:child_process";
+import type { NodeDesktop } from "../domain/extension-requirements.js";
+export const readGnomeShellVersion = (): Promise<string | null> => new Promise((resolve) => execFile("gnome-shell", ["--version"], { timeout: 5000 },
+  (error, stdout) => resolve(error ? null : /^GNOME Shell (\d+(?:\.\d+)*)/.exec(stdout)?.[1] ?? null)));
+export const nodeDesktopReader = (platform: string, env: NodeJS.ProcessEnv, gnomeShellVersion = readGnomeShellVersion) => {
+  let gnome: string | null = null;
+  return async (): Promise<NodeDesktop | null> => {
+    const names = platform.startsWith("linux-") ? (env.XDG_CURRENT_DESKTOP ?? "").split(":").filter(Boolean) : [];
+    if (!names.length) return null;
+    const session = env.XDG_SESSION_TYPE || null;
+    if (names.includes("GNOME")) gnome ??= await gnomeShellVersion();
+    return gnome ? { name: "GNOME", version: gnome, session } : { name: names[0], version: null, session };
+  };
+};
