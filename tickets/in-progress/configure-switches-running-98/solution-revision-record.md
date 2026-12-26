@@ -84,3 +84,14 @@
 - Intended behavior changed: `No`
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 5, on this difference
+
+## SR-008 (2026-12-26): two switches without a message between (DI-02)
+
+- Trigger: Implementation Engineer, DI-02, `evidence/IMP-02-pick-taken-back.md` (built server)
+- Prior result: SR-007, passed (ARCH-REV-005)
+- Decision: option A, accepted and named (DEC-014): on a live agent each switch counts, also one that is taken back. autobyteus-844's take-back without a trace stays for a stopped conversation and a team member
+- Requirements: UC-009 and the preserved behavior made precise, DEC-014 added
+- Design: tradeoff, walk, test and document guidance. No technical decision changed
+- Intended behavior changed: `No` against what the user approved here (stop, switch, start when he saves); it replaces a detail of autobyteus-844. The user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 6, on this difference

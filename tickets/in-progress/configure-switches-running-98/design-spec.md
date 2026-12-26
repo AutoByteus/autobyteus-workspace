@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007` (answers ARCH-REV-004; builds on autobyteus-97's design)
-- Approved requirements baseline: `requirements-doc.md`, SR-007; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-013 by the Solution Designer within that direction
+- Current solution revision ID: `SR-008` (answers DI-02 of the implementation; builds on autobyteus-97's design)
+- Approved requirements baseline: `requirements-doc.md`, SR-008; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-014 by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -447,6 +447,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - A Save and a pick answer when the new runtimes have started: some seconds, for many live conversations longer (four at once), so that Configure and the chat say truly what happened. Configure shows "Saving…" meanwhile. As long as the reason stands, each message to a conversation that could not switch tries it first and waits that long.
 - Each live agent at rest gets a new runtime process at the Save, not at its next message: its binding must stay live.
 - A turn end without a turn stretches a public event. It is the only one that makes the released chat read again and stay connected. A page that listens itself and takes every turn end for its own answer's can be confused; of the known applications only the sample does so, and it is corrected. FU-001 replaces it with an event of its own.
+- A live agent's switch leaves nothing pending, so autobyteus-844's re-edit of a pending pick no longer applies to it: two switches without a message give two rows, and a switch taken back between runtimes starts a new session with the hand-over (DEC-014, `evidence/IMP-02-pick-taken-back.md`). A stopped conversation and a team member keep the re-edit.
 - A stopped conversation's open chat shows the new model only with its next message or when it is opened again (FU-001).
 
 ## Risks
@@ -482,6 +483,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 | UC-013 damaged history; delegated run before its first answer; spoken, then switched, then nothing said | `Pass` | Restore as today; the work packet counts; the closed journal counts |
 | UC-013 the Model Router answered a request with its tool only, then a restart | `Fixed` | It read as empty and would have lost its session (AR-008): its request counts |
 | UC-009 pick, "Switch and continue", team member, refused | `Pass` | Continue follows in the queue as today |
+| UC-009 two picks, or a pick taken back, no message between | `Fixed` | The change from 844 was not named (DI-02): accepted, DEC-014 |
 | UC-009 pick, message at once | `Fixed` | The new connection could be closed (AR-005): nothing is closed |
 | UC-012 page with an unanswered input | `Pass` | Not told; its turn's end makes the page read |
 | UC-012 page that listens itself (the sample) | `Fixed` | It would wait for an answer that does not come: corrected |
@@ -494,6 +496,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - After a Save the open chat still shows a turn that the backend starts. A new runtime that does not start: Configure names it, the old one answers, a pick of it is not saved.
 - Unit tests of `standalone-agent-run-lifecycle-service.test.ts` that restore a run from an empty folder: give the fixture one `user` record; do not weaken the rule for them. New tests: `none` (own runtime, external runtime, another account) starts plainly, keeps `startedAt`, writes no marker; `indeterminate` is restored; a lost session with a conversation is renewed as before.
 - Inspector tests, beside those of the work packet: a runtime request with tool records and no text is `present`; other notices still `none`. `docs/modules/agent_memory.md` names what counts.
+- `application-agent-conversation-switch.e2e.test.ts` SW-04, SW-06, SW-07: expect DEC-014. Keep one case of a stopped conversation, or a member, whose pick is taken back without a trace. `application_orchestration.md` names both.
 - Docs of the rule: `docs/modules/run_history.md` (session renewal), `docs/modules/agent_runtimes.md` (its last sentence on accounts), `GLOSSARY.md`, *Session renewal*. `run_history.md` also says "an application run never has a pending switch": untrue, correct it.
 - The probe `probes/implementation-switch-at-save.mjs` stays as the ticket's proof of AC-016.
 - `application-orchestration-host-service.ts` has 493 lines: it only delegates.
