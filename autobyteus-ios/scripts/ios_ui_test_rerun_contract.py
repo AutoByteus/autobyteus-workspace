@@ -59,8 +59,7 @@ LOG_CASES = (
     ("a launch failure beside an assertion failure", failed(FIRST_SCREEN, NO_PROCESS) + failed(OFFER, ASSERTION), []),
     ("one test with both", failed(FIRST_SCREEN, NOT_TERMINATED, ASSERTION), []),
     ("an assertion failure", passed(FIRST_SCREEN) + failed(OFFER, ASSERTION), []),
-    ("an app that ended under the test",
-     failed(FIRST_SCREEN, f"Failed to get matching snapshot: Application '{BUNDLE}' is not running"), []),
+    ("an app that crashed", failed(FIRST_SCREEN, f"{BUNDLE} crashed in <external symbol>"), []),
     ("a test runner that crashed",
      ran(FIRST_SCREEN, None)
      + "Restarting after unexpected exit, crash, or test timeout in DemoUITests.testFirstScreen()\n"
