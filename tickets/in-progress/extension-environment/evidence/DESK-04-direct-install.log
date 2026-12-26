@@ -1,0 +1,58 @@
+# case: DESK-04
+# command: GraphQL asked from the packaged app's window over DevTools (the node needs the window's credential), in the Plasma (Wayland) session after Remove
+# commit: ad27ceeaf1 (AppImage of FRESH-01)
+# environment: QEMU/KVM Ubuntu 26.04 VM, Plasma 6.6.7 Wayland, managed install
+# date: 2026-12-26 11:31
+
+--- list
+file:///tmp/.mount_AutoByfhQIkX/resources/app.asar/dist/renderer/index.html#/cha
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "extensions": {
+    "userDesktop": {
+     "name": "KDE",
+     "version": null,
+     "session": "wayland"
+    },
+    "extensions": [
+     {
+      "id": "desktop-control",
+      "state": "notAvailableHere",
+      "notAvailableReason": "desktop",
+      "catalogVersion": "2.0.2",
+      "installedVersion": null
+     }
+    ]
+   }
+  }
+ }
+}
+--- installExtension
+file:///tmp/.mount_AutoByfhQIkX/resources/app.asar/dist/renderer/index.html#/cha
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "installExtension": null
+  },
+  "errors": [
+   {
+    "message": "Desktop Control works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 12
+     }
+    ],
+    "path": [
+     "installExtension"
+    ],
+    "extensions": {
+     "code": "EXTENSION_NOT_AVAILABLE"
+    }
+   }
+  ]
+ }
+}

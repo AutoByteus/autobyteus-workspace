@@ -178,6 +178,7 @@ Union, after reading the Test Impact Plan:
 | DESK-02 | UC-001, existing user | `Passed` | installed 2.0.0, catalog 2.0.1 | `Journey` | install 2.0.0, list 2.0.1, Update | every current user of Desktop Control |
 | DESK-03 | UC-006; AC-007 | `UC-*, as written` | log out, sign in to KDE, restart | `Journey` | card, Off, On, newer version, Remove | real session switch |
 | DESK-04 | UC-002; AC-002 | `UC-*, as written` | real KDE session | `Journey` | card after Remove, direct install | real session values |
+| API-11 | gates | `No user sequence` | test catalog | `Existing Test` | `node scripts/test-catalog/check.mjs` (`pnpm check:test-catalog`) | two existing test files were edited this round |
 
 - Test progress log needed: `Yes`
 

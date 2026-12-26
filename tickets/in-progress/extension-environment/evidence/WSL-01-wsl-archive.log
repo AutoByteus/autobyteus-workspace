@@ -1,0 +1,282 @@
+# case: WSL-01
+# command: bash scripts/release/build-wsl-archive.sh (the release job's Windows archive step; it ends by running docker/wsl/check-archive.sh on the rejoined archive)
+# commit: ad27ceeaf1 (git archive, without tickets/; product sources equal 576623eb15)
+# environment: disposable QEMU/KVM VM, Ubuntu 26.04, Docker 29.1.3, Node 22.23.2, x86_64; TMPDIR on the VM disk
+# date: 2026-12-26 (VM clock in the log)
+
+node v22.23.2, docker 29.1.3, x86_64
+2026-12-26 11:02:05
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.monorepo
+#1 transferring dockerfile: 12.00kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.0s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.1s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/node:22-bookworm
+#4 DONE 0.7s
+
+#5 [internal] load metadata for docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#5 DONE 0.7s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 282B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 DONE 0.0s
+
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 resolve docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 resolve docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63 0.0s done
+#8 DONE 0.1s
+
+#9 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#9 resolve docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247 0.0s done
+#9 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 1.11MB 0.7s done
+#7 DONE 0.8s
+
+#10 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#10 CACHED
+
+#11 [builder 11/31] COPY autobyteus-collaboration-stream-contracts/package.json autobyteus-collaboration-stream-contracts/tsconfig.build.json autobyteus-collaboration-stream-contracts/tsconfig.json ./autobyteus-collaboration-stream-contracts/
+#11 CACHED
+
+#12 [runtime 16/17] COPY autobyteus-server-ts/docker/exo-open-root-bridge.sh /usr/local/bin/exo-open
+#12 CACHED
+
+#13 [runtime  3/17] RUN echo "CLI install cache buster: 0"   && npm install -g   "@openai/codex@latest"   "@anthropic-ai/claude-code@latest"   && cli_scratch="$(mktemp -d)"   && mkdir -p "${cli_scratch}/home" "${cli_scratch}/agy-bin"   && curl -fsSL --compressed https://antigravity.google/cli/install.sh -o "${cli_scratch}/agy-install.sh"   && test "$(head -c 2 "${cli_scratch}/agy-install.sh")" = '#!'   && HOME="${cli_scratch}/home" bash "${cli_scratch}/agy-install.sh" --dir "${cli_scratch}/agy-bin"   && test -x "${cli_scratch}/agy-bin/agy"   && agy_version="$(HOME="${cli_scratch}/home" timeout 30s "${cli_scratch}/agy-bin/agy" --version)"   && printf '%s\n' "$agy_version" | grep -E '[0-9]+\.[0-9]+\.[0-9]+'   && install -m 0755 "${cli_scratch}/agy-bin/agy" /usr/local/bin/agy   && curl -fsSL https://x.ai/cli/unified/install.sh -o "${cli_scratch}/grok-install.sh"   && test "$(head -c 2 "${cli_scratch}/grok-install.sh")" = '#!'   && mkdir -p "${cli_scratch}/grok-home/tmp"   && HOME="${cli_scratch}/grok-home" GROK_HOME="${cli_scratch}/grok-home/.grok" TMPDIR="${cli_scratch}/grok-home/tmp"      bash "${cli_scratch}/grok-install.sh"   && install -m 0755 "$(readlink -f "${cli_scratch}/grok-home/.grok/bin/agent-host")" /usr/local/bin/grok   && rm -rf "$cli_scratch"   && grok_native="$(readlink -f "$(command -v grok)")"   && test "$grok_native" = /usr/local/bin/grok   && test -x "$grok_native"   && test "$(od -An -tx1 -N4 "$grok_native" | tr -d ' \n')" = '7f454c46'   && test "$(command -v agy)" = /usr/local/bin/agy   && probe_home="$(mktemp -d)"   && agy_version="$(HOME="$probe_home" timeout 30s agy --version)"   && grok_version="$(HOME="$probe_home" timeout 30s grok --version)"   && printf 'Installed agy: %s\n' "$agy_version"   && printf '%s\n' "$agy_version" | grep -E '[0-9]+\.[0-9]+\.[0-9]+'   && printf 'Installed grok: %s\n' "$grok_version"   && printf '%s\n' "$grok_version" | grep -E '[0-9]+\.[0-9]+\.[0-9]+'   && rm -rf "$probe_home"
+#13 CACHED
+
+#14 [builder 24/31] RUN pnpm -C autobyteus-agent-presentation-contracts build
+#14 CACHED
+
+#15 [builder 12/31] COPY autobyteus-team-stream-contracts/package.json autobyteus-team-stream-contracts/tsconfig.build.json autobyteus-team-stream-contracts/tsconfig.json ./autobyteus-team-stream-contracts/
+#15 CACHED
+
+#16 [builder 27/31] RUN pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+#16 CACHED
+
+#17 [runtime  2/17] RUN apt-get update   && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates   && rm -rf /var/lib/apt/lists/*
+#17 CACHED
+
+#18 [builder 30/31] COPY scripts/server-package ./scripts/server-package
+#18 CACHED
+
+#19 [runtime  5/17] WORKDIR /app
+#19 CACHED
+
+#20 [builder 23/31] COPY autobyteus-web ./autobyteus-web
+#20 CACHED
+
+#21 [runtime 11/17] COPY autobyteus-server-ts/docker/server-package-signing-key.pem /opt/autobyteus/starter/server-package-signing-key.pem
+#21 CACHED
+
+#22 [builder  2/31] WORKDIR /app
+#22 CACHED
+
+#23 [builder 13/31] COPY autobyteus-server-ts/package.json autobyteus-server-ts/tsconfig.json ./autobyteus-server-ts/
+#23 CACHED
+
+#24 [runtime  8/17] COPY --from=server-package / /opt/autobyteus/server-package
+#24 CACHED
+
+#25 [builder 14/31] COPY autobyteus-web/package.json ./autobyteus-web/
+#25 CACHED
+
+#26 [builder 22/31] COPY autobyteus-server-ts ./autobyteus-server-ts
+#26 CACHED
+
+#27 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-sdk-binary-packaging.mjs /out/server-package   && cp -r /app/autobyteus-web/dist-mobile/public /out/server-package/mobile-web   && node /app/scripts/server-package/describe-server-package.mjs package-json     --package-dir /out/server-package     --version "$(node -p "require('/app/autobyteus-web/package.json').version")"     --system-level-file /app/autobyteus-server-ts/docker/system-level.json   && node -p "require('/app/autobyteus-server-ts/docker/system-level.json').level" > /out/system-level
+#27 CACHED
+
+#28 [builder 25/31] RUN pnpm -C autobyteus-collaboration-stream-contracts build
+#28 CACHED
+
+#29 [builder 20/31] COPY autobyteus-collaboration-stream-contracts ./autobyteus-collaboration-stream-contracts
+#29 CACHED
+
+#30 [runtime 10/17] COPY autobyteus-server-ts/docker/starter/*.mjs /opt/autobyteus/starter/
+#30 CACHED
+
+#31 [builder 10/31] COPY autobyteus-agent-presentation-contracts/package.json autobyteus-agent-presentation-contracts/tsconfig.build.json autobyteus-agent-presentation-contracts/tsconfig.json ./autobyteus-agent-presentation-contracts/
+#31 CACHED
+
+#32 [runtime 15/17] COPY autobyteus-server-ts/docker/xdg-open-root-bridge.sh /usr/local/bin/xdg-open
+#32 CACHED
+
+#33 [builder  4/31] COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+#33 CACHED
+
+#34 [runtime  4/17] RUN set -eu   && case "$(dpkg --print-architecture)" in        amd64) node_platform=linux-x64; node_sha256=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;;        arm64) node_platform=linux-arm64; node_sha256=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;;        *) echo "No private Node for $(dpkg --print-architecture)" >&2; exit 1 ;;      esac   && runtimes=/opt/autobyteus/agent-runtimes   && node_dir="${runtimes}/node"   && scratch="$(mktemp -d)"   && mkdir -p "$node_dir" "${runtimes}/dsh" "${scratch}/npm-cache" "${scratch}/home"   && curl -fsSL "https://nodejs.org/dist/v24.24.0/node-v24.24.0-${node_platform}.tar.gz" -o "${scratch}/node.tar.gz"   && echo "${node_sha256}  ${scratch}/node.tar.gz" | sha256sum -c -   && tar -xzf "${scratch}/node.tar.gz" -C "$node_dir" --strip-components=1 --no-same-owner   && test "$("${node_dir}/bin/node" --version)" = "v24.24.0"   && PATH="${node_dir}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" npm_config_cache="${scratch}/npm-cache" npm_config_update_notifier=false      "${node_dir}/bin/node" "${node_dir}/lib/node_modules/npm/bin/npm-cli.js" install --prefix "${runtimes}/dsh"      --no-fund --no-audit --loglevel=error "@deepseek-ai/dsh@latest"   && test -f "${runtimes}/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js"   && printf '#!/bin/sh\nexec %s %s "$@"\n' "${node_dir}/bin/node" "${runtimes}/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js" > /usr/local/bin/dsh   && chmod 0755 /usr/local/bin/dsh   && printf '%s\n'      '# AutoByteus: the agent runtimes this node installs and updates (autobyteus-344) come first.'      'PATH="/home/autobyteus/data/agent-runtimes/bin:$PATH"'      'export PATH' > /etc/profile.d/autobyteus-agent-runtimes.sh   && test "$(command -v dsh)" = /usr/local/bin/dsh   && dsh_version="$(HOME="${scratch}/home" timeout 30s dsh --version)"   && printf 'Installed dsh: %s\n' "$dsh_version"   && printf '%s\n' "$dsh_version" | grep -E '[0-9]+\.[0-9]+\.[0-9]+'   && rm -rf "$scratch"
+#34 CACHED
+
+#35 [builder  6/31] COPY autobyteus-ts/scripts ./autobyteus-ts/scripts
+#35 CACHED
+
+#36 [runtime  9/17] COPY --from=builder /out/system-level /opt/autobyteus/system-level
+#36 CACHED
+
+#37 [builder 17/31] COPY autobyteus-application-sdk-contracts ./autobyteus-application-sdk-contracts
+#37 CACHED
+
+#38 [runtime  7/17] RUN mkdir -p /home/autobyteus/workspace /home/autobyteus/data /home/autobyteus/server-packages /root
+#38 CACHED
+
+#39 [builder 15/31] RUN pnpm install --frozen-lockfile
+#39 CACHED
+
+#40 [builder 18/31] COPY autobyteus-application-backend-sdk ./autobyteus-application-backend-sdk
+#40 CACHED
+
+#41 [builder  3/31] RUN corepack enable
+#41 CACHED
+
+#42 [builder  5/31] COPY autobyteus-ts/package.json autobyteus-ts/tsconfig.build.json autobyteus-ts/tsconfig.json ./autobyteus-ts/
+#42 CACHED
+
+#43 [builder 26/31] RUN pnpm -C autobyteus-team-stream-contracts build
+#43 CACHED
+
+#44 [builder  7/31] COPY autobyteus-application-sdk-contracts/package.json autobyteus-application-sdk-contracts/tsconfig.build.json autobyteus-application-sdk-contracts/tsconfig.json ./autobyteus-application-sdk-contracts/
+#44 CACHED
+
+#45 [runtime  6/17] COPY LICENSE LICENSING.md NOTICE /app/
+#45 CACHED
+
+#46 [builder 21/31] COPY autobyteus-team-stream-contracts ./autobyteus-team-stream-contracts
+#46 CACHED
+
+#47 [runtime 14/17] COPY autobyteus-server-ts/docker/open-vnc-browser-url.sh /usr/local/bin/open-vnc-browser-url.sh
+#47 CACHED
+
+#48 [builder  9/31] COPY autobyteus-application-frontend-sdk/package.json ./autobyteus-application-frontend-sdk/
+#48 CACHED
+
+#49 [runtime 12/17] COPY autobyteus-server-ts/docker/supervisor-autobyteus-server.conf /etc/supervisor/conf.d/supervisor-autobyteus-server.conf
+#49 CACHED
+
+#50 [builder  8/31] COPY autobyteus-application-backend-sdk/package.json autobyteus-application-backend-sdk/tsconfig.build.json autobyteus-application-backend-sdk/tsconfig.json ./autobyteus-application-backend-sdk/
+#50 CACHED
+
+#51 [builder 19/31] COPY autobyteus-agent-presentation-contracts ./autobyteus-agent-presentation-contracts
+#51 CACHED
+
+#52 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#52 CACHED
+
+#53 [builder 16/31] COPY autobyteus-ts ./autobyteus-ts
+#53 CACHED
+
+#54 [runtime 13/17] COPY autobyteus-server-ts/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+#54 CACHED
+
+#55 [server-package 1/1] COPY --from=builder /out/server-package /
+#55 CACHED
+
+#56 [runtime 17/17] RUN chmod +x   /usr/local/bin/entrypoint.sh   /usr/local/bin/open-vnc-browser-url.sh   /usr/local/bin/xdg-open   /usr/local/bin/exo-open
+#56 CACHED
+
+#57 exporting to image
+#57 exporting layers done
+#57 exporting manifest sha256:d7ad516494677325dc5d841e02817e869f6a9c546b48d5f6e3d48af86cd01a7b done
+#57 exporting config sha256:2bfe3f6a09ed29ec0997f3e397571ec907d58c59331927b333e0168cdf0a6384 done
+#57 exporting attestation manifest sha256:d95ffddfdc63eb28032d4015c32e8ddf400d8f153214862c79189c126fd81f0f
+#57 exporting attestation manifest sha256:d95ffddfdc63eb28032d4015c32e8ddf400d8f153214862c79189c126fd81f0f 0.1s done
+#57 exporting manifest list sha256:b311d7629d22082046671de79abbc4a8da4eecef502cc2824cfde9cc429f2334 0.0s done
+#57 naming to docker.io/library/abt-server:1.5.21-beta.14 done
+#57 unpacking to docker.io/library/abt-server:1.5.21-beta.14 0.0s done
+#57 DONE 0.2s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.wsl
+#1 transferring dockerfile: 865B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${RELEASE_IMAGE} results in empty or invalid base image name (line 2)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/abt-server:1.5.21-beta.14
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 288B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/3] FROM docker.io/library/abt-server:1.5.21-beta.14@sha256:b311d7629d22082046671de79abbc4a8da4eecef502cc2824cfde9cc429f2334
+#5 resolve docker.io/library/abt-server:1.5.21-beta.14@sha256:b311d7629d22082046671de79abbc4a8da4eecef502cc2824cfde9cc429f2334
+#5 resolve docker.io/library/abt-server:1.5.21-beta.14@sha256:b311d7629d22082046671de79abbc4a8da4eecef502cc2824cfde9cc429f2334 0.0s done
+#5 DONE 0.1s
+
+#6 [stage-0 2/3] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends     qemu-system-x86 qemu-utils ovmf seabios util-linux iproute2 procps     && rm -rf /var/lib/apt/lists/*     && test "$(id -u vncuser)" = 1000 && test "$(id -g vncuser)" = 1000     && rm -f /etc/sudoers.d/vncuser && gpasswd -d vncuser sudo     && (getent group kvm || groupadd --system kvm)     && usermod -aG kvm vncuser && chown -R vncuser:vncuser /home/autobyteus
+#6 CACHED
+
+#7 [stage-0 3/3] RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers 0.0s done
+#8 exporting manifest sha256:e8127f4cf13209b5b1893465ee29f4c78c83b13504ce3c1239423b47df3aea3c done
+#8 exporting config sha256:9fa3be6a92f5791194eaba77399750e95f357348e6712df181e4aab9d1d8d74f done
+#8 exporting attestation manifest sha256:c4f0a3c57612d07e44eacf4016256ef6b0f40857e3e124d3720a98cf17e6722b 0.1s done
+#8 exporting manifest list sha256:ea5d2effea3c72fc5e6a1f95eb6b43a94c74649ffa20ad0a5f5ae5b0e7276a6c
+#8 exporting manifest list sha256:ea5d2effea3c72fc5e6a1f95eb6b43a94c74649ffa20ad0a5f5ae5b0e7276a6c 0.0s done
+#8 naming to docker.io/library/abt-wsl:1.5.21-beta.14 done
+#8 unpacking to docker.io/library/abt-wsl:1.5.21-beta.14 0.0s done
+#8 DONE 0.2s
+
+ 1 warning found (use docker --debug to expand):
+ - InvalidDefaultArgInFrom: Default value for ARG ${RELEASE_IMAGE} results in empty or invalid base image name (line 2)
+WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+[478:514:1226/110753.823305:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:514:1226/110753.991287:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:514:1226/110753.991329:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:514:1226/110753.991349:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:514:1226/110754.154379:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:514:1226/110754.154605:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[478:478:1226/110754.155900:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+Chromium opened the sign-in page; fixture listener closed.
+LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=44,fd=43))
+LISTEN 0      511    127.0.0.1:37577 0.0.0.0:* users:(("node",pid=44,fd=39))
+LISTEN 0      511    127.0.0.1:40713 0.0.0.0:* users:(("node",pid=44,fd=42))
+
+127.0.0.1:29700 node pid=44 (server)
+127.0.0.1:37577 node pid=44 (server)
+127.0.0.1:40713 node pid=44 (server)
+{
+  version: '1.5.21-beta.14',
+  format: 'tar.gz',
+  bytes: 2808880273,
+  sha256: 'ecb48b95c4ba8bd81c5ec60dcf5a12a9d32938ac8a0f3d0143c03a4212e86ba7',
+  unpackedBytes: 7058243584,
+  parts: [
+    {
+      file: 'autobyteus-wsl-1.5.21-beta.14-x64.tar.gz.001',
+      bytes: 1900000000,
+      sha256: 'eb183862076d4ad3e1ade221cb3772a1e3b2943291a7c4b3a57677068ff68f01'
+    },
+    {
+      file: 'autobyteus-wsl-1.5.21-beta.14-x64.tar.gz.002',
+      bytes: 908880273,
+      sha256: '2a2b854981af4b8a512f6a84f0464bb1d19d735e04354e28849ab05fcc6475d9'
+    }
+  ]
+}
+SCRIPT EXIT 0
+path=/home/tester/tmp/tmp.VhbNVOYPmH
+total 2743064
+-rw-rw-r-- 1 tester tester        576 Dec 26 11:08 autobyteus-wsl-1.5.21-beta.14-x64.json
+-rw-rw-r-- 1 tester tester 1900000000 Dec 26 11:03 autobyteus-wsl-1.5.21-beta.14-x64.tar.gz.001
+-rw-rw-r-- 1 tester tester  908880273 Dec 26 11:04 autobyteus-wsl-1.5.21-beta.14-x64.tar.gz.002
+2026-12-26 11:08:14

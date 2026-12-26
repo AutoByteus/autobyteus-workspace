@@ -1,0 +1,38 @@
+# case: WSL-01 (control: the new assertion really executes in the archive)
+# command: a copy of docker/wsl with the one desktop expectation changed to a wrong value; bash <copy>/check-archive.sh <parts rejoined> 1.5.21-beta.14
+# commit: ad27ceeaf1; same VM and same archive as WSL-01-wsl-archive.log
+# environment: disposable QEMU/KVM VM, Ubuntu 26.04, Docker 29.1.3
+# date: 2026-12-26 (VM clock at the end)
+
+--- the only change to the gate
+56c56
+< assert.equal(unavailableReason(needsGnome, host), 'desktop')
+---
+> assert.equal(unavailableReason(needsGnome, host), 'container')
+ecb48b95c4ba8bd81c5ec60dcf5a12a9d32938ac8a0f3d0143c03a4212e86ba7  /home/tester/tmp/tmp.FLxCSF8YDn/archive.tar.gz
+WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'desktop'
+- 'container'
+
+    at file:///opt/autobyteus/server-package/[eval1]:18:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'desktop',
+  expected: 'container',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+CONTROL EXIT 1
+abt-wsl:1.5.21-beta.14 ea5d2effea3c
+abt-server:1.5.21-beta.14 b311d7629d22
+2026-12-26 11:11:41
