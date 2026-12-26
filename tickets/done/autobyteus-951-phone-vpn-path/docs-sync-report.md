@@ -52,3 +52,12 @@
 - Result: `Pass`
 - Next delivery action: program release, checksum pins, AutoByteus beta, package and catalog
 - Notes: `RELEASE.md` changed after the last validation; a document only.
+
+## Second Round (`DR-002`, the release fix)
+
+- autobyteus-extensions `TESTING.md`: `Updated`. API/E2E added "download first, then fake `setTimeout`" and to test with
+  the release job's Node version (reviewed, CRR-006). The review noted that the job takes the Node 22 the runner holds,
+  not the newest; delivery corrected that sentence (`6fe6c33`).
+- autobyteus-extensions `RELEASE.md` and `README.md`: `No change`; the package and catalog steps and the VPN's order
+  matched this release.
+- `release-notes.md`: the version is 1.1.1.
