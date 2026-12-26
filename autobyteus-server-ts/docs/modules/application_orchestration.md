@@ -156,6 +156,17 @@ ATTACHED, the terminal transition service writes TERMINATED.
   committed and starts on it with its next message; a team member is switched through the Team's own gate. An agent
   that works keeps its waiting switch. A switch that fails leaves the conversation on the launch it had, keeps the
   waiting switch, and is named with its reason.
+- **A waiting switch is applied** by the same operation, at whichever of these comes first:
+  - an agent of the run comes to rest (`AGENT_AT_REST`, see [Run failure and recovery](#run-failure-and-recovery)). The
+    observer service tells the continuation service (`onAgentAtRest`) after what the run reported before it, a failure
+    included, is stored. When a switch still finds an agent working although the binding does no work, it is tried once
+    more after 1 s;
+  - the conversation's next input: `sendRunInput` applies it in its own turn of the queue, then posts. The input is
+    taken either way, on the old model when the switch did not work;
+  - a reopen or a Continue: applied first, so a conversation whose old runtime is gone can still be opened;
+  - the start of AutoByteus, and a reload of the application: once its bindings are observed again, without waiting.
+
+  At shutdown the continuation service stops following the observer before anything is quiesced.
 - **The answer** of `PUT` and `DELETE` is the configuration view plus `conversationSwitches`
   (`ApplicationConversationSwitches` of `@autobyteus/agent-presentation-contracts`): conversations `switched`,
   `waiting`, and `notSwitched` counted by reason.
@@ -417,6 +428,9 @@ share, for a single agent (`agent-run-lifecycle-observer.ts`) and for a root tea
   A `diagnostic` `ERROR` is one the runtime mends and is no failure.
 - A single agent's failure is its `error` status, after it worked or after it left an earlier `error` status with a
   reported error.
+- `AGENT_AT_REST` (autobyteus-98) tells that one agent of the run, a member of a team for itself, stopped working: its
+  status is not `running` and no background task of it runs. Once on that change, after a `FAILED` of the same status.
+  It changes nothing of the binding; it is when a waiting switch is applied.
 
 ### Lifecycle dispatch
 

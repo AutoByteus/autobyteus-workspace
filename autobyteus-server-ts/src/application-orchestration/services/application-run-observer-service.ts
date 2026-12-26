@@ -61,6 +61,7 @@ const createDeferredPromise = (): DeferredPromise => {
 export class ApplicationRunObserverService {
   private readonly registrations = new Map<string, ObserverRegistration>();
   private readonly workingListeners = new Set<(applicationId: string) => void>();
+  private agentAtRestListener: ((applicationId: string, bindingId: string) => void) | null = null;
 
   constructor(
     private readonly dependencies: {
@@ -110,6 +111,15 @@ export class ApplicationRunObserverService {
   onWorkingChanged(listener: (applicationId: string) => void): () => void {
     this.workingListeners.add(listener);
     return () => { this.workingListeners.delete(listener); };
+  }
+
+  /**
+   * Told when an agent of a binding's run came to rest (autobyteus-98), after what its run reported before it, a failure
+   * included, is stored. It has one listener, which is not waited for: what it does may observe the run again.
+   */
+  onAgentAtRest(listener: (applicationId: string, bindingId: string) => void): () => void {
+    this.agentAtRestListener = listener;
+    return () => { if (this.agentAtRestListener === listener) this.agentAtRestListener = null; };
   }
 
   /**
@@ -209,6 +219,10 @@ export class ApplicationRunObserverService {
     }
     if (isWorkingPhase(event.phase)) {
       this.handleWorkingPhase(registration, event.phase);
+      return;
+    }
+    if (event.phase === "AGENT_AT_REST") {
+      this.agentAtRestListener?.(registration.applicationId, bindingId);
       return;
     }
 

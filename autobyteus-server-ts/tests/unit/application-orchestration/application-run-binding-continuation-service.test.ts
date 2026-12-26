@@ -29,7 +29,14 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   let stored = initial;
   const order: string[] = [];
   const bindingStore = { getBinding: vi.fn(async () => (stored ? structuredClone(stored) : null)) };
+  /** The listener the service gave the observer, while it follows it. */
+  let atRest: ((applicationId: string, bindingId: string) => void) | null = null;
   const runObserverService = {
+    onAgentAtRest: vi.fn((listener: (applicationId: string, bindingId: string) => void) => {
+      atRest = listener;
+      return () => { atRest = null; };
+    }),
+    isWorking: vi.fn((_bindingId: string) => false),
     attachBinding: vi.fn(async (_binding: unknown, options?: { awaitInitialAttached?: boolean }) => {
       order.push(options?.awaitInitialAttached ? "attach-await" : "attach");
       if (stored) stored = { ...stored, status: "ATTACHED" };
@@ -74,6 +81,7 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   const switchStore = {
     listForBinding: vi.fn(async (_applicationId: string, bindingId: string) => rows.filter((row) => row.bindingId === bindingId)),
     remove: vi.fn(async (_applicationId: string, _row: Partial<ConversationSwitch>) => { order.push("remove-waiting"); }),
+    listBindingIds: vi.fn(async (_applicationId: string) => [...new Set(rows.map((row) => row.bindingId))]),
   };
   const queue = new ApplicationBindingOperationQueue();
   const service = new ApplicationRunBindingContinuationService({
@@ -86,6 +94,8 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   return {
     service, queue, order, prepared, agentExecution, teamExecution, runObserverService, terminalTransitionService,
     agentActivity, conversationRuns, switchStore, told, setStored: (value: typeof stored) => { stored = value; },
+    /** An agent of the binding's run came to rest, as the observer tells it. */
+    comeToRest: (bindingId = stored?.bindingId ?? "b1") => atRest?.("app", bindingId),
   };
 };
 
@@ -423,6 +433,102 @@ describe("ApplicationRunBindingContinuationService waiting switches (autobyteus-
     release();
     await Promise.all([send, applying]);
     expect(order).toEqual(["send", "check", "switch-quiet", "remove-waiting", "tell-pages"]);
+  });
+});
+
+describe("ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005)", () => {
+  const settled = () => vi.advanceTimersByTimeAsync(0);
+
+  it("applies it when an agent of the run comes to rest", async () => {
+    const { comeToRest, order } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    comeToRest();
+    await vi.waitFor(() => expect(order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages"]));
+  });
+
+  it("tries once more after 1 s when an agent still counts as working though the binding does not", async () => {
+    vi.useFakeTimers();
+    const { comeToRest, order, agentExecution } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "not_quiet" });
+    comeToRest();
+    await settled();
+    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(agentExecution.switchQuietRunInPlace, "once more, not again and again").toHaveBeenCalledTimes(2);
+    expect(order).not.toContain("remove-waiting");
+    vi.useRealTimers();
+  });
+
+  it("does not try again while the binding works: its next rest does", async () => {
+    vi.useFakeTimers();
+    const { comeToRest, agentExecution, runObserverService } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "not_quiet" });
+    runObserverService.isWorking.mockReturnValue(true);
+    comeToRest();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("starts nothing on its own after dispose: it stops following the observer and drops the retry", async () => {
+    vi.useFakeTimers();
+    const { service, comeToRest, agentExecution } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "not_quiet" });
+    comeToRest();
+    await settled();
+
+    service.dispose();
+    await vi.advanceTimersByTimeAsync(5_000);
+    comeToRest();
+    await settled();
+
+    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("applies it before an input, inside the input's own turn of the queue, and lets the input go on when it fails", async () => {
+    const applied = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    await applied.queue.run("app", "b1", async () => {
+      await applied.service.beforeInput("app", "b1");
+      applied.order.push("post");
+    });
+    expect(applied.order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages", "post"]);
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const failing = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    failing.agentExecution.switchQuietRunInPlace.mockRejectedValueOnce(new Error("it did not start"));
+    await expect(failing.queue.run("app", "b1", () => failing.service.beforeInput("app", "b1"))).resolves.toBeUndefined();
+    warn.mockRestore();
+  });
+
+  it("applies it before a reopen: an ended run's switch is committed, then the run is restored", async () => {
+    const { service, order } = setup(agentBinding("TERMINATED"), [waiting("b1")]);
+    await expect(service.reopen("app", "b1")).resolves.toMatchObject({ status: "ATTACHED" });
+    expect(order).toEqual(["switch", "remove-waiting", "tell-pages", "restore", "attach-await"]);
+  });
+
+  it("applies it before a Continue, which then goes on with the binding as the switch left it", async () => {
+    const ended = setup(agentBinding("TERMINATED"), [waiting("b1")]);
+    await ended.service.continueTurn("app", "b1", { memberRunId: null, turnId: "turn-1" });
+    expect(ended.order).toEqual(["switch", "remove-waiting", "tell-pages", "restore", "attach-await", "continue"]);
+
+    const failed = setup(agentBinding("FAILED"), [waiting("b1")]);
+    await failed.service.continueTurn("app", "b1", { memberRunId: null, turnId: "turn-1" });
+    expect(failed.order).toEqual(["check", "switch-quiet", "remove-waiting", "attach-await", "tell-pages", "continue"]);
+  });
+
+  it("applies every binding's at the start, and never rejects", async () => {
+    const { service, order, switchStore } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    await service.applyAllWaitingSwitches("app");
+    expect(switchStore.listBindingIds).toHaveBeenCalledWith("app");
+    expect(order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages"]);
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    switchStore.listBindingIds.mockRejectedValueOnce(new Error("database is locked"));
+    await expect(service.applyAllWaitingSwitches("app")).resolves.toBeUndefined();
+    warn.mockRestore();
   });
 });
 

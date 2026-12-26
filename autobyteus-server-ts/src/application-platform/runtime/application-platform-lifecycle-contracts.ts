@@ -11,6 +11,7 @@ import type { ApplicationBackendWebSocketSessionService } from "../../applicatio
 import type { ApplicationBackendNotificationHub } from "../../application-backend-api-gateway/notifications/application-backend-notification-hub.js";
 import type { ApplicationRunObserverService } from "../../application-orchestration/services/application-run-observer-service.js";
 import type { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
+import type { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
 import type { ApplicationPublishedArtifactDeliveryService } from "../../application-orchestration/services/application-published-artifact-delivery-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
@@ -62,6 +63,8 @@ export type ApplicationPlatformLifecycleDependencies = {
   backendWebSocketSessionService: ApplicationBackendWebSocketSessionService;
   notificationHub: ApplicationBackendNotificationHub;
   runObserverService: ApplicationRunObserverService;
+  /** Starts switches on its own, when an agent comes to rest (autobyteus-98): it stops doing so first of all. */
+  bindingContinuation: Pick<ApplicationRunBindingContinuationService, "dispose">;
   artifactDeliveryService: ApplicationPublishedArtifactDeliveryService;
   engineLauncher: ApplicationEngineLauncher;
   executionLifecycle: ApplicationExecutionLifecycle;

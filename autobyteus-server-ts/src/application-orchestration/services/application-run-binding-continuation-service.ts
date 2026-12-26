@@ -34,6 +34,9 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
 export const IDLE_SHUTDOWN_REASON = "idle_shutdown";
 
+/** How long after an agent came to rest its switch is tried once more: a dispatch that has not returned yet. */
+const AT_REST_RETRY_MS = 1_000;
+
 const targetNotAvailable = (detail: string): ApplicationAgentTargetError =>
   new ApplicationAgentTargetError("TARGET_NOT_AVAILABLE", `The application agent target is not available: ${detail}`);
 
@@ -93,11 +96,17 @@ const continueResult = (result: ContinueOutcome): ApplicationAgentContinueResult
 /**
  * The continuation of an app's binding (autobyteus-789 DS-F2): reopen and idle shutdown, the switch of its runtime and
  * model and the Continue of its failed turn (autobyteus-844), and the switches that a saved launch leaves waiting for its
- * conversations (autobyteus-98), each in the binding's operation queue. It writes no status itself: the observer writes
- * ATTACHED (its initial ATTACHED handling), the terminal transition service writes TERMINATED. When to reopen or shut down
- * is the app's; whether a run is quiet is its owner's.
+ * conversations (autobyteus-98), each in the binding's operation queue. A waiting switch is applied when an agent comes to
+ * rest, before the conversation's next input, before a reopen or a Continue, and when the application's bindings are
+ * resumed. It writes no status itself: the observer writes ATTACHED (its initial ATTACHED handling), the terminal
+ * transition service writes TERMINATED. When to reopen or shut down is the app's; whether a run is quiet is its owner's.
  */
 export class ApplicationRunBindingContinuationService {
+  private conversationSwitched: ConversationSwitchedListener | null = null;
+  private readonly atRestRetries = new Map<string, NodeJS.Timeout>();
+  private readonly stopFollowingRest: () => void;
+  private disposed = false;
+
   constructor(private readonly dependencies: Readonly<{
     queue: ApplicationBindingOperationQueue;
     bindingStore: ApplicationRunBindingStore;
@@ -107,12 +116,21 @@ export class ApplicationRunBindingContinuationService {
     teamExecution: ApplicationTeamExecution;
     conversationRuns: ApplicationExecutionConversationRuns;
     /** Read and removed here only; written with the Save that asks for them. */
-    switchStore: Pick<ApplicationConversationSwitchStore, "listForBinding" | "remove">;
+    switchStore: Pick<ApplicationConversationSwitchStore, "listForBinding" | "listBindingIds" | "remove">;
     /** Told when a reopened binding is back in the app's Agent activity. */
     agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
-  }>) {}
+  }>) {
+    this.stopFollowingRest = dependencies.runObserverService.onAgentAtRest(
+      (applicationId, bindingId) => { void this.applyAtRest(applicationId, bindingId, { retry: true }); });
+  }
 
-  private conversationSwitched: ConversationSwitchedListener | null = null;
+  /** No switch is started on its own from here on: the platform stops, and stopping brings runs to rest. */
+  dispose(): void {
+    this.disposed = true;
+    this.stopFollowingRest();
+    for (const retry of this.atRestRetries.values()) clearTimeout(retry);
+    this.atRestRetries.clear();
+  }
 
   /** Told after a conversation switched, a failed binding attached again by then. It has one listener. */
   onConversationSwitched(listener: ConversationSwitchedListener): () => void {
@@ -125,6 +143,24 @@ export class ApplicationRunBindingContinuationService {
     return this.dependencies.queue.run(applicationId, bindingId, () => this.applyWaiting(applicationId, bindingId));
   }
 
+  /** `applyWaitingSwitches` before an input, for a caller already in the binding's queue. It never rejects: a conversation
+   * that could not switch takes the input on the model it has. */
+  async beforeInput(applicationId: string, bindingId: string): Promise<void> {
+    await this.applyWaiting(applicationId, bindingId);
+  }
+
+  /** At the start: every binding of the application that has a waiting switch, one after the other. It never rejects. */
+  async applyAllWaitingSwitches(applicationId: string): Promise<void> {
+    try {
+      for (const bindingId of await this.dependencies.switchStore.listBindingIds(applicationId)) {
+        if (this.disposed) return;
+        await this.applyWaitingSwitches(applicationId, bindingId);
+      }
+    } catch (error) {
+      logger.warn(`The waiting switches of application '${applicationId}' could not be applied: ${applicationFailureText(error)}`);
+    }
+  }
+
   /**
    * Reopen: a TERMINATED binding's run is restored through its owner's restore that reports its reason, then observed
    * again; resolves when the binding is persisted ATTACHED (no RUN_STARTED: the app asked). ATTACHED, TERMINATING and
@@ -134,7 +170,7 @@ export class ApplicationRunBindingContinuationService {
    */
   reopen(applicationId: string, bindingId: string): Promise<ApplicationAgentBindingRecord> {
     return this.dependencies.queue.run(applicationId, bindingId, async () =>
-      this.reopenEnded(applicationId, await this.requireBinding(applicationId, bindingId)));
+      this.reopenEnded(applicationId, await this.requireSwitchedBinding(applicationId, bindingId)));
   }
 
   /**
@@ -164,7 +200,7 @@ export class ApplicationRunBindingContinuationService {
     input: ConversationMember & Readonly<{ turnId: string }>,
   ): Promise<ApplicationAgentContinueResult> {
     return this.dependencies.queue.run<ApplicationAgentContinueResult>(applicationId, bindingId, async () => {
-      const stored = await this.requireBinding(applicationId, bindingId);
+      const stored = await this.requireSwitchedBinding(applicationId, bindingId);
       if (stored.status === "TERMINATING") return { outcome: "NOT_ACCEPTED", reason: "its run is ending" };
       const binding = await this.reopenEnded(applicationId, stored);
       return continueResult(binding.runtime.subject === "AGENT_RUN"
@@ -194,6 +230,32 @@ export class ApplicationRunBindingContinuationService {
     const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
     if (!binding || binding.status === "ORPHANED") throw targetNotAvailable("its run is gone.");
     return binding;
+  }
+
+  /**
+   * The binding, read after its waiting switches were tried: a conversation whose old runtime is gone can then still be
+   * reopened or continued, on the new one. For a caller already in the binding's queue.
+   */
+  private async requireSwitchedBinding(applicationId: string, bindingId: string): Promise<ApplicationAgentBindingRecord> {
+    await this.applyWaiting(applicationId, bindingId);
+    return this.requireBinding(applicationId, bindingId);
+  }
+
+  /**
+   * An agent of the binding came to rest. A switch that still finds one working, though the binding does no work, is tried
+   * once more after a short wait; a later rest tries it again anyway.
+   */
+  private async applyAtRest(applicationId: string, bindingId: string, { retry }: Readonly<{ retry: boolean }>): Promise<void> {
+    const outcomes = await this.applyWaitingSwitches(applicationId, bindingId);
+    if (!retry || this.disposed || !outcomes.some((outcome) => outcome.kind === "waiting")
+      || this.dependencies.runObserverService.isWorking(bindingId)) return;
+    clearTimeout(this.atRestRetries.get(bindingId));
+    const timer = setTimeout(() => {
+      this.atRestRetries.delete(bindingId);
+      void this.applyAtRest(applicationId, bindingId, { retry: false });
+    }, AT_REST_RETRY_MS);
+    timer.unref?.();
+    this.atRestRetries.set(bindingId, timer);
   }
 
   /** `reopen`, for a caller already in the binding's queue. */

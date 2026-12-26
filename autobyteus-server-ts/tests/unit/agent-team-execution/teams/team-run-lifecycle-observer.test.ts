@@ -41,7 +41,7 @@ describe("a team run's lifecycle report: which member events are a failure", () 
     await turnError(member, "t1", "diagnostic", "Reconnecting... 2/5");
     await member.emit(Type.TURN_COMPLETED, { turn_id: "t1", reason: "completed" });
 
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "AGENT_AT_REST"]);
   });
 
   it("tells a terminal error once for its turn, and nothing for the error status after it", async () => {
@@ -50,7 +50,7 @@ describe("a team run's lifecycle report: which member events are a failure", () 
     await turnError(member, "t1", "terminal", "stream closed");
     await turnError(member, "t1", "terminal", "stream closed again");
 
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(stream closed)"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(stream closed)", "AGENT_AT_REST"]);
   });
 
   it("tells a native turn's failure when the turn has ended, with its text", async () => {
@@ -60,7 +60,7 @@ describe("a team run's lifecycle report: which member events are a failure", () 
 
     await member.emit(Type.TURN_COMPLETED, { turn_id: "n1", reason: "completed" });
 
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(503 of n1)"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(503 of n1)", "AGENT_AT_REST"]);
   });
 
   it.each([
@@ -126,7 +126,7 @@ describe("a team run's lifecycle report: which member events are a failure", () 
     await turnError(other, "turn-1", "terminal", "second member");
 
     expect(failuresIn(phases)).toEqual(["FAILED(first member)", "FAILED(second member)"]);
-    expect(phases.at(-2)).toBe("WAITING");
+    expect(phases.filter((phase) => phase === "WORKING" || phase === "WAITING").at(-1)).toBe("WAITING");
   });
 
   it("ends with the root's run", async () => {
@@ -166,7 +166,7 @@ describe("a team run's lifecycle report: errors that name no effect", () => {
     close(new Error("exit 137"));
 
     await vi.waitFor(() => expect(phases).toEqual(
-      ["ATTACHED", "WORKING", "WAITING", "FAILED(Antigravity runtime stopped unexpectedly.)"],
+      ["ATTACHED", "WORKING", "WAITING", "FAILED(Antigravity runtime stopped unexpectedly.)", "AGENT_AT_REST"],
     ));
   });
 

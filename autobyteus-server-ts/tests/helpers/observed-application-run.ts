@@ -52,7 +52,7 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
   const rootRun = {
     teamRunId: "team",
     getLeafAgentStatusSnapshots: () => options.otherMemberStatus
-      ? [{ execution: executionOf(OTHER), details: { status: options.otherMemberStatus } }] : [],
+      ? [{ execution: executionOf(OTHER), details: { status: options.otherMemberStatus, backgroundTasksRunning: 0 } }] : [],
     subscribeToEvents(listener: typeof onTeam) { onTeam = listener; return vi.fn(); },
   };
   const agents = new AgentRunService("/tmp/observed-application-run", {
@@ -79,7 +79,7 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
    * One agent of the run, with its own lifecycle state: what its runtime emits goes through the real status transformer
    * and reaches the reporter of `subject` as in production. `emit` takes a runtime event, `deliver` a backend's event
    * batch with its lifecycle snapshot, `codex` a notification of Codex's app server (through its real thread and
-   * converter).
+   * converter). `backgroundTasks` sets how many background tasks the runtime has running, as its next event tells it.
    */
   const agentOf = (subject: ObservedSubject, runtimeKind: RuntimeKind, member: { agentRunId: string; memberAddress: string } = AGENT) => {
     const transformer = new LifecycleStatusEventTransformer(() => null);
@@ -114,7 +114,8 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
       const events = thread.emitWithDerived({ method, params: params as never });
       return deliver(events, projectCodexAgentLifecycleSnapshot({ ...thread.thread.getStatusSnapshotSource(), isActive: true }));
     };
-    return { emit, deliver, publish, codex };
+    const backgroundTasks = (running: number) => lifecycleState.observeBackgroundTasksRunning(running);
+    return { emit, deliver, publish, codex, backgroundTasks };
   };
 
   return { agents, teams, agentOf, endRootRun: () => onRoot({ isActive: false } as never) };
@@ -164,12 +165,15 @@ export const createBoundRun = (
     },
   };
   const journal: string[] = [];
+  /** The binding's status each time the observer told that an agent came to rest. */
+  const atRest: string[] = [];
   const observer = new ApplicationRunObserverService({
     lifecycleGateway: new ApplicationBoundRunLifecycleGateway({ agentExecution: sources.agents as never, teamExecution: sources.teams as never }),
     bindingStore: bindingStore as never, lookupStore: { replaceBindingLookups: vi.fn() } as never,
     ingressService: { appendBindingLifecycleEvent: async (event: { family: string }) => { journal.push(event.family); } } as never,
     terminalTransitionService: {} as never,
   });
+  observer.onAgentAtRest(() => atRest.push(binding.status));
   const gate = new ApplicationRunOwnershipService({
     startupGate: { awaitReady: async () => undefined } as never, lookupStore: {} as never,
     bindingStore: bindingStore as never, teamExecution: { requireLiveTeamMember: async () => undefined } as never,
@@ -185,7 +189,7 @@ export const createBoundRun = (
     options.agentRun.subscribeToEvents((event) => member.publish(event as AgentRunEvent));
   }
   return {
-    sources, journal, statuses, callTool,
+    sources, journal, statuses, atRest, callTool,
     attach: () => observer.attachBinding(binding, { awaitInitialAttached: true }),
     stop: () => observer.detachBinding("binding"),
     state: () => ({ status: binding.status, lastErrorMessage: binding.lastErrorMessage }),

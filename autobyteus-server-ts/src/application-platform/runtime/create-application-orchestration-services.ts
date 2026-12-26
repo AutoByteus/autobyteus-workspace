@@ -161,15 +161,6 @@ export const createApplicationOrchestrationServices = (
     ingressService,
     terminalTransitionService,
   });
-  const recoveryService = new ApplicationOrchestrationRecoveryService({
-    applicationBundleService: input.bundleService,
-    platformStateStore: input.platformStateStore,
-    bindingStore: input.bindingStore,
-    lookupStore: input.runLookupStore,
-    runObserverService,
-    ingressService,
-    terminalTransitionService,
-  });
   const executionResourceResolver = new ApplicationExecutionResourceResolver({
     applicationBundleService: input.bundleService,
     agentDefinitionService: input.agentDefinitionService,
@@ -239,6 +230,16 @@ export const createApplicationOrchestrationServices = (
     conversationRuns: input.conversationRuns,
     switchStore: new ApplicationConversationSwitchStore({ platformStateStore: input.platformStateStore }),
     agentActivity: runningApplicationsFeed,
+  });
+  const recoveryService = new ApplicationOrchestrationRecoveryService({
+    applicationBundleService: input.bundleService,
+    platformStateStore: input.platformStateStore,
+    bindingStore: input.bindingStore,
+    lookupStore: input.runLookupStore,
+    runObserverService,
+    ingressService,
+    terminalTransitionService,
+    continuation,
   });
   const launchSaveService = new ApplicationLaunchSaveService({
     configurationService,
@@ -351,6 +352,7 @@ export const createApplicationOrchestrationServices = (
     artifactDeliveryService,
     runObserverService,
     recoveryService,
+    bindingContinuation: continuation,
     availabilityService,
     definitionRuntimeReadiness,
     orchestrationHostService,

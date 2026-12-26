@@ -72,6 +72,7 @@ describe("AgentRunService lifecycle observation", () => {
       expect.objectContaining({ phase: "WORKING" }),
       expect.objectContaining({ phase: "WAITING" }),
       expect.objectContaining({ phase: "FAILED", errorMessage: "terminal failure" }),
+      expect.objectContaining({ phase: "AGENT_AT_REST" }),
     ]);
     unsubscribe?.();
   });
@@ -107,7 +108,7 @@ describe("AgentRunService lifecycle observation", () => {
     runtimeListener!(event(AgentRunEventType.AGENT_STATUS, { status: "idle" }));
     runtimeListener!(event(AgentRunEventType.AGENT_STATUS, { status: "running" }));
 
-    expect(observed).toEqual(["ATTACHED", "WORKING", "WAITING", "WORKING"]);
+    expect(observed).toEqual(["ATTACHED", "WORKING", "WAITING", "AGENT_AT_REST", "WORKING"]);
     unsubscribe?.();
   });
 });
@@ -155,12 +156,12 @@ describe("AgentRunService lifecycle observation after a failure (autobyteus-97)"
     run.fail("limit");
     run.fail("limit");
     run.fail();
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)", "AGENT_AT_REST"]);
 
     run.status("running");
     run.fail("limit");
 
-    expect(phases.slice(4)).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)"]);
+    expect(phases.slice(5)).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)", "AGENT_AT_REST"]);
     stop?.();
   });
 
@@ -186,7 +187,7 @@ describe("AgentRunService lifecycle observation after a failure (autobyteus-97)"
     run.status("running");
     run.fail("a new one");
 
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(a new one)"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(a new one)", "AGENT_AT_REST"]);
     stop?.();
   });
 
@@ -197,16 +198,16 @@ describe("AgentRunService lifecycle observation after a failure (autobyteus-97)"
     run.fail("the process ended");
     run.isActive.mockReturnValue(false);
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(the process ended)"]);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(the process ended)", "AGENT_AT_REST"]);
 
     const next = replace("idle");
     next.status("running");
-    expect(phases.slice(4)).toEqual(["ATTACHED", "WORKING"]);
+    expect(phases.slice(5)).toEqual(["ATTACHED", "WORKING"]);
 
     next.status("idle");
     next.isActive.mockReturnValue(false);
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(phases.slice(6)).toEqual(["WAITING", "TERMINATED"]);
+    expect(phases.slice(7)).toEqual(["WAITING", "AGENT_AT_REST", "TERMINATED"]);
     stop?.();
   });
 });

@@ -2395,6 +2395,7 @@ describe("application framework architecture boundaries", () => {
       "artifactDeliveryService",
       "runObserverService",
       "recoveryService",
+      "bindingContinuation",
       "availabilityService",
       "definitionRuntimeReadiness",
       "orchestrationHostService",

@@ -89,8 +89,9 @@ export const observeRootTeamRunLifecycle = (
   };
 
   lifecycle.attached();
-  for (const snapshot of root.getLeafAgentStatusSnapshots()) {
-    lifecycle.agentStatus(snapshot.execution.agentRunId, snapshot.details.status);
+  for (const { execution, details } of root.getLeafAgentStatusSnapshots()) {
+    lifecycle.agentStatus(execution.agentRunId, details.status);
+    lifecycle.agentActivity(execution.agentRunId, details.status, details.backgroundTasksRunning);
   }
   const offLifecycle = subscribeToRootLifecycle((snapshot) => {
     if (!snapshot.isActive) lifecycle.terminated();
@@ -98,9 +99,11 @@ export const observeRootTeamRunLifecycle = (
   const offEvents = root.subscribeToEvents((event) => {
     if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;
     const { agentRunId } = event.execution;
-    if (event.payload.eventType === "AGENT_STATUS") lifecycle.agentStatus(agentRunId, event.payload.details.status);
+    const status = event.payload.eventType === "AGENT_STATUS" ? event.payload.details : null;
+    if (status) lifecycle.agentStatus(agentRunId, status.status);
     const failure = failureToTell(memberOf(agentRunId), event.payload);
     if (failure) lifecycle.agentFailed(agentRunId, failure.errorMessage);
+    if (status) lifecycle.agentActivity(agentRunId, status.status, status.backgroundTasksRunning);
   });
   return () => { offEvents(); offLifecycle(); };
 };

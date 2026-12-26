@@ -300,6 +300,7 @@ export const buildApplicationPlatformRuntime = (
       backendWebSocketSessionService,
       notificationHub,
       runObserverService: services.runObserverService,
+      bindingContinuation: services.bindingContinuation,
       artifactDeliveryService: services.artifactDeliveryService,
       engineLauncher: services.engineLauncher,
       executionLifecycle: executionScope.lifecycle,

@@ -67,6 +67,7 @@ const createDependencies = () => ({
   backendWebSocketSessionService: { dispose: vi.fn() },
   notificationHub: { closeAll: vi.fn() },
   runObserverService: { dispose: vi.fn(async () => undefined) },
+  bindingContinuation: { dispose: vi.fn() },
   artifactDeliveryService: {
     stopAccepting: vi.fn(),
     awaitDrained: vi.fn(async () => undefined),
@@ -272,6 +273,8 @@ describe("ApplicationPlatformLifecycle", () => {
       order.push(name);
       if (error) throw error;
     });
+    dependencies.bindingContinuation.dispose =
+      vi.fn(() => order.push("switch-triggers"));
     dependencies.eventDispatchService.stop = record("events");
     dependencies.executionLifecycle.quiesce =
       vi.fn(() => order.push("execution-quiesce"));
@@ -305,6 +308,7 @@ describe("ApplicationPlatformLifecycle", () => {
       message: "Application platform lifecycle cleanup failed.",
     });
     expect(order).toEqual([
+      "switch-triggers",
       "execution-quiesce",
       "application-tools-drain",
       "events",
@@ -326,7 +330,7 @@ describe("ApplicationPlatformLifecycle", () => {
     await expect(lifecycle.stop()).rejects.toMatchObject({
       name: "AggregateError",
     });
-    expect(order).toHaveLength(15);
+    expect(order).toHaveLength(16);
   });
 
   it("drains a real admitted application-tool call before stopping workers during shutdown", async () => {

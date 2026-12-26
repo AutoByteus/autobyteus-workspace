@@ -522,8 +522,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   to, because its agent or team member was saved with another one (in Configure, or by a pick in a chat). Stored
   until the conversation runs on it, or a later Save or pick replaces it
   (`__autobyteus_conversation_switches`, beside the saved choice). A conversation that is at rest switches at once;
-  an agent that works switches when it comes to rest. **At rest** (an agent): its status is not `running` and no
-  background task of it runs.
+  an agent that works switches when it comes to rest. One that could not switch is tried again when an agent of the
+  run comes to rest, before its next input, before a reopen or a Continue, and when AutoByteus starts.
+  **At rest** (an agent): its status is not `running` and no background task of it runs.
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
   `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's

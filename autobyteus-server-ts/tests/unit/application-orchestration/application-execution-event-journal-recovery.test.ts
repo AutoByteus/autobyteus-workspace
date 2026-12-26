@@ -286,6 +286,7 @@ describe("application execution-event journal recovery", () => {
       backendWebSocketSessionService: { dispose: vi.fn() },
       notificationHub: { closeAll: vi.fn() },
       runObserverService: { dispose: vi.fn(async () => undefined) },
+      bindingContinuation: { dispose: vi.fn() },
       artifactDeliveryService: {
         stopAccepting: vi.fn(),
         awaitDrained: vi.fn(async () => undefined),
