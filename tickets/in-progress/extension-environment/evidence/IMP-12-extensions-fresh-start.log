@@ -1,0 +1,12 @@
+Check: IMP-12
+Command: clean checkout; npm test; node scripts/pack.mjs desktop-control --expect-version 2.0.1
+Commit: autobyteus-extensions c22e863
+Environment: Linux x64, Node 22.24.0 (nodejs.org build, checksum verified)
+Date: 2026-12-26
+
+# tests 263
+# pass 263
+# fail 0
+# skipped 0
+
+dist/desktop-control-2.0.1.tar.gz 0a2fd145a8c6971250e67273e1bb4e31578ab3b7a88fc85e97c0bf720efcf776

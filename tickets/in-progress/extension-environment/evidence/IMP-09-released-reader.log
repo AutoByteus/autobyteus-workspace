@@ -1,0 +1,17 @@
+Check: IMP-09
+Command: git archive v1.5.21-beta.14 autobyteus-server-ts/src; esbuild bundle of extensions-composition.ts; list and install desktop-control from the test-signed catalog whose entry has `requires`
+Commit: v1.5.21-beta.14 (released code); catalog packed from the extensions change
+Environment: Docker container, --network none, no desktop
+Date: 2026-12-26
+
+AgentFactory (Singleton) initialized.
+catalog verified; 7 extensions listed
+  voice-input: notInstalled
+  private-network-tailscale: notInstalled
+  private-network-own-vpn: notInstalled
+  computer-engine: notInstalled
+  shared-file-system: notInstalled
+  private-network-autobyteus: notInstalled
+  desktop-control: notInstalled
+install answered {"id":"desktop-control","state":"installing","ready":null,"installedVersion":null,"notAvailableReason":null,"failureMessage":null,"message":null}
+after install {"id":"desktop-control","state":"installed","ready":false,"installedVersion":"2.0.1","notAvailableReason":null,"failureMessage":null,"message":"Not available on this desktop."}

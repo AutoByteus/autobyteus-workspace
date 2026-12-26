@@ -1,0 +1,8 @@
+Check: IMP-11
+Command: the JavaScript of autobyteus-server-ts/docker/wsl/check-archive.sh run with node against the built server (not the script itself, which needs a release archive)
+Commit: 576623eb15
+Environment: Linux x64 (kernel 7.0), Node 22.23.2
+Date: 2026-12-26
+
+ASSERTIONS-PASSED
+exit 0

@@ -1,0 +1,35 @@
+Check: IMP-07
+Command: repository gates, each named below
+Commit: d1ac2769b7
+Environment: Linux x64 (kernel 7.0), Node 22.23.2
+Date: 2026-12-26
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10450
+exit 0
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 132755
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+== bash scripts/check_secrets.sh
+secret gate: scanning 5 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+
+== pnpm check:test-catalog
+
+check:test-catalog: 3801 test files in 66 groups, 723 folder lines; OK
+exit 0
+
+== pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
