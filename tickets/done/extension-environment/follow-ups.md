@@ -1,0 +1,5 @@
+# Follow-ups: extension-environment (autobyteus-94)
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Delivery, `release-deployment-report.md` | Extension catalog publication: for about a minute after `release-catalog.yml` replaces the two assets (`gh release upload --clobber`), a node can read a new list with the old signature, or the other way round. It keeps its last verified copy for listing and refuses Install and Update (`EXTENSION_CATALOG_NOT_VERIFIED`) until the next read. | `evidence/AC-012-first-run-during-propagation.json` (13:31Z); the same nodes' pair verified at 13:32Z; `evidence/AC-012-published-nodes.json` | The publication and the signature check are as they were before this ticket; the next read succeeds | No | Publish the extension catalog so that a node never reads a list and a signature from different publications |  |
