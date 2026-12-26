@@ -60,3 +60,4 @@
 - Intended behavior changed: No; UC-010, UC-011 and REQ-006 say more exactly what the direction and today's behavior are. User informed
 - Classification: unchanged, Medium / High
 - Next action: architecture review, round 2
+- Review result: Pass, ARCH-REV-002 (commit `87a6c4e131`); the reviewer sent the package to implementation. Open, Low: AR-006 (two imports for the Dependency Rules table, added by implementation); AR-007 (UC-010 is "Changed", not "Passing through", since DEC-006: to correct with the next requirements edit)
