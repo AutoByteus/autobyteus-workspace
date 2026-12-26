@@ -1,5 +1,5 @@
 ## What you need to do
-- If you use AutoByteus VPN: after updating AutoByteus, open **Settings → Extensions** and update **AutoByteus VPN** to 1.1.0. Until then, Phone Setup asks you to, and no new phone can be added over the VPN. Phones you added before stay connected.
+- If you use AutoByteus VPN: after updating AutoByteus, open **Settings → Extensions** and update **AutoByteus VPN** to 1.1.1. Until then, Phone Setup asks you to, and no new phone can be added over the VPN. Phones you added before stay connected.
 - Phones are now added on the VPN's own page: **Add a phone**, scan the code with WireGuard, then choose **Next: connect AutoByteus**.
 
 ## What's New
