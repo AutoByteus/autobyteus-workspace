@@ -33,6 +33,9 @@ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-unde
 // REQ-005); API-03 edits inside the package files captured and backed up (AC-003); API-04 the same through the
 // automatic pass; API-06 the latest 5 backups kept; API-05 the installed revision cannot be downloaded (AC-004, click
 // and automatic); API-07 reset (AC-005); API-08 an unreadable personal settings file (AC-007).
+// API-09 (autobyteus-965, AC-005): a package Team's tools are the user's own setting: a save that changes something
+// else marks no tools; tools saved in the app write no package file; an update keeps them, carries over tools written
+// by hand into the Team's file and brings the author's own; Reset returns the package's.
 // Run ungated with a clean environment:
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch
@@ -142,7 +145,7 @@ describe("Personal settings of package definitions at the real server boundary (
     await write(path.join(upstreamDir, "agent-teams", "crew", "team.md"), `---\nname: crew\ndescription: crew team\n---\n\nCoordinate, revision ${n}.\n`);
     await write(path.join(upstreamDir, "agent-teams", "crew", "team-config.json"), `${JSON.stringify({
       coordinatorMemberName: "writer", members: [{ memberName: "writer", ref: "writer", refScope: "shared" }, { memberName: "reviewer", ref: "reviewer", refScope: "shared" }],
-      handoffs: [], avatarUrl: null, defaultLaunchConfig: null }, null, 2)}\n`);
+      handoffs: [], ...(n >= 10 ? { toolNames: [`team_r${n}`] } : {}), avatarUrl: null, defaultLaunchConfig: null }, null, 2)}\n`);
     await create({ gzip: true, file: path.join(base, `agents-${rev(n)}.tar.gz`), cwd: path.dirname(upstreamDir), portable: true }, ["wrapper"]);
     current = n;
   };
@@ -388,5 +391,42 @@ describe("Personal settings of package definitions at the real server boundary (
     expect(await fs.readFile(path.join(path.dirname(settingsFile()), kept[0]!), "utf8")).toBe("{not json");
     expect(await readSettings()).toEqual({ "agent:writer": { toolsAdded: ["after_restart"] } });
     evidence.api08 = { kept };
+  }, 120_000);
+
+  it("API-09 (autobyteus-965 AC-005): a package Team's tools are a personal setting, kept across an update and resettable", async () => {
+    unavailable.delete(rev(8));
+    const crewConfig = path.join(installDir, "agent-teams", "crew", "team-config.json");
+    const saveCrew = async (values: Rec) => (await gql(docs.UpdateAgentTeamDefinition!,
+      { input: { id: "crew", expectedRevision: (await team("crew")).revision, ...values } })).updateAgentTeamDefinition;
+    const filesBefore = await treeHashes(installDir);
+
+    // The form sends the tools with every save: a save of the model alone marks no tools as the user's.
+    const model = await saveCrew({ toolNames: [], defaultLaunchConfig: LAUNCH });
+    expect(model).toMatchObject({ toolNames: [], personalSettings: ["DEFAULT_LAUNCH_CONFIG"] });
+    expect((await readSettings())["agent_team:crew"]).toEqual({ defaultLaunchConfig: LAUNCH });
+
+    const saved = await saveCrew({ toolNames: ["generate_image", "search_web"] });
+    expect(saved).toMatchObject({ toolNames: ["generate_image", "search_web"], personalSettingsBase: "PACKAGE" });
+    expect([...saved.personalSettings].sort()).toEqual(["DEFAULT_LAUNCH_CONFIG", "TOOLS"]);
+    expect(await treeHashes(installDir)).toEqual(filesBefore); // no package file written
+    expect((await readSettings())["agent_team:crew"]).toEqual({ toolsAdded: ["generate_image", "search_web"], defaultLaunchConfig: LAUNCH });
+
+    // The user also writes a tool into the installed Team file by hand; then the author's next revision sets one.
+    await fs.writeFile(crewConfig, `${JSON.stringify({ ...JSON.parse(await fs.readFile(crewConfig, "utf8")), toolNames: ["hand_written"] }, null, 2)}\n`);
+    await writeUpstream(10);
+    phase = "update-click-team-tools";
+    expect((await update()).updateInfo).toMatchObject({ status: "UP_TO_DATE", installedRevision: rev(10) });
+    expect((await readSettings())["agent_team:crew"]).toEqual({ toolsAdded: ["generate_image", "search_web", "hand_written"], defaultLaunchConfig: LAUNCH });
+    expect(JSON.parse(await fs.readFile(crewConfig, "utf8")).toolNames).toEqual(["team_r10"]); // the package's file
+    const updated = await team("crew");
+    expect(updated.toolNames).toEqual(["team_r10", "generate_image", "search_web", "hand_written"]);
+    expect([...updated.personalSettings].sort()).toEqual(["DEFAULT_LAUNCH_CONFIG", "TOOLS"]);
+    const latest = (await backups()).at(-1)!;
+    expect(await fs.readFile(path.join(backupsDir(), latest, "agent-teams", "crew", "team-config.json"), "utf8")).toContain("hand_written");
+
+    const reset = (await gql(docs.ResetAgentTeamPersonalSetting!, { definitionId: "crew", setting: "TOOLS" })).resetAgentTeamPersonalSetting;
+    expect(reset).toMatchObject({ toolNames: ["team_r10"], personalSettings: ["DEFAULT_LAUNCH_CONFIG"] });
+    expect((await readSettings())["agent_team:crew"]).toEqual({ defaultLaunchConfig: LAUNCH });
+    evidence.api09 = { saved, updated, reset, backup: latest, settings: await readSettings() };
   }, 120_000);
 });
