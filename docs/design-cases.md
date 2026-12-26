@@ -982,3 +982,13 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
+
+### Case 80: "Told Once" Checked With One Event Per Failure (autobyteus-97, AR-001)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** a team tells an application each failure once. An error that ended a turn is a failure, and the reporter remembers the last turn it told.
+- **What it missed:** one failed Codex turn arrives as two or three such errors. A usage-limit classification repeats an earlier turn's failure, sometimes after the next turn has failed too. One failure was told twice, and two were told four times.
+- **How it was found:** the architecture review sent Codex's own notifications through the real converter. The designer's reproduction had sent one invented error per failure, so it passed.
+- **The fix adopted:** the reporter remembers every told turn, as many as the source of the event can repeat.
+- **How to notice it:** for a rule that says "once", list everything that can repeat the event and in which order, and test it with events made by the real source, not by hand. "The last one" as memory is enough only when nothing can come late.

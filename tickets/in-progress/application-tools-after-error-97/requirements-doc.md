@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001` (requirements), `SR-002` (design)
+- Current solution revision ID: `SR-001` (requirements), `SR-003` (design)
 - Package identifier: `application-tools-after-error-97`
 - Request / ticket: Project Task autobyteus-97 (urgent)
 - Requested by: `/project_task_manager`

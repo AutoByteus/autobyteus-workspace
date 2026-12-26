@@ -7,6 +7,10 @@
 - **Workspace:** `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error`, branch `fix/autobyteus-97-application-tools-after-error`, base `origin/personal` @ `a7fef927d4`; to be finalized into `origin/personal`. Dependencies are installed (Node 22: `~/.nvm/versions/node/v22.23.2/bin`). The SDK packages' untracked `dist/` stays out of commits.
 - **Documents:** this folder: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/reproduction.test.ts.txt`
 
+## This round (SR-003)
+
+Corrects AR-001 and AR-002 of ARCH-REV-001; nothing else in the design changed. See `solution-revision-record.md`.
+
 ## In short
 
 - Cause, reproduced: the team's reporter calls every error a failure; neither reporter says a failed run works again; the tool gate takes `FAILED` for "not live".

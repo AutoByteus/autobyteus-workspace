@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Project Task autobyteus-97 | N/A | N/A | Approved | REQ-001 to REQ-006 | Baseline, approved within the direction |
 | SR-002 | Design | SR-001 | N/A | N/A | Ready | UC-001 to UC-008 | Design complete; Medium / High |
+| SR-003 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002 | Ready (failed review) | Ready | UC-003, UC-005, UC-006; REQ-004 | Each member turn told once; document list completed |
 
 ## SR-001 — requirements baseline (2026-12-26)
 
@@ -17,3 +18,12 @@
 - The rules were run in a thrown-away prototype: the reproduction passes; only the tests that assert the old behavior fail.
 - Approval impact: none. Classification: Medium, High (admission of tool calls and the run lifecycle told to applications).
 - Next action: independent architecture review.
+
+## SR-003 — each member turn is told once (2026-12-26)
+
+- Trigger: ARCH-REV-001, Design Impact. Both findings pass the reality check: Codex sends several errors for one failed turn in normal use; a late classification is a supported event order.
+- AR-001: the team reporter remembers the member's told turns (32). A terminal `ERROR` or a repeated `TURN_FAILED` of a told turn tells nothing; an `ERROR` without a turn is told as before. Changed: "Team reporter: what is a failure", Ownership Map, Design Walk, tests to have. The reviewer's probe passes with this rule (9 of 9).
+- AR-002: `application_orchestration.md:343-346` named in the change inventory.
+- Added: `docs/design-cases.md` Case 80.
+- Intended behavior changed: `No`; approval of SR-001 stands. Classification unchanged: Medium / High.
+- Next action: architecture re-review.

@@ -6,7 +6,7 @@
 - Repository mode: `Git`; worktree `autobyteus-worktrees/autobyteus-97-application-tools-after-error`, branch `fix/autobyteus-97-application-tools-after-error`
 - Base: `origin/personal` @ `a7fef927d4` (fetched 2026-12-26; no newer commit when the design was finished). Finalization target: `origin/personal`
 - Bootstrap: worktree created; `pnpm install --frozen-lockfile` and `pnpm -C autobyteus-server-ts run prepare:source` run. The untracked `dist/` of two SDK packages comes from that and is not to be committed.
-- Current revision: `SR-002`
+- Current revision: `SR-003`
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, `reality-check.md`, `design-principles.md`; repository `AGENTS.md`, `DESIGN.md`; `TESTING.md` in parts
 - Status: complete
 
@@ -66,6 +66,13 @@ As the requirements table; today's behavior is in the Source Log and below.
 - 9 test files that meet the change: 86 of 89 pass. The 3 failures are the two tests named below as asserting the old behavior (account move, 1; key problem's native team rows, 2).
 - With the key-problem test running all of a failed turn's events, all its 16 cases pass, so a native member's failure is told once, with the private text removed.
 
+**Architecture review probe** (ARCH-REV-001, run by the reviewer; `evidence/architecture-review/`): real Codex thread, converter and transformer.
+
+| ID | Scenario | Observation | Established |
+| --- | --- | --- | --- |
+| R-5 | Codex, one failed turn of a team member | Two terminal `ERROR` of one turn; base and SR-002 tell `FAILED` twice, every told turn remembered: once | Reproduced |
+| R-6 | Late usage-limit classification of two failed turns, team | Base 2, SR-002 4, every told turn remembered 2 | Reproduced (event order; real timing not measured) |
+
 - Not run: a real node; UC-005 and UC-008 (read only).
 - Temporary diagnostics: the probe and the prototype were in the worktree during the runs; the probe was moved to `evidence/`, the rest removed.
 - Command: `env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR=/tmp pnpm exec vitest run tests/unit/application-orchestration/<name>.test.ts --no-watch` in `autobyteus-server-ts` (Node 22).
@@ -100,6 +107,7 @@ As the requirements table; today's behavior is in the Source Log and below.
 | Path | Owner | Purpose | Related | Status |
 | --- | --- | --- | --- | --- |
 | `evidence/reproduction.test.ts.txt` | Solution Designer | Failing reproduction to start from | AC-001 to AC-004 | Ready |
+| `evidence/architecture-review/` | Architecture reviewer | Probe and results for one `FAILED` per turn | AC-003, AC-005, AC-006 | Ready |
 | `follow-ups.md` | All roles | Follow-ups | — | FU-001, FU-002 |
 
 Product design: `N/A — not applicable`.
