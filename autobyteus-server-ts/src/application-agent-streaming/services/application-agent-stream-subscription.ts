@@ -174,14 +174,15 @@ export class ApplicationAgentStreamSubscription {
 
   /** Puts one event of the stream's target in line, with the next sequence number. */
   private enqueue(producer: ApplicationAgentEvent["producer"], event: ApplicationAgentEvent["event"]): void {
+    if (!this.descriptor) return;
     if (this.queue.length >= APPLICATION_AGENT_EVENT_QUEUE_LIMIT) {
       this.failConsumer("BACKPRESSURE_LIMIT", "The application agent event stream exceeded its backpressure limit.");
       return;
     }
     const common = {
       applicationId: this.input.applicationId,
-      address: structuredClone(this.descriptor!.address),
-      runtimeSubject: this.descriptor!.runtime.subject,
+      address: structuredClone(this.descriptor.address),
+      runtimeSubject: this.descriptor.runtime.subject,
       producer,
       event,
     };
