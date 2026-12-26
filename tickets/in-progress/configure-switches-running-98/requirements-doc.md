@@ -112,6 +112,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 ## Delivery Conditions (from the Task)
 
 - Test-owned instances and invented data only; the user's running AutoByteus is not touched. The repository is public: no private application's name, text or picture in it.
+- Order: autobyteus-97 (application tools after an error) merges first; this ticket builds on it.
 - Merge into `origin/personal`: newest `origin/personal` first, then the overlap with the Mac's autobyteus-959 checked (hand-over notice files, `restart-resume/run-waker.ts`, `backends/shared/conversation-account.ts`).
 - After the merge an AutoByteus **beta** is released as `RELEASE.md` says, and the application SDK too if it changed.
 - Clean up; follow-ups recorded; the Project Task Manager told.

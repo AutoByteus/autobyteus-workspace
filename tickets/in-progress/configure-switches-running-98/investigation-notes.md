@@ -48,6 +48,13 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
   - Five application manifests on this computer were read: each has one slot, no agent twice. No name or content of them is used here.
   - `application-agent-server-frame-parser.ts` and `application-agent-event-validator.ts` of the SDK refuse unknown close reasons and events, so a new page message would break chats built with today's SDK.
   - The page's session holds the IDs of unanswered inputs (`pendingRequestIds`); a close while one is open shows a false send error.
-  - An agent binding becomes FAILED when a turn fails; its observer then ends, so "at rest" must also be told for FAILED.
+  - An agent binding becomes FAILED when a turn fails; its observer then ends (until autobyteus-97 is in, see below).
   - `teamExecution.switchMemberRuntime` needs a live Team; `updateSelections` does not.
 - To be proved by the implementation first: a bound run nobody has spoken in switches runtime without an input (design, Change Sequence step 2).
+
+### autobyteus-97 (Project Task Manager, 2026-12-26; its `design-spec.md` at `0530e63095`, `Read`)
+
+- It changes the reporters this design extends, and merges first. What this design takes from it: `design-spec.md`, Current-State Read.
+- The report goes on after `FAILED`, so no separate trigger for `FAILED` is needed: the status that carries the failure also ends the agent's work.
+- For a single agent the reporter handles the status first and tells `FAILED` in the same event; the observer service stores events one after another, while a switch runs in another queue. So the order of the two signals matters.
+- Applications that treat `FAILED` as the end exist: both samples (97, FU-002). They reopen an ended binding.

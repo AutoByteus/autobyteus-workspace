@@ -21,3 +21,14 @@
 - Intended behavior changed: `Yes`, by the user
 - Classification: `Architecture Design Complete`
 - Next action: independent architecture review
+
+## SR-003 (2026-12-26): design built on autobyteus-97
+
+- Trigger: Project Task Manager, 2026-12-26: autobyteus-97 changes the same run lifecycle code and merges first
+- Prior result: SR-002, in architecture review
+- Requirements: unchanged; one delivery condition (the order)
+- Design: Current-State Read, Data Contract (`AGENT_AT_REST`: when it is sent), DS-002 (reason of the FAILED case), DS-005 trigger 1, Ownership Map, reuse and overlap checks, file mapping, sequence, risks, walk, tests. The trigger on `FAILED` is gone
+- Found in the new walk: "at rest" must be told after `FAILED`, and only on the change from working; a restart after a failed commit would otherwise have repeated itself
+- Intended behavior changed: `No`; no renewed approval
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: the running architecture review, on this revision
