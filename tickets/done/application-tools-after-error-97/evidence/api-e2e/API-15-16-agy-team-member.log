@@ -1,0 +1,21 @@
+# API-15, API-16: scripted Antigravity CLI (tests/fixtures/agy-failure-cli.mjs), probes/parts/agy.mjs, commit 559289209d, 2026-12-26 18:02
+PASS API-15 baseline: the application's tool ran :: {"sent":{"error":null},"result":{"content":[{"type":"text","text":"APP result agy-hello stored"}]}}
+PASS API-15 a CLI process of the member is running its turn :: [2868969,2869025]
+PASS API-15 program ended in the turn: FAILED with a text :: {"status":"FAILED","lastErrorMessage":"Antigravity runtime stopped unexpectedly."}
+PASS API-15 one RUN_FAILED, told with a text :: ["Antigravity runtime stopped unexpectedly."]
+[17:02:21.950] conversation after the program ended: {"cards":[],"ended":true,"working":false}
+PASS API-15 the next message: the application's tool ran :: {"sent":{"error":null},"result":{"content":[{"type":"text","text":"APP result agy-back stored"}]}}
+PASS API-15 after the next message: binding ATTACHED, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-15 after the next message: one RUN_STARTED, 1 RUN_FAILED in all :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-15 after the next message: the conversation no longer reads ended
+PASS API-16 the Stop of the turn is accepted :: {"status":200,"body":{}}
+PASS API-16 a Stop is no failure :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-16 the message started a new CLI process, which was signed out :: {"sent":{"error":null},"launches":1}
+PASS API-16 message not sent: FAILED with a text :: {"status":"FAILED","lastErrorMessage":"Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)"}
+PASS API-16 one more RUN_FAILED, told with a text :: ["Antigravity runtime stopped unexpectedly.","Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)"]
+[17:02:29.709] conversation after the unsent message: {"cards":[],"ended":true,"working":false}
+PASS API-16 signed in again, the next message: the application's tool ran :: {"sent":{"error":null},"result":{"content":[{"type":"text","text":"APP result agy-after stored"}]}}
+PASS API-16 after signing in: binding ATTACHED, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-16 after signing in: one RUN_STARTED, 2 RUN_FAILED in all :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-16 after signing in: the conversation no longer reads ended
+RESULT PASS

@@ -1,0 +1,11 @@
+Check: IMP-14
+Command: evidence/reproduction.test.ts.txt copied to tests/unit/application-orchestration/ (removed after), with tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+Commit: 5ba1d1b9ba
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+ ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests) 309ms
+ ✓ tests/unit/application-orchestration/zz-r2-reproduction.test.ts (4 tests) 24ms
+ Test Files  2 passed (2)
+      Tests  11 passed (11)

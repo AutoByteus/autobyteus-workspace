@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentRunService } from "../../../../src/agent-execution/services/agent-run-service.js";
 import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
@@ -109,5 +109,104 @@ describe("AgentRunService lifecycle observation", () => {
 
     expect(observed).toEqual(["ATTACHED", "WORKING", "WAITING", "WORKING"]);
     unsubscribe?.();
+  });
+});
+
+/** A run the test can replace, as an account move or a start after a failure does. */
+const observeReplaceableRun = async (initialStatus = "idle") => {
+  const newRun = (status: string) => {
+    let listener: (event: unknown) => void = () => undefined;
+    const run = {
+      runId: "run-1",
+      isActive: vi.fn(() => true),
+      getStatusSnapshot: () => ({ status }),
+      subscribeToEvents: (next: typeof listener) => { listener = next; return () => { listener = () => undefined; }; },
+      status: (value: string) => listener(event(AgentRunEventType.AGENT_STATUS, { status: value })),
+      /** A terminal error and the error status the runtime gives after it. */
+      fail: (message?: string) => {
+        if (message) listener(event(AgentRunEventType.ERROR, { message, error_scope: "runtime", error_effect: "terminal" }));
+        run.status("error");
+      },
+    };
+    return run;
+  };
+  const first = newRun(initialStatus);
+  let publish!: (run: typeof first) => void;
+  const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    agentRunManager: {
+      getActiveRun: () => first,
+      followRun: (_id: string, follow: (run: typeof first) => void) => { publish = follow; follow(first); return vi.fn(); },
+    } as never,
+    metadataService: {} as never, historyCatalogService: {} as never, workspaceManager: {} as never,
+    provisioningService: {} as never, lifecycleService: { whenSettled: async () => undefined } as never,
+  });
+  const phases: string[] = [];
+  const stop = await service.observeAgentRunLifecycle("run-1",
+    (item) => phases.push(item.phase === "FAILED" ? `FAILED(${item.errorMessage})` : item.phase));
+  return { run: first, phases, stop, replace: (status: string) => { const next = newRun(status); publish(next); return next; } };
+};
+
+describe("AgentRunService lifecycle observation after a failure (autobyteus-97)", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("tells one failure for what repeats it, and a new one after the run worked again", async () => {
+    const { run, phases, stop } = await observeReplaceableRun();
+    run.status("running");
+    run.fail("limit");
+    run.fail("limit");
+    run.fail();
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)"]);
+
+    run.status("running");
+    run.fail("limit");
+
+    expect(phases.slice(4)).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(limit)"]);
+    stop?.();
+  });
+
+  it("tells a new try that fails before its turn began when it names why", async () => {
+    const { run, phases, stop } = await observeReplaceableRun();
+    run.status("running");
+    run.fail("limit");
+    run.status("initializing");
+    run.fail();
+    expect(phases.filter((phase) => phase.startsWith("FAILED"))).toEqual(["FAILED(limit)"]);
+
+    run.fail("the key is refused");
+
+    expect(phases.filter((phase) => phase.startsWith("FAILED"))).toEqual(["FAILED(limit)", "FAILED(the key is refused)"]);
+    stop?.();
+  });
+
+  it("tells nothing for the error a reopened failed run already has, then reports what it does", async () => {
+    const { run, phases, stop } = await observeReplaceableRun("error");
+    run.fail("the old failure");
+    expect(phases).toEqual(["ATTACHED"]);
+
+    run.status("running");
+    run.fail("a new one");
+
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(a new one)"]);
+    stop?.();
+  });
+
+  it("does not report a failed run whose program is gone as ended, and follows the run that the next input starts", async () => {
+    vi.useFakeTimers();
+    const { run, phases, stop, replace } = await observeReplaceableRun();
+    run.status("running");
+    run.fail("the process ended");
+    run.isActive.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(phases).toEqual(["ATTACHED", "WORKING", "WAITING", "FAILED(the process ended)"]);
+
+    const next = replace("idle");
+    next.status("running");
+    expect(phases.slice(4)).toEqual(["ATTACHED", "WORKING"]);
+
+    next.status("idle");
+    next.isActive.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(phases.slice(6)).toEqual(["WAITING", "TERMINATED"]);
+    stop?.();
   });
 });

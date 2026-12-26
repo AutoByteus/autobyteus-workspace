@@ -1,0 +1,10 @@
+ARCH-REV-004 probe, 2026-12-26, branch cfff541581 (review-r4.test.ts.txt): a second message waits while the first turn is ended by an internal error (its memory folder is not writable when the answer arrives). The effect 'terminal' is set in the probe, not built.
+SR-004 team = the branch's reporter with SR-004's three rows.
+model requests 5 (3 seeds); the last one has the second message: true; entries []
+
+== waiting message, internal error in the answered turn
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_FAILED, ERROR(terminal AgentTurnRunner.Recovered), STATUS error, STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_COMPLETED, STATUS idle, STATUS initializing, STATUS idle
+status now: server idle; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), WAITING, WORKING, WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), ATTACHED, WORKING, WAITING
+single     : ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), ATTACHED, WORKING, WAITING

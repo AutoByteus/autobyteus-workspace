@@ -1,0 +1,70 @@
+/**
+ * CRR-001 probe: what a team's lifecycle report tells when Antigravity's program ends in the middle of a member's turn, and
+ * when a member's input fails before it was sent. Real AgyAgentRunBackend, status transformer, presentation adapter and unsent-input
+ * observer; the team service of the base commit (saved beside the new one for this run) and of the branch.
+ */
+import { appendFileSync } from "node:fs";
+import { it, vi } from "vitest";
+import { AgyAgentRunBackend } from "../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.js";
+import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
+import { stampForDelivery, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { AgentTurnLifecycleState } from "../../../src/agent-execution/events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
+import { LifecycleStatusEventTransformer } from "../../../src/agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.js";
+import { createUnsentInputFailureObserver } from "../../../src/agent-execution/input/unsent-input-failure-observer.js";
+import { AgentRunPresentationAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { toTeamAgentEvent } from "../../../src/agent-team-execution/services/team-agent-event-adapter.js";
+import { TeamRunEventSourceType } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import { TeamRunService as Head } from "../../../src/agent-team-execution/services/team-run-service.js";
+import { TeamRunService as Base } from "../../../src/agent-team-execution/services/team-run-service.crr-base.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { stubAgyAgentTools } from "../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { stubAgyCapsuleSkills } from "../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../helpers/agy-program-opener-stub.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+
+const say = (line: string) => appendFileSync(process.env.TEST_CRR_OUT!, `${line}\n`);
+const execution = createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: "agent" });
+const observe = async (Service: typeof Head) => {
+  let onTeam: (event: never) => void = () => undefined;
+  const root = { teamRunId: "team", getLeafAgentStatusSnapshots: () => [], subscribeToEvents: (l: typeof onTeam) => { onTeam = l; return vi.fn(); } };
+  const service = new Service({ ...NO_ROUTED_RUNS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
+    teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never, workspaceManager: {} as never, definitionAdmissionService: {} as never });
+  const phases: string[] = [];
+  await service.observeTeamRunLifecycle("team", (e) => phases.push(e.phase === "FAILED" ? `FAILED(${e.errorMessage})` : e.phase));
+  return { phases, send: (event: AgentRunEvent) => {
+    const adapted = new AgentRunPresentationAdapter(() => execution).adapt(event);
+    if (adapted.kind === "publish") onTeam({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: toTeamAgentEvent(adapted.event, execution) } as never);
+  } };
+};
+
+it.each([["base a7fef927d4", Base], ["branch", Head]] as const)("%s", async (label, Service) => {
+  const config = new AgentRunConfig({ agentDefinitionId: "def", runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "m",
+    autoExecuteTools: true, workspaceId: null, memoryDir: null });
+  const run = await observe(Service as typeof Head);
+  let close: (error: Error) => void = () => undefined;
+  const program = { subscribe: () => () => undefined, onClose: (l: typeof close) => { close = l; return () => undefined; }, sendUserMessage: async () => undefined, stop: async () => undefined };
+  const backend = new AgyAgentRunBackend({ runId: "agent", config, runtimeContext: { conversationId: "3d5ce362-1127-4d6b-8259-4a2c04d7d876" } } as never,
+    program as never, noAgyReopen, { compactionDetection: false }, stubAgyAgentTools("agent"), stubAgyCapsuleSkills("agent"),
+    { accountId: "default", identityId: undefined, signInRevision: 0 } as never, "/account/brain");
+  const transformer = new LifecycleStatusEventTransformer(() => null);
+  const lifecycleState = new AgentTurnLifecycleState();
+  const seen: string[] = [];
+  backend.subscribeToSourceEventBatches(async (events) => {
+    for (const event of transformer.transform({ runContext: { runId: "agent", config, runtimeContext: null }, lifecycleState, events: [...events],
+      runtimeLifecycleSnapshot: backend.getLifecycleSnapshot() } as never).map(stampForDelivery)) {
+      seen.push(event.eventType === "AGENT_STATUS" ? `STATUS ${event.payload.status}` : event.eventType);
+      run.send(event);
+    }
+  });
+  await backend.dispatchUserInput({ kind: "start_turn", message: { content: "work" } } as never);
+  close(new Error("exit 137"));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  say(`${label} | program ends in a member's turn | run events: ${seen.join(", ")}`);
+  say(`${label} |   told: ${run.phases.join(", ")}`);
+
+  const second = await observe(Service as typeof Head);
+  const unsent = createUnsentInputFailureObserver({ runId: "agent", publish: second.send });
+  unsent({ kind: "failed", code: "RUNTIME_SESSION_REOPEN_FAILED", message: "The runtime session could not be opened again." } as never);
+  say(`${label} | a member's input fails before it was sent | told: ${second.phases.join(", ")}`);
+});

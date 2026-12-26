@@ -21,7 +21,7 @@ describe('AgentOrgPersonalSettings', () => {
 
   it('shows the note, the avatar mark and the personal runtime/model with its reset', () => {
     const wrapper = mount(AgentOrgPersonalSettings, { props: { org: org() } })
-    expect(wrapper.get('[data-testid="personal-settings-note"]').text()).toBe('personalSettings.note.collaboration.package')
+    expect(wrapper.get('[data-testid="personal-settings-note"]').text()).toBe('personalSettings.note.agentOrg.package')
     expect(wrapper.findAll('[data-testid="personal-setting-mark"]')).toHaveLength(2)
     expect(wrapper.get('[data-test="org-personal-launch-config"]').text())
       .toContain('personalSettings.orgLaunchConfig {"runtime":"codex_app_server","model":"gpt-5.5"}')

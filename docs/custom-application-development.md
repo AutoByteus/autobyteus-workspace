@@ -415,8 +415,9 @@ results are checked as bounded MCP-safe content before they leave the worker.
 The host derives `context.caller.applicationId`, `bindingId`, `agentRunId`, and
 optional `memberAddress` from the live application binding. Do not accept those
 values as model-supplied routing arguments. A declaration is also not a grant:
-the relevant Agent or Team member must select the name through its normal
-`toolNames` configuration.
+the name must be selected through the normal `toolNames` configuration, either
+the Agent's own or, for a Team member, the Team's (its `team-config.json`, for
+every member).
 
 Claude and Codex application runs receive selected application tools through a
 live tokenless Agent Tools MCP run-session on the process-owned dedicated
@@ -610,6 +611,13 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
   turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
   your backend as `RUN_FAILED` (the binding is `FAILED`).
+- **A failed run can work again:** `RUN_FAILED` means a real failure, also of a turn (besides the page stream's
+  `ERROR`): a turn failed, a message could not be sent to an agent, or a turn stopped to wait for your user because
+  its context could not be compacted (your user writes to try again). An error the runtime recovers from within a turn (a lost connection it retries, a tool call it answers with
+  an error) is not one. `FAILED` is not the run's end: when the run works again (your user writes or continues the turn,
+  or another member of the team works on), the binding is `ATTACHED` again with no last error, and no event says so;
+  `context.agentExecution.get(bindingId)` reads it. Your application's tools work all along, also while the binding
+  reads `FAILED`. A later failure sends `RUN_FAILED` again.
 - **Write to a stopped run:** `client.agentCommunication.reopen(address)` from the page, or
   `context.agentExecution.reopen(bindingId)` in your backend, restores the binding's run with its memory and attaches it
   again; then subscribe to its events again (the old stream closed with `BINDING_ENDED`) and send as usual. A binding

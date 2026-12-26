@@ -159,7 +159,8 @@ export class AgentTurnRunner {
           code: 'AgentTurnRunner.Recovered',
           message: errorMessage,
           details: error instanceof Error ? error.stack : String(error),
-          classification: { scope: 'turn', effect: 'diagnostic', turnId }
+          // The agent recovered and takes its next input; this turn is over, so the error ends it.
+          classification: { scope: 'turn', effect: 'terminal', turnId }
         });
         await this.applyStatusEvent(new AgentTurnRecoveredEvent(turnId, errorMessage, recoveredToolInvocationIds));
         return { kind: 'recovered', turnId, reason: errorMessage, recoveredToolInvocationIds };

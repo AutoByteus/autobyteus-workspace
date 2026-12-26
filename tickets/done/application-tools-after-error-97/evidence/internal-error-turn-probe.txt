@@ -1,0 +1,73 @@
+SR-005 probe, Solution Designer, 2026-12-26, branch 373d05ef1e, with autobyteus-ts really built with effect 'terminal' at agent-turn-runner.ts:162 (then reverted).
+Setup, helpers and the first and last case: evidence/architecture-review/review-r3.test.ts.txt. The Stop case is below the results.
+Runtime tests with the same value: autobyteus-ts tests/unit/agent, tests/unit/memory, tests/integration/agent: 1123 passed, 26 skipped. Server tests/unit/{agent-execution,agent-team-execution,application-orchestration,application-agent-streaming,agent-collaboration,services/agent-streaming} and tests/architecture: 4131 passed, 7 skipped.
+
+== memory folder not writable during the turn
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_FAILED, ERROR(terminal AgentTurnRunner.Recovered), STATUS error
+status now: server error; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den)
+single     : ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den)
+next message: accepted {"accepted":true,"turnId":null}; model requests before 3, 15 s later 4; input entries []
+
+== 15 s after the next message
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_FAILED, ERROR(terminal AgentTurnRunner.Recovered), STATUS error, STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_COMPLETED, STATUS idle, STATUS initializing, STATUS idle
+status now: server idle; native idle, active turn none
+base team : ATTACHED, WORKING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), WAITING, WORKING, WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), ATTACHED, WORKING, WAITING
+single     : ATTACHED, WORKING, WAITING, FAILED(Agent turn 'turn_0004' recovered after an execution failure: Error: EACCES: permission den), ATTACHED, WORKING, WAITING
+
+stop answered: {"accepted":true,"code":"accepted","turnId":"turn_0004"}
+
+== Stop while the memory folder is not writable
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running
+status now: server running; native idle, active turn none
+base team : ATTACHED, WORKING
+SR-004 team: ATTACHED, WORKING
+single     : ATTACHED, WORKING
+next message: model requests before 3, 5 s later 3
+
+== after the next message
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running
+status now: server running; native idle, active turn none
+base team : ATTACHED, WORKING
+SR-004 team: ATTACHED, WORKING
+single     : ATTACHED, WORKING
+
+== paused, retried, paused again
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, STATUS running, COMPACTION_RESUMED, STATUS running, COMPACTION_RESUMED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error
+status now: server error; native error, active turn yes
+base team : ATTACHED, WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down)
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry)
+single     : ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING, FAILED(undefined)
+
+== then a Stop
+run events: STATUS initializing, STATUS running, TURN_STARTED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, STATUS running, COMPACTION_RESUMED, STATUS running, COMPACTION_RESUMED, STATUS running, STATUS error, COMPACTION_BLOCKED, STATUS error, ERROR(diagnostic LLM_REQUEST_PREPARATION_FAILED), STATUS error, COMPACTION_BLOCKED, STATUS error, TURN_INTERRUPTED, STATUS idle, STATUS initializing, STATUS running, TURN_STARTED, STATUS running, TURN_COMPLETED, STATUS idle, STATUS initializing, STATUS idle
+status now: server idle; native idle, active turn none
+base team : ATTACHED, WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING, FAILED(Memory compaction failed [generation_failure]: compaction model down), WORKING, WAITING
+SR-004 team: ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING, FAILED(Compaction failed — send a message to retry), ATTACHED, WORKING, WAITING
+single     : ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING, FAILED(undefined), ATTACHED, WORKING, WAITING
+
+---- the Stop case
+it("a Stop while the memory folder cannot be written", async () => {
+  const { f, report } = await setup();
+  const parent: any = f.parent; const original = parent._streamMessagesToLLM.bind(parent);
+  let asked = false;
+  parent._streamMessagesToLLM = async function* (m: any, k: any, o: any) { asked = true; parent._streamMessagesToLLM = original;
+    await new Promise((_r, reject) => o.signal?.addEventListener("abort", () => reject(new Error("aborted")))); yield undefined as any; };
+  const dir: string = (f.native.context.config as any).memoryDir;
+  const dirs = () => (fs.readdirSync(dir, { recursive: true }) as string[]).map((p) => path.join(dir, p)).concat(dir).filter((x) => fs.statSync(x).isDirectory());
+  const files = () => (fs.readdirSync(dir, { recursive: true }) as string[]).map((p) => path.join(dir, p)).filter((x) => fs.statSync(x).isFile());
+  await f.run.postUserMessage(new AgentInputUserMessage("work"));
+  await eventually(() => asked);
+  for (const p of files()) fs.chmodSync(p, 0o444); for (const p of dirs()) fs.chmodSync(p, 0o555);
+  const stop = await Promise.race([f.run.interrupt(null as any).catch((e: any) => String(e)), wait(5000).then(() => "no answer in 5 s")]);
+  await wait(2000);
+  for (const p of dirs()) fs.chmodSync(p, 0o755); for (const p of files()) fs.chmodSync(p, 0o644);
+  say(`\nstop answered: ${JSON.stringify(stop)}`);
+  report("Stop while the memory folder is not writable");
+  const before = f.parent.requests.length;
+  await f.run.postUserMessage(new AgentInputUserMessage("next message")); await wait(5000);
+  say(`next message: model requests before ${before}, 5 s later ${f.parent.requests.length}`); report("after the next message");
+  await f.close();
+}, 60000);

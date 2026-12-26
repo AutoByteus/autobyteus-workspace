@@ -3,7 +3,7 @@
 // Run: pnpm -C autobyteus-web test:e2e:agent-team-detail --output-dir <fresh path>
 // Options: --browser-executable <path>, --ledger-file <path>. No opt-in gate/provider credentials.
 // B01: six-member long-content geometry/order at 1440/600. B02: real input/disclosure/dialog/emits.
-// B03: second Team/ownership/empty rules/missing state. Parent routing is covered by org-definition-navigation.spec.ts.
+// B03: second Team/ownership/empty tools and rules/missing state. Parent routing is covered by org-definition-navigation.spec.ts.
 // Owns a clean-environment Nuxt, loopback health boundary, private HOME, fixture route and headless browser.
 // Does not prove backend or Electron shell; unexpected API calls and browser errors fail; finally cleans owned resources.
 import fs from 'node:fs/promises'
@@ -158,11 +158,13 @@ try {
           headings: sections.map(s => s.querySelector('h2')?.textContent.trim()), sections: sections.map(box),
           cards: [...roster.querySelectorAll('article')].map(box), cardText: [...roster.querySelectorAll('article')].map(c => c.textContent.trim()),
           viewCount: roster.querySelectorAll('[data-test="agent-member-view"]').length,
-          overflow: main.scrollWidth > main.clientWidth, instructions: sections[2].querySelector('[data-test="instruction-viewport"]').textContent,
-          handoffs: [...sections[3].querySelectorAll('[data-test^="handoff-card-"]')].map(c => c.textContent),
+          overflow: main.scrollWidth > main.clientWidth, instructions: sections[3].querySelector('[data-test="instruction-viewport"]').textContent,
+          tools: [...sections[2].querySelectorAll('li')].map(item => item.textContent.trim()),
+          handoffs: [...sections[4].querySelectorAll('[data-test^="handoff-card-"]')].map(c => c.textContent),
         }
       })
-      assert.deepEqual(state.headings, ['Description', 'Members (6)', 'Instructions', 'Handoffs'])
+      assert.deepEqual(state.headings, ['Description', 'Members (6)', 'Tools', 'Instructions', 'Handoffs'])
+      assert.deepEqual(state.tools, ['create_task', 'list_projects'])
       assert.equal(state.viewCount, 6); assert.equal(state.cards.length, 6); assert.equal(state.overflow, false)
       assert(state.sections.every((b, i, all) => !i || b.y >= all[i - 1].bottom), 'Sections overlap/out of visual order')
       assert(state.cards.every(c => c.x >= state.sections[1].x && c.right <= state.sections[1].right), 'Card containment')
@@ -204,7 +206,8 @@ try {
   await scenario('B03', 'Alternate Team ownership/empty rules and not-found state', async () => {
     await page.goto(url + '?team=probe-research')
     await page.getByRole('heading', { name: 'Research Team', exact: true }).waitFor()
-    assert.deepEqual(await page.locator('section').evaluateAll(ss => ss.map(s => s.querySelector('h2')?.textContent.trim())), ['Description', 'Members (6)', 'Instructions', 'Handoffs'])
+    assert.deepEqual(await page.locator('section').evaluateAll(ss => ss.map(s => s.querySelector('h2')?.textContent.trim())), ['Description', 'Members (6)', 'Tools', 'Instructions', 'Handoffs'])
+    assert.equal((await page.locator('[data-test="team-tools"] p').textContent()).trim(), 'None configured.')
     assert.equal(await page.getByRole('button', { name: 'Delete', exact: true }).count(), 0)
     assert.equal(await page.locator('[data-test="handoff-empty-state"]').count(), 1)
     // Let this newly mounted page's async icons settle before document navigation.
@@ -213,7 +216,7 @@ try {
     await page.goto(url + '?team=missing')
     await page.getByRole('heading', { name: /Agent team not found/i }).waitFor()
     assert.equal(await page.locator('section').count(), 0)
-    return { applicationOwned: true, emptyHandoffs: true, missingTeamHasNoSections: true }
+    return { applicationOwned: true, emptyTools: true, emptyHandoffs: true, missingTeamHasNoSections: true }
   })
   evidence.result = 'Pass'
 } catch (error) {

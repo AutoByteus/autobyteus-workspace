@@ -78,7 +78,7 @@ export type AutoByteusAgentLike = {
  * definition's tools are built for the run.
  */
 export type AutoByteusRunTools = Readonly<{
-  exposureOf(definition: AgentDefinition): RuntimeAgentToolExposure;
+  exposureOf(definition: AgentDefinition): Promise<RuntimeAgentToolExposure>;
   build(definition: AgentDefinition, exposure: RuntimeAgentToolExposure): BaseTool[];
 }>;
 
@@ -181,7 +181,8 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     }
     const before = this.getToolNames();
     // The agent keeps the instance of every tool whose name stays.
-    await this.agent.replaceTools(this.options.tools.build(definition, this.options.tools.exposureOf(definition)));
+    const exposure = await this.options.tools.exposureOf(definition);
+    await this.agent.replaceTools(this.options.tools.build(definition, exposure));
     const after = this.getToolNames();
     return { kind: isSameToolNameSet(before, after) ? "unchanged" : "applied", toolNames: after };
   }

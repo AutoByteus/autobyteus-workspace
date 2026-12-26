@@ -1,0 +1,69 @@
+# API-14: real Claude Code, stand-in Messages provider; long-lived node (probes/runtime-host.mjs claude), commit 559289209d, 2026-12-26 17:58
+[16:58:53.974] real CLI: 2.1.358 (Claude Code)
+[16:58:58.670] models: ["fable","haiku","opus","sonnet"]
+[16:58:58.785] bindings solo=b08a6b6e-0d4f-4749-ab3d-4bf3711da99a pair=3de5cf16-6bb7-4fd1-886a-ce8da242a1af
+## baseline
+PASS API-14 single: baseline tool call reaches the application :: ["[{\"type\":\"text\",\"text\":\"APP result single-hello stored\"}]"]
+PASS API-14 team: baseline tool call reaches the application :: ["[{\"type\":\"text\",\"text\":\"APP result team-hello stored\"}]"]
+RESULT PASS
+## mended
+PASS API-14 single: the provider interrupted the answer once
+PASS API-14 single: the application's tool ran after the error :: ["[{\"type\":\"text\",\"text\":\"APP result single-mend stored\"}]"]
+PASS API-14 single: binding ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 single: no RUN_FAILED journalled :: ["RUN_STARTED"]
+PASS API-14 single: the application was told no failure
+PASS API-14 team: the provider interrupted the answer once
+PASS API-14 team: the application's tool ran after the error :: ["[{\"type\":\"text\",\"text\":\"APP result team-mend stored\"}]"]
+PASS API-14 team: binding ATTACHED, no last error :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 team: no RUN_FAILED journalled :: ["RUN_STARTED"]
+PASS API-14 team: the application was told no failure
+RESULT PASS
+## failed
+FAIL API-14 single round 1 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":null}
+PASS API-14 single round 1: one RUN_FAILED for this turn (1 in all) :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-14 single round 1: the conversation shows the failed turn and reads ended :: {"failures":["CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn single-refuse1."],"ended":true,"working":false}
+PASS API-14 single round 1: the next turn's application tool runs :: ["[{\"type\":\"text\",\"text\":\"APP result single-refuse1-ok stored\"}]"]
+PASS API-14 single round 1: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 single round 1: conversation no longer ended
+PASS API-14 single round 1: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED"]
+FAIL API-14 single round 2 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":null}
+PASS API-14 single round 2: one RUN_FAILED for this turn (2 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-14 single round 2: the conversation shows the failed turn and reads ended :: {"failures":["CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn single-refuse1.","CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn single-refuse2."],"ended":true,"working":false}
+PASS API-14 single round 2: the next turn's application tool runs :: ["[{\"type\":\"text\",\"text\":\"APP result single-refuse2-ok stored\"}]"]
+PASS API-14 single round 2: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 single round 2: conversation no longer ended
+PASS API-14 single round 2: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+FAIL API-14 single: the application's backend was told 2 failures, each with a text :: [null,null]
+PASS API-14 team round 1 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse1."}
+PASS API-14 team round 1: one RUN_FAILED for this turn (1 in all) :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-14 team round 1: the conversation shows the failed turn and reads ended :: {"failures":["CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse1."],"ended":true,"working":false}
+PASS API-14 team round 1: the next turn's application tool runs :: ["[{\"type\":\"text\",\"text\":\"APP result team-refuse1-ok stored\"}]"]
+PASS API-14 team round 1: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 team round 1: conversation no longer ended
+PASS API-14 team round 1: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED"]
+PASS API-14 team round 2 (refuse): binding FAILED with a text :: {"status":"FAILED","lastErrorMessage":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse2."}
+PASS API-14 team round 2: one RUN_FAILED for this turn (2 in all) :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-14 team round 2: the conversation shows the failed turn and reads ended :: {"failures":["CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse1.","CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse2."],"ended":true,"working":false}
+PASS API-14 team round 2: the next turn's application tool runs :: ["[{\"type\":\"text\",\"text\":\"APP result team-refuse2-ok stored\"}]"]
+PASS API-14 team round 2: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 team round 2: conversation no longer ended
+PASS API-14 team round 2: no second RUN_STARTED, no extra RUN_FAILED :: ["RUN_STARTED","RUN_FAILED","RUN_FAILED"]
+PASS API-14 team: the application's backend was told 2 failures, each with a text :: ["CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse1.","CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-refuse2."]
+RESULT FAIL (3): single round 1 (refuse): binding FAILED with a text | single round 2 (refuse): binding FAILED with a text | single: the application's backend was told 2 failures, each with a text
+## gone
+PASS API-14 the node runs its own CLI processes :: [2861448,2861499]
+[16:59:31.776] single: after the program ended, idle: {"status":"FAILED","lastErrorMessage":null}; journal ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+PASS API-14 single: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":null}
+PASS API-14 single: what the program's end while at rest told: nothing :: {"added":[],"lastErrorMessage":null}
+[16:59:31.805] team: after the program ended, idle: {"status":"FAILED","lastErrorMessage":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-gone."}; journal ["RUN_STARTED","RUN_FAILED","RUN_FAILED","RUN_FAILED"]
+PASS API-14 team: still FAILED (not reported ended) :: {"status":"FAILED","lastErrorMessage":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-gone."}
+PASS API-14 team: what the program's end while at rest told: nothing :: {"added":[],"lastErrorMessage":"CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 The scripted provider refuses turn team-gone."}
+PASS API-14 single: the next message is accepted :: {"error":null}
+PASS API-14 single: a new CLI process runs the application's tool :: ["[{\"type\":\"text\",\"text\":\"APP result single-back stored\"}]"]
+PASS API-14 single: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 single: conversation reads live
+PASS API-14 team: the next message is accepted :: {"error":null}
+PASS API-14 team: a new CLI process runs the application's tool :: ["[{\"type\":\"text\",\"text\":\"APP result team-back stored\"}]"]
+PASS API-14 team: ATTACHED again, last error cleared :: {"status":"ATTACHED","lastErrorMessage":null}
+PASS API-14 team: conversation reads live
+RESULT PASS

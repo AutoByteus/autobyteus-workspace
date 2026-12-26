@@ -109,6 +109,15 @@ describe("ClaudeSessionBootstrapper", () => {
     expect(runContext.runtimeContext.carpenterSystemPrompt).not.toContain("## File And Directory Practice");
   });
 
+  // autobyteus-965: a member's Team tools are part of the run's tools on this runtime.
+  it("gives a Team member the tools set on its Team", async () => {
+    const { bootstrapper } = createBootstrapper();
+    const member = testMemberExecutionContext({ agentRunId: "run-claude-team", teamToolNames: async () => ["open_tab"] });
+    const runContext = await bootstrapper.bootstrapForCreate(
+      createRunContext({ autoExecuteTools: false, memberExecutionContext: member }), testPreparationGuard(bootstrapper));
+    expect(runContext.runtimeContext.runtimeToolExposure.enabledBrowserToolNames).toEqual(["open_tab"]);
+  });
+
   it.each([undefined, false, true])("gives every agent (stored key: %s) both semantic folders: the sections, the folders created, and both as additional directories (autobyteus-554 AC-001, AC-009)", async (storedKey) => {
     const { bootstrapper } = createBootstrapper([], "CONFIGURED", WORKING_DIRECTORY, storedKey);
     const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), testPreparationGuard(bootstrapper));

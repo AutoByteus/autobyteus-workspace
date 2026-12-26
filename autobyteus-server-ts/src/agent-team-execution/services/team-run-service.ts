@@ -1,4 +1,3 @@
-import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
 import type { TurnFailureStops } from "../../agent-execution/turn-failures/turn-failure-stops.js";
 import { RUN_NOT_ACTIVE, type AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
@@ -22,8 +21,8 @@ import { canonicalizeWorkspaceRootPath } from "../../workspaces/workspace-path-u
 import { getWorkspaceManager, type WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import type { RootTeamRun } from "../domain/root-team-run.js";
 import type { AgentLaunchConfiguration } from "../domain/team-run-config.js";
-import { TeamRunEventSourceType } from "../domain/team-run-event.js";
 import { AgentTeamRunManager } from "./agent-team-run-manager.js";
+import { observeRootTeamRunLifecycle } from "./team-run-lifecycle-observer.js";
 import { TeamRunIdentityAllocator } from "./team-run-identity-allocator.js";
 import {
   FlatTeamTopologyPlanner,
@@ -376,35 +375,8 @@ export class TeamRunService {
   async observeTeamRunLifecycle(teamRunId: string, listener: (event: ObservedRunLifecycleEvent) => void): Promise<(() => void) | null> {
     const root = await this.resolveActiveTeamRun(teamRunId);
     if (!root) return null;
-    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
-      listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase, occurredAt: new Date().toISOString() });
-    emit("ATTACHED");
-    // Working (autobyteus-732): a leaf member's status is `running`; told on change, and at once when it already works.
-    const leafStatuses = new Map(root.getLeafAgentStatusSnapshots()
-      .map((snapshot) => [snapshot.execution.agentRunId, snapshot.details.status] as const));
-    const anyRunning = (): boolean => [...leafStatuses.values()].includes("running");
-    let working = anyRunning();
-    if (working) emit("WORKING");
-    const offLifecycle = this.manager.subscribeToLifecycle(root.teamRunId, (snapshot) => {
-      if (!snapshot.isActive) listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "TERMINATED", occurredAt: new Date().toISOString() });
-    });
-    const offEvents = root.subscribeToEvents((event) => {
-      if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "AGENT_STATUS") {
-        leafStatuses.set(event.execution.agentRunId, event.payload.details.status);
-        if (anyRunning() !== working) {
-          working = !working;
-          emit(working ? "WORKING" : "WAITING");
-        }
-      }
-      if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "ERROR") {
-        const { message, keyProblem } = event.payload.details;
-        listener({
-          runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "FAILED", occurredAt: new Date().toISOString(),
-          errorMessage: applicationErrorText(message, keyProblem),
-        });
-      }
-    });
-    return () => { offEvents(); offLifecycle(); };
+    return observeRootTeamRunLifecycle(root,
+      (onLifecycle) => this.manager.subscribeToLifecycle(root.teamRunId, onLifecycle), listener);
   }
 
   private safeTerminate(teamRunId: string): Promise<void> {

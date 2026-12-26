@@ -57,6 +57,14 @@
           </div>
         </section>
 
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-test="team-tools">
+          <h2 class="text-xl font-semibold text-slate-900">{{ $t('agentTeams.components.agentTeams.AgentTeamDetail.toolsHeading') }}</h2>
+          <ul v-if="teamDef.toolNames?.length" class="mt-4 space-y-2">
+            <li v-for="name in teamDef.toolNames" :key="name" class="rounded-md border border-slate-200 bg-slate-50 px-4 py-2 font-mono text-sm text-slate-800">{{ name }}</li>
+          </ul>
+          <p v-else class="mt-2 text-sm italic text-slate-500">{{ $t('agentTeams.components.agentTeams.AgentTeamDetail.noTools') }}</p>
+        </section>
+
         <ExpandableInstructionCard :content="teamDef.instructions" variant="slate" />
 
         <HandoffManager :model-value="displayHandoffs" :from-options="handoffEndpoints" :to-options="handoffEndpoints" mode="view" scope="team" />

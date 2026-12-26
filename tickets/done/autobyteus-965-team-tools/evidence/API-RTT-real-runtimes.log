@@ -1,0 +1,35 @@
+# RTT-01..03 on all six runtimes, final run. Code 556c2ff1e1 (product code fe7d8846ac), fresh clone, real installed programs on the real Studio server, scripted local model (tests/e2e/helpers/scripted-team-model.ts), disposable homes, env -i; agy turns under sandbox-exec (loopback only).
+# Command: RUN_TEAM_TOOLS_REAL_RUNTIMES_E2E=1 AGY_SANDBOX_PROFILE=<fence.sb> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --maxWorkers=1 --no-watch
+# This is the run of the committed test code (run 7: after replacing findLast for the typecheck). 2026-12-26T17:35Z
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): claude is offered the Team's tools and its own, each once, and runs the Team's MCP tool 629ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): codex is offered the Team's tools and its own, each once, and runs the Team's MCP tool 1219ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): grok is offered the Team's tools and its own, each once, and runs the Team's MCP tool 8889ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): deepseek is offered the Team's tools and its own, each once, and runs the Team's MCP tool 2431ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): native is offered the Team's tools and its own, each once, and runs the Team's MCP tool 409ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-01 (AC-002): antigravity is offered the Team's tools and its own, each once, and runs the Team's MCP tool 1008ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): claude takes an added and a removed Team tool while running, and hears of it 461ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): codex takes an added and a removed Team tool while running, and hears of it 206ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): grok takes an added and a removed Team tool while running, and hears of it 1410ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): deepseek takes an added and a removed Team tool while running, and hears of it 1011ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): native takes an added and a removed Team tool while running, and hears of it 208ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-02 (AC-003): antigravity takes an added and a removed Team tool while running, and hears of it 205ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): claude keeps its own tool and loses the other Team tools 446ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): codex keeps its own tool and loses the other Team tools 205ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): grok keeps its own tool and loses the other Team tools 1815ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): deepseek keeps its own tool and loses the other Team tools 1007ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): native keeps its own tool and loses the other Team tools 208ms
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > RTT-03 (AC-004): antigravity keeps its own tool and loses the other Team tools 205ms
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+exit 0
+# What each member has (of cmr_echo, create_task, update_task, list_projects) is in API-RTT-real-runtimes-receipt.json under steps.
+# agy fence profile:
+(version 1)
+(allow default)
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+
+(deny file-read* file-write* (subpath "<home>/.gemini") (subpath "<home>/.claude") (literal "<home>/.claude.json") (subpath "<home>/.codex") (subpath "<home>/.grok") (subpath "<home>/Library/Keychains") (subpath "<home>/.autobyteus") (subpath "<home>/.autobyteus-test") (subpath "<home>/Library/Application Support/Antigravity"))
+(deny file-write* (subpath "<home>/.local") (subpath "<home>/Library"))
+(deny process-exec (literal "/usr/bin/security") (literal "/usr/bin/open"))
+(deny mach-lookup (global-name "com.apple.securityd") (global-name "com.apple.SecurityServer") (global-name "com.apple.coreservices.launchservicesd"))

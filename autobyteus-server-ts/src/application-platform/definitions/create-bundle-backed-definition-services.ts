@@ -19,7 +19,7 @@ export type BundleBackedDefinitionServices = Readonly<{
   agentDefinitionService: AgentDefinitionService;
   agentTeamDefinitionService: AgentTeamDefinitionService;
   packageDefinitions: AgentPackageDefinitions;
-  /** One signal for every agent definition change these services can see. */
+  /** One signal for every agent definition change, and application-owned Team save, these services can see. */
   agentDefinitionChanges: AgentDefinitionChangeSignal;
   /** The personal settings applied on the services' reads (`<app-data>/agent-packages/personal-settings.json`). */
   personalSettings: PersonalSettingsService;
@@ -52,6 +52,7 @@ export const createBundleBackedDefinitionServices = (input: {
     packageDefinitions,
     agentDefinitionService,
     personalSettings,
+    changeSignal: agentDefinitionChanges,
   });
   return Object.freeze({
     agentDefinitionService,

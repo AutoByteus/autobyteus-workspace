@@ -233,7 +233,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
     const { runSessions } = this.input.agentTools;
-    const exposure = resolveRuntimeAgentToolExposure(definition, this.input.context.config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, this.input.context.config.memberExecutionContext);
     const descriptor = runSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
     this.reopenPending = !isSameToolNameSet(descriptor.enabledTools, this.openedToolNames);
     return this.reopenPending

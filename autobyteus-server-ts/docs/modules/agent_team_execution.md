@@ -90,6 +90,13 @@ address) is recorded in the execution tree, not carried beside the ID.
 | AutoByteus member | `FlatTeamAgentExecutionHandle -> AgentRunManager -> AutoByteusAgentRunBackendFactory` | Standalone AutoByteus `AgentRun` | `composeNativeAutoByteusPrompt` consumes `MemberTeamContext` and emits Team Instruction plus AgentTeam Addressing/Collaboration before native guidance. |
 | Codex or Claude member | `FlatTeamAgentExecutionHandle -> AgentRunManager` | Standalone Codex or Claude `AgentRun` | `composeSharedCarpenterPrompt` projects shared Team Instruction plus AgentTeam Addressing/Collaboration through provider instruction boundaries. `get_handoff_rules`, `send_message_to`, and `delegate_task` remain automatically exposed through Agent Tools MCP; task tools never are. |
 
+A member also gets the [Team's tools](./agent_team_definition.md#team-tools).
+`MemberExecutionContextBuilder` gives the member context a reader,
+`teamToolNames`, for the definition of the Team instance the member belongs to
+(the run's Team, a delegated Team copy, or a Team placed in an Org); it is null
+for a task agent and for an Org's direct agent. Every runtime resolves a
+member's tools through it, so the names are never stored in the run.
+
 ## Durable Member Activation And Restore
 
 Root create versus restore intent is explicit process-local materialization

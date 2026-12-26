@@ -30,15 +30,15 @@ let clock: Date;
 const write = async (file: string, text: string) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, text); };
 const agentConfig = (toolNames: string[], extra: Record<string, unknown> = {}) =>
   `${JSON.stringify({ toolNames, skillNames: ["design"], avatarUrl: null, defaultLaunchConfig: null, ...extra }, null, 2)}\n`;
-const teamConfig = (avatarUrl: string | null) => `${JSON.stringify({ coordinatorMemberName: "lead",
-  members: [{ memberName: "lead", ref: "lead", refScope: "team_local" }], handoffs: [], avatarUrl, defaultLaunchConfig: null }, null, 2)}\n`;
+const teamConfig = (avatarUrl: string | null, toolNames?: string[]) => `${JSON.stringify({ coordinatorMemberName: "lead",
+  members: [{ memberName: "lead", ref: "lead", refScope: "team_local" }], handoffs: [], ...(toolNames ? { toolNames } : {}), avatarUrl, defaultLaunchConfig: null }, null, 2)}\n`;
 
 /** A package: one shared agent, one Team with its own agent, and a skill file. */
-const writePackage = async (dir: string, input: { tools: string[]; teamAvatar?: string | null; agentExtra?: Record<string, unknown> }) => {
+const writePackage = async (dir: string, input: { tools: string[]; teamTools?: string[]; teamAvatar?: string | null; agentExtra?: Record<string, unknown> }) => {
   await write(path.join(dir, "agents", "solution-designer", "agent.md"), "---\nname: Solution Designer\ndescription: Designs\nrole: Designer\n---\n\nWork.\n");
   await write(path.join(dir, "agents", "solution-designer", "agent-config.json"), agentConfig(input.tools, input.agentExtra));
   await write(path.join(dir, "agent-teams", "se-team", "team.md"), "---\nname: SE Team\ndescription: Ships\n---\n\nShip.\n");
-  await write(path.join(dir, "agent-teams", "se-team", "team-config.json"), teamConfig(input.teamAvatar ?? null));
+  await write(path.join(dir, "agent-teams", "se-team", "team-config.json"), teamConfig(input.teamAvatar ?? null, input.teamTools));
   await write(path.join(dir, "agent-teams", "se-team", "agents", "lead", "agent.md"), "---\nname: Lead\ndescription: Leads\nrole: Lead\n---\n\nLead.\n");
   await write(path.join(dir, "agent-teams", "se-team", "agents", "lead", "agent-config.json"), agentConfig([]));
   await write(path.join(dir, "skills", "design", "SKILL.md"), "# Design\n");
@@ -101,6 +101,13 @@ describe("PackageEditCapture.captureAndBackUp", () => {
     expect(await fs.readFile(path.join(backup, "agents", "solution-designer", "agent-config.json"), "utf8"))
       .toBe(await fs.readFile(path.join(installDir, "agents", "solution-designer", "agent-config.json"), "utf8"));
     expect(await stagingLeft()).toEqual([]);
+  });
+
+  // autobyteus-965: the installed Team file has no toolNames, which reads as none.
+  it("captures tools added to the package's team-config.json as the Team's own setting", async () => {
+    await writePackage(installDir, { tools: ["read_file", "write_file"], teamTools: ["cmr_echo"] });
+    await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
+    expect(await personalJson()).toEqual({ "agent_team:se-team": { toolsAdded: ["cmr_echo"] } });
   });
 
   it("captures an extension ticked in the package's file, also when nothing else differs", async () => {

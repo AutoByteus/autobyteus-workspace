@@ -407,3 +407,27 @@ describe('AgentTurnRunner reasoning refusals (REQ-003)', () => {
     expect(mocks.notifyError).not.toHaveBeenCalled();
   });
 });
+
+describe('AgentTurnRunner internal errors', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.inputProcessExternal.mockResolvedValue({ llmUserMessage: { role: 'user', content: 'hello' } });
+  });
+
+  it('sends the error that ends a turn as terminal: the agent recovers, the turn does not', async () => {
+    const { context, turn } = makeContextAndTurn();
+    context.state.memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm = vi.fn(() => ({ repairs: [] }));
+    mocks.llmRun.mockRejectedValue(new Error('the memory file cannot be written'));
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'recovered', turnId: 'turn-1' });
+    expect(mocks.notifyError).toHaveBeenCalledOnce();
+    expect(mocks.notifyError).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'AgentTurnRunner.Recovered',
+      message: "Agent turn 'turn-1' recovered after an execution failure: Error: the memory file cannot be written",
+      classification: { scope: 'turn', effect: 'terminal', turnId: 'turn-1' },
+    }));
+    expect(mocks.notifyTurnCompleted).not.toHaveBeenCalled();
+  });
+});

@@ -29,6 +29,14 @@ const TERMINAL_STATUSES = new Set<ApplicationAgentBindingStatus>([
   "TERMINATED",
   "ORPHANED",
 ]);
+/**
+ * The statuses whose run takes application tool calls. `FAILED` says what happened last, not that the run has ended: it
+ * takes inputs and goes on (autobyteus-97). `TERMINATING` still owns its run but takes no more calls.
+ */
+const LIVE_STATUSES = new Set<ApplicationAgentBindingStatus>([
+  "ATTACHED",
+  "FAILED",
+]);
 
 const required = (value: string, field: string): string => {
   const normalized = value.trim();
@@ -125,9 +133,9 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
     if (
       binding.applicationId !== applicationId
       || binding.bindingId !== bindingId
-      || binding.status !== "ATTACHED"
+      || !LIVE_STATUSES.has(binding.status)
     ) {
-      throw new Error(`Application run binding '${bindingId}' is not currently attached.`);
+      throw new Error(`Application run binding '${bindingId}' is not live.`);
     }
 
     if (identity.producer.kind === "agent") {

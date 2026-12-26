@@ -1,0 +1,22 @@
+Check: IMP-09
+Command: vitest run <the native-agent, team-reporter, tools-after-error and failure-reporting unit files>; autobyteus-ts: vitest run tests/unit/agent/loop/agent-turn-runner.test.ts
+Commit: 5ba1d1b9ba (run on the tree before its commit)
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== server
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 139ms
+ ✓ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts (14 tests) 221ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 49ms
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 15602ms
+     ✓ tells each pause of a compaction once, and is attached again after a retry  7146ms
+     ✓ tells a turn that an internal error ends once, and the next message is answered  704ms
+     ✓ tells each pause of a compaction once, and is attached again after a retry  7068ms
+     ✓ tells a turn that an internal error ends once, and the next message is answered  682ms
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+
+== runtime package
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts (9 tests) 42ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)

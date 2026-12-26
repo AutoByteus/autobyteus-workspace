@@ -25,7 +25,7 @@ describe('resolveAutoByteusAgentTools', () => {
     defaultToolRegistry.restore(registrySnapshot);
   });
 
-  it('skips a stale removed name without changing the configured names or blocking a retained tool', () => {
+  it('skips a stale removed name without changing the configured names or blocking a retained tool', async () => {
     const requestedToolNames = [removedToolName, 'read_file'];
     const agentDefinition = new AgentDefinition({
       name: 'Persisted agent',
@@ -37,7 +37,7 @@ describe('resolveAutoByteusAgentTools', () => {
 
     const resolution = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY,
       agentDefinition,
-      runtimeToolExposure: resolveRuntimeAgentToolExposure(agentDefinition),
+      runtimeToolExposure: await resolveRuntimeAgentToolExposure(agentDefinition),
       logger,
     });
 
@@ -51,7 +51,7 @@ describe('resolveAutoByteusAgentTools', () => {
     expect(agentDefinition.toolNames).toEqual([removedToolName, 'read_file']);
   });
 
-  it('materializes the native foundation baseline and the platform-given search_memory through the existing registry', () => {
+  it('materializes the native foundation baseline and the platform-given search_memory through the existing registry', async () => {
     // The server registers the memory tools at every start (startup/agent-tool-loader.ts, "memory").
     registerMemoryTools();
     const agentDefinition = new AgentDefinition({
@@ -63,7 +63,7 @@ describe('resolveAutoByteusAgentTools', () => {
 
     const resolution = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY,
       agentDefinition,
-      runtimeToolExposure: resolveAutoByteusRuntimeAgentToolExposure(agentDefinition),
+      runtimeToolExposure: await resolveAutoByteusRuntimeAgentToolExposure(agentDefinition),
       logger,
     });
 
@@ -80,7 +80,7 @@ describe('resolveAutoByteusAgentTools', () => {
     expect(agentDefinition.toolNames).toEqual([]);
   });
 
-  it('creates one search_memory instance for a definition that also lists it (autobyteus-496 AC-001)', () => {
+  it('creates one search_memory instance for a definition that also lists it (autobyteus-496 AC-001)', async () => {
     registerMemoryTools();
     const agentDefinition = new AgentDefinition({
       name: 'Explicit memory agent',
@@ -91,7 +91,7 @@ describe('resolveAutoByteusAgentTools', () => {
 
     const resolution = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY,
       agentDefinition,
-      runtimeToolExposure: resolveAutoByteusRuntimeAgentToolExposure(agentDefinition),
+      runtimeToolExposure: await resolveAutoByteusRuntimeAgentToolExposure(agentDefinition),
     });
 
     expect(resolution.actualToolNames.filter((name) => name === 'search_memory')).toHaveLength(1);
@@ -104,13 +104,13 @@ describe('resolveAutoByteusAgentTools', () => {
     tasks: {},
     collaboration: {},
   }) as any;
-  const resolveFor = (toolNames: string[], teamScoped: boolean) => {
+  const resolveFor = async (toolNames: string[], teamScoped: boolean) => {
     registerProjectTaskTools(); // The required project_tasks startup unit, as at server start.
     const agentDefinition = new AgentDefinition({ name: 'Delegating agent', description: 'Task tool selection.', toolNames });
     const memberExecutionContext = memberContext(teamScoped);
     const logger = { warn: vi.fn(), error: vi.fn() };
     // Only the member context's shape is a fixture; exposure, the registry and the Project tools are production.
-    const runtimeToolExposure = resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, memberExecutionContext);
+    const runtimeToolExposure = await resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, memberExecutionContext);
     const resolution = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure, senderRunId: 'member-run', memberExecutionContext, logger });
     return { runtimeToolExposure, resolution, logger };
   };
@@ -118,8 +118,8 @@ describe('resolveAutoByteusAgentTools', () => {
   it.each([
     ['a standalone Agent-root host', false],
     ['a Team member', true],
-  ])('gives %s that selected no task tool neither create_task nor update_task (AC-001)', (_label, teamScoped) => {
-    const { runtimeToolExposure, resolution, logger } = resolveFor([], teamScoped);
+  ])('gives %s that selected no task tool neither create_task nor update_task (AC-001)', async (_label, teamScoped) => {
+    const { runtimeToolExposure, resolution, logger } = await resolveFor([], teamScoped);
     expect(runtimeToolExposure.requestedToolNames).toEqual(expect.arrayContaining(['delegate_task']));
     expect(runtimeToolExposure.requestedToolNames).not.toEqual(expect.arrayContaining(['create_task']));
     expect(resolution.actualToolNames).not.toContain('create_task');
@@ -130,16 +130,16 @@ describe('resolveAutoByteusAgentTools', () => {
   it.each([
     ['a standalone Agent-root host', false],
     ['a Team member', true],
-  ])('gives %s that selected create_task and update_task both native tools (ARCH-F-001)', (_label, teamScoped) => {
-    const { resolution, logger } = resolveFor(['create_task', 'update_task'], teamScoped);
+  ])('gives %s that selected create_task and update_task both native tools (ARCH-F-001)', async (_label, teamScoped) => {
+    const { resolution, logger } = await resolveFor(['create_task', 'update_task'], teamScoped);
     expect(resolution.actualToolNames).toEqual(expect.arrayContaining(['create_task', 'update_task']));
     expect(resolution.tools.map((tool) => tool.definition?.name)).toEqual(expect.arrayContaining(['create_task', 'update_task']));
     expect(logger.warn).not.toHaveBeenCalledWith(expect.stringContaining("'create_task'"));
     expect(logger.warn).not.toHaveBeenCalledWith(expect.stringContaining("'update_task'"));
   });
 
-  it('launches an agent that still selects the removed create_or_update_task with no task tools and a warning (AC-007)', () => {
-    const { resolution, logger } = resolveFor(['create_or_update_task', 'read_file'], true);
+  it('launches an agent that still selects the removed create_or_update_task with no task tools and a warning (AC-007)', async () => {
+    const { resolution, logger } = await resolveFor(['create_or_update_task', 'read_file'], true);
     expect(resolution.actualToolNames).toContain('read_file');
     expect(resolution.actualToolNames).not.toContain('create_or_update_task');
     expect(resolution.actualToolNames).not.toContain('create_task');
@@ -150,8 +150,8 @@ describe('resolveAutoByteusAgentTools', () => {
     expect(logger.error).not.toHaveBeenCalledWith(expect.stringMatching(/create_task|update_task|create_or_update_task/));
   });
 
-  it('launches an agent that still selects the removed create_or_update_project without it and with its other tools, with a warning (remove-create-or-update-project AC-002)', () => {
-    const { resolution, logger } = resolveFor(['create_or_update_project', 'create_project', 'update_project', 'read_file'], true);
+  it('launches an agent that still selects the removed create_or_update_project without it and with its other tools, with a warning (remove-create-or-update-project AC-002)', async () => {
+    const { resolution, logger } = await resolveFor(['create_or_update_project', 'create_project', 'update_project', 'read_file'], true);
     expect(resolution.actualToolNames).toEqual(expect.arrayContaining(['create_project', 'update_project', 'read_file']));
     expect(resolution.actualToolNames).not.toContain('create_or_update_project');
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining("'create_or_update_project'"));
