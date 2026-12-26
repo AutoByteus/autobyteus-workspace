@@ -35,3 +35,5 @@
 | 22:40 | API-02 | Completed | BOOT FIRST in all five |
 | 22:40 | API-03 | Started | durations of the series and of recent release tags |
 | 22:40 | API-03 | Completed | build-ios 25.8 to 33.4 min; limit 360 min; recent tags 21.6 to 37.3 min |
+| 22:42 | API-13 | Started | gates on 4e2b74cf2b |
+| 22:42 | API-13 | Completed | hygiene, licensing, catalog check, its test and the secret gate: all pass |

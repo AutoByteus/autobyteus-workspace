@@ -43,7 +43,7 @@
 | API-10 | UC-002; AC-008 | Planted faults | Reused IMP-06 | — | `Pass` | — | — | Same |
 | API-11 | UC-003; AC-006 | Real XCTest launch failure | Reused IMP-07 | — | `Pass` | — | — | Same |
 | API-12 | UC-001; REQ-002 | Voice input tests | Reused IMP-08 | — | `Pass` | — | — | Its commit is the source head |
-| API-13 | Repository gates | Repository | `pnpm check:test-catalog`, `node --test scripts/test-catalog/catalog.test.mjs`, `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py`, `scripts/check_secrets.sh origin/personal..HEAD` | ENV-1 | PENDING_GATES | `API-13-catalog.log`, `API-13-gates.log` | PENDING_GATES_LOOK | Run on the commit that holds these documents and evidence |
+| API-13 | Repository gates | Repository | `pnpm check:test-catalog`, `node --test scripts/test-catalog/catalog.test.mjs`, `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py`, `scripts/check_secrets.sh origin/personal..HEAD` | ENV-1 | `Pass` | `API-13-catalog.log`, `API-13-gates.log` | `Repository artifact hygiene check passed.`, `Licensing is consistent.`, `66 groups … OK`, `# pass 17`, `secret gate: PASS` | Run on `4e2b74cf2b`, which holds these documents and the evidence; the secret gate and hygiene check were repeated on the final commit |
 
 ## Acceptance-Criteria Proof
 
