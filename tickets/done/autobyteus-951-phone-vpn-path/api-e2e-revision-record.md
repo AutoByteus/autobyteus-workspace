@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer / `code-review-report.md` / round 1 | SR-007, ARCH-REV-003, IR-002, CRR-002 | N/A | `Pass` / 95% |
 | API-REV-002 | Code Reviewer / `code-review-report.md` / round 3 | SR-007, ARCH-REV-003, IR-003, CRR-004 | `Pass` / 95% | `Pass` / 95% |
+| API-REV-003 | Delivery Engineer / release run 51891634812 | SR-007, IR-003, CRR-004 | `Pass` / 95% | `Pass` / 95% (release fix) |
 
 ## Revision Entries
 
@@ -58,3 +59,30 @@ None (no API/E2E failure was open)
 - New or remaining failure IDs: none
 - Recommended owner: N/A
 - Remaining risks or untested scope: unchanged from API-REV-001
+
+### API-REV-003 — the extension release failed at its Test step; fixed in test code, version 1.1.1
+
+- Triggering role, report path, and round: Delivery Engineer, message of 2026-12-26 with the logs of run 51891634812
+  (both attempts); `release-deployment-report.md`
+- Triggering finding or case IDs: `private-network-autobyteus-v1.1.0` not published; `not ok 4` on `dbd64c6a`
+- Related revision IDs: SR-007, IR-003, CRR-004
+- Why recorded: a release failure reproduced and fixed
+- Coverage decisions or durable test paths changed: `tests/private-network-autobyteus.test.mjs` (updated), extensions
+  `TESTING.md`; `extension.json` version 1.1.1
+- Cases: API-50 (reproduced, `Fail` on `dbd64c6a`), API-51 and API-52 (`Pass` on `d2067fe`), API-53 (other tests also fail
+  on main before the ticket)
+- Commands, environment, fixture, or broader-validation delta: `npm test` and the Pack command of the release workflow,
+  fresh clones, Node 22.24.0, throwaway Ubuntu VM
+
+#### Prior Failure Resolution
+
+None of mine was open. The release failure is new: the suite had run only on Node 22.23.1, which does not show it.
+
+- Canonical artifacts: `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md`,
+  `api-e2e-test-progress.md`, `evidence/API-5*`, `probes/api-e2e/release-*.mjs`, `follow-ups.md`
+- Prior result and confidence: `Pass`, 95%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none in scope; FU-007 and FU-008 are older failures outside it
+- Recommended owner: N/A
+- Remaining risks or untested scope: the Publish step; an x64 runner; FU-007, FU-008 can fail the job now and then
+

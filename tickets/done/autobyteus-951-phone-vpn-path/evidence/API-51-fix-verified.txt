@@ -1,0 +1,22 @@
+API-51  The same Test step on the fix (PASS)
+Written 2026-12-26 06:12:33. Commit: codex/autobyteus-951-release-test d2067fe (561784c test order + guard, d2067fe version 1.1.1).
+
+== Linux VM, Ubuntu 24.04.5 arm64, Node 22.24.0
+fix d2067fe npm test run 1: :: # tests 261 # pass 261 # fail 0 # skipped 0 0 parser.deref
+fix d2067fe npm test run 2: :: # tests 261 # pass 261 # fail 0 # skipped 0 0 parser.deref
+fix d2067fe npm test run 3: :: # tests 261 # pass 261 # fail 0 # skipped 0 0 parser.deref
+fix d2067fe npm test run 4: :: # tests 261 # pass 261 # fail 0 # skipped 0 0 parser.deref
+fix VPN test file with forced collections: 0 of 10 failed; parser.deref in 0 logs
+fix d2067fe: npm test exit status 0 :: # tests 261 # pass 261 # fail 0 # skipped 0 
+
+== macOS, fresh clone of d2067fe, Node 22.24.0: npm test (exit status 0)
+# tests 261
+# pass 260
+# fail 0
+# skipped 1
+
+== macOS, 22.24.0, forced collections, fixed test file: 0 of 15 logs hold the error
+
+== The durable check: the guard kept, the old order put back (scripts run one per Node version)
+v22.23.1, guard present, old order: exit status 1 :: # pass 30 # fail 1 not ok 17 - the node is asked again soon while it cannot say yet, then every minute  :: a download while setTimeout is faked: install first, then t
+v22.24.0, guard present, old order: exit status 1 :: # pass 30 # fail 1 not ok 17 - the node is asked again soon while it cannot say yet, then every minute  :: a download while setTimeout is faked: install first, then t

@@ -1,0 +1,40 @@
+API-50  The extension release job's Test step on the released commit: reproduced (FAIL)
+Written 2026-12-26 06:12:33. Commit: autobyteus-extensions dbd64c6a (tag private-network-autobyteus-v1.1.0).
+Command: the job's 'npm test' on a fresh clone, no install step (release-extension.yml), Node 22.24.0 as on the runner.
+
+== The runner (run 51891634812, attempt 2, ubuntu-latest), from delivery's log
+node: v22.24.0
+# Error: Test "install from a developer folder: the checksum, the binary only, its percent" at tests/private-network-autobyteus.test.mjs:195:1 generated asynchronous activity after the test ended. This activity created the error "TypeError: Cannot destructure property 'socket' of 'parser.deref(...)' as it is undefined." and would have caused the test to fail, but inste
+not ok 4 - tests/private-network-autobyteus.test.mjs
+# pass 261
+# fail 1
+
+== Linux VM, Ubuntu 24.04.5 arm64, Node 22.24.0 (4 full runs, then the VPN test file 10 times with a forced collection every 100 ms)
+node v22.24.0 on Linux aarch64, Ubuntu 24.04.5 LTS
+rel dbd64c6 npm test run 1: :: # tests 262 # pass 261 # fail 1 # skipped 0 not ok 4 - tests/private-network-autobyteus.test.mjs 1 parser.deref
+rel dbd64c6 npm test run 2: :: # tests 262 # pass 261 # fail 1 # skipped 0 not ok 4 - tests/private-network-autobyteus.test.mjs 1 parser.deref
+rel dbd64c6 npm test run 3: :: # tests 262 # pass 260 # fail 2 # skipped 0 not ok 4 - tests/private-network-autobyteus.test.mjs not ok 177 - a stop during start leaves no program running; without the node's s 1 parser.deref
+rel dbd64c6 npm test run 4: :: # tests 262 # pass 261 # fail 1 # skipped 0 not ok 4 - tests/private-network-autobyteus.test.mjs 1 parser.deref
+rel VPN test file with forced collections: 10 of 10 failed; parser.deref in 10 logs
+(The 'exit 0' this log first printed was git's status, not npm's: a slip in vm-run.sh. Taken again properly:)
+rel dbd64c6: npm test exit status 1 :: # tests 262 # pass 261 # fail 1 # skipped 0 not ok 4 - tests/private-network-autobyteus.test.mjs 
+
+== macOS arm64, VPN test file alone, logs holding the error
+22.24.0, dbd64c6: 3 of 15.   22.23.1 (the Node used before release), dbd64c6: 0 of 20.   22.24.0, main before the ticket (8c817ef): 0 of 20.
+With a forced collection every 100 ms (22.24.0): dbd64c6 8 of 8, 8c817ef 3 of 8.
+So the flawed test order is older than the ticket; the ticket's longer test file makes it show in a normal run.
+
+== The mechanism alone (probes/api-e2e/release-timer-probe.mjs: a second download while setTimeout is faked, or not)
+v22.24.0 faked: exit 1; TypeError: Cannot destructure property 'socket' of 'parser.deref(...)' as it is undefined.
+v22.24.0 real: exit 0; second download answered; process survived
+v22.23.1 faked: exit 0; second download answered; process survived
+v22.23.1 real: exit 0; second download answered; process survived
+Node 22.24.0 carries undici 6.29.2, 22.23.1 carries 6.27.0.
+
+== The test on main before the ticket (same order: timers faked first, then install, which downloads)
+test('the node is asked again soon while it cannot say yet, then every minute', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let asked = 0
+  host = async () => { asked += 1; if (asked === 1) throw new Error('the node is starting'); return HOST }
+  await installAndStart()
+  await waitFor(() => asked === 1)

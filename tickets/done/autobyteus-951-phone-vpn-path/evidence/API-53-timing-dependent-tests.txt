@@ -1,0 +1,87 @@
+API-53  Other tests that fail intermittently, also on main before the ticket (follow-ups FU-007, FU-008)
+Written 2026-12-26 06:12:33. Commits: 8c817ef (main before the ticket), dbd64c6, d2067fe. Ubuntu 24.04.5 arm64 VM, Node 22.24.0.
+None of the test files named here, nor their code, changed between 8c817ef and dbd64c6 (git diff --stat: empty).
+
+== totals over the 30 single runs
+     30 # fail 0
+     30 # pass 1
+     30 # skipped 0
+     30 # tests 1
+== 15 full runs of base 8c817ef: per run
+base run 1: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 2: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 3: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 4: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 5: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 6: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 7: # tests 249 # pass 246 # fail 3 # skipped 0 not ok 164 - a stop during start leaves no program running; without the node's socket the  not ok 175 - a disk macOS refuses is said at the form, and nothing is kept not ok 188 - a folder neither way takes away is said, and Disconnect stays there to press  
+base run 8: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 9: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 10: # tests 249 # pass 248 # fail 1 # skipped 0 not ok 191 - after "Don’t Allow", Dismiss removes the row and the record of a share that 
+base run 11: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 12: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 13: # tests 249 # pass 248 # fail 1 # skipped 0 not ok 175 - a disk macOS refuses is said at the form, and nothing is kept 
+base run 14: # tests 249 # pass 249 # fail 0 # skipped 0 
+base run 15: # tests 249 # pass 249 # fail 0 # skipped 0 
+== full runs of dbd64c6 and d2067fe (test 177)
+ok 177 - a stop during start leaves no program running; with
+ok 177 - a stop during start leaves no program running; with
+not ok 177 - a stop during start leaves no program running; 
+ok 177 - a stop during start leaves no program running; with
+ok 176 - a stop during start leaves no program running; with
+ok 176 - a stop during start leaves no program running; with
+ok 176 - a stop during start leaves no program running; with
+ok 176 - a stop during start leaves no program running; with
+
+== The errors
+--- base run 7
+not ok 164 - a stop during start leaves no program running; without the node's socket the start says so
+  location: '/home/normy.guest/rel/tests/private-network-tailscale.test.mjs:207:1'
+    + actual - expected
+    +   message: 'Not on your Tailscale network yet. Sign in with Tailscale below.',
+    -   message: 'Starting the network program…',
+not ok 175 - a disk macOS refuses is said at the form, and nothing is kept
+  location: '/home/normy.guest/rel/tests/shared-file-system.test.mjs:390:1'
+  error: 'A folder is being shared.'
+not ok 188 - a folder neither way takes away is said, and Disconnect stays there to press again
+  location: '/home/normy.guest/rel/tests/shared-file-system.test.mjs:698:1'
+  error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+--- base run 10
+not ok 191 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+  location: '/home/normy.guest/rel/tests/shared-file-system.test.mjs:779:1'
+  error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+--- base run 13
+not ok 175 - a disk macOS refuses is said at the form, and nothing is kept
+  location: '/home/normy.guest/rel/tests/shared-file-system.test.mjs:390:1'
+  error: 'A folder is being shared.'
+--- dbd64c6 run 3, test 177
+not ok 177 - a stop during start leaves no program running; without the node's socket the start says so
+  ---
+  duration_ms: 54.627327
+  type: 'test'
+  location: '/home/normy.guest/rel/tests/private-network-tailscale.test.mjs:207:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   message: 'Not on your Tailscale network yet. Sign in with Tailscale below.',
+    +   needsSetup: true,
+    -   message: 'Starting the network program…',
+        ready: false
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ready: false
+    message: 'Starting the network program…'
+  actual:
+    ready: false
+    message: 'Not on your Tailscale network yet. Sign in with Tailscale below.'
+    needsSetup: true
+
+== computer-engine 'a stop during a start cancels it: limactl's process group killed ...' (macOS, that test alone, 8c817ef)
+Node 22.23.1: 7 of 20 failed. Node 22.24.0: 2 of 20 failed. Assertion: assert.ok(running('sleep 41.25')).
+Also failed 2 of 3 full macOS runs of dbd64c6. Not seen in the 25 full Linux runs of these three commits.
