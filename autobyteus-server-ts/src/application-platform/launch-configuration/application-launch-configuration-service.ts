@@ -62,6 +62,9 @@ export type ApplicationLaunchChange = Readonly<{
 /** The waiting switches a change asks for; they are written with the change, in one transaction. */
 export type ConversationSwitchesOfChange = (change: ApplicationLaunchChange) => readonly ConversationSwitch[];
 
+/** What a save asks of the models. Configure's Save requires that each can be used now; a pick's save does not. */
+export type ApplicationLaunchModelCheck = Readonly<{ requireUsableModels: boolean }>;
+
 /** The view after a Save or Reset, and the bindings it wrote a waiting switch for. */
 export type ApplicationLaunchSaved = Readonly<{
   view: ApplicationLaunchConfigurationView;
@@ -163,6 +166,7 @@ export class ApplicationLaunchConfigurationService {
     applicationId: string,
     slotKey: string,
     input: { launchOverride?: ApplicationLaunchOverride | null },
+    modelCheck: ApplicationLaunchModelCheck,
     switchesOf: ConversationSwitchesOfChange = () => [],
   ): Promise<ApplicationLaunchSaved> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
@@ -188,7 +192,7 @@ export class ApplicationLaunchConfigurationService {
         issues: evaluation.issues,
       });
     }
-    if (evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
+    if (modelCheck.requireUsableModels && evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
       this.dependencies.currentModelSelectionPolicy, evaluation.effectiveConfiguration,
     );
     const after = evaluation.effectiveConfiguration;

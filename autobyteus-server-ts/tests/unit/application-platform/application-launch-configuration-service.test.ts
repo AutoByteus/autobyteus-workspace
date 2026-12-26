@@ -76,6 +76,9 @@ const storedRow = (launchOverride: unknown): StoredApplicationLaunchOverride => 
   updatedAt: "2026-12-01T10:00:00.000Z",
 });
 
+/** What Configure's Save asks of the models. */
+const CONFIGURE = { requireUsableModels: true };
+
 const createHarness = (input: {
   slots?: ApplicationExecutionResourceSlotDeclaration[];
   resolve?: (ref: ApplicationExecutionResourceSlotDeclaration["defaultExecutionResourceRef"]) => ApplicationExecutionResourceSummary;
@@ -235,7 +238,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
 
     const { view: saved } = await harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: { workspaceRootPath: "/home/me/briefs" }, memberProfiles: [] },
-    });
+    }, CONFIGURE);
     expect(saved.slots[0]!.effectiveConfiguration?.leaves[0]).toMatchObject({
       workspaceRootPath: "/home/me/briefs",
       provenance: expect.objectContaining({ workspaceRootPath: "HOST_OVERRIDE" }),
@@ -256,7 +259,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
         },
         memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier: "host-writer-model" }],
       },
-    });
+    }, CONFIGURE);
 
     expect(harness.upsertOverride).toHaveBeenCalledWith(applicationId, {
       slotKey: slot.slotKey,
@@ -294,7 +297,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
 
     const { view: clearedView } = await harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: null, memberProfiles: [] },
-    });
+    }, CONFIGURE);
     const clearedWriter = clearedView.slots[0]!.effectiveConfiguration!.leaves[1]!;
     expect(clearedWriter.llmModelIdentifier).toBe("gpt-5.6-luna");
     expect(clearedWriter.provenance.llmModelIdentifier).toEqual({
@@ -405,7 +408,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
 
     await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: { llmModelIdentifier: "m1" }, memberProfiles: [] },
-    })).rejects.toMatchObject({
+    }, CONFIGURE)).rejects.toMatchObject({
       readiness: {
         status: "INVALID_PACKAGE",
         issues: [expect.objectContaining({ code: "PACKAGE_RESOURCE_UNAVAILABLE" })],
@@ -428,7 +431,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }, CONFIGURE))
       .rejects.toMatchObject({
         readiness: {
           status: "HOST_REQUIREMENT_MISSING",
@@ -458,7 +461,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }, CONFIGURE))
       .rejects.toMatchObject({
         readiness: {
           status: "HOST_REQUIREMENT_MISSING",
@@ -469,6 +472,30 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(harness.ensureAutoByteusModelAvailable).toHaveBeenNthCalledWith(2, identifierB);
     expect(harness.upsertOverride).not.toHaveBeenCalled();
     expect(harness.getStored()).toEqual(prior);
+  });
+
+  it("saves without asking the models when told to, and still checks the entry, the package and the shape (a pick)", async () => {
+    const off = buildOpenAICompatibleEndpointModelIdentifier("provider-a", "model-a");
+    const serverOff = async () => { throw new Error("the model server is off"); };
+    const onTheServer = () => buildBaseline(DEFAULT_LEAVES.map((leaf) => ({ ...leaf, runtimeKind: "autobyteus", llmModelIdentifier: off })));
+    const harness = createHarness({ ensureAutoByteusModelAvailable: serverOff, buildBaseline: onTheServer });
+    const noChange = { launchOverride: { kind: "AGENT_TEAM" as const, defaults: null, memberProfiles: [] } };
+
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, noChange, CONFIGURE))
+      .rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
+    await harness.service.upsertOverride(applicationId, slot.slotKey, noChange, { requireUsableModels: false });
+    expect(harness.upsertOverride).toHaveBeenCalledTimes(1);
+    expect(harness.ensureAutoByteusModelAvailable).toHaveBeenCalledTimes(DEFAULT_LEAVES.length);
+
+    const PICK = { requireUsableModels: false };
+    await expect(harness.service.upsertOverride(applicationId, "no-such-entry", noChange, PICK)).rejects.toThrow(/not declared/);
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey,
+      { launchOverride: { kind: "AGENT", llmModelIdentifier: "m1" } }, PICK)).rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
+    const broken = createHarness({ resolve: () => { throw new Error("the package resource is gone"); } });
+    await expect(broken.service.upsertOverride(applicationId, slot.slotKey, noChange, PICK))
+      .rejects.toMatchObject({ readiness: { status: "INVALID_PACKAGE" } });
+    expect(harness.upsertOverride).toHaveBeenCalledTimes(1);
+    expect(broken.upsertOverride).not.toHaveBeenCalled();
   });
 
   describe("the waiting switches of a Save or Reset (autobyteus-98)", () => {
@@ -488,7 +515,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
       const harness = createHarness();
       const switchesOf = vi.fn((_change: ApplicationLaunchChange) => [row, { ...row, memberAddress: "/researcher" }]);
 
-      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), switchesOf);
+      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE, switchesOf);
 
       expect(switchesOf.mock.calls[0]![0].slot).toEqual(slot);
       expect(modelsOf(switchesOf.mock.calls[0]![0])).toEqual({ before: ["gpt-5.6-luna", "gpt-5.6-luna"], after: ["gpt-5.6-luna", "gpt-b"] });
@@ -507,7 +534,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
       const harness = createHarness({ initialStored: storedRow({ kind: "AGENT", llmModelIdentifier: "not-a-team-override" }) });
       const switchesOf = vi.fn((_change: ApplicationLaunchChange) => []);
 
-      await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), switchesOf);
+      await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE, switchesOf);
 
       expect(switchesOf.mock.calls[0]![0].before).toBeNull();
     });

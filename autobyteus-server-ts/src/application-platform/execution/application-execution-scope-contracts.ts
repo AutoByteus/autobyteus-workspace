@@ -1,7 +1,7 @@
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
-import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentModelChoice, ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
 import type { AgentRuntimeSwitchOutcome } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
@@ -97,12 +97,6 @@ export interface ApplicationAgentExecution {
 
 export type { CreateTeamRunFromRootConfigInput };
 
-export type ApplicationMemberLaunch = Readonly<{
-  runtimeKind: string;
-  llmModelIdentifier: string;
-  llmConfig: Readonly<Record<string, unknown>> | null;
-}>;
-
 export type ApplicationMemberLaunchSaveResult =
   | Readonly<{ kind: "switched" | "unchanged" | "working" }>
   | Readonly<{ kind: "refused"; reason: string }>;
@@ -137,7 +131,7 @@ export interface ApplicationTeamExecution {
   saveMemberLaunch(
     teamRunId: string,
     memberAddress: string,
-    launch: ApplicationMemberLaunch,
+    launch: ApplicationAgentModelChoice,
   ): Promise<ApplicationMemberLaunchSaveResult>;
   /** Continues one member's failed turn on its current model, restoring the Team run when needed. */
   continueMemberTurn(teamRunId: string, memberRunId: string, turnId: string): Promise<ContinueOutcome>;

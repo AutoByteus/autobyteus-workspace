@@ -21,7 +21,6 @@ import type {
   ApplicationAgentExecution,
   ApplicationConversationRun,
   ApplicationExecutionConversationRuns,
-  ApplicationMemberLaunch,
   ApplicationTeamExecution,
   InPlaceRuntimeSwitchInput,
 } from "../../application-platform/execution/application-execution-scope-contracts.js";
@@ -59,12 +58,12 @@ const switchResult = (outcome: ApplicationAgentSwitchOutcome, reason: string | n
  */
 const appSwitch = (input: ConversationRunSwitch): Omit<InPlaceRuntimeSwitchInput, "agentRunId"> => switchOf(input.from, input.to);
 
-const launchOf = (to: ApplicationMemberLaunch): ApplicationMemberLaunch =>
+const launchOf = (to: ApplicationAgentModelChoice): ApplicationAgentModelChoice =>
   ({ runtimeKind: to.runtimeKind, llmModelIdentifier: to.llmModelIdentifier, llmConfig: to.llmConfig });
 
 const switchOf = (
   from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>,
-  to: ApplicationMemberLaunch,
+  to: ApplicationAgentModelChoice,
 ): Omit<InPlaceRuntimeSwitchInput, "agentRunId"> => ({
   from: { runtimeKind: from.runtimeKind, llmModelIdentifier: from.llmModelIdentifier },
   launch: { ...launchOf(to), runtimeKind: to.runtimeKind as RuntimeKind },

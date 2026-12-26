@@ -171,7 +171,10 @@ ATTACHED, the terminal transition service writes TERMINATED.
   (`ApplicationConversationSwitches` of `@autobyteus/agent-presentation-contracts`): conversations `switched`,
   `waiting`, and `notSwitched` counted by reason.
 - **A pick in a chat** that switched its conversation is saved as the choice of that agent or member, with everything
-  else of the saved override kept, and reaches the application's other conversations like a Save. The pick stands when
+  else of the saved override kept, and reaches the application's other conversations like a Save. Unlike Configure's
+  Save, this save does not check whether the models can be used now: the switch has just accepted the picked one, and
+  another member's model, or the team's shared one, may be down, which is often why the person picks. Configure shows
+  such a model as it does at any time, and a new conversation still needs every model usable. The pick stands when
   saving it fails.
 - **An open page** of a switched conversation is told by a `TURN_COMPLETED` with no turn, unless a turn of it is open
   (see [Application communication model](application_communication_model.md)).

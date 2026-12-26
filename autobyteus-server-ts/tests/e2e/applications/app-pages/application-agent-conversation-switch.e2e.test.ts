@@ -25,6 +25,8 @@
  *   SV-03 a Save on a Team with a failed member: the same for the member
  *   SV-04 a switch that still waits when AutoByteus restarts is applied when the bindings are resumed
  *   SV-05 two Saves before any message (A, B, C): C answers, with the hand-over
+ *   SV-06 with the model server of a Team's shared default off, a member's pick is still saved, and the other
+ *         conversation follows
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -662,5 +664,41 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(fs.readFileSync(path.join(folder!, journal!), "utf8")).toContain("SV05 find leads");
       expect(await modelChanges(bindingId)).toBe(2);
     }, 300_000);
+
+    it("SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)", async () => {
+      setCodex("ok");
+      await configure("probeTeam", teamLaunch(first));
+      const launchTeam = async (text: string) => {
+        const run = await q("launchProbeRun", { launchRequestId: `sv98-off-${randomBytes(4).toString("hex")}`, text }) as { bindingId: string };
+        await waitUntil("the first turn to run", () => model.requests.some((entry) => entry.lastUser.includes(text)), Boolean, 60_000);
+        await waitUntil("the first turn to end", async () => (await read(run.bindingId, 1, MEMBER)).working, (working) => working === false, 30_000);
+        return run;
+      };
+      const picked = await launchTeam("SV06 picked");
+      const other = await launchTeam("SV06 other");
+
+      // The model server goes off, and AutoByteus is started without it (a running one keeps the models it has read).
+      await server.stop();
+      await model.close();
+      server = await startServer();
+      await ensureReady();
+      // Configure's own Save checks every model, the shared default included.
+      const refused = await rest("PUT", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/probeTeam`, { launchOverride: teamLaunch(first) });
+      expect(refused.status, JSON.stringify(refused.body)).toBe(409);
+
+      await expect(page(picked.bindingId, "/model", MEMBER, {}, { from: autobyteus(first), to: toCodex, turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+
+      // Configure holds the pick for the member; the Team's shared default stays as it was.
+      const view = (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`)).body as Json;
+      const slot = (view.slots as Json[]).find((entry) => entry.slot.slotKey === "probeTeam")!;
+      expect(slot.effectiveConfiguration.leaves[0]).toMatchObject(CODEX);
+      expect(slot.effectiveConfiguration.teamScopes[0]).toMatchObject(autobyteus(first));
+      // The other conversation follows, and answers on the pick.
+      await waitUntil("the other conversation to switch", async () => (await read(other.bindingId, 2, MEMBER)).model.runtimeKind as string,
+        (runtime) => runtime === CODEX.runtimeKind, 60_000);
+      await q("sendProbeInput", { bindingId: other.bindingId, text: "SV06 after the pick" });
+      await waitUntil("the other conversation's answer", () => codexTurns().some((turn) => String(turn.text).includes("SV06 after the pick")), Boolean, 90_000);
+    }, 600_000);
   });
 });

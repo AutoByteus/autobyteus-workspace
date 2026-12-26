@@ -46,7 +46,8 @@ const setup = (input: {
   };
   const configurationService = {
     getApplicationLaunchConfigurationView: vi.fn(async () => ({ slots: input.slots ?? [] })),
-    upsertOverride: vi.fn(async (_app: string, _slot: string, _change: unknown, switchesOf: Parameters<typeof write>[0]) => write(switchesOf)),
+    upsertOverride: vi.fn(async (_app: string, _slot: string, _change: unknown, _modelCheck: unknown,
+      switchesOf: Parameters<typeof write>[0]) => write(switchesOf)),
     removeOverride: vi.fn(async (_app: string, _slot: string, switchesOf: Parameters<typeof write>[0]) => write(switchesOf)),
   };
   const bindings = (input.bindings ?? [agentBinding("b1")]) as Array<{ bindingId: string }>;
@@ -69,7 +70,7 @@ const conversations = (switches: readonly ConversationSwitch[] | undefined) =>
 
 describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
   it("writes a switch for every conversation of that agent, the ones at rest included, and switches them", async () => {
-    const { service, written, continuation } = setup({ bindings: [
+    const { service, written, continuation, configurationService } = setup({ bindings: [
       agentBinding("b1"), agentBinding("b2", "TERMINATED"), agentBinding("b3", "FAILED"),
       agentBinding("b4", "ORPHANED"), agentBinding("other", "ATTACHED", { source: "bundle", kind: "AGENT", localId: "another" }),
     ] });
@@ -79,6 +80,8 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
     expect(conversations(written[0])).toEqual(["b1:model-b", "b2:model-b", "b3:model-b"]);
     expect(continuation.applyWaitingSwitches.mock.calls.map(([, bindingId]) => bindingId)).toEqual(["b1", "b2", "b3"]);
     expect(answer).toEqual({ marker: "view", conversationSwitches: { switched: 3, waiting: 0, notSwitched: [] } });
+    // Configure's own Save keeps its check of the models.
+    expect(configurationService.upsertOverride.mock.calls[0]![3]).toEqual({ requireUsableModels: true });
   });
 
   it("switches only the Team members whose runtime, model or settings changed", async () => {
@@ -186,9 +189,10 @@ describe("ApplicationLaunchSaveService: a model picked in a chat (autobyteus-98)
 
     await service.savePick("app", picked, pick);
 
-    expect(configurationService.upsertOverride.mock.calls[0]!.slice(0, 3)).toEqual(["app", "writer", {
+    // A pick's save asks nothing of the models.
+    expect(configurationService.upsertOverride.mock.calls[0]!.slice(0, 4)).toEqual(["app", "writer", {
       launchOverride: { kind: "AGENT", workspaceRootPath: "/kept", runtimeKind: "autobyteus", llmModelIdentifier: "model-b", llmConfig: null },
-    }]);
+    }, { requireUsableModels: false }]);
     expect(conversations(written[0])).toEqual(["b2:model-b"]);
     await vi.waitFor(() => expect(continuation.applyWaitingSwitches).toHaveBeenCalledWith("app", "b2"));
   });

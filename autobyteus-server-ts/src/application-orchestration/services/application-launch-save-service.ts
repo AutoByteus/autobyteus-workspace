@@ -16,7 +16,6 @@ import {
   AGENT_CONVERSATION,
   isSameConversationLaunch,
   isSameExecutionResource,
-  type ConversationLaunch,
   type ConversationSwitch,
 } from "../domain/conversation-switch.js";
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
@@ -95,9 +94,12 @@ export class ApplicationLaunchSaveService {
       .filter((binding) => binding.status !== "ORPHANED");
     const savedAt = new Date().toISOString();
     const switchesOf = (launches: ApplicationLaunchChange) => waitingSwitches(bindings, launches, picked, savedAt);
+    // A pick's save checks no model: the switch has just accepted the picked one. Another member's, or the team's shared
+    // one, may not be usable just now, which is often why the person picks.
     return change === null
       ? this.dependencies.configurationService.removeOverride(applicationId, slotKey, switchesOf)
-      : this.dependencies.configurationService.upsertOverride(applicationId, slotKey, change, switchesOf);
+      : this.dependencies.configurationService.upsertOverride(
+        applicationId, slotKey, change, { requireUsableModels: picked === null }, switchesOf);
   }
 
   /** Applies the waiting switches of the reached bindings; one conversation's failure fails nothing else. */
@@ -148,7 +150,7 @@ const waitingSwitches = (
  * The entry's saved override with the pick set for its agent, or for its team member, everything else kept. `null` when
  * Configure shows the pick already, or the entry's saved choice can't be read (only Reset replaces that).
  */
-const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string, launch: ConversationLaunch): SlotChange => {
+const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string, launch: ApplicationAgentModelChoice): SlotChange => {
   if (slot.savedOverrideState === "INVALID") {
     logger.warn(`A picked model is not saved: the saved choice of '${slot.slot.slotKey}' is invalid.`);
     return null;
