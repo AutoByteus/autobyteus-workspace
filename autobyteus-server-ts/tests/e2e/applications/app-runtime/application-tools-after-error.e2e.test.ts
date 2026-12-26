@@ -1,9 +1,10 @@
 /**
- * An application's tools after an error, on a real node (autobyteus-97: AC-001 to AC-005), for a single agent and a team
+ * An application's tools after an error, on a real node (autobyteus-97: AC-001 to AC-005, AC-010, AC-011), for a single agent and a team
  * on the native AutoByteus runtime. The host is the built standalone host (`dist/index.js`) running a fixture application
  * that declares one tool and answers it in its backend. Only inference is scripted: an OpenAI-compatible endpoint announced
- * as an LM Studio host. It produces an error the runtime mends by naming a tool that does not exist, and a failed turn by
- * refusing the model call.
+ * as an LM Studio host. It produces an error the runtime mends by naming a tool that does not exist, a failed turn by
+ * refusing the model call, and a paused compaction by refusing the summary requests. A turn that cannot save its memory is
+ * made by taking write access from the agent's memory folder while its model call is held.
  *
  *   TAE-1  single agent: a mended error, then the application's tool; the binding stays ATTACHED, no RUN_FAILED
  *   TAE-2  single agent: a refused turn (FAILED, one RUN_FAILED); the next turn calls the tool and the binding is ATTACHED
@@ -12,22 +13,28 @@
  *   TAE-4  team coordinator: as TAE-2
  *   TAE-5  team: one member fails while the other is in its turn; the other's tool call runs, the binding counts as
  *          ATTACHED again, one more RUN_FAILED
+ *   TAE-6  team member: a turn cannot save its memory, with a message written meanwhile; each failed turn told once, with
+ *          its card; the next message is answered, ATTACHED
+ *   TAE-7  single agent: as TAE-6, without the message written meanwhile
+ *   TAE-8  team member: compaction pauses (FAILED, one RUN_FAILED), is retried and pauses again (a second), then succeeds
  *
  * Prerequisite: a current build, `pnpm -C autobyteus-server-ts build`; without one the suite is skipped. No credentials, no
- * network. Linux and macOS.
+ * network. Linux and macOS; TAE-6 and TAE-7 are skipped for root, whom folder permissions do not stop.
  * Command (from the repository root, clean environment):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts --no-watch
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import fsp from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
+import { COMPACTION_SUMMARY_HEADINGS } from "autobyteus-ts/memory/compaction/compaction-summary-parser.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { isCompactionSummaryRequest } from "../../../helpers/compaction-summary-request.js";
 
 type Rec = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -36,6 +43,8 @@ const enabled = process.platform !== "win32" && existsSync(path.join(serverRoot,
 const MODEL_KEY = "tae-fixture";
 const TOOL = "record_result";
 const REFUSAL = "The scripted model refuses this turn.";
+const PAUSED = "Compaction failed — send a message to retry";
+const permissionsApply = process.getuid?.() !== 0;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const until = async <T>(check: () => T | Promise<T>, label: () => string, ms = 90_000): Promise<NonNullable<T>> => {
@@ -60,6 +69,8 @@ const startScriptedModel = async () => {
   const requests: Rec[] = [];
   const refused = new Set<string>();
   const holding = new Map<string, () => void>();
+  /** Compaction summary requests are answered with a summary, or refused while `down`. */
+  const compaction = { down: false };
   const server: Server = createServer(async (req, res) => {
     if (req.method === "GET") {
       res.setHeader("content-type", "application/json");
@@ -71,6 +82,22 @@ const startScriptedModel = async () => {
     const body = JSON.parse(raw) as Rec;
     requests.push(body);
     const messages = (body.messages ?? []) as Rec[];
+    const chunk = (part: Rec, finish: string | null) => ({ id: `tae-${requests.length}`, object: "chat.completion.chunk", created: 1,
+      model: body.model, choices: [{ index: 0, delta: part, finish_reason: finish }] });
+    const answer = (delta: Rec, finish: string) => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.end(`data: ${JSON.stringify(chunk(delta, null))}\n\ndata: ${JSON.stringify(chunk({}, finish))}\n\ndata: [DONE]\n\n`);
+    };
+    if (isCompactionSummaryRequest(messages.map((message) => ({ content: textOf(message.content) })))) {
+      if (compaction.down) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { message: "The scripted compaction model is down." } }));
+        return;
+      }
+      const summary = COMPACTION_SUMMARY_HEADINGS.map((heading) => `## ${heading}\n- Keep the run's requests.`).join("\n\n");
+      answer({ role: "assistant", content: `<compaction_summary>\n${summary}\n</compaction_summary>` }, "stop");
+      return;
+    }
     const userAt = messages.map((message) => message.role).lastIndexOf("user");
     const directives = [...textOf(messages[userAt]?.content).matchAll(/AFT:(\w+)#([\w-]+)/g)]
       .filter((match) => !(match[1] === "refuse" && refused.has(match[2]!)));
@@ -90,16 +117,14 @@ const startScriptedModel = async () => {
       ? { role: "assistant", tool_calls: [{ index: 0, id: `call-${requests.length}`, type: "function",
         function: { name: step.name, arguments: JSON.stringify(step.arguments) } }] }
       : { role: "assistant", content: `done ${id}` };
-    const chunk = (part: Rec, finish: string | null) => ({ id: `tae-${requests.length}`, object: "chat.completion.chunk", created: 1,
-      model: body.model, choices: [{ index: 0, delta: part, finish_reason: finish }] });
-    res.writeHead(200, { "content-type": "text/event-stream" });
-    res.end(`data: ${JSON.stringify(chunk(delta, null))}\n\ndata: ${JSON.stringify(chunk({}, step ? "tool_calls" : "stop"))}\n\ndata: [DONE]\n\n`);
+    answer(delta, step ? "tool_calls" : "stop");
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return {
     origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
     requests,
     holding,
+    compaction,
     /** The tool messages the model was sent for the turn of `id`, from the newest request that holds them. */
     toolResultsOf(id: string): string[] {
       for (const body of [...requests].reverse()) {
@@ -165,6 +190,7 @@ describe.runIf(enabled)("an application's tools after an error, on a real node (
   let logs = "";
   let data = "";
   let call: (name: string, input: Rec) => Promise<Rec>;
+  let host = "";
   const bindingIds = { solo: "", pair: "" };
 
   /** The families the platform journalled for one binding, oldest first, from the application's platform database. */
@@ -222,6 +248,69 @@ describe.runIf(enabled)("an application's tools after an error, on a real node (
     }
   };
 
+  const agentRunIdOf = async (bindingId: string, memberAddress: string | null): Promise<string> => {
+    const { runtime } = await call("get", { bindingId });
+    return memberAddress === null ? runtime.agentRunId : runtime.members.find((member: Rec) => member.memberAddress === memberAddress).agentRunId;
+  };
+  /** The application page's conversation of one agent. */
+  const conversationOf = async (bindingId: string, memberAddress: string | null) => {
+    const query = memberAddress === null ? "" : `?member=${encodeURIComponent(memberAddress)}`;
+    const response = await fetch(`${host}/_autobyteus/agent-conversations/${encodeURIComponent(bindingId)}${query}`, { signal: AbortSignal.timeout(60_000) });
+    const page = await response.json() as Rec;
+    if (!response.ok) throw new Error(`conversation: ${JSON.stringify(page)}`);
+    return page;
+  };
+  const failureCards = async (bindingId: string, memberAddress: string | null): Promise<string[]> =>
+    ((await conversationOf(bindingId, memberAddress)).entries as Rec[]).filter((entry) => entry.kind === "TURN_FAILURE").map((entry) => String(entry.message));
+  /** Makes the memory folder of one agent run refuse new and replaced files; returns what restores it. */
+  const makeMemoryUnwritable = (agentRunId: string): (() => void) => {
+    const folders = (readdirSync(data, { recursive: true }) as string[]).filter((file) => path.basename(file) === agentRunId)
+      .map((file) => path.join(data, file)).filter((file) => statSync(file).isDirectory());
+    expect(folders, `the memory folder of ${agentRunId}`).toHaveLength(1);
+    const all = [folders[0]!, ...(readdirSync(folders[0]!, { recursive: true }) as string[]).map((file) => path.join(folders[0]!, file))
+      .filter((file) => statSync(file).isDirectory())];
+    const modes = all.map((folder) => [folder, statSync(folder).mode] as const);
+    const restore = () => { for (const [folder, mode] of modes) chmodSync(folder, mode); };
+    for (const folder of all) chmodSync(folder, 0o555);
+    try {
+      expect(() => writeFileSync(path.join(folders[0]!, "tae-probe"), ""), "the folder refuses a new file").toThrow(/EACCES|EPERM/);
+    } catch (error) {
+      restore();
+      throw error;
+    }
+    return restore;
+  };
+  /**
+   * A turn that cannot save what the model answered (the disk or folder refuses the write). A message written meanwhile
+   * runs as its own turn while the folder still refuses, so it fails too. Each failed turn is told once; the next message
+   * after the folder accepts writes again is answered.
+   */
+  const unwritableMemoryThenTool = async (bindingId: string, memberAddress: string | null, id: string, writtenMeanwhile: boolean) => {
+    const before = journalOf(bindingId);
+    const cards = (await failureCards(bindingId, memberAddress)).length;
+    const failed = writtenMeanwhile ? ["RUN_FAILED", "RUN_FAILED"] : ["RUN_FAILED"];
+    await say(bindingId, `AFT:hold#${id}`, memberAddress);
+    const release = await until(() => model.holding.get(id), () => `the model call of ${id} is held`);
+    const restore = makeMemoryUnwritable(await agentRunIdOf(bindingId, memberAddress));
+    try {
+      if (writtenMeanwhile) await say(bindingId, `AFT:record#${id}-meanwhile`, memberAddress);
+      release();
+      await until(() => journalOf(bindingId).length >= before.length + failed.length, () => `the RUN_FAILED of ${id}; logs: ${logs.slice(-3000)}`);
+      await wait(1_000);
+      expect(journalOf(bindingId), "one RUN_FAILED for each turn that failed").toEqual([...before, ...failed]);
+      expect(await bindingOf(bindingId)).toEqual({ status: "FAILED", lastErrorMessage: expect.stringMatching(/EACCES|EPERM/) });
+      const shown = (await failureCards(bindingId, memberAddress)).slice(cards);
+      expect(shown, "one failure card for each turn that failed").toEqual(failed.map(() => expect.stringMatching(/EACCES|EPERM/)));
+    } finally {
+      restore();
+    }
+    await say(bindingId, `AFT:record#${id}-next`, memberAddress);
+    await stored(`${id}-next`);
+    expect(await bindingReads(bindingId, "ATTACHED")).toEqual(attached);
+    expect(journalOf(bindingId), "nothing more is told").toEqual([...before, ...failed]);
+    expect(await conversationOf(bindingId, memberAddress)).toMatchObject({ ended: false, working: false });
+  };
+
   beforeAll(async () => {
     model = await startScriptedModel();
     const own = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), "tae-host-")));
@@ -246,18 +335,19 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
     child.stdout!.on("data", (b) => { logs += String(b); });
     child.stderr!.on("data", (b) => { logs += String(b); });
     child.on("message", (m: Rec) => { if (m.kind === "ready") ready = m; });
-    const host = await until(() => { if (child!.exitCode !== null) throw new Error(`host exited ${child!.exitCode}: ${logs.slice(-3000)}`); return ready; },
+    const started = await until(() => { if (child!.exitCode !== null) throw new Error(`host exited ${child!.exitCode}: ${logs.slice(-3000)}`); return ready; },
       () => `host ready; logs: ${logs.slice(-3000)}`, 120_000);
-    expect(host.model, "the fixture model is in the LM Studio catalog").toBeTruthy();
+    expect(started.model, "the fixture model is in the LM Studio catalog").toBeTruthy();
+    host = started.url;
     call = async (name, input) => {
-      const response = await fetch(`${host.url}/_autobyteus/backend/commands/${name}`, { method: "POST", headers: { "content-type": "application/json" },
+      const response = await fetch(`${host}/_autobyteus/backend/commands/${name}`, { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ input }), signal: AbortSignal.timeout(60_000) });
       const body = await response.json() as Rec;
       if (!response.ok) throw new Error(`${name}: ${JSON.stringify(body)}`);
       return body.result as Rec;
     };
     for (const [key, command] of [["solo", "startSolo"], ["pair", "startPair"]] as const) {
-      bindingIds[key] = (await call(command, { model: host.model, workspace })).bindingId as string;
+      bindingIds[key] = (await call(command, { model: started.model, workspace })).bindingId as string;
     }
   }, 300_000);
 
@@ -302,4 +392,41 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
     expect(await bindingReads(bindingIds.pair, "ATTACHED")).toEqual(attached);
     expect(journalOf(bindingIds.pair), "one more RUN_FAILED and nothing else").toEqual([...before, "RUN_FAILED"]);
   }, 180_000);
+
+  it.runIf(permissionsApply)("TAE-6 team: a member's turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011)", async () => {
+    await unwritableMemoryThenTool(bindingIds.pair, "/lead", "pair-disk", true);
+  }, 240_000);
+
+  it.runIf(permissionsApply)("TAE-7 single agent: a turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011)", async () => {
+    await unwritableMemoryThenTool(bindingIds.solo, null, "solo-disk", false);
+  }, 240_000);
+
+  it("TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pause, attached after (AC-010)", async () => {
+    // History the compaction can summarize, then a message so large that its request no longer fits the model's window.
+    for (const round of [1, 2, 3]) {
+      await say(bindingIds.pair, `AFT:record#cmp-history${round} ${"context ".repeat(3_000)}`, "/helper");
+      await stored(`cmp-history${round}`);
+    }
+    const before = journalOf(bindingIds.pair);
+    const paused = async (pauses: number) => {
+      await until(() => journalOf(bindingIds.pair).length >= before.length + pauses, () => `pause ${pauses}; journal ${journalOf(bindingIds.pair).join(", ")}; logs: ${logs.slice(-3000)}`);
+      await wait(1_000);
+      expect(journalOf(bindingIds.pair), "one RUN_FAILED for each pause").toEqual([...before, ...Array<string>(pauses).fill("RUN_FAILED")]);
+      expect(await bindingOf(bindingIds.pair)).toEqual({ status: "FAILED", lastErrorMessage: PAUSED });
+    };
+
+    model.compaction.down = true;
+    try {
+      await say(bindingIds.pair, `AFT:record#cmp-big ${"z".repeat(80_000)}`, "/helper");
+      await paused(1);
+      await say(bindingIds.pair, "AFT:record#cmp-retry1", "/helper");
+      await paused(2);
+    } finally {
+      model.compaction.down = false;
+    }
+    await say(bindingIds.pair, "AFT:record#cmp-retry2", "/helper");
+    await stored("cmp-retry2");
+    expect(await bindingReads(bindingIds.pair, "ATTACHED")).toEqual(attached);
+    expect(journalOf(bindingIds.pair), "nothing more is told").toEqual([...before, "RUN_FAILED", "RUN_FAILED"]);
+  }, 240_000);
 });
