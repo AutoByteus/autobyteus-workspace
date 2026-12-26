@@ -270,7 +270,8 @@ type imports, all within the design's Dependency Rules. No new reciprocal folder
 
 - Base merged this round: `No`
 - Changes after `66dd2bcc32` are to the two probe files only, so IMP-19 to IMP-24 hold.
-- IMP-29 and IMP-31 are red on the base and are not this ticket's: urgent follow-ups FU-004 and FU-005.
+- IMP-29 and IMP-31 are red on the base and are not this ticket's: follow-ups FU-004 and FU-005. Both were already
+  recorded before this ticket (autobyteus-953 FU-004, autobyteus-823 FU-001).
 
 - Not run, and why:
   - Real Codex, Claude or other vendor programs and accounts, and a real usage limit: the user's accounts are not to be

@@ -36,5 +36,6 @@ The current code and `implementation-handoff.md` are the authority.
   module documents, `GLOSSARY.md`
 - Local validation and result: see "Checks Run" in `implementation-handoff.md`
 - Next recipient or routing: code review (Medium / High)
-- Remaining limitations or risks: no real vendor program or real usage limit was used; follow-ups FU-002 and FU-003; two test commands are red on the base (FU-004, FU-005, urgent). FU-001 was
+- Remaining limitations or risks: no real vendor program or real usage limit was used; follow-ups FU-002 and FU-003; two test commands are red on the base (FU-004, FU-005; both already recorded
+  by autobyteus-953 and autobyteus-823). FU-001 was
   withdrawn: the screenshot behind it was taken before the card had read the accounts.
