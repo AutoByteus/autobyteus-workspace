@@ -95,3 +95,4 @@
 - Intended behavior changed: `No` against what the user approved here (stop, switch, start when he saves); it replaces a detail of autobyteus-844. The user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 6, on this difference
+- Wording corrected after ARCH-REV-006 (Pass): AR-009, a row only for a switch that starts a new session
