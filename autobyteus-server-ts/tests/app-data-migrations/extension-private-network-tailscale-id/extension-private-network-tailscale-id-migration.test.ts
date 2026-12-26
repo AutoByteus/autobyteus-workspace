@@ -157,6 +157,7 @@ describe("ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_privat
     const manager = composeExtensions({
       dataDir: appDataDir, platform: "linux-x64", isDesktopNode: true,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+      readUserDesktop: async () => null,
     });
     try {
       const { extensions: items } = await manager.list({ refreshCatalog: false });

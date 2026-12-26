@@ -6,7 +6,7 @@
 - Approved requirements: SR-003, by the Solution Designer within the direction, user informed (2026-12-26). Supplement: `screens/card-states.png`
 - User approval of the design: Not required
 - Design status: `Ready`
-- Investigation notes: `investigation-notes.md` (findings F-1 to F-14)
+- Investigation notes: `investigation-notes.md` (findings F-1 to F-17)
 - Authorities read (2026-12-26): `references/design-principles.md`; the project's `DESIGN.md` (rules 1, 8, 9, 11, 12, 13); `autobyteus-extensions/DESIGN.md`
 - Conflicts between project and general principles: none
 
@@ -162,7 +162,6 @@ reads as "needs nothing".
 | Is it GNOME on Wayland? | New rule; Desktop Control `index.mjs:644` | Separate | The rule reads the catalog entry before Install. The part checks the session it is about to use, with the exact portal interfaces, also after Install, in another session, and on an older AutoByteus without the rule. A higher portal version changes only the part; a wording of the entry changes only the entry. Supporting KDE changes both, which the extensions README will say |
 | Form of `requires` | Node's reader (tolerant); `checkDescription` (strict) | Separate, as for every field | The reader must accept what comes later; the check must refuse a typing error now |
 | The sentence | Server refusal (English); card (app's language) | Separate, as for the other reasons | `extension-availability.ts:35`, `extensions.ts` texts: the refusal reaches callers without a language |
-
 | The words | `GLOSSARY.md`: node desktop, desktop session; the new "user's desktop" | One word each | The type, the file, GraphQL and the glossary say "user's desktop"; the contract's `requires.desktop` stays |
 
 Search for existing holders: `XDG_`, `gnome-shell`, `os-release`, "desktop session" in both sources: none (F-10).

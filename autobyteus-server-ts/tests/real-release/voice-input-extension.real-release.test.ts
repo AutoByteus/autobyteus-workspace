@@ -89,6 +89,7 @@ describe.skipIf(!enabled)("Voice Input real release", () => {
     manager = composeExtensions({
       dataDir: path.join(root, "server-data"), platform: thisPlatform(), isDesktopNode: true,
       catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch,
+      readUserDesktop: async () => null,
     });
     app = await gatedRoutesApp(manager);
     const item = async () => (await manager.list({ refreshCatalog: false })).extensions.find((entry) => entry.id === "voice-input");

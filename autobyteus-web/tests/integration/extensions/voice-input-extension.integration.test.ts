@@ -86,6 +86,7 @@ describe('voice input extension integration (renderer → node dictation routes 
     manager.current = composeExtensions({
       dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+      readUserDesktop: async () => null,
     })
     app = await extensionRoutesApp(manager.current!)
     // The store's own refresh after EXTENSION_OFF is not awaited (product behavior), so its request can still be running

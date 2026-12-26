@@ -27,6 +27,8 @@ export type TestDescription = {
   /** Contract version 8: it needs the computer itself, and the tools an agent with it ticked gets. */
   needsThisComputer?: boolean;
   agentTools?: TestAgentTool[];
+  /** What the computer must have beyond `platforms` (autobyteus-94); any form, so a test can publish an unknown one. */
+  requires?: unknown;
 };
 
 export type TestAgentTool = { name: string; description: string; inputSchema: Record<string, unknown> };

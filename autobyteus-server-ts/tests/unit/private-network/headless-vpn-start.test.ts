@@ -203,6 +203,7 @@ describe("vpn-start on a node that has just started", () => {
   const newManager = () => composeExtensions({
     dataDir: root, platform: TEST_PLATFORM, isDesktopNode: false, runsInContainer: false,
     catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+    readUserDesktop: async () => null,
   });
   const ask = (start: HeadlessVpnStart) => start.advance({ port: null, address: null });
   const until = async (check: () => Promise<boolean>) => {

@@ -43,6 +43,7 @@
             {{ item.notAvailableReason === 'newerAutoByteus'
               ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
               : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
+              : item.notAvailableReason === 'desktop' ? desktopText
               : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
           </slot>
         </p>
@@ -171,14 +172,23 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { PRIVATE_NETWORK_ROLE, extensionMessageTextOf, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, extensionMessageTextOf, extensionTextOf, type ExtensionItem, type UserDesktop } from '~/types/extensions';
+import { extensionDesktopText } from '~/utils/extensionDesktopText';
 import { bringsAgentKit } from '~/utils/extensionKit';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
  * View log, Remove, and the extension's own page in place below its footer.
  */
-const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: boolean; statusInPage?: boolean }>();
+const props = defineProps<{
+  item: ExtensionItem;
+  platform: string;
+  /** The user's desktop the node sees (autobyteus-94), and whether this is the Windows app's own window. */
+  userDesktop: UserDesktop | null;
+  onWindows: boolean;
+  canInstall: boolean;
+  statusInPage?: boolean;
+}>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const ownVpn = useOwnVpnStore();
@@ -230,6 +240,10 @@ const PLATFORM_KEYS: Record<string, string> = {
   'darwin-arm64': 'macAppleSilicon', 'darwin-x64': 'macIntel', 'linux-x64': 'linuxX64', 'linux-arm64': 'linuxArm', 'win32-x64': 'windowsX64',
 };
 const platformLabel = (platform: string) => (PLATFORM_KEYS[platform] ? t(`extensions.platform.${PLATFORM_KEYS[platform]}`) : platform);
+const desktopText = computed(() => extensionDesktopText(
+  { required: props.item.requiredDesktops, userDesktop: props.userDesktop, onWindows: props.onWindows },
+  t, String(resolvedLocale.value ?? 'en'),
+));
 
 const pill = computed<{ label: string; class: string; dot?: string }>(() => {
   const item = props.item;

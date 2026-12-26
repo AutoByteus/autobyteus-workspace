@@ -42,6 +42,7 @@ describe("ApplicationRequiredExtensionService on the real Extension Manager (aut
       runsInContainer: options.runsInContainer ?? false,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem },
       fetch: web.fetch,
+      readUserDesktop: async () => null,
     });
     managers.push(manager);
     return manager;

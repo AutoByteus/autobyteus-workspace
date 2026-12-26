@@ -632,6 +632,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   computer, the screen the user looks at. It brings six desktop tools and a skill to the agents that have it ticked.
   Not the **node desktop** (a Docker node's own virtual desktop) and not a computer's screen. See the README of
   `AutoByteus/autobyteus-extensions`.
+- **User's desktop:** the desktop of the user signed in on the node's computer, in which the node was started: its name,
+  version and session type (`UserDesktop`). A node on a server, started over SSH or in the Windows app has none. Not the
+  **node desktop**, not a **desktop session**.
 - **Desktop session:** one open session with the desktop's portal. The desktop shows its indicator while it is open; it
   ends on the user's stop, a screen lock or 2 minutes without use.
 - **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension

@@ -50,6 +50,26 @@ describe('ExtensionsManager', () => {
     expect(wrapper.find('[data-testid="extensions-voice-note"]').exists()).toBe(false)
   })
 
+  it.each([
+    [false, { name: 'KDE', version: null, session: 'wayland' }, 'This computer runs KDE with Wayland.'],
+    [false, null, 'AutoByteus does not see a desktop here.'],
+    [true, null, 'This computer runs Windows.'],
+  ])('autobyteus-94: a card that needs a desktop gets the node\'s desktop and the window kind (Windows own window: %s)', async (windows, userDesktop, seen) => {
+    windowNode.isWindowsOwnWindow = windows
+    const store = useExtensionsStore()
+    store.list = { catalog: 'verified', platform: 'linux-x64', userDesktop, extensions: [{
+      id: 'desktop-control', name: 'Desktop Control', description: 'Works on your desktop.', translations: null, platforms: ['linux-x64'],
+      agentTools: [], agentSkills: [], requiredDesktops: [{ name: 'GNOME', session: 'wayland', minVersion: '48' }],
+      state: 'notAvailableHere', notAvailableReason: 'desktop', provides: null, catalogVersion: '2.0.1',
+    }] } as any
+    const wrapper = mount(ExtensionsManager, { global: { stubs: {
+      ExtensionDialogs: { template: '<div />' }, ComputerEnginePanels: true, VoiceMicrophonePanel: true, NuxtLink: { template: '<a><slot /></a>' },
+    } } })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="extension-not-available-desktop-control"]').text())
+      .toBe(`Works on GNOME 48 or newer with Wayland. ${seen}`)
+  })
+
   describe.each([true, false])('DS-B10 own window, Windows=%s', (windows) => {
     it.each(['missing', 'no Linux build', 'off', 'on'])('engine: %s', async (scenario) => {
       windowNode.isWindowsOwnWindow = windows
@@ -70,10 +90,10 @@ describe('ExtensionsManager', () => {
       const missing = scenario === 'missing'
       const on = scenario === 'on'
       const installed = on || scenario === 'off'
-      store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', extensions: missing ? [] : [{
+      store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', userDesktop: null, extensions: missing ? [] : [{
         id: 'computer-engine', provides: 'computer-engine', name: 'Catalog Engine', description: 'Computers',
         platforms: installed ? ['linux-x64', 'darwin-arm64'] : ['darwin-x64'],
-        agentTools: [], agentSkills: [],
+        agentTools: [], agentSkills: [], requiredDesktops: [],
         state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
         catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
         progress: null, enabled: installed ? on : null, ready: installed ? on : null,
@@ -122,7 +142,7 @@ describe('ExtensionsManager', () => {
             .toContain(windows ? 'Linux (x64)' : 'macOS (Apple silicon)')
         }
         if (windows && missing) {
-          store.list = { catalog: 'unreachable', platform: 'linux-x64', extensions: [] }
+          store.list = { catalog: 'unreachable', platform: 'linux-x64', userDesktop: null, extensions: [] }
           await flushPromises()
           expect(wrapper.find('[data-testid="extensions-catalog-offline"]').exists()).toBe(true)
           expect(wrapper.findAll('[data-testid="shared-folders-list"]')).toHaveLength(1)

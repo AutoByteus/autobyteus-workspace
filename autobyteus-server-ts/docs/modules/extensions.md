@@ -101,6 +101,30 @@ version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only
 | `ownerRun` | version 6, optional, only with `provides: "private-network"`: `true` for a [network the owner makes](#a-network-the-owner-makes-ownerrun) (AutoByteus VPN). Any other value reads as absent |
 | `needsThisComputer` | version 8, optional: `true` when the extension works on the computer itself (Desktop Control works on the desktop of the user signed in on it); a node in a container lists it `notAvailableHere` with the reason `container` |
 | `agentTools` | version 8, optional: the [tools it gives agents](#tools-and-skills-for-agents), each `{ name, description, inputSchema }` |
+| `requires` | optional (added for autobyteus-94), read at every `contractVersion`: [what the computer must have](#what-the-computer-must-have-requires) beyond `platforms` |
+
+#### What the computer must have (`requires`)
+
+```json
+"requires": { "desktop": [ { "name": "GNOME", "session": "wayland", "minVersion": "48" } ] }
+```
+
+The node checks it before Install, from the catalog entry. `requires` is an object with one key today:
+
+- `desktop`: the desktops the extension works on, at least one; one that fits is enough. Each is
+  `{ name, session?, minVersion? }`: `name` as it stands in `XDG_CURRENT_DESKTOP` (`GNOME`, `KDE`); `session` `wayland`
+  or `x11`, left out for any; `minVersion` numbers with dots, compared number by number (`48` is met by 48.0 and 50.1),
+  left out for any. It holds on Linux only: on macOS it says nothing, and the Windows app's node is a Linux node.
+
+A node whose user's desktop fits none lists the extension `notAvailableHere` with the reason `desktop`, refuses Install
+and Update with a message that says what it works on and what the computer runs, and offers no Update of an installed
+one. A key, a value or a form the node does not know means it cannot tell, so it asks for a newer AutoByteus
+(`newerAutoByteus`); a desktop in an unknown form is passed over when a known one beside it fits.
+
+Declare only what the user cannot fix with an instruction: which desktop it needs, not a missing system package or a
+setting, which the extension's own check names with the way to fix it. It needs no new contract version: an AutoByteus
+without the field ignores it and behaves as before. The part's own check stays, because it asks the very session it is
+about to use.
 
 **The form of a tool.** It is the extension contract's own; applications declare theirs in the same form today. A
 description that breaks a rule below is invalid as a whole, and a new type or keyword is a new contract version: a node
@@ -397,7 +421,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container` · `desktop`), its `requiredDesktops` (`{ name, session, minVersion }`, autobyteus-94), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945); beside them `userDesktop` (`{ name, version, session }`, the user's desktop the node sees, or `null`; autobyteus-94) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -415,6 +439,11 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
 - **Catalog fetches** (each bounded at 10 s, shared while one runs): once after the node listens, when the Extensions
   page opens, and at the start of Install and Update, which refuse unless it verifies. Every other read uses the copy in
   memory. Installed extensions are listed whatever the catalog's state.
+- **The user's desktop** (`services/user-desktop.ts`, autobyteus-94): what `XDG_CURRENT_DESKTOP` and
+  `XDG_SESSION_TYPE` of the node's process say, and for GNOME the version `gnome-shell --version` answers (at most 5 s;
+  once read it is kept for the life of the process, a read that is running is shared, and a failed one is tried again at
+  the next request). A node sees none on macOS or without `XDG_CURRENT_DESKTOP`: on a server, started over SSH, in the
+  Windows app. The list, Install and Update each read it once.
 - **Stored state** (`<data dir>/extensions`): `state.json` `{ "<id>": { "enabled": true } }` (the only fact AutoByteus
   keeps; an installed extension without an entry is Off; an unreadable file reads as everything Off and is not
   rewritten until a change), and per extension `<id>/package/` (installed ⇔ a valid `package/extension.json`),

@@ -62,7 +62,7 @@ reader; without the field it reads as before.
 
 | Path | Owner | Purpose | Status |
 | --- | --- | --- | --- |
-| `screens/card-states.png`, `.html` | Solution Designer | The card in each case | Approved with SR-001 |
+| `screens/card-states.png`, `.html` | Solution Designer | The card in each case | Approved with SR-003 |
 | `evidence/prototype-results.md`, `evidence/prototype/` | Solution Designer | What the contract was checked with. The code is a sketch, not the target | Evidence |
 
 ## Temporary diagnostics

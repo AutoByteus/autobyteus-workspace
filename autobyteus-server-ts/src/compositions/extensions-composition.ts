@@ -4,9 +4,11 @@ import { SignedList } from "../distribution/signed-list.js";
 import type { SignedListSource } from "../distribution/signed-list-source.js";
 import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
+import type { UserDesktop } from "../extensions/domain/extension-requirements.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
 import { ServerPartHost, type HostNetworkContext, type OwnNodesContext, type PrivateNetworkAccess } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
+import { userDesktopReader } from "../extensions/services/user-desktop.js";
 import { ExtensionLog } from "../extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../extensions/storage/extension-state-store.js";
 import { getNodeNetworkService } from "../remote-access/services/node-network-service.js";
@@ -35,6 +37,8 @@ export const composeExtensions = (input: Readonly<{
   sharesChanged?(read: () => Promise<unknown>): Promise<void>;
   /** autobyteus-736: this node runs in a container (an extension that needs the computer's network is not offered). */
   runsInContainer?: boolean;
+  /** autobyteus-94: the user's desktop this node sees; required, so a forgotten one does not read as "no desktop". */
+  readUserDesktop: () => Promise<UserDesktop | null>;
 }>): ExtensionManager => {
   const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"), input.dataDir);
   const log = new ExtensionLog((id) => store.logFile(id));
@@ -51,13 +55,15 @@ export const composeExtensions = (input: Readonly<{
     platform: input.platform,
     isDesktopNode: input.isDesktopNode,
     runsInContainer: input.runsInContainer ?? false,
+    readUserDesktop: input.readUserDesktop,
   });
 };
 
 /**
  * The running node's Extension Manager: this computer's platform, whether it is the desktop app's own node or runs in a
  * container, the published catalog, the node's end of the private network (autobyteus-516, autobyteus-661), the
- * computer's VPNs (autobyteus-736), the calls to own nodes and the list of file shares (autobyteus-834).
+ * computer's VPNs (autobyteus-736), the calls to own nodes and the list of file shares (autobyteus-834), and the user's
+ * desktop it sees (autobyteus-94).
  */
 export const composeNodeExtensions = (
   dataDir: string, ownNodes: (id: string) => OwnNodesContext, sharesChanged: (read: () => Promise<unknown>) => Promise<void>,
@@ -65,4 +71,5 @@ export const composeNodeExtensions = (
   dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(), runsInContainer: runsInContainer(), ownNodes, sharesChanged,
   catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch, privateNetwork: currentPrivateNetworkContext,
   hostNetwork: Object.freeze({ vpns: () => readHostVpns(), changed: () => getNodeNetworkService().admissionFactsChanged() }),
+  readUserDesktop: userDesktopReader(thisPlatform(), process.env),
 });

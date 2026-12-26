@@ -14,7 +14,9 @@
  * - EXT-01e the installed extension is still there, enabled and ready after a node restart;
  * - EXT-01f a download that does not match the catalog's SHA-256, and a package with a `..` entry, install nothing and
  *   say why (the messages the page shows);
- * - EXT-01g Remove deletes the extension.
+ * - EXT-01g Remove deletes the extension;
+ * - EXT-01h (autobyteus-94, Linux) on a node started in a KDE session, an extension that needs GNOME is listed with what
+ *   it needs and refused, one that fits installs, and one that needs something unknown asks for a newer AutoByteus.
  *
  * Boundary: the built server on test-owned roots, loopback only, no model, no account, no real key; values are dummy.
  *
@@ -41,8 +43,10 @@ const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 
 afterAll(disposeHarness, 60_000);
 
-const LIST_QUERY = `query($refresh: Boolean!) { extensions(refreshCatalog: $refresh) { catalog platform extensions {
-  id name state catalogVersion installedVersion update enabled ready failureMessage notAvailableReason } } }`;
+const LIST_QUERY = `query($refresh: Boolean!) { extensions(refreshCatalog: $refresh) { catalog platform
+  userDesktop { name version session } extensions {
+  id name state catalogVersion installedVersion update enabled ready failureMessage notAvailableReason
+  requiredDesktops { name session minVersion } } } }`;
 
 describe("extensions: install, update and remove through the signed catalog on a real node (shared distribution code)", () => {
   const publisher = new Publisher();
@@ -67,7 +71,7 @@ describe("extensions: install, update and remove through the signed catalog on a
     return { ...description, packageUrl: `${publisher.url}/${fileName}`, sha256: options.sha256 ?? built.sha256 };
   };
 
-  const list = async (refresh = true): Promise<{ catalog: string; platform: string; extensions: Json[] }> => {
+  const list = async (refresh = true): Promise<{ catalog: string; platform: string; userDesktop: Json | null; extensions: Json[] }> => {
     const result = await studio.graphql(LIST_QUERY, { refresh });
     if (result.errors?.length) throw new Error(result.errors.map((entry) => entry.message).join(" | "));
     return result.data!.extensions;
@@ -101,6 +105,9 @@ describe("extensions: install, update and remove through the signed catalog on a
       label: "extensions",
       publisher,
       extraEnvironment: {
+        // What the node sees of its user's desktop (autobyteus-94); another desktop than GNOME, so no program is asked.
+        XDG_CURRENT_DESKTOP: "KDE",
+        XDG_SESSION_TYPE: "wayland",
         AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${publisher.url}/extensions-catalog.json`,
         AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalogKeys.publicKey.export({ type: "spki", format: "pem" }).toString(),
       },
@@ -230,4 +237,35 @@ describe("extensions: install, update and remove through the signed catalog on a
     const again = await mutation("removeExtension", "hello");
     expect(again.errors?.[0]?.extensions?.code).toBe("EXTENSION_NOT_INSTALLED");
   }, 120_000);
+
+  it.skipIf(process.platform !== "linux")("EXT-01h an extension that needs another desktop is listed with what it needs and refused", async () => {
+    const desk = (id: string, name: string, requires: unknown) =>
+      publishPackage(describeTestExtension({ id, name, platforms: [platform], contractVersion: 8, requires }));
+    const gnome = { name: "GNOME", session: "wayland", minVersion: "48" };
+    publishCatalog([
+      await desk("gnome-desk", "Gnome Desk", { desktop: [gnome] }),
+      await desk("kde-desk", "Kde Desk", { desktop: [{ name: "KDE" }] }),
+      await desk("later-desk", "Later Desk", { memoryGb: 8 }),
+    ]);
+
+    const view = await list(true);
+    expect(view.userDesktop).toEqual({ name: "KDE", version: null, session: "wayland" });
+    const desks = view.extensions.filter((entry) => String(entry.id).endsWith("-desk")); // EXT-01f's failed installs stay listed
+    expect(desks.map((entry) => `${entry.id}:${entry.state}:${entry.notAvailableReason ?? ""}`).sort()).toEqual([
+      "gnome-desk:notAvailableHere:desktop",
+      "kde-desk:notInstalled:",
+      "later-desk:notAvailableHere:newerAutoByteus",
+    ]);
+    expect(view.extensions.find((entry) => entry.id === "gnome-desk")!.requiredDesktops).toEqual([gnome]);
+
+    const refused = await mutation("installExtension", "gnome-desk");
+    expect(refused.errors?.[0]?.extensions?.code).toBe("EXTENSION_NOT_AVAILABLE");
+    expect(refused.errors?.[0]?.message)
+      .toBe("Gnome Desk works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.");
+
+    expect((await mutation("installExtension", "kde-desk")).errors).toBeUndefined();
+    expect(await settled("kde-desk")).toMatchObject({
+      state: "installed", ready: true, failureMessage: null, requiredDesktops: [{ name: "KDE", session: null, minVersion: null }],
+    });
+  }, 180_000);
 });
