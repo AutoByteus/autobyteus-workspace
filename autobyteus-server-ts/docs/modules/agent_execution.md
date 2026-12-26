@@ -1449,9 +1449,11 @@ runtime shutdown and runs cleanup.
 
 A non-interrupt native turn failure is also operation-scoped when memory repair
 can complete. `AgentTurnRunner` terminalizes unmatched native calls through the
-memory-owned protocol-safety boundary, publishes a diagnostic recovered event,
-settles the turn as recovered, and lets the still-live worker return to idle for
-a later message. A missing persisted result is represented as one matching raw
+memory-owned protocol-safety boundary, publishes the error as the end of its turn
+(effect `terminal`), settles the turn as recovered, and lets the still-live worker
+return to idle for a later message. The run shows it as any failed turn
+(`TURN_FAILED`, status `error`); it does not stay `running`. A missing persisted
+result is represented as one matching raw
 and working-context tool error, never fabricated success. If repair/persistence
 itself fails, the turn remains terminally errored. This recovery rule does not
 add a universal timeout to unrelated native tools.

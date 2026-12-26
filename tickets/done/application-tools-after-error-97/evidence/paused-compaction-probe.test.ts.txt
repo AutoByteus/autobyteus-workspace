@@ -1,0 +1,25 @@
+/**
+ * autobyteus-97 SR-004 probe (invented data): a paused compaction of the AutoByteus runtime, retried and paused again, then done.
+ * To run: copy to autobyteus-server-ts/tests/unit/application-orchestration/<name>.test.ts, and let `emit` of
+ * tests/helpers/observed-application-run.ts take the runtime's snapshot as a third argument and pass it to `deliver`.
+ */
+import { it } from "vitest";
+import { AgentRunEventType as T } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { createObservedRunSources, observePhases } from "../../helpers/observed-application-run.js";
+it.each(["team","agent"] as const)("pause %s", async (kind) => {
+  const s = createObservedRunSources({}); const phases = await observePhases(s, kind); const m: any = s.agentOf(kind, RuntimeKind.AUTOBYTEUS);
+  const rec = (e: number, state: string) => ({ operationId: "op", failureEpoch: e, heldTurnId: "t1", state, code: "c", message: "hint" });
+  const snap = (e: number, state: string) => ({ availability: "active", phase: state === "recovering" ? "running" : "error", currentTurn: { kind: "IDENTIFIED", turnId: "t1" }, recoverableBlock: rec(e, state) });
+  const ev = (e: number, state: string) => ({ block: { operationId: "op", failureEpoch: e }, recovery: rec(e, state) });
+  await m.emit(T.TURN_STARTED, { turn_id: "t1", origin: "input" });
+  for (const e of [1, 2]) {
+    await m.emit(T.ERROR, { turn_id: "t1", error_scope: "turn", error_effect: "diagnostic", code: "LLM_REQUEST_PREPARATION_FAILED", message: "compaction failed" }, snap(e, "awaiting_user"));
+    await m.emit(T.COMPACTION_BLOCKED, ev(e, "awaiting_user"), snap(e, "awaiting_user"));
+    await m.emit(T.COMPACTION_BLOCKED, ev(e, "awaiting_user"), snap(e, "awaiting_user"));
+    await m.emit(T.COMPACTION_RESUMED, ev(e, "authorized"), snap(e, "authorized"));
+    await m.emit(T.COMPACTION_RESUMED, ev(e, "recovering"), snap(e, "recovering"));
+  }
+  await m.emit(T.TURN_COMPLETED, { turn_id: "t1", reason: "completed" }, { availability: "active", phase: "idle", currentTurn: { kind: "NONE" }, recoverableBlock: null });
+  console.log("RESULT", kind, JSON.stringify(phases));
+});

@@ -1,0 +1,25 @@
+Check: IMP-10
+Command: A: the SR-003 team reporter (git show HEAD:<file> at 8d3a31b915) with the corrected runtime value; B: the runtime value back to diagnostic (dist rebuilt) with the corrected reporter; both restored, dist rebuilt
+Commit: tests of 5ba1d1b9ba on the named source
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+== control A: reporter of HEAD (SR-003), runtime value corrected
+     × tells each pause of a compaction once, and is attached again after a retry 5343ms
+     × tells the end of a member's Antigravity program in its turn, with its text 1023ms
+     × tells a member's message that failed before it was sent 1ms
+     × takes it for a failure of its own: the turn's declared failure is still told 7ms
+ Test Files  2 failed (2)
+      Tests  4 failed | 14 passed (18)
+== control B: runtime value put back to diagnostic (dist rebuilt), reporter corrected
+build exit 0
+     × tells a turn that an internal error ends once, and the next message is answered 1700ms
+     × tells a turn that an internal error ends once, and the next message is answered 2426ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+     × sends the error that ends a turn as terminal: the agent recovers, the turn does not 8ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+rebuild exit 0
+2

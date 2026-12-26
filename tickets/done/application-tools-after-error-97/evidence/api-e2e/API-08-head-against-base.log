@@ -1,0 +1,78 @@
+# API-08 comparison: the two failing files, HEAD (791582d04e) against the 6 changed server files at a7fef927d4
+# command per part: pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts <file> [-t <shapes>] --run; env -i, TMPDIR on tmpfs; 2026-12-26 17:25
+# swapped for the base side: autobyteus-server-ts/src/agent-execution/domain/turn-failure-payload.ts
+# swapped for the base side: autobyteus-server-ts/src/agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts
+# swapped for the base side: autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts
+# swapped for the base side: autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
+# swapped for the base side: autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts
+# swapped for the base side: autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts
+[head claude]  Test Files  1 passed (1)
+[head claude]       Tests  12 passed | 12 skipped (24)
+[head claude]    Duration  32.74s (transform 12.32s, setup 14.36s, collect 3.96s, tests 13.26s, environment 324ms, prepare 253ms)
+[head claude] claude exit 0
+[head others]  Test Files  1 passed (1)
+[head others]       Tests  12 passed | 12 skipped (24)
+[head others]    Duration  30.82s (transform 12.22s, setup 14.28s, collect 3.77s, tests 11.55s, environment 256ms, prepare 330ms)
+[head others] others exit 0
+[head writers]  Test Files  1 failed (1)
+[head writers]       Tests  8 failed | 3 passed (11)
+[head writers]    Duration  24.60s (transform 15.91s, setup 14.36s, collect 8.64s, tests 287ms, environment 341ms, prepare 486ms)
+[head writers] writers exit 1
+[head] failing tests: 8
+[head errors]       2 ZodError: [
+base side:  6 files changed, 60 insertions(+), 48 deletions(-)
+[base claude]  Test Files  1 passed (1)
+[base claude]       Tests  12 passed | 12 skipped (24)
+[base claude]    Duration  32.75s (transform 12.19s, setup 13.99s, collect 4.11s, tests 13.36s, environment 265ms, prepare 455ms)
+[base claude] claude exit 0
+[base others]  Test Files  1 passed (1)
+[base others]       Tests  12 passed | 12 skipped (24)
+[base others]    Duration  30.93s (transform 12.28s, setup 14.17s, collect 4.06s, tests 11.62s, environment 296ms, prepare 262ms)
+[base others] others exit 0
+[base writers]  Test Files  1 failed (1)
+[base writers]       Tests  8 failed | 3 passed (11)
+[base writers]    Duration  24.40s (transform 15.56s, setup 13.91s, collect 8.95s, tests 264ms, environment 242ms, prepare 489ms)
+[base writers] writers exit 1
+[base] failing tests: 8
+[base errors]       2 ZodError: [
+server source restored to HEAD
+SAME failing tests on HEAD and base
+--- failing tests at HEAD
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+finished 2026-12-26 17:27
+
+--- the writer gate's error (head side)
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "run_id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [
+      "run_summary_after_event"
+    ],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      6|   const usage = payload as TokenUsageUpdatedPayload;
+      7|   return agentTokenUsageUpdateSchema.parse({
+       |                                      ^
+      8|     run_id: usage.run_id,
+      9|     reports_model_call: usage.reports_model_call,
+ ❯ AgentRunEventMessageMapper.mapPayload ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:147:73
+ ❯ AgentRunEventMessageMapper.map ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:102:26
