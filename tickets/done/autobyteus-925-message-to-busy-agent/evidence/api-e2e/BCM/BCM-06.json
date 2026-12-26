@@ -1,0 +1,8 @@
+{
+  "toolName": "busy_slow",
+  "latencyMs": 7229,
+  "toolMs": 8230,
+  "result": [
+    "slept 8000 ms"
+  ]
+}

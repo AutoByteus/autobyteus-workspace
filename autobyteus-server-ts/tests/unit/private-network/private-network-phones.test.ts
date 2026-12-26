@@ -49,7 +49,7 @@ describe("PrivateNetworkPhones", () => {
     await expect(service.deviceOf(caller("dev_phone", "private-network-tailscale"))).resolves.toBeNull();
     await expect(phonesOf({ ownerRun: false }).service.deviceOf(caller("dev_phone"))).resolves.toBeNull();
     expect(phoneDevices).not.toHaveBeenCalled();
-    // An extension at contract 6 or 7 still pairs its phones.
+    // An extension at contract 6 to 8 still pairs its phones.
     await expect(phonesOf({ outdated: true }).service.deviceOf(caller("dev_phone"))).resolves.toEqual({ provider: VPN, device: "dev_phone" });
   });
 

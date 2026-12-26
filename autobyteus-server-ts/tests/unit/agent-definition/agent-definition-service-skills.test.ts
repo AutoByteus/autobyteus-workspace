@@ -56,6 +56,22 @@ describe("AgentDefinitionService skill names", () => {
     expect(persisted.avatarUrl).toBe("http://localhost:8000/rest/files/images/skill-avatar.png");
   });
 
+  it("persists the ticked extensions on create and update, in the order ticked, and leaves them when absent", async () => {
+    const service = buildService();
+    const created = await service.createAgentDefinition({
+      name: "Desk Agent", role: "Tester", description: "Uses the desktop", instructions: "Look, then act.",
+      extensionIds: ["desktop-control", "voice-input"],
+    });
+    expect(created.extensionIds).toEqual(["desktop-control", "voice-input"]);
+    expect((provider.create.mock.calls[0]?.[0] as AgentDefinition).extensionIds).toEqual(["desktop-control", "voice-input"]);
+
+    definitions.seed("agent", new AgentDefinition({
+      name: "Old", role: "Old", description: "Old", instructions: "Old.", id: "test-id", extensionIds: ["voice-input"],
+    }));
+    expect((await service.updateAgentDefinition("test-id", { description: "New" })).extensionIds).toEqual(["voice-input"]);
+    expect((await service.updateAgentDefinition("test-id", { extensionIds: ["desktop-control"] })).extensionIds).toEqual(["desktop-control"]);
+  });
+
   it("persists skill names on update", async () => {
     const service = buildService();
 

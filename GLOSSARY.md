@@ -619,15 +619,19 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Offered on:** where an extension is listed: `desktop-node` (only the desktop app's own node, used by every
   window) or `every-node` (Voice Input 2.0).
 - **Server part:** an extension's `server/index.mjs`, which the node loads and calls (install, start, status,
-  stop, actions). It opens no port; the node routes every call.
+  stop, actions, and the handlers of its tools). It opens no port; the node routes every call.
 - **Action:** one named operation of a server part, called by AutoByteus (Voice Input's `transcribe`) or by the
   extension's page (`setLanguage`).
 - **Extension page:** an extension's `ui/index.html`, shown in its card in a sandboxed frame; it reaches only its
   own extension's actions, through the page bridge.
+- **Agent kit:** what one extension that is installed and on gives agents: the tools its description declares and the
+  folders of the skills its package holds (contract version 8). An agent gets the kits of the extensions its definition
+  names in `extensionIds`, which the user **ticks** on the agent. An extension's skill is not an installed skill, and
+  its tool is not a configured MCP tool. See `autobyteus-server-ts/docs/modules/extensions.md`.
 - **Desktop Control:** the extension that lets agents see and operate the desktop of the user signed in on a node's
-  computer, the screen the user looks at; also the name of the node role it fills (`desktop-control`). Not the **node
-  desktop** (a Docker node's own virtual desktop) and not a computer's screen. See
-  `autobyteus-server-ts/docs/modules/desktop-control.md`.
+  computer, the screen the user looks at. It brings six desktop tools and a skill to the agents that have it ticked.
+  Not the **node desktop** (a Docker node's own virtual desktop) and not a computer's screen. See the README of
+  `AutoByteus/autobyteus-extensions`.
 - **Desktop session:** one open session with the desktop's portal. The desktop shows its indicator while it is open; it
   ends on the user's stop, a screen lock or 2 minutes without use.
 - **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension
@@ -985,10 +989,17 @@ The Shared File System extension (autobyteus-834,
   autobyteus-473): a Claude `run_in_background` task, an Antigravity daemon step, or, on
   the AutoByteus runtime, a command started with `run_bash(run_in_background: true)`
   or an `&` job of a foreground `run_bash` call still running when the call's
-  foreground part ended. Processes that detach themselves (`nohup`, `setsid`,
-  `disown`) are not background tasks. Its id on AutoByteus is its pid.
+  foreground part ended. A command moved to the background for an unread message is
+  one too. Processes that detach themselves (`nohup`, `setsid`, `disown`) are not
+  background tasks. Its id on AutoByteus is its pid.
 - **Background process:** the AutoByteus terminal layer's word for the OS process
   group of a background task (`BackgroundProcessManager`); not used outside it.
+- **Unread message:** a message handed to a running turn that its agent has not
+  read yet. The runtimes that can move a command count three seconds from it
+  (server docs, Agent Execution, "When A Busy Agent Reads A Message").
+- **Move to the background:** the platform's hand-over of a running foreground
+  shell command to a background task, so that the agent can read an unread
+  message. The command is not stopped; the agent decides whether to keep it.
 - **Background task notice:** the platform notice telling an AutoByteus run, in
   one batch, that background tasks it started have ended
   (`system.background_task_notifier`). Each end is reported once: in the agent's
@@ -1102,11 +1113,11 @@ The Shared File System extension (autobyteus-834,
 - **Base value:** the value of a setting in a definition's files: a package's
   files, or a built-in agent's template copied at every start. A personal
   setting sits on top of it.
-- **Personal setting:** one of four settings (tools, skills, avatar, default
+- **Personal setting:** one of five settings (tools, skills, extensions, avatar, default
   runtime/model; Teams and Orgs have only avatar and default runtime/model) of a definition from an
   agent package or of a built-in agent, kept on this node in
   `<app-data>/agent-packages/personal-settings.json` instead of in the
-  definition's files, so package updates and restarts keep it. Tools and skills
+  definition's files, so package updates and restarts keep it. Tools, skills and extensions
   are kept as names added to and removed from the base value; avatar and
   runtime/model replace it. The **effective** value (the base value with the
   personal settings applied) is what every reader gets. "Reset to the package's

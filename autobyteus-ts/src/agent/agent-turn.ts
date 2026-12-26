@@ -6,6 +6,7 @@ import type { AgentInterruptResult } from './interruption/agent-interruption.js'
 import type { TurnStartOrigin } from './event-inbox/agent-event-inbox-entry.js';
 import { ToolExecutionApprovalEvent, ToolResultEvent, type UserMessageReceivedEvent } from './events/agent-events.js';
 import { TurnInputIntake } from './turn-input-intake.js';
+import { TurnForegroundCommands } from './turn-foreground-commands.js';
 import {
   normalizeToolApprovalInvocationId,
   type PostToolApprovalResult
@@ -38,6 +39,8 @@ export class AgentTurn {
   readonly executionScope: TurnExecutionScope;
   /** Inputs offered while the turn runs; taken at its request boundaries (DS-006). */
   readonly inputIntake: TurnInputIntake;
+  /** The turn's running shell command, moved to the background for a message that waits in the intake. */
+  readonly foregroundCommands = new TurnForegroundCommands();
   activeToolInvocationBatch: ToolInvocationBatch | null = null;
   private readonly pendingToolApprovals = new Map<string, ToolInvocation>();
   private llmCallSequence = 0;

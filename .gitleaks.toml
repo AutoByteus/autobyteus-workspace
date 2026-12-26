@@ -328,3 +328,17 @@ commits = ["f7e312a3132d0f2e593be1f8f3c894020f6fd4eb"]
 paths = ['''^tickets/in-progress/autobyteus-792-windows-computer-engine/release-deployment-report\.md$''']
 regexTarget = "secret"
 regexes = ['''^f2a7795ef60879d684d3d36e19f6548bda452147\.$''']
+
+# autobyteus-925: IMP-70's usage probe printed the last 24 characters of each
+# record's UUID under "key"; they are record ids, not secrets.
+[[allowlists]]
+description = "Truncated record-id tails in the autobyteus-925 Grok usage probe log"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = [
+  '''^[0-9a-f]-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
+]
+paths = [
+  '''^tickets/(in-progress|done)/autobyteus-925-message-to-busy-agent/evidence/IMP-70-grok-model-calls\.log$''',
+]

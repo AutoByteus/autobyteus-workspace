@@ -1,0 +1,4 @@
+contract 8: read, 1 tool(s)
+contract 8, unknown field on the extension: read, 1 tool(s)
+contract 8, unknown field on a tool: REFUSED (agentTools[0] contains unsupported key 'title'.) -> the catalog reader skips the entry
+contract 9, unknown field on a tool: REFUSED (agentTools[0] contains unsupported key 'title'.) -> the catalog reader skips the entry

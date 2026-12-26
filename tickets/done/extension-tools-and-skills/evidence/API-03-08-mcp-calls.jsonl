@@ -1,0 +1,4 @@
+{"name":"greet_from_kit","arguments":{"text":"over mcp"},"result":{"content":[{"type":"text","text":"{\"tool\":\"greet_from_kit\",\"version\":\"1.0.0\",\"run\":{\"id\":\"kit_mcp_198fc0_e0a039de087146a3bffba1d90184b60f\",\"agentName\":\"kit-mcp-198fc0\"},\"input\":{\"text\":\"over mcp\"}}"}]}}
+{"name":"greet_from_kit","arguments":{"text":"refuse"},"result":{"content":[{"type":"text","text":"Refused by 1.0.0."}],"structuredContent":{"reason":"stopped"},"isError":true}}
+{"name":"greet_from_kit","arguments":{},"error":{"message":"Unknown MCP tool","code":-32602,"cause":null}}
+{"name":"greet_from_kit","arguments":{"text":"mcp after restart"},"result":{"content":[{"type":"text","text":"{\"tool\":\"greet_from_kit\",\"version\":\"2.0.0\",\"run\":{\"id\":\"kit_mcp_198fc0_e0a039de087146a3bffba1d90184b60f\",\"agentName\":\"kit-mcp-198fc0\"},\"input\":{\"text\":\"mcp after restart\"}}"}]}}

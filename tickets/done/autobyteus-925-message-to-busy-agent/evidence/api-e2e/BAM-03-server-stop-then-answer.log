@@ -1,0 +1,16 @@
+# command: vitest -t TEMP-DIAG03 (temporary case, not kept: stop the moved command, answer, run nothing else; 8 rounds); load about 27 at start
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (product code unchanged)
+# env: macOS 25.6.0, node v22.23.1
+# date: 2026-12-24T12:50:45Z
+# case: BAM-03
+[22m[39mTEMPDIAG03 {"i":0,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 75911 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-0-1191da97 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_481620e5e15d"]}
+[22m[39mTEMPDIAG03 {"i":1,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 76057 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-1-e8773e97 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_c4dc7430c0d9"]}
+[22m[39mTEMPDIAG03 {"i":2,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 76183 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-2-76178d73 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_405a6fdd9b96"]}
+[22m[39mTEMPDIAG03 {"i":3,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 76623 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-3-df4a002e 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_e19cf3741790"]}
+[22m[39mTEMPDIAG03 {"i":4,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 76740 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-4-54f62239 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_184f36efc269"]}
+[22m[39mTEMPDIAG03 {"i":5,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 77820 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-5-27dbcedf 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_207d09e2b2b2"]}
+[22m[39mTEMPDIAG03 {"i":6,"endInStopResult":false,"turns":2,"modelRequests":4,"notice":["[Platform notice — background tasks finished]\n\n- pid 78302 `'/Users/normy/.hermes/node/bin/node' job.cjs DIAG-6-6fed9587 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.kGFjda/autobyteus-background-tasks/busy_worker_4dd42c27_d91ed6b3ec8d"]}
+[22m[39mTEMPDIAG03 {"i":7,"endInStopResult":true,"turns":1,"modelRequests":3,"notice":[]}
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mTEMP-DIAG03 stop, then answer only
+     [33m[2m✓[22m[39m TEMP-DIAG03 stop, then answer only [33m 77083[2mms[22m[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m11 skipped[39m[90m (12)[39m

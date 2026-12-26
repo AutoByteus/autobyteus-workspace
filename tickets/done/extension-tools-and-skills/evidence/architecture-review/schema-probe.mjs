@@ -1,0 +1,14 @@
+// Which tool declarations pass the contract's parser and cannot become a native tool? And: text numbers through BaseTool.
+import path from 'node:path'; import { pathToFileURL } from 'node:url'
+const server = process.argv[2]; const load = (p) => import(pathToFileURL(path.join(server, p)).href)
+const { parseApplicationAgentToolDeclarations: parse } = await load('../autobyteus-application-sdk-contracts/dist/index.js').catch(() => load('../autobyteus-application-sdk-contracts/dist/src/index.js'))
+const { ApplicationAgentToolNativeSchemaProjector: P } = await load('dist/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-native-schema-projector.js')
+const { BaseTool } = await load('../autobyteus-ts/dist/tools/base-tool.js'); const p = new P()
+const cases = { desktopClick: { x: { type: 'integer', minimum: 0, description: 'a' }, button: { type: 'string', enum: ['left', 'right'], description: 'b' }, count: { type: 'integer', minimum: 1, maximum: 3 } },
+  numberRange: { n: { type: 'number', minimum: 0.5 } }, pattern: { s: { type: 'string', pattern: '^a' } }, bool: { b: { type: 'boolean' } }, arrayOfText: { a: { type: 'array', items: { type: 'string' } } }, arrayOfObject: { a: { type: 'array', items: { type: 'object', properties: { x: { type: 'integer' } }, required: ['x'] } } },
+  object: { o: { type: 'object', properties: { x: { type: 'string', enum: ['a', 'b'] } }, required: ['x'] } }, emptyObject: { o: { type: 'object' } }, arrayOfArray: { a: { type: 'array', items: { type: 'array', items: { type: 'number' } } } }, arrayOfEnum: { a: { type: 'array', items: { type: 'string', enum: ['a', 'b'] } } }, none: {} }
+for (const [name, properties] of Object.entries(cases)) { const [d] = parse([{ name: 't', description: 'd', inputSchema: { type: 'object', properties } }]); let r; try { p.project(d.inputSchema); r = 'ok' } catch (e) { r = 'THROWS ' + e.message } console.log(name.padEnd(15), r) }
+for (const extra of [{ title: 'Greet' }, { annotations: {} }]) try { parse([{ name: 't', description: 'd', inputSchema: { type: 'object' }, ...extra }]); console.log('extra key accepted') } catch (e) { console.log('one more optional field on a tool:', e.message) }
+const [d] = parse([{ name: 't', description: 'd', inputSchema: { type: 'object', properties: { ...cases.desktopClick, terminal: { type: 'boolean' } }, required: ['x'] } }]); const schema = p.project(d.inputSchema)
+class T extends BaseTool { static getName() { return 't' } getArgumentSchema() { return schema } static getArgumentSchema() { return schema } static getDescription() { return 'd' } async _execute(_c, a) { return a } }
+for (const args of [{ x: '12', count: '2', terminal: 'true' }, { x: 12, other: 1 }, { x: 'abc' }, { x: -1 }, {}]) console.log(JSON.stringify(args), '=>', await new T().prepareExecution({ agentId: 'r' }, args).then((r) => JSON.stringify(r.args), (e) => 'REFUSED ' + e.message.replace(/\n/g, ' ')))

@@ -1,22 +1,22 @@
 import type { ApplicationCatalogSnapshot } from "../../application-bundles/domain/application-catalog-snapshot.js";
 import type { ApplicationBundle } from "../../application-bundles/domain/models.js";
 import {
-  cloneApplicationAgentToolDeclarationSnapshot,
-  createApplicationAgentToolDeclarationSnapshot,
-  type ApplicationAgentToolDeclarationSnapshot,
-} from "../domain/application-agent-tool-declaration-snapshot.js";
+  cloneDeclaredAgentToolSnapshot,
+  createDeclaredAgentToolSnapshot,
+  type DeclaredAgentToolSnapshot,
+} from "../../declared-agent-tools/declared-agent-tool.js";
 
 export type PreparedApplicationAgentToolCatalogDelta = Readonly<{
   owner: ApplicationAgentToolCatalog;
-  nextCatalog: Map<string, ReadonlyMap<string, ApplicationAgentToolDeclarationSnapshot>>;
+  nextCatalog: Map<string, ReadonlyMap<string, DeclaredAgentToolSnapshot>>;
 }>;
 
 const buildApplicationSlice = (
   applications: readonly Pick<ApplicationBundle, "id" | "agentTools">[],
-): Map<string, ReadonlyMap<string, ApplicationAgentToolDeclarationSnapshot>> => {
-  const slice = new Map<string, ReadonlyMap<string, ApplicationAgentToolDeclarationSnapshot>>();
+): Map<string, ReadonlyMap<string, DeclaredAgentToolSnapshot>> => {
+  const slice = new Map<string, ReadonlyMap<string, DeclaredAgentToolSnapshot>>();
   for (const application of applications) {
-    const byName = new Map<string, ApplicationAgentToolDeclarationSnapshot>();
+    const byName = new Map<string, DeclaredAgentToolSnapshot>();
     for (const declaration of application.agentTools) {
       if (byName.has(declaration.name)) {
         throw new Error(
@@ -25,7 +25,7 @@ const buildApplicationSlice = (
       }
       byName.set(
         declaration.name,
-        createApplicationAgentToolDeclarationSnapshot(declaration),
+        createDeclaredAgentToolSnapshot(declaration),
       );
     }
     slice.set(application.id, byName);
@@ -37,7 +37,7 @@ export class ApplicationAgentToolCatalog {
   private initialized = false;
   private byApplicationId = new Map<
     string,
-    ReadonlyMap<string, ApplicationAgentToolDeclarationSnapshot>
+    ReadonlyMap<string, DeclaredAgentToolSnapshot>
   >();
 
   initializeFromBundleSnapshot(snapshot: ApplicationCatalogSnapshot): void {
@@ -63,10 +63,10 @@ export class ApplicationAgentToolCatalog {
   getDeclarationSnapshot(
     applicationId: string,
     toolName: string,
-  ): ApplicationAgentToolDeclarationSnapshot | null {
+  ): DeclaredAgentToolSnapshot | null {
     this.assertInitialized();
     const snapshot = this.byApplicationId.get(applicationId)?.get(toolName) ?? null;
-    return snapshot ? cloneApplicationAgentToolDeclarationSnapshot(snapshot) : null;
+    return snapshot ? cloneDeclaredAgentToolSnapshot(snapshot) : null;
   }
 
   prepareDelta(input: Readonly<{

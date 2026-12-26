@@ -10,6 +10,12 @@ export const SERVER_PART_STATUS_TIMEOUT_MS = 5_000;
 /** At node shutdown each server part gets this long to stop. */
 export const SERVER_PART_STOP_TIMEOUT_MS = 5_000;
 
+/** What a tool handler receives (contract 8): the run that calls, under its agent's name when it can be read, and the arguments. */
+export type ServerPartToolInput = Readonly<{
+  run: Readonly<{ id: string; agentName: string | null }>;
+  arguments: Record<string, unknown>;
+}>;
+
 /** What an action receives (contract §4): the JSON body, or the bytes of an audio body. */
 export type ServerPartActionInput = Readonly<{ json: unknown; bytes: Uint8Array | null }>;
 
@@ -27,7 +33,7 @@ export type PrivateNetworkHost = Readonly<{
  * Given only to the extension that provides `private-network` (autobyteus-661, contract §4 optional field): where its
  * network program hands connections over to this node, and the node's own port. Read when used: both are known once
  * the node listens. Contract 6: the computer it runs on, and a word that the owner removed one of its devices.
- * Contract 8: a word that a code was made for a phone, and which phones' AutoByteus is connected to this node.
+ * Contract 9: a word that a code was made for a phone, and which phones' AutoByteus is connected to this node.
  */
 export type PrivateNetworkContext = Readonly<{
   callerSocketPath: string | null; nodePort: number | null;
@@ -96,6 +102,8 @@ type ServerPartModule = {
   status(ctx: Context): Promise<{ ready: boolean; message: string }>;
   stop(ctx: Context, options: StopOptions): Promise<void>;
   actions: Record<string, (ctx: Context, input: ServerPartActionInput) => Promise<unknown>>;
+  /** Contract 8: one handler for each tool the description declares. */
+  agentTools?: Record<string, (ctx: Context, input: ServerPartToolInput) => Promise<unknown>>;
   /** The `shared-file-system` role (contract 5): calls of the same extension on an own node. */
   fromOwnNode?: {
     ask(ctx: Context, from: OwnNodeRef, input: unknown): Promise<unknown>;
@@ -119,6 +127,8 @@ export type LoadedServerPart = Readonly<{
   /** Only the module's own `actions` keys (an inherited name such as `constructor` is not an action). */
   hasAction(name: string): boolean;
   call(name: string, input: ServerPartActionInput): Promise<unknown>;
+  /** Runs one declared tool; only the module's own `agentTools` keys. */
+  callAgentTool(name: string, input: ServerPartToolInput): Promise<unknown>;
   /** Whether it takes calls from own nodes (the `shared-file-system` role). */
   takesOwnNodes: boolean;
   askFromOwnNode(from: OwnNodeRef, input: unknown): Promise<unknown>;
@@ -126,6 +136,9 @@ export type LoadedServerPart = Readonly<{
 }>;
 
 export class ServerPartLoadError extends Error {}
+
+/** What of a description decides how its part is loaded. */
+type LoadedDescription = Pick<ExtensionDescription, "provides" | "networkKind" | "agentTools">;
 
 const isFunction = (value: unknown): value is (...args: never[]) => unknown => typeof value === "function";
 
@@ -139,6 +152,12 @@ const contained = async <T>(call: () => Promise<T>): Promise<T> => {
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Whether the module has its own handler of a tool (an inherited name such as `constructor` is not one). */
+const hasToolHandler = (module: Partial<ServerPartModule> | null | undefined, name: string): boolean => {
+  const handlers = module?.agentTools;
+  return isRecord(handlers) && Object.hasOwn(handlers, name) && isFunction(handlers[name]);
+};
 
 /** The locales with a text; `null` when there is none. Other fields are not the reader's business (contract: tolerant). */
 const textTranslationsOf = (value: unknown): ExtensionTextTranslations | null => {
@@ -196,11 +215,12 @@ export class ServerPartHost {
   }>) {}
 
   /**
-   * `description`: the package's own (its role and network kind decide which optional context fields it gets);
+   * `description`: the package's own (its role and network kind decide which optional context fields it gets, and a
+   * declared tool without a handler of its name keeps it from loading);
    * `shortDir`: the extension's short folder, given as `ctx.shortDir` only to the `computer-engine` role (SR-007).
    */
   async load(id: string, packageDir: string, dataDir: string,
-    description: Pick<ExtensionDescription, "provides" | "networkKind"> | null = null, shortDir: string | null = null): Promise<LoadedServerPart> {
+    description: LoadedDescription | null = null, shortDir: string | null = null): Promise<LoadedServerPart> {
     const url = pathToFileURL(path.join(packageDir, "server", "index.mjs"));
     url.search = `?load=${++this.loads}`;
     let part: unknown;
@@ -218,6 +238,7 @@ export class ServerPartHost {
       module?.start !== undefined && !isFunction(module.start) && "start",
       description?.provides === "shared-file-system"
         && !(isFunction(module?.fromOwnNode?.ask) && isFunction(module?.fromOwnNode?.open)) && "fromOwnNode",
+      ...(description?.agentTools ?? []).map((tool) => !hasToolHandler(module, tool.name) && `agentTools.${tool.name}`),
     ].filter(Boolean);
     if (!module || missing.length) {
       throw new ServerPartLoadError(`server/index.mjs does not export what an extension needs: ${missing.join(", ") || "a default export"}`);
@@ -232,7 +253,7 @@ export class ServerPartHost {
     return this.bind(id, module as ServerPartModule, dataDir, description, shortDir);
   }
 
-  private bind(id: string, module: ServerPartModule, dataDir: string, description: Pick<ExtensionDescription, "provides" | "networkKind"> | null,
+  private bind(id: string, module: ServerPartModule, dataDir: string, description: LoadedDescription | null,
     shortDir: string | null): LoadedServerPart {
     const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
     const ownNodesRole = description?.provides === "shared-file-system";
@@ -305,6 +326,11 @@ export class ServerPartHost {
         if (!Object.hasOwn(module.actions, name) || !isFunction(module.actions[name])) throw new Error(`${name} is not an action`);
         await ensureDir();
         return module.actions[name]!(ctx, input);
+      }),
+      callAgentTool: (name, input) => contained(async () => {
+        if (!hasToolHandler(module, name)) throw new Error(`${name} is not a tool`);
+        await ensureDir();
+        return module.agentTools![name]!(ctx, input);
       }),
       takesOwnNodes: ownNodesRole,
       askFromOwnNode: (from, input) => contained(async () => {

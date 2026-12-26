@@ -18,7 +18,7 @@ export const AUTOBYTEUS_DEFAULT_TOOL_NAMES = [
  * owned by the runtime-neutral exposure builder.
  */
 export const resolveAutoByteusRuntimeAgentToolExposure = (
-  agentDefinition: Pick<AgentDefinition, "id" | "toolNames"> | null,
+  agentDefinition: Pick<AgentDefinition, "id" | "toolNames" | "extensionIds"> | null,
   memberExecutionContext?: MemberExecutionContext | null,
 ): RuntimeAgentToolExposure => {
 
@@ -28,5 +28,6 @@ export const resolveAutoByteusRuntimeAgentToolExposure = (
       ...(agentDefinition?.toolNames ?? []),
     ],
     memberExecutionContext,
+    agentDefinition?.extensionIds,
   );
 };

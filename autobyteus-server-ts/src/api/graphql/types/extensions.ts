@@ -31,6 +31,10 @@ export class ExtensionItemGql {
   @Field(() => String, { nullable: true }) provides!: string | null;
   /** autobyteus-736: `routed` for a network provider that uses the computer's own VPN; `null` otherwise. */
   @Field(() => String, { nullable: true }) networkKind!: string | null;
+  /** The names of the tools an agent gets when this extension is ticked for it (contract 8). */
+  @Field(() => [String]) agentTools!: string[];
+  /** The names of the skills it gets; known once the extension is installed. */
+  @Field(() => [String]) agentSkills!: string[];
   /** `notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`. */
   @Field(() => String) state!: string;
   @Field(() => String, { nullable: true }) catalogVersion!: string | null;
@@ -71,6 +75,8 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   ...item,
   translations: item.translations ? JSON.parse(JSON.stringify(item.translations)) : null,
   platforms: [...item.platforms],
+  agentTools: [...item.agentTools],
+  agentSkills: [...item.agentSkills],
   messageTranslations: item.messageTranslations ? { ...item.messageTranslations } : null,
   turnOffWarning: item.turnOffWarning ? JSON.parse(JSON.stringify(item.turnOffWarning)) : null,
   removeWarning: item.removeWarning ? JSON.parse(JSON.stringify(item.removeWarning)) : null,

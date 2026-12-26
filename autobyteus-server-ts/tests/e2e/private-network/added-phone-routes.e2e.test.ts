@@ -147,7 +147,7 @@ describe.skipIf(process.platform === "win32")("the phone just added to this comp
 
   const ADDED = "/rest/remote-access/added-phone";
   const absent = (method: string) => ({ status: 404, body: { message: `Route ${method}:${ADDED} not found`, error: "Not Found", statusCode: 404 } });
-  /** The network's extension made a phone's code and said so (`ctx.privateNetwork.phoneAdded`, contract 8). */
+  /** The network's extension made a phone's code and said so (`ctx.privateNetwork.phoneAdded`, contract 9). */
   const phoneAdded = () => phones.added(PROVIDER, PHONE_DEVICE);
   const pairingCodeOf = (mobileUrl: string): { pairingCode: string; serverBaseUrl: string } =>
     JSON.parse(Buffer.from(new URL(mobileUrl).searchParams.get("pairing") ?? "", "base64url").toString("utf8"));

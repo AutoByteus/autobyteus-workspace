@@ -1,0 +1,19 @@
+# IMP-72: AC-017's price step on the real server with real Grok 2, before and after the change (CR-006)
+# Command: probes/impl-grok-price-step.e2e.test.ts.txt copied into tests/e2e/runtime/grok-runtime/, run under env -i with RUN_GROK_PRICE_PROBE=1 (MESSAGE=0 for the turn without a message), then removed
+# Commit: before, product code of b6740ab908; after, the tree committed with IR-009. macOS arm64, Node v22.23.1; Grok 2.0.25 from x.ai in a temporary home, scripted local model, no account; 2026-12-25; Check ID: IMP-72
+# Look for: with the message, before "calls":1 and "step":"long_context_gt_200k", after "calls":2 and "step":"standard_le_200k" at half the cost
+## before, with the message
+PROBE_GROK grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+PRICE_PROBE {"withMessage":true,"modelRequests":2,"said":"FIRST ANSWERANSWER TO MESSAGE","recorded":{"input":240000,"calls":1,"grokNamed":1,"step":"long_context_gt_200k","cost":0.96024},"summary":{"grossInputTokens":240000,"outputTokens":40,"modelCallCount":1,"billedCost":null,"unbilledApiPriceCost":null,"otherCost":0.96024}}
+      Tests  1 failed (1)
+   Duration  38.95s (transform 7.26s, setup 187ms, import 9.73s, tests 28.56s, environment 0ms)
+## after, with the message
+PROBE_GROK grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+PRICE_PROBE {"withMessage":true,"modelRequests":2,"said":"FIRST ANSWERANSWER TO MESSAGE","recorded":{"input":240000,"calls":2,"grokNamed":1,"step":"standard_le_200k","cost":0.48012},"summary":{"grossInputTokens":240000,"outputTokens":40,"modelCallCount":2,"billedCost":null,"unbilledApiPriceCost":null,"otherCost":0.48012}}
+      Tests  1 passed (1)
+   Duration  37.85s (transform 6.62s, setup 157ms, import 8.50s, tests 28.82s, environment 0ms)
+## after, without a message
+PROBE_GROK grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+PRICE_PROBE {"withMessage":false,"modelRequests":1,"said":"FIRST ANSWER","recorded":{"input":120000,"calls":1,"grokNamed":1,"step":"standard_le_200k","cost":0.24006},"summary":{"grossInputTokens":120000,"outputTokens":20,"modelCallCount":1,"billedCost":null,"unbilledApiPriceCost":null,"otherCost":0.24006}}
+      Tests  1 passed (1)
+   Duration  37.20s (transform 6.58s, setup 155ms, import 8.42s, tests 28.27s, environment 0ms)

@@ -11,7 +11,7 @@
  * in the computer's own window only; `{ statusChanged: true }` (no id, no reply) has the card read its status now. A
  * refused call's answer carries its `code`.
  * autobyteus-945 (no id, no reply): `{ openPage: 'phoneSetup' | 'manageNodes' }` opens one of these two pages of the app
- * (a `device` beside it, as contract 6 and 7 pages send, is ignored); `{ saveFile: { fileName, content } }` saves a `.conf`
+ * (a `device` beside it, as contract 6 to 8 pages send, is ignored); `{ saveFile: { fileName, content } }` saves a `.conf`
  * file of at most 64 KB with the system's own save, which a sandboxed frame cannot. Its content is never logged.
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48

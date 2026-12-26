@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Extensions with their own tools and skill</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e5e7eb;font:16px/1.5 Inter,system-ui,"Noto Sans",sans-serif;color:#1f2937;padding:28px}
+main{max-width:980px;margin:auto;display:grid;gap:26px}h1{font-size:20px;margin:0 0 10px}h1 b{color:#4f46e5}
+.p{background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:26px 30px}
+.sec{border-top:1px solid #e5e7eb;padding-top:24px;margin-top:24px}.sec:first-child{border:0;margin:0;padding:0}
+h2{font-size:20px;margin:0 0 4px;font-weight:600}.h{color:#6b7280;font-size:14px;margin:0 0 12px}
+.ext{border:1px solid #d1d5db;border-radius:10px;margin-top:10px}.ext.on{border-color:#6366f1;background:#f5f6ff}
+.row{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}.row input{width:18px;height:18px;margin-top:4px;accent-color:#4f46e5}
+.t{font-weight:600}.d{font-size:14px;color:#4b5563}.m{margin-left:auto;white-space:nowrap;font-size:13px;color:#4f46e5;font-weight:600;padding-top:3px}
+.in{border-top:1px solid #e0e3ff;padding:12px 18px 16px 50px;font-size:14px}.in div{margin-top:6px}.k{color:#6b7280;display:inline-block;width:52px}
+.c{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:99px;padding:2px 10px;margin:2px 3px 2px 0;font-size:13px}
+.off{color:#9ca3af}.off .d,.off .m{color:#9ca3af}
+.chips{border:1px solid #d1d5db;border-radius:8px;padding:9px 12px}
+.card{display:flex;gap:16px;align-items:flex-start}.pill{background:#dcfce7;color:#166534;border-radius:99px;font-size:13px;padding:2px 10px;font-weight:600}
+.sw{margin-left:auto;width:42px;height:24px;border-radius:99px;background:#4f46e5;position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.g{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin-top:14px;font-size:14px}.new{outline:2px dashed #f59e0b;outline-offset:6px;border-radius:10px}
+.note{font-size:13px;color:#92400e;margin-top:14px}
+</style><main>
+<section><h1><b>1</b> · Settings → Extensions: what the extension brings</h1><div class="p">
+<div class="card"><div><div><span class="t">Desktop Control</span> &nbsp;<span class="pill">Allowed</span></div><div class="d">Lets agents see and use this computer's desktop.</div></div><span class="sw"></span></div>
+<div class="g new"><b>Gives agents:</b> 6 tools and 1 skill<br><b>Used by:</b> Computer Use Operator</div>
+</div></section>
+<section><h1><b>2</b> · Edit agent: Computer Use Operator</h1><div class="p">
+<div class="sec new"><h2>Extensions</h2><p class="h">Choose the extensions this agent can use. It gets their tools and skills.</p>
+<div class="ext on"><label class="row"><input type="checkbox" checked><span><span class="t">Desktop Control</span><br><span class="d">This agent can see your screen, click and type.</span></span><span class="m">6 tools, 1 skill ⌃</span></label>
+<div class="in"><div><span class="k">Tools</span><span class="c">view_desktop</span><span class="c">click_on_desktop</span><span class="c">drag_on_desktop</span><span class="c">scroll_on_desktop</span></div><div style="padding-left:56px"><span class="c">type_on_desktop</span><span class="c">press_keys_on_desktop</span></div><div><span class="k">Skill</span><span class="c">desktop-control</span></div></div></div>
+<div class="ext off"><label class="row"><input type="checkbox" disabled><span><span class="t">Another extension (example)</span><br><span class="d">Turned off. Turn it on in Settings → Extensions.</span></span><span class="m">2 tools</span></label></div></div>
+<div class="sec"><h2>Skills</h2><p class="h">Select skills to equip the agent.</p><div class="chips"><span class="c">web-ui-automation</span><span class="c">computer-use-operation</span></div></div>
+<div class="sec"><h2>Tools</h2><p class="h">AutoByteus's own tools. The desktop tools are no longer in this list.</p><div class="chips"><span class="c">read_file</span><span class="c">write_file</span><span class="c">run_bash</span><span class="c">open_tab</span><span class="c">screenshot</span><span class="c">…</span></div></div>
+</div><p class="note">Dashed orange = new. Everything else exists today.</p></section></main></html>

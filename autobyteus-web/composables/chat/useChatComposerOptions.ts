@@ -1,4 +1,5 @@
 import { computed, onMounted, type Ref } from 'vue'
+import { useExtensionSkillOptions } from '~/composables/chat/useExtensionSkillOptions'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useSkillStore } from '~/stores/skillStore'
@@ -10,7 +11,8 @@ import { useLocalization } from '~/composables/useLocalization'
 /**
  * Data for the Chat `/` and `@` menus.
  * - `/` lists the addressed agent's effective skills: every enabled installed skill for an
- *   ALL_INSTALLED agent (the same catalog the runtime receives), otherwise its configured skills.
+ *   ALL_INSTALLED agent (the same catalog the runtime receives), otherwise its configured skills; in both cases
+ *   then the skills it gets from its ticked extensions.
  * - `@` lists agents (except Daily Assistant, the default) and agent teams. Agent Orgs are not addressable.
  */
 export function useChatComposerOptions(agentDefinitionId: Ref<string | null>) {
@@ -31,7 +33,9 @@ export function useChatComposerOptions(agentDefinitionId: Ref<string | null>) {
 
   const skillsAllInstalled = computed(() => agentDefinition.value?.skillScope === 'ALL_INSTALLED')
 
-  const skillOptions = computed<SkillTagOption[]>(() => {
+  const extensionSkills = useExtensionSkillOptions(agentDefinition)
+
+  const ownSkillOptions = computed<SkillTagOption[]>(() => {
     const definition = agentDefinition.value
     if (!definition) return []
     if (definition.skillScope === 'ALL_INSTALLED') {
@@ -43,6 +47,14 @@ export function useChatComposerOptions(agentDefinitionId: Ref<string | null>) {
       name,
       description: skillStore.skills.find((skill) => skill.name === name)?.description ?? '',
     }))
+  })
+
+  const skillOptions = computed<SkillTagOption[]>(() => {
+    const fromExtensions = new Map(extensionSkills.value.map((skill) => [skill.name, skill]))
+    // A configured name that no installed skill answers is answered by the extension's skill of that name.
+    const own = ownSkillOptions.value.map((skill) => (skill.description ? skill : fromExtensions.get(skill.name) ?? skill))
+    const ownNames = new Set(own.map((skill) => skill.name))
+    return [...own, ...extensionSkills.value.filter((skill) => !ownNames.has(skill.name))]
   })
 
   const targetOptions = computed<ChatTargetOption[]>(() => [

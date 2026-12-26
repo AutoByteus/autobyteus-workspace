@@ -201,7 +201,7 @@ describe.skipIf(!GATE)("GitHub through the Integrations page against real GitHub
     skillSources.setSourceChangeObserver(catalog);
     const agents = new Map<string, AgentDefinition>();
     const setAgent = (id: string, skillNames: string[]) =>
-      agents.set(id, { id, name: id, description: "d", instructions: "i", skillNames } as unknown as AgentDefinition);
+      agents.set(id, { id, name: id, description: "d", instructions: "i", skillNames, extensionIds: [] } as unknown as AgentDefinition);
     setAgent("agent-live", ["github-integration"]);
     setAgent("agent-without", ["something-else"]);
     const access = new IntegrationAccessRule({

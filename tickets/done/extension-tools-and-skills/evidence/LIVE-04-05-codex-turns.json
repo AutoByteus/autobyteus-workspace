@@ -1,0 +1,677 @@
+{
+  "model": "gpt-6.1-terra",
+  "kit": {
+    "marker": "MK-CEBDF3E0",
+    "signOff": "PELICAN-C216E0",
+    "colour": "blue",
+    "callLog": "<call log>"
+  },
+  "turns": [
+    {
+      "label": "A1",
+      "content": "First read your kit greeting skill. Please greet Ada with the kit's greeting tool. Then answer with the marker text the tool returned, and the colour of the picture it returned (red, green or blue). Also give the sign-off word the skill names.",
+      "reply": "Marker: MK-CEBDF3E0  \nColour: blue\n\nPELICAN-C216E0",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "origin": "input",
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "item": {
+              "type": "commandExecution",
+              "id": "exec-58d6ccba-3d71-4a3f-9bd7-3375281646cb",
+              "pluginId": null,
+              "scriptPath": null,
+              "command": "/bin/bash -lc 'cat .codex/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-ticked",
+              "processId": "95190",
+              "source": "unifiedExecStartup",
+              "status": "inProgress",
+              "commandActions": [
+                {
+                  "type": "read",
+                  "command": "cat .codex/skills/kit-greeting/SKILL.md",
+                  "name": "SKILL.md",
+                  "path": "<TEST_ROOT>/workspace-kit-ticked/.codex/skills/kit-greeting/SKILL.md"
+                }
+              ],
+              "aggregatedOutput": null,
+              "exitCode": null,
+              "durationMs": null,
+              "startedAtMs": 1798236354153,
+              "completedAtMs": null
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "startedAtMs": 1798236354153,
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "invocation_id": "exec-58d6ccba-3d71-4a3f-9bd7-3375281646cb",
+            "tool_name": "run_bash",
+            "arguments": {
+              "command": "/bin/bash -lc 'cat .codex/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-ticked"
+            },
+            "occurred_at": "2026-12-25T22:05:54.158Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "item": {
+              "type": "commandExecution",
+              "id": "exec-58d6ccba-3d71-4a3f-9bd7-3375281646cb",
+              "pluginId": null,
+              "scriptPath": null,
+              "command": "/bin/bash -lc 'cat .codex/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-ticked",
+              "processId": "95190",
+              "source": "unifiedExecStartup",
+              "status": "completed",
+              "commandActions": [
+                {
+                  "type": "read",
+                  "command": "cat .codex/skills/kit-greeting/SKILL.md",
+                  "name": "SKILL.md",
+                  "path": "<TEST_ROOT>/workspace-kit-ticked/.codex/skills/kit-greeting/SKILL.md"
+                }
+              ],
+              "aggregatedOutput": "---\nname: kit-greeting\ndescription: How to greet somebody with the kit.\n---\n\nTo greet somebody, call the tool greet_from_kit with their name as text. End your answer with the sign-off word PELICAN-C216E0.\n",
+              "exitCode": 0,
+              "durationMs": 0,
+              "startedAtMs": 1798236354153,
+              "completedAtMs": 1798236354153
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "contentTokenCount": null,
+            "completedAtMs": 1798236354153,
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "invocation_id": "exec-58d6ccba-3d71-4a3f-9bd7-3375281646cb",
+            "tool_name": "run_bash",
+            "arguments": {
+              "command": "/bin/bash -lc 'cat .codex/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-ticked"
+            },
+            "result": "---\nname: kit-greeting\ndescription: How to greet somebody with the kit.\n---\n\nTo greet somebody, call the tool greet_from_kit with their name as text. End your answer with the sign-off word PELICAN-C216E0.\n",
+            "occurred_at": "2026-12-25T22:05:54.162Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-71e9b617-4d5f-4393-a09f-5d59e344d75f",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "inProgress",
+              "arguments": {
+                "text": "Ada"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": null,
+              "error": null,
+              "durationMs": null,
+              "startedAtMs": 1798236357069,
+              "completedAtMs": null
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "startedAtMs": 1798236357069,
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "invocation_id": "exec-71e9b617-4d5f-4393-a09f-5d59e344d75f",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Ada"
+            },
+            "occurred_at": "2026-12-25T22:05:57.072Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-71e9b617-4d5f-4393-a09f-5d59e344d75f",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "completed",
+              "arguments": {
+                "text": "Ada"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "marker MK-CEBDF3E0: hello Ada"
+                  },
+                  {
+                    "type": "image",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                    "mimeType": "image/png"
+                  }
+                ],
+                "structuredContent": null,
+                "_meta": null
+              },
+              "error": null,
+              "durationMs": 24,
+              "startedAtMs": 1798236357069,
+              "completedAtMs": 1798236357094
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "contentTokenCount": null,
+            "completedAtMs": 1798236357094,
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "invocation_id": "exec-71e9b617-4d5f-4393-a09f-5d59e344d75f",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Ada"
+            },
+            "result": {
+              "items": [
+                {
+                  "type": "text",
+                  "text": "marker MK-CEBDF3E0: hello Ada"
+                },
+                {
+                  "type": "image",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                  "mimeType": "image/png"
+                }
+              ]
+            },
+            "occurred_at": "2026-12-25T22:05:57.097Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-2c6e-7590-904f-2d92771c9efc",
+            "turn_id": "01a2af3d-2c6e-7590-904f-2d92771c9efc"
+          }
+        }
+      ]
+    },
+    {
+      "label": "A2",
+      "content": "Please greet Bea with the kit's greeting tool. Then answer with the marker text the tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "Marker: MK-CEBDF3E0: hello Bea  \nColour: blue\n\nPELICAN-C216E0",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "origin": "input",
+            "turn_id": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-c2c6c09e-fd41-462e-a2b6-a5b1f86317e1",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "inProgress",
+              "arguments": {
+                "text": "Bea"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": null,
+              "error": null,
+              "durationMs": null,
+              "startedAtMs": 1798236366264,
+              "completedAtMs": null
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "startedAtMs": 1798236366264,
+            "turn_id": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "invocation_id": "exec-c2c6c09e-fd41-462e-a2b6-a5b1f86317e1",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Bea"
+            },
+            "occurred_at": "2026-12-25T22:06:06.268Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-c2c6c09e-fd41-462e-a2b6-a5b1f86317e1",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "completed",
+              "arguments": {
+                "text": "Bea"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "marker MK-CEBDF3E0: hello Bea"
+                  },
+                  {
+                    "type": "image",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                    "mimeType": "image/png"
+                  }
+                ],
+                "structuredContent": null,
+                "_meta": null
+              },
+              "error": null,
+              "durationMs": 21,
+              "startedAtMs": 1798236366264,
+              "completedAtMs": 1798236366286
+            },
+            "threadId": "01a2af3d-2b1f-7fc2-a5d1-bb6af451aa32",
+            "turnId": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "contentTokenCount": null,
+            "completedAtMs": 1798236366286,
+            "turn_id": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "invocation_id": "exec-c2c6c09e-fd41-462e-a2b6-a5b1f86317e1",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Bea"
+            },
+            "result": {
+              "items": [
+                {
+                  "type": "text",
+                  "text": "marker MK-CEBDF3E0: hello Bea"
+                },
+                {
+                  "type": "image",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                  "mimeType": "image/png"
+                }
+              ]
+            },
+            "occurred_at": "2026-12-25T22:06:06.290Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80",
+            "turn_id": "01a2af3d-5c33-75a2-b62b-2ce3831e7b80"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B1",
+      "content": "Reply with OK only.",
+      "reply": "OK",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-71ff-7873-836e-a0cf831c49f5",
+            "origin": "input",
+            "turn_id": "01a2af3d-71ff-7873-836e-a0cf831c49f5"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-71ff-7873-836e-a0cf831c49f5",
+            "turn_id": "01a2af3d-71ff-7873-836e-a0cf831c49f5"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B2",
+      "content": "Please greet Cy with the kit's greeting tool. Then answer with the marker text the tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "MK-CEBDF3E0, blue.",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "origin": "input",
+            "turn_id": "01a2af3d-8b8b-7d22-a81c-c212febcf425"
+          }
+        },
+        {
+          "type": "SYSTEM_TASK_NOTIFICATION",
+          "payload": {
+            "sender_id": "system.tool_list_update_notifier",
+            "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: greet_from_kit.",
+            "message_id": "9e271f74-1bc9-48cc-8310-697ba2f0ccc6",
+            "turn_id": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "occurred_at": "2026-12-25T22:06:15.956Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-3f7cc986-be6a-4cce-9acd-fc27d23c13a3",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "inProgress",
+              "arguments": {
+                "text": "Cy"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": null,
+              "error": null,
+              "durationMs": null,
+              "startedAtMs": 1798236379540,
+              "completedAtMs": null
+            },
+            "threadId": "01a2af3d-70d4-74f3-aebd-dda053590351",
+            "turnId": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "startedAtMs": 1798236379540,
+            "turn_id": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "invocation_id": "exec-3f7cc986-be6a-4cce-9acd-fc27d23c13a3",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Cy"
+            },
+            "occurred_at": "2026-12-25T22:06:19.542Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "item": {
+              "type": "mcpToolCall",
+              "id": "exec-3f7cc986-be6a-4cce-9acd-fc27d23c13a3",
+              "environmentId": null,
+              "tool": "greet_from_kit",
+              "status": "completed",
+              "arguments": {
+                "text": "Cy"
+              },
+              "appContext": null,
+              "mcpAppUi": null,
+              "pluginId": null,
+              "readOnlyHint": null,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "marker MK-CEBDF3E0: hello Cy"
+                  },
+                  {
+                    "type": "image",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                    "mimeType": "image/png"
+                  }
+                ],
+                "structuredContent": null,
+                "_meta": null
+              },
+              "error": null,
+              "durationMs": 5,
+              "startedAtMs": 1798236379540,
+              "completedAtMs": 1798236379546
+            },
+            "threadId": "01a2af3d-70d4-74f3-aebd-dda053590351",
+            "turnId": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "contentTokenCount": null,
+            "completedAtMs": 1798236379546,
+            "turn_id": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "invocation_id": "exec-3f7cc986-be6a-4cce-9acd-fc27d23c13a3",
+            "tool_name": "greet_from_kit",
+            "arguments": {
+              "text": "Cy"
+            },
+            "result": {
+              "items": [
+                {
+                  "type": "text",
+                  "text": "marker MK-CEBDF3E0: hello Cy"
+                },
+                {
+                  "type": "image",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC",
+                  "mimeType": "image/png"
+                }
+              ]
+            },
+            "occurred_at": "2026-12-25T22:06:19.548Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-8b8b-7d22-a81c-c212febcf425",
+            "turn_id": "01a2af3d-8b8b-7d22-a81c-c212febcf425"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B3",
+      "content": "Read your kit greeting skill now, then tell me the sign-off word it names.",
+      "reply": "PELICAN-C216E0",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "origin": "input",
+            "turn_id": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f"
+          }
+        },
+        {
+          "type": "SYSTEM_TASK_NOTIFICATION",
+          "payload": {
+            "sender_id": "system.skill_update_notifier",
+            "content": "[Platform notice — skill updated]\n\nYour skill package `kit-greeting` is now available: How to greet somebody with the kit.\nRead its instructions before work it governs: `~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md`. Resolve relative paths in it from its folder.\n",
+            "message_id": "aaab9703-27aa-4e32-a59b-7590c9ed2288",
+            "turn_id": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "occurred_at": "2026-12-25T22:06:22.117Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "item": {
+              "type": "commandExecution",
+              "id": "exec-22e139c4-2e0f-494a-8e92-8628d2c7c2be",
+              "pluginId": null,
+              "scriptPath": null,
+              "command": "/bin/bash -lc 'cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-later",
+              "processId": "72871",
+              "source": "unifiedExecStartup",
+              "status": "inProgress",
+              "commandActions": [
+                {
+                  "type": "read",
+                  "command": "cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md",
+                  "name": "SKILL.md",
+                  "path": "~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md"
+                }
+              ],
+              "aggregatedOutput": null,
+              "exitCode": null,
+              "durationMs": null,
+              "startedAtMs": 1798236384559,
+              "completedAtMs": null
+            },
+            "threadId": "01a2af3d-70d4-74f3-aebd-dda053590351",
+            "turnId": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "startedAtMs": 1798236384559,
+            "turn_id": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "invocation_id": "exec-22e139c4-2e0f-494a-8e92-8628d2c7c2be",
+            "tool_name": "run_bash",
+            "arguments": {
+              "command": "/bin/bash -lc 'cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-later"
+            },
+            "occurred_at": "2026-12-25T22:06:24.562Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "item": {
+              "type": "commandExecution",
+              "id": "exec-22e139c4-2e0f-494a-8e92-8628d2c7c2be",
+              "pluginId": null,
+              "scriptPath": null,
+              "command": "/bin/bash -lc 'cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-later",
+              "processId": "72871",
+              "source": "unifiedExecStartup",
+              "status": "completed",
+              "commandActions": [
+                {
+                  "type": "read",
+                  "command": "cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md",
+                  "name": "SKILL.md",
+                  "path": "~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md"
+                }
+              ],
+              "aggregatedOutput": "---\nname: kit-greeting\ndescription: How to greet somebody with the kit.\n---\n\nTo greet somebody, call the tool greet_from_kit with their name as text. End your answer with the sign-off word PELICAN-C216E0.\n",
+              "exitCode": 0,
+              "durationMs": 0,
+              "startedAtMs": 1798236384559,
+              "completedAtMs": 1798236384560
+            },
+            "threadId": "01a2af3d-70d4-74f3-aebd-dda053590351",
+            "turnId": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "contentTokenCount": null,
+            "completedAtMs": 1798236384560,
+            "turn_id": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "invocation_id": "exec-22e139c4-2e0f-494a-8e92-8628d2c7c2be",
+            "tool_name": "run_bash",
+            "arguments": {
+              "command": "/bin/bash -lc 'cat ~/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/app-listing-extension-kit-live-codex-1224718-1798236294385/extensions/kit-greeter/package/skills/kit-greeting/SKILL.md'",
+              "cwd": "<TEST_ROOT>/workspace-kit-later"
+            },
+            "result": "---\nname: kit-greeting\ndescription: How to greet somebody with the kit.\n---\n\nTo greet somebody, call the tool greet_from_kit with their name as text. End your answer with the sign-off word PELICAN-C216E0.\n",
+            "occurred_at": "2026-12-25T22:06:24.564Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f",
+            "turn_id": "01a2af3d-a39e-79a2-bc7a-0cf8fa79282f"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B4",
+      "content": "Greet Di with the greeting tool of the kit again. If you no longer have that tool, answer NO-TOOL.",
+      "reply": "NO-TOOL",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-c2a0-7630-b58f-3997b99c0083",
+            "origin": "input",
+            "turn_id": "01a2af3d-c2a0-7630-b58f-3997b99c0083"
+          }
+        },
+        {
+          "type": "SYSTEM_TASK_NOTIFICATION",
+          "payload": {
+            "sender_id": "system.tool_list_update_notifier",
+            "content": "[Platform notice — tools updated]\n\nYour tools changed. No longer available: greet_from_kit.",
+            "message_id": "5cc0993d-2012-4af7-b50c-6ce9829d9946",
+            "turn_id": "01a2af3d-c2a0-7630-b58f-3997b99c0083",
+            "occurred_at": "2026-12-25T22:06:30.063Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-c2a0-7630-b58f-3997b99c0083",
+            "turn_id": "01a2af3d-c2a0-7630-b58f-3997b99c0083"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B5",
+      "content": "Reply with OK only.",
+      "reply": "OK",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "01a2af3d-d222-7682-b0de-21486b17f191",
+            "origin": "input",
+            "turn_id": "01a2af3d-d222-7682-b0de-21486b17f191"
+          }
+        },
+        {
+          "type": "SYSTEM_TASK_NOTIFICATION",
+          "payload": {
+            "sender_id": "system.skill_update_notifier",
+            "content": "[Platform notice — skill updated]\n\nYour skill package `kit-greeting` is no longer available.\n\nDo not rely on a skill that is no longer available.",
+            "message_id": "6b7df663-6c08-496f-9caf-d4be8fc2356a",
+            "turn_id": "01a2af3d-d222-7682-b0de-21486b17f191",
+            "occurred_at": "2026-12-25T22:06:34.027Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "01a2af3d-d222-7682-b0de-21486b17f191",
+            "turn_id": "01a2af3d-d222-7682-b0de-21486b17f191"
+          }
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "runId": "kit_ticked_103673_d0a6cc33554f46afb96c07e19fbc4131",
+      "input": {
+        "text": "Ada"
+      }
+    },
+    {
+      "runId": "kit_ticked_103673_d0a6cc33554f46afb96c07e19fbc4131",
+      "input": {
+        "text": "Bea"
+      }
+    },
+    {
+      "runId": "kit_later_aca959_87825437a23d4090b3decf23c1c0a998",
+      "input": {
+        "text": "Cy"
+      }
+    }
+  ]
+}

@@ -120,6 +120,14 @@ export const useExtensionsStore = defineStore('extensions', {
       this.bindingRevision = bindingRevision;
     },
 
+    /**
+     * A page other than Settings → Extensions names extensions (the agent pages): read the list again, without a
+     * catalog fetch and without keeping it current.
+     */
+    async readList(): Promise<void> {
+      await this.refresh();
+    },
+
     close(): void {
       this.pageOpen = false;
       if (pollTimer) clearTimeout(pollTimer);

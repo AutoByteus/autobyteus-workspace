@@ -1,0 +1,10 @@
+# Check IMP-46: AC-016 for a Team member, the user's and a teammate's waiting message, real server and Team, scripted agy
+# Probe: probes/impl-agy-stop-team.spec.ts (its header has the command; copied into tests/e2e/agent-run for the run, then removed)
+# Commit: 3c7e207605 (the sources); environment: macOS arm64, Node v22.23.1; date: 2026-12-25
+TEAMMATE SEND {"accepted":true,"code":"DELIVERED","message":"Delivered message to /manager.","target_agent_run_id":"stopmanager_62d1d2eaa4a74ebeaeb28a951c94fb39","isError":false}
+BEFORE STOP initializing running :: turn1 user: HOLD_TURN first
+AFTER STOP running idle initializing running idle initializing running idle :: turn1 user: HOLD_TURN first | turn2 user: second waits | turn2 assistant: OK | turn3 user: You received a message from the agent with sender address "/mate" and sender run id "stopmate_52011f2902134bb09c14d56156 | turn3 assistant: OK
+RESULT kept initializing running idle initializing running idle initializing running idle initializing running idle
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  16.88s (transform 6.61s, setup 152ms, import 8.56s, tests 7.80s, environment 0ms)

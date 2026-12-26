@@ -63,7 +63,7 @@ list now: `PEER_UNREACHABLE`.
 | GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
 | GraphQL `privateNetwork { vpn }` | owner | the card's VPN part: `{state: noVpn·vpnOff·offer·vpnChanged·inUse·container·notRouted, vpns, inUse, previous}` (autobyteus-736) |
 | GraphQL `privateNetwork { range server }` | owner | a network the owner makes: its addresses, and its server `{name, here, port, devices}` (autobyteus-945) |
-| `GET /rest/private-network/phones` | owner | the phones of a network the owner makes: `{server, outdated, phones: [{device, name, state, paired}]}` (`no-store`). `outdated`: this computer runs the VPN and its extension is older than contract 8; `phones` is then empty |
+| `GET /rest/private-network/phones` | owner | the phones of a network the owner makes: `{server, outdated, phones: [{device, name, state, paired}]}` (`no-store`). `outdated`: this computer runs the VPN and its extension is older than contract 9; `phones` is then empty |
 | `GET`, `POST /rest/remote-access/added-phone` | exempt | the phone just added: this node's name, and its pairing link; anyone else gets the answer of a server without the route |
 | `vpn-start` on the local control socket | the node's own computer | one step of starting this node's VPN (the cloud command) |
 | GraphQL `useVpnNetwork(address)`, `stopUsingVpnNetwork` | owner | Use this network, Stop using (a routed provider) |

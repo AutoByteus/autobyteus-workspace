@@ -24,3 +24,4 @@ export { DownloadMediaTool } from './multimedia/download-media-tool.js';
 export { ReadUrl } from './web/read-url-tool.js';
 
 export * from './terminal/index.js';
+export type { ForegroundCommandControl } from './foreground-command-control.js';

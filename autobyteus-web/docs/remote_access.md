@@ -169,7 +169,7 @@ the provider's name and is **Recommended**.
 - **Next: connect AutoByteus** on the VPN's page (`openPage`) opens this tab with the code already there, unless Phone
   access is off. One press shows one code: the panel reads the request once and takes it out of the address.
 - **On a computer that joined**, phones are added where the VPN runs; the tab says so and shows the code.
-- **An extension older than contract 8** on the computer that runs the VPN: the tab asks to update it, since its page
+- **An extension older than contract 9** on the computer that runs the VPN: the tab asks to update it, since its page
   cannot add phones yet.
 - The `vpn` way's address is the node's VPN address with port 8000 (`utils/phoneAccess/ownNetworkAddress.ts`). It is
   ready without a probe: the VPN runs inside the node, so this computer is not on it.

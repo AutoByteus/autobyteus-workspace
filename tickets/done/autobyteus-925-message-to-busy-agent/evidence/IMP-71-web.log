@@ -1,0 +1,24 @@
+# IMP-71: web checks on the merged tree
+# Command: pnpm -C autobyteus-web exec nuxt prepare; vitest run <this ticket's 9 web specs and useTokenUsageWorkspaceScope.spec.ts>; vitest run <the 48 specs that import activeContextStore or agentStreamMessageProjector>; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-web codegen:check; then pnpm -C autobyteus-server-ts build
+# Commit: 569d39421b (f63b058dbb merged with origin/personal 5e77d09f71); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-71
+# 'vitest related' on the two shared files stopped before any test: ERR_LOAD_URL on the directory autobyteus-web/graphql. The 48-spec run replaces it.
+## own and incoming specs
+ Test Files  10 passed (10)
+      Tests  214 passed (214)
+   Duration  15.77s (transform 4.41s, setup 22.71s, collect 1.55s, tests 3.34s, environment 1.38s, prepare 844ms)
+## the 48 importing specs
+ Test Files  48 passed (48)
+      Tests  570 passed (570)
+   Duration  54.31s (transform 8.35s, setup 69.40s, collect 12.20s, tests 10.98s, environment 6.12s, prepare 3.72s)
+## vitest related (stopped)
+Error: Failed to load url /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web/graphql (resolved id: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web/graphql).
+## typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+## codegen:check
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.

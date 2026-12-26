@@ -6,7 +6,8 @@ import type { MemberExecutionContext } from "../../../../agent-collaboration/exe
 import { buildAgentRunMessageSenderContext } from "../../../../agent-communication/domain/agent-run-message-sender.js";
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
-import { ApplicationAgentToolNativeSchemaProjector } from "./application-agent-tool-native-schema-projector.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../declared-agent-tool-native-schema.js";
+import { withExtensionAgentTools } from "../extension-agent-tool.js";
 import { ApplicationAgentTool } from "./application-agent-tool.js";
 import {
   resolveAutoByteusAgentTools,
@@ -25,7 +26,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
   logger?: { warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
 }>): AutoByteusAgentToolResolution => {
   if (!input.applicationExecutionContext || !input.capability) {
-    return resolveAutoByteusAgentTools({
+    const own = resolveAutoByteusAgentTools({
       agentDefinition: input.agentDefinition,
       runtimeToolExposure: input.runtimeToolExposure,
       senderRunId: input.senderRunId,
@@ -35,6 +36,10 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
       peerDiscovery: input.peerDiscovery,
       logger: input.logger,
     });
+    // An application's run never gets an extension's tools.
+    return input.applicationExecutionContext
+      ? own
+      : withExtensionAgentTools(own, input.runtimeToolExposure.extensionIds, input.senderRunId);
   }
   const sender = buildAgentRunMessageSenderContext({
     senderRunId: input.senderRunId,
@@ -63,7 +68,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
     peerDiscovery: input.peerDiscovery,
     logger: input.logger,
   });
-  const projector = new ApplicationAgentToolNativeSchemaProjector();
+  const projector = new DeclaredAgentToolNativeSchemaProjector();
   const byName = new Map<string, BaseTool>();
   ordinary.actualToolNames.forEach((name, index) => {
     const tool = ordinary.tools[index];

@@ -1,0 +1,24 @@
+{
+  "case": "LIVE-ORG-B1",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_919f2ffd_1d50_4aa8_bd89_d9fe5558b29f_0720583749bb420190dcf449810fdb99",
+  "directorRunId": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_2d83baf2ffa6483c9a8bddc161e634f5",
+  "workerRunId": "agy_recovery_worker_919f2ffd_1d50_4aa8_bd89_d9fe_9122be5446634ad095c78b4dc0bb0e1d",
+  "remember": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_919f2ffd_1d50_4aa8_bd89_d9fe5558b29f_0720583749bb420190dcf449810fdb99",
+      "command_id": "ab51d713-2ccc-4ec6-8179-acadabf74f20",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_2d83baf2ffa6483c9a8bddc161e634f5",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": null,
+    "text": "",
+    "start": 4
+  },
+  "result": "Fail",
+  "error": "AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality"
+}

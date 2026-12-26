@@ -1,0 +1,15 @@
+# IMP-52: the two scripted-AGY E2E files that cover Stop
+# Command: env -i PATH HOME=<temp> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs
+#          pnpm exec vitest run agy-stop-waiting-messages.e2e.test.ts agy-interrupt-resend-transport.e2e.test.ts --maxWorkers=1
+# Commit: 277699671a; Environment: macOS arm64, Node v22.23.1; Date: 2026-12-25; Check ID: IMP-52
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts (4 tests) 19877ms
+     ✓ starts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works  4981ms
+     ✓ keeps a Team member's waiting messages, the user's and a teammate's  6058ms
+     ✓ leaves no program, and starts nothing, when the agent is ended right after a Stop  5739ms
+     ✓ says why when the conversation cannot be opened again after a Stop, and works once that is put right  2780ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests) 8905ms
+     ✓ answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)  1573ms
+     ✓ restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)  2806ms
+     ✓ answers a message sent after the interrupted process has fully stopped (AC-002)  2063ms
+ Test Files  2 passed (2)
+      Tests  7 passed (7)

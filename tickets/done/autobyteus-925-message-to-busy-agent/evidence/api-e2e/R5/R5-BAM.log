@@ -1,0 +1,16 @@
+# R5-BAM: RUN_NATIVE_BUSY_MESSAGE_E2E=1 vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts
+# Commit e6a4fb3c0e plus this round's test changes
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-01 reads the message in the same turn, keeps the command and its output, and is told i
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-02 reads another agent's message the same way 5504ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-03 lets the agent stop the command with the text's own command and run an adjusted one
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-04 returns the normal result when the command ends within 3 s of the message 4883ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-05 does not start the step's second command before the message is read 7681ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-06 gives the model two messages in one request, in order, each once 6707ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-07a starts the next turn with a message that Stop caught waiting 4660ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-07b keeps a moved command running after Stop 8833ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-08 moves nothing during a long tool call that is not a shell command 8226ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-09 reads a platform notice during a command 5118ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-10 leaves no process when the run is ended after a move 5293ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  117.52s (transform 7.18s, setup 151ms, import 9.81s, tests 107.09s, environment 0ms)

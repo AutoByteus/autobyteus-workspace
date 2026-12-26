@@ -1,0 +1,40 @@
+# command: env -i node BAM-03-probe-stop-timing.mjs <autobyteus-ts> 40
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (autobyteus-ts dist built from it; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load average at start: 463.85 225.58 104.99
+# date: 2026-12-24T12:50:08Z
+# case: BAM-03
+{
+ "runs": 40,
+ "missing": 37,
+ "missingWithShellPidStillExisting": 37,
+ "reportedWithShellPidGoneAtCollect": 3,
+ "recordedAfterReturnMs": {
+  "min": 60,
+  "median": 65,
+  "max": 86
+ },
+ "examples": [
+  {
+   "recorded": false,
+   "shellPidExists": true
+  },
+  {
+   "recorded": false,
+   "shellPidExists": true
+  },
+  {
+   "recorded": false,
+   "shellPidExists": true
+  }
+ ],
+ "reported": [
+  {
+   "recorded": false,
+   "shellPidExists": false
+  },
+  {
+   "recorded": false,
+   "shellPidExists": false
+  }
+ ]
+}

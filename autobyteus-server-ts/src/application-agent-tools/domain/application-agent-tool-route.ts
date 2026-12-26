@@ -1,9 +1,9 @@
 import type { ApplicationAgentToolCaller } from "@autobyteus/application-sdk-contracts";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
-import type {
-  ApplicationAgentToolDeclarationSnapshot,
-} from "./application-agent-tool-declaration-snapshot.js";
-import { cloneApplicationAgentToolDeclarationSnapshot } from "./application-agent-tool-declaration-snapshot.js";
+import {
+  cloneDeclaredAgentToolSnapshot,
+  type DeclaredAgentToolSnapshot,
+} from "../../declared-agent-tools/declared-agent-tool.js";
 
 export type ApplicationAgentToolExecutionIdentity = Readonly<{
   applicationId: string;
@@ -26,7 +26,7 @@ export type ApplicationAgentToolProducerReader = Readonly<{
 export type ApplicationAgentToolRoute = Readonly<{
   kind: "application_agent_tool";
   identity: ApplicationAgentToolExecutionIdentity;
-  declarationSnapshot: ApplicationAgentToolDeclarationSnapshot;
+  declarationSnapshot: DeclaredAgentToolSnapshot;
 }>;
 
 export const cloneApplicationAgentToolRoute = (
@@ -38,7 +38,7 @@ export const cloneApplicationAgentToolRoute = (
     bindingId: route.identity.bindingId,
     producer: Object.freeze({ ...route.identity.producer }),
   }),
-  declarationSnapshot: cloneApplicationAgentToolDeclarationSnapshot(
+  declarationSnapshot: cloneDeclaredAgentToolSnapshot(
     route.declarationSnapshot,
   ),
 });

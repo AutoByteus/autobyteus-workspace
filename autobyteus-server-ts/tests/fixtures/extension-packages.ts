@@ -24,7 +24,12 @@ export type TestDescription = {
   needsHostNetwork?: boolean;
   /** Contract version 6 (autobyteus-945): the owner makes its network. */
   ownerRun?: boolean;
+  /** Contract version 8: it needs the computer itself, and the tools an agent with it ticked gets. */
+  needsThisComputer?: boolean;
+  agentTools?: TestAgentTool[];
 };
+
+export type TestAgentTool = { name: string; description: string; inputSchema: Record<string, unknown> };
 
 export const TEST_PLATFORM = "test-os-arm64";
 
@@ -88,6 +93,42 @@ export default {
     async shortDir(ctx) { return ctx.shortDir ?? null; },
   },
 };
+`;
+
+/** A declared tool of one optional `text` argument. */
+export const testAgentTool = (name: string, description = `Says ${name}.`): TestAgentTool => ({
+  name, description, inputSchema: { type: "object", properties: { text: { type: "string", description: "Any words." } } },
+});
+
+/** A skill as a package holds it (contract 8): `skills/<name>/SKILL.md`, the folder's name being the skill's. */
+export const testSkillFiles = (name: string, description = `How to use ${name}.`, body = "Say hello."): Record<string, string> => ({
+  [`skills/${name}/SKILL.md`]: `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}\n`,
+});
+
+/**
+ * The steerable part with a handler for each name. A call answers with the tool, the part's version, the run and the
+ * arguments as text; `text: "refuse"` answers with a refusal. Each call is recorded in `calls`. `text: "hold:<path>"`
+ * keeps the call open: it writes `<path>.started` and answers once `<path>.release` exists (for a test whose node is
+ * another process).
+ */
+export const agentToolServerPart = (version: string, toolNames: readonly string[]): string =>
+  `${steerableServerPart(version).replace("export default {", "const part = {")}
+part.agentTools = Object.fromEntries(${JSON.stringify(toolNames)}.map((name) => [name, async (ctx, { run, arguments: input }) => {
+  steer(ctx).calls.push("tool " + name);
+  if (input.text?.startsWith("hold:")) {
+    const gate = input.text.slice("hold:".length);
+    await fs.writeFile(gate + ".started", "");
+    for (let tries = 0; tries < 600; tries += 1) {
+      if (await fs.access(gate + ".release").then(() => true, () => false)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  if (input.text === "refuse") {
+    return { content: [{ type: "text", text: "Refused by ${version}." }], isError: true, structuredContent: { reason: "stopped" } };
+  }
+  return { content: [{ type: "text", text: JSON.stringify({ tool: name, version: "${version}", run, input }) }] };
+}]));
+export default part;
 `;
 
 export type TestPackage = Readonly<{ bytes: Buffer; sha256: string }>;

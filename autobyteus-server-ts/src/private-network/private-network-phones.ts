@@ -35,13 +35,13 @@ export class PrivateNetworkPhones {
     now?(): number;
   }>) {}
 
-  /** The network's extension made a code for the phone `device` (contract 8): it counts as just added, unless paired. */
+  /** The network's extension made a code for the phone `device` (contract 9): it counts as just added, unless paired. */
   async added(provider: string, device: string): Promise<void> {
     if ((await this.dependencies.devices.privateNetworkDevicesOf(provider)).has(device)) return;
     this.waiting = Object.freeze({ provider, device, until: this.now() + ADDED_PHONE_WINDOW_MS });
   }
 
-  /** The devices of `provider`'s network whose phone is paired with this node (contract 8). */
+  /** The devices of `provider`'s network whose phone is paired with this node (contract 9). */
   async connectedPhones(provider: string): Promise<string[]> {
     return [...await this.dependencies.devices.privateNetworkDevicesOf(provider)];
   }

@@ -1705,7 +1705,6 @@ describe("application framework architecture boundaries", () => {
       { key: "project_tasks", name: undefined, modulePath: "../agent-tools/project-tasks/project-task-native-tools.js", exportName: "registerProjectTaskTools" },
       { key: "memory", name: undefined, modulePath: "../agent-tools/memory/memory-native-tools.js", exportName: "registerMemoryTools" },
       { key: "computers", name: undefined, modulePath: "../agent-tools/computers/computer-native-tools.js", exportName: "registerComputerTools" },
-      { key: "desktop_control", name: undefined, modulePath: "../agent-tools/desktop-control/desktop-control-native-tools.js", exportName: "registerDesktopControlTools" },
       { key: "browser", name: undefined, modulePath: "../agent-tools/browser/register-browser-tools.js", exportName: "registerBrowserTools" },
       { key: "task_delegation", name: undefined, modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js", exportName: "registerTaskDelegationTools" },
       { key: "delegated_agents", name: undefined, modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js", exportName: "registerDelegatedAgentsTools" },

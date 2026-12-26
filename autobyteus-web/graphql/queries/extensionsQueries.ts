@@ -7,6 +7,8 @@ export const ExtensionItemFields = gql`
     description
     translations
     platforms
+    agentTools
+    agentSkills
     provides
     networkKind
     state

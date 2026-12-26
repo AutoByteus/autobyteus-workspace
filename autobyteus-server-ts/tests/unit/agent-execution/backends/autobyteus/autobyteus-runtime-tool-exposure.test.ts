@@ -27,6 +27,7 @@ describe("autobyteus runtime tool exposure", () => {
 
     const exposure = resolveAutoByteusRuntimeAgentToolExposure({
       toolNames: configuredToolNames,
+      extensionIds: [],
     });
 
     expect(exposure.requestedToolNames).toEqual([
@@ -48,7 +49,7 @@ describe("autobyteus runtime tool exposure", () => {
 
   it("keeps the automatic team collaboration tools additive to the native baseline", () => {
     const exposure = resolveAutoByteusRuntimeAgentToolExposure(
-      { toolNames: [] },
+      { toolNames: [], extensionIds: [] },
       { teamBackendKind: TeamBackendKind.MIXED, teamScoped: true } as any,
     );
 
@@ -65,7 +66,7 @@ describe("autobyteus runtime tool exposure", () => {
   });
 
   it("gives a standalone Agent-root host the collaboration tools but no task tools and no handoff rules", () => {
-    const exposure = resolveAutoByteusRuntimeAgentToolExposure({ toolNames: [] }, { teamScoped: false } as any);
+    const exposure = resolveAutoByteusRuntimeAgentToolExposure({ toolNames: [], extensionIds: [] }, { teamScoped: false } as any);
     expect(exposure.requestedToolNames).toEqual([
       "run_bash",
       "read_file",

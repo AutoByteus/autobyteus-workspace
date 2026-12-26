@@ -802,6 +802,7 @@ Principle 11 (dependency direction; list every planned edge).
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
 - **Again in autobyteus-940 (AR-001), with a check instead of a type:** a new path check was put in `application-packages/utils/` and imported a limit from `installers/`, which closed `utils -> installers -> listing -> utils`. The fix: the check sits in `services/`, beside its only caller. A rule of one command is not a general helper. Run the checker with stub files that hold the planned imports before handing the design on.
+- **Again in autobyteus-925 (AR-005), with a contract:** the terminal layer was to import the contract between a turn and its tools from `tools/`, which already exports `tools/terminal`. The fix: the terminal layer states what it needs itself, "this command can be moved" (`onMovable`), and only the tool on top knows the turn. The stub check was not run before the hand-over; the reviewer ran it.
 
 ### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
 
@@ -907,3 +908,77 @@ Principle 10 (one owner per fact).
 - **What it missed:** the user can gain control afterwards. He paired his own second computer by request, then added it with its access code. The record still said `teammate`, so the computer he controlled had no Open and no Remove, and the two could not use shared folders.
 - **The fix:** what the app may do follows control, not the record. When the page reads a node it controls, a record that says `teammate` is corrected on both nodes.
 - **Notice it by:** for a stored fact, list every later event that can make it untrue, and in every order. Check that a button's rule asks its own question ("do I control it?"), not a similar one ("whose is it?").
+
+### Case 72: "The Queue Is Right", Checked With One Message (autobyteus-925, ARCH-REV-001 AR-001)
+
+Principle 19 (walk the design against its use cases), Principle 1 (trace the real path); see also Case 56.
+
+- **The design said (SR-002):** the run's input queue is already right for all senders and stays as it is. The walk passed "several messages arrive while the command runs": the second is offered after the first was taken.
+- **What it missed:** on the native runtime a dispatch stays open until the running turn takes the message. The second message was therefore offered just after the model request that took the first one. It waited for the whole answer, or for the next turn, though the requirement gives every message 6 seconds. The turn itself could take any number of messages; the limit was one step before it.
+- **The fix (SR-003):** a message that waits inside a turn has its own state in the input admission and no longer blocks the next one.
+- **Notice it by:** walk a use case that says "several" with two, at the same time, through every step, and write down when the second one passes each step. Compare that with the requirement's time. "One at a time" in a queue means one until what? Name the event that ends it on each runtime.
+
+### Case 73: Dead Code Searched By Export Only (autobyteus-925, ARCH-REV-002 AR-006)
+
+Principle 17 (no dead code).
+
+- **The design said (SR-002, SR-003):** the removal plan named what the change itself makes unnecessary. Dead code that was already in the changed files was not listed; the first review searched the exports and found none.
+- **What it missed:** four getters of changed classes that nothing in the product calls. One counted the state `queued`, right beside the new state, so the implementer would have had to decide what it counts although nobody asks.
+- **The fix (SR-004):** every member and export of every changed file was searched. What is dead is in the removal plan. What only tests or a documented library entry point use is listed with the reason it stays.
+- **Notice it by:** before handing a design on, search each class member and type field of the changed files, not only the exports. Unused-export checkers do not see them.
+
+### Case 74: A Name Read As One Thing, From Recordings Of That Thing Only (autobyteus-925, IMP-DI1)
+
+Principle 1 (trace the real path through the real dependency); see also Case 61.
+
+- **The design said (SR-002 to SR-004):** Grok runs a message that missed its turn as prompt `remote-turn-<uuid>`, so a prompt with that name is such a message. It opens no turn and shows no note.
+- **What it missed:** Grok announces every prompt it starts itself with that name, its own wake-ups too. Their real name comes only later. All probes for the rule had missed messages and no wake-up; one log of the same ticket and the committed recordings of autobyteus-882 showed the other kind. Three architecture reviews passed it. The replay tests of the existing behavior found it, 13 of 22.
+- **The fix (SR-005):** the start says only what it can say, and the prompt's end, which carries the real name, decides. Seven cases were recorded on the real program first, both kinds mixed.
+- **Notice it by:** when a rule reads a kind from a name, a prefix or a field of a dependency, ask who else gets that name. Search all recordings of the repository for it, and record the other kinds on purpose, before the rule goes into the design.
+
+### Case 75: A User's Message Traced From The Server, Not From The Keyboard (autobyteus-925, SR-007)
+
+Principle 5 (a spine starts at the initiating surface); see also Case 70.
+
+- **The design said (SR-001 to SR-006):** "the user sends a message to a busy agent" starts at the run's queue on the server. The web app was left alone, because it "shows results as given".
+- **What it missed:** the app had no way to send that message. While an agent works, its message box offered only Stop, and Enter stopped the agent. Five architecture reviews and the code review passed it; the first try in the real app found it. Behind the box, the state "sending" ended only with a change of status, which an agent that is already working does not send.
+- **The fix (SR-010):** the spine starts at the Enter key. The box sends when there is something to send, and "sending" ends when the server has accepted the message.
+- **Notice it by:** when an actor in a use case is the user, name the control he uses and open its code before the first node on the server. Then follow the control's own state back to "ready again" for the new situation, not only the message.
+
+### Case 76: A Runtime Left Alone, And A New Way To Its Old Loss (autobyteus-925, SR-012)
+
+Principle 19 (walk the use cases, also in combination).
+
+- **The design said (SR-001 to SR-011):** a message to a busy Antigravity agent waits "as today, never lost", and the runtime stays unchanged. "Stop with a waiting message" was walked for the three runtimes the ticket changes.
+- **What it missed:** on Antigravity, Stop ended the run object with the queue in it, and the waiting message was gone. It had always been so, but until then the message box could not send to a working agent. The ticket opened that door for every user, and a user who sees "Queued" presses Stop.
+- **The fix (SR-012):** Stop ends the turn and the program, not the run. The run opens the conversation again for its next message, as other runtimes do.
+- **Notice it by:** "as today" is a claim to check, not a reason to skip the walk. For each runtime that keeps the old path, walk what the user does next because of what he now sees. Ask of every queue whose object holds it, and which of the user's actions ends that object.
+
+### Case 77: Every Token Was There, And The Number Beside Them Was Wrong (autobyteus-925, SR-015)
+
+Principle 19 (walk the use cases, also in combination); see also Case 72.
+
+- **The design said (SR-001 to SR-014):** a message joins Grok's running prompt. What the turn reports about its usage was not mentioned, because nothing in the ticket touched usage.
+- **What it missed:** before, such a message was a prompt of its own, with a usage report of its own. Now it changes what the report of the running prompt stands for: Grok gives all tokens, but one model call too few. At first only a statistic was off. Then another ticket, merged meanwhile, began to choose the price step by tokens per call, and the shown cost doubled. Both sides passed their own reviews, and the merge was resolved right. The wrong number stood in a recording made before the design.
+- **The fix (SR-015):** the program was run through 19 orders of answer, tool, message and Stop, with a model that shows the true number of calls. The order of the frames tells which call is missing, and the owner of Grok's usage adds it. The first version of that rule was still wrong for a stopped turn with a tool call (SR-016): the cases had each of the three, never all together.
+- **Notice it by:** when a change moves work from one unit into another (prompt, turn, call), list what is reported per unit, such as usage, duration, price and result, and check each on a recording. After merging the base, ask of each number the other side has begun to read whether your change alters it.
+
+### Case 78: One Extension's Tools In Every AutoByteus (autobyteus-60, extension-tools-and-skills)
+
+Principle 10 (one owner per fact); ownership boundaries.
+
+- **The design said:** AutoByteus offers the six desktop tools and asks the extension with the role `desktop-control` to do the work, because extensions could not offer tools. The tools' names, texts and limits, a role, a composition and journal lines went into AutoByteus.
+- **What it missed:** the tools work only with that one extension, on one kind of Linux desktop. Every change of the extension would have needed an AutoByteus release, and every AutoByteus showed tools most users can never use. Two reviews checked the design against the roles that existed and did not ask who should own the tools.
+- **How it was found:** the user saw the tools in his agent's list after the release and asked who had put them there.
+- **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
+- **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
+
+### Case 79: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003)
+
+Principle 3 (data contract first); `DESIGN.md` rule 9.
+
+- **The design said:** an extension declares its tools in "exactly the format of an application's `agentTools`", read by the applications' parser.
+- **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
+- **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
+- **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
+- **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.

@@ -1,0 +1,24 @@
+# command: env -i node BAM-03-probe-stop-timing.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-ts 40
+# commit: 5ae44b9ac7cc4c0d55418a4e4a778334da814a6f (autobyteus-ts dist built from it; product code of c59a10fcf9)
+# env: macOS 25.6.0, node v22.23.1, load average at start: { 28.00 29.38 24.64 }
+# date: 2026-12-24T17:12:27Z
+# case: R2-BAM-03P
+{
+ "runs": 40,
+ "missing": 0,
+ "missingWithShellPidStillExisting": 0,
+ "reportedWithShellPidGoneAtCollect": 3,
+ "recordedAfterReturnMs": {},
+ "examples": [],
+ "reported": [
+  {
+   "recorded": false,
+   "shellPidExists": false
+  },
+  {
+   "recorded": false,
+   "shellPidExists": false
+  }
+ ]
+}
+# exit 0  load average at end: { 26.08 28.82 24.57 }

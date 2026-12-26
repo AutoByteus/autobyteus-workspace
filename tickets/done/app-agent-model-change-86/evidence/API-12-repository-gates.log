@@ -1,0 +1,42 @@
+Check: API-12
+Command: the commands below, each from the repository root
+Commit: 8882f18e94
+Environment: Linux 7.0.0-48, Node v22.23.2, Google Chrome headless, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-26
+
+$ pnpm -C autobyteus-web test:nuxt tests/e2e/__tests__/phone --run --maxWorkers=2
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit 0
+$ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3771 test files in 67 groups, 723 folder lines; OK
+exit 0
+$ python3 scripts/check_licensing.py
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit 0
+$ pnpm check:module-cycles --ticket
+> autobyteus-workspace@ check:module-cycles <worktree>
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 1dd12584ed83b083eea301ddb7e40b0204c24736
+base:      8fe116875fc95b07de13e74dd66a889886740a79
+candidate: 8882f18e948e7715454033d7422ff55f04e2103f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5036 source files in 17 scopes (base), 5036 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0

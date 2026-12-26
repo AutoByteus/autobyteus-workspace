@@ -51,6 +51,7 @@ import {
   stubAutoByteusRunTools,
 } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { createNoopWorkspaceSkillMaterializer, createTestRunWorkspaceSkills, stubAgyCapsuleSkills } from "../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../helpers/agy-program-opener-stub.js";
 
 /**
  * autobyteus-688 Part B, Step 1 order gate on each runtime's real backend (design-spec.md C-3 Gate, "Per-runtime walks"):
@@ -157,7 +158,7 @@ describe("Step 1 order gate on each runtime's real backend (autobyteus-688 C-3)"
     };
     const emit = (message: AgyStreamMessage) => listeners.forEach((listener) => listener(message));
     const backend = new AgyAgentRunBackend({ runId: "agy-order-run", config: { runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
-      llmModelIdentifier: "gemini-3.8-flash-low" }, runtimeContext: { conversationId } } as never, cli as never,
+      llmModelIdentifier: "gemini-3.8-flash-low" }, runtimeContext: { conversationId } } as never, cli as never, noAgyReopen,
       { compactionDetection: false }, stubAgyAgentTools("agy-order-run"), stubAgyCapsuleSkills("agy-order-run"), { accountId: "default", signInRevision: 0 });
     const run = new AgentRun({ executionProfileKind: "general", context: backend.getContext() as never, backend,
       providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch } });

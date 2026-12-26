@@ -1,0 +1,46 @@
+{
+  "case": "LIVE-TEAM-D4",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_60e37e02_92d6_48a8_a715_6bc2e5_134c30f55efc4ea596a5bf55211043d3",
+  "alpha": "agy_recovery_alpha_60e37e02_92d6_48a8_a715_6bc2e_99e0a6da7c4146af84d917a1929e479b",
+  "beta": "agy_recovery_beta_60e37e02_92d6_48a8_a715_6bc2e5_1c61410bbcb34138992550fea44936bd",
+  "port": 61209,
+  "betaAgy": [
+    {
+      "pid": 52912,
+      "command": "agy --new-project --agent autobyteus-a431a4fba4ab2b19 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "crashed": {
+    "pid": 52855,
+    "command": "agy --new-project --agent autobyteus-7364ff0e805c93b6 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "teamActiveAfterCrash": true,
+  "terminate": {
+    "success": true,
+    "message": "Agent team run terminated successfully."
+  },
+  "daemonClosedAfterTeamTerminateMs": 0,
+  "teamActiveAfterTerminate": false,
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent team run not found."
+  },
+  "teamActiveAfterSecondTerminate": false,
+  "restore": {
+    "success": true,
+    "message": "",
+    "teamRunId": "agy_recovery_pair_60e37e02_92d6_48a8_a715_6bc2e5_134c30f55efc4ea596a5bf55211043d3"
+  },
+  "recall": {
+    "end": "TURN_COMPLETED",
+    "endPayload": {
+      "turn_id": "449c2d49-d4ee-4b5a-a003-c28f82751dbd",
+      "provider_status": "SUCCESS",
+      "agent_run_id": "agy_recovery_alpha_60e37e02_92d6_48a8_a715_6bc2e_99e0a6da7c4146af84d917a1929e479b"
+    },
+    "text": "Ready to continue. What would you like me to do next?"
+  },
+  "result": "Fail",
+  "error": "AssertionError: expected 'Ready to continue. What would you lik…' to contain 'CODE-A-31b2e69b'"
+}

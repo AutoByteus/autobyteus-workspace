@@ -1,0 +1,16 @@
+{
+  "latencyMs": 3941,
+  "result": "This command is still running in the background (task bcdkrue8w, started 15:27:48 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-qIDkqq/2595a18f-71aa-43d1-8202-a491e4eca16d/tasks/bcdkrue8w.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bcdkrue8w) and run it again. Do not start another command that uses the same files while it runs.",
+  "steps": [
+    [],
+    [
+      "This command is still running in the background (task bcdkrue8w, started 15:27:48 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-w"
+    ],
+    [
+      "{\"message\":\"Successfully stopped task: bcdkrue8w ('/Users/normy/.hermes/node/bin/node' job.cjs BCM03-2fda02a8 100000 200)\",\"task_id\":\"bcdkrue8w\",\"task_type\":\"local_bash\",\"command\":\"'/Users/normy/.hermes/node/bin/node' job.cjs BCM03-2fda02a8 100000 200\"}"
+    ],
+    [
+      "BCM03B-e49a7902 line 1\nBCM03B-e49a7902 line 2\nBCM03B-e49a7902 line 3\nBCM03B-e49a7902 line 4\nBCM03B-e49a7902 line 5\nBCM03B-e49a7902 DONE"
+    ]
+  ]
+}

@@ -11,6 +11,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { stubAgyAgentTools } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { stubAgyCapsuleSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../../helpers/agy-program-opener-stub.js";
 
 const conversationId = "cb90a226-a23b-49cd-bc64-0128b9dcfa00";
 const full = { TargetFile: "/owned.txt", CodeContent: "exact\n🙂", Overwrite: false };
@@ -34,7 +35,7 @@ const setup = () => {
   const process = new FakeProcess();
   const backend = new AgyAgentRunBackend({ runId: "native-run", config: {
     runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini",
-  }, runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("native-run"),
+  }, runtimeContext: { conversationId } } as never, process as never, noAgyReopen, { compactionDetection: false }, stubAgyAgentTools("native-run"),
     stubAgyCapsuleSkills("native-run"), { accountId: "default", signInRevision: 0 });
   backends.push(backend);
   const events: AgentRunEvent[] = [];
@@ -128,7 +129,8 @@ describe("ordered native first-input capture in AGY backend", () => {
     await waitFor(() => run.events.some((event) => event.eventType === AgentRunEventType.TURN_INTERRUPTED));
     expect(run.events.some((event) => [AgentRunEventType.TOOL_EXECUTION_STARTED,
       AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, AgentRunEventType.TURN_COMPLETED].includes(event.eventType))).toBe(false);
-    expect(run.backend.isActive()).toBe(false);
+    // A Stop ends the turn and the program, not the run (autobyteus-925 AC-016); Terminate and a lost program end it.
+    expect(run.backend.isActive()).toBe(action === "interrupt");
   });
 
   it("allows ordered interruption to complete with an abort-cooperative reader", async () => {

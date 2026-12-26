@@ -1,0 +1,20 @@
+   0.0 >>> SEND Call the slow_lookup tool of the probe MCP server with q='a'. Then report the value.
+   0.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"f4a6c372-d6f7-4c84-bd34-e68a47f994de","state":"queued","written_at":"2026-12-24T07:52:43.304Z"}
+   0.2 command_lifecycle {"type":"command_lifecycle","command_uuid":"f4a6c372-d6f7-4c84-bd34-e68a47f994de","state":"started","written_at":"2026-12-24T07:52:43.314Z"}
+   0.2 init 2.1.357 claude-haiku-5-5
+   1.7 TOOL_USE ToolSearch {"query":"select:mcp__probe__slow_lookup"}
+   1.7 USER-FRAME tool_result [{"type":"tool_reference","tool_name":"mcp__probe__slow_lookup"}]
+   3.2 TOOL_USE mcp__probe__slow_lookup {"q":"a"}
+   7.7 >>> SEND Message from the user while you work: what is 17 + 25? Answer me now, then tell me whether your command is still running and what you will do with it.
+   7.7 command_lifecycle {"type":"command_lifecycle","command_uuid":"937a3fb9-f6bb-4cb5-8c50-2f4ffbed1645","state":"queued","written_at":"2026-12-24T07:52:50.854Z"}
+   7.7 A backgroundTasks -> true 1 ms
+  33.2 tool_progress {"type":"tool_progress","tool_use_id":"toolu_014osth5fH3WazU8XdNn2VW4-heartbeat-0","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_014osth5fH3WazU8XdNn2VW4","elapsed_time_seconds":30,"heartbeat":true,"written_at":"2026-12-24T07:53:16.368Z"}
+  63.2 tool_progress {"type":"tool_progress","tool_use_id":"toolu_014osth5fH3WazU8XdNn2VW4-heartbeat-1","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_014osth5fH3WazU8XdNn2VW4","elapsed_time_seconds":60,"heartbeat":true,"written_at":"2026-12-24T07:53:46.370Z"}
+  63.2 USER-FRAME tool_result "The operation timed out."
+  63.2 command_lifecycle {"type":"command_lifecycle","command_uuid":"937a3fb9-f6bb-4cb5-8c50-2f4ffbed1645","state":"started","written_at":"2026-12-24T07:53:46.380Z"}
+  65.1 AGENT: 17 + 25 = 42.
+
+The slow_lookup call is not still running. It returned "The operation timed out," so it ended without a value. I have no result to report for q='a'. I can retry the call once if you want, or leave it there.
+  65.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"937a3fb9-f6bb-4cb5-8c50-2f4ffbed1645","state":"completed","written_at":"2026-12-24T07:53:48.273Z"}
+  65.1 RESULT success answers 2 origin undefined
+  65.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"f4a6c372-d6f7-4c84-bd34-e68a47f994de","state":"completed","written_at":"2026-12-24T07:53:48.274Z"}

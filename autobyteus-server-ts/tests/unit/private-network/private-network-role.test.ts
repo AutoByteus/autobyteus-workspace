@@ -94,7 +94,7 @@ describe("PrivateNetworkRole", () => {
 
     it("autobyteus-951: lists the phones with their state, and names one", async () => {
       const phones = (["old", "connected", "away"] as const).map((state, index) => ({ device: `dev_${index}`, name: `Phone ${index}`, state }));
-      const f = phonesRole(8, phones);
+      const f = phonesRole(9, phones);
       await expect(f.role.statesPhones()).resolves.toBe(true);
       await expect(f.role.phones()).resolves.toEqual(phones);
       await expect(f.role.phoneDevices()).resolves.toEqual(["dev_0", "dev_1", "dev_2"]);
@@ -103,17 +103,17 @@ describe("PrivateNetworkRole", () => {
         ["phones", { json: null, bytes: null }], ["phones", { json: null, bytes: null }],
         ["namePhone", { json: { device: "dev_1", name: "Sam's iPhone" }, bytes: null }],
       ]);
-      // Version 8 must answer each phone's state.
+      // Version 9 must answer each phone's state.
       for (const bad of [{}, [{ device: "dev_1", name: "Phone" }], [{ device: "dev_1", name: "Phone", state: "new" }],
         [{ device: "dev_1", name: "Phone", onNetwork: true }]]) {
         for (const call of [(role: PrivateNetworkRole) => role.phones(), (role: PrivateNetworkRole) => role.phoneDevices()]) {
-          await expect(call(phonesRole(8, bad).role)).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+          await expect(call(phonesRole(9, bad).role)).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
         }
       }
     });
 
-    it("autobyteus-951: finds the phone devices of an extension at contract 6 or 7, which answers no state", async () => {
-      for (const version of [6, 7]) {
+    it("autobyteus-951: finds the phone devices of an extension at contract 6 to 8, which answers no state", async () => {
+      for (const version of [6, 7, 8]) {
         const f = phonesRole(version, [{ device: "dev_1", name: "Phone", onNetwork: false }]);
         await expect(f.role.statesPhones()).resolves.toBe(false);
         await expect(f.role.phoneDevices()).resolves.toEqual(["dev_1"]);

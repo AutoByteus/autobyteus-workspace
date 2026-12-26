@@ -62,7 +62,7 @@ type AgentDefinitionFileStore = Pick<
 >;
 
 /** The settings that are personal for package and built-in agents (the rest goes to the files). */
-const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames", "avatarUrl", "defaultLaunchConfig"]);
+const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames", "extensionIds", "avatarUrl", "defaultLaunchConfig"]);
 
 /** A stored definition with where it was read from (null for an application-owned agent). */
 type BaseRead = Readonly<{ definition: AgentDefinition | null; sourceClass: PersonalSettingsSourceClass | null }>;
@@ -96,6 +96,7 @@ type AgentDefinitionCreateInput = {
   lifecycleProcessorNames?: string[];
   skillNames?: string[];
   skillScope?: AgentSkillScope;
+  extensionIds?: string[];
   defaultLaunchConfig?: AgentDefinitionDefaultLaunchConfig | null;
 };
 
@@ -226,6 +227,7 @@ export class AgentDefinitionService {
       ),
       skillNames: data.skillNames ?? [],
       skillScope: normalizeAgentSkillScope(data.skillScope),
+      extensionIds: data.extensionIds ?? [],
       defaultLaunchConfig: normalizeDefaultLaunchConfigInput(data.defaultLaunchConfig) ?? null,
     });
 

@@ -21,6 +21,11 @@ import { SkillFolderSnapshotter } from "../../../src/skill-update-notices/provid
 import { RunSkillTracker } from "../../../src/skill-update-notices/services/run-skill-tracker.js";
 import { SkillUpdateNoticeService } from "../../../src/skill-update-notices/services/skill-update-notice-service.js";
 import { createSkillUpdateNotices, type SkillUpdateNotices } from "../../../src/skill-update-notices/skill-update-notices.js";
+import {
+  NO_EXTENSION_AGENT_KITS,
+  type ExtensionAgentKitChange,
+} from "../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
 
 // DS-002 / DS-003 with real skill folders, the real snapshotter, tracker and seen-versions store,
 // and fake runs. Folder changes are fed to the service as the watcher reports them (settled);
@@ -72,6 +77,8 @@ const createWorld = async () => {
   const definitionReads: string[] = [];
   /** The agent definition change signal (every save fires it). */
   const definitionListeners = new Set<() => void>();
+  /** Who hears that an extension's Agent Kit changed. */
+  const kitListeners = new Set<(change: ExtensionAgentKitChange) => void>();
   /** Integration names an added skill grants that a run does not hold (by skill name). */
   const integrationsBySkill = new Map<string, string[]>();
   const integrationRunAccess = {
@@ -90,6 +97,10 @@ const createWorld = async () => {
       return () => { definitionListeners.delete(listener); };
     } },
     integrationRunAccess,
+    extensionAgentKits: { subscribe: (listener) => {
+      kitListeners.add(listener);
+      return () => { kitListeners.delete(listener); };
+    } },
     // Resolves a definition's configured names through the catalog as it is now.
     skillService: {
       resolveConfiguredSkillsForAgent: (definition: { skillNames: string[] } | null) =>
@@ -112,6 +123,10 @@ const createWorld = async () => {
     root, skillsRoot, createSkill, useSkills, install, uninstall, defineAgent, deleteAgent, saveAgent,
     subsystem, service: subsystem.service, watches, integrationRunAccess, integrationsBySkill, definitionReads,
     signalListenerCount: () => definitionListeners.size,
+    /** An extension's Agent Kit changed, with the skill folders it had before and has now. */
+    kitChanged: (skillFolderPaths: readonly string[]) => {
+      for (const listener of kitListeners) listener({ extensionId: "probe", skillFolderPaths });
+    },
   };
 };
 
@@ -574,6 +589,42 @@ describe("SkillUpdateNoticeService (integration)", () => {
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(2));
     expect((dispatchUserInput.mock.calls[1]![0] as AgentRunBackendInputDispatch).message.content).toBe("Thanks.");
   });
+
+  it("tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)", async () => {
+    const world = await createWorld();
+    const skillDir = await world.createSkill("code-review");
+    world.useSkills("def-a", { "code-review": skillDir });
+    const agent = createStoppableAgentRun({
+      runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: world.service,
+    });
+    world.service.runPublished(agent.run, "new");
+    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
+    await agent.say("Review PR 12.");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(1));
+
+    // The notice waits behind the running turn. A Stop ends that turn, and another comes before the notice is written.
+    await write(path.join(skillDir, "SKILL.md"), "v2");
+    await world.service.onSkillFoldersChanged([skillDir]);
+    agent.stopBeforeNextWrite();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.turns()).toBe(2));
+    await settle();
+    expect(agent.written).toEqual(["Review PR 12."]);
+
+    await agent.say("continue");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(2));
+    expect(agent.written[1]).toContain("code-review");
+    expect(agent.written[1]!.endsWith("\n\ncontinue")).toBe(true);
+
+    // The run lives on, and no notice is left in flight: a later change is sent while it works.
+    await write(path.join(skillDir, "SKILL.md"), "v3");
+    await world.service.onSkillFoldersChanged([skillDir]);
+    await settle();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.written).toHaveLength(3));
+    expect(agent.written[2]).toContain("[Platform notice — skill updated]");
+    expect(agent.written[2]).not.toContain("continue");
+  });
 });
 
 describe("SkillUpdateNoticeService: skills added to or removed from a running agent's definition (DS-001)", () => {
@@ -616,6 +667,28 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
       expect(Object.keys(record.skills).sort()).toEqual(["code-review", "deep-research"]);
     });
     expect(await world.service.takePreface(fake.run)).toBeNull(); // told once
+  });
+
+  it("tells a run that an updated extension's skill changed, though no folder watch saw it", async () => {
+    const { world, review, fake } = await startWithOneSkill();
+    fake.state.status = "running";
+    await fs.writeFile(path.join(review, "SKILL.md"), "# code-review v2");
+
+    world.kitChanged([review]);
+
+    await vi.waitFor(() => expect(fake.published).toHaveLength(1));
+    expect(fake.posted[0]!.content).toContain(`Your skill package \`code-review\` has been updated (\`${review}\`).`);
+  });
+
+  it("tells a run that an extension's skill is no longer available once its Agent Kit is gone", async () => {
+    const { world, review, fake } = await startWithOneSkill();
+    fake.state.status = "running";
+    world.uninstall("code-review");
+
+    world.kitChanged([review]);
+
+    await vi.waitFor(() => expect(fake.published).toHaveLength(1));
+    expect(fake.posted[0]!.content).toContain("Your skill package `code-review` is no longer available.");
   });
 
   it("AC-001/AC-011: a busy run gets the notice now, after its runtime set the skill up", async () => {
@@ -781,6 +854,7 @@ describe("SkillUpdateNoticeService with the real folder watcher", () => {
       agentDefinitionService: { getAgentDefinitionById: async (id: string) => ({ id }) as never },
       definitionChanges: { subscribe: () => () => undefined },
       integrationRunAccess: null,
+      extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: () => [{ name: "code-review", rootPath: skillDir, description: "" }] as never },
       settleQuietMs: 150,
       settleCapMs: 600,

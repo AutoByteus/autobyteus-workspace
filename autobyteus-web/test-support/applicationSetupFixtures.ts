@@ -1,5 +1,7 @@
 import agentRuntimesSettingsEn from '~/localization/messages/en/agentRuntimesSettings'
 import en from '~/localization/messages/en/applications'
+import agentRuntimesSettingsZh from '~/localization/messages/zh-CN/agentRuntimesSettings'
+import zh from '~/localization/messages/zh-CN/applications'
 import type {
   ApplicationConfigurationView,
   ApplicationLaunchConfigurationView,
@@ -17,6 +19,9 @@ export const translateWith = (catalog: Record<string, string>) => (key: string, 
 
 /** The English catalog as the page's translate function: keys resolve to the approved texts (autobyteus-55 TXT-*). */
 export const tEn = translateWith({ ...agentRuntimesSettingsEn, ...en } as Record<string, string>)
+
+/** The Chinese catalog, for a spec that renders the page in Chinese (autobyteus-86). */
+export const tZh = translateWith({ ...agentRuntimesSettingsZh, ...zh } as Record<string, string>)
 
 /**
  * Makes the template's `$t` (a global mock in `tests/setup/localization.ts` that humanizes the key) resolve to the approved

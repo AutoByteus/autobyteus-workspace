@@ -9,9 +9,8 @@ export const PRIVATE_NETWORK_ROLE = 'private-network'
 export const SHARED_FILE_SYSTEM_ROLE = 'shared-file-system'
 /**
  * autobyteus-770 `computer-engine`: the engine computers run in (the Computer Engine), a virtual machine on this computer.
- * autobyteus-60 `desktop-control`: sees and operates this computer's desktop for agents' tools.
  */
-export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE | 'desktop-control'
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 /** What stops, in the extension's words (autobyteus-834, contract 6); `{node}` stands for the node's name. */
@@ -24,6 +23,10 @@ export interface ExtensionItem {
   /** Optional: `{ "<locale>": { name, description } }`; the card shows the app language's entry when there is one. */
   translations: Record<string, { name: string; description: string }> | null
   platforms: string[]
+  /** The names of the tools an agent gets when this extension is ticked for it (contract 8). */
+  agentTools: string[]
+  /** The names of the skills it gets; known once the extension is installed. */
+  agentSkills: string[]
   /** The role this extension fills on a node, from its installed package, else its catalog entry; `null` for none. */
   provides: ExtensionRole | null
   /** autobyteus-736: `routed` for a network provider that uses this computer's own VPN (Your VPN); `null` otherwise. */

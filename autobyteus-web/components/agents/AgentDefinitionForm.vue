@@ -63,61 +63,24 @@
         ></textarea>
       </div>
 
-      <div>
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="block text-base font-medium text-gray-800">{{ $t('agents.components.agents.AgentDefinitionForm.avatar') }}</label>
-          <PersonalSettingMark :base="personalBase" :active="isPersonal('AVATAR')" :busy="resetting !== null" @reset="resetPersonal('AVATAR')" />
-        </div>
-        <p class="mt-1 text-sm text-gray-500">{{ $t('agents.components.agents.AgentDefinitionForm.upload_an_image_to_represent_this') }}</p>
-        <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div class="h-24 w-24 rounded-2xl border border-gray-200 bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 p-0.5">
-            <DefinitionAvatar
-              class="h-full w-full rounded-2xl bg-slate-900 text-xl font-semibold tracking-wide text-white"
-              kind="agent"
-              :name="formData.name || 'Agent'"
-              :avatar-url="previewAvatarUrl"
-              :initials="avatarInitials"
-              :alt="$t('agents.components.agents.AgentDefinitionForm.agent_avatar_preview')"
-              data-test="agent-avatar-preview"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                class="inline-flex items-center rounded-md border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
-                :disabled="fileUploadStore.isUploading"
-                @click="triggerAvatarPicker"
-              >{{ $t('agents.components.agents.AgentDefinitionForm.upload_avatar') }}</button>
-              <!-- Only the user's own picture can be removed (autobyteus-669 W-6); the package's is not theirs. -->
-              <button
-                v-if="formData.avatar_url"
-                type="button"
-                data-test="agent-avatar-remove"
-                class="inline-flex items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100"
-                @click="clearAvatar"
-              >
-                {{ $t('agents.components.agents.AgentDefinitionForm.removeAvatar') }}
-              </button>
-            </div>
-            <p v-if="previewFromPackage" class="text-sm text-gray-500" data-test="agent-avatar-from-package">{{ $t('agents.components.agents.AgentDefinitionForm.avatarFromPackage') }}</p>
-            <p v-if="fileUploadStore.isUploading" class="text-sm text-indigo-600">{{ $t('agents.components.agents.AgentDefinitionForm.uploading_avatar') }}</p>
-            <p v-else-if="avatarUploadError" class="text-sm text-red-600">{{ avatarUploadError }}</p>
-            <p v-else class="text-sm text-gray-500">{{ $t('agents.components.agents.AgentDefinitionForm.supported_jpg_png_gif_webp') }}</p>
-          </div>
-        </div>
-        <input
-          ref="avatarFileInputRef"
-          type="file"
-          class="hidden"
-          accept="image/jpeg,image/png,image/gif,image/webp"
-          @change="handleAvatarFileSelected"
-        />
-      </div>
-
+      <AgentAvatarField
+        v-model="formData.avatar_url"
+        :name="formData.name"
+        :package-avatar-url="packageAvatarUrl"
+        :personal-base="personalBase"
+        :personal="isPersonal('AVATAR')"
+        :resetting="resetting !== null"
+        @reset="resetPersonal('AVATAR')"
+      />
     </fieldset>
 
+    <AgentExtensionsField
+      v-model="formData.extension_ids"
+      :personal-base="personalBase"
+      :personal="isPersonal('EXTENSIONS')"
+      :resetting="resetting !== null"
+      @reset="resetPersonal('EXTENSIONS')"
+    />
 
     <fieldset class="border-t border-gray-200 pt-8">
       <legend class="text-xl font-semibold text-gray-900">{{ $t('agents.components.agents.AgentDefinitionForm.skills_configuration') }}</legend>
@@ -247,6 +210,8 @@ import { useSkillStore } from '~/stores/skillStore';
 import { useFileUploadStore } from '~/stores/fileUploadStore';
 import DefinitionLaunchPreferencesSection from '~/components/launch-config/DefinitionLaunchPreferencesSection.vue';
 import PersonalSettingMark from '~/components/definitions/PersonalSettingMark.vue';
+import AgentAvatarField from '~/components/agents/AgentAvatarField.vue';
+import AgentExtensionsField from '~/components/agents/AgentExtensionsField.vue';
 import PersonalSettingsNote from '~/components/definitions/PersonalSettingsNote.vue';
 import { usePersonalSettingReset } from '~/composables/usePersonalSettingReset';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
@@ -257,7 +222,6 @@ import {
   normalizeDefaultLaunchConfig,
   toEditableDefaultLaunchConfig,
 } from '~/types/launch/defaultLaunchConfig';
-import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 
 const props = defineProps<{
   initialData?: any;
@@ -280,8 +244,6 @@ const toolStore = useToolManagementStore();
 const skillStore = useSkillStore();
 const fileUploadStore = useFileUploadStore();
 const { t } = useLocalization();
-const avatarFileInputRef = ref<HTMLInputElement | null>(null);
-const avatarUploadError = ref<string | null>(null);
 
 // Fetch required data on mount
 onMounted(async () => {
@@ -377,6 +339,7 @@ const getInitialValue = (): { [key: string]: any } => ({
   description: '',
   instructions: '',
   avatar_url: '',
+  extension_ids: [] as string[],
   ...Object.fromEntries(componentFields.value.map(f => [f.name, [] as string[]]))
 });
 
@@ -388,7 +351,7 @@ const useAllInstalledSkills = ref(false);
 /** What the form fills from a loaded definition; a re-delivery with the same values keeps the user's unsaved edits. */
 const filledValuesOf = (data: any): string => JSON.stringify(data ? [
   data.name, data.role, data.category, data.description, data.instructions, data.userAvatarUrl || '', data.avatarUrl || '',
-  data.defaultLaunchConfig ?? null, data.skillScope, ...componentFields.value.map(f => data[f.camelCase] || data[f.name] || []),
+  data.defaultLaunchConfig ?? null, data.skillScope, data.extensionIds ?? [], ...componentFields.value.map(f => data[f.camelCase] || data[f.name] || []),
 ] : null);
 let filledFrom: string | null = null;
 
@@ -406,6 +369,7 @@ watch(initialData, (newData) => {
     formData.instructions = newData.instructions || '';
     // The editable picture is the user's own only (autobyteus-669 W-6): never the package's shown one.
     formData.avatar_url = newData.userAvatarUrl || '';
+    formData.extension_ids = [...(newData.extensionIds ?? [])];
     Object.assign(launchPreferences, toEditableDefaultLaunchConfig(newData.defaultLaunchConfig));
     useAllInstalledSkills.value = newData.skillScope === 'ALL_INSTALLED';
     componentFields.value.forEach(field => {
@@ -429,18 +393,14 @@ const resetPersonal = (setting: PersonalSetting) => runReset(
     filledFrom = filledValuesOf(reset);
     if (setting === 'TOOLS') formData.tool_names = [...reset.toolNames];
     else if (setting === 'SKILLS') formData.skill_names = [...reset.skillNames];
+    else if (setting === 'EXTENSIONS') formData.extension_ids = [...reset.extensionIds];
     else if (setting === 'AVATAR') formData.avatar_url = reset.userAvatarUrl || '';
     else Object.assign(launchPreferences, toEditableDefaultLaunchConfig(reset.defaultLaunchConfig));
   },
 );
 
-/**
- * The preview: the user's picture as edited; with none, the package's (the definition's shown picture when it had no
- * user picture), captioned "From the package"; else the initials.
- */
+/** The package's picture, shown while the user has none (the definition's shown picture when it had no user one). */
 const packageAvatarUrl = computed(() => (!isCreateMode.value && !initialData.value?.userAvatarUrl ? initialData.value?.avatarUrl || null : null));
-const previewAvatarUrl = computed(() => formData.avatar_url || packageAvatarUrl.value);
-const previewFromPackage = computed(() => !formData.avatar_url && Boolean(packageAvatarUrl.value));
 
 function handleAddAllTools(groupName: string) {
   let toolsToAdd: string[] = [];
@@ -471,46 +431,6 @@ function clearSelection(fieldName: string) {
   (formData as any)[fieldName] = [];
 }
 
-const avatarInitials = computed(() => {
-  const raw = (formData.name || '').trim();
-  if (!raw) {
-    return 'AI';
-  }
-  const parts = raw.split(/\s+/).filter(Boolean).slice(0, 2);
-  const initials = parts.map((part: string) => part[0]?.toUpperCase() || '').join('');
-  return initials || 'AI';
-});
-
-function triggerAvatarPicker() {
-  avatarFileInputRef.value?.click();
-}
-
-function clearAvatar() {
-  formData.avatar_url = '';
-  avatarUploadError.value = null;
-}
-
-async function handleAvatarFileSelected(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) {
-    return;
-  }
-  avatarUploadError.value = null;
-  try {
-    const uploadedUrl = await fileUploadStore.uploadFile(file);
-    formData.avatar_url = uploadedUrl;
-  } catch (error: any) {
-    avatarUploadError.value =
-      fileUploadStore.error ||
-      error?.response?.data?.detail ||
-      error?.message ||
-      t('agents.components.agents.AgentDefinitionForm.avatarUploadFailed');
-  } finally {
-    input.value = '';
-  }
-}
-
 const handleSubmit = () => {
   const submissionData = {
     name: formData.name,
@@ -523,6 +443,7 @@ const handleSubmit = () => {
     skillNames: formData.skill_names,
     skillScope: useAllInstalledSkills.value ? 'ALL_INSTALLED' : 'CONFIGURED',
     toolNames: formData.tool_names,
+    extensionIds: formData.extension_ids,
     inputProcessorNames: formData.input_processor_names,
     llmResponseProcessorNames: formData.llm_response_processor_names,
     toolExecutionResultProcessorNames: formData.tool_execution_result_processor_names,

@@ -18,7 +18,7 @@ Out of scope:
 
 ## TS Source
 
-- `src/skill-update-notices/skill-update-notices.ts` — `createSkillUpdateNotices(...)` → `{ service, watcher, tracker, close }`. It subscribes the service to `AgentDefinitionChangeSignal` and takes the host's `IntegrationRunAccess` (`null` on the standalone host, which has no credential proxy).
+- `src/skill-update-notices/skill-update-notices.ts` — `createSkillUpdateNotices(...)` → `{ service, watcher, tracker, close }`. It subscribes the service to `AgentDefinitionChangeSignal` and to the extensions' agent kits (below), and takes the host's `IntegrationRunAccess` (`null` on the standalone host, which has no credential proxy).
 - `src/skill-update-notices/services/run-skill-tracker.ts` — `RunSkillTracker`. It owns:
   - each tracked run's current agent definition and the skills it resolves to (name → folder, description);
   - the seen versions;
@@ -65,6 +65,7 @@ Out of scope:
   A name that resolved before and still does keeps its folder; a moved folder is the watcher's (re-resolution by name, below).
 - **Setup first.** When names were added and the run is active, the service awaits `AgentRun.applyDefinitionSkills(definition)`; the run's backend sets up the skills it does not have yet, as at activation (see [Agent Execution](./agent_execution.md)). A failure is logged (`SKILL_UPDATE_SETUP_FAILED`) and never stops the notice: the notice gives the path either way.
 - Then the added and removed names are marked for the run and delivered as below. What the agent hears is decided at delivery against what it saw, so a save without skill changes, a skill added and removed again before the next input, or one removed and added back, produces nothing.
+- **Extension skills** ([Extensions](./extensions.md#tools-and-skills-for-agents)). When an extension is installed, updated, turned on or off or removed, its agent kit is read again and tells this service, which runs the same definition pass and then checks the skill folders the kit had and has (`onSkillFoldersChanged`). So a ticked extension's skill is announced as available, updated or no longer available.
 - **Integration skills.** For a skill added while the run was active, `IntegrationRunAccess.integrationsStartingOnRestart` names the integrations it grants that the run's pass does not hold yet; the notice says their access starts when the run is restarted. Nothing is granted to the running session (DEC-004).
 
 ## Change Detection
@@ -110,17 +111,14 @@ Do not rely on a skill that is no longer available.
 - The header line is fixed: the web labels the card "Skill updated" by it (or by the sender).
 
 **Busy run** (status `running`):
-- The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics:
-  - **inside the current turn** on Codex, Claude and native AutoByteus (`activeTurnAppend: supported`; native AutoByteus takes it at the turn's next model request, or starts the next turn with it when the turn ends first);
-  - **on Grok**, inside a turn Grok started itself; during an input turn the notice waits for its end, then joins a provider turn or starts a new turn;
-  - **as the next turn** on Antigravity and DeepSeek Harness.
+- The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics. Which runtimes take it inside the current turn, and when the agent reads it: [When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
 - Once forwarded, the notice is published as a `SYSTEM_TASK_NOTIFICATION` event and its versions are recorded as seen.
-- A failed, cancelled or unaccepted post leaves the notice pending.
+- A failed, cancelled or unaccepted post leaves the notice pending. So does a turn a Stop or Terminate ended before the notice's text reached the program (Antigravity): the next input carries it.
 
 **Idle, stopped or restored run:**
 - The run is never woken and no turn is started.
 - The notice stays pending and is **combined with the run's next external input in one turn**: `AgentRun` asks the input-preface port at dispatch, and the provider message becomes the notice block, a blank line, then the input unchanged.
-- The notice counts as delivered only when the dispatch is forwarded; any other outcome returns it to pending.
+- The notice counts as delivered only when its text reaches the provider with a forwarded dispatch; any other outcome returns it to pending.
 - Compaction-recovery dispatches, tool continuations and notices themselves never carry a notice.
 
 **Delivery guarantee:** at least once. An uncertain dispatch can re-deliver a notice. A run that becomes busy just as a change settles may take the idle path instead (accepted race R-4).

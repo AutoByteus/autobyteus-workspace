@@ -19,8 +19,11 @@ import { ApplicationAgentToolCatalog } from "../../../../../../src/application-a
 import { beginApplicationAgentToolCapabilityAssembly } from "../../../../../../src/application-agent-tools/services/application-agent-tool-capability.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
-import { ApplicationAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-native-schema-projector.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../../../../src/declared-agent-tools/declared-agent-tool-payload.js";
+import { createDeclaredAgentToolSnapshot, readDeclaredAgentTools } from "../../../../../../src/declared-agent-tools/declared-agent-tool.js";
+import { NO_EXTENSION_AGENT_KITS } from "../../../../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { setProcessExtensionAgentKits } from "../../../../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/declared-agent-tool-native-schema.js";
 import { ApplicationAgentTool } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.js";
 
 const APPLICATION_ID = "app-a";
@@ -76,7 +79,7 @@ const buildTool = () => {
         memberAddress: null,
       })),
     },
-    payloadValidator: new ApplicationAgentToolPayloadValidator(),
+    payloadValidator: new DeclaredAgentToolPayloadValidator(),
     lifecycle,
     workerInvoker: { invoke: workerInvoke } as never,
   });
@@ -97,7 +100,7 @@ const buildTool = () => {
     requestedToolNames: [declaration.name],
   });
   const route = routes.get(declaration.name)!;
-  const schema = new ApplicationAgentToolNativeSchemaProjector().project(declaration.inputSchema);
+  const schema = new DeclaredAgentToolNativeSchemaProjector().project(declaration.inputSchema);
   return {
     capability,
     executionContext,
@@ -253,6 +256,44 @@ describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC
     const request = new AgentToolSearch(null, Object.keys(tools)).requestToolSchemas(tools, null);
     expect(request.map((schema) => (schema.function as { name: string }).name)).toEqual([declaration.name]);
     capability.close();
+  });
+});
+
+describe("AutoByteus composer and a ticked extension's tools", () => {
+  it("gives them to a user's run and never to an application's run (REQ-007, AC-008)", () => {
+    const extensionTool = createDeclaredAgentToolSnapshot(readDeclaredAgentTools([{
+      name: "probe_say", description: "Says the words.", inputSchema: { type: "object", properties: {} },
+    }])[0]!);
+    setProcessExtensionAgentKits({ ...NO_EXTENSION_AGENT_KITS, toolsFor: () => [{ extensionId: "probe", tool: extensionTool }] });
+    const built = buildTool();
+    try {
+      // A shared agent with a tick, which an application's binding runs as well as the user.
+      const agentDefinition = new AgentDefinition({
+        name: "Agent A", description: "A shared agent.", instructions: "Use the tools.",
+        toolNames: [declaration.name], extensionIds: ["probe"],
+      });
+      const composed = (run: Pick<Parameters<typeof resolveApplicationAwareAgentTools>[0], "applicationExecutionContext" | "capability">) =>
+        resolveApplicationAwareAgentTools({
+          agentDefinition,
+          runtimeToolExposure: resolveRuntimeAgentToolExposure(agentDefinition),
+          senderRunId: RUN_ID,
+          runtimeKind: RuntimeKind.AUTOBYTEUS,
+          peerDiscovery: OFF_DISCOVERY,
+          logger: { warn: vi.fn(), error: vi.fn() },
+          ...run,
+        }).actualToolNames;
+
+      expect(composed({})).toContain("probe_say");
+      const applicationExecutionContext = built.executionContext as never;
+      const ofApplication = composed({ applicationExecutionContext, capability: built.capability });
+      expect(ofApplication).toContain(declaration.name);
+      expect(ofApplication).not.toContain("probe_say");
+      // Also when the application offers this run no tools of its own.
+      expect(composed({ applicationExecutionContext, capability: null })).not.toContain("probe_say");
+    } finally {
+      built.capability.close();
+      setProcessExtensionAgentKits(null);
+    }
   });
 });
 

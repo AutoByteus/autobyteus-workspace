@@ -1,0 +1,13 @@
+Check: IMP-21
+Command: bash /tmp/ab925-core.sh
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  17.14 27.29 27.75 
+Date: 2026-12-24
+----
+     × reports only the HTTP status for a failed discovery response 5ms
+ FAIL  tests/unit/llm/openai-compatible-endpoint-discovery.test.ts > OpenAI-compatible endpoint discovery normalization > reports only the HTTP status for a failed discovery response
+AssertionError: expected [Function] to throw error including 'Model discovery failed with status 50…' but got 'https://gateway.example.test/v1 gave …'
+ Test Files  1 failed | 340 passed (341)
+      Tests  1 failed | 2559 passed (2560)
+vitest exit 1
+---- exit 1 after 67 s

@@ -130,7 +130,7 @@ const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
   const text = { name: t('extensions.computerEngine.name'), description: t('extensions.computerEngine.summary') };
   return {
     id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
-    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
+    state: 'notAvailableHere', platforms: [], agentTools: [], agentSkills: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
     catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
     progress: null, message: null, messageTranslations: null, turnOffWarning: null, failureMessage: null, update: null, updateFailure: null,
   };

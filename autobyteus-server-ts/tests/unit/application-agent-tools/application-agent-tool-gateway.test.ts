@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApplicationAgentToolCatalog } from "../../../src/application-agent-tools/services/application-agent-tool-catalog.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../src/declared-agent-tools/declared-agent-tool-payload.js";
 
 const APPLICATION_ID = "app-a";
 const TOOL_NAME = "gateway_probe";
@@ -40,7 +40,7 @@ const buildHarness = () => {
     ownership: {
       requireLiveApplicationToolProducer: ownership,
     },
-    payloadValidator: new ApplicationAgentToolPayloadValidator(),
+    payloadValidator: new DeclaredAgentToolPayloadValidator(),
     lifecycle,
     workerInvoker: { invoke: workerInvoke } as never,
   });

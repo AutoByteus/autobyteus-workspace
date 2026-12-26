@@ -1,0 +1,36 @@
+{
+  "latencyMs": 3078,
+  "positions": [
+    [
+      4
+    ],
+    [
+      4
+    ]
+  ],
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call-79f1a562-165",
+          "type": "function",
+          "function": {
+            "name": "run_bash",
+            "arguments": "{\"command\":\"'/Users/normy/.hermes/node/bin/node' job.cjs BAM06-18bb9f78 100 200\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-79f1a562-165",
+      "content": "{\"status\":\"running\",\"pid\":18916,\"startedAt\":\"2026-12-24T16:33:59.859Z\",\"effectiveCwd\":\"/private/tmp/api925/h.iZrse3/native-busy-e2e-ws-R630cv\",\"stdout\":\"BAM06-18bb9f78 line 1\\nBAM06-18bb9f78 line 2\\nBAM06-18bb9f78 line 3\\nBAM06-18bb9f78 line 4\\nBAM06-18bb9f78 line 5\\nBAM06-18bb9f78 line 6\\nBAM06-18bb9f78 line 7\\nBAM06-18bb9f78 line 8\\nBAM06-18bb9f78 line 9\\nBAM06-18bb9f78 line 10\\nBAM06-18bb9f78 line 11\\nBAM06-18bb9f78 line 12\\nBAM06-18bb9f78 line 13\\nBAM06-18bb9f78 line 14\\nBAM06-18bb9f78 line 15\\nBAM06-18bb9f78 line 16\\nBAM06-18bb9f78 line 17\\nBAM06-18bb9f78 line 18\\nBAM06-18bb9f78 line 19\\nBAM06-18bb9f78 line 20\\n\",\"outputFile\":\"/private/tmp/api925/h.iZrse3/autobyteus-background-tasks/busy_worker_e8aea0b3_48b69ceb8d074d84ac6236193615e21e/call-1798130043936-18916.log\",\"note\":\"This command is still running in the background (pid 18916, started 16:33:59 UTC, 4s ago). Its output: /private/tmp/api925/h.iZrse3/autobyteus-background-tasks/busy_worker_e8aea0b3_48b69ceb8d074d84ac6236193615e21e/call-1798130043936-18916.log. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with `kill -- -18916` and run it again. Do not start another command that uses the same files while it runs.\"}"
+    },
+    {
+      "role": "user",
+      "content": "MSG-BAM06-FIRST also check the log\n\nThe user's current message is:\n\nMSG-BAM06-SECOND and the config"
+    }
+  ]
+}

@@ -1,0 +1,1002 @@
+# command: env -i PATH HOME=<temp> TMPDIR=<temp> RUN_NATIVE_BUSY_MESSAGE_E2E=1 BUSY_MESSAGE_E2E_EVIDENCE_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/api-e2e/R2-BAM/repeat-3 node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts -t BAM-03 --no-watch --maxWorkers=2
+# commit: 5ae44b9ac7cc4c0d55418a4e4a778334da814a6f (worktree may hold uncommitted test files and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 17.94 19.92 19.33 }
+# date: 2026-12-24T16:35:37Z
+# case: R2-BAM-03
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:38392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9
+Updated config file path to /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/.env
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39m[2026-12-24T16:35:47.569Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mLoading environment from: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/.env
+◇ injected env (2) from ../../../../../../private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9
+DB DIRECTORY: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/db
+LOGS DIRECTORY: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/logs
+DOWNLOAD DIRECTORY: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/download
+MEMORY DIRECTORY: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory
+============================================================
+Initialized server settings service with 42 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mCreating temp workspace at: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/temp_workspace.
+Initialized TempWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mDiscovering LM Studio models from host: http://127.0.0.1:52992
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mAgent Definition created successfully with ID: busy-worker-8ba273e4
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-h94Bvm
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-h94Bvm.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated and registered workspace ID: agent_ws_d0f646d3897e4f18037d3d69ef70dee85ee092098723c22729205f947d3bbcd9
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-h94Bvm
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-h94Bvm.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mReusing registered workspace ID: agent_ws_d0f646d3897e4f18037d3d69ef70dee85ee092098723c22729205f947d3bbcd9
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntimeState initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' with config: 'busy-worker-8ba273e4'.
+AgentWorker initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'.
+Registered AgentContext for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Context registered.
+Agent facade initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' created and stored successfully.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' requesting runtime to start.
+AgentRuntime for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Starting worker.
+AgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Starting...
+AgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' asyncRun(): Starting.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Runtime init completed (event store initialized).
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Runtime init completed (status deriver initialized).
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Runtime init completed (AgentEventInbox initialized).
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' to become idle (timeout: 30s)...
+AgentEventStream (ID: 0f119242-011b-41eb-9b47-159fcb03e597) initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Subscribed to notifier.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Bootstrapper starting direct lifecycle execution.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Executing SystemPromptProcessingStep.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': No configured skills. Skipping skill catalog.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Final processed system prompt configured and captured. Trace ID: rt_1798130147889_55ffc6f3-230a-45cc-9c5a-57b6306235f2. Final length: 5152.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 0f119242-011b-41eb-9b47-159fcb03e597) for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 08010fcf-ff79-4f0a-b49c-d65a65c77aab) initialized for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent websocket attached for run busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated agent session 80ec23b1-51f2-4f7f-9252-f8f4e4d78e7e for run busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409
+Agent WebSocket connected: session=80ec23b1-51f2-4f7f-9252-f8f4e4d78e7e, run=busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': UserInputContextBuildingProcessor completed. Final content length: 25
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': UserInputContextBuildingProcessor completed. Final content length: 61
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mBUSY_MESSAGE BAM-03-1 {"latencyMs":3042,"stopCommand":"kill -- -39352","outcome":{"endInStopResult":true,"turns":1,"notices":0},"killResult":{"exitCode":0,"effectiveCwd":"/private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-h94Bvm","backgroundTasksEnded":[{"pid":39352,"command":"'/Users/normy/.hermes/node/bin/node' job.cjs BAM03R1-43091dee 100000 200","outcome":{"signal":"SIGTERM"},"durationMs":4285,"outputFile":"/private/tmp/api925/h.EB8fD4/autobyteus-background-tasks/busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409/call-1798130152161-39352.log","lastLines":"BAM03R1-43091dee line 1\nBAM03R1-43091dee line 2\nBAM03R1-43091dee line 3\nBAM03R1-43091dee line 4\nBAM03R1-43091dee line 5\nBAM03R1-43091dee line 6\nBAM03R1-43091dee line 7\nBAM03R1-43091dee line 8\nBAM03R1-43091dee line 9\nBAM03R1-43091dee line 10\nBAM03R1-43091dee line 11\nBAM03R1-43091dee line 12\nBAM03R1-43091dee line 13\nBAM03R1-43091dee line 14\nB
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mRemoving agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'. Attempting graceful shutdown.
+Agent 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: 1eed40e2-d33e-44cb-8341-55d75d7543ef, AgentID: busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' asyncRun() loop has finished.
+AgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Shutdown resource cleanup completed successfully.
+AgentWorker 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mUnregistered AgentContext for agent_id 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409'.
+AgentRuntime for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntime for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 08010fcf-ff79-4f0a-b49c-d65a65c77aab) for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 08010fcf-ff79-4f0a-b49c-d65a65c77aab) for 'busy_worker_8ba273e4_6be3fa6f1a90473cb2750be12f47f409': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mClosed agent session 80ec23b1-51f2-4f7f-9252-f8f4e4d78e7e
+Agent WebSocket disconnected: 80ec23b1-51f2-4f7f-9252-f8f4e4d78e7e
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-7bNhHZ
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-7bNhHZ.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated and registered workspace ID: agent_ws_302cc3dfd7694186b603369d42d04fedfc61350ce5f1879b66e5fc14b73281ce
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-7bNhHZ
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-7bNhHZ.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mReusing registered workspace ID: agent_ws_302cc3dfd7694186b603369d42d04fedfc61350ce5f1879b66e5fc14b73281ce
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntimeState initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' with config: 'busy-worker-8ba273e4'.
+AgentWorker initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'.
+Registered AgentContext for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Context registered.
+Agent facade initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' created and stored successfully.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' requesting runtime to start.
+AgentRuntime for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Starting worker.
+AgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Starting...
+AgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' asyncRun(): Starting.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Runtime init completed (event store initialized).
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Runtime init completed (status deriver initialized).
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Runtime init completed (AgentEventInbox initialized).
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' to become idle (timeout: 30s)...
+AgentEventStream (ID: ca7b623c-866b-4f12-aaa6-7480c4ac515c) initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Subscribed to notifier.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Bootstrapper starting direct lifecycle execution.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Executing SystemPromptProcessingStep.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': No configured skills. Skipping skill catalog.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Final processed system prompt configured and captured. Trace ID: rt_1798130158242_be2685c6-0b64-4915-b161-31a4a0b91511. Final length: 5152.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: ca7b623c-866b-4f12-aaa6-7480c4ac515c) for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: a584b9fe-f584-4a34-9ad0-335bfae4598c) initialized for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent websocket attached for run busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated agent session ad874541-ccf4-4101-b4e5-4b7e855dc08e for run busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20
+Agent WebSocket connected: session=ad874541-ccf4-4101-b4e5-4b7e855dc08e, run=busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': UserInputContextBuildingProcessor completed. Final content length: 25
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': UserInputContextBuildingProcessor completed. Final content length: 61
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mBUSY_MESSAGE BAM-03-2 {"latencyMs":3044,"stopCommand":"kill -- -39867","outcome":{"endInStopResult":true,"turns":1,"notices":0},"killResult":{"exitCode":0,"effectiveCwd":"/private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-7bNhHZ","backgroundTasksEnded":[{"pid":39867,"command":"'/Users/normy/.hermes/node/bin/node' job.cjs BAM03R2-cbc9896e 100000 200","outcome":{"signal":"SIGTERM"},"durationMs":4336,"outputFile":"/private/tmp/api925/h.EB8fD4/autobyteus-background-tasks/busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20/call-1798130162574-39867.log","lastLines":"BAM03R2-cbc9896e line 1\nBAM03R2-cbc9896e line 2\nBAM03R2-cbc9896e line 3\nBAM03R2-cbc9896e line 4\nBAM03R2-cbc9896e line 5\nBAM03R2-cbc9896e line 6\nBAM03R2-cbc9896e line 7\nBAM03R2-cbc9896e line 8\nBAM03R2-cbc9896e line 9\nBAM03R2-cbc9896e line 10\nBAM03R2-cbc9896e line 11\nBAM03R2-cbc9896e line 12\nBAM03R2-cbc9896e line 13\nBAM03R2-cbc9896e line 14\nB
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mRemoving agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'. Attempting graceful shutdown.
+Agent 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: d34afa22-07e4-4e70-8fb6-5d48097e151c, AgentID: busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' asyncRun() loop has finished.
+AgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Shutdown resource cleanup completed successfully.
+AgentWorker 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mUnregistered AgentContext for agent_id 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20'.
+AgentRuntime for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntime for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: a584b9fe-f584-4a34-9ad0-335bfae4598c) for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: a584b9fe-f584-4a34-9ad0-335bfae4598c) for 'busy_worker_8ba273e4_61a9971d4a7d4b13ba80d916d2bb1f20': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mClosed agent session ad874541-ccf4-4101-b4e5-4b7e855dc08e
+Agent WebSocket disconnected: ad874541-ccf4-4101-b4e5-4b7e855dc08e
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-k6Y2WB
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-k6Y2WB.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated and registered workspace ID: agent_ws_0e98a79877846574957b79c19c17385052cbb23a68bed080f37e05ab0d113356
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreating new workspace for rootPath: /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-k6Y2WB
+Created metadata-only FileSystemWorkspace at /private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-k6Y2WB.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mReusing registered workspace ID: agent_ws_0e98a79877846574957b79c19c17385052cbb23a68bed080f37e05ab0d113356
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntimeState initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' with config: 'busy-worker-8ba273e4'.
+AgentWorker initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'.
+Registered AgentContext for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Context registered.
+Agent facade initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' created and stored successfully.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' requesting runtime to start.
+AgentRuntime for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Starting worker.
+AgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Starting...
+AgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' asyncRun(): Starting.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Runtime init completed (event store initialized).
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Runtime init completed (status deriver initialized).
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Runtime init completed (AgentEventInbox initialized).
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' to become idle (timeout: 30s)...
+AgentEventStream (ID: 8ea1581b-8a0f-428f-bcc3-a37817e86536) initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Subscribed to notifier.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Bootstrapper starting direct lifecycle execution.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Executing SystemPromptProcessingStep.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': No configured skills. Skipping skill catalog.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Final processed system prompt configured and captured. Trace ID: rt_1798130168639_6a5a6c16-ece7-47ca-b001-902a0e8224d7. Final length: 5152.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 8ea1581b-8a0f-428f-bcc3-a37817e86536) for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 47729fd5-5fa9-4d6c-b73e-3b68c977883a) initialized for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent websocket attached for run busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mCreated agent session 9195c1a5-29bd-4071-be76-923677cfcab5 for run busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef
+Agent WebSocket connected: session=9195c1a5-29bd-4071-be76-923677cfcab5, run=busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mMemory file missing: /private/tmp/api925/h.EB8fD4/native-busy-e2e-appdata-W30Qd9/memory/agents/busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': UserInputContextBuildingProcessor completed. Final content length: 25
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': UserInputContextBuildingProcessor completed. Final content length: 61
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': UserInputContextBuildingProcessor completed. Final content length: 46
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgent run 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mBUSY_MESSAGE BAM-03-3 {"latencyMs":3040,"stopCommand":"kill -- -40403","outcome":{"endInStopResult":true,"turns":1,"notices":0},"killResult":{"exitCode":0,"effectiveCwd":"/private/tmp/api925/h.EB8fD4/native-busy-e2e-ws-k6Y2WB","backgroundTasksEnded":[{"pid":40403,"command":"'/Users/normy/.hermes/node/bin/node' job.cjs BAM03R3-e2cbd544 100000 200","outcome":{"signal":"SIGTERM"},"durationMs":4246,"outputFile":"/private/tmp/api925/h.EB8fD4/autobyteus-background-tasks/busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef/call-1798130172908-40403.log","lastLines":"BAM03R3-e2cbd544 line 1\nBAM03R3-e2cbd544 line 2\nBAM03R3-e2cbd544 line 3\nBAM03R3-e2cbd544 line 4\nBAM03R3-e2cbd544 line 5\nBAM03R3-e2cbd544 line 6\nBAM03R3-e2cbd544 line 7\nBAM03R3-e2cbd544 line 8\nBAM03R3-e2cbd544 line 9\nBAM03R3-e2cbd544 line 10\nBAM03R3-e2cbd544 line 11\nBAM03R3-e2cbd544 line 12\nBAM03R3-e2cbd544 line 13\nBAM03R3-e2cbd544 line 14\nB
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mRemoving agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'. Attempting graceful shutdown.
+Agent 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentExternalEventNotifier (NotifierID: cef528f9-6d64-4a29-97f0-e5862e692625, AgentID: busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' asyncRun() loop has finished.
+AgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Shutdown resource cleanup completed successfully.
+AgentWorker 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mUnregistered AgentContext for agent_id 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef'.
+AgentRuntime for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentRuntime for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 47729fd5-5fa9-4d6c-b73e-3b68c977883a) for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)[2m > [22m[2mBAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+[22m[39mAgentEventStream (ID: 47729fd5-5fa9-4d6c-b73e-3b68c977883a) for 'busy_worker_8ba273e4_a3efcf6d44f14231b53b9649c6a8bbef': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mClosed agent session 9195c1a5-29bd-4071-be76-923677cfcab5
+Agent WebSocket disconnected: 9195c1a5-29bd-4071-be76-923677cfcab5
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts[2m > [22m[2mA message for a busy AutoByteus agent (real server and processes, scripted model)
+[22m[39mAgent Definition with ID busy-worker-8ba273e4 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m10 skipped[39m[2m)[22m[33m 34711[2mms[22m[39m
+     [33m[2m✓[22m[39m BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn [33m 31387[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m10 skipped[39m[90m (11)[39m
+[2m   Start at [22m 17:35:37
+[2m   Duration [22m 44.57s[2m (transform 7.12s, setup 165ms, import 9.31s, tests 34.71s, environment 0ms)[22m
+
+===== exit 0

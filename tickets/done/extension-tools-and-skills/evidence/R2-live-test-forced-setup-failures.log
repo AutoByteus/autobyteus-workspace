@@ -1,0 +1,15 @@
+== F1 failure before the publisher listens (2026-12-26 01:02)
+exit=1
+Error: forced: before the publisher listens
+ Test Files  1 failed (1)
+      Tests  5 skipped (5)
+   Duration  34.91s (transform 609ms, setup 344ms, import 552ms, tests 38ms, environment 0ms)
+left in /tmp: 
+== F2 late failure, after the node and the extension are up: CODEX_E2E_MODEL=no-such-model (2026-12-26 01:02)
+exit=1
+AssertionError: codex_app_server models: gpt-5.6-luna, gpt-6-astra, gpt-6-luna, gpt-6-sol, gpt-6.1-terra, gpt-6.1-sol, gpt-6.2-astra, gpt-6.2-sol, gpt-6.3-astra: expected '' to be truthy
+ Test Files  1 failed (1)
+      Tests  5 skipped (5)
+   Duration  96.53s (transform 537ms, setup 298ms, import 531ms, tests 61.10s, environment 0ms)
+left in /tmp: 
+node processes left under this worktree: 0

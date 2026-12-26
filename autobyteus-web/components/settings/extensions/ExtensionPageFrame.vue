@@ -56,7 +56,7 @@ const pickFolder = async (): Promise<string | null> => {
   return chosen && 'path' in chosen ? chosen.path : null;
 };
 /**
- * What a link from another page asked this page to open (contract 8 `open`): read once from the address and taken out of
+ * What a link from another page asked this page to open (contract 9 `open`): read once from the address and taken out of
  * it, so that reloading or going back asks for nothing again. Only the frame of the extension the link names reads it.
  */
 const takeOpen = (): ExtensionPageOpen | null => {

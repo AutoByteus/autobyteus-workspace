@@ -126,6 +126,7 @@ const cloneRuntimeExposure = (
   exposure: AgentToolMcpActivateSessionInput["runtimeExposure"],
 ): AgentToolMcpActivateSessionInput["runtimeExposure"] => ({
   requestedToolNames: [...exposure.requestedToolNames],
+  extensionIds: [...exposure.extensionIds],
   enabledBrowserToolNames: [...exposure.enabledBrowserToolNames],
   enabledMediaToolNames: [...exposure.enabledMediaToolNames],
   enabledTaskDelegationToolNames: [...exposure.enabledTaskDelegationToolNames],

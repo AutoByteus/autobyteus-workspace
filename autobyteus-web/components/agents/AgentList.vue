@@ -164,6 +164,9 @@ import {
   splitFeaturedCatalogDefinitions,
 } from '~/utils/catalog/featuredCatalogItems';
 import { buildAgentDefinitionOriginSections } from '~/utils/catalog/agentDefinitionOriginGroups';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { useLocalization } from '~/composables/useLocalization';
+import { extensionNameOf } from '~/utils/extensionKit';
 import { normalizeDefinitionOwnershipScope } from '~/utils/definitionOwnership';
 
 const emit = defineEmits(['navigate']);
@@ -174,6 +177,8 @@ const { addToast } = useToasts();
 const { deleteResult } = storeToRefs(agentDefinitionStore);
 const serverSettingsStore = useServerSettingsStore();
 const { $t } = useNuxtApp();
+const { resolvedLocale } = useLocalization();
+const extensionsStore = useExtensionsStore();
 
 const agentDefinitions = computed(() => agentDefinitionStore.agentDefinitions);
 const discoverableAgentDefinitions = computed(() => agentDefinitions.value.filter(
@@ -216,6 +221,11 @@ const filteredAgentDefinitions = computed(() => {
     const ownerPackageId = agent.ownerPackageId?.toLowerCase() ?? '';
     const tools = (agent.toolNames ?? []).join(' ').toLowerCase();
     const skills = (agent.skillNames ?? []).join(' ').toLowerCase();
+    // Its ticked extensions: their names, and the names of their tools and skills.
+    const extensions = (agent.extensionIds ?? []).flatMap((id) => {
+      const item = extensionsStore.itemOf(id);
+      return [extensionNameOf(item, id, String(resolvedLocale.value ?? 'en')), ...item?.agentTools ?? [], ...item?.agentSkills ?? []];
+    }).join(' ').toLowerCase();
     return (
       name.includes(lowerCaseQuery)
       || description.includes(lowerCaseQuery)
@@ -224,6 +234,7 @@ const filteredAgentDefinitions = computed(() => {
       || ownerPackageId.includes(lowerCaseQuery)
       || tools.includes(lowerCaseQuery)
       || skills.includes(lowerCaseQuery)
+      || extensions.includes(lowerCaseQuery)
     );
   });
 });
@@ -261,6 +272,11 @@ const formatAgentCount = (count: number): string => (
     ? $t('agents.components.agents.AgentList.agentCountSingular', { count })
     : $t('agents.components.agents.AgentList.agentCountPlural', { count })
 );
+
+// The cards and the search name an agent's ticked extensions, so the node's extensions are read when one has a tick.
+watch(() => agentDefinitions.value.some((definition) => definition.extensionIds?.length), (ticked) => {
+  if (ticked) void extensionsStore.readList();
+}, { immediate: true });
 
 onMounted(() => {
   // Fetch main agent definitions

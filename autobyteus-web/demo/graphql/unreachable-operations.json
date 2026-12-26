@@ -85,6 +85,7 @@
     "EmbeddingSettingsStatus": "settings",
     "EnableSkill": "skills",
     "GetAgentCustomizationOptions": "definitions",
+    "GetAgentExtensionSkills": "extensions",
     "GetAgentOrgEndpointCatalog": "definitions",
     "GetAgentOrgMemberRunMemoryView": "memory",
     "GetAgentOrgMemberRunWorkJournal": "memory",

@@ -24,15 +24,15 @@ export type PrivateNetworkStatus = Readonly<{
   problem: PrivateNetworkProblem | null;
 }>;
 /**
- * A phone on the network (contract 8): `old` while it has not used its latest code or carries an old address or port,
+ * A phone on the network (contract 9): `old` while it has not used its latest code or carries an old address or port,
  * else whether it is connected now.
  */
 export type PrivateNetworkPhoneState = "old" | "connected" | "away";
 const PHONE_STATES: readonly PrivateNetworkPhoneState[] = ["old", "connected", "away"];
-/** A phone of the network's server (role action `phones`, contract 8). */
+/** A phone of the network's server (role action `phones`, contract 9). */
 export type PrivateNetworkPhone = Readonly<{ device: string; name: string; state: PrivateNetworkPhoneState }>;
-/** From this contract version `phones` answers each phone's `state`; versions 6 and 7 answer `onNetwork`. */
-const PHONE_STATE_CONTRACT_VERSION = 8;
+/** From this contract version `phones` answers each phone's `state`; versions 6 to 8 answer `onNetwork`. */
+const PHONE_STATE_CONTRACT_VERSION = 9;
 /** The network program's local relay: an HTTP CONNECT proxy on 127.0.0.1 with a credential new at every start. */
 export type PrivateNetworkRelay = Readonly<{ port: number; credential: string }>;
 
@@ -129,7 +129,7 @@ const phoneOf = (value: unknown): PrivateNetworkPhone | null => (
     ? Object.freeze({ device: value.device, name: value.name, state: value.state as PrivateNetworkPhoneState }) : null
 );
 
-/** A phone as contracts 6 and 7 answer it; only which device it is is read. */
+/** A phone as contracts 6 to 8 answer it; only which device it is is read. */
 const earlierPhoneDeviceOf = (value: unknown): string | null => (
   isRecord(value) && text(value.device, 128) && text(value.name) && typeof value.onNetwork === "boolean" ? value.device : null
 );
@@ -167,7 +167,7 @@ export class PrivateNetworkRole {
     return Object.freeze({ state: answer.state as PrivateNetworkState, machine, message: answer.message, range, server, problem });
   }
 
-  /** The phones of the network's server with their state (contract 8); none on any other computer. */
+  /** The phones of the network's server with their state (contract 9); none on any other computer. */
   phones(): Promise<readonly PrivateNetworkPhone[]> {
     return this.readList("phones", phoneOf);
   }
@@ -179,7 +179,7 @@ export class PrivateNetworkRole {
       : this.readList("phones", earlierPhoneDeviceOf);
   }
 
-  /** Whether the provider that is on says which state its phones are in (contract 8). */
+  /** Whether the provider that is on says which state its phones are in (contract 9). */
   async statesPhones(): Promise<boolean> {
     const id = await this.providerId();
     const version = id ? (await this.dependencies.extensions.installedDescription(id))?.contractVersion : undefined;

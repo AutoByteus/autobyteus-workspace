@@ -1,0 +1,96 @@
+Check: IMP-04
+Command: node tickets/in-progress/app-agent-model-change-86/probes/configure-existing-conversation.mjs --output-dir=<fresh>
+Commit: product source of f92a00678c
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+  },
+  "C4": {
+   "picker": {
+    "first": "Looking for models that can run now…",
+    "readyAfterMs": 346
+   },
+   "headerAfterSwitch": "Retiring test model Antigravity CLI",
+   "launchesSince": [
+    "second-test-model"
+   ],
+   "allLaunches": [
+    "gemini-3.8-flash-low",
+    "second-test-model"
+   ],
+   "header": "Retiring test model Antigravity CLI"
+  },
+  "C5": {
+   "newConversationModel": [
+    "second-test-model"
+   ]
+  },
+  "C6": {
+   "first": "Looking for models that can run now…",
+   "readyAfterMs": 12483
+  },
+  "C7": {
+   "chinese": {
+    "count": 1,
+    "text": "新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。",
+    "visible": true,
+    "aboveFirstAgent": true,
+    "offsetInSection": 25,
+    "newWorkNotes": 0
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "AC-001 application page, not running, unchanged",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-002 panel, untouched",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-002, AC-003 panel, a model changed and not saved",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-002 panel, after Save",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-002 panel, opened again",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-002 the sentence does not move",
+   "result": "Pass"
+  },
+  {
+   "name": "the node holds the model Configure saved",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-007 C3 the existing conversation keeps its model",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-007 C4 the picked model runs the next message",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-007 C5 a new conversation starts on Configure's model",
+   "result": "Pass"
+  },
+  {
+   "name": "AC-005 application page in Simplified Chinese",
+   "result": "Pass"
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}
+checks: 11 passed, 0 failed
