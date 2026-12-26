@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code Reviewer's handoff after CRR-002 | N/A | Blocked: six conflicts with `personal` `611f31392b` | `release-deployment-report.md`, `evidence/DEL-commit-id-map.txt` |
+| DR-002 | Code Reviewer's handoff of the merged state (CRR-003, API-REV-002, CRR-004) | Blocked | Evidence sufficient; finalizing | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md` |
 
 ## Revision Entries
 
@@ -32,3 +33,15 @@
     agents branch, published after the beta. List it in the receipt.
   - After the beta: send `linux-check-request.md` to the Task Manager with version and tag (DEC-010).
   - FU-961-01 stays open.
+
+### DR-002 — Merged state accepted, finalizing
+
+- Delivery round and trigger: 2; the Code Reviewer's handoff after CRR-003, API-REV-002, CRR-004. DR-001's blocker is resolved (IR-002).
+- Prior authoritative result: DR-001, `Blocked`
+- Current authoritative result: evidence sufficient on the merged state; docs synced (CR-001); release notes written (AC-013); finalizing
+- Docs sync report: `docs-sync-report.md`
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md`
+- Terminal return to the Solution Designer: `Not yet eligible`
+- Next recipient/action: delivery merges, runs the pre-tag checks and releases
+- Remaining blockers, rollback concerns, or untested scope: none blocking; untested scope as in `handoff-summary.md`
