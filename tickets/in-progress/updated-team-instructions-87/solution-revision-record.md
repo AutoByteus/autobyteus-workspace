@@ -73,3 +73,4 @@
 - AR-007: UC-010 is "Changed". AR-006: rows added by implementation
 - Intended behavior changed: No, within the direction. Classification: unchanged, Medium / High
 - Next action: architecture review of this delta; then implementation adapts `takeUpOpenConversationsAgain` and adds the tests
+- Review result: Pass, ARCH-REV-003 (commit `c61b9ea4e9`); the reviewer sent the package to implementation. Open, Low: AR-008 (between the two passes the user's Stop can still act, and autobyteus-98's waiting switches start only after DS-004): both sentences corrected by implementation, whose second pass reads each binding again
