@@ -67,3 +67,4 @@
 - Evidence: E-29, E-30 (prototype, removed).
 - Size/risk: unchanged, Medium, High.
 - Next action: architecture review, round 4.
+- Review result: Pass, ARCH-REV-004 (2026-12-26), sent by the reviewer to the Implementation Engineer. AR-008 (Low, wording) corrected here; AR-007 (`process-run-supervisor.ts` at its size limit) is the implementation's.

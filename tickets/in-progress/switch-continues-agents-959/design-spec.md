@@ -5,7 +5,7 @@ Server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-
 ## Solution And Approval Basis
 
 - Current solution revision ID: SR-006 (answers ARCH-REV-003: a person's Stop inside a Team or Org). SR-005 answered CRR-002, CR-002: which roots the finder looks into, and an Org that is not open. Implemented so far: SR-003
-- Approved requirements baseline: SR-001 (the user, 2026-12-26, DEC-001 = yes); SR-002, SR-003 and SR-005 change wording and one edge case (DEC-005)
+- Approved requirements baseline: SR-001 (the user, 2026-12-26, DEC-001 = yes); SR-002, SR-003, SR-005 and SR-006 change wording and one edge case (DEC-005)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
