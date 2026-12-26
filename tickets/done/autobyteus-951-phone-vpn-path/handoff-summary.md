@@ -7,7 +7,8 @@
 - Validated code: workspace `1b482c607b` (branch head `77f23edef9`), extensions `1689baa`, program `00d00b5`
 - Integrated: workspace `2cf0e04a0d` (with `origin/personal` `41c3abd729`); extensions `1689baa` and program `00d00b5`
   already held their `main`
-- Release outcomes (versions, runs, checks): see `release-deployment-report.md`
+- Released: `vpn-v0.2.0`; AutoByteus `v1.5.21-beta.14` (runs in the report). Not released: the extension package and
+  its catalog entry, whose release test failed. Details: `release-deployment-report.md`
 
 ## What Changes For A User
 
@@ -28,7 +29,8 @@ No real phone, iPhone on a VPN, router, domain provider or connection from outsi
 
 ## Follow-ups
 
-`follow-ups.md`, `FU-001` to `FU-005`, none urgent; delivery adds none.
+`follow-ups.md`, `FU-001` to `FU-006`, none urgent; delivery added `FU-006` (an intermittent test in the program
+repository).
 
 ## Open, His To Decide
 

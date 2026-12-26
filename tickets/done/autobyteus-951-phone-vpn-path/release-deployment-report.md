@@ -75,19 +75,121 @@ check of the published parts. No stable release.
 
 ## Version / Tag / Release Commit
 
-Pending.
+- VPN program: `vpn-v0.2.0` at `00d00b5` (`AutoByteus/autobyteus-tailscale`).
+- AutoByteus beta: `v1.5.21-beta.14`, release commit `df43c6d928`.
+- Extension package: not released. The tag `private-network-autobyteus-v1.1.0` is at `dbd64c6a8e`; its release failed and
+  published nothing.
 
 ## Repository Finalization
 
-Pending.
+- Bootstrap context source: the design spec's Change Sequence, "Release order".
+- **Program** (`AutoByteus/autobyteus-tailscale`): `00d00b5` pushed to `main` by fast-forward from `316b242`.
+  `Completed`.
+- **Extensions** (`AutoByteus/autobyteus-extensions`): pins `5223671` on the ticket branch, merged `--no-ff` into `main`
+  `8c817ef` as `dbd64c6a8e`, tree equal to the ticket branch; gitleaks and privacy scan clean before the push.
+  `Completed` for the source; the package release is below.
+- **Workspace** (`AutoByteus/autobyteus-workspace`): ticket branch pushed (`d8866112dd`), merged `--no-ff` into
+  `origin/personal` `41c3abd729` as `d538f35f71`, release commit `df43c6d928`, pushed to `personal`, then the tag.
+  These records follow in a later commit on `personal`. `Completed`.
+- Commit identity: delivery commits and tags are `Delivery Engineer <delivery-engineer@localhost>`. Commits the other
+  roles made carry this computer's default git address, as earlier work on these repositories does (`autobyteus-944`
+  `FU-001`); history was not rewritten.
+
+## Checks Before Tagging
+
+On the merged state `d538f35f71`: licensing and artifact hygiene exit 0; secret gate `v1.5.21-beta.13..HEAD` PASS
+(39 commits); Extensions catalog key matches and assets present; applications listing verified by a built node
+(2 entries).
+
+```
+Release smoke check
+runtime     scenario                                      result
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    d538f35f711cd4195ea86488eeefdf6e95a6e7eb
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 128s, antigravity 19s, autobyteus 8s, grok-versions 414s
+result    PASS
+```
+
+The separate signed-in Grok 2.0.25 turn passed. Grok plan use stayed within 80% and on-demand use did not change.
 
 ## Release / Publication / Deployment
 
-Pending.
+### 1. VPN program `vpn-v0.2.0` — `Completed`
+
+- CI on `main` `00d00b5`, run 51888546089. Attempt 1: on Ubuntu `TestSignInMachinesRelayAndHandOver` failed (the
+  Tailscale program's package, not changed by this ticket; `FU-006`), and the macOS job was never given a runner.
+  Attempt 2: all three systems and the build succeeded.
+- Release: `release.yml` run 51890836563, success. Five archives and `SHA256SUMS`, `shasum -c` all OK; each archive holds
+  the program, `THIRD_PARTY_NOTICES.txt` (with `rsc.io/qr`) and `README.md`; the macOS arm64 and Linux x64 programs
+  report `vcs.revision` `00d00b5272c44f3c7ca1bcd8127c2f4708496501`, `vcs.modified=false`. "Latest" is still `v0.2.0`.
+
+### 2. Pins — `Completed`
+
+`PROGRAM_SHA256` filled from the published `SHA256SUMS` and the strict pin test restored (`5223671`). Clean clone:
+`npm test` 261 tests, 260 pass, 0 fail, 1 skipped; `pack.mjs --expect-version 1.1.0` builds.
+
+### 3. Contract number — `Completed`
+
+Read right before the merges: `origin/personal` `41c3abd729` lists 1 to 8, the extension's `main` uses at most 8. Ours
+is 9.
+
+### 4. AutoByteus beta `v1.5.21-beta.14` — `Completed`
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 51891605640 | success on attempt 2 |
+| Android APK Release | 51891605408 | success |
+| Server Docker Release | 51891605559 | success |
+| iOS App Store Connect Release | 51891605399 | success: build 1.5.21 (437) uploaded to App Store Connect; Apple's processing not checked |
+
+Desktop attempt 1, the platform's: the two macOS jobs ran no step, "The job was not acquired by Runner of type hosted even
+after multiple attempts". Only they were rerun.
+
+Published: 30 assets, prerelease, `latest*.yml` (04:26:05Z) newer than the server packages (03:49:39Z), "Latest" still
+`v1.5.20`; Docker `autobyteus/autobyteus-server:1.5.21-beta.14` and `:beta` are one image (`sha256:88a2c6061f59`, amd64
+and arm64), `:latest` unchanged. The notes' "What you need to do" says that AutoByteus VPN 1.1.0 is not published yet
+(added before the iOS workflow finished; that workflow does not write to the release).
+
+### 5. Package, catalog entry, catalog — `Failed`, not published
+
+- "Release an extension" run 51891634812, step "Test", attempts 1 and 2 identical on Node 22.24.0:
+  `Test "install from a developer folder: the checksum, the binary only, its percent" ... generated asynchronous activity
+  after the test ended ... TypeError: Cannot destructure property 'socket' of 'parser.deref(...)' as it is undefined`;
+  261 pass, 1 fail. Pack and publish were skipped.
+- Classification: ours (a second identical failure). The same commit passes on Node 22.23.1 here.
+- Action: handed to API/E2E on 2026-12-26 to reproduce it locally and turn it into a local check. The tag stays; the
+  corrected package goes out as the next version. The catalog is unchanged and still lists 1.0.0.
+
+### 6. The published parts (`AC-012`) — open
+
+Done so far, on a test machine of delivery's own, with the released Docker images and the public catalog, no override:
+
+- `beta.13` with AutoByteus VPN 1.0.0, started; a phone added the old way connected over its tunnel.
+- The same data on `beta.14`: `GET /rest/private-network/phones` answers `outdated: true`; the VPN keeps running; the
+  phone is still `connected` and its tunnel still reaches the node; the catalog offers only 1.0.0.
+
+Left: update to the fixed package, add a phone the new way, and the released app. For that, delivery keeps the three
+ticket worktrees and its Linux test machine (`dlv951-linux`, stopped, holding the upgraded node).
 
 ## Post-Finalization Cleanup
 
-Pending.
+Pending: delivery is still open.
 
 ## Release Notes Summary
 
@@ -109,8 +211,8 @@ migration is in this ticket's change. Published tags are never moved.
 ## Final Status
 
 - Verification complete: `Yes` (the user-only check is open, above)
-- Repository finalization complete: `No`
-- Applicable release/deployment/rollout complete or not required: `No`
+- Repository finalization complete: `Yes` (the records commit follows)
+- Applicable release/deployment/rollout complete or not required: `No` (the extension package and catalog)
 - Applicable safe cleanup complete or not required: `No`
-- Unresolved blocker: `None`
+- Unresolved blocker: the extension package's release test fails on the runner (`Local Fix`; recipient API/E2E first)
 - Successful terminal package eligible for return: `No`
