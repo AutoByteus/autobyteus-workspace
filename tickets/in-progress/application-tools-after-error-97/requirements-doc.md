@@ -104,7 +104,7 @@ None.
 | AC-011 | 004, 003 | UC-010 | A native agent's turn stops on an internal error, then the person writes again; for a team member and a single agent | `FAILED` with its text and one `RUN_FAILED`; the next message reaches the model and is answered; `ATTACHED`, last error empty | — | Unit through the real native agent |
 | AC-007 | 005 | UC-007 | A call for a `TERMINATED`, `ORPHANED` or `TERMINATING` binding, or a member that is not live | Refused | — | Unit |
 | AC-008 | 001, 006 | UC-008 | A binding stored `FAILED`, its run live | The first tool call works | — | Unit |
-| AC-009 | — | — | Delivery | Overlap with autobyteus-98 and autobyteus-87 checked before the merge; merged into `origin/personal`; **right after the merge, before the release, `/project_task_manager` is told the merge commit** (autobyteus-98 waits for it; asked 2026-12-26), and at once if the merge will be delayed for long; an AutoByteus beta released by RELEASE.md; worktree and branch cleaned up; follow-ups recorded and sent | — | Delivery evidence |
+| AC-009 | — | — | Delivery | Overlap with autobyteus-98 and autobyteus-87 checked before the merge; merged into `origin/personal`; **right after the merge, `/project_task_manager` is told the merge commit** (autobyteus-98 waits for it; asked 2026-12-26), and at once if the merge will be delayed for long; no tag and no beta by this ticket: the Mac cuts the next beta, which includes the fix (Project Task Manager, 2026-12-26, in place of the Task's "AutoByteus beta released"); worktree and branch cleaned up; follow-ups recorded and sent | — | Delivery evidence |
 
 ## UI, Interaction, And Experience Requirements
 

@@ -35,8 +35,8 @@ Answers ARCH-REV-003. SR-003 is implemented; SR-004 and SR-005 are not.
 - The repository is public: no private application's name, nothing copied from the Task's attached evidence; invented data only.
 - Never touch the user's running AutoByteus. Provider keys only through the test vault.
 - autobyteus-98 plans changes in the same reporters; this ticket should land first. Check 98 and 87 again before the merge.
-- autobyteus-98 waits for this merge: the Delivery Engineer tells `/project_task_manager` the merge commit right after the merge, before the release (AC-009).
-- Done when: proved for a team and a single agent on a real node, merged, AutoByteus beta released, cleaned up, follow-ups recorded.
+- autobyteus-98 waits for this merge: the Delivery Engineer tells `/project_task_manager` the merge commit right after the merge (AC-009).
+- Done when: proved for a team and a single agent on a real node, merged (no tag or beta by this ticket; the Mac cuts the next beta with the fix), cleaned up, follow-ups recorded.
 
 ## Route
 
