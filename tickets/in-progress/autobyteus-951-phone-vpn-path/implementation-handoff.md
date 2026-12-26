@@ -1,13 +1,13 @@
 # Implementation Handoff — autobyteus-951: connecting a phone over AutoByteus VPN
 
-Status: **ready for code review**. 2026-12-26.
+Status: **back to code review after `CRR-001`** (IR-002). 2026-12-26.
 
 Short names used below:
 
 | Name | Path | Branch | Change since | Head |
 | --- | --- | --- | --- | --- |
 | `W` (AutoByteus) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-951-phone-vpn-path` | `codex/autobyteus-951-phone-vpn-path`, target `personal` | `5d49ccd301` | product code `e88aea7451`..`1623e3391a`; documents after it |
-| `E` (extension) | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-951-phone-vpn-path` (`AutoByteus/autobyteus-extensions`) | `codex/autobyteus-951-phone-vpn-path`, target `main` | `3fead52` | `59f9159` |
+| `E` (extension) | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-951-phone-vpn-path` (`AutoByteus/autobyteus-extensions`) | `codex/autobyteus-951-phone-vpn-path`, target `main` | `3fead52` | `a2e9622` |
 | `P` (VPN program) | `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-951-phone-vpn-path` (`AutoByteus/autobyteus-tailscale`) | `codex/autobyteus-951-phone-vpn-path` | `316b242` | `00d00b5` |
 | `T` (ticket folder) | `W/tickets/in-progress/autobyteus-951-phone-vpn-path` | | | |
 
@@ -21,7 +21,7 @@ Short names used below:
 - Supplemental task artifacts: the binding UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md` (pictures in `visual-references/` beside it); `T/evidence/SD-02-phone-codes.txt` and `T/probes/phone-codes/`; `T/evidence/SD-01-wireguard-inside-the-app.txt`; `T/follow-ups.md`
 - Design review report: `T/design-review-report.md`
 - Architecture review revision record: `T/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: N/A
+- Triggering rework report, revision record, or evidence: `T/code-review-report.md`, `T/code-review-revision-record.md` (CRR-001), `T/evidence/CRR-001-probes.txt`
 
 ## Current Implementation Summary
 
@@ -34,15 +34,15 @@ The WireGuard code moved from Phone Setup to the VPN extension's page. All of th
 - **Phone apps (Android, iPhone):** recognise a WireGuard code (yes or no only), look for the computer from the scan and from "Can't reach", advise by the kind of address; the iPhone share sheet keeps and shows nothing of such a code.
 - **Documents:** `W/docs/private_vpn.md` ("Add a phone", "When a device does not connect"), `W/GLOSSARY.md` (*Added phone*), module docs, app READMEs, extension and program READMEs.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: the two findings of CRR-001, extension only)
 - Implementation revision record: `T/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-007`
 - Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-951-01, CR-951-02
 
 ## Routing Classification (Mandatory)
 
@@ -87,14 +87,14 @@ Choices made during implementation; please check them.
 2. **iPhone keeps `offersTailscale`** (only for "Tailscale is off"): the iPhone app can only open Tailscale. Android offers the app that fits the address.
 3. **The extension's `page` answer has one field more than K4 names:** `node` (this computer's VPN name, from the role's `status`), for the sentence "{phone} is connected to {node}". It is between the page and its own server part, not the contract with core.
 4. Amber port warning whenever `!portProven`. On a Mac, "How to open it" includes the line "This Mac may then ask…".
-5. Changing the port in the panel makes a new code at once; the panel closes if the port is in use or on another network. A renew panel closes if its device disappears.
+5. Changing the port in the panel makes a new code at once; the panel closes if the saved port is in use. On another network the panel offers no port change: what is saved there would become the computer's home (`P` `internal/vpn/server/address.go`, `setPublic`), and no phone is added from there. While the domain provider refuses the password the program takes no change, so the form opens and the save shows that refusal under it, with the code kept. A renew panel closes if its device disappears.
 6. A port that another program holds stays reported as "not running" until the VPN is turned off and on or the port is changed, as with 0.1.0 (IMP-09 step 14).
 
 ## Known Risks
 
 - **Release placeholders (for Delivery):** `E` `server/index.mjs` pins the program's five checksums as `'not-released-yet'`, which refuses to install. The pin test was strict (each a SHA-256) and now also allows the placeholder: `tests/private-network-autobyteus.test.mjs`, "the package's own pins are five, of v0.2.0". **Put the real checksums in after `vpn-v0.2.0` and restore the strict assertion.** The catalog entry still says 1.0.0.
-- **File sizes near the limit:** `E` `server/index.mjs` 498 non-empty lines (was 481), `ui/page.js` 459; `W` `MainActivity.kt` 494 (was 449). The next change to any of these needs a split.
-- **Base moved:** `origin/personal` is at `0f25ddf902` (autobyteus-925). `git merge-tree` is clean; only `GLOSSARY.md` is changed on both sides. Not merged. Its contract versions are still 1–7; read them again right before the merge (design, Change Sequence 2).
+- **File sizes near the limit:** `E` `server/index.mjs` 498 non-empty lines (was 481), `ui/page.js` 461; `W` `MainActivity.kt` 494 (was 449). The next change to any of these needs a split.
+- **Base moved:** `origin/personal` was at `6a9444ac13` when fetched for IR-002. `git merge-tree` is clean; only `GLOSSARY.md` is changed on both sides. Not merged. Its contract versions are still 1–7; read them again right before the merge (design, Change Sequence 2).
 - The joined run used a build of the program whose two address services point at a closed local port. No router, NAT, cloud firewall or domain name was part of any check.
 
 ## Task Design Health Assessment Implementation Check
@@ -137,7 +137,7 @@ The design spec has no section under this name; the reviewed assessment is the v
 
 ## Test Impact Plan
 
-Written before the AutoByteus code changed, from `TEST-CATALOG.md`; three rows added as the change grew (marked "added").
+Written before the AutoByteus code changed, from `TEST-CATALOG.md`; rows added as the change grew are marked "added".
 
 | Group | Reason | Cross-cutting kind (or `—`) |
 | --- | --- | --- |
@@ -198,8 +198,10 @@ Coverage decisions:
 | New: `WireGuardCode`, `ConnectionWay`, `VpnGuide` tests, both apps | app groups | Add | AC-003, AC-005 | new owners |
 | `P` `internal/vpnprogram/*_test.go`, `internal/vpn/codes/codes_test.go` | outside the catalog | Needs Update / Add | AC-006–008 | the program's own repository |
 | `E` `tests/private-network-autobyteus.test.mjs` | outside the catalog | Needs Update / Add | AC-001, AC-008 | the extension's own repository |
+| `E` same file: "Change the port" from a phone's panel under each problem (added, CRR-001) | outside the catalog | Add | AC-006 | CR-951-01: no case had a problem set; the panel's button also gets its own id, so the existing port case changes |
+| `E` same file: the phone removed while its new code stands in its row (added, CRR-001) | outside the catalog | Needs Update | AC-008 | CR-951-02: the steps asserted nothing |
 
-- Selected to run: IMP-01 to IMP-10
+- Selected to run: IMP-01 to IMP-11
 
 ## Checks Run
 
@@ -208,7 +210,8 @@ Evidence files are in `T/evidence/`. These are implementation checks, not API/E2
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-01 | `go test ./... -count=1`; gofmt, vet (3 OSes), 5 cross builds; CI | `P` `00d00b5` | macOS arm64, Go 1.27.4; CI ubuntu, macos, windows | the program | AC-006–008 | Pass | `IMP-01-program.txt` | `go test ./... -count=1  -> exit 0`; CI run 51854081229 success |
-| IMP-02 | `npm test`; `node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.0`; page rendered with made-up data | `E` `59f9159` | macOS, Node 22.23.1 | extension server part and page | AC-001, AC-002, AC-008 | Pass | `IMP-02-extension.txt` | `# tests 251   # pass 250   # fail 0   # skipped 1` |
+| IMP-02 | `npm test`; `node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.0`; page rendered with made-up data | `E` `a2e9622` (rerun after CRR-001; first run on `59f9159`) | macOS, Node 22.23.1 | extension server part and page | AC-001, AC-002, AC-008 | Pass | `IMP-11-extension-port-form.txt` (rerun), `IMP-02-extension.txt` | `# tests 253   # pass 252   # fail 0   # skipped 1` |
+| IMP-11 | Page tests red before the fix; removed-phone case against a copy without its rule; the fixed panel rendered with made-up data | `E` `a2e9622` | macOS, Node 22.23.1, browser | extension page: a phone's panel | AC-006, AC-008 | Pass | `IMP-11-extension-port-form.txt`, `IMP-11-port-form-in-panel.png` | `# tests 30   # pass 28   # fail 2` before; the form inside "New code for Pixel 9" in the picture |
 | IMP-03 | `vitest run` on the extensions and private-network unit and e2e tests (full command in the file); server typecheck | `W` `43070e0317` | macOS, `env -i` | server: extensions, private-network | AC-001, AC-002, AC-004, AC-007, AC-008 | Pass | `IMP-03-server.txt` | `Tests  230 passed \| 2 skipped (232)`; `production errors: 0` |
 | IMP-04 | `pnpm -C autobyteus-web test:nuxt` on the changed folders; typecheck; web guards | `W` `43070e0317` (typecheck, guards and the 191-file run before `861c7e6440`, no web source change after) | macOS, `env -i` | web app | AC-001, AC-002, AC-008, AC-010 | Pass | `IMP-04-web.txt` | `Tests  229 passed (229)`; `1574 passed \| 8 skipped`; typecheck `PASS` |
 | IMP-05 | `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --rerun-tasks`; `connectedDebugAndroidTest` | `W` `43070e0317` (instrumented: sources of `a3178704d1`) | macOS; emulator API 35 `-read-only` | Android app | AC-003, AC-005 | Pass | `IMP-05-android-tests.txt` | `172 tests, 0 failures`; `25 tests, 0 failures, 7 skipped` |
@@ -219,7 +222,8 @@ Evidence files are in `T/evidence/`. These are implementation checks, not API/E2
 | IMP-10 | `pnpm check:test-catalog`; `pnpm check:module-cycles --ticket`; `bash scripts/check_secrets.sh origin/personal..HEAD` | `W` `25c8c9255b` | macOS, `env -i` | repository rules | — | Pass | `IMP-10-repository-checks.txt` | `3778 test files in 67 groups … OK`; `new reciprocal folder pairs: 0`; `PASS (no secrets found)` |
 
 - Base merged this round: `No`
-- The secret gate also passed on `476049d3e9` (21 commits in `origin/personal..HEAD`), the commit that added this note. `E`: `gitleaks git --log-opts="origin/main..HEAD" --redact .` on `59f9159`, no leaks.
+- Reuse after CRR-001: only the extension's page and its test changed. IMP-01 and IMP-03 to IMP-08 stand. IMP-09 stands: it changed the port only from outside a phone's panel (step 10 leaves the row's "New code" to press), and what the page says to its server part is unchanged.
+- The secret gate passed on `476049d3e9` (IR-001); the handoff message of IR-002 gives its result on the head of this round. `E`: `gitleaks git --log-opts="origin/main..HEAD" --redact .` on `a2e9622`, no leaks.
 - The `W` and `E` branches are not pushed. The `P` branch is pushed, for its CI on three operating systems.
 - Not run, and why:
   - A camera scanning a code (emulator and simulator have no real camera picture of one).
@@ -238,7 +242,7 @@ Evidence files are in `T/evidence/`. These are implementation checks, not API/E2
 - Approved references: the ui-ux-spec and its pictures; the design's sentences D-7, D-9, D-10.
 - Existing design system and adjacent surfaces: the settings pages' shared components and the other Phone Setup tabs; the apps' existing shell styles and screens.
 - Surfaces used: extension page with made-up answers in a browser; web dev server against a built test node in headless Chrome; Android emulator; iOS simulator.
-- States inspected: see IMP-06, IMP-08, IMP-09; 390 px wide in English and Chinese for the web.
+- States inspected: see IMP-06, IMP-08, IMP-09, IMP-11; 390 px wide in English and Chinese for the web. The refusal sentence under the panel's port form (`domainRefused`) was not rendered.
 - Found and corrected: the screen change right after "Looking" began ended that look (now a `showing` flag in `VpnGuide`, both apps); on the iPhone, closing the scanner over a running look left a spinner (the look starts again).
 - Remaining unverified: the iPhone's "VPN is off" address screen was not rendered; the `VPN not running` tab needs a reload to come back after a change made in another window (the tab list is built as before). Seen and not from this change: the iPhone node row's "more" button draws "≡" (FU-003).
 
