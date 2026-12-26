@@ -5,4 +5,5 @@ export function buildComputerProbePackage(options: {
   name?: string;
   runtimeKind?: string;
   model?: string;
+  extensionIds?: string[];
 }): { packageRoot: string; applicationRoot: string };

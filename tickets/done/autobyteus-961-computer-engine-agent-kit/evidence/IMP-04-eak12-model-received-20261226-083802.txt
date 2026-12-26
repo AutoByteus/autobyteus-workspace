@@ -1,0 +1,13 @@
+# check: IMP-04 (case EAK-12)
+# what: each tool result as the native model received it, from the run's told.json
+# commit: content of d3ad6cc557
+# date: 2026-12-26T08:40
+
+==== same value as structuredContent
+{"id":"cmp_1","temporary":true}
+
+==== image
+{"content":[{"type":"image","mimeType":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}],"structuredContent":{"shot":1}}
+
+==== text that says something else
+{"content":[{"type":"text","text":"Two computers."}],"structuredContent":{"count":2}}

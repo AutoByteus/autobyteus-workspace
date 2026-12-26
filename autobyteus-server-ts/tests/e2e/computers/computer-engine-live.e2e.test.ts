@@ -6,10 +6,11 @@
  * that answers as a host without Docker would: computers never call the host's Docker (REQ-006, AC-005).
  *
  * Cases:
- * - CEL-01 (AC-006, AC-005 Off, AC-008 platform; C-3), no virtual machine: create_computer is refused, with the code and
- *   text an agent relays, when the list cannot be read, when the verified list does not offer the engine, when it is
- *   offered for another platform only, when it needs a newer AutoByteus, when it is not installed, when its install
- *   failed, and when it is installed and turned off; the recording `docker` is never called.
+ * - CEL-01 (AC-006, AC-005 Off, AC-008 platform; C-3), no virtual machine: the user's New computer
+ *   (`POST /rest/computers`) is refused, with the code and text of C-3, when the list cannot be read, when the verified
+ *   list does not offer the engine, when it is offered for another platform only, when it needs a newer AutoByteus, when
+ *   it is not installed, when its install failed, and when it is installed and turned off; an agent that ticked it has no
+ *   computer tool then (autobyteus-961); the recording `docker` is never called.
  * The cases below need the package (COMPUTER_ENGINE_LIVE_E2E_PACKAGE) and run on one node in this order, each starting
  * from the state the one before left: CEL-09 → 02 → 03 → 04 → 05 → 06 → 07 → 12 → 13 → 08 → 11 → 10 → QR-001.
  * - CEL-09 (UC-001, DS-001): the node quits during Install's "Creating the virtual machine" (SIGTERM), then crashes
@@ -142,9 +143,9 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
     const steps: Json[] = [];
     const refusal = async (step: string, expected: { code: string; message: string | RegExp }, refresh = true) => {
       if (refresh) await extensionList(node.url, true);
-      const created = await node.callTool("create_computer", {});
-      steps.push({ step, ok: created.ok, code: created.code, message: created.message });
-      expect(created.ok, `${step}: ${created.text}`).toBe(false);
+      const created = await node.newComputerRefusal();
+      steps.push({ step, ...created });
+      expect(created.status, `${step}: ${JSON.stringify(created)}`).toBe(409);
       expect(created.code, step).toBe(expected.code);
       if (typeof expected.message === "string") expect(created.message, step).toBe(expected.message);
       else expect(created.message, step).toMatch(expected.message);
@@ -183,8 +184,13 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
     expect(off.errors ?? []).toEqual([]);
     await refusal("installed and turned off", { code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.off }, false);
 
+    // The evaluator ticked the engine; with no engine that is installed and on, it was given no computer tool.
+    const agent = await node.callTool("create_computer", {});
+
     const hostDockerCalls = node.hostDockerCalls();
-    evidence("CEL-01", { platform, steps, hostDockerCalls, records: node.records().length });
+    evidence("CEL-01", { platform, steps, agent: { ok: agent.ok, code: agent.code, message: agent.message }, hostDockerCalls,
+      records: node.records().length });
+    expect(agent.ok, agent.text).toBe(false);
     expect(hostDockerCalls).toEqual([]);
     expect(node.records()).toEqual([]);
   }, 600_000);
@@ -539,14 +545,17 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     await recordsGone("Off removes the record", 120_000);
     await machineStopped();
     over();
-    const refused = await node.callTool("create_computer", {});
+    const refused = await node.newComputerRefusal();
+    const agent = await node.callTool("create_computer", {});
     const on = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, true);
     expect(on.errors ?? []).toEqual([]);
     await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000);
     const next = await create();
     first = next;
-    evidence("CEL-06", { records: node.recordStates(), refused: { code: refused.code, message: refused.message }, nextReadyMs: next.readyMs, hostDockerCalls: node.hostDockerCalls() });
-    expect(refused).toMatchObject({ ok: false, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.off });
+    evidence("CEL-06", { records: node.recordStates(), refused, agent: { ok: agent.ok, message: agent.message }, nextReadyMs: next.readyMs,
+      hostDockerCalls: node.hostDockerCalls() });
+    expect(refused).toEqual({ status: 409, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.off });
+    expect(agent.ok, "Off takes the tool from the running agent").toBe(false);
     expect(node.hostDockerCalls()).toEqual([]);
   }, VM_CASE);
 
@@ -647,12 +656,14 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     await recordsGone("Remove removes the record", 120_000);
     await machineStopped();
     over();
-    const refused = await node.callTool("create_computer", {});
+    const refused = await node.newComputerRefusal();
+    const agent = await node.callTool("create_computer", {});
     const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir), machineProcesses: machineProcesses() };
-    evidence("CEL-08", { left, refused: { code: refused.code, message: refused.message },
+    evidence("CEL-08", { left, refused, agent: { ok: agent.ok, message: agent.message },
       nodeHomeLima: nodeHomeLima().map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
     expect(left).toEqual({ extension: false, machine: false, machineProcesses: [] });
-    expect(refused).toMatchObject({ ok: false, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
+    expect(refused).toEqual({ status: 409, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
+    expect(agent.ok, "Remove takes the tool from the running agent").toBe(false);
     expect(node.hostDockerCalls()).toEqual([]);
   }, VM_CASE);
 
@@ -727,11 +738,11 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir) };
       const machinesAfter = virtualMachineCount();
       over();
-      const refusedAfter = await node.callTool("create_computer", {});
+      const refusedAfter = await node.newComputerRefusal();
       evidence("CEL-10", { atRemove, removeMs, answer: { errors: answer.errors ?? [], state: answer.data?.removeExtension?.state ?? null },
         createResult: { ok: refused.ok, code: refused.code, message: refused.message }, recordsAfterRefusal, processesAfterRemove: watched,
         item: item?.state, left, virtualMachines: { before: machinesBefore, after: machinesAfter },
-        refusedAfter: { code: refusedAfter.code, message: refusedAfter.message },
+        refusedAfter,
         nodeHomeLima: nodeHomeLima().map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
       expect(atRemove.processes.some(isLimactlStart)).toBe(true);
       expect(answer.errors ?? [], "Remove is not refused with EXTENSION_STOP_FAILED").toEqual([]);
@@ -742,7 +753,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       expect(machinesAfter, "no virtual machine of this node is left").toBe(machinesBefore);
       expect(item?.state).toBe("notInstalled");
       expect(left).toEqual({ extension: false, machine: false });
-      expect(refusedAfter).toMatchObject({ ok: false, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
+      expect(refusedAfter).toEqual({ status: 409, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
       expect(node.hostDockerCalls()).toEqual([]);
     } finally {
       // Whatever happened, the test's engine ends removed through the product (DEC-012).

@@ -107,7 +107,7 @@ const gatedMaterializer = (profile: WorkspaceSkillMaterializationProfile) => {
 };
 
 const holderFor = (materializer: WorkspaceSkillMaterializer, planRequests: WorkspaceSkillRequestPlanner = planExposedWorkspaceSkillRequests, runId = "run-a") =>
-  new RunWorkspaceSkills({ runId, materializer, skillService, planRequests, logger: { warn: () => undefined } });
+  new RunWorkspaceSkills({ runId, runKind: "general", materializer, skillService, planRequests, logger: { warn: () => undefined } });
 
 const prepare = (holder: RunWorkspaceSkills, ...skillNames: string[]) => holder.acquire({
   workingDirectory: workspace,

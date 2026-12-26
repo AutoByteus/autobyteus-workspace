@@ -1,0 +1,11 @@
+# check: IMP-06
+# command: env -i PATH HOME=<empty> TMPDIR caffeinate -i pnpm exec vitest run tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts --maxWorkers=2
+# commit: d3ad6cc557
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T08:42:13+0100
+
+==== excerpt of logs/e2e-agent-tools-mcp-json-text-lists-084104.log
+ ✓ tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts (2 tests) 371ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  12.20s (transform 8.67s, setup 200ms, import 11.14s, tests 371ms, environment 0ms)

@@ -1,0 +1,17 @@
+# check: IMP-25
+# command: env -i … vitest run tests/e2e/extensions/extension-signed-catalog.e2e.test.ts; tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts
+# commit: a59c485884
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T10:51:07+0100
+
+==== excerpt of /private/tmp/ie961/logs/signed-catalog-e2e-104541.log
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 6130ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  7.01s (transform 336ms, setup 312ms, import 119ms, tests 6.13s, environment 0ms)
+
+==== excerpt of /private/tmp/ie961/logs/required-extensions-e2e-104541.log
+ ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 12291ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  13.06s (transform 230ms, setup 207ms, import 113ms, tests 12.29s, environment 0ms)

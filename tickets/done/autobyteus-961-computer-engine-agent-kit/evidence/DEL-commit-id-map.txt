@@ -1,0 +1,17 @@
+autobyteus-961: commit IDs rewritten by delivery on 2026-12-26, before the first push.
+Why: these commits carried the computer's own address as author and committer; the repositories are public.
+What changed: author and committer only (now software-engineering-team@localhost). Trees, dates and messages are equal.
+Earlier reports cite the old IDs.
+
+autobyteus-workspace-superrepo, codex/autobyteus-961-computer-engine-agent-kit
+802752580b -> b211ab83b0
+62c0b547bb -> 43d9e6d18e
+622a33b49e -> 182d07e93a
+0bb5d8df21 -> f1fe6c9025
+2a64a6151c -> 232decb5fb
+3b1ad430c5 -> 61e7c6e1f5   (API/E2E's tested server commit; its source commit a59c485884 is unchanged)
+
+autobyteus-extensions, same branch name
+1d26e8f -> f8a21d4        (API/E2E's tested extensions tree)
+
+autobyteus-agents: nothing rewritten.

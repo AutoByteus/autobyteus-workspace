@@ -1,0 +1,16 @@
+{
+  "firstTurn": true,
+  "afterUnpair": {
+    "completed": true,
+    "errors": [
+      "LLM_PROVIDER_ERROR: Error in OPENAI Responses API streaming: 403 The relay node (srv_15u-nEJGDRD3wog1Ew-DAOvBSD2bsRXP) is not a paired peer of this node."
+    ],
+    "refusedAsNotPaired": false
+  },
+  "c5LinesAfterUnpair": 0,
+  "destroy": {
+    "removed": true,
+    "foldersKept": true
+  },
+  "containersLeft": 0
+}

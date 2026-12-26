@@ -1,0 +1,75 @@
+{
+  "userComputerKind": "plain",
+  "aList": [],
+  "aBackend": [],
+  "bList": [
+    {
+      "computerId": "cmp_d8139709bb",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_b83030b87bfd403eb13fa3a1d5efd899",
+      "bindingId": "4aa6590e-10c5-4218-b36a-23cf6daa9908"
+    }
+  ],
+  "aStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "bStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "aRemove": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_3a7b7f35e9."
+    }
+  },
+  "bRemoveUser": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_3a7b7f35e9."
+    }
+  },
+  "aRemoveB": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_d8139709bb."
+    }
+  },
+  "studioList": {
+    "computers": [
+      {
+        "computerId": "cmp_3a7b7f35e9",
+        "state": "ready"
+      }
+    ]
+  },
+  "userDestroyed": true,
+  "aEventsForUser": [],
+  "bEvents": [
+    {
+      "eventId": "80b51b73-8b71-42dd-ad13-8f12be6cb879",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324669653936312532466c697665253246746d702532466366612d706b672d622d573547556a532532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "4aa6590e-10c5-4218-b36a-23cf6daa9908",
+      "producer": {
+        "agentRunId": "computer_agent_b83030b87bfd403eb13fa3a1d5efd899",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_d8139709bb",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-26T08:48:02.408Z",
+      "deliveredAt": "2026-12-26T08:48:02.417Z"
+    }
+  ]
+}

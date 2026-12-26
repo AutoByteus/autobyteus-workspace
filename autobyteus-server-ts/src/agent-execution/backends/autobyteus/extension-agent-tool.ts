@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { AgentContext } from "autobyteus-ts/agent/context/agent-context.js";
 import { BaseTool } from "autobyteus-ts/tools/base-tool.js";
 import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
@@ -9,6 +10,7 @@ import type { DeclaredAgentToolSnapshot } from "../../../declared-agent-tools/de
 import {
   getProcessExtensionAgentKits, getProcessExtensionToolGateway,
 } from "../../../extensions/agent-kits/extension-agent-kits-process-binding.js";
+import type { AgentKitRunKind } from "../../../extensions/domain/extension-agent-kit.js";
 import { ExtensionToolError } from "../../../extensions/agent-kits/extension-tool-gateway.js";
 import type { AutoByteusAgentToolResolution } from "./autobyteus-agent-tool-resolver.js";
 import { DeclaredAgentToolNativeSchemaProjector } from "./declared-agent-tool-native-schema.js";
@@ -20,12 +22,29 @@ const EXTENSION_TOOL_CATEGORY = "Extension";
 const failureTextOf = (result: DeclaredAgentToolResult, toolName: string): string =>
   result.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n") || `${toolName} failed.`;
 
+/** What the native model reads of a successful answer: its text, or the whole answer. */
+type ExtensionAgentToolOutput = DeclaredAgentToolResult | string;
+
+/**
+ * An answer whose one text block is its `structuredContent` written as JSON says the same thing twice: the model gets
+ * that text alone, once, as it gets a platform tool's JSON (autobyteus-961). Anything else goes on whole.
+ */
+const readOnce = (result: DeclaredAgentToolResult): ExtensionAgentToolOutput => {
+  const [block, ...more] = result.content;
+  if (block?.type !== "text" || more.length > 0 || result.structuredContent === undefined) return result;
+  try {
+    return isDeepStrictEqual(JSON.parse(block.text), result.structuredContent) ? block.text : result;
+  } catch {
+    return result;
+  }
+};
+
 /**
  * The native runtime's adapter of one extension tool for one run. It carries its own `definition` (the extension's
  * declaration, which no registry holds) and keeps `BaseTool`'s conversion of argument types: a model that writes a
  * number as text still calls with a number.
  */
-export class ExtensionAgentTool extends BaseTool<AgentContext, Record<string, unknown>, DeclaredAgentToolResult> {
+export class ExtensionAgentTool extends BaseTool<AgentContext, Record<string, unknown>, ExtensionAgentToolOutput> {
   constructor(
     private readonly extensionId: string,
     private readonly tool: DeclaredAgentToolSnapshot,
@@ -56,7 +75,7 @@ export class ExtensionAgentTool extends BaseTool<AgentContext, Record<string, un
     return this.argumentSchema;
   }
 
-  protected override async _execute(_context: AgentContext, args: Record<string, unknown> = {}): Promise<DeclaredAgentToolResult> {
+  protected override async _execute(_context: AgentContext, args: Record<string, unknown> = {}): Promise<ExtensionAgentToolOutput> {
     let result: DeclaredAgentToolResult;
     try {
       result = await getProcessExtensionToolGateway().invoke({
@@ -67,17 +86,19 @@ export class ExtensionAgentTool extends BaseTool<AgentContext, Record<string, un
       throw error;
     }
     if (result.isError) throw new Error(failureTextOf(result, this.getName()));
-    return result;
+    return readOnce(result);
   }
 }
 
-/** A run's own tools and, after them, those of its ticked extensions whose names none of them has. */
+/**
+ * A run's own tools and, after them, those its kind of run gets from its ticked extensions whose names none of them has.
+ */
 export const withExtensionAgentTools = (
-  own: AutoByteusAgentToolResolution, extensionIds: readonly string[], runId: string,
+  own: AutoByteusAgentToolResolution, extensionIds: readonly string[], runId: string, run: AgentKitRunKind,
 ): AutoByteusAgentToolResolution => {
   if (extensionIds.length === 0) return own;
   const projector = new DeclaredAgentToolNativeSchemaProjector();
-  const added = getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(own.actualToolNames));
+  const added = getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(own.actualToolNames), run);
   return {
     tools: [...own.tools, ...added.map(({ extensionId, tool }) =>
       new ExtensionAgentTool(extensionId, tool, runId, projector.project(tool.declaration.inputSchema)))],

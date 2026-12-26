@@ -1,0 +1,31 @@
+autobyteus-961 UPG-04, round 2: the merged build, engine updated 1.0.0 -> 2.0.0 (E 27a54b9) from Settings, on the released app's data.
+Update was confirmed while Research was "Starting..." on 1.0.0 (UPG-04-round2-update-confirm.png): the start stopped, the update
+completed, the card shows 2.0.0 On, "Gives agents: 5 tools and 1 skill" (UPG-04-round2-engine-200-on.png). Research was then Stopped;
+the agent below started it. Its screen after that: UPG-04-round2-after-update-signed-in.png ("Signed in as tester-961").
+The test login server recorded the reopened page as signed in (19:20:39 UTC). gpt-5.5, native runtime. 2026-12-26.
+
+USER (Ticked Tester): Call list_computers, then call run_in_computer with exactly these arguments: {"computerName":"Research","argv":["bash","-lc","cat /home/vncuser/note-961.txt /home/autobyteus/shared/team-docs/readme.txt"]}
+  read_file {"path": "/private/tmp/aq961/d1/server-data/extensions/computer-engine/package/skills/autobyteus-computers/SKILL.md", "start_line": 1, "end_line": 200}
+    -> 1: ---
+2: name: autobyteus-computers
+3: description: Work with computers - Linux desktops ...
+  list_computers {}
+    -> {"computers":[{"computerId":"cmp_3c51311582","name":"Research","kind":"plain","state":"stopped","temporary":false,"folders":["team-docs"]}]}
+  run_in_computer {"computerName": "Research", "argv": ["bash", "-lc", "cat /home/vncuser/note-961.txt /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"kept-961r2\nteam readme for 961\n","truncated":false}
+USER (Ticked Tester): Call run_in_computer on the computer Research with exactly this argv: ["node","-e","fetch('http://127.0.0.1:9222/json/new?http://192.168.5.2:29791/',{method:'PUT'}).then(r=>r.json()).then(t=>console.log('opened',t.url))"]
+  run_in_computer {"computerName": "Research", "argv": ["node", "-e", "fetch('http://127.0.0.1:9222/json/new?http://192.168.5.2:29791/',{method:'PUT'}).then(r=>r.json()).then(t=>console.log('opened',t.url))"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"opened http://192.168.5.2:29791/\n","truncated":false}
+
+Record of Research before (released app) and after:
+  computerId: same
+  owner: same
+  image: same
+  workspaceFolder: same
+  screenPort: same
+  node: same
+  applied: same
+  createdAt: same
+  lastUsedAt: '2026-12-26T19:16:11.576Z' -> '2026-12-26T19:20:39.996Z'
+  state: same
+shared-folders.json after: {"sharedRoot": {"writable": false}, "added": [{"name": "team-docs", "path": "/private/tmp/aq961/shared/team-docs", "writable": false}]}

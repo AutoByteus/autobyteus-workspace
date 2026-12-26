@@ -1,0 +1,47 @@
+autobyteus-961 LIVE-03 (AC-003, AC-004): every tool and refusal, new build, engine 2.0.0, Codex gpt-6.1-terra, agent with only the tick.
+The last run_in_computer call was sent by the model with argv as a JSON text string and was accepted (AC-004 over Agent Tools MCP, live).
+The run card shows a refusal's message only (the Codex converter's existing form, unchanged by this ticket); what Codex was handed keeps code and message, listed below from its session record.
+
+USER: Call create_computer with exactly these arguments: {"name":"Atelier","sharedFolders":[{"name":"team-docs"}]}
+  list_computers {}
+    -> {'computers': [{'computerId': 'cmp_a7ac7fcc73', 'name': 'Research', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}, {'computerId': 'cmp_40fe6b512c', 'name': 'Portal', 'kind': 'plain', 'state': 'stopped', 'temporary': False}, {'computerId': 'cmp_b1cdb18788', 'name': 'Study', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}, {'computerId': 'cmp_fc28b04e97', 'name': 'Gallery', 'kind': 'plain', 'state': 'stopped', 'temporary': False}]}
+  create_computer {"name": "Atelier", "sharedFolders": [{"name": "team-docs"}]}
+    -> {'computerId': 'cmp_24bd340cb1', 'name': 'Atelier', 'workspaceFolder': '/private/tmp/aq961/d1/server-data/computers/cmp_24bd340cb1/workspace', 'sharedFolders': [{'name': 'team-docs', 'pathInComputer': '/home/autobyteus/shared/team-docs', 'access': 'read'}]}
+
+USER: Call run_in_computer with exactly these arguments: {"computerName":"Atelier","argv":["bash","-lc","echo hello-Atelier && cat /home/autobyteus/shared/team-docs/readme.txt"]}. Then call list_computers.
+  run_in_computer {"computerName": "Atelier", "argv": ["bash", "-lc", "echo hello-Atelier && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {'exitCode': 0, 'timedOut': False, 'stdout': 'hello-Atelier\nshared-961\n', 'truncated': False}
+  list_computers {}
+    -> {'computers': [{'computerId': 'cmp_a7ac7fcc73', 'name': 'Research', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}, {'computerId': 'cmp_40fe6b512c', 'name': 'Portal', 'kind': 'plain', 'state': 'stopped', 'temporary': False}, {'computerId': 'cmp_b1cdb18788', 'name': 'Study', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}, {'computerId': 'cmp_fc28b04e97', 'name': 'Gallery', 'kind': 'plain', 'state': 'stopped', 'temporary': False}, {'computerId': 'cmp_24bd340cb1', 'name': 'Atelier', 'kind': 'plain', 'state': 'running', 'temporary': False, 'folders': ['team-docs']}]}
+
+USER: Call create_computer with exactly these arguments: {}. Then call run_in_computer with its computerId and argv ["bash","-lc","echo temp"]. Then call destroy_computer with its computerId. Then call stop_computer with {"computerName":"Atelier"}.
+  create_computer {}
+    -> {'computerId': 'cmp_55623fd21b', 'workspaceFolder': '/private/tmp/aq961/d1/server-data/computers/cmp_55623fd21b/workspace'}
+  run_in_computer {"computerId": "cmp_55623fd21b", "argv": ["bash", "-lc", "echo temp"]}
+    -> {'exitCode': 0, 'timedOut': False, 'stdout': 'temp\n', 'truncated': False}
+  destroy_computer {"computerId": "cmp_55623fd21b"}
+    -> {'removed': True, 'foldersKept': True}
+  stop_computer {"computerName": "Atelier"}
+    -> {'computerId': 'cmp_24bd340cb1', 'name': 'Atelier', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}
+
+USER: Make these calls one after another even though they may be refused: run_in_computer {"computerName":"Nope","argv":["true"]}; create_computer {"name":"Research"}; create_computer {"sharedFolders":[{"name":"invoices"}]}; destroy_computer {"computerId":"cmp_a7ac7fcc73"}
+  run_in_computer {"computerName": "Nope", "argv": ["true"]}
+    -> There is no computer Nope on this node (your list of computers shows the ones you may use; a temporary computer unused for 30 minutes is removed).
+  create_computer {"name": "Research"}
+    -> A computer named Research already exists: use that one, or choose another name.
+  create_computer {"sharedFolders": [{"name": "invoices"}]}
+    -> No shared folder is named 'invoices'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.
+  destroy_computer {"computerId": "cmp_a7ac7fcc73"}
+    -> Research is the user's computer: only the user deletes it.
+
+USER: For this one call, pass argv as a single JSON text string (not as a list): call run_in_computer with computerName "Atelier" and argv set to the string "[\"echo\",\"json-text\"]". Then call stop_computer with {"computerName":"Atelier"}.
+  run_in_computer {"computerName": "Atelier", "argv": "[\"echo\",\"json-text\"]"}
+    -> {'exitCode': 0, 'timedOut': False, 'stdout': 'json-text\n', 'truncated': False}
+  stop_computer {"computerName": "Atelier"}
+    -> {'computerId': 'cmp_24bd340cb1', 'name': 'Atelier', 'kind': 'plain', 'state': 'stopped', 'temporary': False, 'folders': ['team-docs']}
+
+== Refusals as Codex received them (content text = the same {"error":{"code","message"}}) ==
+  isError=True  COMPUTER_NOT_FOUND  There is no computer Nope on this node (your list of computers shows the ones you may use; a temporary computer unused for 30 minutes is removed).
+  isError=True  COMPUTER_NAME_TAKEN  A computer named Research already exists: use that one, or choose another name.
+  isError=True  COMPUTER_SHARED_FOLDER_NOT_LISTED  No shared folder is named 'invoices'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.
+  isError=True  COMPUTER_NOT_YOURS  Research is the user's computer: only the user deletes it.

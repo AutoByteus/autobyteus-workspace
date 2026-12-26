@@ -1,0 +1,44 @@
+{
+  "atUpdate": {
+    "processes": [
+      "86348 /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/bin/limactl start c --tty=false",
+      "86351 /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/vm/c8ce75/c/ha.pid --socket /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/vm/c8ce75/c/ha.sock --guestagent /private/tmp/i961/autobyteus-server-ts/tests/.tmp/cel-6JtVDf/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c"
+    ],
+    "records": [
+      "cmp_d5a52c4f22:starting"
+    ]
+  },
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_REMOVED_WHILE_STARTING",
+    "message": "The computer was removed while it started: its application was stopped or removed it."
+  },
+  "refusedMs": 201,
+  "recordsAfterRefusal": [],
+  "processesAfterUpdate": {
+    "seen": [],
+    "emptyAfterMs": 43,
+    "last": []
+  },
+  "virtualMachines": {
+    "before": 0,
+    "after": 0
+  },
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.3",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-26T08:13:18.002Z start: starting the virtual machine with 3 shared folder(s)",
+    "2026-12-26T08:13:19.101Z start failed: The Computer Engine was stopped while it started.",
+    "2026-12-26T08:13:19.148Z update: to 1.0.3 from https://127.0.0.1:51984/computer-engine-1.0.3-1342f709.tar.gz",
+    "2026-12-26T08:13:19.154Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-26T08:13:19.156Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-26T08:13:19.157Z update: computer-engine 1.0.3 installed"
+  ],
+  "nextReadyMs": 9445,
+  "hostDockerCalls": []
+}

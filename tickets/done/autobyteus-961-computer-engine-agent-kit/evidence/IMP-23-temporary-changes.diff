@@ -1,0 +1,13 @@
+--- /private/tmp/ie961/computer-desktop-live.orig.ts	2026-12-26 10:24:43
++++ /private/tmp/i961/autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts	2026-12-26 10:24:43
+@@ -411,8 +411,8 @@
+   it.runIf(VAULT && Boolean(NODE_IMAGE))("DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed", async () => {
+     const run = await evaluatorRun();
+     const models = (await gql("mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
+-      { p: "ANTHROPIC", r: "autobyteus" })).ensureProviderModelCatalog.llmModels as Json[];
+-    const model = (models.find((m) => /haiku/i.test(m.modelIdentifier)) ?? models[0]).modelIdentifier;
++      { p: "OPENAI", r: "autobyteus" })).ensureProviderModelCatalog.llmModels as Json[];
++    const model = (models.find((m) => /gpt-5\.5$/i.test(m.modelIdentifier)) ?? models[0]).modelIdentifier;
+     const pkg = path.join(fixtures, "long-worker");
+     fs.mkdirSync(path.join(pkg, "agents", "long-worker"), { recursive: true });
+     fs.writeFileSync(path.join(pkg, "agents", "long-worker", "agent.md"), "---\nname: Long Worker\ndescription: Works step by step.\ncategory: test\nrole: worker\n---\n\n"

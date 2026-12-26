@@ -1,9 +1,12 @@
 /**
- * The one way a run's call reaches an extension's tool (design DS-002). It refuses an application's run, takes the tool
- * from the kits as they are now (so a route from before an update cannot reach a tool that is gone), checks the
- * arguments against the declaration, names the agent, calls the server part, which must be installed, on and not busy,
- * and checks the answer. Every failure is a message for the model.
+ * The one way a run's call reaches an extension's tool (design DS-002). It takes the tool from the kits as they are now
+ * (so a route from before an update cannot reach a tool that is gone), refuses an application's run unless the extension
+ * serves applications, reads lists and objects written as JSON text, checks the arguments against the declaration, names
+ * the agent, calls the server part, which must be installed, on and not busy, and checks the answer. Every failure is a
+ * message for the model.
  */
+import { valueOrJsonText } from "autobyteus-ts/tools/tool-argument-json-text.js";
+import type { DeclaredAgentToolSnapshot } from "../../declared-agent-tools/declared-agent-tool.js";
 import {
   DeclaredAgentToolPayloadError,
   DeclaredAgentToolPayloadValidator,
@@ -35,11 +38,23 @@ const notAvailable = (extensionId: string, toolName: string, cause?: unknown) =>
   `The tool ${toolName} is not available now. Ask the user to open Settings → Extensions, install or turn on the extension `
   + `${extensionId} there, and then try again.`, { cause });
 
+/**
+ * A top-level argument declared as a list or an object that the model wrote as JSON text is the list or object it spells
+ * (autobyteus-88), for every extension; other text stays and is refused by the check.
+ */
+const readJsonTexts = (tool: DeclaredAgentToolSnapshot, args: Record<string, unknown>): Record<string, unknown> => {
+  const properties = tool.declaration.inputSchema.properties ?? {};
+  return Object.fromEntries(Object.entries(args).map(([name, value]) => {
+    const type = Object.hasOwn(properties, name) ? properties[name]!.type : null;
+    return [name, type === "array" || type === "object" ? valueOrJsonText(value, type) : value];
+  }));
+};
+
 export class ExtensionToolGateway {
   private readonly payloads = new DeclaredAgentToolPayloadValidator();
 
   constructor(private readonly deps: Readonly<{
-    kits: Pick<ExtensionAgentKitSource, "tool">;
+    kits: Pick<ExtensionAgentKitSource, "tool" | "servesApplications">;
     calls: Pick<ExtensionCalls, "callAgentTool">;
     isApplicationRun(runId: string): boolean;
     /** The name of a live run's agent; `null` only when its definition cannot be read. */
@@ -48,16 +63,17 @@ export class ExtensionToolGateway {
 
   async invoke(input: ExtensionToolInvocation): Promise<DeclaredAgentToolResult> {
     const { extensionId, toolName, runId } = input;
-    if (this.deps.isApplicationRun(runId)) {
-      throw new ExtensionToolError("call", "Extensions' tools are not available to an application's agents.");
-    }
     const tool = this.deps.kits.tool(extensionId, toolName);
     if (!tool) throw notAvailable(extensionId, toolName);
+    if (this.deps.isApplicationRun(runId) && !this.deps.kits.servesApplications(extensionId)) {
+      throw new ExtensionToolError("call", "Extensions' tools are not available to an application's agents.");
+    }
     try {
-      this.payloads.validateInput(tool, input.arguments);
+      const args = readJsonTexts(tool, input.arguments);
+      this.payloads.validateInput(tool, args);
       const run = Object.freeze({ id: runId, agentName: await this.deps.agentNameOf(runId) });
       return this.payloads.validateResult(
-        await this.deps.calls.callAgentTool(extensionId, toolName, { run, arguments: input.arguments }));
+        await this.deps.calls.callAgentTool(extensionId, toolName, { run, arguments: args }));
     } catch (error) {
       if (error instanceof DeclaredAgentToolPayloadError) {
         throw error.kind === "input"

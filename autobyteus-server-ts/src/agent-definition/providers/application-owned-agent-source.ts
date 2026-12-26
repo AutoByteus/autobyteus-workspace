@@ -80,6 +80,7 @@ export const readApplicationOwnedAgentDefinitionFromSource = async (
       toolNames: normalizedConfig.toolNames ?? [],
       skillNames: normalizedConfig.skillNames ?? [],
       skillScope: normalizedConfig.skillScope,
+      extensionIds: normalizedConfig.extensionIds ?? [],
       inputProcessorNames: normalizedConfig.inputProcessorNames ?? [],
       llmResponseProcessorNames: normalizedConfig.llmResponseProcessorNames ?? [],
       toolExecutionResultProcessorNames: normalizedConfig.toolExecutionResultProcessorNames ?? [],

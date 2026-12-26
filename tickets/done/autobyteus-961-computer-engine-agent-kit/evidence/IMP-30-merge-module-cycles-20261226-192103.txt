@@ -1,0 +1,47 @@
+# check: IMP-30
+# command: pnpm check:module-cycles --ticket; pnpm check:module-cycles (against origin/personal 3fb004b0a4)
+# commit: bef6cb0365 (merge of 3fb004b0a4 onto 474f4fbf20, which merged 611f31392b)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T19:21:07+0100
+
+==== excerpt of merge2-cycles-ticket-192103.log
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 4
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 439 members; prior groups [438]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-co
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyteu
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.t
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/backend/claude-session-bootstrapper.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyte
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/sr
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/domain/agent-run.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/do
+    new edge inside the group: autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyte
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [248]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/running -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts:4 -> autobyteus-server-ts/src/agent-execution/doma
+    new edge inside the group: skill-update-notices -> agent-execution/domain  T/V/D 0/1/0  autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts:3 -> autobyteus-server-ts/src/agent-execution/domain/agent
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [282]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/running -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts:4 -> autobyteus-server-ts/src/agent-execution/doma
+    new edge inside the group: skill-update-notices -> agent-execution/domain  T/V/D 0/1/0  autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts:3 -> autobyteus-server-ts/src/agent-execution/domain/agent
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+
+==== excerpt of merge2-cycles-integrated-192103.log
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 4
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 439 members; prior groups [438]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-co
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyteu
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.t
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/backend/claude-session-bootstrapper.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyte
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/sr
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/domain/agent-run.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/do
+    new edge inside the group: autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run-config.ts  T/V/D 0/1/0  autobyte
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [248]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/running -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts:4 -> autobyteus-server-ts/src/agent-execution/doma
+    new edge inside the group: skill-update-notices -> agent-execution/domain  T/V/D 0/1/0  autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts:3 -> autobyteus-server-ts/src/agent-execution/domain/agent
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [282]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/running -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/running/running-agents.ts:4 -> autobyteus-server-ts/src/agent-execution/doma
+    new edge inside the group: skill-update-notices -> agent-execution/domain  T/V/D 0/1/0  autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts:3 -> autobyteus-server-ts/src/agent-execution/domain/agent
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

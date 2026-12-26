@@ -1,0 +1,12 @@
+{
+  "fourAtOnce": [
+    "ready",
+    "ready",
+    "ready",
+    "ready"
+  ],
+  "aliveAtOnce": 4,
+  "fifth": "COMPUTER_LIMIT_REACHED",
+  "recordsAfterFifth": 4,
+  "recordsAfterDestroy": 0
+}
