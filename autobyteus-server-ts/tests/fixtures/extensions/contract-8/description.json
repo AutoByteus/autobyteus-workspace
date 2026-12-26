@@ -1,0 +1,36 @@
+{
+  "id": "contract-eight",
+  "name": "Contract Eight",
+  "description": "Every part of a contract 8 description.",
+  "version": "1.0.0",
+  "contractVersion": 8,
+  "offeredOn": "every-node",
+  "platforms": ["linux-x64"],
+  "needsThisComputer": true,
+  "agentTools": [
+    {
+      "name": "use_every_type",
+      "description": "Takes an argument of every type, with every keyword.",
+      "aLaterOptionalField": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["word", "count"],
+        "properties": {
+          "word": { "type": "string", "enum": ["left", "right"], "description": "One of two words." },
+          "code": { "type": "string", "pattern": "^[0-9]{3}$", "description": "Three digits." },
+          "count": { "type": "integer", "minimum": 1, "maximum": 3, "description": "1 to 3." },
+          "ratio": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1." },
+          "flag": { "type": "boolean", "description": "Yes or no." },
+          "list": { "type": "array", "description": "Words.", "items": { "type": "string", "description": "A word." } },
+          "group": {
+            "type": "object",
+            "description": "A group.",
+            "required": ["inner"],
+            "properties": { "inner": { "type": "integer", "description": "Any whole number." } }
+          }
+        }
+      }
+    },
+    { "name": "take_nothing", "description": "Takes no argument.", "inputSchema": { "type": "object" } }
+  ]
+}

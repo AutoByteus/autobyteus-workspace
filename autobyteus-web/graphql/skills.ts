@@ -18,6 +18,16 @@ export const GET_SKILLS = gql`
   }
 `
 
+/** The skills an agent gets from its ticked extensions; they are in no installed-skill list. */
+export const GET_AGENT_EXTENSION_SKILLS = gql`
+  query GetAgentExtensionSkills($agentDefinitionId: String!) {
+    agentExtensionSkills(agentDefinitionId: $agentDefinitionId) {
+      name
+      description
+    }
+  }
+`
+
 export const GET_SKILL = gql`
   query GetSkill($name: String!) {
     skill(name: $name) {

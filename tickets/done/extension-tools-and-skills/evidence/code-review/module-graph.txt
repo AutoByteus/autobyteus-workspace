@@ -1,0 +1,24 @@
+mod cyclic 79,2 -> 79,2
+mod two-way 62 -> 62 new: none
+mod joined cycles: none | left: none
+file cyclic 6,2,3,2,3,10,4,3,3,3,2,433,2,2,2,2,2,3,5,3,3,2 -> 6,2,3,2,3,10,4,3,3,3,2,434,2,2,2,2,2,3,5,3,3,2
+file two-way 53 -> 53 new: none
+file joined cycles: agent-execution/backends/autobyteus/extension-agent-tool.ts | left: none
+new module edges:
+ agent-execution -> declared-agent-tools
+ agent-execution -> extensions
+ agent-tools -> extensions
+ agent-tools -> declared-agent-tools
+ application-agent-tools -> declared-agent-tools
+ application-engine -> declared-agent-tools
+ application-platform -> declared-agent-tools
+ extensions -> declared-agent-tools
+ skill-update-notices -> extensions
+ skills -> extensions
+ standalone-application-host -> extensions
+ tool-list-updates -> extensions
+gone module edges:
+ agent-tools -> desktop-control
+ compositions -> desktop-control
+ desktop-control -> extensions
+extensions imports declared-agent-tools, distribution | declared-agent-tools imports no module

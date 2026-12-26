@@ -1,0 +1,17 @@
+{
+  "accepted": [
+    { "why": "only what is required", "arguments": { "word": "left", "count": 1 } },
+    { "why": "every argument", "arguments": { "word": "right", "count": 3, "code": "007", "ratio": 0.5, "flag": false, "list": ["a"], "group": { "inner": -4 } } }
+  ],
+  "refused": [
+    { "why": "a required argument is missing", "arguments": { "word": "left" } },
+    { "why": "a word outside the enum", "arguments": { "word": "up", "count": 1 } },
+    { "why": "a count above its maximum", "arguments": { "word": "left", "count": 4 } },
+    { "why": "a count below its minimum", "arguments": { "word": "left", "count": 0 } },
+    { "why": "a number sent as text", "arguments": { "word": "left", "count": "1" } },
+    { "why": "a count that is no whole number", "arguments": { "word": "left", "count": 1.5 } },
+    { "why": "a code that does not fit its pattern", "arguments": { "word": "left", "count": 1, "code": "7" } },
+    { "why": "a list of the wrong type", "arguments": { "word": "left", "count": 1, "list": [1] } },
+    { "why": "a group without its required part", "arguments": { "word": "left", "count": 1, "group": {} } }
+  ]
+}

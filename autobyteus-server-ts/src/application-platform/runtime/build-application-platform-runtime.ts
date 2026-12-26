@@ -48,7 +48,7 @@ import type { LlmProviderService } from "../../llm-management/llm-providers/serv
 import type { CodexAppServerClientManager } from "../../runtime-management/codex/client/codex-app-server-client-manager.js";
 import { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
 import { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
-import { ApplicationAgentToolPayloadValidator } from "../../application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { DeclaredAgentToolPayloadValidator } from "../../declared-agent-tools/declared-agent-tool-payload.js";
 import { ApplicationAgentToolWorkerInvoker } from "../../application-agent-tools/services/application-agent-tool-worker-invoker.js";
 import { ApplicationAgentToolGateway } from "../../application-agent-tools/services/application-agent-tool-gateway.js";
 import { beginApplicationAgentToolCapabilityAssembly } from "../../application-agent-tools/services/application-agent-tool-capability.js";
@@ -229,7 +229,7 @@ export const buildApplicationPlatformRuntime = (
         availability: services.availabilityService,
         catalog: applicationAgentToolCatalog,
         ownership: services.runOwnershipService,
-        payloadValidator: new ApplicationAgentToolPayloadValidator(),
+        payloadValidator: new DeclaredAgentToolPayloadValidator(),
         lifecycle: applicationAgentToolCallLifecycle,
         workerInvoker: new ApplicationAgentToolWorkerInvoker({
           controller: engineController,

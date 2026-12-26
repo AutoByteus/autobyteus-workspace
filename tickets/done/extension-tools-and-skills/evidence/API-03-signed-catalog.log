@@ -1,0 +1,11 @@
+# API-03: extension-signed-catalog.e2e.test.ts run alone (in the combined run its server start exceeded the 240 s limit)
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 99599ms
+     ✓ EXT-01a an unreachable and an unverifiable catalog offer nothing and refuse Install  1274ms
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  397ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  408ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  3127ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  735ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:50:29
+   Duration  237.12s (transform 487ms, setup 420ms, import 207ms, tests 99.60s, environment 0ms)

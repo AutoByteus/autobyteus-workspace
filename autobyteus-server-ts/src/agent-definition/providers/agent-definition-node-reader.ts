@@ -41,6 +41,7 @@ export const buildAgentDefinitionFromFiles = (input: {
     avatarUrl: config.avatarUrl ?? null,
     toolNames: config.toolNames ?? [],
     skillNames: config.skillNames ?? [],
+    extensionIds: config.extensionIds ?? [],
     skillScope: config.skillScope,
     inputProcessorNames: config.inputProcessorNames ?? [],
     llmResponseProcessorNames: config.llmResponseProcessorNames ?? [],

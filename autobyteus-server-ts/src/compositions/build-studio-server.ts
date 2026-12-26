@@ -42,7 +42,7 @@ import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
-import { composeDesktopControl } from "./desktop-control-composition.js";
+import { composeExtensionAgentKits } from "./extension-agent-kits-composition.js";
 import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { createStudioApplicationServices } from "./studio-application-services.js";
@@ -166,6 +166,7 @@ export const buildStudioServer = async (input: {
   let nodeAccess: NodeAccess | null = null;
   let releaseModelRouting: (() => void) | null = null;
   let releaseRunEvents: (() => void) | null = null;
+  let releaseAgentKits: (() => void) | null = null;
   let episodicCatalog: EpisodicCatalog | null = null;
   let extensions: ExtensionManager | null = null;
   let privateNetwork: PrivateNetwork | null = null;
@@ -194,7 +195,7 @@ export const buildStudioServer = async (input: {
       updateNotifications,
       studioApiHandle,
       agentRuntimeStatus,
-    });
+    }).finally(() => releaseAgentKits?.()); // after the runs have ended
   };
 
   const stopFileWatchesForProcessExit = (): void => stopStudioFileWatchesForProcessExit({ agentPackageDefinitionFeed, platformNotices });
@@ -244,7 +245,11 @@ export const buildStudioServer = async (input: {
     await closedDelegations.load();
     // A committed run delete tells the episodic catalogs, and leaves the closed record (ARCH-REV-004 note 1).
     const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); } };
+    // Before the notice sources, which subscribe to them; loaded where the extensions are composed, below.
+    const agentKits = composeExtensionAgentKits();
+    releaseAgentKits = agentKits.release;
     platformNotices = createPlatformNoticeSources({
+      extensionAgentKits: agentKits.kits,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
       configuredMcpTools: getMcpConfigService().toolChanges, integrationRunAccess: credentialProxyHost.runAccess,
@@ -322,9 +327,9 @@ export const buildStudioServer = async (input: {
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
       applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
-    const desktopControl = composeDesktopControl({ extensions: nodeExtensions, runLookup: applicationRunLookup,
-      agentDefinitions: hostDefinitionServices.agentDefinitionService });
-    releaseRemoteCollaboration = async () => { desktopControl.release(); computers.release(); await remoteCollaboration.release(); };
+    // Before any run can start (restart resume and the node's listen come later).
+    await agentKits.load({ extensions: nodeExtensions, runLookup: applicationRunLookup, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    releaseRemoteCollaboration = async () => { computers.release(); await remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),

@@ -7,10 +7,11 @@ node works fully with no extension installed. The first extension is Voice Input
 
 Extension or integration? An **integration** lets agents use an outside service: it is imported content (a skill plus
 authentication, never app code) from any repository, and its token stays in the vault. An **extension** adds a
-capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
-(installed, on/off, status), not machinery.
+capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. Both can give agents
+something: an extension brings [tools and skills](#tools-and-skills-for-agents) to the agents that have it ticked.
+They share words (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 7)
+## The extension contract (versions 1 to 8)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -40,14 +41,19 @@ where one of his computers is the server and the others join it: the status fiel
 `ctx.privateNetwork.host` and `deviceRemoved`, the role's phone actions, and the page bridge's `openPage` and
 `saveFile`. All additions are optional fields. An older AutoByteus shows "Needs a newer AutoByteus".
 
-**Version 7** (autobyteus-60) adds the [`desktop-control` role](#the-role-desktop-control). An AutoByteus at 6 would
-show such an extension as on while no agent had its tools, so it shows "Needs a newer AutoByteus". Two optional
-additions come with it: `stop` receives `{ removing }`, and a package may hold program files in `server/` beside
-`index.mjs`.
+**Version 7** (autobyteus-60) added the role `desktop-control`, for which AutoByteus itself held six desktop tools.
+Two optional additions came with it and stay: `stop` receives `{ removing }`, and a package may hold program files in
+`server/` beside `index.mjs`.
 
-The current app supports extension contracts 1 to 7, but recognizes `provides: "computer-engine"` only from
-version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6 and
-`provides: "desktop-control"` only from version 7. Below that version it reads the field as absent.
+**Version 8** lets an extension [bring tools and skills to agents](#tools-and-skills-for-agents): `agentTools` in
+`extension.json` with a handler for each in the server part, `skills/` in the package, and `needsThisComputer`. An
+older AutoByteus would show such an extension as on while no agent had anything of it, so it shows "Needs a newer
+AutoByteus". The role `desktop-control` is gone with it: its one extension, Desktop Control, declares its own tools
+from 2.0.0. An installed 1.0.0 stays on and gives agents nothing until it is updated.
+
+The current app supports extension contracts 1 to 8, but recognizes `provides: "computer-engine"` only from
+version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6, and `agentTools`,
+`skills/` and `needsThisComputer` only from version 8. Below that version it reads them as absent.
 
 ### 1. `extension.json` (package root)
 
@@ -84,15 +90,35 @@ version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`), or, from version 7, `"desktop-control"` (this computer's desktop, for agents' desktop tools). A node in a container lists an extension of any of these three roles `notAvailableHere` with the reason `container`: it cannot run a virtual machine, nothing can be mounted there and it has no desktop of the user. At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`). A node in a container lists an extension of either of the last two roles `notAvailableHere` with the reason `container`: it cannot run a virtual machine and nothing can be mounted there. At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
 | `ownerRun` | version 6, optional, only with `provides: "private-network"`: `true` for a [network the owner makes](#a-network-the-owner-makes-ownerrun) (AutoByteus VPN). Any other value reads as absent |
+| `needsThisComputer` | version 8, optional: `true` when the extension works on the computer itself (Desktop Control works on the desktop of the user signed in on it); a node in a container lists it `notAvailableHere` with the reason `container` |
+| `agentTools` | version 8, optional: the [tools it gives agents](#tools-and-skills-for-agents), each `{ name, description, inputSchema }` |
+
+**The form of a tool.** It is the extension contract's own; applications declare theirs in the same form today. A
+description that breaks a rule below is invalid as a whole, and a new type or keyword is a new contract version: a node
+that ignored a limit would let through calls the extension thinks are refused.
+
+- `name`: a letter, then letters, digits, `_`, `.` or `-`, at most 128 characters; no two tools of one extension share
+  a name. `description`: not empty.
+- `inputSchema`: the outermost one holds only `type` (`"object"`), `properties` and `required`; it takes **no
+  `description`**, which the tool's own `description` is for.
+- A property has a `type` and may have a `description`, and by type: `object` `properties` and `required`; `array`
+  `items` (required); `string` `enum` (different strings) or `pattern`, not both; `integer` and `number` `minimum` and
+  `maximum`; `boolean` nothing more. Nothing else is read: no `default`, no `additionalProperties`.
+- Fields of a tool beside these three are left for later versions and ignored.
+
+The fixed example and the refused forms are in `tests/fixtures/extensions/contract-8/`.
 
 ### 2. The package
 
 One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one ES module that imports only Node's
-built-ins), `ui/index.html`. From version 7 `server/` may hold more program files, which `index.mjs` starts.
+built-ins), `ui/index.html`. From version 7 `server/` may hold more program files, which `index.mjs` starts. From
+version 8 `skills/<name>/` holds a skill the extension gives agents: a `SKILL.md` and its files. The folder's name is
+the skill's name, the same as in its `SKILL.md`, so that a skill keeps its path over an update; a folder that breaks
+this or has no `SKILL.md` is left out and logged.
 The page may use inline scripts and styles, and load classic scripts (`<script src>`), stylesheets and images from
 `ui/`; fonts only as `data:` URLs. Not module scripts or font files loaded from files: from a sandboxed page these are
 CORS loads with `Origin: null`, which the node refuses.
@@ -122,6 +148,8 @@ export default {
   stop(ctx: Context, options: { removing: boolean }): Promise<void>,  // turned off, updated, removed (`removing`, from
                                                  // version 7), or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
+  agentTools?: { [name: string]: (ctx: Context,                                        // version 8: one for each tool
+    input: { run: { id: string; agentName: string | null }; arguments: object }) => Promise<ToolResult> },  // declared
   fromOwnNode?: { ask(...), open(...) },   // version 5, the shared-file-system role: below
 }
 type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
@@ -275,28 +303,37 @@ After `accepted`, binary frames carry TLS 1.3 with both certificates checked aga
 process of each node (`remote-collaboration/channel/carrier-process/`, started by `channel/stream-carrier/`) does the
 upgrade, the TLS and the piping, so the bytes never pass through either node's main thread.
 
-#### The role `desktop-control`
+#### Tools and skills for agents
 
-From version 7. The provider operates the desktop of the user signed in on this computer for agents' desktop tools
-(core's side: [desktop-control.md](./desktop-control.md)). Core calls two actions through
-`callAction(id, action, { json, bytes: null })`:
+From version 8. An agent gets an extension's tools and skills when its definition names the extension in
+`extensionIds` (the user ticks it on the agent, under Extensions; for a package or built-in agent the tick is a
+[personal setting](./personal_settings.md)) and the extension is installed and on. Nothing else gives them: not the
+agent's tool names, and no skill scope.
 
-- **`view`** `{ "run": { "id", "agentName" } }` → `{ "outcome": "done", "picture": { "path", "width", "height" } }`:
-  a PNG of the screen at an absolute path on this computer.
-- **`act`** `{ "run", "action" }` → `{ "outcome": "done" }`. `action` is one of the following, with `x`, `y`, `toX`
-  and `toY` in pixels of the picture `view` returned:
-  - `{ "type": "click", "x", "y", "button": "left" | "right" | "middle", "count": 1 | 2 | 3 }`
-  - `{ "type": "drag", "x", "y", "toX", "toY" }`
-  - `{ "type": "scroll", "x", "y", "direction": "up" | "down" | "left" | "right", "steps": 1..20 }`
-  - `{ "type": "type", "text": "1 to 10000 characters", "terminal": boolean }` (`terminal`: it pastes with Ctrl+Shift+V)
-  - `{ "type": "keys", "keys": "ctrl+l" }`
+**Tools.** `agentTools.<name>(ctx, { run, arguments })` answers one call. The node has checked the arguments against
+the declaration (types, required fields, choices, ranges); what the declaration cannot say, such as an unknown
+argument or a text's length, the handler checks. `run.agentName` is `null` only when the agent's definition cannot be
+read. The answer is `{ content, structuredContent?, isError? }`, with `content` a list of `text`, `image`, `audio`,
+`resource` or `resource_link` parts, and at most 1 MB together; a refusal is such an answer with `isError: true` and a
+message the agent can act on. A thrown error reaches the agent as its message. Each runtime reaches the tools as it
+reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md).
 
-Either action may instead answer `{ "outcome": "refused", "reason", "message" }`: core gives the agent both and
-interprets neither. A thrown error is a failure, reported with its message. `agentName` is `null` only when the agent's
-definition cannot be read. Core refuses an application's run itself and calls neither action for it.
+- The node refuses the call itself, without asking the extension, for an application's run (an application's agents
+  get no extension tools) and when the extension is not installed, is off or is being changed; the message tells the
+  agent to ask the user.
+- An agent's own tool keeps its name. Between two ticked extensions the one ticked earlier keeps it. The other tool is
+  left out and logged.
 
-What the role guarantees: only the desktop's own prompt grants control; the user can stop it at any time, and nothing
-reconnects until they allow it again; one agent run holds the desktop at a time.
+**Skills.** Each `skills/<name>/` of a ticked extension is added to the agent's skills, read-only, whatever its skill
+scope; a skill of the agent's own with that name wins. They are not installed skills: the Skills page does not list
+them, and no other agent can pick them.
+
+**Changes reach running agents without a restart.** Ticking, unticking, Install, On, Off, Update and Remove change
+what the next call and the next turn see, and the run is told in its [tool list](./tool_list_updates.md) and skill
+update notices. The tick stays when the extension is off or removed, and the tools come back with it.
+
+The node keeps what installed, on and readable extensions give in memory (`src/extensions/agent-kits/`); a call goes
+through one gateway (`extension-tool-gateway.ts`), which both tool routes use.
 
 ### 5. The page bridge
 
@@ -394,15 +431,6 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
-
-## Desktop Control (`desktop-control`)
-
-The `desktop-control` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 7 on
-`linux-x64` nodes that run directly in a GNOME Wayland session. It uses the desktop's own portal (RemoteDesktop,
-ScreenCast and Clipboard) through a Python program it starts with the system's `/usr/bin/python3`; it downloads nothing,
-and names missing system packages with one command line that it never runs. Its page holds Allow, Stop, Resume and
-Forget permission. The user's grant is GNOME's own, given in GNOME's window and remembered until Forget or Remove.
-[desktop-control.md](./desktop-control.md) has core's side.
 
 ## Developing an extension
 

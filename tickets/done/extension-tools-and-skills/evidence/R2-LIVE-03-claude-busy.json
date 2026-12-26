@@ -1,0 +1,198 @@
+{
+  "model": "claude-haiku-4-5-20251001",
+  "kit": {
+    "marker": "MK-2BA02019",
+    "signOff": "PELICAN-17FC69",
+    "colour": "blue",
+    "callLog": "<call log>"
+  },
+  "turns": [
+    {
+      "label": "BUSY-NEXT",
+      "content": "Please greet Busy2 with the kit's greeting tool. Then tell me the greeting code the tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "Done! I ran the sleep command, waited for it to complete, and greeted Busy with the new greeting tool. \n\n**Result:** Greeting code MK-2BA02019**Greeting code:** MK-2BA02019\n\n**Picture colour:** Blue",
+      "events": [
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "invocation_id": "toolu_01LgVAsiKiNPBWMauZf8cFfx",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23:turn:69113244-0b8d-4f0d-b7f0-5db1870cbabb",
+            "arguments": {
+              "text": "Busy2"
+            },
+            "occurred_at": "2026-12-26T00:22:28.930Z"
+          }
+        },
+        {
+          "type": "TOOL_APPROVED",
+          "payload": {
+            "invocation_id": "toolu_01LgVAsiKiNPBWMauZf8cFfx",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23:turn:69113244-0b8d-4f0d-b7f0-5db1870cbabb",
+            "arguments": {
+              "text": "Busy2"
+            },
+            "reason": "auto_execute_tools_enabled",
+            "occurred_at": "2026-12-26T00:22:28.937Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "invocation_id": "toolu_01LgVAsiKiNPBWMauZf8cFfx",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23:turn:69113244-0b8d-4f0d-b7f0-5db1870cbabb",
+            "arguments": {
+              "text": "Busy2"
+            },
+            "result": [
+              {
+                "type": "text",
+                "text": "Hello Busy2! The greeting code is MK-2BA02019."
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAe0lEQVR4nO3PUQkAIBTAwBfCOPZPYRhD+HEIgwW4zdrn64YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLXjsAjI6wQ/AJ/XlAAAAAElFTkSuQmCC"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[Image: source: /home/ryan-ai/.claude/projects/-tmp-extension-kit-live-claude-SGyJKc-workspace-kit-busy/fd48ee88-5fce-4ae1-bb6d-50351384cc9e/tool-results/mcp-autobyteus_agent_tools-blob-1798244548980-iby14q.png]"
+              }
+            ],
+            "occurred_at": "2026-12-26T00:22:29.207Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23:turn:69113244-0b8d-4f0d-b7f0-5db1870cbabb",
+            "turn_id": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23:turn:69113244-0b8d-4f0d-b7f0-5db1870cbabb"
+          }
+        }
+      ]
+    },
+    {
+      "label": "BUSY",
+      "commandStartedMsBeforeTick": 3150,
+      "commandReturnedMsAfterTick": 3986,
+      "commandResult": "\"This command is still running in the background (task b03wzt2pb, started 00:21:52 UTC, 7s ago). Its output: /tmp/claude-1000/-tmp-extension-kit-live-claude-SGyJKc-workspace-kit-busy/fd48ee88-5fce-4ae1-bb6d-50351384cc9e/tasks/b03wzt2pb.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id b03wzt2pb) and run it again. Do not start another command that uses the same files while it runs.\"",
+      "fileWrittenMsAfterTick": 27067,
+      "fileAtTurnEnd": false,
+      "turnEndedMs": 8777,
+      "sameTurnCalls": 1,
+      "reply": "Waiting for the command to finish...",
+      "after": "Done! I ran the sleep command, waited for it to complete, and greeted Busy with the new greeting tool. \n\n**Result:** Greeting code MK-2BA02019**Greeting code:** MK-2BA02019\n\n**Picture colour:** Blue",
+      "turnsCompletedBeforeNext": 2,
+      "events": [
+        {
+          "ms": -5384,
+          "type": "TURN_STARTED"
+        },
+        {
+          "ms": -3150,
+          "type": "TOOL_EXECUTION_STARTED",
+          "tool": "Bash"
+        },
+        {
+          "ms": -3127,
+          "type": "TOOL_APPROVED",
+          "tool": "Bash"
+        },
+        {
+          "ms": 149,
+          "type": "SYSTEM_TASK_NOTIFICATION"
+        },
+        {
+          "ms": 170,
+          "type": "SYSTEM_TASK_NOTIFICATION"
+        },
+        {
+          "ms": 3986,
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "tool": "Bash"
+        },
+        {
+          "ms": 6528,
+          "type": "TOOL_EXECUTION_STARTED",
+          "tool": "Monitor"
+        },
+        {
+          "ms": 6722,
+          "type": "TOOL_APPROVED",
+          "tool": "Monitor"
+        },
+        {
+          "ms": 6726,
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "tool": "Monitor"
+        },
+        {
+          "ms": 8777,
+          "type": "TURN_COMPLETED"
+        },
+        {
+          "ms": 27001,
+          "type": "TURN_STARTED"
+        },
+        {
+          "ms": 27001,
+          "type": "SYSTEM_TASK_NOTIFICATION"
+        },
+        {
+          "ms": 28714,
+          "type": "TOOL_EXECUTION_STARTED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 28723,
+          "type": "TOOL_APPROVED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 28963,
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 33159,
+          "type": "TOOL_EXECUTION_STARTED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 33166,
+          "type": "TOOL_APPROVED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 33436,
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "tool": "greet_from_kit"
+        },
+        {
+          "ms": 35047,
+          "type": "TURN_COMPLETED"
+        }
+      ],
+      "noticeInRecord": true
+    }
+  ],
+  "calls": [
+    {
+      "runId": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23",
+      "input": {
+        "text": "Busy"
+      }
+    },
+    {
+      "runId": "kit_busy_1e0756_838ecf3763c0495abe109dafc41ded23",
+      "input": {
+        "text": "Busy2"
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ const agent = (overrides: Partial<AgentDefinition> & Pick<AgentDefinition, 'id' 
   lifecycleProcessorNames: overrides.lifecycleProcessorNames ?? [],
   skillNames: overrides.skillNames ?? [],
   skillScope: overrides.skillScope ?? 'CONFIGURED',
+  extensionIds: overrides.extensionIds ?? [],
   ownershipScope: overrides.ownershipScope ?? 'SHARED',
   ownerTeamId: overrides.ownerTeamId,
   ownerTeamName: overrides.ownerTeamName,

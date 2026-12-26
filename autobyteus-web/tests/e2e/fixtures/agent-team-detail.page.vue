@@ -31,7 +31,7 @@ useAgentTeamDefinitionStore().agentTeamDefinitions = [team, researchTeam]
 const agent = (id: string, name: string, ownerTeamId?: string): AgentDefinition => ({
   id, name, description: 'Probe member', role: 'Probe', instructions: 'Probe instructions',
   toolNames: [], inputProcessorNames: [], llmResponseProcessorNames: [], toolExecutionResultProcessorNames: [],
-  toolInvocationPreprocessorNames: [], lifecycleProcessorNames: [], skillNames: [], skillScope: 'CONFIGURED',
+  toolInvocationPreprocessorNames: [], lifecycleProcessorNames: [], skillNames: [], skillScope: 'CONFIGURED', extensionIds: [],
   ownershipScope: ownerTeamId ? 'TEAM_LOCAL' : 'SHARED', ownerTeamId,
 })
 useAgentDefinitionStore().agentDefinitions = [

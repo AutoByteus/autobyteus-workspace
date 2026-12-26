@@ -18,7 +18,7 @@ Out of scope:
 
 ## TS Source
 
-- `src/skill-update-notices/skill-update-notices.ts` — `createSkillUpdateNotices(...)` → `{ service, watcher, tracker, close }`. It subscribes the service to `AgentDefinitionChangeSignal` and takes the host's `IntegrationRunAccess` (`null` on the standalone host, which has no credential proxy).
+- `src/skill-update-notices/skill-update-notices.ts` — `createSkillUpdateNotices(...)` → `{ service, watcher, tracker, close }`. It subscribes the service to `AgentDefinitionChangeSignal` and to the extensions' agent kits (below), and takes the host's `IntegrationRunAccess` (`null` on the standalone host, which has no credential proxy).
 - `src/skill-update-notices/services/run-skill-tracker.ts` — `RunSkillTracker`. It owns:
   - each tracked run's current agent definition and the skills it resolves to (name → folder, description);
   - the seen versions;
@@ -65,6 +65,7 @@ Out of scope:
   A name that resolved before and still does keeps its folder; a moved folder is the watcher's (re-resolution by name, below).
 - **Setup first.** When names were added and the run is active, the service awaits `AgentRun.applyDefinitionSkills(definition)`; the run's backend sets up the skills it does not have yet, as at activation (see [Agent Execution](./agent_execution.md)). A failure is logged (`SKILL_UPDATE_SETUP_FAILED`) and never stops the notice: the notice gives the path either way.
 - Then the added and removed names are marked for the run and delivered as below. What the agent hears is decided at delivery against what it saw, so a save without skill changes, a skill added and removed again before the next input, or one removed and added back, produces nothing.
+- **Extension skills** ([Extensions](./extensions.md#tools-and-skills-for-agents)). When an extension is installed, updated, turned on or off or removed, its agent kit is read again and tells this service, which runs the same definition pass and then checks the skill folders the kit had and has (`onSkillFoldersChanged`). So a ticked extension's skill is announced as available, updated or no longer available.
 - **Integration skills.** For a skill added while the run was active, `IntegrationRunAccess.integrationsStartingOnRestart` names the integrations it grants that the run's pass does not hold yet; the notice says their access starts when the run is restarted. Nothing is granted to the running session (DEC-004).
 
 ## Change Detection

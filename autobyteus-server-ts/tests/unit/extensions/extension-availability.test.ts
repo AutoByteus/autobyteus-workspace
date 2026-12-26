@@ -14,7 +14,7 @@ import {
 const entry = (overrides: Partial<ExtensionCatalogEntry> = {}): ExtensionCatalogEntry => ({
   id: "computer-engine", name: "Computer Engine", description: "Runs computers.", version: "1.0.0", contractVersion: 4,
   offeredOn: "desktop-node", platforms: ["darwin-arm64"], translations: null, provides: "computer-engine", networkKind: null,
-  needsHostNetwork: false, ownerRun: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
+  needsHostNetwork: false, needsThisComputer: false, agentTools: [], ownerRun: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
 });
 const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 const MAC = { platform: "darwin-arm64", runsInContainer: false };
@@ -67,19 +67,18 @@ describe("the Computer Engine's contract version (autobyteus-808 SR-027, C-2)", 
   });
 });
 
-describe("Desktop Control's role (autobyteus-60)", () => {
+describe("an extension that needs this computer itself (contract 8)", () => {
   const read = (contractVersion: number): ExtensionCatalogEntry => readExtensionCatalogEntry({ ...entry(), id: "desktop-control",
-    provides: "desktop-control", contractVersion, offeredOn: "every-node", platforms: ["linux-x64"] });
-  const LINUX = { platform: "linux-x64", runsInContainer: false };
+    provides: undefined, contractVersion, needsThisComputer: true, offeredOn: "every-node", platforms: ["linux-x64"] });
 
-  it("is provided from contract version 7, and not by a description at 6, which was released without the role", () => {
-    expect(read(7).provides).toBe("desktop-control");
-    expect(read(6).provides).toBeNull();
-    expect(unavailableReason(read(7), LINUX)).toBeNull();
+  it("is not available in a container, and is available outside one", () => {
+    expect(read(8).needsThisComputer).toBe(true);
+    expect(unavailableReason(read(8), { platform: "linux-x64", runsInContainer: true })).toBe("container");
+    expect(unavailableReason(read(8), { platform: "linux-x64", runsInContainer: false })).toBeNull();
   });
 
-  it("needs this computer: a node in a container has no desktop to use", () => {
-    expect(unavailableReason(read(7), { ...LINUX, runsInContainer: true })).toBe("container");
+  it("says nothing below contract 8, where a released node did not read it", () => {
+    expect(read(7).needsThisComputer).toBe(false);
   });
 });
 

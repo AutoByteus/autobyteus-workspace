@@ -962,3 +962,23 @@ Principle 19 (walk the use cases, also in combination); see also Case 72.
 - **What it missed:** before, such a message was a prompt of its own, with a usage report of its own. Now it changes what the report of the running prompt stands for: Grok gives all tokens, but one model call too few. At first only a statistic was off. Then another ticket, merged meanwhile, began to choose the price step by tokens per call, and the shown cost doubled. Both sides passed their own reviews, and the merge was resolved right. The wrong number stood in a recording made before the design.
 - **The fix (SR-015):** the program was run through 19 orders of answer, tool, message and Stop, with a model that shows the true number of calls. The order of the frames tells which call is missing, and the owner of Grok's usage adds it. The first version of that rule was still wrong for a stopped turn with a tool call (SR-016): the cases had each of the three, never all together.
 - **Notice it by:** when a change moves work from one unit into another (prompt, turn, call), list what is reported per unit, such as usage, duration, price and result, and check each on a recording. After merging the base, ask of each number the other side has begun to read whether your change alters it.
+
+### Case 78: One Extension's Tools In Every AutoByteus (autobyteus-60, extension-tools-and-skills)
+
+Principle 10 (one owner per fact); ownership boundaries.
+
+- **The design said:** AutoByteus offers the six desktop tools and asks the extension with the role `desktop-control` to do the work, because extensions could not offer tools. The tools' names, texts and limits, a role, a composition and journal lines went into AutoByteus.
+- **What it missed:** the tools work only with that one extension, on one kind of Linux desktop. Every change of the extension would have needed an AutoByteus release, and every AutoByteus showed tools most users can never use. Two reviews checked the design against the roles that existed and did not ask who should own the tools.
+- **How it was found:** the user saw the tools in his agent's list after the release and asked who had put them there.
+- **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
+- **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
+
+### Case 79: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003)
+
+Principle 3 (data contract first); `DESIGN.md` rule 9.
+
+- **The design said:** an extension declares its tools in "exactly the format of an application's `agentTools`", read by the applications' parser.
+- **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
+- **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
+- **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
+- **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.

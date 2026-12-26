@@ -1,0 +1,24 @@
+{
+  "accepted": [
+    { "why": "text", "answer": { "content": [{ "type": "text", "text": "done" }] } },
+    { "why": "an image and audio", "answer": { "content": [
+      { "type": "image", "data": "AAAA", "mimeType": "image/png" }, { "type": "audio", "data": "AAAA", "mimeType": "audio/wav" } ] } },
+    { "why": "an embedded resource, as text and as bytes", "answer": { "content": [
+      { "type": "resource", "resource": { "uri": "file:///a.txt", "mimeType": "text/plain", "text": "a" } },
+      { "type": "resource", "resource": { "uri": "file:///a.bin", "blob": "AAAA" } } ] } },
+    { "why": "a link with every field", "answer": { "content": [
+      { "type": "resource_link", "name": "a", "uri": "file:///a.txt", "description": "d", "mimeType": "text/plain", "size": 1 } ] } },
+    { "why": "a refusal with a reason", "answer": { "content": [{ "type": "text", "text": "No." }], "isError": true, "structuredContent": { "reason": "stopped" } } },
+    { "why": "no content at all", "answer": { "content": [] } }
+  ],
+  "refused": [
+    { "why": "no content list", "answer": { "structuredContent": {} } },
+    { "why": "a text instead of an answer", "answer": "done" },
+    { "why": "another field", "answer": { "content": [], "note": "x" } },
+    { "why": "another kind of content", "answer": { "content": [{ "type": "video", "data": "AAAA", "mimeType": "video/mp4" }] } },
+    { "why": "another field on a text", "answer": { "content": [{ "type": "text", "text": "a", "extra": 1 }] } },
+    { "why": "a resource with both text and bytes", "answer": { "content": [{ "type": "resource", "resource": { "uri": "file:///a", "text": "a", "blob": "AAAA" } }] } },
+    { "why": "structuredContent that is a list", "answer": { "content": [], "structuredContent": [] } },
+    { "why": "isError that is not yes or no", "answer": { "content": [], "isError": "yes" } }
+  ]
+}

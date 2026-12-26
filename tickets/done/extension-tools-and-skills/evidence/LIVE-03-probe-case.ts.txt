@@ -1,0 +1,32 @@
+// LIVE-03 temporary probe: this case replaced the two cases of extension-agent-kit-live.e2e.test.ts; not committed as a test.
+    it(`PROBE-BUSY-${runtime.label}: a tick while the agent runs a long command`, async () => {
+      const busy = await agent("kit-busy", []);
+      const frames: Array<{ type: string; payload: Json; at: number }> = [];
+      const socket = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/agent/${busy.runId}`);
+      sockets.push(socket);
+      socket.on("message", (raw: unknown) => {
+        for (const frame of agentStreamFramesOf(JSON.parse(String(raw)) as never) as unknown as Array<{ type?: string; payload?: Json }>) {
+          if (typeof frame.type === "string") frames.push({ type: frame.type, payload: frame.payload ?? {}, at: Date.now() });
+        }
+      });
+      await new Promise<void>((resolve) => socket.once("open", () => resolve()));
+      await until(() => frames.some((frame) => frame.type === "CONNECTED"), "connected");
+      sendE2eSendMessageCommand(socket, { agent_run_id: busy.runId, content: "Run the shell command `sleep 30` and wait for it to finish. "
+        + "After it has finished: if you have been told of a new greeting tool, greet Busy with it; otherwise answer NONE." });
+      await until(() => frames.some((frame) => frame.type === "TOOL_EXECUTION_STARTED"), "the command to start");
+      await wait(3_000);
+      const tickedAt = Date.now();
+      await tick(busy.definitionId, [EXTENSION_ID]);
+      await until(() => frames.some((frame) => frame.type === "TURN_COMPLETED"), "the busy turn to end");
+      await wait(3_000);
+      const sameTurnCalls = calls(busy.runId).length;
+      const reply = frames.filter((frame) => frame.type === "SEGMENT_CONTENT").map((frame) => String(frame.payload.delta ?? "")).join("");
+      const after = await talk(busy.runId, "BUSY-NEXT", greeting("Busy2"));
+      const record = await sessionText(busy.runId);
+      evidence.push({ label: "BUSY", tickedMsAfterStart: tickedAt - frames[0]!.at, sameTurnCalls, reply, after,
+        turnsCompleted: frames.filter((frame) => frame.type === "TURN_COMPLETED").length,
+        events: frames.filter((frame) => /TOOL_|TURN_|ERROR|NOTIF/.test(frame.type)).map((frame) => ({ ms: frame.at - tickedAt, type: frame.type, tool: frame.payload.tool_name })),
+        noticeInRecord: record.includes(`Now available: ${TOOL}.`) });
+      expect(record).toContain(`Now available: ${TOOL}.`);
+      expectGreeted(after, busy.runId, "Busy2", 1);
+    }, 900_000);

@@ -78,6 +78,8 @@ import { composeRunningAgents } from "../compositions/running-agents-composition
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { createPlatformNoticeSources, type PlatformNoticeSources } from "../compositions/platform-notice-sources.js";
 import { NO_CONFIGURED_MCP_TOOL_CHANGES } from "../mcp-server-management/services/configured-mcp-tool-change-signal.js";
+import { setProcessExtensionAgentKits } from "../extensions/agent-kits/extension-agent-kits-process-binding.js";
+import { NO_EXTENSION_AGENT_KITS } from "../extensions/agent-kits/extension-agent-kits.js";
 import { AgentRunPlatformNotices } from "../agent-execution/domain/agent-run-platform-notices.js";
 import { readPendingRuntimeHandover } from "../agent-memory/services/runtime-handover-reader.js";
 import { RuntimeSwitchRecorder } from "../agent-memory/services/runtime-switch-recorder.js";
@@ -189,8 +191,9 @@ export const startStandaloneApplicationHost = async (
   let processResources: StandaloneProcessResources | null = null;
   let agentToolsMcpHost: AgentToolsMcpHost | null = null;
   let credentialProxy: StandaloneCredentialProxy | null = null;
-  /** After the runs ended: the local servers they called. */
+  /** After the runs ended: what resolved their extensions' tools, and the local servers they called. */
   const closeRunServers = async (): Promise<void> => {
+    setProcessExtensionAgentKits(null);
     try {
       await credentialProxy?.close();
     } finally {
@@ -251,7 +254,10 @@ export const startStandaloneApplicationHost = async (
       journals: getWorkJournalService(), tasks: taskSide.tree });
     // autobyteus-554: the Memory page's explorer reads it per request (set before the HTTP server serves; released at close).
     setProcessEpisodicCatalog(currentEpisodicCatalog);
+    // This host has no extensions: an agent with ticks gets none of their tools and skills.
+    setProcessExtensionAgentKits(NO_EXTENSION_AGENT_KITS);
     platformNotices = createPlatformNoticeSources({
+      extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
       // This host registers no configured MCP tools: they are always settled and never change.

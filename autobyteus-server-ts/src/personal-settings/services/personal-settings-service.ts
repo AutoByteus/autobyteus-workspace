@@ -30,10 +30,11 @@ import { PersonalSettingsStore } from "../stores/personal-settings-store.js";
 /** Where a definition was read from (the store entry's source class). */
 export type PersonalSettingsSourceClass = RegisteredPackageRoot["sourceClass"];
 
-/** The settings of a definition's base value (tools and skills only for agents). */
+/** The settings of a definition's base value (tools, skills and extensions only for agents). */
 export type PersonalSettingValues = Readonly<{
   toolNames?: readonly string[];
   skillNames?: readonly string[];
+  extensionIds?: readonly string[];
   avatarUrl?: string | null;
   defaultLaunchConfig: DefaultLaunchConfig | null;
 }>;
@@ -42,6 +43,7 @@ export type PersonalSettingValues = Readonly<{
 export type PersonalSettingEdits = Readonly<{
   toolNames?: readonly string[];
   skillNames?: readonly string[];
+  extensionIds?: readonly string[];
   avatarUrl?: string | null;
   defaultLaunchConfig?: DefaultLaunchConfig | null;
 }>;
@@ -58,7 +60,11 @@ export type PackageEdit = Readonly<{
 export type PersonalSettingsView = Readonly<{ base: PersonalSettingsBase | null; settings: readonly PersonalSetting[] }>;
 
 const BUILT_IN_AGENT_IDS: ReadonlySet<string> = new Set(BUILT_IN_AGENT_DEFINITIONS.map((definition) => definition.id));
-const LISTS = [["toolNames", "toolsAdded", "toolsRemoved"], ["skillNames", "skillsAdded", "skillsRemoved"]] as const;
+const LISTS = [
+  ["toolNames", "toolsAdded", "toolsRemoved"],
+  ["skillNames", "skillsAdded", "skillsRemoved"],
+  ["extensionIds", "extensionsAdded", "extensionsRemoved"],
+] as const;
 
 const uniqueNames = (names: readonly string[] | undefined): string[] => [...new Set((names ?? []).filter(isSettingName))];
 
@@ -85,7 +91,7 @@ const copyDefinition = <T extends object>(definition: T): T =>
   Object.assign(Object.create(Object.getPrototypeOf(definition) as object) as T, definition);
 
 /**
- * The node's personal settings (personal-settings-file-contract.md): the user's own tools, skills,
+ * The node's personal settings (personal-settings-file-contract.md): the user's own tools, skills, extensions,
  * avatar and runtime/model for definitions from agent packages and for built-in agents, kept outside
  * their files and applied on top of the base value when a definition is read. The only reader and
  * writer of the personal settings file; a change is announced through the publisher set on it.
@@ -151,6 +157,7 @@ export class PersonalSettingsService {
       const agent = effective as DefinitionByKind["agent"];
       agent.toolNames = effectiveList(agent.toolNames, record.toolsAdded, record.toolsRemoved);
       agent.skillNames = effectiveList(agent.skillNames, record.skillsAdded, record.skillsRemoved);
+      agent.extensionIds = effectiveList(agent.extensionIds, record.extensionsAdded, record.extensionsRemoved);
     }
     if (record.avatarUrl !== undefined) effective.avatarUrl = record.avatarUrl;
     if (record.defaultLaunchConfig !== undefined) {

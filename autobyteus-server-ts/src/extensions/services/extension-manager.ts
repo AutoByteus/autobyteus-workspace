@@ -3,6 +3,7 @@ import path from "node:path";
 import { compareReleaseVersions } from "../../distribution/release-version.js";
 import type { SignedList } from "../../distribution/signed-list.js";
 import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
+import { extensionAgentKit, type ExtensionAgentKit } from "../domain/extension-agent-kit.js";
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../domain/extension-item.js";
 import { withLeftover, type ExtensionPackageInstaller, type PackageSwap } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
+import { ExtensionAgentKitListeners, type AgentKitListener } from "./extension-agent-kit-listeners.js";
 import { ExtensionCalls } from "./extension-calls.js";
 import { ExtensionStarts } from "./extension-starts.js";
 import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
@@ -22,6 +24,7 @@ import {
 import type { ExtensionLog } from "../storage/extension-log.js";
 import type { ExtensionStateStore, ExtensionStates } from "../storage/extension-state-store.js";
 import { readInstalledExtension, type InstalledExtension } from "../storage/installed-extension.js";
+import { readAgentSkillFolders } from "../storage/packaged-skill-folders.js";
 
 export type ExtensionManagerDependencies = Readonly<{
   catalog: SignedList<ExtensionCatalogEntry>;
@@ -62,6 +65,7 @@ export class ExtensionManager {
   private readonly starts: ExtensionStarts;
   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
   private readonly stopping = new ExtensionStoppingListeners();
+  private readonly agentKitChanged = new ExtensionAgentKitListeners();
   readonly calls: ExtensionCalls;
 
   constructor(private readonly deps: ExtensionManagerDependencies) {
@@ -87,6 +91,29 @@ export class ExtensionManager {
    */
   onStopping(listener: StoppingListener): () => void {
     return this.stopping.add(listener);
+  }
+
+  /**
+   * Told after an Install, On, Off, Update (also a failed one) or Remove of an extension: what it gives agents may have
+   * changed. Awaited before the step goes on, so after Off its tools are gone before its part stops.
+   */
+  onAgentKitMayHaveChanged(listener: AgentKitListener): () => void {
+    return this.agentKitChanged.add(listener);
+  }
+
+  /** The ids of the extensions that have a package here. */
+  installedIds(): Promise<string[]> {
+    return this.deps.store.packagedIds();
+  }
+
+  /** What this extension gives agents now; `null` when it is off, not installed or cannot be read. */
+  async agentKitOf(id: string): Promise<ExtensionAgentKit | null> {
+    if (!isExtensionId(id) || (await this.deps.store.read())[id]?.enabled !== true) return null;
+    const installed = await this.readInstalled(id);
+    if (installed.kind !== "readable") return null;
+    const skillFolders = await readAgentSkillFolders(installed.description, this.deps.store.packageDir(id),
+      (name, reason) => this.deps.log.append(id, `skill ${name} is left out: ${reason}`));
+    return extensionAgentKit(id, installed.description.agentTools, skillFolders);
   }
 
   /** The availability rule's local part for a role (autobyteus-770 C-3 step 1): `container` when this node cannot run it. */
@@ -176,6 +203,7 @@ export class ExtensionManager {
         this.updateFailures.delete(id);
         this.starts.clearFailure(id);
         this.warned.forEach((key) => { if (key.startsWith(`${id}\n`)) this.warned.delete(key); });
+        await this.agentKitChanged.tell(id);
       }
     }, false);
     const done: RemovedExtension | null = removed;
@@ -194,6 +222,7 @@ export class ExtensionManager {
       await this.deps.store.update((states) => { states[id] = { enabled }; });
       this.starts.clearFailure(id);
       this.deps.log.append(id, enabled ? "turned on" : "turned off");
+      await this.agentKitChanged.tell(id);
       if (enabled) {
         this.starts.start(id);
         return;
@@ -312,9 +341,12 @@ export class ExtensionManager {
   private async itemOf(id: string, entry: ExtensionCatalogEntry | null, states: ExtensionStates): Promise<ExtensionItem | null> {
     const installed = await this.readInstalled(id);
     const shown = installed.kind === "readable" ? installed.description : entry;
-    const base = blankExtensionItem(id, shown, {
+    // The names an installed package holds, on or off; folders that cannot be listed are none here.
+    const skills = installed.kind === "readable"
+      ? await readAgentSkillFolders(installed.description, this.deps.store.packageDir(id)).catch(() => []) : [];
+    const base = { ...blankExtensionItem(id, shown, {
       catalog: entry?.version ?? null, installed: installed.kind === "readable" ? installed.description.version : null,
-    });
+    }), agentSkills: skills.map((folder) => folder.name) };
     const operation = this.operations.get(id);
     if (operation) return { ...base, state: operation.kind === "install" ? "installing" : "updating", progress: operation.progress };
     const installFailure = this.installFailures.get(id);
@@ -424,6 +456,7 @@ export class ExtensionManager {
       this.deps.log.append(id, `install failed: ${errorMessage(error)}`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {
+      await this.agentKitChanged.tell(id);
       this.operations.delete(id);
       this.busy.delete(id);
     }
@@ -447,6 +480,7 @@ export class ExtensionManager {
       this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {
+      await this.agentKitChanged.tell(id);
       this.operations.delete(id);
       this.busy.delete(id);
     }

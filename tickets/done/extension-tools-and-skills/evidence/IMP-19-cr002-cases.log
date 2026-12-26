@@ -1,0 +1,159 @@
+Check: IMP-19
+Command: vitest run extension-parts, application-agent-tool, agent-tool-mcp-catalog, extension-agent-kits-composition.integration (--testTimeout=60000)
+Commit: the tree committed as 09f35c8ddf
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+
+84cda10966 docs(ticket): code review round 1, CRR-001 (Fail: CR-001, CR-002)
+
+ RUN  v4.1.12 <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the real published catalog with the built-in key (autobyteus-657), offline
+EXTENSIONS_CATALOG_UNVERIFIED: https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_ENTRY_SKIPPED: broken: Error: its name is missing or invalid
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > shares one request between fetches at the same time, and never verifies without a public key
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > answers unreachable when the fetch takes longer than 10 s
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TimeoutError: The operation was aborted due to timeout
+
+ ✓ tests/unit/extensions/extension-parts.test.ts (25 tests) 253ms
+stdout | tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts (17 tests) 145ms
+stdout | tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1120907) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts > AgentToolMcpCatalog > resolves configured supported tools across families with browser and team availability gates
+Platform detection: Windows=false
+App root directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+App data directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts > AgentToolMcpCatalog configured MCP bridge > keeps built-in adapter names authoritative when a configured MCP tool collides
+Configured MCP tool 'send_message_to' was not exposed because it collides with a protected Agent Tools MCP adapter.
+
+stderr | tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts > AgentToolMcpCatalog configured MCP bridge > keeps the first-party create_task and update_task authoritative when a third-party configured MCP tool uses either name (AC-003, task-tool-split)
+Configured MCP tool 'create_task' was not exposed because it collides with a protected Agent Tools MCP adapter.
+Configured MCP tool 'update_task' was not exposed because it collides with a protected Agent Tools MCP adapter.
+
+stderr | tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts > AgentToolMcpCatalog configured MCP bridge > resolves configured MCP calls through a registry-backed adapter
+Tool 'FakeConfiguredMcpTool' does not define an argument schema but received arguments: {"sql":"select 1"}.
+
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts (15 tests) 23ms
+stdout | tests/integration/extensions/extension-agent-kits-composition.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1120978) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/integration/extensions/extension-agent-kits-composition.integration.test.ts (2 tests) 51ms
+
+ Test Files  4 passed (4)
+      Tests  59 passed (59)
+   Start at  21:56:21
+   Duration  56.96s (transform 8.83s, setup 505ms, import 14.79s, tests 473ms, environment 1ms)

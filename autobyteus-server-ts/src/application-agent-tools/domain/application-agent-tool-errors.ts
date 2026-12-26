@@ -1,3 +1,5 @@
+import type { DeclaredAgentToolPayloadError } from "../../declared-agent-tools/declared-agent-tool-payload.js";
+
 export type ApplicationAgentToolErrorCode =
   | "APPLICATION_TOOL_INVALID_INPUT"
   | "APPLICATION_TOOL_UNAVAILABLE"
@@ -25,5 +27,20 @@ export const applicationAgentToolSafeFailure = (
   : new ApplicationAgentToolError(
       "APPLICATION_TOOL_EXECUTION_FAILED",
       "Application tool execution failed.",
+      { cause: error },
+    );
+
+/** A refused payload of a call, as the application tool error that the caller reads. */
+export const applicationAgentToolPayloadFailure = (
+  error: DeclaredAgentToolPayloadError,
+): ApplicationAgentToolError => error.kind === "input"
+  ? new ApplicationAgentToolError(
+      "APPLICATION_TOOL_INVALID_INPUT",
+      "Application tool arguments do not satisfy the declared input schema.",
+      { cause: error },
+    )
+  : new ApplicationAgentToolError(
+      "APPLICATION_TOOL_INVALID_RESULT",
+      "Application tool returned an invalid result.",
       { cause: error },
     );

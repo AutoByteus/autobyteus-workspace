@@ -34,6 +34,8 @@ export class AgentDefinition {
   lifecycleProcessorNames: string[];
   skillNames: string[];
   skillScope: AgentSkillScope;
+  /** The ticked extensions, in the order ticked: the agent gets their tools and skills. Ids of extensions not there stay. */
+  extensionIds: string[];
   ownershipScope: AgentDefinitionOwnershipScope;
   ownerTeamId?: string | null;
   ownerTeamName?: string | null;
@@ -69,6 +71,7 @@ export class AgentDefinition {
     lifecycleProcessorNames?: string[];
     skillNames?: string[];
     skillScope?: AgentSkillScope;
+    extensionIds?: string[];
     ownershipScope?: AgentDefinitionOwnershipScope;
     ownerTeamId?: string | null;
     ownerTeamName?: string | null;
@@ -98,6 +101,7 @@ export class AgentDefinition {
     this.lifecycleProcessorNames = options.lifecycleProcessorNames ?? [];
     this.skillNames = options.skillNames ?? [];
     this.skillScope = options.skillScope ?? DEFAULT_AGENT_SKILL_SCOPE;
+    this.extensionIds = options.extensionIds ?? [];
     this.ownershipScope = options.ownershipScope ?? "shared";
     this.ownerTeamId = options.ownerTeamId ?? null;
     this.ownerTeamName = options.ownerTeamName ?? null;
@@ -129,5 +133,6 @@ export type AgentDefinitionUpdate = {
   lifecycleProcessorNames?: string[];
   skillNames?: string[];
   skillScope?: AgentSkillScope;
+  extensionIds?: string[];
   defaultLaunchConfig?: AgentDefinitionDefaultLaunchConfig | null;
 };

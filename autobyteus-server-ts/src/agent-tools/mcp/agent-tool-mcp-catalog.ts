@@ -25,12 +25,16 @@ import { ConfiguredMcpRegistryToolAdapter } from "./configured-mcp/configured-mc
 import {
   AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND,
   AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND,
+  AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND,
   AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND,
   toConfiguredMcpToolRoute,
+  toExtensionAgentToolRoute,
   toStaticAdapterToolRoute,
   type AgentToolMcpToolRouteTable,
 } from "./agent-tool-mcp-tool-route.js";
 import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
+import { createExtensionAgentToolMcpAdapter } from "./extension-agent-tool-mcp-adapter.js";
+import { getProcessExtensionAgentKits } from "../../extensions/agent-kits/extension-agent-kits-process-binding.js";
 
 type AgentToolsMcpToolDefinition = {
   name: string;
@@ -164,6 +168,14 @@ export class AgentToolMcpCatalog {
       }
     }
 
+    // The ticked extensions' tools come after the agent's own, and never to an application's run.
+    const { extensionIds } = context.runtimeExposure;
+    if (extensionIds.length > 0 && !applicationExecutionContext) {
+      for (const { extensionId, tool } of getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(Object.keys(toolRoutes)))) {
+        toolRoutes[tool.declaration.name] = toExtensionAgentToolRoute(extensionId, tool);
+      }
+    }
+
     for (const diagnostic of diagnostics) {
       if (diagnostic.code === "configured_mcp_tool_collision") {
         console.warn(diagnostic.message);
@@ -198,6 +210,13 @@ export class AgentToolMcpCatalog {
             inputSchema: structuredClone(route.declarationSnapshot.declaration.inputSchema),
           };
         }
+        if (route.kind === AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND) {
+          return {
+            name: route.tool.declaration.name,
+            description: route.tool.declaration.description,
+            inputSchema: structuredClone(route.tool.declaration.inputSchema),
+          };
+        }
         return this.buildConfiguredMcpToolDefinition(route);
       })
       .filter((definition): definition is AgentToolsMcpToolDefinition => Boolean(definition));
@@ -229,6 +248,11 @@ export class AgentToolMcpCatalog {
       const capability = session.executionCapabilities.applicationAgentTools;
       if (!capability) return { ok: false, reason: "unknown_tool" };
       const adapter = createApplicationAgentToolMcpAdapter({ capability, route });
+      return { ok: true, definition: adapter.definition, adapter };
+    }
+
+    if (route.kind === AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND) {
+      const adapter = createExtensionAgentToolMcpAdapter({ extensionId: route.extensionId, tool: route.tool });
       return { ok: true, definition: adapter.definition, adapter };
     }
 

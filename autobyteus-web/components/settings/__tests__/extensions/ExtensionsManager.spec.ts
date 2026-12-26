@@ -71,6 +71,7 @@ describe('ExtensionsManager', () => {
       store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', extensions: missing ? [] : [{
         id: 'computer-engine', provides: 'computer-engine', name: 'Catalog Engine', description: 'Computers',
         platforms: installed ? ['linux-x64', 'darwin-arm64'] : ['darwin-x64'],
+        agentTools: [], agentSkills: [],
         state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
         catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
         progress: null, enabled: installed ? on : null, ready: installed ? on : null,

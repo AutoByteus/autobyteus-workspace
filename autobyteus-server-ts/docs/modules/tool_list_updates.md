@@ -37,9 +37,11 @@ notice of what changed, and the user sees a "Tools updated" notice row in the ru
 ## Change Signals
 
 Two signals start a pass: `onDefinitionsChanged` for definition changes and
-`onConfiguredToolsChanged` for changes of configured MCP tools (see
-[Configured MCP Tools](#configured-mcp-tools)). Both request the same coalesced
-pass.
+`onAvailableToolsChanged` for a change of what can be given: the configured MCP
+tools (see [Configured MCP Tools](#configured-mcp-tools)) or the
+[extensions' tools](./extensions.md#tools-and-skills-for-agents) (their agent
+kits tell it after every reload, also when nothing in them changed). Both request
+the same coalesced pass.
 
 `AgentDefinitionChangeSignal` is one signal for every way an agent definition
 can change. It carries no IDs: definitions are read on demand by ID, so the
@@ -87,7 +89,7 @@ server's tools (the startup load `loadAllAndRegister`, a re-discovery, the
 re-registration after a move to the vault) runs inside `runReplacement`, which
 tells the listeners when it ends, with success or failure; an unregistration
 (a server disabled or deleted) calls `notifyChanged`. The signal carries no
-data. `createToolListUpdates` subscribes `onConfiguredToolsChanged` to it.
+data. `createToolListUpdates` subscribes `onAvailableToolsChanged` to it.
 
 The configured MCP tools are **settled** when no declared startup load is
 pending and no replacement runs. A new signal is settled. The Studio start path
@@ -101,7 +103,7 @@ tools, passes `NO_CONFIGURED_MCP_TOOL_CHANGES`.
 
 A removal is announced only when it is **confirmed** for the run: the tools are
 settled, and the run was re-resolved after the last configured-tool change
-(`onConfiguredToolsChanged` counts each change at once; each run keeps the count
+(`onAvailableToolsChanged` counts each change at once; each run keeps the count
 it read before its last re-resolution). Until then neither the notice nor the
 seen record changes, so a run restored before its MCP servers are loaded never
 hears that their tools are gone; if the load ends without a tool, the removal is

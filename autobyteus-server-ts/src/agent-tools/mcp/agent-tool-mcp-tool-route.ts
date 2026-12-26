@@ -1,10 +1,12 @@
 import type { ConfiguredMcpAgentToolSource } from "./configured-mcp/configured-mcp-agent-tool-source.js";
 import type { ApplicationAgentToolRoute } from "../../application-agent-tools/domain/application-agent-tool-route.js";
 import { cloneApplicationAgentToolRoute } from "../../application-agent-tools/domain/application-agent-tool-route.js";
+import { cloneDeclaredAgentToolSnapshot, type DeclaredAgentToolSnapshot } from "../../declared-agent-tools/declared-agent-tool.js";
 
 export const AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND = "static_adapter" as const;
 export const AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND = "configured_mcp_tool" as const;
 export const AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND = "application_agent_tool" as const;
+export const AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND = "extension_agent_tool" as const;
 
 type AgentToolMcpStaticAdapterToolRoute = {
   kind: typeof AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND;
@@ -17,10 +19,17 @@ type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
 
 type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
 
+type AgentToolMcpExtensionToolRoute = Readonly<{
+  kind: typeof AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND;
+  extensionId: string;
+  tool: DeclaredAgentToolSnapshot;
+}>;
+
 type AgentToolMcpToolRoute =
   | AgentToolMcpStaticAdapterToolRoute
   | AgentToolMcpConfiguredMcpToolRoute
-  | AgentToolMcpApplicationToolRoute;
+  | AgentToolMcpApplicationToolRoute
+  | AgentToolMcpExtensionToolRoute;
 
 export type AgentToolMcpToolRouteTable = Record<string, AgentToolMcpToolRoute>;
 
@@ -36,11 +45,19 @@ export const toConfiguredMcpToolRoute = (
   kind: AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND,
 });
 
+export const toExtensionAgentToolRoute = (
+  extensionId: string, tool: DeclaredAgentToolSnapshot,
+): AgentToolMcpExtensionToolRoute => Object.freeze({ kind: AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND, extensionId, tool });
+
 const cloneAgentToolMcpToolRoute = (
   route: AgentToolMcpToolRoute,
-): AgentToolMcpToolRoute => route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND
-  ? cloneApplicationAgentToolRoute(route)
-  : Object.freeze({ ...route });
+): AgentToolMcpToolRoute => {
+  if (route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND) return cloneApplicationAgentToolRoute(route);
+  if (route.kind === AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND) {
+    return toExtensionAgentToolRoute(route.extensionId, cloneDeclaredAgentToolSnapshot(route.tool));
+  }
+  return Object.freeze({ ...route });
+};
 
 export const cloneAgentToolMcpToolRouteTable = (
   routes: AgentToolMcpToolRouteTable,
@@ -74,6 +91,10 @@ const isSameToolRoute = (left: AgentToolMcpToolRoute, right: AgentToolMcpToolRou
     return right.kind === left.kind
       && right.registeredToolName === left.registeredToolName
       && right.mcpServerId === left.mcpServerId;
+  }
+  if (left.kind === AGENT_TOOL_MCP_EXTENSION_TOOL_ROUTE_KIND) {
+    // The fingerprint identifies the declaration, so a changed tool of an updated extension is another route.
+    return right.kind === left.kind && right.extensionId === left.extensionId && right.tool.fingerprint === left.tool.fingerprint;
   }
   return right.kind === left.kind && isSameApplicationToolRoute(left, right);
 };
