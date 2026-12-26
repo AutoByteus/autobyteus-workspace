@@ -1,0 +1,14 @@
+Check: API-05
+Command: node probes/api05-brief-studio-team-edit.mjs <worktree> (built server, test data only)
+Commit: f8d55c93eb
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME, umask 022
+Date: 2026-12-26 23:57
+Excerpt: the script's own lines; team ids shortened, the worktree path written as <worktree>
+
+IMPORT {"importApplicationPackage":[{"packageId":"application-local:<worktree package>"}]}
+APPLICATION TEAM, writer given to another agent of the application -> ["Failed to update agent team definition: Definition source '<worktree>/applications/brief-studio/dist/importable-package/applications/brief-studio/agent-teams/brief-studio-team' is part of the app's implementation and cannot be changed from the app."]
+APPLICATION TEAM, writer removed -> ["Failed to update agent team definition: Definition source '<worktree>/applications/brief-studio/dist/importable-package/applications/brief-studio/agent-teams/brief-studio-team' is part of the app's implementation and cannot be changed from the app."]
+APPLICATION TEAM, instructions changed -> ["Failed to update agent team definition: Definition source '<worktree>/applications/brief-studio/dist/importable-package/applications/brief-studio/agent-teams/brief-studio-team' is part of the app's implementation and cannot be changed from the app."]
+UNCHANGED true
+OWN TEAM, writer removed -> {"updateAgentTeamDefinition":{"id":"api05-own","revision":"afbb199e72389c0b1e88a25e802a60840baa5a95c44bf7be1d45c91b285f2037"}}
+TEAM {"id":"bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f64726976652532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d38372d757064617465642d7465616d2d6
