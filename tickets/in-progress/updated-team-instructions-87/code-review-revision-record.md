@@ -8,6 +8,7 @@ The latest `code-review-report.md` is authoritative for the current result.
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail (`Local Fix`) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail | Fail (`Design Impact`) | CR-001, CR-002 resolved; CR-003, CR-004 new |
+| CRR-003 | `code-review-report.md` | Implementation Review / IR-003 | Fail | Pass | CR-003, CR-004 resolved |
 
 ## Revision Entries
 
@@ -63,3 +64,31 @@ None.
 - Material score or classification changes: 9.7 → 9.5; category 1 stays 7 (now CR-003), category 10: 10 → 8
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the merge of `origin/personal` is still due; no built-server test of a whole-team Stop
+
+### CRR-003 — The binding says who left; nothing open
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-003, CR-004, AR-009
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Fail (CRR-002, `Design Impact`)
+- Current authoritative result: Pass
+- What changed in the review result and why: the stored and public Team binding list the members that left, with their addresses, and one function finds a run's member in both lists. Two merges of the base brought no conflict in code
+- Supported product scenario / material-premise basis changes: DEC-008 and REQ-005 now name the late file; the scenario is the same S-2
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open, High | Resolved | SR-007, ARCH-REV-004, IR-003, `7c332d61bf` | Traced: tree → `MEMBERS` → observer → codec → `toPublicApplicationAgentBinding` → event → `applicationMemberOfRun` in Brief Studio's projection; the catch-up reads the runs of both lists, and the server finds a former member's files. Socratic's catch-up and the computer relay use the same function. No other application or SDK reader of `members` looks up a run. IMP-18: live and catch-up fail with the applications unchanged and pass with the change |
+| CR-004 | Open, Medium | Resolved | IR-003, `7c332d61bf` | `producers` is gone from the type, its construction and the fixtures; the single agent's `producer` stays |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: 9.5 → 10; category 1: 7 → 10, category 10: 8 → 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: a replaced Brief Studio writer and a whole-team Stop are not proved on a built server yet
