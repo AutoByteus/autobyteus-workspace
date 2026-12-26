@@ -7,6 +7,7 @@
 | SR-003 | Design | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-002 | Design Ready | UC-005, 006, 007; REQ-002; AC-007; DEC-005 | Design corrected; back to review |
 | SR-004 | Evidence | API/E2E's request, Antigravity | N/A | SR-003 | Decided | AC-001, AC-002; DEC-006 | Real program on a local model |
 | SR-005 | Design | CRR-002, Fail, Design Impact (E2E-02) | CR-002 | SR-003, implemented | Design Ready | UC-005, UC-003; REQ-005, AC-006 (wording) | Finder reads the history lists; an Org is opened before its agent |
+| SR-006 | Design | ARCH-REV-003, Fail, Design Impact | AR-005, AR-006 | SR-005 | Design Ready | UC-005; REQ-005, AC-006 (wording) | A Stop is kept with the failed turn it ended |
 
 ### SR-001 — Working agents continue by themselves after an account switch
 
@@ -55,3 +56,14 @@
 - Evidence: E-25 to E-28 (prototype on the built server, removed).
 - Size/risk: unchanged, Medium, High. For the same implementation round: CR-001 (one sentence in `agent_runtimes.md`).
 - Next action: architecture review of SR-005, then implementation.
+
+### SR-006 — A person's Stop inside a Team or Org holds
+
+- Classification: `Design Impact`. Trigger: `design-review-report.md`, ARCH-REV-003.
+- Reality check of AR-005: passes. One person, one reason: he does not want that agent to go on, and the switch says that agents at the limit continue.
+- AR-005: accepted, and found to be wider. A Stop of a whole Team or Org is forgotten as well, as soon as one of its agents gets a message (E-29, E-30). Both have one answer: `stopped_turn_failure.json` names the failed turn the Stop ended. Owner: `TurnFailureStops`. It is a new stored file, small and keyed by the turn; no migration.
+- AR-006: accepted. The passage of `restart_resume.md` is named in step 6; the revision in the investigation notes corrected.
+- Requirements: behavior as approved ("not one he stopped", DEC-001); REQ-005 and AC-006 say it for Teams and Orgs. No renewed approval. The user was told.
+- Evidence: E-29, E-30 (prototype, removed).
+- Size/risk: unchanged, Medium, High.
+- Next action: architecture review, round 4.

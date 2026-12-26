@@ -6,7 +6,7 @@
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, `codex/switch-continues-agents-959`
 - Base: `origin/personal` @ `e1f0d68ee4`; finalization target: `origin/personal`
 - Bootstrap: done; dependencies installed
-- Current solution revision: SR-004
+- Current solution revision: SR-006
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, the templates
 - Architecture phase, authorities read (2026-12-26): `design-principles.md`, `DESIGN.md`, `design-examples.md` (Example 9, Case 8), the design template; `TESTING.md` in part
 - Status: requirements and architecture phases complete
@@ -73,5 +73,7 @@ Paths under `autobyteus-server-ts/src/` unless named.
 | E-26 | **Prototype**, built server, stand-in Codex program: the finder took its roots only from the three history lists and the present Orgs' units. The red case (limit, restart, switch) passed: all five continued, the delegated one too. `runtime-account-switch-agents.e2e` 21 of 21, among them "one the person stopped does not", and with E-28 `...-org-units.e2e` 5 of 5 | Temporary patch of the finder, its composition and `build-studio-server.ts`, removed again; `dist` rebuilt from the committed source | Run, 2026-12-26 |
 | E-27 | Cost on the user's own data (counts only, read only): 208 present roots, 0 present Orgs, 42 folders with an account file, no open limit failure; 0.3 s with a script. On the test node 3 ms for 6 roots | Script in `/tmp`, removed | Measured |
 | E-28 | With E-26 alone, the two Org agents worked while their Org was not open: `getAgentOrgRootHistory.is_active` was `false`, and the open Org page got no frame about them. With `resolveOrRestore(Org)` before the unit's restore: `true`, 28 frames instead of 4. Two units of one Org were woken at the same time without trouble | Same prototype, with and without one line in `RunWaker` | Run, 2026-12-26 |
+| E-29 | A person's Stop of one member (`stopTeamRunMember`; Settings, This agent) stores nothing. A Stop of a whole Team or Org sets `terminatedAt`; the next message to any of its agents restores it and sets it back to `null`. The stop for an account change is another command (`stop_for_account_change`) and reaches none of the three services' Stops | `team-run-service.ts:319,342`; `team-run-history-catalog-service.ts:98`; `agent-org-run-service.ts:223,234`; `flat-team-execution-manager.ts:136`; the first case found by ARCH-REV-003 | Read; E-30 |
+| E-30 | **Prototype** on the implemented SR-003, real node, stand-in Codex program. Without the fix, one agent at the limit was started by the switch against the Stop in each of three cases: member stopped; Team stopped, then a message to its lead; Org stopped, then a message to one agent. With the small file: none, and a message to the member still started it. Both whole suites passed with it (29 of 29). Not run: Continue on a stopped member, and a restart in between | Temporary patch and test cases, removed again | Run, 2026-12-26 |
 
 Not verified: that a real Codex ends its background terminals at the Switch. The design does not depend on it: the notice says to check. The API/E2E stage looks at it (AC-002).
