@@ -99,8 +99,8 @@ Finalization of two code repositories and the ticket documents. **No release and
 
 - Bootstrap context source: `T/investigation-notes.md` and the implementation handoff
 - Ticket branch: `codex/autobyteus-935-timing-tests` in all three repositories
-- Ticket branch commit result: ext `7665027a22`, ts `6a26edb60b` (implementation); superrepo: the delivery commit on top of `87e53c6db5`
-- Ticket branch push result: ext and ts `Completed`; superrepo: recorded after the merge (finalization record commit)
+- Ticket branch commit result: ext `7665027a22`, ts `6a26edb60b` (implementation); superrepo `004453f529` (delivery documents) on top of `87e53c6db5`
+- Ticket branch push result: `Completed` in all three
 - Finalization target remote: `origin`
 - Finalization target branch: ext `main`, ts `main`, superrepo `personal`
 - Target advanced after verification / acceptance: `No` (all three targets)
@@ -110,10 +110,13 @@ Finalization of two code repositories and the ticket documents. **No release and
 - Merge into target result:
   - ext: `--no-ff` merge `86347b6c0d` (parents `ae4dba9`, `7665027a22`; tree equal to the branch's)
   - ts: fast-forward `00d00b5` → `6a26edb60b` (its `main` is linear)
-  - superrepo: recorded after the merge (finalization record commit)
-- Push target branch result: ext `Completed`, ts `Completed`, superrepo: recorded after the merge (finalization record commit)
-- User's checkout of the target branch: recorded after the merge (finalization record commit)
-- Repository finalization status: code repositories `Completed`; superrepo recorded after the merge (finalization record commit)
+  - superrepo: `--no-ff` merge `ff0ed6ec67` (parents `a7fef927d4`, `004453f529`; tree equal to the branch's; secret gate and hygiene passed on it)
+- Push target branch result: ext `Completed`, ts `Completed`, superrepo `Completed` (`a7fef927d4..ff0ed6ec67`; this record commit follows it)
+- User's checkouts of the target branches (`--ff-only`):
+  - `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`: `Updated to ff0ed6ec67`, then to this record commit (see the terminal message); the 11 files you had modified are untouched
+  - `/Users/normy/autobyteus_org/autobyteus-extensions`: `Updated to 86347b6c0d`
+  - `/Users/normy/autobyteus_org/autobyteus-network` (your checkout of ts): `Updated to 6a26edb60b`
+- Repository finalization status: `Completed`
 - Blocker: —
 
 ## Release / Publication / Deployment
@@ -136,7 +139,15 @@ Finalization of two code repositories and the ticket documents. **No release and
 
 ## Post-Finalization Cleanup
 
-Recorded after the merge (finalization record commit).
+- Dedicated ticket worktrees and clone:
+  - ext `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-935-timing-tests`: removed (it held nothing untracked or ignored)
+  - ts `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-935-tailscale` (a clone made for this ticket): deleted; no commit, stash or file existed only there
+  - superrepo `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-935-timing-tests`: removed as the step after this record is pushed
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: ext `Completed`; superrepo: deleted with its worktree, after this record
+- Remote branch cleanup result: `Completed`: `codex/autobyteus-935-timing-tests` deleted in ext (tip `7665027a22`), ts (`6a26edb60b`) and superrepo (`004453f529`), each contained in its target; `git ls-remote` lists no branch of the ticket
+- Temporary files, processes and VMs of the ticket: none found
+- Blocker: —
 
 ## Release Notes Summary
 
@@ -166,4 +177,10 @@ A full run of `npm test` or a ts test failing in the changed places. Roll back b
 
 ## Final Status
 
-Recorded after the merge (finalization record commit).
+- Verification complete: `Yes` (from the evidence)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`, the superrepo worktree being removed right after this record
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this commit; the message is its reference
