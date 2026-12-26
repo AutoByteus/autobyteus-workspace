@@ -6,6 +6,7 @@
 | SR-002 | Requirements | The user's answers, 2026-12-26 | N/A | Ready for Approval | Ready for Approval | UC-003, 004, 006, 007, 010 to 012; REQ-001 to 003, 006 | Approved with SR-003 |
 | SR-003 | Requirements | The user's answer on members, 2026-12-26 | N/A | Ready for Approval | Approved | UC-005, REQ-004, REQ-005 | Requirements approved |
 | SR-004 | Design | SR-003 approved | N/A | Approved, no design | Design Ready | UC-001 to UC-013 | Architecture Design Complete, Medium / High |
+| SR-005 | Mixed | ARCH-REV-001 (Fail, Design Impact) | AR-001 to AR-005 | Design Ready | Design Ready | UC-005, 010, 011; REQ-006; AC-002, AC-004; DEC-006, DEC-007 | Architecture Design Complete, Medium / High |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -47,3 +48,15 @@
 - Classification: `task_size` Medium, `architectural_risk` High
 - Follow-ups: FU-002 added
 - Next action: as the handoff rules say
+
+### SR-005 — An application that is off is not stopped; a connected page sees new members
+
+- Phase and classification: Mixed, Refinement
+- Trigger: architecture review ARCH-REV-001 of SR-004. All five findings pass the reality check and are accepted
+- AR-001: only an application in the running list is stopped. One that is off keeps its state, and its open conversations at rest are taken up again on the new version (DS-004, DEC-006)
+- AR-002: a whole-team connection names the producer from the event (DS-005)
+- AR-003, AR-004: the computer event relay is listed; one function makes a member's entry
+- AR-005: Reload checks nothing beforehand and cannot go back: said in the design, UC-011 and REQ-006 (DEC-007)
+- Intended behavior changed: No; UC-010, UC-011 and REQ-006 say more exactly what the direction and today's behavior are. User informed
+- Classification: unchanged, Medium / High
+- Next action: architecture review, round 2

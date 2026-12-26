@@ -7,7 +7,7 @@
 - Repository mode: Git; branch `fix/autobyteus-87-updated-team-instructions`
 - Base: `origin/personal` at `a7fef927d4`; finalization target `origin/personal`
 - Bootstrap result: done; dependencies installed, server built
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Authorities read (requirements gate, 2026-12-26): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; repository `AGENTS.md`, `DESIGN.md`, `TESTING.md` (to the application sections)
 - Authorities read (design gate, 2026-12-26): `references/design-principles.md`, repository `DESIGN.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` sections 1 to 3
 - Investigation status: complete; architecture findings are in the evidence table of `design-spec.md` and below
@@ -84,3 +84,4 @@ Run: `env -i PATH="$PATH" HOME=<temp folder> TMPDIR=<temp folder> node probes/up
 - By reading, not run: Enter during an install, a removed member's artifacts and computers, Remove of a running application (its agents run on: `prepareParticipants` stops the worker only, and nothing ends the bindings).
 - `ApplicationReentryService.recoverParticipants` keeps an application quarantined that was quarantined before a package change, so a failed stop must not go through its preparation.
 - The definition signal is sent after the transition; a restored run reads the definition itself, so the order does not matter for a stopped application.
+- SR-005: at a start of AutoByteus, recovery starts a single agent's run of an open binding at once and leaves the program off (`agent-run-service.ts` `resolveAgentRun`; `application-orchestration-recovery-service.ts`). Read, not run; the reviewer read the same.
