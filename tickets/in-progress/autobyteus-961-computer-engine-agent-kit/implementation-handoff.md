@@ -66,7 +66,7 @@ Paths start at `autobyteus-server-ts/src/`; "engine" is `computer-engine/server/
 | UC-006 | An older app keeps the old engine | Version check unchanged; 10 added to the supported list | By unit tests; the released app is not run (AC-009) |
 | UC-007, UC-008 | Update keeps computers; the user's routes unchanged | No change to records, routes or machine code | Update while running and while a create is in flight: CEL (IMP-13); a kept computer through the update from 1.0.0 (IMP-20) |
 | UC-009 | Studio and the work journal still recognize the calls | Names unchanged; `autobyteus-web/utils/computerToolResult.ts` and the journal converters changed in comments only | Preserved |
-| UC-010 | The old names give nothing until the tick | Registry no longer holds them: skipped with a warning; `application-runtime-definition-validator.ts` unchanged | A still-listed name does not block the extension's tool of that name (EAK-12) |
+| UC-010 | The old names give nothing until the tick | Registry no longer holds them: a run skips them with a warning. An application's agent that lists one does not pass `application-runtime-definition-validator.ts`, as the design says; that check is unchanged (965 moved it into `validateToolNames`), and the ticket's one edit there passes the run kind to the skill lookup | A still-listed name does not block the extension's tool of that name (EAK-12) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
@@ -110,7 +110,7 @@ Paths start at `autobyteus-server-ts/src/`; "engine" is `computer-engine/server/
 - Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: the size guardrail for `computer-engine/server/index.mjs` (see Known Risks)
-- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` for the server (none taken above 500; `process-run-supervisor.ts` stays at 500); the engine module as above
+- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` for the server (none taken above 500; `process-run-supervisor.ts` was at 500 before the merge and is 494 on `bef6cb0365`, `build-studio-server.ts` 497); the engine module as above
 - Notes: Agent Package Creator's old names are a published-version matter (DEC-005, FU-961-01), not a compatibility path in AutoByteus.
 
 ## Persisted Data Transition Check (When Applicable)
@@ -297,12 +297,12 @@ All on macOS arm64, Node 22.23.1 unless a row says otherwise. Evidence files are
 
 ### Base merge (IR-002, delivery's Local Fix)
 
-Two merges, one round of reruns on the result. At 19:50 on 2026-12-26 `origin/personal` was `5712e96675`, two commits past the second merge, both autobyteus-97's ticket records; a trial merge is clean, and I did not merge them.
+Two merges, one round of reruns on the result. At 19:47 on 2026-12-26 `origin/personal` was `5712e96675`, two commits past the second merge, both autobyteus-97's ticket records; a trial merge is clean, and I did not merge them.
 
 - `origin/personal` `611f31392b` (74 commits: autobyteus-965, 959, 935, 94) into `91b9a35a57`. Sets: own 108 files (without `tickets/`), incoming 251, both 23.
 - Then `3fb004b0a4` (autobyteus-97), which landed while I worked; the Solution Designer asked for it before the reruns. Incoming 29 more, both 2 documents. It changes how an application's run keeps its tools after an error, and `autobyteus-ts`; the computer tools' path (computers, extensions, their composition, the MCP catalog, the native composer) reads none of the run ownership it changes.
 
-The server source validated before them is `a59c485884`; the merged commit tested is `bef6cb0365` (evidence IMP-29 to IMP-37). No conflict resolution decided new product behavior: each kept what both sides had. Plan (`TESTING.md` "After a merge"):
+The server source validated before them is `a59c485884`; the merged commit tested is `bef6cb0365` (evidence IMP-29 to IMP-37, committed with these records in server `47e775456c`; `scripts/check_secrets.sh` passes on `origin/personal..HEAD`). No conflict resolution decided new product behavior: each kept what both sides had. Plan (`TESTING.md` "After a merge"):
 
 | Step | What runs | Result |
 | --- | --- | --- |
