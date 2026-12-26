@@ -1,9 +1,9 @@
 # Handoff: autobyteus-959, after an account switch working agents continue by themselves
 
-- Classification: `Architecture Design Complete`; size `Medium`, architectural risk `High` (it starts agents by itself while others stop, moves the wake used after updates, removes one GraphQL field). Revision SR-002
+- Classification: `Architecture Design Complete`; size `Medium`, architectural risk `High` (it starts agents by itself while others stop, moves the wake used after updates, removes one GraphQL field). Revision SR-003, which answers ARCH-REV-001
 - Route: independent architecture review (rule: `architectural_risk=High`), `/architecture_reviewer`
 - Task: `autobyteus-959`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; asked by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, branch `codex/switch-continues-agents-959`, based on `origin/personal` @ `e1f0d68ee4` (the target has since gained documents of autobyteus-951 only). No source changed; only the ticket folder is committed, nothing pushed
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, branch `codex/switch-continues-agents-959`, based on `origin/personal` @ `e1f0d68ee4` (the target has since gained documents of autobyteus-951 only). No source changed; only the ticket documents are committed, nothing pushed
 - Finalization target: `personal` on `origin`; no release without the user's word
 - Ticket folder: `tickets/in-progress/switch-continues-agents-959/`
 
@@ -13,24 +13,26 @@ The user, 2026-12-26: after an account switch he had to message each stopped age
 
 ## Approval
 
-Requirements approved by the user (SR-001), including DEC-001: agents that had stopped at the old account's usage limit continue too. SR-002 changed wording and evidence only. The design needs no approval of its own; the review's Pass counts as it.
+Requirements approved by the user (SR-001), including DEC-001: agents that had stopped at the old account's usage limit continue too. SR-002 and SR-003 changed wording and evidence, and decided one edge case (DEC-005, told to the user). The design needs no approval of its own; the review's Pass counts as it.
 
 ## Read
 
-1. `requirements-doc.md`, 2. `design-spec.md`, 3. `investigation-notes.md` (E-10 to E-20), `solution-revision-record.md` as needed.
+1. `requirements-doc.md`, 2. `design-spec.md`, 3. `investigation-notes.md` (E-10 to E-23), `solution-revision-record.md` as needed.
 
 ## The design in short
 
 - One owner, `RuntimeAccountRestart`, stops the runs on another account, answers, then continues those that were working or had stopped at the limit. It replaces `RuntimeAccountRunStopper`.
 - The wake after an update becomes its own class, `RunWaker`, used by both.
-- Nothing new is stored. If another message reaches an agent first, the hand-over in it tells the facts.
+- Nothing new is stored. If another message reaches an agent first, the hand-over in it tells the facts (one exception, DEC-005).
+- A hand-over carried by a notice now counts as delivered (AR-002).
 - Proven with a throwaway prototype on the built server and the stand-in Codex program (E-14).
 
 ## Open risks and evidence
 
 - Not verified: a real Codex ends its background terminals at the switch (AC-002). The design does not depend on it.
 - Real programs without anybody's accounts: 498's fenced way (`tickets/done/runtime-accounts-498/api-e2e-execution-coverage-report.md`, API-10*).
-- No accepted risks, no follow-ups, no prerequisites.
+- DEC-005: after a new sign-in by the same person, a message that comes before the automatic one does not say that background tasks were stopped.
+- No follow-ups, no prerequisites.
 
 ## Standing constraints
 
@@ -41,4 +43,4 @@ Requirements approved by the user (SR-001), including DEC-001: agents that had s
 
 ## Next action
 
-Architecture review of SR-002; on Pass, implementation as the reviewer's rules say.
+Architecture review of SR-003, round 2; on Pass, implementation as the reviewer's rules say.

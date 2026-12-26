@@ -4,8 +4,8 @@ Server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002
-- Approved requirements baseline: SR-001 (the user, 2026-12-26, DEC-001 = yes); SR-002 changes wording only
+- Current solution revision ID: SR-003 (answers ARCH-REV-001)
+- Approved requirements baseline: SR-001 (the user, 2026-12-26, DEC-001 = yes); SR-002 and SR-003 change wording and one edge case (DEC-005)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -36,6 +36,8 @@ Server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-
 | E-12, E-14 | Only a `present_as_notice` message carries the hand-over; the whole path works | Shape of the notice; nothing stored | None |
 | E-13 | One owner for "one continue per failure" | Limit-stopped runs are claimed there | None |
 | E-16 | Each run's folder names the account of its conversation | How limit-stopped runs of the left account are found, loaded or not | A run without the file is not continued (older than 498, or a relay) |
+| E-21 | After a new sign-in by the same person the old conversation is opened again, so no hand-over exists | Notice text true for both; the invariant names the exception | None |
+| E-22 | A pending hand-over is read from the traces, and only a `user` row ends it | The reader's rule | None |
 | E-17 | Starting runs repeat their start themselves | They need no wake | None |
 
 ## Intended Change
@@ -46,7 +48,7 @@ One owner restarts a runtime's runs on the account in use: it stops those on ano
 
 - In scope: UC-001 to UC-007 as changed behavior, UC-004, 008, 009 preserved. Areas: `restart-resume/`, the account stop, the finder of failed turns, the switch answer, two texts and one notice label in the clients, the documents that describe them.
 - Derived consumers of the changed answer: the desktop note reads `workingAgentsStopped` today and stops doing so; the phone does not read it (E-18).
-- Derived consumers of a new notice sender: memory recording (added), "continued" of a failed turn (added), the conversation row's label (added). The runs' hand-over journal renders notices by type, not by sender: no change.
+- Derived consumers of a new notice sender: memory recording (added), "continued" of a failed turn (added), the conversation row's label (added), the reader that says whether a hand-over is still to be delivered (rule widened, E-22). The runs' hand-over journal renders notices by type, not by sender: no change.
 - Deliberately left alone: what a switch stops and how; the hand-over's structure; `restart-reminders.json` and the restart notice's text; the busy-run and running-run records; Continue and Model Routing's switch; queued messages at a stop (E-6, E-15); application runs.
 - Follow-ups: None.
 
@@ -65,7 +67,8 @@ One owner restarts a runtime's runs on the account in use: it stops those on ano
 | UC-004 | Passing through | Stopped; next message continues it | same | DS-001 |
 | UC-005 | Changed | Failed turn waits for Continue (E-4, E-5) | After the stops: found, claimed, woken | DS-003, DS-002 |
 | UC-006 | Changed | The message starts the run with the hand-over | same; the automatic notice is refused, because it is only accepted as first input | DS-002 |
-| UC-007 | Changed | A sign-in or a reading makes runs outdated -> same stop | same owner, so the same continue | DS-001 |
+| UC-007, another person, or an account removed | Changed | A sign-in or a reading makes runs outdated -> same stop | same owner, so the same continue, with the hand-over | DS-001, DS-002 |
+| UC-007, the same person signs in again | Changed | Same stop; the next message goes on in the old conversation, without a hand-over (E-21) | same stop; the wake goes on in the old conversation, and the notice tells the facts | DS-001, DS-002 |
 | UC-008 | Passing through | — | The wake's checks before and after the restore | DS-002 |
 | UC-009 | Passing through | `RestartResumer` -> its own wake | `RestartResumer` -> `RunWaker`, same behavior | DS-005 |
 
@@ -97,19 +100,22 @@ None.
 | `AgentRuntimeAccountResult` (GraphQL answer of a switch) | node -> desktop, phone | `workingAgentsStopped` | **Removed.** Its only reader told the user to send messages | — | — |
 | same | same | `agentsNotStopped` | Unchanged: how many agents could not be stopped | `agent-runtime-status-service.ts` | desktop and phone note |
 | Conversation notice (existing event and trace row `system_task_notification`) | run's trace; live stream | `sender_id` | New value `system.account_change` | account change notice | memory recorder, failed-turn reader, conversation row |
+| same | same | `preface` | Unchanged field, one new reader: the text read in front of this input that has no row of its own. Only the hand-over is such a text (`prefaceShownWithInput`) | the input's row | conversation; **`runtime-handover-reader.ts`** |
 | same | same | `message_id` | `account-change:<ISO time of the change>:<agentRunId>`, the notice's one id | same | live and reloaded conversation, so it is shown once |
 
 No other record changes. No new field, no new file, `restart-reminders.json` untouched.
 
 - Invariants: at most one account change notice per run and switch; it is only accepted as the first input of the started run; a limit failure is continued once, by whichever of Continue, Model Routing or the switch claims it first.
-- Why no pending notice is stored: every input that starts the run after an account change carries the hand-over, because the old conversation is refused. That hand-over tells what the notice would (E-12), so nothing is lost when the notice does not go out.
+- **A hand-over is delivered** when, after the marker, the traces hold a `user` row or a notice row with a `preface`. Today only a `user` row counts, so a run continued by a notice would get the whole hand-over again at its next start (AR-002; already so after Continue). Rows without it (`turn_failure`, `system_instruction`, a notice without `preface`) still do not count. No stored shape changes; rows written before are read by the same rule.
+- Why no pending notice is stored: when the account is another one, or belongs to somebody else, the old conversation is refused, so every input that starts the run carries the hand-over, and that tells what the notice would (E-12).
+- The exception: the same person signs in again on the account in use. The old conversation goes on and there is no hand-over (E-21). The automatic notice tells the facts there. Should a message reach the agent in the moments between its stop and its wake, the agent goes on in its own conversation, which holds the interrupted step; it is not told separately that background tasks were stopped. That needs two coincidences (DEC-005), so nothing is built for it.
 
 Example, working run that had delegated work:
 
 ```
-[Platform notice — account changed]
+[Platform notice — account change]
 
-The account this agent runs on was changed. You were stopped and now continue on the new one.
+The account this agent runs on was switched or signed in again. You were stopped for it and now continue.
 Your previous turn did not finish; check the results of any tool calls that were running before you repeat them.
 If you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work.
 These runs you delegated continue too and are working: api_engineer (api_engineer_12ab).
@@ -125,7 +131,9 @@ Idle run that waited for a background task: without the second line. Stopped at 
 | UC-001, 003 | Notice posted, shown, recorded, reloaded | sender, id | trace row | Yes (prototype) |
 | UC-005 | Find a run stopped at the limit | `conversation_account.json`, `turn_failure` | — | Yes: runtime and account are both stored |
 | UC-005 | Continue it once, also after a restart of AutoByteus | trace of the next turn | trace row | Yes, once the new sender counts as a continue sender |
-| UC-006 | Another message first | — | — | Yes: hand-over (prototype) |
+| UC-006 | Another message first | — | — | Yes: hand-over (prototype); the same person: DEC-005 |
+| UC-001, 005 | Continued by the notice, later started again, then a message | notice row's `preface` | — | No, at first: the hand-over came again. Changed: the reader's rule |
+| UC-007 | The same person signs in again while an agent works | — | trace row | No, at first: "changed ... the new one" was untrue. Changed: the text |
 | Refusal | An agent could not be stopped | `agentsNotStopped` | — | Yes |
 
 - Checks run: prototype E-14 (built server, stand-in Codex program; agent, Team lead, message first).
@@ -162,7 +170,7 @@ The notice's live event and trace row are the existing ones of a `present_as_not
 | Spine ID | Short Narrative | Main Domain Subject Nodes | Governing Owner | Key Off-Spine Concerns |
 | --- | --- | --- | --- | --- |
 | DS-001 | The account in use is already written. The owner takes the live runs of the runtime on another account. For each, in parallel: note its place; if it is busy, stop it at once; if it is idle, ask for background tasks (at most 1 s), read its status again, then stop it. When all stops ended, it answers how many failed and starts DS-002 without waiting | outdated run, account in use | `RuntimeAccountRestart` | Log |
-| DS-003 | Reads each loaded root and each open delegated run on this node. A run that is not live, whose conversation is of this runtime and of another account than the one in use, and whose latest turn failed at the usage limit of this runtime, is one to continue. The small account file is read first, the trace only when it matches. An application's run is left out. One unreadable root is logged and skipped | failed turn, root | `LimitStoppedRuns` | File reads |
+| DS-003 | Reads each loaded root and each open delegated run on this node. A run that is not live, whose conversation is of this runtime and of another account than the one in use, and whose latest turn failed at the usage limit of this runtime, is one to continue. The small account file is read first, the trace only when it matches. An application's run is left out, by its stored owner, because a stopped run no longer shows one. One unreadable root is logged and skipped | failed turn, root | `LimitStoppedRuns` | File reads |
 | DS-002 | The runs are ordered so that delegated runs come before their delegators. At most 3 posts run at once on the node. Each run: skipped if live, if its Task is closed, if its root is archived, stopped or gone; its root is restored, a single agent made ready, checked again; its notice is claimed; posted as first input only; then settled | run, root, notice | `RunWaker` | Notice text, log |
 | DS-005 | As today; the reminder service stays the source of its notices | restart reminder | `RestartResumer` | — |
 
@@ -182,7 +190,12 @@ LimitStoppedRuns (restart-resume/limit-stopped-runs.ts; planned)
 - Decides: which stopped runs ended at the usage limit of an account that is not in use
 - Holds or writes, Creates, Starts, Publishes: none
 - Used by: DS-003
-- Does not own: what an open failure is (turn-failure-records.ts); whether a conversation is on another account (conversation-account.ts); whether it may be continued (TurnFailureClaims)
+- Does not own: what an open failure is (turn-failure-records.ts); whether a conversation is on another account (conversation-account.ts); whether it may be continued (TurnFailureClaims); who owns a run and where its folder is (run-failure-facts.ts)
+
+RuntimeHandoverReader (agent-memory/services/runtime-handover-reader.ts; existing, modified)
+- Decides: whether a run's hand-over is still to be delivered. Now: no `user` row after the marker. After: neither a `user` row nor a notice row with a `preface`
+- Used by: RuntimeHandoverNoticeService, for every input of every run
+- Does not own: the text, the marker
 
 RunWaker (restart-resume/run-waker.ts; planned; moved out of RestartResumer)
 - Decides: order, how many at once (one limit for the node), whether a run may still be woken, the outcome of each
@@ -221,7 +234,9 @@ TurnFailureClaims (agent-execution/turn-failures/turn-failure-claims.ts; existin
 | One continue per failure | claim, continued | `src` | `turn-failure-claims.ts` | Reuse |
 | Conversation of another account | conversationAccount | `src` | `conversation-account.ts` (`mayReopen`, private) | Extend: export the question |
 | Folders of a root's agents | MemoryDirs | `src` | `AgentMemoryLocationService.listRootAgentMemoryDirs` | Reuse |
-| Application-owned? | applicationOwned | `src` | `compositions/run-failure-facts.ts`, `RunningAgents.isOutsideCollaboration` | Reuse |
+| Application-owned, of a live run | isOutsideCollaboration | `src` | `RunningAgents` | Reuse, before the stop |
+| Application-owned and folder, of a stopped run | applicationOwned | `src` | `compositions/run-failure-facts.ts:15` | Reuse, in the finder |
+| Hand-over still to deliver | pending hand-over | `src` | `agent-memory/services/runtime-handover-reader.ts` | Extend its rule |
 | All open delegated runs here | openChildrenOf, byRun | `agent-collaboration` | `DelegationIndex` | Extend: `openLocalRuns()` |
 
 ## Main Domain Subject Naming Check
@@ -260,7 +275,13 @@ TurnFailureClaims (agent-execution/turn-failures/turn-failure-claims.ts; existin
 | From | To | Used By | Allowed / Forbidden |
 | --- | --- | --- | --- |
 | `restart-resume/runtime-account-restart.ts` | `agent-execution/services/{busy-runs,outdated-account}.ts`, `run-waker.ts`, `limit-stopped-runs.ts`, `account-change-notice.ts`, type of `TurnFailureClaims` | DS-001, 002 | Allowed |
-| `restart-resume/limit-stopped-runs.ts` | `turn-failure-records.ts`, `conversation-account.ts`, types of `DelegationIndex`, `RunningAgents` | DS-003 | Allowed |
+| `restart-resume/limit-stopped-runs.ts` | `agent-execution/turn-failures/turn-failure-records.ts`, `agent-execution/backends/shared/conversation-account.ts` | DS-003 | Allowed |
+| same | type of `DelegationIndex` (`openLocalRuns`), type of `RunningAgents` (`liveRoots`) | DS-003, the roots to look into | Allowed |
+| same | `agentFoldersOf(root)`, given: `AgentMemoryLocationService.listRootAgentMemoryDirs` | DS-003, agents and folders of a root | Allowed |
+| same | `failureFactsOf(root, agentRunId)`, given: `createRunFailureFacts(...).of` | DS-003, stored owner and folder of a match | Allowed |
+| same | `accountInUse(kind)`, given: `RuntimeAccounts.environmentOf` (prepares no folder) | DS-003, the comparison | Allowed |
+| same | `RunningAgents.isOutsideCollaboration` | — | Forbidden: it knows live runs only |
+| `compositions/runtime-account-restart-composition.ts` | `run-failure-facts.ts`, `AgentMemoryLocationService`, `RuntimeAccounts`, the two owners' stops | All given functions above | Allowed |
 | `restart-resume/restart-resumer.ts` | `run-waker.ts`, `root-wake-rule.ts` | DS-005 | Allowed |
 | `restart-resume/run-waker.ts` | `restart-notice.ts`, `restart-reminder-service.ts`, `account-change-notice.ts` | — | Forbidden (it does not know the reason) |
 | `agent-execution/**`, `runtime-management/**` | `restart-resume/**` | — | Forbidden; they get functions from the composition |
@@ -274,7 +295,7 @@ Collaborators come through the constructor. Added late connections: none; `bindS
 | `restartOutdatedRuns(kind): Promise<{ notStopped: number }>` | A runtime's runs | Stop, answer, then continue | Runtime kind | Settles after the stops, not after the wake |
 | `RunWaker.wake(targets, notices, label): Promise<readonly WakeOutcome[]>` | Stopped runs | Wake each once | `{ root, agentRunId, place }` | `label` only for the log |
 | `WakeNotices.claim(target): Promise<{ message(continued: readonly string[]): AgentInputUserMessage; settle(delivered: boolean): void } or null>` | One run's notice | `null`: not to be told any more | the target | Two implementations: restart reminders (claim and settle of the reminder service) and account change (claims the limit failure, nothing to claim for a working run) |
-| `LimitStoppedRuns.find(kind, besides: ReadonlySet<string>)` | Limit-stopped runs | See DS-003 | Runtime kind | Returns targets with the failed turn's id and folder |
+| `LimitStoppedRuns.find(kind, besides: ReadonlySet<string>)` | Limit-stopped runs | See DS-003 | Runtime kind | Returns targets with the failed turn's id and folder (the folder from `failureFactsOf`, as for Continue) |
 | `DelegationIndex.openLocalRuns(): readonly TaskExecutionReference[]` | Delegated runs | On this node, not deleted, with an open Task | — | |
 | `isConversationOnAnotherAccount(kind, runFolder, account): boolean` | A stored conversation | Known to be of this runtime and of another account or identity | — | `false` when the file is missing or unreadable: not known |
 
@@ -328,6 +349,7 @@ Same as the final mapping below; no file moved between the passes.
 | `agent-execution/domain/system-task-notification-senders.ts` | Modify | | `ACCOUNT_CHANGE_NOTICE_SENDER_ID` | | |
 | `agent-memory/services/runtime-memory-event-accumulator.ts` | Modify | | Records the sender | | |
 | `agent-collaboration/delegation/delegation-index.ts` | Modify | | `openLocalRuns()` | | |
+| `agent-memory/services/runtime-handover-reader.ts` | Modify | `readPendingRuntimeHandover` | The rule for "delivered"; its comment, and the one in `runtime-handover-notice-service.ts` that repeats it | | |
 | `runtime-handover-notices/services/runtime-handover-notice-builder.ts` | Modify | | One last line (below) | | |
 | `runtime-management/agent-runtimes/{runtime-status-row,agent-runtime-status-service,runtime-account-actions}.ts`, `compositions/agent-runtime-status-composition.ts` | Modify | | `restartOutdatedRuns`, `{ notStopped }` | | |
 | `api/graphql/types/agent-runtimes.ts` | Modify | | Without `workingAgentsStopped` | | |
@@ -340,7 +362,9 @@ Same as the final mapping below; no file moved between the passes.
 
 `GLOSSARY.md` and the documents hold this behavior, so they change here. `DESIGN.md`, `TESTING.md`, `RELEASE.md`: not changed.
 
-**Tests.** Moved with their subject: `tests/unit/agent-execution/agent-runs/runtime-account-run-stopper.test.ts` -> `tests/unit/restart-resume/runtime-account-restart.test.ts`; the wake cases of `restart-resumer.test.ts` -> `run-waker.test.ts`. Changed expectations: `runtime-account-switch-{agents,every-runtime}.e2e.test.ts` and `tests/e2e/helpers/runtime-accounts-e2e-node.ts` (a working agent now continues; the field is gone), `runtime-handover-notice-builder.test.ts` (its end), web `AgentRuntimesManager.spec.ts`, `SystemTaskNotificationSegment.spec.ts`, the phone's text checks.
+**Tests.** Moved with their subject: `tests/unit/agent-execution/agent-runs/runtime-account-run-stopper.test.ts` -> `tests/unit/restart-resume/runtime-account-restart.test.ts`; the wake cases of `restart-resumer.test.ts` -> `run-waker.test.ts`. Changed expectations: `runtime-account-switch-{agents,every-runtime}.e2e.test.ts` and `tests/e2e/helpers/runtime-accounts-e2e-node.ts` (a working agent now continues; the field is gone), `runtime-handover-notice-builder.test.ts` (its end), `runtime-handover-reader.test.ts`, web `AgentRuntimesManager.spec.ts`, `SystemTaskNotificationSegment.spec.ts`, the phone's text checks. The field also goes from `runtime-account-switch-{org-units,restart-built-server}.e2e`, `runtime-accounts-graphql.e2e`, `runtime-accounts.test.ts`, `agent-runtimes-resolver.test.ts` and `tests/helpers/runtime-account-fixtures.ts`.
+
+New cases besides the use cases: continued by the notice, then AutoByteus restarted (or the run stopped), then a message: no second hand-over; the same after Continue. The same person signs in again while an agent works: one notice, true text, old conversation. An application's Team member that stopped at the limit: not continued by the platform.
 
 ## Folder Boundary Check
 
@@ -371,7 +395,7 @@ One strategy: `WakeNotices`, with two implementations, so that `RunWaker` does n
 | Candidate | Why Considered | Decision | Clean-Cut Replacement |
 | --- | --- | --- | --- |
 | Keep `workingAgentsStopped` for an older desktop | It asks for the field | Rejected (`DESIGN.md` rule 9) | Removed |
-| A new cause in `restart-reminders.json` | A stored pending notice | Rejected | The hand-over tells the facts; nothing stored |
+| A new cause in `restart-reminders.json` | A stored pending notice | Rejected | The hand-over tells the facts where the conversation is a new one; the exception is DEC-005 |
 
 ## Concrete Examples / Shape Guidance
 
@@ -382,7 +406,7 @@ One strategy: `WakeNotices`, with two implementations, so that `RunWaker` does n
 | After a switch (`note.switched`, desktop and phone) | Agents now use {{who}}. Those that were working or had reached the usage limit continue by themselves. | 智能体现在使用 {{who}}。正在工作或已达到用量上限的智能体会自动继续。 |
 | Phone, before, one | 1 running agent will stop. If it is working or reached the usage limit, it continues by itself. | 1 个运行中的智能体会停止。如果它正在工作或已达到用量上限，会自动继续。 |
 | Phone, before, several | {{count}} running agents will stop. Those that are working or reached the usage limit continue by themselves. | {{count}} 个运行中的智能体会停止。其中正在工作或已达到用量上限的会自动继续。 |
-| Label of the notice row | Account changed | 账号已更换 |
+| Label of the notice row | Account change | 账号变更 |
 | Hand-over, new last line (agents only) | Background tasks started before this hand-over may have been stopped, and you will not be told when they finish; check any you still need. | — |
 
 **The sequence**
@@ -404,14 +428,14 @@ async restartOutdatedRuns(kind) {
 ## Change / Refactor Sequence
 
 1. `RootWakeRule` and `RunWaker` out of `RestartResumer`, tests moved; restart suites green, nothing else changed.
-2. Notice sender, recording, "continued"; the notice and the hand-over's line.
+2. Notice sender, recording, "continued"; the notice, the hand-over's line, and the reader's rule for "delivered".
 3. `RuntimeAccountRestart` with `LimitStoppedRuns`; composition; remove the stopper.
 4. The answer's field, client texts, label.
 5. Documents, glossary.
 
 ## Key Tradeoffs
 
-- **No stored pending notice.** After an update it is stored because the next input would otherwise say nothing. Here the next input always hands over. Less state, one more line in every hand-over.
+- **No stored pending notice.** After an update it is stored because the next input would otherwise say nothing. Here the next input hands over, except after a new sign-in by the same person (DEC-005). Less state, one more line in every hand-over.
 - **One limit of 3 for the node.** Today each group of returning runs has its own. One is stricter and simpler.
 - **Runs without a known account are not continued after a limit.** Older than 498 or on a relay. The user can press Continue. Guessing could start work on the account that is still at its limit.
 - **Every stopped limit run of a loaded root continues, however old.** As approved (REQ-005); a run the user stopped or archived is not loaded and does not.
@@ -435,7 +459,10 @@ async restartOutdatedRuns(kind) {
 | UC-004 | Pass | Idle, no background task, no limit failure: no target |
 | UC-005 | Fixed | First without a claim: Continue and the switch could both have continued it, and a pending switch proposal stayed. Now claimed. Remove of an unused account: runs at the limit of the account in use are on the same account, so not found |
 | UC-006 | Fixed | The first idea stored a pending notice; the hand-over comes first and would have delayed it to a later message. Now the hand-over tells the facts |
-| UC-007 | Pass | Same account, other identity: `identityId` differs, in the stop and in the finder |
+| UC-007, another person | Pass | Same account, other identity: `identityId` differs, in the stop and in the finder |
+| UC-007, the same person | Fixed (AR-001) | Stopped, then the old conversation goes on. The notice now is true for it; the invariant names it; message first: DEC-005. The sign-in did not succeed: the run is woken and its turn fails, shown on its card as any failed turn |
+| After the wake: the run's next start | Fixed (AR-002) | The hand-over came again; the reader's rule changed |
+| Application's agents | Fixed (AR-003) | The finder asked a fact only live runs have; now the stored one |
 | UC-008 | Pass | `RootWakeRule` before and after the restore |
 | UC-009 | Pass | Same order, texts and log words ("Restart resume ...") through the label |
 | Overlap, dependencies, inventory | Pass | See above |
@@ -447,5 +474,6 @@ async restartOutdatedRuns(kind) {
 - `placeOf` is read before the stop. A run without a place, or outside the node's collaboration, is stopped and never woken.
 - A run that is both working and has a limit failure is one target: the working one; `find` gets the ids already taken.
 - The Org container is not a root to look into for limit-stopped runs: its units are roots of their own.
+- Log words in `RunWaker` fit both reasons; with the label of an update they read as today (UC-009).
 - `continueRuns` catches everything; one line per change: how many continued, skipped, failed.
 - Evidence for AC-001 to 003 on real programs without anybody's accounts: 498's fenced way (E-20). The user's own accounts only together with him.

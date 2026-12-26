@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-001)
-- Current solution revision ID: SR-002 (evidence and wording only; intended behavior as approved in SR-001)
+- Current solution revision ID: SR-003 (wording and one edge case, DEC-005; intended behavior as approved in SR-001)
 - Package identifier: `switch-continues-agents-959`
 - Request / ticket: Task `autobyteus-959`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -42,6 +42,7 @@
 | --- | --- | --- | --- |
 | Switch to a second account and back within seconds, before the agents have started | Contrived | He switched because he wants the new account. The next stop simply treats them as working again | Reality check |
 | AutoByteus is quit in the seconds between the stop and the automatic message | Contrived as its own case | Two rare events. The next message still continues the agent and hands over, as today | E-1 |
+| The same person signs in again on the account in use while an agent on it still waits for a task, and a message reaches that agent in the moments between its stop and its automatic message | Contrived | Two coincidences: an agent still at work on a sign-in that had ended, and a message in that very moment. The agent goes on in its own session (DEC-005) | Reality check; investigation E-21 |
 | Continue agents that failed for another reason (network, provider error, ended sign-in) | Unsupported | The switch does not repair them; Continue stays on their card | Task names the usage limit only |
 
 ## Scope Guardrail
@@ -73,7 +74,7 @@ As in the team's template: a blocking finding cites an ID of this document; new 
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | Every agent that was working when a switch stopped it continues by itself on the account in use, without a message from anybody. This holds for Agents, Team and Org members and delegated runs, on every runtime with accounts. | UC-001, 002, 003, 007 | Must | The request | The same wake runs after updates today (E-2) | User; replaces 498 UC-005 "not continued by itself" |
-| REQ-002 | The agent is told once: the account of its runtime was changed and it was stopped; its turn was interrupted, if it was; background tasks it started were stopped; which delegated runs continue. No email, name or folder of an account. | UC-001, 002, 003, 006 | Must | It must check what was cut off before repeating it | E-2 | User, 2026-12-26: "that message is very much not so much different from the system ... automatic upgrade ... It's just that it's due to a [account] switch. So that the agent can pick up its work again"; 498 REQ-010 |
+| REQ-002 | The agent is told once: the account of its runtime was switched or signed in again and it was stopped; its turn was interrupted, if it was; background tasks it started were stopped; which delegated runs continue. No email, name or folder of an account. | UC-001, 002, 003, 006 | Must | It must check what was cut off before repeating it | E-2 | User, 2026-12-26: "that message is very much not so much different from the system ... automatic upgrade ... It's just that it's due to a [account] switch. So that the agent can pick up its work again"; 498 REQ-010 |
 | REQ-003 | An agent that waited for nothing is not started, and one whose run or Task was closed meanwhile is not either. | UC-004, 008 | Must | Cost, and the user's own stop | E-2 | Task |
 | REQ-004 | If another message comes first, that one continues the agent and tells it the facts of REQ-002 with its hand-over; there is never a second automatic message for the same switch. | UC-006 | Must | No doubled work | E-2 | As after an update |
 | REQ-005 | An agent whose last turn failed on the usage limit of the runtime's account that was left, and that nobody has continued since, continues too. This includes a delegated one that AutoByteus has unloaded meanwhile. Once per failure. | UC-005 | Must | The usual reason to switch | E-4, E-5 | DEC-001 |
@@ -89,7 +90,7 @@ As in the team's template: a blocking finding cites an ID of this document; new 
 | AC-004 | REQ-003 | UC-004, 008 | Idle agent; run archived or Task closed before the wake | No turn starts, no cost | Next message continues the idle agent, without this notice | Built server |
 | AC-005 | REQ-004 | UC-006 | A message arrives before the wake | One turn on the new account. The hand-over that this message carries says that the interrupted step was cut off and that earlier background tasks are no longer tracked; no automatic message follows | — | Component level |
 | AC-006 | REQ-005 | UC-005 | Agents whose last turn failed at the old account's limit: one still loaded, one delegated and unloaded; Switch | Both continue once. One the user already continued, or that failed for another reason, does not | New account at its limit too: its card shows it, no loop | Built server; the failure may be scripted, since a real limit cannot be produced on demand |
-| AC-007 | REQ-001 | UC-007 | The sign-in of the account in use changes identity while an agent works | As AC-001 | — | Component level |
+| AC-007 | REQ-001 | UC-007 | The sign-in of the account in use changes identity while an agent works | As AC-001. When the same person signs in again: it continues in its own session, and the notice is true for that too | — | Component level |
 | AC-008 | REQ-006 | UC-001 to 005 | Switch on desktop and phone, with and without working agents | The texts of the section below, in both languages | An agent could not be stopped: the present sentence | Web tests and one look at each page |
 | AC-009 | REQ-003 | UC-009 | An update restart | As before this change | — | Existing restart suites pass |
 
@@ -137,6 +138,7 @@ None.
 | DEC-001 | Should a switch also continue the agents that had already stopped at the old account's usage limit? | Otherwise he still has to press Continue or send a message to each | No: they wait, as today. Yes: they continue once (E-4: their state is stored precisely, and Continue already works after a switch) | Reaching the limit is the usual reason to switch, so without it the feature misses its most common moment. Only limit stops, not other errors; not one he stopped, archived or closed. The cost is work on the new account that he would otherwise start by hand. **Recommendation: yes**. The user: yes, 2026-12-26 | User | Decided |
 | DEC-002 | Only at the Switch button, or at every stop for a changed account? | One rule or two | Three things use the same stop (E-1) | The agent's situation is the same. One rule: every such stop | Solution Designer | Decided |
 | DEC-003 | Which agents count as working? | Codex tells about background tasks only when asked | The meaning used after an update, Codex asked included | Same way as after an update, the user's words | Solution Designer | Decided |
+| DEC-005 | What tells the facts when the same person signs in again and another message comes first? | There the old session goes on, so no hand-over exists | Keep a pending notice; or nothing | Two coincidences (Rejected Scenarios), and the session still holds the interrupted step; only the line about background tasks is missing. A pending notice would be new state for it. Nothing is built. The user was told, 2026-12-26 | Solution Designer | Decided |
 | DEC-004 | A setting to turn it off? | More to learn | — | No: after an update there is none either, and the user can stop an agent | Solution Designer | Decided |
 
 ## Traceability

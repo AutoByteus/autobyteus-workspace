@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | All | Approved by the user, 2026-12-26, DEC-001: yes |
 | SR-002 | Design | Architecture investigation and design | N/A | SR-001, no design | Design Ready | AC-003, AC-005, UC-006, REQ-004 (wording); all in design | Medium size, High risk |
+| SR-003 | Design | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-002 | Design Ready | UC-005, 006, 007; REQ-002; AC-007; DEC-005 | Design corrected; back to review |
 
 ### SR-001 — Working agents continue by themselves after an account switch
 
@@ -23,3 +24,13 @@
 - Supplements, Product design: none.
 - Size/risk: Medium, High (concurrency and lifecycle of running agents, one answer field removed).
 - Open: none. Next action: as the handoff rules say.
+
+### SR-003 — Answers to the first architecture review
+
+- Classification: `Design Impact`. Trigger: `design-review-report.md`, ARCH-REV-001 (SR-002).
+- AR-001: accepted in part. Accepted: the notice's text was untrue after a new sign-in by the same person, and the invariant was wrong; both corrected, the case walked. Not built: telling the facts when a message comes first in exactly that case. Reality check: the Sign in button shows only when the sign-in has ended; an agent still at work on it is one coincidence, a message in the moments between its stop and its wake the second. DEC-005, decided by the Solution Designer as an edge case within the direction, and told to the user.
+- AR-002: accepted. "Delivered" also means a notice row that carried the hand-over (`preface`). Holds for Continue as well.
+- AR-003: accepted. The finder gets the stored owner and folder of a run and the account in use as functions; E-9 corrected.
+- Suggestions taken: log words, the list of tests that use the removed field. The peer-started run is recorded as known.
+- Requirements: approved behavior unchanged. Size/risk unchanged: Medium, High.
+- Next action: architecture review, round 2.

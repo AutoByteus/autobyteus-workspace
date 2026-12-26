@@ -6,7 +6,7 @@
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959`, `codex/switch-continues-agents-959`
 - Base: `origin/personal` @ `e1f0d68ee4`; finalization target: `origin/personal`
 - Bootstrap: done; dependencies installed
-- Current solution revision: SR-002
+- Current solution revision: SR-003
 - Authorities read (2026-12-26): `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, the templates
 - Architecture phase, authorities read (2026-12-26): `design-principles.md`, `DESIGN.md`, `design-examples.md` (Example 9, Case 8), the design template; `TESTING.md` in part
 - Status: requirements and architecture phases complete
@@ -24,12 +24,12 @@ Paths under `autobyteus-server-ts/` unless named. "Read" = by reading the code.
 | E-1 | One stop serves every changed account: Switch, a finished sign-in on an existing account, a reading that finds another identity, Remove. It stops all live runs of the runtime that are on an outdated account, each through its owner, in parallel. It reads "busy" just before each stop and returns only counts. It starts nothing; the next message continues a run, with the hand-over text before it | `src/agent-execution/services/runtime-account-run-stopper.ts`; `src/runtime-management/agent-runtimes/runtime-account-actions.ts`; `runtime-handover` notice | Read; E-3 |
 | E-2 | After an update the runs that were busy are woken: reminders are stored, delivered exactly once (by the wake or by the first other input), delegated runs before their delegators, at most 3 at once; closed, stopped and archived runs are skipped. Codex runs are asked for background tasks, at most 1 s | `docs/modules/restart_resume.md`; `src/restart-resume/*` | Read |
 | E-3 | The user's switch of 2026-12-26 05:40: at least 4 agents logged `RUNTIME_ACCOUNT_CHANGED` only at their next message | Server log of his app (1.5.21-beta.14), read only | Measured |
-| E-4 | A turn that fails at the limit leaves the run loaded with status `error` and a stored failure of kind `usage_limit`, with the account's identity when known. It is not busy. The switch stops it like the others. Continue on its card works after a switch (498 UC-006) and is claimed once per failure | `src/agent-execution/turn-failures/*`, `src/compositions/failed-turn-continuation.ts` | Read |
+| E-4 | A turn that fails at the limit leaves the run loaded with status `error` and a stored failure of kind `usage_limit`, with the account's identity when known. It is not busy. The switch stops it like the others. Continue on its card works after a switch (498 UC-006) and is claimed once per failure | `src/agent-execution/turn-failures/*`, `src/agent-collaboration/execution/services/failed-turn-continuation.ts` | Read |
 | E-5 | A delegated run with status `error` counts as quiet and is unloaded after 10 minutes, so a later switch does not see it among the live runs | `DelegatedRunIdleShutdown`, `AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS` | Read |
 | E-6 | A stop cancels messages that still waited in the run's queue. This is the same for every stop of a root | `src/agent-execution/input/agent-run-input-admission-state.ts` `fenceForRootShutdown` | Read |
 | E-7 | Texts that ask for a message: `settings.agentRuntimes … note.working`, `mobile.accounts.running.one/other`, in `en` and `zh-CN`; docs `autobyteus-web/docs/settings.md`, `remote_access.md` | `autobyteus-web/localization/messages/*` | Read |
 | E-8 | How often the limit is hit: 1 of 13 failed turns in 199 active trace files of the last 10 days (archived parts not scanned) | Scan of the traces, read only | Measured |
-| E-9 | An application's bound run is started again by the stop itself, without input | `executionProfileKind === "application"` in the member and standalone stop | Read |
+| E-9 | An application's standalone run is started again by the stop itself, without input. An application's Team member is only stopped (corrected in SR-003) | `src/agent-execution/services/standalone-agent-run-lifecycle-service.ts:132`; `src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:238` | Read |
 
 ## Persisted Data And State Facts
 
@@ -60,5 +60,10 @@ Paths under `autobyteus-server-ts/src/` unless named.
 | E-18 | `workingAgentsStopped` has one reader, the desktop note. The phone does not ask for it | `autobyteus-web/components/settings/agent-runtimes/AgentRuntimeAccounts.vue:167`, `composables/mobile/useMobileAccounts.ts:183` | Read |
 | E-19 | The delegation index has no method that lists all open local runs; `byRun` holds them | `agent-collaboration/delegation/delegation-index.ts` | Read |
 | E-20 | 498 checked the Switch with the four real programs behind a network fence with a scripted model, so without anybody's accounts (`API-10-run.sh`), and later with the user's second accounts, signed in by him | `tickets/done/runtime-accounts-498/api-e2e-execution-coverage-report.md`, API-10*, API-13* | Read |
+| E-21 | A new sign-in by the same person stops the runs of that account ("however it ended"), but account and identity stay the same, so the old conversation is opened again and there is no hand-over. The Sign in button shows only on a signed-out account | `runtime-management/agent-runtimes/runtime-account-actions.ts:93`, `conversation-account.ts:23`, `AgentRuntimeAccounts.vue:47`; e2e "the same person", `runtime-account-switch-agents.e2e.test.ts:312` | Read; found by ARCH-REV-001 |
+| E-22 | A hand-over counts as delivered only by a `user` row. An input shown as a notice writes none, so the hand-over comes again at the run's next start. The notice row's `preface` holds the carried text, and only the hand-over is stored there | `agent-memory/services/runtime-handover-reader.ts:16`, `agent-execution/input/agent-run-input-rows.ts`, `autobyteus-ts/src/agent/message/platform-input-preface-metadata.ts:76` | Read; reproduced by the architecture reviewer (MP-002) |
+| E-23 | `RunningAgents.isOutsideCollaboration` answers for live runs only. `createRunFailureFacts` answers owner and folder of stopped ones too | `running-agents.ts:52`, `compositions/run-failure-facts.ts:15` | Read |
+
+Known and left: a run that another computer started here, stopped at the limit and not loaded since a restart, is not found by `openLocalRuns()`; Continue remains.
 
 Not verified: that a real Codex ends its background terminals at the Switch. The design does not depend on it: the notice says to check. The API/E2E stage looks at it (AC-002).
