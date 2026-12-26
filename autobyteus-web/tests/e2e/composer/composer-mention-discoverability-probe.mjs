@@ -20,7 +20,7 @@ const out = path.resolve(web, arg('output-dir', 'test-results/composer-mention-d
 const ledger = arg('ledger');
 const fixture = path.join(web, 'pages/api-e2e-composer-mention-discoverability.vue');
 const chrome = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync));
-const evidence = { startedAt: new Date().toISOString(), platform: process.platform, node: process.version, cases: {}, requests: [], pageErrors: [], cleanup: {} };
+const evidence = { startedAt: new Date().toISOString(), platform: process.platform, node: process.version, cases: {}, requests: [], pageErrors: [], consoleErrors: [], cleanup: {} };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const assert = (condition, message, details) => { if (!condition) { const e = new Error(message); e.details = details; throw e; } };
 const poll = async (label, fn, timeout = 120000) => { const end = Date.now() + timeout; let error; while (Date.now() < end) { try { const value = await fn(); if (value) return value; } catch (e) { error = e; } await pause(80); } throw new Error(`Timeout: ${label}; ${error?.message || ''}`); };
@@ -81,6 +81,7 @@ try {
   shell = await answerAppShell(context, { server: true });
   const page = await context.newPage(); page.setDefaultTimeout(30000);
   page.on('pageerror', e => evidence.pageErrors.push(e.message));
+  page.on('console', message => { if (message.type() === 'error') evidence.consoleErrors.push(message.text()); });
   await page.goto(url); await page.locator('[data-test="mention-probe"] textarea').waitFor();
   const ta = page.locator('textarea');
   const click = id => page.locator(`[data-test="${id}"]`).click();
@@ -234,6 +235,7 @@ try {
     return { snapshots, narrow, highContrast, pageErrors: evidence.pageErrors, notTested: 'Real OS IME/audio device and non-Chromium engines; no shell changes' };
   });
   assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
+  assert(evidence.consoleErrors.length === 0, `Browser console errors: ${evidence.consoleErrors.join(' | ')}`, evidence.consoleErrors);
 } catch (error) {
   evidence.failure = { message: error.message, details: error.details, stack: error.stack }; process.exitCode = 1; console.error(error);
 } finally {
