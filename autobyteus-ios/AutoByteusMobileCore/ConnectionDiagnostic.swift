@@ -148,12 +148,14 @@ public enum ConnectionDiagnosticMapper {
         )
     }
 
-    public static func webViewLoadFailed(_ description: String) -> ConnectionDiagnostic {
+    /// The node answered or its page was asked for, and it did not load. The error's own text is not shown, and no app is
+    /// named: the address may take any network (autobyteus-951 D-10).
+    public static func webViewLoadFailed() -> ConnectionDiagnostic {
         ConnectionDiagnostic(
             kind: .webViewLoadFailed,
             title: "Mobile shell failed to load",
-            message: description,
-            recoveryAction: "Retry, connect Tailscale, verify the desktop is online, or reset and pair again."
+            message: "Check this phone’s network, and that the computer is on and awake.",
+            recoveryAction: "Then tap Retry."
         )
     }
 }

@@ -30,7 +30,7 @@ class AddedNodeOfferTest {
 
         offer.look { states += it }
 
-        assertEquals(listOf<AddedNodeState>(AddedNodeState.None), states)
+        assertEquals(listOf<AddedNodeState>(AddedNodeState.NotOnVpn), states)
         assertEquals(0, work.size)
         assertEquals(0, timers.size)
     }

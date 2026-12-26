@@ -5,7 +5,8 @@ import UIKit
 /// first launch or "Your nodes", "Other ways to connect" (Type an address, Paste a link), and the bottom bar with Scan and,
 /// under it, Try demo. With a back arrow and the open node marked, it is the Switch node list. On iPad it is one centered
 /// 448 pt column. While the phone is on a VPN, the computer that has just added it is offered above all that
-/// (autobyteus-945).
+/// (autobyteus-945). Asked after a WireGuard code, or when nothing answered, the look for that computer, or that computer,
+/// is the whole screen (autobyteus-951; VIS-062, VIS-067).
 final class StartViewController: UIViewController {
     struct Callbacks {
         let onOpenNode: (SavedNodeEntry) -> Void
@@ -18,11 +19,14 @@ final class StartViewController: UIViewController {
         let onBack: () -> Void
         /// The computer offered on the VPN, under the name it was offered with.
         let onConnectAdded: (String) -> Void
+        /// Asked only: from the computer found to the saved nodes.
+        var onYourNodes: () -> Void = {}
     }
 
     private let entries: [SavedNodeEntry]
     private let currentEntryID: String?
     private let switchMode: Bool
+    private let asked: Bool
     private let callbacks: Callbacks
     private var rows: [String: NodeRowView] = [:]
     private var otherWaysOpen = false
@@ -35,10 +39,11 @@ final class StartViewController: UIViewController {
     private var nodesHeading: UIView?
     private let bottomBar = UIStackView()
 
-    init(entries: [SavedNodeEntry], currentEntryID: String? = nil, switchMode: Bool = false, callbacks: Callbacks) {
+    init(entries: [SavedNodeEntry], currentEntryID: String? = nil, switchMode: Bool = false, asked: Bool = false, callbacks: Callbacks) {
         self.entries = entries
         self.currentEntryID = currentEntryID
         self.switchMode = switchMode
+        self.asked = asked
         self.callbacks = callbacks
         super.init(nibName: nil, bundle: nil)
     }
@@ -97,7 +102,8 @@ final class StartViewController: UIViewController {
         list.axis = .vertical
         top.axis = .vertical
         list.addArrangedSubview(top)
-        if !entries.isEmpty {
+        if !entries.isEmpty && !asked {
+            let sameName = Dictionary(grouping: entries, by: \.shownName).filter { $0.value.count > 1 }
             let heading = sectionTitle("YOUR NODES")
             nodesHeading = heading
             list.addArrangedSubview(heading)
@@ -105,6 +111,7 @@ final class StartViewController: UIViewController {
                 let row = NodeRowView(
                     entry: entry,
                     isCurrent: switchMode && entry.id == currentEntryID,
+                    way: sameName[entry.shownName] == nil ? nil : ConnectionWay.of(entry.host),
                     onOpen: { [callbacks] in callbacks.onOpenNode(entry) },
                     onMore: { [callbacks] in callbacks.onMore(entry) }
                 )
@@ -113,7 +120,7 @@ final class StartViewController: UIViewController {
                 list.addArrangedSubview(ShellUI.divider())
             }
         }
-        list.addArrangedSubview(otherWays(topMargin: entries.isEmpty ? 40 : 0))
+        if !asked { list.addArrangedSubview(otherWays(topMargin: entries.isEmpty ? 40 : 0)) }
 
         let scroll = UIScrollView()
         scroll.alwaysBounceVertical = true
@@ -138,7 +145,7 @@ final class StartViewController: UIViewController {
         let heading: String
         var detail: String?
         switch addedNode {
-        case .nothing:
+        case .nothing, .notOnVPN:
             mark = ShellUI.symbol("qrcode", size: 34, color: ShellColors.blue600)
             heading = "Scan the QR code on your computer"
             detail = "On your computer, open Nodes › Phone Setup and press Show QR code."
@@ -232,7 +239,9 @@ final class StartViewController: UIViewController {
         var found: String?
         if case .found(let name) = addedNode { found = name }
         for view in top.arrangedSubviews + bottomBar.arrangedSubviews { view.removeFromSuperview() }
-        if entries.isEmpty {
+        // Without saved nodes, or when asked, the first-launch text, the look and the computer found are the whole screen.
+        let alone = asked || entries.isEmpty
+        if alone {
             top.addArrangedSubview(hero())
         } else if let found {
             top.addArrangedSubview(sectionTitle("FOUND ON YOUR VPN"))
@@ -242,19 +251,24 @@ final class StartViewController: UIViewController {
         // The Switch node list names its nodes only when something else stands above them.
         nodesHeading?.isHidden = switchMode && found == nil
 
-        if entries.isEmpty, let found {
+        if alone, let found {
             let connect = ShellUI.primaryButton("Connect to \(found)") { [callbacks] in callbacks.onConnectAdded(found) }
             connect.accessibilityIdentifier = "start.connectAdded"
             let scan = ShellUI.textButton("Scan a code instead", action: callbacks.onScan)
             scan.accessibilityIdentifier = "start.scanInstead"
             bottomBar.addArrangedSubview(connect)
             bottomBar.addArrangedSubview(scan)
+            if asked && !entries.isEmpty {
+                let nodes = ShellUI.textButton("Your nodes", color: ShellColors.slate600, action: callbacks.onYourNodes)
+                nodes.accessibilityIdentifier = "start.yourNodes"
+                bottomBar.addArrangedSubview(nodes)
+            }
             return
         }
         let scan = ShellUI.primaryButton("Scan", symbol: "qrcode", action: callbacks.onScan)
         scan.accessibilityIdentifier = "start.scan"
         bottomBar.addArrangedSubview(scan)
-        if !switchMode {
+        if !switchMode && !asked {
             let demo = ShellUI.textButton("Try demo", action: callbacks.onTryDemo)
             demo.accessibilityIdentifier = "start.tryDemo"
             bottomBar.addArrangedSubview(demo)
@@ -334,7 +348,8 @@ final class StartViewController: UIViewController {
     }
 
     /// The bottom bar: Scan, then (outside Switch node) Try demo under it, in both states (REQ-001); for a computer found
-    /// on the VPN by a phone without saved nodes, Connect and Scan a code instead. Filled by `renderAddedNode`.
+    /// on the VPN that stands alone, Connect and Scan a code instead, and Your nodes when asked. Asked and still looking,
+    /// only Scan. Filled by `renderAddedNode`.
     private func footer() -> UIView {
         bottomBar.axis = .vertical
         bottomBar.spacing = 4

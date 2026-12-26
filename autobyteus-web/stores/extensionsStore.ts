@@ -48,7 +48,8 @@ const voiceAvailabilityOf = (list: ExtensionList | null): string => {
 
 /**
  * Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), through its owner-only GraphQL
- * (extension-contract.md §6). Install and Update return at once; the list is read again every second while an item is
+ * (extension-contract.md §6). Whoever reads it, the store holds the list of the window's node only (`bind`, autobyteus-951).
+ * Install and Update return at once; the list is read again every second while an item is
  * installing, updating or starting, otherwise every four seconds while the page is open. A change to `voice-input` on the desktop's own node tells this computer's voice
  * store to read its availability again.
  */
@@ -104,13 +105,19 @@ export const useExtensionsStore = defineStore('extensions', {
   actions: {
     /** The Extensions page opened: read the list with a fresh catalog fetch, and keep it current while it is open. */
     async open(): Promise<void> {
-      const windowNode = useWindowNodeContextStore();
-      if (this.bindingRevision !== windowNode.bindingRevision) {
-        this.$reset();
-        this.bindingRevision = windowNode.bindingRevision;
-      }
+      this.bind();
       this.pageOpen = true;
       await this.refresh(true);
+    },
+
+    /** Another node in the window starts over; what this node's list has, and what it has open, stays. */
+    bind(): void {
+      const { bindingRevision } = useWindowNodeContextStore();
+      if (this.bindingRevision === bindingRevision) return;
+      const { pageOpen } = this;
+      this.$reset();
+      this.pageOpen = pageOpen;
+      this.bindingRevision = bindingRevision;
     },
 
     /**
@@ -118,11 +125,6 @@ export const useExtensionsStore = defineStore('extensions', {
      * catalog fetch and without keeping it current.
      */
     async readList(): Promise<void> {
-      const windowNode = useWindowNodeContextStore();
-      if (this.bindingRevision !== windowNode.bindingRevision) {
-        this.$reset();
-        this.bindingRevision = windowNode.bindingRevision;
-      }
       await this.refresh();
     },
 
@@ -133,6 +135,7 @@ export const useExtensionsStore = defineStore('extensions', {
     },
 
     async refresh(refreshCatalog = false): Promise<void> {
+      this.bind();
       try {
         const { data } = await getApolloClient().query<{ extensions: ExtensionList }>({
           query: GetExtensions, variables: { refreshCatalog }, fetchPolicy: 'no-cache',

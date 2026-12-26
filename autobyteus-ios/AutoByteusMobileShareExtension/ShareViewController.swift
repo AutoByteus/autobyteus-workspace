@@ -5,7 +5,8 @@ import UniformTypeIdentifiers
 /// The share extension's sheet (autobyteus-279 UIS-016; VIS-026, 028, 037): the AutoByteus mark and name, the shared text
 /// in one monospace line, and what the app will do with it ("Saved. Open AutoByteus to connect." / "… to see the demo." /
 /// "… to use it as an address."), or that nothing usable was shared; Done closes it. A usable text is kept for the app,
-/// which acts on it once when it next becomes active (REQ-007). On iPad the sheet is a centered card.
+/// which acts on it once when it next becomes active (REQ-007). A WireGuard configuration is neither kept nor shown: the
+/// sheet only says that it is for the WireGuard app (autobyteus-951 D-9). On iPad the sheet is a centered card.
 final class ShareViewController: UIViewController {
     private let store = PendingSharedInputStore(appGroupIdentifier: SavedNodeStore.appGroupIdentifier)
     private let preview = UILabel()
@@ -114,14 +115,14 @@ final class ShareViewController: UIViewController {
         return true
     }
 
-    /// Shows what the app will do with `rawText` and keeps it when it is usable.
+    /// Shows what the app will do with `rawText`, and keeps and shows the text when `SharedTextAction` allows it.
     private func show(_ rawText: String?) {
         guard !didHandle else { return }
         didHandle = true
         let text = rawText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let action = SharedTextAction.classify(text)
         message.text = action.shareMessage
-        if action != .nothing {
+        if action.keepsText {
             store.store(PendingSharedInput(rawText: text, source: "ios-share-extension"))
             preview.text = text.replacingOccurrences(of: "\n", with: " ")
             previewBox.isHidden = false

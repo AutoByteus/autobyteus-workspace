@@ -58,12 +58,8 @@ class AddedNodeFinder(
     }.getOrNull()
 
     private companion object {
-        /** 10.94.0.0/24, the network of every AutoByteus VPN. */
-        fun isInVpnNetwork(address: InetAddress): Boolean {
-            if (address !is Inet4Address) return false
-            val bytes = address.address
-            return bytes[0] == 10.toByte() && bytes[1] == 94.toByte() && bytes[2] == 0.toByte()
-        }
+        fun isInVpnNetwork(address: InetAddress): Boolean =
+            address is Inet4Address && ConnectionWay.isVpnAddress(address.address.map { it.toInt() and 0xff })
 
         fun interfaceAddresses(): List<InetAddress> = runCatching {
             Collections.list(NetworkInterface.getNetworkInterfaces()).flatMap { Collections.list(it.inetAddresses) }

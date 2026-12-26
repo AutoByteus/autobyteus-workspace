@@ -33,16 +33,23 @@ export type PrivateNetworkHost = Readonly<{
  * Given only to the extension that provides `private-network` (autobyteus-661, contract §4 optional field): where its
  * network program hands connections over to this node, and the node's own port. Read when used: both are known once
  * the node listens. Contract 6: the computer it runs on, and a word that the owner removed one of its devices.
+ * Contract 9: a word that a code was made for a phone, and which phones' AutoByteus is connected to this node.
  */
 export type PrivateNetworkContext = Readonly<{
   callerSocketPath: string | null; nodePort: number | null;
   host(): Promise<PrivateNetworkHost>;
   deviceRemoved(device: string): Promise<void>;
+  phoneAdded(device: string): Promise<void>;
+  connectedPhones(): Promise<string[]>;
 }>;
 
-/** The node's side of that context: it learns which extension says a device was removed. */
+/** The node's side of that context: it learns which extension speaks of a device. */
 export type PrivateNetworkAccess = Readonly<
-  Omit<PrivateNetworkContext, "deviceRemoved"> & { deviceRemoved(provider: string, device: string): Promise<void> }
+  Omit<PrivateNetworkContext, "deviceRemoved" | "phoneAdded" | "connectedPhones"> & {
+    deviceRemoved(provider: string, device: string): Promise<void>;
+    phoneAdded(provider: string, device: string): Promise<void>;
+    connectedPhones(provider: string): Promise<string[]>;
+  }
 >;
 
 /**
@@ -272,6 +279,8 @@ export class ServerPartHost {
           return Object.freeze({
             ...access,
             deviceRemoved: (device: unknown) => privateNetwork().deviceRemoved(id, String(device)),
+            phoneAdded: (device: unknown) => privateNetwork().phoneAdded(id, String(device)),
+            connectedPhones: () => privateNetwork().connectedPhones(id),
           });
         },
         enumerable: true,

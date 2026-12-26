@@ -1,0 +1,57 @@
+IMP-13  Tests where the merge and the ticket meet (rerun plan groups 2, 3 and 4)
+Commit: workspace 1b482c607b; autobyteus-extensions 1689baa (merge 8393c80 of origin/main 8c817ef, then the
+version). Date: 2026-12-26. Environment: macOS, env -i; the server built from 1b482c607b for the built-server cases.
+
+$ pnpm -C autobyteus-server-ts exec vitest run tests/unit/extensions tests/unit/private-network
+    tests/integration/extensions tests/e2e/extensions tests/e2e/private-network
+    tests/architecture/others/application-framework-boundaries.test.ts --no-watch --maxWorkers=2
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests)
+ ✓ tests/e2e/extensions/extension-agent-kit-built-server.e2e.test.ts (11 tests)
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (11 tests | 2 skipped)
+ ✓ tests/unit/extensions/extension-parts.test.ts (25 tests)
+ ↓ tests/e2e/extensions/extension-agent-kit-live.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests)
+ ✓ tests/unit/extensions/extension-manager.test.ts (42 tests)
+ ✓ tests/unit/private-network/provider-switch.test.ts (11 tests)
+ ✓ tests/e2e/private-network/added-phone-routes.e2e.test.ts (4 tests)
+ ✓ tests/unit/private-network/found-nodes.test.ts (7 tests)
+ ✓ tests/unit/private-network/node-info.test.ts (14 tests)
+ ✓ tests/unit/private-network/local-network.test.ts (8 tests)
+ ✓ tests/unit/extensions/extension-agent-kits.test.ts (8 tests)
+ ✓ tests/unit/extensions/extension-own-nodes-role.test.ts (5 tests)
+ ✓ tests/unit/private-network/private-network-gate.test.ts (4 tests)
+ ✓ tests/unit/private-network/headless-vpn-start.test.ts (12 tests)
+ ✓ tests/unit/private-network/private-network-listener.test.ts (8 tests)
+ ✓ tests/unit/extensions/extension-stopping-listeners.test.ts (2 tests)
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (6 tests)
+ ✓ tests/unit/private-network/private-network-host.test.ts (5 tests)
+ ✓ tests/unit/private-network/private-network-role.test.ts (14 tests)
+ ✓ tests/unit/private-network/private-network-phones.test.ts (6 tests)
+ ✓ tests/unit/extensions/extension-availability.test.ts (12 tests)
+ ✓ tests/unit/extensions/extension-tool-gateway.test.ts (6 tests)
+ ✓ tests/integration/extensions/extension-agent-kits-composition.integration.test.ts (2 tests)
+ ✓ tests/unit/extensions/extension-contract-8.test.ts (44 tests)
+ ✓ tests/unit/private-network/vpn-scanner.test.ts (2 tests)
+ ✓ tests/unit/extensions/voice-input-availability.test.ts (2 tests)
+ Test Files  27 passed | 1 skipped (28)
+      Tests  302 passed | 7 skipped (309)
+   Duration  173.00s (transform 3.72s, setup 1.22s, import 9.12s, tests 160.00s, environment 1ms)
+Skipped: the 5 live agent-kit cases (they need a model) and 2 cases of the two-server suite.
+
+$ NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/settings components/agents
+    components/windowsSetup components/definitions services/extensions stores/__tests__/extensions
+    stores/__tests__/computers stores/__tests__/phone utils/phoneAccess pages/__tests__/settings
+    tests/integration/remote-collaboration/controlled-node-pair-record --maxWorkers=2
+ Test Files  96 passed | 1 skipped (97)
+      Tests  946 passed | 5 skipped (951)
+   Duration  89.59s (transform 7.65s, setup 128.68s, collect 9.97s, tests 9.20s, environment 12.07s, prepare 7.30s)
+
+$ npm test   (autobyteus-extensions)
+# tests 261
+# pass 260
+# fail 0
+# skipped 1
+$ node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.0
+dist/private-network-autobyteus-1.1.0.tar.gz 535908e6217504b8db092f918565bd2db2f33ba51626bce520a212c96a134cd6
+$ gitleaks git --log-opts="origin/main..HEAD" --redact .
+3 commits scanned. no leaks found

@@ -9,17 +9,20 @@ enum NodeReachability: Equatable {
 }
 
 /// One saved node (as Android's `NodeRow`, VIS-002): an avatar with a state dot, the name, Online / Not reachable /
-/// Checking…, a check when it is the open node (Switch node), and ⋮.
+/// Checking…, a check when it is the open node (Switch node), and ⋮. Of two connections with one name, each says its way
+/// after the state (autobyteus-951 UIS-007).
 final class NodeRowView: UIView {
     private let entry: SavedNodeEntry
     private let isCurrent: Bool
+    private let way: ConnectionWay?
     private let dot = UIView()
     private let stateLabel = ShellUI.label("", size: 13, color: ShellColors.slate500, lines: 1)
     private let openArea = UIControl()
 
-    init(entry: SavedNodeEntry, isCurrent: Bool, onOpen: @escaping () -> Void, onMore: @escaping () -> Void) {
+    init(entry: SavedNodeEntry, isCurrent: Bool, way: ConnectionWay?, onOpen: @escaping () -> Void, onMore: @escaping () -> Void) {
         self.entry = entry
         self.isCurrent = isCurrent
+        self.way = way
         super.init(frame: .zero)
         backgroundColor = isCurrent ? ShellColors.blue50 : ShellColors.white
         accessibilityIdentifier = "start.row"
@@ -86,9 +89,10 @@ final class NodeRowView: UIView {
             case .notReachable: return ("Not reachable", ShellColors.amber500, ShellColors.amber700)
             }
         }()
-        stateLabel.text = label
+        let shown = [label, way?.label].compactMap { $0 }.joined(separator: " · ")
+        stateLabel.text = shown
         stateLabel.textColor = textColor
         dot.backgroundColor = dotColor
-        openArea.accessibilityLabel = [entry.shownName, label, isCurrent ? "current node" : nil].compactMap { $0 }.joined(separator: ", ")
+        openArea.accessibilityLabel = [entry.shownName, shown, isCurrent ? "current node" : nil].compactMap { $0 }.joined(separator: ", ")
     }
 }

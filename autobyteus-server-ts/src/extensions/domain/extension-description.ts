@@ -25,8 +25,11 @@ import { errorMessage } from "./extension-error.js";
  * Version 8 is version 7 without that role, plus `needsThisComputer`, `agentTools` with the server part's `agentTools`
  * handlers of the same names, and `skills/<name>/SKILL.md` in the package: an agent with the extension ticked gets its
  * tools and skills, which an AutoByteus at 7 would not give.
+ * Version 9 (autobyteus-951) is version 8 plus, for `private-network`, `ctx.privateNetwork.phoneAdded`/`connectedPhones`,
+ * the phones' `state` in the role action `phones` and the first page message's `open`: the page of an owner-run network
+ * adds its phones itself, which it cannot on an older AutoByteus.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */

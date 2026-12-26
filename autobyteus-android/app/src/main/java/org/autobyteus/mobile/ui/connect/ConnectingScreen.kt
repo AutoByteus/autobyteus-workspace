@@ -17,7 +17,7 @@ class ConnectingScreen(private val ui: ShellUi) {
     fun connecting(nodeName: String, onCancel: () -> Unit): View = centered { column ->
         column.addView(ui.spinner(48))
         column.addView(title("Connecting to $nodeName"), LinearLayout.LayoutParams(wrap(), wrap()).withTopMargin(ui.dp(24)))
-        column.addView(ui.textButton("Cancel", 15f, onCancel), LinearLayout.LayoutParams(wrap(), ui.dp(48)).withTopMargin(ui.dp(24)))
+        column.addView(ui.textButton("Cancel", 15f, onClick = onCancel), LinearLayout.LayoutParams(wrap(), ui.dp(48)).withTopMargin(ui.dp(24)))
     }
 
     fun connected(nodeName: String): View = centered { column ->

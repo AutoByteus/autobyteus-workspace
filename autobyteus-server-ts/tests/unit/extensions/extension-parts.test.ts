@@ -291,16 +291,21 @@ describe("ServerPartHost (contract §4)", () => {
     expect((await part.status()).message).toBe("start,stop");
   });
 
-  it("autobyteus-945: ctx.privateNetwork gives this computer's facts, and takes a removed device under the extension's own id", async () => {
-    const removed: Array<[string, string]> = [];
+  it("autobyteus-945: ctx.privateNetwork gives this computer's facts, and takes devices under the extension's own id", async () => {
+    const told: string[][] = [];
     const facts = { name: "Home Mac", runsInContainer: false, inWindowsApp: false, localNetwork: { id: "net-1", address: "192.168.1.20" } };
     const host = new ServerPartHost({ platform: "p", log: () => undefined, privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000,
-      host: async () => facts, deviceRemoved: async (provider, device) => { removed.push([provider, device]); } }) });
+      host: async () => facts,
+      deviceRemoved: async (provider, device) => { told.push(["removed", provider, device]); },
+      // autobyteus-951 (contract 9).
+      phoneAdded: async (provider, device) => { told.push(["added", provider, device]); },
+      connectedPhones: async (provider) => { told.push(["connected", provider]); return ["dev_2"]; } }) });
     await writePart(path.join(root, "h"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
-      + " async look(ctx) { await ctx.privateNetwork.deviceRemoved('dev_1'); return ctx.privateNetwork.host(); } } };");
+      + " async look(ctx) { await ctx.privateNetwork.deviceRemoved('dev_1'); await ctx.privateNetwork.phoneAdded('dev_2');"
+      + " return { connected: await ctx.privateNetwork.connectedPhones(), host: await ctx.privateNetwork.host() }; } } };");
     const part = await host.load("h", path.join(root, "h"), path.join(root, "h-data"), { provides: "private-network", networkKind: null, agentTools: [] });
-    await expect(part.call("look", { json: null, bytes: null })).resolves.toEqual(facts);
-    expect(removed).toEqual([["h", "dev_1"]]);
+    await expect(part.call("look", { json: null, bytes: null })).resolves.toEqual({ connected: ["dev_2"], host: facts });
+    expect(told).toEqual([["removed", "h", "dev_1"], ["added", "h", "dev_2"], ["connected", "h"]]);
   });
 
   it("autobyteus-945: a status says whether the network still has to be set up and what Remove stops; anything else reads as neither", async () => {
@@ -319,7 +324,8 @@ describe("ServerPartHost (contract §4)", () => {
     const vpns = [{ interface: "utun4", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24"] }];
     let changed = 0;
     const host = new ServerPartHost({ platform: "p", log: () => undefined,
-      privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000, host: async () => null as never, deviceRemoved: async () => undefined }),
+      privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000, host: async () => null as never, deviceRemoved: async () => undefined,
+        phoneAdded: async () => undefined, connectedPhones: async () => [] }),
       hostNetwork: { vpns: async () => vpns, changed: () => { changed += 1; } } });
     await writePart(path.join(root, "g"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
       + " async look(ctx) { const vpns = ctx.hostNetwork ? await ctx.hostNetwork.vpns() : null; ctx.hostNetwork?.changed();"

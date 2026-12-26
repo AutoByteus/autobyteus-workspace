@@ -73,7 +73,8 @@ const composedNetwork = (): PrivateNetwork => {
 /**
  * What the extension that provides `private-network` receives as `ctx.privateNetwork`: where its program hands
  * connections over, and the node's port, both `null` until the node composed its private network and listens; the
- * computer it runs on, and where a removed device is told. Those two reject until then, and the part asks again.
+ * computer it runs on, where a removed device and an added phone are told, and which phones are connected. Those reject
+ * until then, and the part asks again.
  */
 export const currentPrivateNetworkContext = (): PrivateNetworkAccess => {
   const address = processPrivateNetwork?.httpServer().address();
@@ -82,6 +83,8 @@ export const currentPrivateNetworkContext = (): PrivateNetworkAccess => {
     nodePort: address && typeof address === "object" ? (address as AddressInfo).port : null,
     host: async () => { composedNetwork(); return readPrivateNetworkHost(); },
     deviceRemoved: async (provider: string, device: string) => composedNetwork().phones.removed(provider, device),
+    phoneAdded: async (provider: string, device: string) => composedNetwork().phones.added(provider, device),
+    connectedPhones: async (provider: string) => composedNetwork().phones.connectedPhones(provider),
   });
 };
 

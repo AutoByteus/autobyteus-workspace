@@ -99,8 +99,8 @@ describe('connectExtensionPage', () => {
 
   it('tells the page its window once when it loads, and stops listening when disposed', async () => {
     const { bridge, call, posted, send } = setup()
-    bridge.pageLoaded({ locale: 'zh-CN', ownComputer: false, nodeName: 'linux-box' })
-    expect(posted).toHaveBeenCalledExactlyOnceWith({ locale: 'zh-CN', ownComputer: false, nodeName: 'linux-box' }, '*')
+    bridge.pageLoaded({ locale: 'zh-CN', ownComputer: false, nodeName: 'linux-box', open: null })
+    expect(posted).toHaveBeenCalledExactlyOnceWith({ locale: 'zh-CN', ownComputer: false, nodeName: 'linux-box', open: null }, '*')
     bridge.dispose()
     send({ id: '1', call: 'getSettings', input: null })
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -143,14 +143,22 @@ describe('connectExtensionPage', () => {
     other.bridge.dispose()
   })
 
-  it('autobyteus-945: opens Phone Setup or the nodes page, and no other page', () => {
+  it('autobyteus-951: tells a loaded page what another page asked it to open', () => {
+    const { bridge, posted } = setup()
+    bridge.pageLoaded({ locale: 'en', ownComputer: true, nodeName: 'Home Mac', open: { panel: 'newCode', device: 'dev_90bc' } })
+    expect(posted).toHaveBeenCalledExactlyOnceWith(
+      { locale: 'en', ownComputer: true, nodeName: 'Home Mac', open: { panel: 'newCode', device: 'dev_90bc' } }, '*')
+    bridge.dispose()
+  })
+
+  it('autobyteus-945: opens Phone Setup or the nodes page, and no other page; a device beside it is ignored', () => {
     const { bridge, call, openPage, send } = setup()
     send({ openPage: 'phoneSetup', device: 'dev_90bc' })
     send({ openPage: 'manageNodes' })
     send({ openPage: 'settings' })
     send({ openPage: 'https://example.com' })
     send({ openPage: 'phoneSetup', device: 'x'.repeat(200) })
-    expect(openPage.mock.calls).toEqual([['phoneSetup', 'dev_90bc'], ['manageNodes', null], ['phoneSetup', null]])
+    expect(openPage.mock.calls).toEqual([['phoneSetup'], ['manageNodes'], ['phoneSetup']])
     expect(call).not.toHaveBeenCalled()
     bridge.dispose()
   })

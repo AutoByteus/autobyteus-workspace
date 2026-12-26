@@ -51,7 +51,12 @@ older AutoByteus would show such an extension as on while no agent had anything 
 AutoByteus". The role `desktop-control` is gone with it: its one extension, Desktop Control, declares its own tools
 from 2.0.0. An installed 1.0.0 stays on and gives agents nothing until it is updated.
 
-The current app supports extension contracts 1 to 8, but recognizes `provides: "computer-engine"` only from
+**Version 9** (autobyteus-951) lets the page of a [network the owner makes](#a-network-the-owner-makes-ownerrun) add
+its phones itself: `ctx.privateNetwork.phoneAdded` and `connectedPhones`, each phone's `state` in the role action
+`phones`, and `open` in the page's first message. An older AutoByteus has none of these, so it shows "Needs a newer
+AutoByteus" and keeps the version it has.
+
+The current app supports extension contracts 1 to 9, but recognizes `provides: "computer-engine"` only from
 version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6, and `agentTools`,
 `skills/` and `needsThisComputer` only from version 8. Below that version it reads them as absent.
 
@@ -158,7 +163,9 @@ type InstallContext = Context & { progress(p: { message: string; percent: number
 type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
   host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
     localNetwork: { id: string; address: string } | null }>;
-  deviceRemoved(id: string): Promise<void> };                                       // version 6
+  deviceRemoved(id: string): Promise<void>;                                         // version 6
+  phoneAdded(id: string): Promise<void>;                                            // version 9
+  connectedPhones(): Promise<string[]> };                                           // version 9
 type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
 type HostVpn = { interface: string; address: string; range: string | null; acceptedRanges: string[] };
 ```
@@ -204,15 +211,22 @@ WireGuard app. Its `status` adds, for this kind:
 
 Its role actions, beside `status`, `machines` and `relay`:
 
-- `addPhone {device?}` → `{ device, qrText }` (a code for a new phone, or a new one for the phone `device`) or
-  `{ refused: "notServer" | "noAddress" }`;
-- `phones` → `[{ device, name, onNetwork }]`, the server's phones;
+- `phones` → `[{ device, name, state }]`, the server's phones that have connected at least once. `state` is `old`
+  while the phone has not used its latest code or carries an old address or port, else `connected` or `away`. It is
+  required from version 9; versions 6 to 8 answer `onNetwork` instead, which the node accepts only to find a pairing
+  phone's device;
 - `namePhone {device, name}`.
+
+The node asks for no code: the page's own action makes a phone's WireGuard code, and the server part then calls
+`phoneAdded(device)`. For 30 minutes, unless that phone's AutoByteus is connected already, the node counts it as just
+added ([private_network.md](./private_network.md#a-network-the-owner-makes)). `connectedPhones()` answers the device
+ids of the phones whose AutoByteus is connected to this node, so that the page can say which step comes next. Both
+must not call an extension action: the server part waits for them inside its own.
 
 `ctx.privateNetwork.host()` is what the node knows about the computer: its name, whether the node runs in a container,
 whether it runs in the Windows app (in WSL, in either network mode), and the local network it is on (`id`, empty when
 it cannot be told, and this computer's `address` there; `null` in a container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
-a phone paired over it loses its access. Both are for the extension's own network only.
+a phone paired over it loses its access. All of `ctx.privateNetwork` is for the extension's own network only.
 
 A visible owner-run network is one only the owner's devices are on, so "Visible on my private network" has its own
 stored value for it, on by default ([private_network.md](./private_network.md#a-network-the-owner-makes)).
@@ -345,7 +359,7 @@ network (the desktop adds the owner credential to every request to a node) or th
 page → AutoByteus   { "id": "7", "call": "setLanguage", "input": { "language": "en" } }
 AutoByteus → page   { "id": "7", "ok": true, "output": { … } }   or   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }               (no reply; clamped to 48–2000 px)
-AutoByteus → page   { "locale": "zh-CN", "ownComputer": true, "nodeName": "Office Mac" }   (once, when the page loads)
+AutoByteus → page   { "locale": "zh-CN", "ownComputer": true, "nodeName": "Office Mac", "open": null }   (once, when the page loads)
 page → AutoByteus   { "openUrl": "https://…" }                     (no reply; autobyteus-661)
 page → AutoByteus   { "id": "8", "pickFolder": true }              (autobyteus-834)
 AutoByteus → page   { "id": "8", "ok": true, "output": { "path": "/Users/me/projects" } }   (path null when closed)
@@ -358,8 +372,14 @@ A failed answer also carries `code`, as the node gave it (`EXTENSION_OFF`; `ACTI
 `ownComputer` is true in the computer's own desktop window; `nodeName` is the name of the window's node. `pickFolder`
 opens the system's folder window and is refused (`NOT_OWN_COMPUTER`) unless `ownComputer`.
 
-`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`; `device`, with `phoneSetup`, asks
-Phone Setup for a new code for that phone. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
+`open` (version 9) is what another page of AutoByteus asked this page to open: `{ "panel": "addPhone" }`,
+`{ "panel": "newCode", "device": "…" }`, or `null`. It comes from a link to the extension's settings
+(`/settings?section=extensions&extension=<id>&add=phone` or `&renew=<device>`), which the frame of the named extension
+reads once and takes out of the address, so that reloading or going back asks for nothing again. The page opens it only
+where its own button would.
+
+`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`. From version 9 a `device` beside it
+is ignored: a phone's new code is made on the extension's page. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
 name and at most 64 KB; anything else is ignored. The content is a secret and is never logged.
 
 `openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
@@ -523,15 +543,17 @@ and interface on the VPN, the other connected VPNs, and Stop using.
 
 ## AutoByteus VPN (`private-network-autobyteus`)
 
-Offered on every node, contract version 6, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
+Offered on every node, contract version 9, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
 network the owner runs on his own computer, with no account and no service of anyone else. Its server part installs the
 program `autobyteus-vpn` (`AutoByteus/autobyteus-tailscale`, `cmd/autobyteus-vpn`: WireGuard in userspace; pinned by
 each archive's SHA-256) and runs it from `start` with `ctx.privateNetwork`. The program keeps the network's keys in
 `ctx.dir/state`; the server part never reads them. It tells the program this computer's facts (`host()`) at start,
 every 60 s and before the owner starts the VPN or changes its address, and calls `deviceRemoved` when a device is
 removed. It keeps `ctx.dir/last-known.json` so that the card and the warnings can name the server and its devices while
-the extension is off. Its page starts the VPN or joins one with a code, adds computers, makes a WireGuard file for
-another device, removes devices and changes the server's address. Phones are added from Phone Setup.
+the extension is off. Its page starts the VPN or joins one with a code, adds computers and phones, makes a WireGuard
+file for another device, removes devices and changes the server's address. It shows a phone's WireGuard code (the
+program draws it, so the key leaves the program only as a picture) and calls `phoneAdded`; Phone Setup shows
+AutoByteus's own code.
 
 ## Shared File System (`shared-file-system`)
 

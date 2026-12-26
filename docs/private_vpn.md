@@ -62,16 +62,21 @@ WireGuard app there, then delete the file: whoever has it can use your VPN.
 
 ## Add a phone
 
-You need the free WireGuard app on the phone, and Phone Access, which the button turns on if it is off.
+You need the free WireGuard app on the phone. Phones are added on the computer that runs the VPN; a computer that joined
+shows only the AutoByteus code.
 
-1. On the computer that runs the VPN, open **Nodes → Phone Setup** and the **AutoByteus VPN** tab (or **Add a phone** in
-   the extension's settings), and press **Show QR code**.
-2. In the WireGuard app, add a tunnel from the QR code and switch it on.
-3. Open AutoByteus on the phone. It shows your computer by name: connect only if it is your computer.
+1. On the computer that runs the VPN, choose **Add a phone** in the extension's settings, or in **Nodes → Phone Setup**
+   on the **AutoByteus VPN** tab.
+2. In the WireGuard app, add a tunnel from the QR code on that page and switch it on. Another VPN on the phone turns off.
+3. The page says when the phone is on your VPN. Now connect AutoByteus on the phone, one of these ways:
+   - Choose **Next: connect AutoByteus** and scan the second code with AutoByteus. The button under it turns Phone Access
+     on if it is off.
+   - If Phone Access is on already, AutoByteus on the phone may show your computer by name. Tap **Connect**, only if it
+     is your computer.
 
-The phone can connect this way once, within 30 minutes of the code. After that, or for a phone that is on the VPN
-already, Phone Setup shows the usual AutoByteus code. A computer that joined shows that code too; new phones are added on
-the computer that runs the VPN.
+The WireGuard code works for one phone, within 30 minutes. A phone that never used its code does not stay in the list.
+Without the app, scan AutoByteus's code with the phone's camera to connect in the browser. If you scan the WireGuard code
+with AutoByteus, the app says that it is for the WireGuard app: scan it there.
 
 ## Remove a device
 
@@ -93,9 +98,14 @@ keeps the device's name and access. On a phone, delete the old tunnel in the Wir
 
 ## When a device does not connect
 
-- Check that the rule in your router or firewall says **UDP**, not TCP.
+- Check that the rule in your router or firewall says **UDP**, not TCP. Until a first device has connected, the page
+  warns that the port may be closed.
 - Try a phone on mobile data: some routers do not let devices at home connect through the public address.
-- On the phone, check that the tunnel's switch is on in the WireGuard app, and that no other VPN is on.
+- On the phone, check that the tunnel's switch is on in the WireGuard app. A phone runs one VPN at a time: turning on
+  Tailscale or another VPN turns this one off.
+- When AutoByteus on the phone can't reach the computer, its screen says what to turn on or check. A connection you saved
+  over another network, such as Tailscale or your home Wi-Fi, does not use this VPN: add the computer again with the
+  AutoByteus code from **Nodes → Phone Setup**.
 - On a Mac that runs the VPN, look in **System Settings → Network → Firewall → Options**: “autobyteus-vpn” must be
   allowed. macOS may ask again after an update of the extension.
 - The page says when the computer is on another network, when another program uses the port, and when your domain

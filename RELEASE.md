@@ -984,10 +984,12 @@ Nothing is released without the founder's word.
 - **Order, each step on the founder's word:** the program → its `SHA256SUMS`
   into `PROGRAM_SHA256` of `private-network-autobyteus/server/index.mjs` in the
   extensions repository (its test asserts all five) → the AutoByteus app that
-  reads extension contract version 6 → the package
+  reads the package's extension contract version → the package
   (`private-network-autobyteus-v<version>`) → its catalog entry (`ownerRun`
   included) and the catalog. A package whose `PROGRAM_SHA256` still holds
-  placeholders is never released.
+  placeholders is never released. When the new app needs a newer extension than
+  the catalog lists, release the package and the catalog right after the app:
+  until then it asks the owner to update the extension and no update is offered.
 - **The launcher's `vpn` command** is published by the merge into `personal`
   ([Deployment](#deployment)) and needs a node image that has the VPN, so tag in
   the same session as the merge. Until a stable release has the VPN, a server

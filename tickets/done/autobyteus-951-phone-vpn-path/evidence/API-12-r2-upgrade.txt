@@ -1,0 +1,15 @@
+API-12 (round 2)  Update to 1.1.0 (contract 9) with a paired phone, then a restart of the node
+Date: 2026-12-26 04:00:29. Same node and data as API-11.
+
+Update to 1.1.0 (no dialog): card "AutoByteus VPN 1.1.0 On" (API-12-r2-extensions-after-update.png), no agent kit rows.
+Installed program = my 0.2.0 build (00d00b5), sha256 b92cb3ff7d32b196 both.
+VPN page: Devices "sdk_gphone64_arm64 Connected"; the unused "Phone" entry of 1.0.0 is gone.
+GET /rest/private-network/phones: {"server":{"name":"Home Mac","here":true,"port":52995},"outdated":false,
+  "phones":[{"device":"dev_efb86b23dbe215b0","name":"sdk_gphone64_arm64","state":"connected","paired":true}]}
+  (the same device id as before the update).
+Phone Setup: "sdk_gphone64_arm64 is connected to Home Mac." (API-12-r2-phone-setup-after-update.png).
+Paired app force-stopped and opened again, no new code: "Home Mac, Connected" (API-12-r2-app-after-update.png).
+
+Node stopped (its VPN program stopped with it, UDP 52995 free) and started again on the same data:
+card "1.1.0 On", the same phones answer (state connected), Phone Setup "is connected to Home Mac.",
+app force-stopped and opened again: "Home Mac, Connected" (API-12-r2-app-after-restart.png).

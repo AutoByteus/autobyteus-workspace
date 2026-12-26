@@ -18,16 +18,14 @@ import { getPrivateNetworkCaller } from "../security/node-access-gate.js";
  * - `GET /rest/private-network/provider-switch?to=<id>` and `POST /rest/private-network/provider-switch {to, address?}`
  *   are the owner's (autobyteus-736 C-5, C-6): what a switch would change, with the last switch's result; and the switch,
  *   which answers 202 once started and finishes on the node. A refusal changes nothing: 409 with its code.
- * - `GET /rest/private-network/phones` and `POST /rest/private-network/phones {device?}` are the owner's
- *   (autobyteus-945 C-6): the phones of an owner-run network, and a new phone's code (or a new code for one). The code is
- *   a secret: never stored by a browser, never logged. Refused on a computer that is not the server, or whose address is
- *   not known: 409 `notServer` / `noAddress`.
+ * - `GET /rest/private-network/phones` is the owner's (autobyteus-945 C-6, autobyteus-951): the phones of an owner-run
+ *   network, with each one's state on it and whether its AutoByteus is connected to this node.
  */
 export async function registerPrivateNetworkRoutes(
   app: FastifyInstance,
   dependencies: Readonly<{
     info: NodeInfoResponder; role: Pick<PrivateNetworkRole, "relay">; providerSwitch: Pick<ProviderSwitch, "preview" | "start">;
-    phones: Pick<PrivateNetworkPhones, "add" | "list">;
+    phones: Pick<PrivateNetworkPhones, "list">;
   }>,
 ): Promise<void> {
   app.post("/remote/info", async (request, reply) => {
@@ -46,19 +44,6 @@ export async function registerPrivateNetworkRoutes(
     reply.header("cache-control", "no-store");
     return dependencies.phones.list();
   }));
-
-  app.post("/private-network/phones", async (request, reply) => {
-    const device = ((request.body && typeof request.body === "object" ? request.body : {}) as { device?: unknown }).device ?? null;
-    if (!(device === null || (typeof device === "string" && device.length > 0 && device.length <= 512))) {
-      return reply.code(400).send({ code: "PHONE_INVALID", message: "Name the phone by its device id." });
-    }
-    return roleAnswer(reply, async () => {
-      const code = await dependencies.phones.add(device);
-      reply.header("cache-control", "no-store");
-      if ("refused" in code) return reply.code(409).send({ code: code.refused });
-      return code;
-    });
-  });
 
   app.get("/private-network/provider-switch", async (request, reply) => {
     const to = (request.query as { to?: unknown } | null)?.to;

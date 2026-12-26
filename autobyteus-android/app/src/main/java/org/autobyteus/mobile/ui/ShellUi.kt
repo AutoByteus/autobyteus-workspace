@@ -95,9 +95,14 @@ class ShellUi(val context: Context) {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    /** The full-width blue button (Scan, Retry, Connect). */
-    fun primaryButton(label: String, heightDp: Int = 56, iconRes: Int? = null, onClick: () -> Unit): LinearLayout =
+    /** The full-width blue button (Scan, Retry, Connect); a trailing icon says that it leaves the app. */
+    fun primaryButton(label: String, heightDp: Int = 56, iconRes: Int? = null, trailingIconRes: Int? = null, onClick: () -> Unit): LinearLayout =
         buttonRow(label, heightDp, ShellColors.blue600, null, ShellColors.white, ShellColors.blue700, iconRes, if (heightDp >= 56) 17f else 15f, onClick)
+            .apply {
+                if (trailingIconRes != null) {
+                    addView(icon(trailingIconRes, 20, ShellColors.white), LinearLayout.LayoutParams(dp(20), dp(20)).withStartMargin(dp(8)))
+                }
+            }
 
     /** The outlined button (Scan again, Cancel in a sheet). */
     fun outlineButton(label: String, heightDp: Int = 56, onClick: () -> Unit): LinearLayout =
@@ -131,12 +136,12 @@ class ShellUi(val context: Context) {
         setOnClickListener { if (isEnabled) onClick() }
     }
 
-    /** A blue text action under or beside the content (Cancel while connecting, Scan a code instead). */
-    fun textButton(label: String, textSizeSp: Float, onClick: () -> Unit): LinearLayout = horizontal().apply {
+    /** A text action under or beside the content (Cancel while connecting, Scan a code instead, Your nodes). */
+    fun textButton(label: String, textSizeSp: Float, color: Int = ShellColors.blue700, onClick: () -> Unit): LinearLayout = horizontal().apply {
         gravity = Gravity.CENTER
         setPadding(dp(24), 0, dp(24), 0)
         pressable(this, rounded(ShellColors.white, 12f), ShellColors.blue50)
-        addView(text(label, textSizeSp, ShellColors.blue700, bold = true).apply { gravity = Gravity.CENTER })
+        addView(text(label, textSizeSp, color, bold = true).apply { gravity = Gravity.CENTER })
         contentDescription = label
         setOnClickListener { onClick() }
     }

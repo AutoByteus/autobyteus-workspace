@@ -1,0 +1,20 @@
+CRR-001 (code review, round 1), 2026-12-26. Made-up data only; the temporary test files were deleted, no source changed.
+
+1. The extension's page, E 59f9159: temporary cases in the project's own page harness (openPage/serverPage of
+   tests/private-network-autobyteus.test.mjs). A phone with state "old", port never proven.
+   Steps: New code on the phone's row -> How to open it -> Change the port. "form": id="savePort" is on the page.
+     problem null               form true    phone panel still open
+     problem addressChanged     form false   phone panel closed, nothing opened
+     problem domainRefused      form false   phone panel closed, nothing opened
+     problem domainUnreachable  form false   phone panel closed, nothing opened
+   Page text after the press with domainUnreachable: "203.0.113.7 was not updated The domain provider did not answer.
+   This computer keeps trying. Devices Pixel 9 Old address New code Remove Add a computer Add a phone Address
+   203.0.113.7, UDP port 51820 Change ..."
+
+2. The VPN program, P 00d00b5: go test -race ./...  -> every package ok; go vet ./... -> no output.
+
+3. AutoByteus, W f257b76360:
+   node scripts/module-cycles/check.mjs --ticket -> "new reciprocal folder pairs: 0", "review: no finding"
+     (autobyteus-web: files 1723 -> 1725; autobyteus-server-ts/src: unchanged pairs)
+   origin/personal 6a9444ac13: SUPPORTED_CONTRACT_VERSIONS still [1..7], so version 8 is free;
+     git merge-tree --write-tree HEAD origin/personal -> clean; the only file changed on both sides: GLOSSARY.md

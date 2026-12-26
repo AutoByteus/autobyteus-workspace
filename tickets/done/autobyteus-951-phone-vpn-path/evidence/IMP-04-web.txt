@@ -1,0 +1,18 @@
+IMP-04  Web: Phone Setup's VPN tab, the extension page's panel and the phone calls
+Commit: 43070e0317 (the web change is 861c7e6440). Date: 2026-12-26.
+Environment: macOS 26.7.5, Node v22.23.1, pnpm 10.28.2, under env -i.
+
+Command: pnpm -C autobyteus-web test:nuxt components/settings/phone utils/phoneAccess \
+  components/settings/extensions components/settings/__tests__/extensions services/extensions \
+  stores/__tests__/extensions --run --maxWorkers=2
+  Test Files  18 passed (18)
+  Tests  229 passed (229)
+
+Run on 2026-12-25 before commit 861c7e6440, with no web source change afterwards:
+  All Nuxt specs of the folders the change reaches (191 files):
+    Test Files  189 passed | 2 skipped (191)    Tests  1574 passed | 8 skipped (1582)
+  EngineRestartDialog, WindowsSetup, managedComputersStore specs: 43 of 43 passed.
+  pnpm -C autobyteus-web typecheck -> [typecheck] PASS
+    production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+  guard:web-boundary, guard:localization-boundary, audit:localization-literals -> passed.
+Not run: the Electron specs (no Electron code changed) and the web probes.

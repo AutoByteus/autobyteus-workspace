@@ -23,7 +23,7 @@ import { registerTestNodeAccess } from "../../helpers/node-access-test-gate.js";
 const SELF = "srv_self_node_000000000000000000000000";
 /** The provider switch where a case does not ask it. */
 const NO_SWITCH = { preview: async () => { throw new Error("not asked"); }, start: async () => { throw new Error("not asked"); } };
-const NO_PHONES = { add: async () => { throw new Error("not asked"); }, list: async () => { throw new Error("not asked"); } };
+const NO_PHONES = { list: async () => { throw new Error("not asked"); } };
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 

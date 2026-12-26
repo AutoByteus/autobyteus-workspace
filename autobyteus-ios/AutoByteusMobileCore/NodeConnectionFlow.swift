@@ -15,11 +15,24 @@ public protocol NodeEntries: AnyObject {
 
 extension SavedNodeStore: NodeEntries {}
 
+/// The attempt nothing answered: the node's name for the screen, and its address's host to tell which network it takes.
+public struct UnansweredAttempt: Equatable {
+    public let nodeName: String
+    public let host: String
+
+    public init(nodeName: String, host: String) {
+        self.nodeName = nodeName
+        self.host = host
+    }
+}
+
 /// The app's screens, as the flow drives them.
 @MainActor
 public protocol NodeConnectionScreens: AnyObject {
     func showConnecting(nodeName: String)
     func showCantReach(nodeName: String, reason: CantReachReason)
+    func showUnanswered(_ attempt: UnansweredAttempt)
+    func showWireGuardCode()
     func showTypeAddress(prefill: String)
     func openPage(entry: SavedNodeEntry, url: String, pairing: Bool)
 }
@@ -27,7 +40,7 @@ public protocol NodeConnectionScreens: AnyObject {
 /// The connect sequence, as Android's `NodeConnectionFlow` (autobyteus-279 REQ-001): parse, check the address answers,
 /// open the node's page. A pairing link's entry is saved under its QR name only when the page reports a successful
 /// pairing, so a failed code leaves nothing behind; a typed address is saved when it answers. Saved entries (app start, a
-/// row) skip parsing and saving. If nothing answers, it says why in plain words.
+/// row) skip parsing and saving. A refusal is said in plain words; when nothing answers, the screens find what helps.
 @MainActor
 public final class NodeConnectionFlow {
     public typealias StatusCheck = (SavedNodeEntry) async -> ConnectionValidationResult
@@ -60,9 +73,15 @@ public final class NodeConnectionFlow {
         self.clock = clock
     }
 
-    /// A scanned, pasted or shared text: a pairing link connects at once; a scan of anything else is not an AutoByteus
-    /// code; pasted or shared text opens Type an address with it.
+    /// A scanned, pasted or shared text: a WireGuard configuration is only recognised, however it came (autobyteus-951
+    /// D-9); a pairing link connects at once; a scan of anything else is not an AutoByteus code; pasted or shared text
+    /// opens Type an address with it.
     public func connect(_ text: String, form: EntryForm) {
+        if WireGuardCode.matches(text) {
+            cancel()
+            screens?.showWireGuardCode()
+            return
+        }
         guard let resolution = resolver.resolvePairingLink(text) else {
             if form == .scan {
                 screens?.showCantReach(nodeName: "", reason: .notAnAutoByteusCode)
@@ -79,8 +98,8 @@ public final class NodeConnectionFlow {
         switch resolver.resolveTypedAddress(address, httpAcknowledged: httpAcknowledged) {
         case .success(let entry, let webViewURL):
             run(Attempt(entry: entry, url: webViewURL, save: .onReachable))
-        case .failure(let diagnostic):
-            screens?.showCantReach(nodeName: "", reason: CantReachReason.reason(for: diagnostic))
+        case .failure:
+            screens?.showCantReach(nodeName: "", reason: .addressNotUsable)
         }
     }
 
@@ -100,7 +119,7 @@ public final class NodeConnectionFlow {
         return entry.mobileURL
     }
 
-    /// Cancel on the Connecting screen: a late answer is dropped.
+    /// Cancel on the Connecting screen, or another screen takes over: a late answer is dropped.
     public func cancel() {
         generation += 1
         attempt = nil
@@ -137,9 +156,17 @@ public final class NodeConnectionFlow {
                 case .reachable:
                     self.opened(next)
                 case .failed(let diagnostic):
-                    self.screens?.showCantReach(nodeName: next.entry.shownName, reason: CantReachReason.reason(for: diagnostic))
+                    self.failed(next, diagnostic)
                 }
             }
+        }
+    }
+
+    private func failed(_ tried: Attempt, _ diagnostic: ConnectionDiagnostic) {
+        if let reason = CantReachReason.answeredReason(for: diagnostic) {
+            screens?.showCantReach(nodeName: tried.entry.shownName, reason: reason)
+        } else {
+            screens?.showUnanswered(UnansweredAttempt(nodeName: tried.entry.shownName, host: tried.entry.host))
         }
     }
 

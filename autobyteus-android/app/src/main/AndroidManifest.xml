@@ -9,6 +9,7 @@
 
     <queries>
         <package android:name="com.tailscale.ipn" />
+        <package android:name="com.wireguard.android" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

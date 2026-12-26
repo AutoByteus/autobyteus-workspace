@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 /** Settings → Extensions for each kind of window (VIS-V1-01…V1-04, V13-01, V13-03; REQ-001, REQ-005, REQ-011). */
 const { open, windowNode, access, entry, query } = vi.hoisted(() => ({
   open: vi.fn(),
-  query: {} as { extension?: string },
+  query: {} as { extension?: string; add?: string; renew?: string },
   windowNode: { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' },
   access: { state: 'connected' as string | null },
   entry: { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' },
@@ -32,6 +32,8 @@ describe('ExtensionsManager', () => {
     access.state = 'connected'
     ;(window as any).electronAPI = {}
     delete query.extension
+    delete query.add
+    delete query.renew
     open.mockReset()
     vi.spyOn(useExtensionsStore(), 'open').mockImplementation(open)
   })
@@ -284,6 +286,22 @@ describe('ExtensionsManager', () => {
       ])
       expect(store.openPages['private-network-tailscale']).toBe(true)
       expect(scrolled).toEqual(['private-network-tailscale'])
+    })
+
+    describe('autobyteus-951: the page of a network the owner makes tells its height late', () => {
+      beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }) })
+      afterEach(() => { vi.useRealTimers() })
+
+      it.each([
+        ['brought up once more', 'with no panel asked for', {}, 2],
+        ['not moved again', 'when the link adds a phone', { add: 'phone' }, 1],
+        ['not moved again', 'when the link makes a new code', { renew: 'dev_90bc' }, 1],
+      ])('its card is %s %s', async (_outcome, _when, link, times) => {
+        Object.assign(query, { extension: 'private-network-autobyteus' }, link)
+        await show([item('private-network-autobyteus', 'installed', { provides: 'private-network', ownerRun: true })])
+        await vi.advanceTimersByTimeAsync(500)
+        expect(scrolled).toEqual(Array(times).fill('private-network-autobyteus'))
+      })
     })
 
     it('shows the engine’s Shared folders when they are on the page, and else its card', async () => {
