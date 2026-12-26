@@ -22,7 +22,9 @@ export class ClaudeAgentRunBackendFactory implements AgentRunBackendFactory {
   }
 
   beginPreparation(request: AgentRunBackendPreparationRequest) {
-    const workspaceSkills = this.sessionBootstrapper.createRunWorkspaceSkills(request.kind === "new" ? request.runId : request.context.runId);
+    const workspaceSkills = request.kind === "new"
+      ? this.sessionBootstrapper.createRunWorkspaceSkills(request.runId, request.config)
+      : this.sessionBootstrapper.createRunWorkspaceSkills(request.context.runId, request.context.config);
     let runContext: ClaudeRunContext | null = null;
     let session: ClaudeSession | null = null;
     return createBackendPreparation({

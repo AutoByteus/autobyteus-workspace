@@ -1,0 +1,55 @@
+IMP-02 — rendered UI check of the Team and agent forms
+Command: temporary scripts (not committed): a test-owned node (autobyteus-server-ts/dist/app.js, built from the worktree) with a temp data dir and HOME, a local package (a Team with a team-local lead and a shared worker), two shared agents and one stdio MCP server (autobyteus-ts fixture, prefix cmr); nuxt dev against it; Google Chrome through playwright-core at 1440x1000 and 600x900.
+Code under test: the source tree of the IR-001 implementation commit
+Environment: macOS 26 (Darwin 25.6.0); scripted AGY CLI; no model, no provider
+Date: 2026-12-26
+
+"Enter" in the first run is the fixed picker. Before the fix (screenshot IMP-02-enter-before-fix.png), Enter in the Team's name field or in the tool search box added all five tools of the first group ("Agent Communication"):
+  team: chips after Enter in empty search ["get_handoff_rules","list_available_agents","list_peer_nodes","list_running_agents","send_message_to"]
+  after Enter in the name field {"chips":["get_handoff_rules","list_available_agents","list_peer_nodes","list_running_agents","send_message_to"],"stored":[]}
+  agent form, Enter in the tool search box: the same five tools (older than this ticket)
+
+Output of the driven flows on the fixed code:
+### node create.mjs
+switches [["true","CoordinatorToggle coordinator"],["false","CoordinatorToggle coordinator"],["false","DisabledToggle coordinator"]]
+chips ["cmr_echo","create_project","create_task","delegate_task","get_agent_runtime_model","get_agent_status","get_project_task","list_project_tasks","list_projects","search_project_tasks","update_agent_runtime_model","update_project"]
+footer checks ["✓ Team Name set","✓ At least 1 member added","✓ Coordinator assigned"]
+form errors []
+submit disabled false
+stored toolNames ["cmr_echo","create_project","create_task","delegate_task","get_agent_runtime_model","get_agent_status","get_project_task","list_project_tasks","list_projects","search_project_tasks","update_agent_runtime_model","update_project"]
+stored equals chips true
+detail tools ["cmr_echo","create_project","create_task","delegate_task","get_agent_runtime_model","get_agent_status","get_project_task","list_project_tasks","list_projects","search_project_tasks","update_agent_runtime_model","update_project"]
+edit prefilled 12
+after remove ["create_project","create_task","delegate_task","get_agent_runtime_model","get_agent_status","get_project_task","list_project_tasks","list_projects","search_project_tasks","update_agent_runtime_model","update_project"]
+Enter in tag input {"last":"typed_custom_name","storedUnchanged":true,"url":true}
+groups while searching cmr ["MCP: cmr"]
+Enter in search box {"url":"/agent-teams?view=team-edit&id=render-team-2","storedCount":12,"storedBefore":12}
+after Clear all []
+Cancel keeps stored true
+saved empty []
+detail empty text "None configured."
+browserErrors []
+exit 0
+### node package.mjs
+before {"id":"render-crew","name":"Render Crew","toolNames":["list_projects"],"personalSettings":[],"personalSettingsBase":"PACKAGE"}
+chips ["list_projects"]
+note under title "Tools, avatar and runtime/model are your personal settings on this computer. Package updates keep them."
+section buttons before []
+after save {"id":"render-crew","name":"Render Crew","toolNames":["list_projects","cmr_echo"],"personalSettings":["TOOLS"],"personalSettingsBase":"PACKAGE"}
+package file tools ["list_projects"]
+chips with personal setting ["list_projects","cmr_echo"]
+buttons after pressing reset ["Cancel"]
+chips after reset ["list_projects"]
+stored after reset {"id":"render-crew","name":"Render Crew","toolNames":["list_projects"],"personalSettings":[],"personalSettingsBase":"PACKAGE"}
+narrow {"overflows":false,"right":559,"window":600}
+zh heading and help ["工具","每个成员除自身工具外，还会获得这些工具。"]
+browserErrors []
+exit 0
+### node after-fix.mjs
+team: Enter in search {"chips":[],"url":true}
+team: Enter in name field saves ["cmr_echo"]
+agent: Enter in search []
+agent: chips ["cmr_echo"]
+agent: stored toolNames ["cmr_echo"]
+browserErrors []
+exit 0

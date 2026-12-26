@@ -48,7 +48,7 @@ const loopbackPortFree = (port: number): Promise<boolean> => listenOnce(port).th
 
 /**
  * This node's computers and the only reader and writer of their records (739, 752, 770; autobyteus-808): the routes and
- * tools call only it. Temporary computers belong to the run that created them (removed by `destroy_computer`, by the
+ * `ctx.computers` call only it. Temporary computers belong to the run that created them (removed when it destroys one, by the
  * user's Close, after `idleMinutes` without use, by their application, when the engine stops and at this node's start);
  * kept computers belong to the user, made in Settings or by a run with a name (`KeptComputers`: stopped, never removed, by
  * idleness, the engine's stops, a run's stop when no command runs in it, and this node's start; deleted only by the user
@@ -169,8 +169,8 @@ export class ComputerManager {
   async stopIn(caller: ComputerCaller, selector: ComputerSelector): Promise<UsableComputer> {
     const { computerId, owner } = await this.requireUsable(caller, selector);
     if (owner.kind === "run") {
-      throw new ComputerRefusal("COMPUTER_ARGUMENT_INVALID", `Computer ${computerId} is temporary: destroy it with destroy_computer `
-        + "when you are done. Only a computer created with a name can be stopped and used again.");
+      throw new ComputerRefusal("COMPUTER_ARGUMENT_INVALID", `Computer ${computerId} is temporary: destroy it when you `
+        + "are done. Only a computer created with a name can be stopped and used again.");
     }
     await this.kept.stop(computerId, "agent", (record) => {
       if (record.state !== "starting" && !this.commands.has(computerId)) return;
@@ -226,7 +226,7 @@ export class ComputerManager {
     });
   }
 
-  /** The computers an agent may use (C-F `list_computers`): its own temporary ones, and kept ones unless an application runs it. */
+  /** The computers an agent may use (C-F): its own temporary ones, and kept ones unless an application runs it. */
   async listUsable(caller: ComputerCaller): Promise<Readonly<{ computers: readonly UsableComputer[] }>> {
     const keptAllowed = !this.deps.isApplicationRun(caller.runId);
     const usable = (await this.steps.read()).filter((record) => record.state !== "removing"
@@ -507,8 +507,8 @@ export class ComputerManager {
   }
 
   private noComputer(named: string): ComputerRefusal {
-    return new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${named} on this node (list_computers lists the ones you may `
-      + `use; a temporary computer unused for ${this.deps.idleMinutes ?? COMPUTER_LIMITS.idleMinutes} minutes is removed).`);
+    return new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${named} on this node (your list of computers shows the ones you `
+      + `may use; a temporary computer unused for ${this.deps.idleMinutes ?? COMPUTER_LIMITS.idleMinutes} minutes is removed).`);
   }
 
   private now(): number {

@@ -5,7 +5,7 @@ import type { SystemInstructionTraceRecord } from "autobyteus-ts";
 import { createBackendPreparation, type AgentRunBackendPreparation } from "../../agent-run-backend-preparation.js";
 import type { AgentRunBackendPreparationRequest } from "../../agent-run-backend-factory.js";
 import type { AgentRunBackendFactory } from "../../agent-run-backend-factory.js";
-import type { AgentRunConfig } from "../../../domain/agent-run-config.js";
+import { profileKindOf, type AgentRunConfig } from "../../../domain/agent-run-config.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../../../domain/agent-run-context.js";
 import { AgentCreationError } from "../../../errors.js";
 import type { AgentDefinitionService } from "../../../../agent-definition/services/agent-definition-service.js";
@@ -96,6 +96,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
     const owner = createAcpPreparationOwner();
     const workspaceSkills = new RunWorkspaceSkills({
       runId: request.kind === "new" ? request.runId : request.context.runId,
+      runKind: profileKindOf(request.kind === "new" ? request.config : request.context.config),
       materializer: this.deps.skillMaterializer,
       skillService: this.deps.skills,
       planRequests: planExposedWorkspaceSkillRequests,
@@ -165,15 +166,15 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
     const definition = await this.deps.definitions.getAgentDefinitionById(config.agentDefinitionId);
     if (!definition) throw new Error(`ACP_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
     const semanticMemory = await (this.deps.semanticMemory ?? getAgentSemanticMemory()).prepareForRun(config.agentDefinitionId);
-    const bindings = this.deps.skills.resolveConfiguredSkillBindingsForAgent(definition);
+    const bindings = this.deps.skills.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(config));
     await workspaceSkills.acquire({
       workingDirectory,
       requests: exposedWorkspaceSkillRequests(bindings),
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.deps.skills.resolveSkillScope(definition)),
       assertPreparing: assertAccepting,
     });
+    const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     assertAccepting();
-    const exposure = resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     const descriptor = this.activateMcp(runId, config, workingDirectory, exposure);
     return { workingDirectory, definition, semanticMemory, descriptor };
   }

@@ -1,0 +1,39 @@
+// Temporary probe DC-01 (autobyteus-961 SR-007): Desktop Control's real answers through the native adapter.
+import fs from "node:fs";
+import { afterAll, describe, expect, it } from "vitest";
+import { stringifyToolResultForProvider } from "../../../autobyteus-ts/src/llm/prompt-renderers/native-tool-payload-format.js";
+import { withExtensionAgentTools } from "../../src/agent-execution/backends/autobyteus/extension-agent-tool.js";
+import {
+  setProcessExtensionAgentKits, setProcessExtensionToolGateway,
+} from "../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
+import type { ExtensionToolGateway } from "../../src/extensions/agent-kits/extension-tool-gateway.js";
+import { loadedExtensionAgentKits } from "../fixtures/loaded-extension-agent-kits.js";
+
+type Entry = { label: string; name: string; answer: { content: { type: string; text: string }[]; structuredContent: unknown; isError?: boolean } };
+const entries: Entry[] = JSON.parse(fs.readFileSync("/private/tmp/aq961/dc01-answers.json", "utf8"));
+const report: unknown[] = [];
+
+describe("DC-01", () => {
+  it.each(entries)("$label: the model reads Desktop Control's answer", async ({ label, name, answer }) => {
+    setProcessExtensionAgentKits(await loadedExtensionAgentKits([{ id: "desktop-control", tools: [name] }]));
+    setProcessExtensionToolGateway({ invoke: async () => answer } as unknown as ExtensionToolGateway);
+    const { tools } = withExtensionAgentTools({ tools: [], actualToolNames: [] }, ["desktop-control"], "run-1", "general");
+    const before = stringifyToolResultForProvider(answer);
+    if (answer.isError) {
+      const failure = await tools[0]!.execute({ agentId: "run-1" } as never, {}).then(() => null, (error: Error) => error.message);
+      expect(failure).toContain(answer.content[0]!.text);
+      report.push({ label, name, failed: true, modelReads: failure });
+      return;
+    }
+    const read = stringifyToolResultForProvider(await tools[0]!.execute({ agentId: "run-1" } as never, {}));
+    expect(read).toBe(answer.content[0]!.text);
+    expect(JSON.parse(read)).toEqual(answer.structuredContent);
+    expect(JSON.parse(before)).toEqual(answer);
+    report.push({ label, name, charactersBeforeSr007: before.length, charactersNow: read.length, modelReads: read });
+  });
+  afterAll(() => {
+    setProcessExtensionAgentKits(null);
+    setProcessExtensionToolGateway(null);
+    fs.writeFileSync("/private/tmp/aq961/dc01-model.json", JSON.stringify(report, null, 2));
+  });
+});

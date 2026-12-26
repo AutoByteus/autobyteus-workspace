@@ -291,6 +291,7 @@ describe("JSON file persistence contract e2e (md-centric, no mocks)", () => {
         { memberName: "leader", ref: expectedAgentId, refScope: "shared" },
       ],
       handoffs: [],
+      toolNames: [],
       avatarUrl: null,
       defaultLaunchConfig: null,
     });

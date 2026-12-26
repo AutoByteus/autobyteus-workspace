@@ -64,14 +64,13 @@ export class AgentRuntimeAccountIdentity {
 
 @ObjectType()
 export class AgentRuntimeAccountResult {
-  /** Of a Switch: how many agents were stopped while they worked, and how many could not be stopped. */
-  @Field(() => Int, { nullable: true }) workingAgentsStopped?: number | null;
+  /** Of a Switch: how many agents could not be stopped. */
   @Field(() => Int, { nullable: true }) agentsNotStopped?: number | null;
   @Field(() => String, { nullable: true }) code!: string | null;
   @Field(() => String, { nullable: true }) accountId!: string | null;
 }
 
-async function accountAction(action: () => void | Promise<string | void | Pick<AgentRuntimeAccountResult, "workingAgentsStopped" | "agentsNotStopped">>): Promise<AgentRuntimeAccountResult> {
+async function accountAction(action: () => void | Promise<string | void | Pick<AgentRuntimeAccountResult, "agentsNotStopped">>): Promise<AgentRuntimeAccountResult> {
   try {
     const result = await action();
     if (typeof result === "object") return { code: null, accountId: null, ...result };

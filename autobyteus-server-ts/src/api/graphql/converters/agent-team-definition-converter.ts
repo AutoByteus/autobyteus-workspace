@@ -73,6 +73,7 @@ export class AgentTeamDefinitionConverter {
         nodes: graphqlNodes,
         coordinatorMemberName: domainDefinition.coordinatorMemberName,
         handoffs: graphqlHandoffs,
+        toolNames: [...domainDefinition.toolNames],
         ownershipScope: toGraphqlOwnershipScope(domainDefinition.ownershipScope),
         ownerTeamId: domainDefinition.ownerTeamId ?? null,
         ownerTeamName: domainDefinition.ownerTeamName ?? null,

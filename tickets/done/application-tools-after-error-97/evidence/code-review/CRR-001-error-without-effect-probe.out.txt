@@ -1,0 +1,6 @@
+base a7fef927d4 | program ends in a member's turn | run events: STATUS running, TURN_STARTED, ERROR, STATUS offline, TURN_INTERRUPTED, STATUS offline
+base a7fef927d4 |   told: ATTACHED, WORKING, FAILED(Antigravity runtime stopped unexpectedly.), WAITING
+base a7fef927d4 | a member's input fails before it was sent | told: ATTACHED, FAILED(The runtime session could not be opened again.)
+branch | program ends in a member's turn | run events: STATUS running, TURN_STARTED, ERROR, STATUS offline, TURN_INTERRUPTED, STATUS offline
+branch |   told: ATTACHED, WORKING, WAITING
+branch | a member's input fails before it was sent | told: ATTACHED

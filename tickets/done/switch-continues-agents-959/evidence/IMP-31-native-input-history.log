@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs-959/IMP-31-native-input-history.log
+# check: IMP-31
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.ai9QqqhjI4 COREPACK_HOME=<home>/.cache/node/corepack pnpm test:native-input-history)
+# commit: fa91cfd0f1
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 10:29 CET, load 6.93 12.74 14.21
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+   Duration  6.95s (transform 3.97s, setup 6.42s, collect 0ms, tests 0ms, environment 184ms, prepare 118ms)
+exit 1

@@ -27,9 +27,9 @@ describe("task tool exposure and schemas across runtimes", () => {
   beforeEach(() => { snapshot = defaultToolRegistry.snapshot(); defaultToolRegistry.clear(); registerTools(); registerProjectTaskTools(); });
   afterEach(() => defaultToolRegistry.restore(snapshot));
 
-  const exposures = (toolNames: string[], context: MemberExecutionContext) => {
+  const exposures = async (toolNames: string[], context: MemberExecutionContext) => {
     const agentDefinition = new AgentDefinition({ name: "Agent", description: "Parity.", toolNames });
-    const runtimeToolExposure = resolveRuntimeAgentToolExposure(agentDefinition, context);
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(agentDefinition, context);
     const logger = { warn: vi.fn(), error: vi.fn() };
     const autobyteus = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure, senderRunId: "run-worker", memberExecutionContext: context, logger })
       .actualToolNames.filter((name) => TASK_TOOLS.includes(name));
@@ -41,25 +41,25 @@ describe("task tool exposure and schemas across runtimes", () => {
     return { autobyteus, codex: mcp, claude, logger };
   };
 
-  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s without a task tool selection has none on any runtime", (_label, context) => {
-    const result = exposures([], context);
+  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s without a task tool selection has none on any runtime", async (_label, context) => {
+    const result = await exposures([], context);
     expect(result).toMatchObject({ autobyteus: [], codex: [], claude: [] });
   });
 
-  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s that selected create_task and update_task has exactly those on every runtime", (_label, context) => {
-    const result = exposures(TASK_TOOLS, context);
+  it.each([["a Team member", teamMember], ["a standalone Agent host", standaloneHost]])("%s that selected create_task and update_task has exactly those on every runtime", async (_label, context) => {
+    const result = await exposures(TASK_TOOLS, context);
     expect(result.autobyteus).toEqual(TASK_TOOLS);
     expect(result.codex).toEqual(TASK_TOOLS);
     expect(result.claude).toEqual(TASK_TOOLS);
   });
 
-  it("selecting only update_task gives only update_task on every runtime", () => {
-    const result = exposures(["update_task"], teamMember);
+  it("selecting only update_task gives only update_task on every runtime", async () => {
+    const result = await exposures(["update_task"], teamMember);
     expect([result.autobyteus, result.codex, result.claude]).toEqual([["update_task"], ["update_task"], ["update_task"]]);
   });
 
-  it("an agent that still selects create_or_update_task launches with no task tool on every runtime (AC-007)", () => {
-    const result = exposures(["create_or_update_task", "read_file"], teamMember);
+  it("an agent that still selects create_or_update_task launches with no task tool on every runtime (AC-007)", async () => {
+    const result = await exposures(["create_or_update_task", "read_file"], teamMember);
     expect(result).toMatchObject({ autobyteus: [], codex: [], claude: [] });
     expect(result.logger.error).not.toHaveBeenCalledWith(expect.stringMatching(/task/));
   });

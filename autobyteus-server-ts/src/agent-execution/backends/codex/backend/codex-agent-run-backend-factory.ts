@@ -25,7 +25,9 @@ export class CodexAgentRunBackendFactory implements AgentRunBackendFactory {
   }
 
   beginPreparation(request: AgentRunBackendPreparationRequest) {
-    const workspaceSkills = this.threadBootstrapper.createRunWorkspaceSkills(request.kind === "new" ? request.runId : request.context.runId);
+    const workspaceSkills = request.kind === "new"
+      ? this.threadBootstrapper.createRunWorkspaceSkills(request.runId, request.config)
+      : this.threadBootstrapper.createRunWorkspaceSkills(request.context.runId, request.context.config);
     const clients: CodexAppServerClientLease[] = [];
     let runContext: CodexRunContext | null = null;
     return createBackendPreparation({

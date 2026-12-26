@@ -4,12 +4,15 @@ import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js
 import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
 import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
+import { ObservedRunLifecycle } from "../../runtime-management/domain/observed-run-lifecycle.js";
 
 const END_CHECK_MS = 1_000;
 
 /**
- * Reports one run's lifecycle by its run id, across an account move, which replaces its `AgentRun`: the new one is followed
- * from its publication. The run has ended when its `AgentRun` is inactive and no transition of the run brings another.
+ * Reports one run's lifecycle by its run id, across an account move or a start after a failure, which replace its
+ * `AgentRun`: the new one is followed from its publication. A failure does not end the report. The run has ended when its
+ * `AgentRun` is inactive and no transition of the run brings another; a failed run that did not work again has not ended,
+ * since its next input starts it.
  */
 export const observeRunLifecycle = (
   sources: Readonly<{
@@ -20,22 +23,20 @@ export const observeRunLifecycle = (
   listener: (event: ObservedRunLifecycleEvent) => void,
 ): (() => void) => {
   const { runId } = initial;
+  const lifecycle = new ObservedRunLifecycle("AGENT_RUN", runId, listener);
   let current = initial;
   let offEvents: (() => void) | undefined;
-  let working = false;
   let done = false;
   let checkingEnd = false;
+  // Every `error` status answers a failure. It is a new one if the run worked since the last one told, or left `error`
+  // and names why (a new try that failed before its turn began). A run that starts in `error` failed before this report.
+  let worked = initial.getStatusSnapshot().status !== "error";
+  let leftError = false;
 
-  const emit = (phase: ObservedRunLifecycleEvent["phase"], errorMessage?: string | null): void =>
-    listener({
-      runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: new Date().toISOString(),
-      ...(errorMessage === undefined ? {} : { errorMessage }),
-    });
-
-  const setWorking = (next: boolean): void => {
-    if (next === working) return;
-    working = next;
-    emit(working ? "WORKING" : "WAITING");
+  const noteStatus = (status: string): void => {
+    if (status === "running") worked = true;
+    if (status !== "error") leftError = true;
+    lifecycle.agentStatus(runId, status);
   };
 
   const follow = (run: AgentRun): void => {
@@ -46,31 +47,34 @@ export const observeRunLifecycle = (
     offEvents = run.subscribeToEvents((event) => {
       if (done || current !== run || !isAgentRunEvent(event)) return;
       if (event.eventType === AgentRunEventType.AGENT_STATUS) {
-        setWorking((event.payload as AgentStatusPayload).status === "running");
+        noteStatus((event.payload as AgentStatusPayload).status);
       }
       const failure = failures.observe(event);
       if (!failure) return;
-      close();
-      emit("FAILED", applicationErrorText(failure.message, failure.keyProblem));
+      const errorMessage = applicationErrorText(failure.message, failure.keyProblem);
+      if (!worked && !(leftError && errorMessage)) return;
+      worked = false;
+      leftError = false;
+      lifecycle.agentFailed(runId, errorMessage);
     });
-    setWorking(run.getStatusSnapshot().status === "running");
+    noteStatus(run.getStatusSnapshot().status);
   };
 
   const checkEnd = async (): Promise<void> => {
     const observed = current;
-    if (done || checkingEnd || observed.isActive()) return;
+    if (done || checkingEnd || lifecycle.failed || observed.isActive()) return;
     checkingEnd = true;
     try {
       await sources.whenSettled(runId);
-      if (done || current !== observed || observed.isActive()) return;
+      if (done || lifecycle.failed || current !== observed || observed.isActive()) return;
       close();
-      emit("TERMINATED");
+      lifecycle.terminated();
     } finally {
       checkingEnd = false;
     }
   };
 
-  emit("ATTACHED");
+  lifecycle.attached();
   const offRun = sources.followRun(runId, follow);
   const timer = setInterval(() => { void checkEnd(); }, END_CHECK_MS);
   timer.unref?.();

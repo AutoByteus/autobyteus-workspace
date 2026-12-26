@@ -14,6 +14,7 @@ const { team, teamStore, agentStore, prepareTeamRun } = vi.hoisted(() => {
     revision: 'rev-1',
     coordinatorMemberName: 'architecture_designer',
     ownershipScope: 'SHARED',
+    toolNames: [] as string[],
     nodes: [
       { memberName: 'architecture_designer', ref: 'agent-architecture', refScope: 'SHARED' },
       { memberName: 'implementation_engineer', ref: 'implementer', refScope: 'TEAM_LOCAL' },
@@ -54,6 +55,8 @@ const translations: Record<string, string> = {
   'agentTeams.components.agentTeams.AgentTeamDetail.edit': 'Edit',
   'agentTeams.components.agentTeams.AgentTeamDetail.delete': 'Delete',
   'agentTeams.components.agentTeams.AgentTeamDetail.descriptionHeading': 'Description',
+  'agentTeams.components.agentTeams.AgentTeamDetail.toolsHeading': 'Tools',
+  'agentTeams.components.agentTeams.AgentTeamDetail.noTools': 'None configured.',
   'agentTeams.components.agentTeams.AgentTeamDetail.badgeCoordinator': 'Coordinator',
   'agentTeams.components.agentTeams.AgentTeamDetail.viewAgentAction': 'View ↗',
   'agentTeams.components.agentTeams.AgentTeamDetail.deleteItemType': 'Agent Team',
@@ -84,7 +87,7 @@ describe('AgentTeamDetail flat Team experience', () => {
     const wrapper = await mountDetail()
 
     expect(wrapper.findAll('section').map((section) => section.get('h2').text())).toEqual([
-      'Description', 'Members (2)', 'Instructions', 'Handoffs',
+      'Description', 'Members (2)', 'Tools', 'Instructions', 'Handoffs',
     ])
     expect(wrapper.get('[data-test="instruction-viewport"]').text()).toBe(team.instructions)
     const members = wrapper.findAll('section')[1]
@@ -97,6 +100,18 @@ describe('AgentTeamDetail flat Team experience', () => {
     expect(members.get('.grid').classes()).toContain('lg:grid-cols-2')
   })
 
+  // autobyteus-965: the tools every member of the Team gets.
+  it("lists the Team's tools, and says so when it has none", async () => {
+    teamStore.getCatalogAgentTeamDefinitionById.mockReturnValueOnce({ ...team, toolNames: ['read_file', 'cmr_echo'] })
+    const withTools = await mountDetail()
+    expect(withTools.get('[data-test="team-tools"]').findAll('li').map((item) => item.text())).toEqual(['read_file', 'cmr_echo'])
+    expect(withTools.get('[data-test="team-tools"]').text()).not.toContain('None configured.')
+
+    const without = await mountDetail()
+    expect(without.get('[data-test="team-tools"]').text()).toContain('None configured.')
+    expect(without.get('[data-test="team-tools"]').findAll('li')).toHaveLength(0)
+  })
+
   it('uses the same order for another Team while preserving ownership-conditioned actions', async () => {
     teamStore.getCatalogAgentTeamDefinitionById.mockReturnValueOnce({
       ...team, id: 'research-team', name: 'Research Team', ownershipScope: 'APPLICATION_OWNED',
@@ -105,7 +120,7 @@ describe('AgentTeamDetail flat Team experience', () => {
 
     expect(wrapper.get('h1').text()).toBe('Research Team')
     expect(wrapper.findAll('section').map((section) => section.get('h2').text())).toEqual([
-      'Description', 'Members (2)', 'Instructions', 'Handoffs',
+      'Description', 'Members (2)', 'Tools', 'Instructions', 'Handoffs',
     ])
     expect(wrapper.findAll('button').map((button) => button.text())).not.toContain('Delete')
     expect(wrapper.findAll('[data-test="agent-member-view"]')).toHaveLength(2)
@@ -121,7 +136,7 @@ describe('AgentTeamDetail flat Team experience', () => {
     expect(loading.findAll('section')).toHaveLength(0)
     finishLoading()
     await flushPromises()
-    expect(loading.findAll('section')).toHaveLength(4)
+    expect(loading.findAll('section')).toHaveLength(5)
 
     const missing = await mountDetail(undefined, 'missing-team')
     expect(missing.text()).toContain('Agent Team not found')

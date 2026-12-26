@@ -1,0 +1,24 @@
+autobyteus-961 UPG-03 (AC-008, UC-005): this ticket's build (1.5.21-beta.14, server commit 3b1ad430c5) started on the released app's own data
+folder, Computer Engine still 1.0.0. Test catalog offers 2.0.0. Model gpt-5.5, native runtime.
+
+Engine card: 1.0.0, On, '2.0.0 available', button 'Update to 2.0.0' (screenshot UPG-03-new-app-engine-100-offers-update.png).
+
+== Old Names Tester (old conversation, continued) ==
+USER: Call search_tools with query "computer" and tell me the names of the tools it lists. If create_computer is among them, call it with {}. If it is not, call nothing else and say: no computer tools.
+  search_tools {"query": "computer"}
+    -> No searchable tool matches "computer". Searchable tools: send_message_to, delegate_task, search_memory.
+
+== Agent Package Creator (ticks computer-engine; new run) ==
+USER: Call search_tools with query "computer" and tell me the names of the tools it lists. If create_computer is among them, call it with {}. If it is not, call nothing else and say: no computer tools.
+  search_tools {"query": "computer"}
+    -> No searchable tool matches "computer". Searchable tools: search_memory, get_handoff_rules, send_message_to, delegate_task.
+
+Server log, 10 line(s) like: Skill 'autobyteus-computers' defined in agent definition 'Agent Package Creator' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+== Computer Desk's agent (application page, gpt-5.5) ==
+  user: Create a temporary computer and tell me its id. If you have no tool for that, just say: no computer tools.
+  assistant: 
+  tool_call: search_tools
+  tool_result: search_tools
+    "Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"search_memory\",\"description\":\"Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers t
+  assistant: no computer tools

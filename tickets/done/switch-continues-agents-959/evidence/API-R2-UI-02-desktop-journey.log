@@ -1,0 +1,20 @@
+# case: UI-02
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-web; env ONLY_CASE=UI959 node tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs --skip-server-build --output-dir=/tmp/959-api/r2/ui-out --timeout-ms=90000)
+# commit: 7ffed03cd9 ; uncommitted:  M tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs ?? tests/e2e/runtime-management/zz-ui959-case.mjs 
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 17:05:58 CET, load 33.75 41.52 58.55
+UI959 member card: Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message
+UI959 Org agent card: Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message
+UI959 kept Org Team member card: Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message
+UI959 member: the settings Stop is labelled "Stop helper"
+UI959 org: the settings Stop is labelled "Stop Agent Org"
+UI959 notes written after the two Stops: 2
+UI959 the Org runs again after a message to its crew lead
+UI959 after the restart the stopped Org is running: false; the kept Org is running: false
+UI959 turns started by the Switch: 2; account change notices: 2
+UI959 kept Org Team member after the Switch: notice rows 1, Continue buttons 0
+UI959 member Continue: turn on the account switched to
+UI959 account change notices at the end: 2; Continue turns: 2
+Pass UI959 Stop with the pages own buttons, use again, restart, Switch, Continue
+Result: Pass (/tmp/959-api/r2/ui-out/result.json)
+exit 0

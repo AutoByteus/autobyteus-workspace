@@ -10,6 +10,7 @@ import {
   type AgentSkillScope,
 } from "../../agent-definition/domain/models.js";
 import { getProcessExtensionAgentKits } from "../../extensions/agent-kits/extension-agent-kits-process-binding.js";
+import type { AgentKitRunKind } from "../../extensions/domain/extension-agent-kit.js";
 import { Skill } from "../domain/models.js";
 import { DisabledSkillsStore } from "../disabled-skills-store.js";
 import { SkillLoader } from "../loader.js";
@@ -226,9 +227,9 @@ export class SkillService {
     }
   }
 
-  resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
+  resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined, run: AgentKitRunKind): Skill[] {
     return collectResolvedConfiguredSkills(
-      this.resolveConfiguredSkillBindingsForAgent(agentDefinition),
+      this.resolveConfiguredSkillBindingsForAgent(agentDefinition, run),
     );
   }
 
@@ -241,14 +242,14 @@ export class SkillService {
   }
 
   /**
-   * Effective skill bindings for a definition: its own after applying its skill scope, then the skills of its ticked
-   * extensions whose names none of those has.
+   * Effective skill bindings for a definition in a run of this kind: its own after applying its skill scope, then the
+   * skills that kind of run gets from its ticked extensions whose names none of those has.
    */
   resolveConfiguredSkillBindingsForAgent(
-    agentDefinition: AgentDefinition | null | undefined,
+    agentDefinition: AgentDefinition | null | undefined, run: AgentKitRunKind,
   ): ConfiguredAgentSkillBinding[] {
     const own = this.resolveOwnSkillBindings(agentDefinition);
-    const added = this.loadExtensionSkills(agentDefinition, own);
+    const added = this.loadExtensionSkills(agentDefinition, own, run);
     if (added.length === 0) return own;
     const addedNames = new Set(added.map((skill) => skill.name));
     return [
@@ -259,21 +260,21 @@ export class SkillService {
   }
 
   /**
-   * The skills an agent gets from its ticked extensions, in the order ticked, without those whose name one of its own
-   * skills or an extension ticked earlier has. None enters the installed skill catalog.
+   * The skills a run of this kind gets from the agent's ticked extensions, in the order ticked, without those whose name
+   * one of its own skills or an extension ticked earlier has. None enters the installed skill catalog.
    */
-  resolveExtensionSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
+  resolveExtensionSkillsForAgent(agentDefinition: AgentDefinition | null | undefined, run: AgentKitRunKind): Skill[] {
     if (!agentDefinition?.extensionIds.length) return [];
-    return this.loadExtensionSkills(agentDefinition, this.resolveOwnSkillBindings(agentDefinition));
+    return this.loadExtensionSkills(agentDefinition, this.resolveOwnSkillBindings(agentDefinition), run);
   }
 
   private loadExtensionSkills(
-    agentDefinition: AgentDefinition | null | undefined, own: readonly ConfiguredAgentSkillBinding[],
+    agentDefinition: AgentDefinition | null | undefined, own: readonly ConfiguredAgentSkillBinding[], run: AgentKitRunKind,
   ): Skill[] {
     if (!agentDefinition?.extensionIds.length) return [];
     const holders = new Map(collectResolvedConfiguredSkills([...own]).map((skill) => [skill.name, "a skill of the agent's own"]));
     const skills: Skill[] = [];
-    for (const folder of getProcessExtensionAgentKits().skillFoldersFor(agentDefinition.extensionIds)) {
+    for (const folder of getProcessExtensionAgentKits().skillFoldersFor(agentDefinition.extensionIds, run)) {
       const holder = holders.get(folder.name);
       if (holder) {
         logger.warn(`Skill '${folder.name}' of extension ${folder.extensionId} is left out: ${holder} has that name.`);
@@ -291,7 +292,8 @@ export class SkillService {
     return skills;
   }
 
-  private resolveOwnSkillBindings(agentDefinition: AgentDefinition | null | undefined): ConfiguredAgentSkillBinding[] {
+  /** The skills the definition itself names or takes by its scope, without those of its extensions. */
+  resolveOwnSkillBindings(agentDefinition: AgentDefinition | null | undefined): ConfiguredAgentSkillBinding[] {
     if (!agentDefinition) {
       return [];
     }
@@ -304,15 +306,15 @@ export class SkillService {
     return resolver.resolveForAgent(agentDefinition, catalogLookup(records));
   }
 
-  /** Whether a definition runs with any skills once its skill scope is applied. */
-  hasEffectiveSkills(agentDefinition: AgentDefinition | null | undefined): boolean {
+  /** Whether a definition runs with any skills in a run of this kind, once its skill scope is applied. */
+  hasEffectiveSkills(agentDefinition: AgentDefinition | null | undefined, run: AgentKitRunKind): boolean {
     if (!agentDefinition) {
       return false;
     }
     const hasOwn = this.resolveSkillScope(agentDefinition) === "ALL_INSTALLED"
       ? this.listInstalledSkillRecords().some((record) => !record.skill.isDisabled)
       : (agentDefinition.skillNames ?? []).some((name) => typeof name === "string" && name.trim().length > 0);
-    return hasOwn || this.resolveExtensionSkillsForAgent(agentDefinition).length > 0;
+    return hasOwn || this.resolveExtensionSkillsForAgent(agentDefinition, run).length > 0;
   }
 
   private createConfiguredSkillResolver(): ConfiguredAgentSkillResolver {

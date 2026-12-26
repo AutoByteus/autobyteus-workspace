@@ -318,8 +318,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   replayed) when the hand-over has no row of its own. The row shows only what was
   typed (or the notice sentence); "Show the full message" opens the preface, a
   blank line, then the row's text. Rows that can carry it: the continue row after
-  a switch, Model Routing's continue row, the person's message after a Settings
-  switch, and an agent's message.
+  a switch, Model Routing's continue row, the account change notice, the person's
+  message after a Settings switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
   the reusable knowledge it learns, `<memory>/semantic/<definition folder
   name>/` on the node (the URI-encoded agent definition ID, or, for an ID too
@@ -768,8 +768,10 @@ The Shared File System extension (autobyteus-834,
   Electron's, the runtimes' and the iframes' sandboxes).
 - **Computer Engine** (autobyteus-770, 808): the extension (`computer-engine`, the role of the same name, contract
   version 4) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
-  first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
-  `COMPUTER_ENGINE_UNAVAILABLE`.
+  first computer and stopped after the last. It replaced Docker Desktop for computers. From Computer Engine 2.0.0
+  (contract version 10, autobyteus-961) it also brings agents the five computer tools and the skill
+  `autobyteus-computers`: an agent gets them when the engine is ticked for it, an application's agent too. A refusal for
+  it is `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
@@ -849,15 +851,22 @@ The Shared File System extension (autobyteus-834,
 
 - **Account (agent runtime):** one vendor sign-in on one node. The user's
   own sign-in comes first; added accounts use separate folders. One is in
-  use per runtime. Switching it stops that runtime's agents; it does not
+  use per runtime. Switching it stops that runtime's agents and continues
+  those that were working or had stopped at the usage limit; it does not
   switch the model or the runtime.
+- **Account change notice:** the message by which the platform continues a
+  run after the account of its runtime changed, whether by a switch or by a
+  new sign-in (sender `system.account_change`, shown as "Account change").
+  It goes to a run that was working (in a turn, or with a background task
+  of its own running) or had stopped at the usage limit, never to an
+  application's run.
 - **Identity (agent runtime):** the email and any distinguishing fields
   reported by the vendor. A different identity on the same line gets a
   new opaque identity id. It is not a credential.
 - **Process account:** the account, sign-in revision and, if known,
   identity id a live vendor program started with. A run whose process
   account is not the present sign-in of the account in use is **outdated**:
-  it is stopped, and continues on the account in use.
+  it is stopped, and goes on with the account in use.
 - **Conversation account:** the account a run's vendor conversation was
   begun on, kept in the run's folder. The conversation is reopened only
   there; on another account the run continues in a new one, from its
@@ -1116,8 +1125,15 @@ The Shared File System extension (autobyteus-834,
 - **Base value:** the value of a setting in a definition's files: a package's
   files, or a built-in agent's template copied at every start. A personal
   setting sits on top of it.
+- **Team tools:** the tools set on an agent Team's definition
+  (`team-config.json` `toolNames`). Every member of the Team gets them on top of
+  its own tools, wherever the Team runs; an agent that is not running as a
+  member of the Team gets none of them. No agent definition changes. Skills and
+  extensions can't be set on a Team, and an Org has no tools. Contract:
+  [agent_team_definition.md](autobyteus-server-ts/docs/modules/agent_team_definition.md#team-tools).
 - **Personal setting:** one of five settings (tools, skills, extensions, avatar, default
-  runtime/model; Teams and Orgs have only avatar and default runtime/model) of a definition from an
+  runtime/model; a Team has only tools, avatar and default runtime/model, an Org only
+  avatar and default runtime/model) of a definition from an
   agent package or of a built-in agent, kept on this node in
   `<app-data>/agent-packages/personal-settings.json` instead of in the
   definition's files, so package updates and restarts keep it. Tools, skills and extensions

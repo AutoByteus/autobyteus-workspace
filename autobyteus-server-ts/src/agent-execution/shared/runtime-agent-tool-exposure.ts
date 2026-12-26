@@ -78,11 +78,24 @@ export const isSameRuntimeAgentToolExposure = (
     && left.listRunningAgentsEnabled === right.listRunningAgentsEnabled;
 };
 
-export const resolveRuntimeAgentToolExposure = (agentDefinition: {
+/** The tool names a run selects: the agent's own, then its Team's as the Team has them now. */
+export const selectedToolNames = async (
+  ownToolNames: readonly string[] | null | undefined,
+  memberExecutionContext: MemberExecutionContext | null | undefined,
+): Promise<string[]> => [
+  ...(ownToolNames ?? []),
+  ...(memberExecutionContext?.teamToolNames ? await memberExecutionContext.teamToolNames() : []),
+];
+
+export const resolveRuntimeAgentToolExposure = async (agentDefinition: {
   toolNames?: string[] | null;
   extensionIds?: readonly string[] | null;
-} | null, memberExecutionContext?: MemberExecutionContext | null): RuntimeAgentToolExposure =>
-  buildRuntimeAgentToolExposure(agentDefinition?.toolNames ?? null, memberExecutionContext, agentDefinition?.extensionIds);
+} | null, memberExecutionContext?: MemberExecutionContext | null): Promise<RuntimeAgentToolExposure> =>
+  buildRuntimeAgentToolExposure(
+    await selectedToolNames(agentDefinition?.toolNames, memberExecutionContext),
+    memberExecutionContext,
+    agentDefinition?.extensionIds,
+  );
 
 export const buildRuntimeAgentToolExposure = (
   toolNames: Iterable<unknown> | null | undefined,

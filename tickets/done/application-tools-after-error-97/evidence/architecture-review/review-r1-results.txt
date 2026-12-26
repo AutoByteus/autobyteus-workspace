@@ -1,0 +1,89 @@
+Results of review-r1.test.ts.txt, 2026-12-26, Node 22, scratch copies of the base with the design's rules written as design-spec.md SR-002 states them.
+The number that counts: FAILED per failed turn (each one becomes a RUN_FAILED).
+The "after t1" / "after t2" lines are the Codex case, in this order: single agent, team, team with another member at work.
+
+=== base a7fef927d4
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: []
+agent native: ["ATTACHED","WORKING","WAITING","FAILED(null)"]
+agent late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)"]
+  after t1: ["ATTACHED","WORKING","FAILED(limit reached)","WAITING","FAILED(limit reached)"] 
+  after t2: ["WORKING","FAILED(limit reached)","WAITING","FAILED(limit reached)"]
+team native: ["ATTACHED","WORKING","FAILED(503)","WAITING","WORKING","FAILED(503)","WAITING"]
+team late classification: ["ATTACHED","WORKING","FAILED(limit c1)","WAITING","WORKING","FAILED(limit c2)","WAITING"]
+  after t1: ["ATTACHED","WORKING","FAILED(limit reached)","FAILED(limit reached)"] 
+  after t2: ["FAILED(limit reached)","FAILED(limit reached)"]
+team, another member works native: ["ATTACHED","WORKING","FAILED(503)","FAILED(503)"]
+team, another member works late classification: ["ATTACHED","WORKING","FAILED(limit c1)","FAILED(limit c2)"]
+     × Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     × native: a failed turn, then another
+     × Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     × Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     ✓ Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     × Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     ✓ Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+      Tests  5 failed | 4 passed (9)
+=== the design as written (SR-002)
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"]
+agent native: ["ATTACHED","WORKING","WAITING","FAILED(null)","ATTACHED","WORKING","WAITING","FAILED(null)"]
+agent late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)","FAILED(limit reached)"]
+team native: ["ATTACHED","WORKING","WAITING","FAILED(503)","ATTACHED","WORKING","WAITING","FAILED(503)"]
+team late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)","FAILED(limit c1)","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","FAILED(limit reached)","ATTACHED","FAILED(limit reached)","ATTACHED"] 
+  after t2: ["FAILED(limit reached)","ATTACHED","FAILED(limit reached)","ATTACHED"]
+team, another member works native: ["ATTACHED","WORKING","FAILED(503)","ATTACHED","FAILED(503)"]
+team, another member works late classification: ["ATTACHED","WORKING","FAILED(limit c1)","ATTACHED","FAILED(limit c2)","ATTACHED","FAILED(limit c1)","ATTACHED","FAILED(limit c2)"]
+     ✓ Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     ✓ Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     × Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     × Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     × Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     × Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+      Tests  4 failed | 5 passed (9)
+=== the design; a terminal ERROR of the turn told last is not told again
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"]
+agent native: ["ATTACHED","WORKING","WAITING","FAILED(null)","ATTACHED","WORKING","WAITING","FAILED(null)"]
+agent late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"]
+team native: ["ATTACHED","WORKING","WAITING","FAILED(503)","ATTACHED","WORKING","WAITING","FAILED(503)"]
+team late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)","FAILED(limit c1)","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","FAILED(limit reached)","ATTACHED"] 
+  after t2: ["FAILED(limit reached)","ATTACHED"]
+team, another member works native: ["ATTACHED","WORKING","FAILED(503)","ATTACHED","FAILED(503)"]
+team, another member works late classification: ["ATTACHED","WORKING","FAILED(limit c1)","ATTACHED","FAILED(limit c2)","ATTACHED","FAILED(limit c1)","ATTACHED","FAILED(limit c2)"]
+     ✓ Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     ✓ Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     ✓ Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     × Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+     ✓ Codex: one failed turn (`error`, then `turn/completed` failed), then a second one
+     ✓ native: a failed turn, then another
+     × Claude: two queued messages at a used-up limit; the late classification of the first turn comes after the second failed
+      Tests  2 failed | 7 passed (9)
+=== the design; every told turn remembered
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"]
+agent native: ["ATTACHED","WORKING","WAITING","FAILED(null)","ATTACHED","WORKING","WAITING","FAILED(null)"]
+agent late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"] 
+  after t2: ["ATTACHED","WORKING","WAITING","FAILED(limit reached)"]
+team native: ["ATTACHED","WORKING","WAITING","FAILED(503)","ATTACHED","WORKING","WAITING","FAILED(503)"]
+team late classification: ["ATTACHED","WORKING","WAITING","FAILED(limit c1)","ATTACHED","WORKING","WAITING","FAILED(limit c2)"]
+  after t1: ["ATTACHED","WORKING","FAILED(limit reached)","ATTACHED"] 
+  after t2: ["FAILED(limit reached)","ATTACHED"]
+team, another member works native: ["ATTACHED","WORKING","FAILED(503)","ATTACHED","FAILED(503)"]
+team, another member works late classification: ["ATTACHED","WORKING","FAILED(limit c1)","ATTACHED","FAILED(limit c2)","ATTACHED"]
+      Tests  9 passed (9)
+
+Design with every told turn remembered, against the tests that meet the change (unit application-orchestration, application-agent-streaming, the two lifecycle test files, integration application-orchestration): only the tests the design names fail (account move 1; key problem, native team rows 2; the gate's refusal text 1).

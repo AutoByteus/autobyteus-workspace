@@ -2,7 +2,7 @@
   <form @submit.prevent="handleSubmit" class="rounded-xl border border-slate-200 bg-white shadow-sm">
     <div class="space-y-6 p-6">
       <div v-if="personalBase">
-        <PersonalSettingsNote :base="personalBase" kind="collaboration" />
+        <PersonalSettingsNote :base="personalBase" kind="agent_team" />
         <p v-if="resetError" class="mt-1 text-sm text-red-600">{{ resetError }}</p>
       </div>
       <section class="rounded-lg border border-slate-200 bg-slate-50 p-4">
@@ -142,60 +142,17 @@
           <p class="mt-2 text-xs text-slate-500">{{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.libraryToCanvasHint') }}</p>
 
           <div class="mt-3 space-y-2">
-            <div
+            <AgentTeamMemberCard
               v-for="(node, index) in formData.nodes"
               :key="`${node.memberName}-${index}`"
-              class="rounded-md border p-3"
-              :class="[
-                selectedNodeIndex === index ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200 bg-white',
-                'shadow-sm',
-              ]"
-              @click="selectNode(index)"
-            >
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-semibold text-slate-900">{{ node.memberName }}</p>
-                  <p class="truncate text-xs text-slate-500">{{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.sourceLabel', { name: getReferenceName(node) }) }}</p>
-                </div>
-
-                <div class="flex shrink-0 items-center gap-2">
-                  <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[0.625rem] font-semibold text-blue-700">
-                    {{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.agentBadge') }}
-                  </span>
-
-                  <div
-                    class="inline-flex items-center gap-2 text-xs text-slate-600"
-                    @click.stop
-                  >
-                    <span>{{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.coordinatorLabel') }}</span>
-                    <button
-                      type="button"
-                      role="switch"
-                      :aria-checked="isCoordinator(node)"
-                      class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                      :class="isCoordinator(node) ? 'bg-blue-600' : 'bg-slate-300'"
-                      @click.stop="toggleCoordinator(node)"
-                    >
-                      <span class="sr-only">{{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.toggle_coordinator') }}</span>
-                      <span
-                        aria-hidden="true"
-                        class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-                        :class="isCoordinator(node) ? 'translate-x-4' : 'translate-x-0.5'"
-                      />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                    @click.stop="removeNode(index)"
-                    :aria-label="$t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.remove_member')"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            </div>
+              :member-name="node.memberName"
+              :source-name="getReferenceName(node)"
+              :selected="selectedNodeIndex === index"
+              :coordinator="isCoordinator(node)"
+              @select="selectNode(index)"
+              @toggle-coordinator="toggleCoordinator(node)"
+              @remove="removeNode(index)"
+            />
           </div>
 
           <div
@@ -222,6 +179,13 @@
         :to-options="handoffEndpoints"
         mode="edit"
         scope="team"
+      />
+      <AgentTeamToolsSection
+        v-model="formData.toolNames"
+        :personal-base="personalBase"
+        :personal="isPersonal('TOOLS')"
+        :resetting="resetting !== null"
+        @reset="resetPersonal('TOOLS')"
       />
       <DefinitionLaunchPreferencesSection
         :runtime-kind="launchPreferences.runtimeKind"
@@ -279,7 +243,9 @@ import { usePersonalSettingReset } from '~/composables/usePersonalSettingReset';
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore';
 import type { PersonalSetting } from '~/types/personalSettings';
 import AgentTeamLibraryPanel from './form/AgentTeamLibraryPanel.vue';
+import AgentTeamMemberCard from './form/AgentTeamMemberCard.vue';
 import AgentTeamMemberDetailsPanel from './form/AgentTeamMemberDetailsPanel.vue';
+import AgentTeamToolsSection from './form/AgentTeamToolsSection.vue';
 import HandoffManager from '~/components/collaboration/handoffs/HandoffManager.vue';
 import {
   buildSubmitNodes,
@@ -329,7 +295,7 @@ const isPersonal = (setting: PersonalSetting): boolean => Boolean(initialData.va
 /** What the form fills from a loaded Team; a re-delivery with the same values keeps the user's unsaved edits. */
 const filledValuesOf = (data: any): string => JSON.stringify(data ? [
   data.name, data.category, data.description, data.instructions, data.coordinatorMemberName, data.userAvatarUrl || '', data.avatarUrl || '',
-  data.defaultLaunchConfig ?? null, data.nodes ?? [], data.handoffs ?? [],
+  data.defaultLaunchConfig ?? null, data.nodes ?? [], data.handoffs ?? [], data.toolNames ?? [],
 ] : null);
 let filledFrom: string | null = null;
 const resetPersonal = (setting: PersonalSetting) => runReset(
@@ -337,7 +303,8 @@ const resetPersonal = (setting: PersonalSetting) => runReset(
   () => useAgentTeamDefinitionStore().resetAgentTeamPersonalSetting(initialData.value.id, setting),
   (reset) => {
     filledFrom = filledValuesOf(reset);
-    if (setting === 'AVATAR') formData.avatarUrl = reset?.userAvatarUrl || '';
+    if (setting === 'TOOLS') formData.toolNames = [...(reset?.toolNames ?? [])];
+    else if (setting === 'AVATAR') formData.avatarUrl = reset?.userAvatarUrl || '';
     else Object.assign(launchPreferences, toEditableDefaultLaunchConfig(reset?.defaultLaunchConfig ?? null));
   },
 );
@@ -486,6 +453,7 @@ const handleSubmit = () => {
     coordinatorMemberName: formData.coordinatorMemberName,
     nodes: buildSubmitNodes(formData.nodes),
     handoffs: toDefinitionHandoffs(handoffs.value),
+    toolNames: formData.toolNames,
     // The user's picture only, or null to clear it; never the shown (package) one (autobyteus-669 W-6).
     avatarUrl: formData.avatarUrl || null,
     defaultLaunchConfig: normalizeDefaultLaunchConfig(launchPreferences),
@@ -511,6 +479,7 @@ watch(
       formData.description = newData.description || '';
       formData.instructions = newData.instructions || '';
       formData.coordinatorMemberName = newData.coordinatorMemberName || '';
+      formData.toolNames = [...(newData.toolNames ?? [])];
       // The editable picture is the user's own only (autobyteus-669 W-6): never the package's shown one.
       formData.avatarUrl = newData.userAvatarUrl || '';
       Object.assign(launchPreferences, toEditableDefaultLaunchConfig(newData.defaultLaunchConfig));

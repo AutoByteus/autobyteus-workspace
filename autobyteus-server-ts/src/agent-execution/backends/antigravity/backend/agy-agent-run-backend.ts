@@ -12,6 +12,7 @@ import type {
 } from "../../agent-run-backend.js";
 import type { AgentDefinition } from "../../../../agent-definition/domain/models.js";
 import type { AgentToolMcpRunSessionExposure } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import { profileKindOf } from "../../../domain/agent-run-config.js";
 import { resolveRuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { isSameToolNameSet } from "../../shared/runtime-session-reopen.js";
 import type { AgentRunBackendInputDispatch, AgentRunBackendInputDispatchResult } from "../../../input/agent-run-input-contract.js";
@@ -239,7 +240,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
    * a change applies from its next model call.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    const exposure = resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
     const before = this.getToolNames();
     const descriptor = this.agentToolSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
     return { kind: isSameToolNameSet(before, descriptor.enabledTools) ? "unchanged" : "applied", toolNames: [...descriptor.enabledTools] };
@@ -258,7 +259,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
     const { capsule, skillService } = this.capsuleSkills;
     const next = this.skillAdds.then(() => addAgyRunCapsuleSkills({
       capsule, runId: this.runId, agentDefinitionId: this.context.config.agentDefinitionId,
-      bindings: skillService.resolveConfiguredSkillBindingsForAgent(definition),
+      bindings: skillService.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(this.context.config)),
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(skillService.resolveSkillScope(definition)),
     })).catch((error: unknown) => {
       console.warn(`AGY_CAPSULE_SKILLS_ADD_FAILED: run=${this.runId}: ${String(error)}`);

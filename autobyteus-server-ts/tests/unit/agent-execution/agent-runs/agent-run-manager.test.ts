@@ -25,7 +25,8 @@ import {
 import { factoriesOf, testExecutionProfile } from "../../../fixtures/agent-run-execution-profile-fixtures.js";
 import type { AgentRunInputPreface } from "../../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
-import { ApplicationExecutionUnavailableError, profileKindOf } from "../../../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import { profileKindOf } from "../../../../src/agent-execution/domain/agent-run-config.js";
+import { ApplicationExecutionUnavailableError } from "../../../../src/agent-execution/runtime/agent-run-execution-profile.js";
 import { RunningAgents } from "../../../../src/agent-collaboration/running/running-agents.js";
 import { ActiveCollaborationRootDirectory } from "../../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { GlobalAgentRunMessageRouter } from "../../../../src/agent-communication/services/global-agent-run-message-router.js";

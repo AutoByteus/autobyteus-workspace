@@ -11,7 +11,7 @@ capability to the node itself, runs code on it, and comes only from AutoByteus's
 something: an extension brings [tools and skills](#tools-and-skills-for-agents) to the agents that have it ticked.
 They share words (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 8)
+## The extension contract (versions 1 to 10)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -56,7 +56,14 @@ its phones itself: `ctx.privateNetwork.phoneAdded` and `connectedPhones`, each p
 `phones`, and `open` in the page's first message. An older AutoByteus has none of these, so it shows "Needs a newer
 AutoByteus" and keeps the version it has.
 
-The current app supports extension contracts 1 to 9, but recognizes `provides: "computer-engine"` only from
+**Version 10** (autobyteus-961) adds, for the role `computer-engine`, [`ctx.computers`](#ctxcomputers-version-10): the
+extension declares the computer tools itself and answers them through the node's computers, and its package holds the
+skill for them. AutoByteus holds no computer tool any more, so an agent has them by having the extension ticked, an
+application's agent too. An AutoByteus at 9 would show such an engine as on while each of its tools failed, so it shows
+"Needs a newer AutoByteus" and keeps the version it has. A Computer Engine of contract 4 keeps working on a newer
+AutoByteus, as the role still starts at version 4; it gives agents no tools.
+
+The current app supports extension contracts 1 to 10, but recognizes `provides: "computer-engine"` only from
 version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6, and `agentTools`,
 `skills/` and `needsThisComputer` only from version 8. Below that version it reads them as absent.
 
@@ -183,7 +190,8 @@ export default {
   fromOwnNode?: { ask(...), open(...) },   // version 5, the shared-file-system role: below
 }
 type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
-  shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void> };
+  shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void>;
+  computers?: ComputersContext };                                                   // version 10, the computer-engine role
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
 type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
   host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
@@ -291,6 +299,66 @@ publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a co
 folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
 stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
 
+##### `ctx.computers` (version 10)
+
+The provider gives agents [tools](#tools-and-skills-for-agents) for computers. Their names belong to the role, since
+AutoByteus shows calls of them specially (a `create_computer` card offers **Open computer**, the Computers tab reads
+again, the work journal writes a line): `create_computer`, `run_in_computer`, `stop_computer`, `destroy_computer` and
+`list_computers`. The handlers answer them through `ctx.computers`, given to this role only. Every call is for the run
+that called the tool (`run.id`):
+
+```ts
+type ComputersContext = {
+  create(runId: string, input: {
+    name: string | null;                                  // null: temporary. A name: it stays, and autobyteus is null
+    sharedFolders: { name: string; path?: string }[];
+    autobyteus: { agentPackages: string[] } | null;
+  }): Promise<CreatedComputer>;
+  runIn(runId: string, computer: { computerId: string } | { computerName: string },
+    argv: string[], timeoutSeconds: number | null): Promise<ComputerCommandResult>;   // null: 60 seconds
+  stop(runId: string, computer: { computerId: string } | { computerName: string }): Promise<UsableComputer>;
+  destroy(runId: string, computerId: string): Promise<{ removed: true; foldersKept: true }>;
+  list(runId: string): Promise<{ computers: UsableComputer[] }>;
+};
+type CreatedComputer = {
+  computerId: string;
+  name: string | null;                                    // null: temporary
+  workspaceFolder: string;                                // the path on the user's computer
+  sharedFolders: { name: string; pathInComputer: string; access: "read" | "read, write" }[];
+  node: {                                                 // null: a plain computer
+    peerName: string; runMemoryFolder: string;
+    agents: { name: string; address: string }[]; teams: { name: string; address: string }[];
+  } | null;
+};
+type UsableComputer = {
+  computerId: string;
+  name: string | null;                                    // null: temporary
+  kind: "plain" | "autobyteus";
+  state: "starting" | "running" | "stopped";
+  temporary: boolean;
+  folders: string[];                                      // names on the Shared folders list
+};
+type ComputerCommandResult = {
+  exitCode: number | null;                                // null: stopped at its time limit
+  timedOut: boolean; stdout: string; stderr: string; truncated: boolean;
+};
+```
+
+- **Errors.** Every error of a call has a `code` and a `message` for the agent. A refusal has its own code
+  ([computers.md](./computers.md#tools)); any other error has the code `COMPUTER_TOOL_FAILED` and its own
+  message.
+- **Answers.** A handler answers its result as `structuredContent` and as the same JSON text, and a refusal as
+  `{ "error": { "code", "message" } }` with `isError: true`. The JSON is in the text too because the AutoByteus runtime
+  hands on only the text of a refusal.
+- **Who decides what.** The extension checks what a tool's declaration cannot say (unknown arguments, exactly one of
+  `computerId` and `computerName`, no empty text, no `name` together with `autobyteus`). AutoByteus decides everything
+  about computers, the rules for [an application's agents](./computers.md#computers-for-applications) included.
+- **Limits.** The tool texts quote these, so a change of one is a change of this contract: at most 4 computers running;
+  at most 8 that stay; after 30 minutes without use a temporary computer is removed and a kept one stopped;
+  `timeoutSeconds` 1 to 600, 60 when null; `stdout` and `stderr` 64 KiB each.
+
+The answers and `ctx.computers` grow by optional fields only.
+
 #### The role `shared-file-system`
 
 One computer's chosen folder used by the owner's other nodes at the same path, `/Volumes/autobyteus-files/<name>`
@@ -346,20 +414,29 @@ upgrade, the TLS and the piping, so the bytes never pass through either node's m
 
 From version 8. An agent gets an extension's tools and skills when its definition names the extension in
 `extensionIds` (the user ticks it on the agent, under Extensions; for a package or built-in agent the tick is a
-[personal setting](./personal_settings.md)) and the extension is installed and on. Nothing else gives them: not the
-agent's tool names, and no skill scope.
+[personal setting](./personal_settings.md); an application's agent names it in its `agent-config.json`) and the
+extension is installed and on. Nothing else gives them: not the agent's tool names, and no skill scope.
+
+**Which runs.** A run a person started gets them from every ticked extension. A run an application started (and the
+members of its teams) gets them from one: the Computer Engine, the extension that provides `computer-engine`. Every
+other extension gives an application's run no tool and no skill. The run decides this, not the agent's definition: an
+application that runs one of the user's agents gets the same.
 
 **Tools.** `agentTools.<name>(ctx, { run, arguments })` answers one call. The node has checked the arguments against
 the declaration (types, required fields, choices, ranges); what the declaration cannot say, such as an unknown
-argument or a text's length, the handler checks. `run.agentName` is `null` only when the agent's definition cannot be
+argument or a text's length, the handler checks. A list or object the declaration asks for at the top level that a
+model wrote as JSON text is read as that list or object first, and handed to the handler so. `run.agentName` is `null` only when the agent's definition cannot be
 read. The answer is `{ content, structuredContent?, isError? }`, with `content` a list of `text`, `image`, `audio`,
 `resource` or `resource_link` parts, and at most 1 MB together; a refusal is such an answer with `isError: true` and a
 message the agent can act on. A thrown error reaches the agent as its message. Each runtime reaches the tools as it
-reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md).
+reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md). One difference on the native runtime,
+so that a model does not read an answer twice: a successful answer whose `content` is one text block that holds the
+same value as its `structuredContent` (compared as values, not as strings) is handed on as that text alone. Every other
+answer goes on whole.
 
-- The node refuses the call itself, without asking the extension, for an application's run (an application's agents
-  get no extension tools) and when the extension is not installed, is off or is being changed; the message tells the
-  agent to ask the user.
+- The node refuses the call itself, without asking the extension, when the extension is not installed, is off or is
+  being changed (the message tells the agent to ask the user), and for an application's run when the extension is not
+  the Computer Engine.
 - An agent's own tool keeps its name. Between two ticked extensions the one ticked earlier keeps it. The other tool is
   left out and logged.
 
@@ -599,9 +676,11 @@ updated or disconnected keeps the old, dead folder. Stop that run and write to i
 
 ## Computer Engine (`computer-engine`)
 
-The `computer-engine` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 4
+The `computer-engine` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 10
 on nodes outside containers. It runs both temporary and kept computers in a Lima virtual machine with Docker Engine
-inside, without Docker Desktop. The machine lives in `ctx.shortDir`, the other engine files in `ctx.dir`.
+inside, without Docker Desktop. The machine lives in `ctx.shortDir`, the other engine files in `ctx.dir`. To the agents
+that have it ticked it gives the five computer tools ([`ctx.computers`](#ctxcomputers-version-10)) and the skill
+`autobyteus-computers`. Its packages up to 1.0.0 are contract 4: they run computers and give agents nothing.
 
 - **Apple silicon Mac (`darwin-arm64`):** vz and virtiofs. No administrator password is needed.
 - **Linux x86_64 (`linux-x64`):** QEMU with KVM, SeaBIOS and 9p. The node user needs read/write access to

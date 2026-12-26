@@ -37,6 +37,7 @@ export const buildAgentTeamDefinitionFromFiles = (input: {
     nodes: config.members.map((item) => new TeamMember(item)),
     coordinatorMemberName: config.coordinatorMemberName,
     handoffs: config.handoffs,
+    toolNames: config.toolNames,
     avatarUrl: config.avatarUrl,
     defaultLaunchConfig: config.defaultLaunchConfig,
     ownershipScope: source.kind === "application_owned" ? "application_owned" : source.kind === "agent_org_owned" ? "agent_org_owned" : "shared",

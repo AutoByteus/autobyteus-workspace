@@ -39,6 +39,8 @@ export interface AgentTeamDefinition extends PersonalSettingsFields {
   userAvatarUrl?: string | null
   revision?: string | null
   handoffs?: TeamDefinitionHandoff[]
+  /** Team tools: every member gets them, on top of its own. */
+  toolNames?: string[]
   coordinatorMemberName: string
   nodes: TeamMemberInput[]
   ownershipScope?: AgentTeamDefinitionOwnershipScope | null
@@ -66,6 +68,7 @@ export interface CreateAgentTeamDefinitionInput {
   avatarUrl?: string | null
   nodes: TeamMemberInput[]
   handoffs?: TeamDefinitionHandoff[]
+  toolNames?: string[]
   defaultLaunchConfig?: DefaultLaunchConfig | null
 }
 
@@ -80,6 +83,7 @@ export interface UpdateAgentTeamDefinitionInput {
   avatarUrl?: string | null
   nodes?: TeamMemberInput[] | null
   handoffs?: TeamDefinitionHandoff[] | null
+  toolNames?: string[] | null
   defaultLaunchConfig?: DefaultLaunchConfig | null
 }
 

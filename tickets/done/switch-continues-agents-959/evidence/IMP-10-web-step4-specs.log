@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-10-web-step4-specs.log
+# check: IMP-10
+# command: (cd autobyteus-web; env NUXT_TEST=true pnpm exec vitest run components/settings/agent-runtimes components/mobile components/conversation localization composables/settings scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=3 --no-watch)
+# commit: ccc85b288c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:20 CET, load 11.30 9.88 13.88
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 329ms
+ Test Files  71 passed (71)
+      Tests  649 passed (649)
+   Duration  62.71s (transform 7.89s, setup 140.58s, collect 11.60s, tests 6.42s, environment 10.72s, prepare 7.02s)
+exit 0

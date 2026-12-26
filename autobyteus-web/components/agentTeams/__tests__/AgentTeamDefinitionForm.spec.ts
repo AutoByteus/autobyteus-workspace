@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import AgentTeamDefinitionForm from '../AgentTeamDefinitionForm.vue'
+import GroupableTagInput from '~/components/definitions/GroupableTagInput.vue'
 
 const mockTranslations: Record<string, string> = {
   'agentTeams.components.agentTeams.AgentTeamDefinitionForm.instructionsPlaceholder': "Enter the team coordinator's instructions...",
@@ -14,6 +15,7 @@ const {
   mockFileUploadStore,
   mockAgentDefinitionStore,
   mockAgentTeamDefinitionStore,
+  mockToolStore,
 } = vi.hoisted(() => {
   const applicationOwnedTeamId = 'bundle-team__pkg-1__brief-studio__launch-team'
   const applicationOwnedTeamLocalAgent = {
@@ -69,8 +71,20 @@ const {
       getTeamLocalTeamDefinitionsByOwnerTeamId: vi.fn(() => []),
       resetAgentTeamPersonalSetting: vi.fn(),
     },
+    mockToolStore: {
+      loading: false,
+      getLocalToolsByCategory: [{ categoryName: 'Files', tools: [{ name: 'read_file' }, { name: 'write_file' }] }],
+      fetchLocalToolsGroupedByCategory: vi.fn(),
+      getMcpServers: [] as Array<{ serverId: string }>,
+      fetchMcpServers: vi.fn().mockResolvedValue(undefined),
+      getToolsForServer: vi.fn(() => []),
+    },
   }
 })
+
+vi.mock('~/stores/toolManagementStore', () => ({
+  useToolManagementStore: () => mockToolStore,
+}))
 
 vi.mock('~/stores/fileUploadStore', () => ({
   useFileUploadStore: () => mockFileUploadStore,
@@ -103,6 +117,7 @@ const createWrapper = (initialData?: Record<string, unknown>) => mount(AgentTeam
   },
   global: {
     stubs: {
+      GroupableTagInput: true,
       DefinitionLaunchPreferencesSection: {
         template: `
           <div>
@@ -284,7 +299,7 @@ describe('AgentTeamDefinitionForm', () => {
       nodes: [{ memberName: 'lead', ref: 'agent-1', refScope: 'SHARED' }], ...overrides,
     })
     const wrapper = createWrapper(packageTeam())
-    expect(wrapper.get('[data-testid="personal-settings-note"]').text()).toBe('personalSettings.note.collaboration.package')
+    expect(wrapper.get('[data-testid="personal-settings-note"]').text()).toBe('personalSettings.note.agentTeam.package')
     const afterReset = packageTeam({ avatarUrl: '/package.png', userAvatarUrl: null, personalSettings: [] })
     mockAgentTeamDefinitionStore.resetAgentTeamPersonalSetting.mockImplementation(async () => {
       await wrapper.setProps({ initialData: afterReset })
@@ -301,6 +316,100 @@ describe('AgentTeamDefinitionForm', () => {
     await wrapper.get('form').trigger('submit.prevent')
     // The package's picture is shown, not saved as the user's own (autobyteus-669 W-6).
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ name: 'SE Team (not saved yet)', avatarUrl: null })
+  })
+
+  // autobyteus-965: the tools set on a Team, which every member gets on top of its own.
+  describe('the Team\'s tools', () => {
+    const team = (overrides: Record<string, unknown> = {}) => ({
+      id: 'crew', name: 'Crew', description: 'Ships', instructions: 'Ship.', coordinatorMemberName: 'lead', revision: 'r1',
+      avatarUrl: null, userAvatarUrl: null, defaultLaunchConfig: null, toolNames: ['read_file'],
+      nodes: [{ memberName: 'lead', ref: 'agent-1', refScope: 'SHARED' }], ...overrides,
+    })
+    const picker = (wrapper: ReturnType<typeof createWrapper>) =>
+      wrapper.get('[data-test="team-tools-section"]').findComponent(GroupableTagInput)
+    const submittedTools = async (wrapper: ReturnType<typeof createWrapper>) => {
+      await wrapper.get('form').trigger('submit.prevent')
+      return (wrapper.emitted('submit')?.at(-1)?.[0] as Record<string, unknown>).toolNames
+    }
+
+    it('a new Team offers the node\'s tools and saves the picked ones', async () => {
+      const wrapper = createWrapper()
+      expect(picker(wrapper).props('modelValue')).toEqual([])
+      expect(picker(wrapper).props('source')).toEqual({
+        type: 'grouped', groups: [{ name: 'Files', tags: ['read_file', 'write_file'], allowAll: true }],
+      })
+
+      await wrapper.get('input#team-name').setValue('Ops Team')
+      await wrapper.get('textarea#team-description').setValue('Operations')
+      await wrapper.get('textarea#team-instructions').setValue('Operate.')
+      await wrapper.findAll('button').find((button) => button.text().includes('Agent One'))!.trigger('click')
+      picker(wrapper).vm.$emit('update:modelValue', ['write_file'])
+      await flushPromises()
+
+      expect(await submittedTools(wrapper)).toEqual(['write_file'])
+    })
+
+    it('an existing Team fills the picker; clearing it saves an empty list', async () => {
+      const wrapper = createWrapper(team())
+      expect(picker(wrapper).props('modelValue')).toEqual(['read_file'])
+      expect(await submittedTools(wrapper)).toEqual(['read_file'])
+
+      picker(wrapper).vm.$emit('update:modelValue', [])
+      await flushPromises()
+      expect(await submittedTools(wrapper)).toEqual([])
+    })
+
+    it('a package Team: the changed tools are marked; reset takes the package\'s tools and keeps the unsaved name', async () => {
+      const changed = team({ personalSettings: ['TOOLS'], personalSettingsBase: 'PACKAGE', toolNames: ['read_file', 'write_file'] })
+      const wrapper = createWrapper(changed)
+      const afterReset = team({ personalSettings: [], personalSettingsBase: 'PACKAGE' })
+      mockAgentTeamDefinitionStore.resetAgentTeamPersonalSetting.mockImplementation(async () => {
+        await wrapper.setProps({ initialData: afterReset })
+        return afterReset
+      })
+      const section = () => wrapper.get('[data-test="team-tools-section"]')
+      expect(section().find('[data-testid="personal-setting-mark"]').exists()).toBe(true)
+
+      await wrapper.get('input#team-name').setValue('Crew (not saved yet)')
+      await section().get('[data-testid="personal-setting-reset"]').trigger('click')
+      await flushPromises()
+
+      expect(mockAgentTeamDefinitionStore.resetAgentTeamPersonalSetting).toHaveBeenCalledWith('crew', 'TOOLS')
+      expect(section().find('[data-testid="personal-setting-mark"]').exists()).toBe(false)
+      expect(picker(wrapper).props('modelValue')).toEqual(['read_file'])
+      await wrapper.get('form').trigger('submit.prevent')
+      expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ name: 'Crew (not saved yet)', toolNames: ['read_file'] })
+    })
+
+    it('a Team of the user\'s own has no mark', () => {
+      const wrapper = createWrapper(team())
+      expect(wrapper.find('[data-testid="personal-setting-mark"]').exists()).toBe(false)
+    })
+  })
+
+  // The member rows moved into their own card (autobyteus-965); their actions are unchanged.
+  it('a member row can be made coordinator, unset again, and removed', async () => {
+    const wrapper = createWrapper({
+      id: 'crew', name: 'Crew', description: 'Ships', instructions: 'Ship.', coordinatorMemberName: '', revision: 'r1',
+      defaultLaunchConfig: null, nodes: [{ memberName: 'lead', ref: 'agent-1', refScope: 'SHARED' }],
+    })
+    const submitted = async () => {
+      await wrapper.get('form').trigger('submit.prevent')
+      return wrapper.emitted('submit')?.at(-1)?.[0] as any
+    }
+    const coordinatorSwitch = () => wrapper.get('button[role="switch"]')
+
+    await coordinatorSwitch().trigger('click')
+    expect(coordinatorSwitch().attributes('aria-checked')).toBe('true')
+    expect((await submitted()).coordinatorMemberName).toBe('lead')
+
+    await coordinatorSwitch().trigger('click')
+    expect(coordinatorSwitch().attributes('aria-checked')).toBe('false')
+    await wrapper.get('form').trigger('submit.prevent') // a Team needs a coordinator, so nothing is submitted
+    expect(wrapper.emitted('submit')).toHaveLength(1)
+
+    await wrapper.get('button[aria-label="agentTeams.components.agentTeams.AgentTeamDefinitionForm.remove_member"]').trigger('click')
+    expect(wrapper.find('button[role="switch"]').exists()).toBe(false)
   })
 
   // autobyteus-669 W-6 (REQ-003): the form edits the user's own picture only; the package's is previewed, captioned.

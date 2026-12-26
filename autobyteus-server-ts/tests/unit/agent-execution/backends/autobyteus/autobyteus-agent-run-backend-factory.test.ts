@@ -834,6 +834,35 @@ describe("AutoByteusAgentRunBackendFactory", () => {
     releaseToolService();
   });
 
+  // autobyteus-965: the native agent is built with its Team's tools as well as its own.
+  it("builds a Team member with the tools set on its Team", async () => {
+    const factory = new AutoByteusAgentRunBackendFactory({ peerDiscovery: OFF_DISCOVERY, semanticMemory: TEST_SEMANTIC_MEMORY, nativeCommandProcessScope: new NativeCommandProcessScope(),
+      agentDefinitionService: {
+        getAgentDefinitionById: vi.fn(async () => new AgentDefinition({ id: "agent-1", name: "Professor", description: "Coordinates work.", instructions: "Teach." })),
+      } as any,
+      createLLM: vi.fn(async () => new DummyLLM(new LLMModel({
+        name: "dummy-model", value: "dummy-model", canonicalName: "dummy-model", provider: LLMProvider.OPENAI,
+      }), new LLMConfig())),
+      workspaceManager: {
+        getWorkspaceById: () => null,
+        getOrCreateTempWorkspace: async () => ({
+          workspaceId: "workspace-1", getName: () => "Workspace", getBasePath: () => path.join("/tmp", "workspace-1"),
+        }),
+      } as any,
+      skillService: { hasEffectiveSkills: () => false, resolveConfiguredSkillsForAgent: () => [] } as any,
+    });
+
+    const built = await (factory as any).buildAgentConfig(
+      new AgentRunConfig({
+        agentDefinitionId: "agent-1", llmModelIdentifier: "dummy-model", autoExecuteTools: false, runtimeKind: RuntimeKind.AUTOBYTEUS,
+        memberExecutionContext: testMemberExecutionContext({ teamToolNames: async () => ["assign_task_to"] }),
+      }),
+      "run-professor", () => undefined
+    );
+
+    expect(built.agentConfig.tools.map((tool: BaseTool) => tool.definition?.name)).toContain("assign_task_to");
+  });
+
   it("enables policy-only compaction: the core summarizer always uses the agent's own model", async () => {
     const factory = new AutoByteusAgentRunBackendFactory({ peerDiscovery: OFF_DISCOVERY, semanticMemory: TEST_SEMANTIC_MEMORY, nativeCommandProcessScope: new NativeCommandProcessScope(),
       agentDefinitionService: {

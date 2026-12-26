@@ -1,0 +1,83 @@
+Check: IMP-08
+Command: base source of the three changed lifecycle and gate files (git show a7fef927d4:<file>), then the new unit tests; a server built from them, then a copy of the new e2e with its 90 s waits cut to 15 s; sources restored from HEAD
+Commit: tests of 9d6efcf0d5 on the source of a7fef927d4 (new source files stay, unused)
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+Note: The three ownership cases for TERMINATING, TERMINATED and ORPHANED fail on the base only by the reworded refusal.
+
+== unit
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts (11 tests | 7 failed) 154ms
+     × takes no error the runtime mends for a failure, and no error without evidence 21ms
+     × tells a terminal error once for its turn, and nothing for the error status after it 8ms
+     × tells a native turn's failure when the turn has ended, with its text 5ms
+     × forgets a declared failure when the next turn starts 9ms
+     × forgets a declared failure when the turn is interrupted 7ms
+     × counts the active turn as told when a terminal error without a turn fails it 4ms
+     × keeps each member's turns apart, and works while any member works 9ms
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests | 6 failed) 147ms
+     × tells each failed Codex turn once, though Codex sends more than one error for it 31ms
+     × tells each failed turn of the native runtime once 11ms
+     × tells nothing more when a failed turn is classified late, after the next turn failed too 8ms
+     × tells each failed Codex turn once, though Codex sends more than one error for it 19ms
+     × tells each failed Codex turn once, though Codex sends more than one error for it 26ms
+     × tells each failed turn of the native runtime once 18ms
+ ❯ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests | 6 failed) 38ms
+     × keeps the tool through errors the runtime mends, and tells no failure 16ms
+     × keeps the tool after a failed turn, and is attached again, with no RUN_STARTED, once the run works 5ms
+     × admits the first tool call of a run whose binding an earlier version stored FAILED, and attaches it 1ms
+     × keeps the tool after a failed turn, and is attached again, with no RUN_STARTED, once the run works 3ms
+     × admits the first tool call of a run whose binding an earlier version stored FAILED, and attaches it 1ms
+     × keeps the other member's tool and counts the run as attached again, with one RUN_FAILED 5ms
+ ❯ tests/unit/application-orchestration/application-run-ownership-service.test.ts (22 tests | 5 failed) 27ms
+     × admits the tool call of a FAILED run, standalone and Team member 5ms
+     × refuses the tool call of a TERMINATING run even though historical ownership remains readable 3ms
+     × refuses the tool call of a TERMINATED run even though historical ownership remains readable 1ms
+     × refuses the tool call of a ORPHANED run even though historical ownership remains readable 1ms
+     × refuses a member that is not live, also while the Team run reads FAILED 1ms
+ ❯ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts (6 tests | 4 failed) 20ms
+     × tells one failure for what repeats it, and a new one after the run worked again 7ms
+     × tells a new try that fails before its turn began when it names why 2ms
+     × tells nothing for the error a reopened failed run already has, then reports what it does 1ms
+     × does not report a failed run whose program is gone as ended, and follows the run that the next input starts 3ms
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts:59:36
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts:79:36
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts:97:36
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts:59:36
+ ❯ tests/unit/application-orchestration/application-run-failure-reporting.test.ts:80:21
+ ❯ tests/unit/application-orchestration/application-run-ownership-service.test.ts:201:7
+ ❯ tests/unit/application-orchestration/application-run-ownership-service.test.ts:197:5
+ ❯ tests/unit/application-orchestration/application-run-ownership-service.test.ts:221:9
+ ❯ tests/unit/application-orchestration/application-run-ownership-service.test.ts:235:7
+ ❯ tests/unit/application-orchestration/application-tools-after-error.test.ts:80:34
+ ❯ tests/unit/application-orchestration/application-tools-after-error.test.ts:91:92
+ ❯ tests/unit/application-orchestration/application-tools-after-error.test.ts:105:34
+ ❯ tests/unit/application-orchestration/application-tools-after-error.test.ts:125:39
+ ❯ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts:163:29
+ ❯ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts:177:66
+ ❯ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts:184:20
+ ❯ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts:204:29
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:39:20
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:48:20
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:54:55
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:72:32
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:99:32
+ ❯ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts:124:27
+ Test Files  5 failed (5)
+      Tests  28 failed | 27 passed (55)
+
+== real node
+solo round 1: after the refused turn {"status":"FAILED","lastErrorMessage":null}; journal RUN_STARTED, RUN_FAILED
+TAE-5: RUN_FAILED journalled; while the helper's model call is held the binding reads {"status":"FAILED","lastErrorMessage":"400 The scripted model refuses this turn."}
+     ✓ TAE-1 single agent: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC-002) 186ms
+     × TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (AC-004) 15112ms
+     × TAE-3 team: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC-001) 15168ms
+     × TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003) 54ms
+     × TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is attached again (AC-005) 15248ms
+Error: Timed out: the tool result of solo-ok1; got ["Error: Error executing tool 'record_result' (ID: call-5): ApplicationAgentToolError: Application tool execution failed."]
+     46|     if (Date.now() > deadline) throw new Error(`Timed out: ${label()}`…
+Error: Timed out: the tool result of pair-mend; got ["Error: Tool 'no_such_tool' not found or configured for agent 'lead_36060a4e5d9f438eac1f9f9d3deff0c8'.","Error: Error executing tool 'record_result' (ID: call-8): ApplicationAgentToolError: Application tool execution failed."]
+     46|     if (Date.now() > deadline) throw new Error(`Timed out: ${label()}`…
+Error: Timed out: the tool result of helper; got ["Error: Error executing tool 'record_result' (ID: call-12): ApplicationAgentToolError: Application tool execution failed."]
+     46|     if (Date.now() > deadline) throw new Error(`Timed out: ${label()}`…
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)

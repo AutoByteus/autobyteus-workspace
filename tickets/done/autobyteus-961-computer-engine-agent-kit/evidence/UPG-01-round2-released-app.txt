@@ -1,0 +1,19 @@
+autobyteus-961 UPG-01, round 2: the before-state, made with released AutoByteus v1.5.20 (signed, notarized release asset),
+own new data folder and scratch HOME, released Computer Engine 1.0.0 from the public catalog, gpt-5.5, native runtime.
+Agent "Old Names Tester" names the five computer tools in toolNames, no extension tick.
+Then signed in on the computer's screen (View only -> Control, clicked the local test page's button):
+UPG-01-round2-released-app-signed-in.png. Run 2026-12-26 19:08-19:17 UTC.
+
+USER: Call create_computer with exactly these arguments: {"name":"Research","sharedFolders":[{"name":"team-docs"}]}
+  create_computer {"name": "Research", "sharedFolders": [{"name": "team-docs"}]}
+    -> {"computerId":"cmp_3c51311582","name":"Research","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_3c51311582/workspace","sharedFolders":[{"name":"team-docs","pathInComputer":"/home/autobyteus/shared/team-docs","access":"read"}]}
+USER: Call run_in_computer with exactly these arguments: {"computerName":"Research","argv":["bash","-lc","echo kept-961r2 > /home/vncuser/note-961.txt && cat /home/vncuser/note-961.txt && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+  run_in_computer {"computerName": "Research", "argv": ["bash", "-lc", "echo kept-961r2 > /home/vncuser/note-961.txt && cat /home/vncuser/note-961.txt && cat /home/autobyteus/shared/team-docs/readme.txt"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"kept-961r2\nteam readme for 961\n","truncated":false}
+USER: Call run_in_computer on the computer Research with exactly this argv: ["node","-e","fetch('http://127.0.0.1:9222/json/new?http://192.168.5.2:29791/',{method:'PUT'}).then(r=>r.json()).then(t=>console.log('opened',t.url))"]
+  run_in_computer {"computerName": "Research", "argv": ["node", "-e", "fetch('http://127.0.0.1:9222/json/new?http://192.168.5.2:29791/',{method:'PUT'}).then(r=>r.json()).then(t=>console.log('opened',t.url))"]}
+    -> {"exitCode":0,"timedOut":false,"stdout":"opened http://192.168.5.2:29791/\n","truncated":false}
+
+Records before the update:
+computers.json {"computers": [{"computerId": "cmp_3c51311582", "owner": {"kind": "user", "name": "Research", "folders": ["team-docs"]}, "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247", "workspaceFolder": "/private/tmp/aq961/d1/server-data/computers/cmp_3c51311582/workspace", "screenPort": 51452, "node": null, "applied": {"folders": [{"name": "team-docs", "vmPath": "/host/r/private/tmp/aq961/shared/team-docs", "writable": false}], "environment": {"CHROMIUM_NO_SANDBOX": "1"}}, "createdAt": "2026-12-26T19:13:01.233Z", "lastUsedAt": "2026-12-26T19:16:11.576Z", "state": "ready"}]}
+shared-folders.json {"sharedRoot": {"writable": false}, "added": [{"name": "team-docs", "path": "/private/tmp/aq961/shared/team-docs", "writable": false}]}

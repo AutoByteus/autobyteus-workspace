@@ -119,6 +119,10 @@ export class AgentTeamDefinition {
   @Field(() => [AgentTeamHandoff])
   handoffs!: AgentTeamHandoff[];
 
+  /** Team tools: every member gets them, on top of its own. */
+  @Field(() => [String])
+  toolNames!: string[];
+
   @Field(() => String, { nullable: true })
   avatarUrl?: string | null;
 
@@ -164,7 +168,7 @@ export class AgentTeamDefinition {
   @Field(() => [DefinitionLoadIssueEntry])
   loadIssues!: DefinitionLoadIssueEntry[];
 
-  /** The settings that hold the user's personal value on this node (avatar, runtime/model). */
+  /** The settings that hold the user's personal value on this node (tools, avatar, runtime/model). */
   @Field(() => [PersonalSetting])
   personalSettings!: PersonalSetting[];
 
@@ -208,6 +212,9 @@ export class CreateAgentTeamDefinitionInput {
   @Field(() => [AgentTeamHandoffInput], { nullable: true })
   handoffs?: AgentTeamHandoffInput[] | null;
 
+  @Field(() => [String], { nullable: true })
+  toolNames?: string[] | null;
+
   @Field(() => String, { nullable: true })
   avatarUrl?: string | null;
 
@@ -243,6 +250,9 @@ export class UpdateAgentTeamDefinitionInput {
 
   @Field(() => [AgentTeamHandoffInput], { nullable: true })
   handoffs?: AgentTeamHandoffInput[] | null;
+
+  @Field(() => [String], { nullable: true })
+  toolNames?: string[] | null;
 
   @Field(() => String, { nullable: true })
   avatarUrl?: string | null;
@@ -359,6 +369,7 @@ export class AgentTeamDefinitionResolver {
         nodes: domainNodes,
         coordinatorMemberName: input.coordinatorMemberName,
         handoffs: input.handoffs ?? [],
+        toolNames: input.toolNames ?? [],
         defaultLaunchConfig: toDomainDefaultLaunchConfig(input.defaultLaunchConfig),
       });
 
@@ -396,6 +407,7 @@ export class AgentTeamDefinitionResolver {
         nodes: nodesUpdate,
         coordinatorMemberName: input.coordinatorMemberName ?? null,
         handoffs: input.handoffs ?? null,
+        toolNames: input.toolNames ?? null,
         // Absent stays absent: null clears the user's picture (autobyteus-669 S-2).
         avatarUrl: input.avatarUrl,
         defaultLaunchConfig: toDomainDefaultLaunchConfig(input.defaultLaunchConfig),
@@ -410,7 +422,7 @@ export class AgentTeamDefinitionResolver {
     }
   }
 
-  /** "Reset to the package's setting": removes one personal setting (avatar or runtime/model). */
+  /** "Reset to the package's setting": removes one personal setting (tools, avatar or runtime/model). */
   @Mutation(() => AgentTeamDefinition)
   async resetAgentTeamPersonalSetting(
     @Arg("definitionId", () => String) definitionId: string,

@@ -23,7 +23,7 @@ const USER_RUN = "user_run_1";
 const kit = extensionAgentKit("probe", readDeclaredAgentTools([{
   name: "probe_say", description: "Says the words.",
   inputSchema: { type: "object", required: ["text"], properties: { text: { type: "string" } } },
-}]), []);
+}]), [], null);
 const answer = { content: [{ type: "text" as const, text: "said" }] };
 
 describe("extension agent kits composition: an application's run", () => {

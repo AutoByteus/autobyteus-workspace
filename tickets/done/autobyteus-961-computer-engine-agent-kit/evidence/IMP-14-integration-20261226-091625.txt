@@ -1,0 +1,15 @@
+# check: IMP-14
+# command: env -i PATH HOME USER LOGNAME TMPDIR pnpm exec vitest run tests/integration/credential-proxy/integration-catalog.integration.test.ts tests/integration/extensions/extension-agent-kits-composition.integration.test.ts tests/integration/skill-update-notices tests/integration/tool-list-updates --maxWorkers=2
+# commit: a59c485884
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T09:16:40+0100
+
+==== excerpt of logs/integration-091625.log
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (33 tests) 3058ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (24 tests) 2123ms
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (14 tests) 210ms
+ ✓ tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts (2 tests) 10ms
+ ✓ tests/integration/extensions/extension-agent-kits-composition.integration.test.ts (2 tests) 34ms
+ Test Files  5 passed (5)
+      Tests  75 passed (75)
+   Duration  14.61s (transform 3.47s, setup 358ms, import 7.95s, tests 5.43s, environment 0ms)

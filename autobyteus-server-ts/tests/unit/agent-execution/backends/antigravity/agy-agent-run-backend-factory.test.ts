@@ -17,6 +17,7 @@ import { AgentCreationError, ConversationOnAnotherAccountError, SavedRuntimeSess
 import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
 import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
 const { start, stop, streamListeners, stderr } = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(),
   streamListeners: [] as Array<(message: unknown) => void>, stderr: { text: "" } }));
@@ -124,6 +125,24 @@ describe("AGY backend capability admission and preserved bindings", () => {
       expect(manifest.skills).toEqual([]);
       await backend.terminate();
     });
+
+  // autobyteus-965: a member's Team tools reach the run's Agent Tools MCP session on this runtime.
+  it("gives a Team member the tools set on its Team", async () => {
+    const sessions = createAgentToolMcpRunSessionsStub();
+    const withSessions = new AgyAgentRunBackendFactory(
+      { getAgentDefinitionById: async () => ({ name: "Test agent", description: "Unit test", instructions, toolNames: [], skillNames: [] }) } as never,
+      { resolveSkillScope: () => "CONFIGURED", hasEffectiveSkills: () => false, resolveConfiguredSkillBindingsForAgent: () => [] } as never,
+      { resolveWorkingDirectory: async () => workspace } as never,
+      sessions as never,
+      null,
+      new AgentSemanticMemory({ memoryDir: path.join(base, "server-memory") }),
+    );
+    const member = testMemberExecutionContext({ agentRunId: "run", teamToolNames: async () => ["open_tab"] });
+    const backend = await prepareAndReleaseOnFailure(withSessions.beginPreparation(
+      { kind: "new", config: new AgentRunConfig({ ...config, memberExecutionContext: member } as never), runId: "run" }));
+    expect(sessions.activateForRun.mock.calls[0]![0].runtimeExposure.requestedToolNames).toContain("open_tab");
+    await backend.terminate();
+  });
 
   it("writes the Project section of a run started under a Project into the agent file (REQ-006, DS-005)", async () => {
     const underProject = new AgentRunConfig({ ...config, project: { projectId: "project_a1", name: "AutoByteus" } } as never);

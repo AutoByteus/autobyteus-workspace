@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-46-e2e-running-agents-after-prepare.log
+# check: IMP-46
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.0eATuEIpC3 COREPACK_HOME=<home>/.cache/node/corepack caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: b91da7da13
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 15:06 CET, load 9.94 19.04 24.50
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 12081ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  21.68s (transform 7.03s, setup 162ms, import 9.04s, tests 12.08s, environment 0ms)
+exit 0

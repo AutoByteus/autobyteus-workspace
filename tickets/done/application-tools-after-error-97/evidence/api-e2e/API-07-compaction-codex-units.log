@@ -1,0 +1,45 @@
+# API-07
+# command: pnpm exec vitest run tests/unit/agent-execution/compaction tests/unit/agent-execution/backends/codex --no-watch (in autobyteus-server-ts)
+# commit: 791582d04e; env -i, Node v22.23.2, Linux; 2026-12-26 17:03
+
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: blocked'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [generation_failure] post response exhausted'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: first'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: second'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: hold first'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: held'
+[2026-12-26T16:05:58.467Z] [WARN] [agent-execution.backends.codex.billing] Run 'run-codex-1': Codex did not say how its calls are paid: account/read failed
+     ✓ leaves completed automatic compactions unchanged: six pairs, six archives, no failed close (SCN-C6)  1375ms
+Failed to preflight discoverable Codex skills for '/tmp/codex-workspace'; falling back to workspace materialization: Error: skills/list failed
+stdout | tests/unit/agent-execution/backends/codex/thread/codex-sign-in-failure.test.ts > Codex turn that meets a 401 because Codex is not signed in (autobyteus-22 S-B1) > drops a turn end Codex sends while the interrupt is in flight, and still marks the turn failed
+ Test Files  31 passed (31)
+      Tests  418 passed (418)
+   Duration  134.42s (transform 8.60s, setup 2.97s, import 23.14s, tests 53.55s, environment 4ms)
+exit 0

@@ -1,0 +1,73 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { it, vi } from "vitest";
+import { AgentRunConfig } from "../../../../../../src/agent-execution/domain/agent-run-config.js";
+import { AgentRunContext } from "../../../../../../src/agent-execution/domain/agent-run-context.js";
+import { CodexAgentRunContext } from "../../../../../../src/agent-execution/backends/codex/backend/codex-agent-run-context.js";
+import { CodexThreadManager } from "../../../../../../src/agent-execution/backends/codex/thread/codex-thread-manager.js";
+import { CodexApprovalPolicy } from "../../../../../../src/agent-execution/backends/codex/thread/codex-thread-config.js";
+import { CodexClientThreadRouter } from "../../../../../../src/agent-execution/backends/codex/thread/codex-client-thread-router.js";
+import { RuntimeKind } from "../../../../../../src/runtime-management/runtime-kind-enum.js";
+import { CodexAppServerClient } from "../../../../../../src/runtime-management/codex/client/codex-app-server-client.js";
+import { CodexAppServerClientManager } from "../../../../../../src/runtime-management/codex/client/codex-app-server-client-manager.js";
+import type { SystemInstructionCaptureService } from "../../../../../../src/agent-memory/services/system-instruction-capture-service.js";
+import { createTestRunWorkspaceSkills } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
+
+/**
+ * CRR-003 failure-origin probe (autobyteus-97, API-25). To run: put it beside codex-thread-manager-lost-process.test.ts.
+ * Real thread manager, router, client manager and client; the app-server is a scripted process that is killed at rest
+ * while one more process of its group is alive (it ignores SIGTERM, so the short moment is held for about 2 s).
+ */
+
+const createRunContext = (runId: string) => new AgentRunContext({
+  runId,
+  config: new AgentRunConfig({
+    runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: "agent-def", llmModelIdentifier: "",
+    autoExecuteTools: false, workspaceId: "/tmp/lost-process", memoryDir: null, llmConfig: null, memberExecutionContext: null,
+  }),
+  runtimeContext: new CodexAgentRunContext({
+    workspaceSkills: createTestRunWorkspaceSkills(),
+    codexThreadConfig: {
+      provider: null,
+      model: null, workingDirectory: "/tmp/lost-process", reasoningEffort: null, serviceTier: null,
+      approvalPolicy: CodexApprovalPolicy.ON_REQUEST, sandbox: "workspace-write", baseInstructions: null,
+      developerInstructions: null, appServerConfig: null, dynamicTools: [],
+    },
+    threadId: "thread-1",
+  }),
+});
+
+const CLI = `
+const { spawn } = require("node:child_process");
+if (process.env.PROBE_CHILD === "1") spawn("sh", ["-c", "trap '' TERM; while :; do sleep 1; done"], { stdio: "ignore" });
+let n = 0;
+require("node:readline").createInterface({ input: process.stdin }).on("line", (line) => {
+  const { id, method } = JSON.parse(line);
+  if (id !== undefined) process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id, result: method === "thread/start" ? { thread: { id: "t" + ++n } } : {} }) + "\\n");
+});`;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+it.each([
+  { runs: 1, child: "1" }, { runs: 2, child: "1" }, { runs: 2, child: "0" },
+])("app-server of $runs run(s) killed at rest, another process of its group alive: $child", async ({ runs, child }) => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const cli = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "crr3-")), "cli.cjs");
+  fs.writeFileSync(cli, CLI);
+  const clients = new CodexAppServerClientManager({ createClient: (cwd) => new CodexAppServerClient({
+    command: process.execPath, args: [cli], cwd, env: { ...process.env, PROBE_CHILD: child }, requestTimeoutMs: 5000 }) });
+  const manager = new CodexThreadManager(clients, new CodexClientThreadRouter(), { capture: vi.fn() } as never);
+  fs.mkdirSync("/tmp/lost-process", { recursive: true });
+  const contexts = Array.from({ length: runs }, (_, i) => createRunContext(`run-${i}`));
+  const threads = [];
+  for (const context of contexts) threads.push(await manager.createThread(context, () => undefined));
+  await wait(500);
+  process.kill(threads[0]!.client.processId!, "SIGKILL");
+  await wait(4000);
+  const failed = warn.mock.calls.filter(([what]) => what === "CODEX_THREAD_RELEASE_FAILED").map(([, error]) => (error as AggregateError).errors.map(String).join());
+  const stuck = contexts.map(({ runId }) => manager.hasThread(runId));
+  const stop = await Promise.allSettled(threads.map((thread) => manager.terminateThread(thread.runId, thread)));
+  warn.mockRestore();
+  console.log(`PROBE runs=${runs} otherProcess=${child}: still registered 4 s later ${JSON.stringify(stuck)}; release failures ${JSON.stringify(failed)}; then Stop: ${stop.map(({ status }) => status).join()}, registered ${JSON.stringify(contexts.map(({ runId }) => manager.hasThread(runId)))}`);
+  await clients.close().catch(() => undefined);
+}, 30_000);

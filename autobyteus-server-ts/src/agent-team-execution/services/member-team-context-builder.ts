@@ -98,6 +98,9 @@ export class MemberExecutionContextBuilder {
       collaborationRole: scope.role,
       inOrganization: await this.tree.collaborationTreeOf(root).inOrganization(),
       authoredEnclosingScopeInstruction: summary.instruction,
+      teamToolNames: scope.role === "team_member" && scope.instructionDefinition
+        ? this.teamToolNamesReader(scope.instructionDefinition.definitionId)
+        : null,
       collaboration,
       tasks: input.taskCapability,
     });
@@ -111,6 +114,11 @@ export class MemberExecutionContextBuilder {
     const space = ContainedTeamAddressSpace.of(unit.containedIn)!;
     const orgAddress = space.toOrg(agentNode.address);
     return () => membership.stateOf(agentNode.agentRunId) === "current" ? [...space.rulesToOrg(teamRules()), ...unit.orgRulesFrom(orgAddress)] : [];
+  }
+
+  /** Reads the Team on each call, never the summary cache, so a member gets the tools its Team has now. */
+  private teamToolNamesReader(teamDefinitionId: string): () => Promise<readonly string[]> {
+    return async () => (await this.teamDefinitionService.getDefinitionById(teamDefinitionId))?.toolNames ?? [];
   }
 
   private resolveSummary(teamDefinitionId: string): Promise<{ instruction: string | null }> {

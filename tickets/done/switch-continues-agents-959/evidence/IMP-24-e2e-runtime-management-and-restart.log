@@ -1,0 +1,18 @@
+==== excerpt of /tmp/check-logs-959/IMP-24-e2e-rest-of-runtime-management-and-restart.log
+# check: IMP-24
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cmyeUOJiIM USER=normy COREPACK_HOME=<home>/.cache/node/corepack RUN_RESTART_REMINDER_E2E=1 RUN_RUNNING_RUNS_E2E=1 caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 10:01 CET, load 7.29 8.98 11.82
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 4 skipped) 128645ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 25026ms
+ ✓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests) 73443ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13005ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11767ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 23010ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 1205ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts (4 tests) 7401ms
+ Test Files  8 passed (8)
+      Tests  52 passed | 4 skipped (56)
+   Duration  309.97s (transform 9.41s, setup 606ms, import 24.72s, tests 283.50s, environment 0ms)
+exit 0

@@ -1,0 +1,21 @@
+Check: IMP-01
+Command: evidence/reproduction.test.ts.txt copied to tests/unit/application-orchestration/, pnpm exec vitest run <copy>
+Commit: before: base source a7fef927d4; after: the change, uncommitted, same source as 9d6efcf0d5 (the copy was removed)
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== base source
+ ❯ tests/unit/application-orchestration/zz-repro97.test.ts (4 tests | 3 failed) 39ms
+     × A: an error the runtime mends (turn/diagnostic) in the middle of a turn, then an application tool call 22ms
+     × B: a turn really fails; the next turn starts and calls an application tool 7ms
+     ✓ A: an error the runtime mends (turn/diagnostic) in the middle of a turn, then an application tool call 4ms
+     × B: a turn really fails; the next turn starts and calls an application tool 5ms
+ ❯ tests/unit/application-orchestration/zz-repro97.test.ts:85:21
+ ❯ tests/unit/application-orchestration/zz-repro97.test.ts:95:21
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+
+== with the change
+ ✓ tests/unit/application-orchestration/zz-repro97.test.ts (4 tests) 25ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

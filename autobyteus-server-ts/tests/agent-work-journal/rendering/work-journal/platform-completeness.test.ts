@@ -12,6 +12,9 @@ const GENERIC_ON_PURPOSE: Readonly<Record<string, string>> = {};
 /** Names tools had when earlier runs recorded them; they no longer exist, journals of those runs still hold them. */
 const RECORDED_HISTORY = ["create_or_update_task", "create_or_update_project", "manage_task", "submit_launch_choices", "submit_runtime_switch"];
 
+/** Tools AutoByteus does not register and still writes lines for: the role `computer-engine` fixes their names. */
+const ROLE_CONTRACT_NAMES = ["create_computer", "destroy_computer", "list_computers", "run_in_computer", "stop_computer"];
+
 const currentToolNames = (): string[] => buildDefaultAgentToolMcpAdapterProviders({ peerDiscovery: OFF_DISCOVERY })
   .flatMap((provider) => provider.getAdapters().map((adapter) => adapter.definition.name));
 
@@ -23,10 +26,10 @@ describe("platform tool converters", () => {
     expect(missing).toEqual([]);
   });
 
-  it("hold no name that is neither a current tool nor recorded history", () => {
+  it("hold no name that is neither a current tool, a role's tool nor recorded history", () => {
     const current = new Set(currentToolNames());
     const extra = [...platformToolConverters.keys()].filter((name) => !current.has(name)).sort();
-    expect(extra).toEqual([...RECORDED_HISTORY].sort());
+    expect(extra).toEqual([...RECORDED_HISTORY, ...ROLE_CONTRACT_NAMES].sort());
   });
 
   it("the explicit list of tools left generic on purpose is empty", () => {

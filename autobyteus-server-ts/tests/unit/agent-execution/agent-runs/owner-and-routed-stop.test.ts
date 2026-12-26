@@ -13,6 +13,7 @@ import { NO_PEER_RUNS } from "../../../helpers/run-routing-fakes.js";
  * autobyteus-80 UC-011 (SR-006): one run service per process, with two Stops. The routed Stop (the studio, GraphQL, tools)
  * sends an application's run to the app's host, which records the binding's end and then calls the owner's Stop; the
  * owner's Stop (only the app's execution scope calls it) stops the run here, once, and records it.
+ * autobyteus-959: an accepted Stop of a Team run or of one member also notes the failed turns it ended.
  */
 const appHost = () => {
   const hostTerminate = vi.fn(async () => true);
@@ -42,16 +43,18 @@ const agentRunsWith = (applicationRunOf: ApplicationRunOf) => {
 };
 
 const teamRunsWith = (applicationRunOf: ApplicationRunOf) => {
-  const agentTeamRunManager = { terminateTeamRun: vi.fn(async () => true) };
+  // No Team run here is a unit of an Org unless a test says so.
+  const agentTeamRunManager = { terminateTeamRun: vi.fn(async () => true), getManagedTeamRun: vi.fn((_teamRunId: string): unknown => null) };
+  const turnFailureStops = { record: vi.fn(async () => undefined) };
   const teamRunHistoryCatalogService = { recordTeamRunTerminated: vi.fn(async () => undefined) };
   const unused = {} as never;
   const service = new TeamRunService({
-    peerRunOf: NO_PEER_RUNS, applicationRunOf,
+    peerRunOf: NO_PEER_RUNS, applicationRunOf, turnFailureStops,
     agentTeamRunManager: agentTeamRunManager as never, teamRunHistoryCatalogService: teamRunHistoryCatalogService as never,
     teamDefinitionService: unused, workspaceManager: unused, agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,
     tokenUsageReadiness: unused, definitionAdmissionService: unused,
   });
-  return { service, agentTeamRunManager, teamRunHistoryCatalogService };
+  return { service, agentTeamRunManager, teamRunHistoryCatalogService, turnFailureStops };
 };
 
 describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
@@ -131,5 +134,31 @@ describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
     expect(executeAgentCommand).toHaveBeenCalledExactlyOnceWith("b", { kind: "stop" });
     expect(host.hostTerminate).not.toHaveBeenCalled();
     expect(runs.agentTeamRunManager.terminateTeamRun).not.toHaveBeenCalled();
+  });
+
+  it("autobyteus-959: an accepted Stop of a Team run or of one member notes the failed turns it ended, a refused one does not", async () => {
+    const runs = teamRunsWith(appHost().applicationRunOf);
+    const executeAgentCommand = vi.fn(async (agentRunId: string) => ({ accepted: agentRunId === "b" }));
+    Object.assign(runs.agentTeamRunManager, { getActiveTeamRun: () => ({ executeAgentCommand }) });
+
+    await runs.service.stopTeamRunMember("user-team", "not-a-member");
+    await runs.service.stopTeamRunMember("user-team", "b");
+    await runs.service.terminateTeamRun("user-team");
+    runs.agentTeamRunManager.terminateTeamRun.mockResolvedValueOnce(false);
+    await runs.service.terminateTeamRun("did-not-stop");
+
+    expect(runs.turnFailureStops.record.mock.calls).toEqual([
+      [{ kind: "agent_team", runId: "user-team" }, "b"], [{ kind: "agent_team", runId: "user-team" }],
+    ]);
+  });
+
+  it("autobyteus-959: a Team that is a unit of an Org is stopped with its Org, also at a server shutdown: the Org's Stop notes it", async () => {
+    const runs = teamRunsWith(appHost().applicationRunOf);
+    runs.agentTeamRunManager.getManagedTeamRun.mockReturnValue({ getExecutionTreeSnapshot: () => ({ containedIn: { orgRunId: "org" } }) });
+
+    await expect(runs.service.terminateTeamRun("unit-team")).resolves.toBe(true);
+
+    expect(runs.turnFailureStops.record).not.toHaveBeenCalled();
+    expect(runs.teamRunHistoryCatalogService.recordTeamRunTerminated).toHaveBeenCalledExactlyOnceWith({ teamRunId: "unit-team" });
   });
 });

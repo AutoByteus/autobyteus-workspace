@@ -1,0 +1,47 @@
+{
+  "computers.json": {
+    "computers": [
+      {
+        "computerId": "cmp_a7ac7fcc73",
+        "owner": {
+          "kind": "user",
+          "name": "Research",
+          "folders": [
+            "team-docs"
+          ]
+        },
+        "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+        "workspaceFolder": "/private/tmp/aq961/d1/server-data/computers/cmp_a7ac7fcc73/workspace",
+        "screenPort": 52798,
+        "node": null,
+        "applied": {
+          "folders": [
+            {
+              "name": "team-docs",
+              "vmPath": "/host/r/private/tmp/aq961/shared/team-docs",
+              "writable": false
+            }
+          ],
+          "environment": {
+            "CHROMIUM_NO_SANDBOX": "1"
+          }
+        },
+        "createdAt": "2026-12-26T12:45:57.559Z",
+        "lastUsedAt": "2026-12-26T12:51:23.967Z",
+        "state": "stopped"
+      }
+    ]
+  },
+  "shared-folders.json": {
+    "sharedRoot": {
+      "writable": false
+    },
+    "added": [
+      {
+        "name": "team-docs",
+        "path": "/private/tmp/aq961/shared/team-docs",
+        "writable": false
+      }
+    ]
+  }
+}

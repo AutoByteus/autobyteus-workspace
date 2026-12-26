@@ -35,11 +35,12 @@ export const createInMemoryPackageDefinitions = () => {
     kind: K,
     definition: DefinitionByKind[K],
     nested: ReadonlyArray<KindDefinitionReadResult & { id: string }> = [],
+    sourceClass: "server_data" | "registered_package" = "server_data",
   ): void => {
     const id = String(definition.id);
     store.apply(kind, id, {
       status: "read",
-      location: { packageRoot: "/package", folderDir: `/package/${kind}/${id}`, sourceClass: "server_data" },
+      location: { packageRoot: "/package", folderDir: `/package/${kind}/${id}`, sourceClass },
       root: { kind, result: { status: "valid", definition, fingerprint: JSON.stringify(definition) } } as KindDefinitionReadResult,
       nested: new Map(nested.map(({ id: nestedId, ...read }) => [nestedId, read as KindDefinitionReadResult])),
     });
