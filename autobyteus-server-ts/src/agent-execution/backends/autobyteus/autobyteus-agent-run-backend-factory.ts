@@ -32,7 +32,7 @@ import type { FileSystemWorkspace } from "../../../workspaces/filesystem-workspa
 import { WorkspaceAccessError } from "../../../workspaces/workspace-access-error.js";
 import { getWorkspaceManager, type WorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { AgentCreationError } from "../../errors.js";
-import { AgentRunConfig } from "../../domain/agent-run-config.js";
+import { AgentRunConfig, profileKindOf } from "../../domain/agent-run-config.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../../domain/agent-run-context.js";
 import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../domain/application-execution-context.js";
 import {
@@ -417,8 +417,9 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
     }
 
     const skillPaths: string[] = [];
-    if (this.skillService.hasEffectiveSkills(agentDef)) {
-      for (const skill of this.skillService.resolveConfiguredSkillsForAgent(agentDef)) {
+    const runKind = profileKindOf(options);
+    if (this.skillService.hasEffectiveSkills(agentDef, runKind)) {
+      for (const skill of this.skillService.resolveConfiguredSkillsForAgent(agentDef, runKind)) {
         skillPaths.push(skill.rootPath);
         logger.info(`Resolved skill '${skill.name}' to path: ${skill.rootPath}`);
       }

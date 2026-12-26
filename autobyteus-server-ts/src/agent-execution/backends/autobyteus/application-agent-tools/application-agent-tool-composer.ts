@@ -8,6 +8,7 @@ import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-too
 import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
 import { DeclaredAgentToolNativeSchemaProjector } from "../declared-agent-tool-native-schema.js";
 import { withExtensionAgentTools } from "../extension-agent-tool.js";
+import { profileKindOf } from "../../../domain/agent-run-config.js";
 import { ApplicationAgentTool } from "./application-agent-tool.js";
 import {
   resolveAutoByteusAgentTools,
@@ -36,10 +37,8 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
       peerDiscovery: input.peerDiscovery,
       logger: input.logger,
     });
-    // An application's run never gets an extension's tools.
-    return input.applicationExecutionContext
-      ? own
-      : withExtensionAgentTools(own, input.runtimeToolExposure.extensionIds, input.senderRunId);
+    return withExtensionAgentTools(own, input.runtimeToolExposure.extensionIds, input.senderRunId,
+      profileKindOf({ applicationExecutionContext: input.applicationExecutionContext ?? null }));
   }
   const sender = buildAgentRunMessageSenderContext({
     senderRunId: input.senderRunId,
@@ -84,8 +83,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
   const actualToolNames = input.runtimeToolExposure.requestedToolNames.filter(
     (name, index, names) => names.indexOf(name) === index && byName.has(name),
   );
-  return {
-    tools: actualToolNames.map((name) => byName.get(name)!),
-    actualToolNames,
-  };
+  // The application's own tools and the agent's keep their names; the extensions' come after them.
+  return withExtensionAgentTools({ tools: actualToolNames.map((name) => byName.get(name)!), actualToolNames },
+    input.runtimeToolExposure.extensionIds, input.senderRunId, "application");
 };

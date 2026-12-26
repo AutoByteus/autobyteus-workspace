@@ -18,7 +18,8 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
-import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
+import type { AgentRunExecutionProfileKind } from "../domain/agent-run-config.js";
+import { backendFactoriesOf, type AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
 import { createApplicationConversationRuns } from "./application-conversation-runs.js";
 import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";

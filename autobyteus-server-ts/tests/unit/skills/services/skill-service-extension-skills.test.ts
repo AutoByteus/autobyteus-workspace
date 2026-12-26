@@ -28,7 +28,7 @@ const extensionSkill = (extensionId: string, folder: string, name = folder) => {
 const agent = (overrides: Partial<ConstructorParameters<typeof AgentDefinition>[0]> = {}) => new AgentDefinition({
   id: "writer", name: "Writer", description: "d", instructions: "i", skillNames: ["own_skill"], extensionIds: ["probe"], ...overrides,
 });
-const names = (definition: AgentDefinition) => service.resolveConfiguredSkillsForAgent(definition).map((skill) => skill.name);
+const names = (definition: AgentDefinition) => service.resolveConfiguredSkillsForAgent(definition, "general").map((skill) => skill.name);
 
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-extension-skills-"));
@@ -57,11 +57,11 @@ describe("SkillService and a ticked extension's skills", () => {
     installed("own_skill");
     const folder = extensionSkill("probe", "probe-skill");
 
-    const bindings = service.resolveConfiguredSkillsForAgent(agent());
+    const bindings = service.resolveConfiguredSkillsForAgent(agent(), "general");
 
     expect(bindings.map((skill) => [skill.name, skill.description])).toEqual([["own_skill", "The own_skill skill."], ["probe-skill", "From probe."]]);
     expect(bindings[1]).toMatchObject({ rootPath: folder, isReadonly: true });
-    expect(service.resolveExtensionSkillsForAgent(agent()).map((skill) => skill.name)).toEqual(["probe-skill"]);
+    expect(service.resolveExtensionSkillsForAgent(agent(), "general").map((skill) => skill.name)).toEqual(["probe-skill"]);
     expect(service.listSkills().map((skill) => skill.name)).toEqual(["own_skill"]);
     expect(service.getSkill("probe-skill")).toBeNull();
   });
@@ -83,7 +83,7 @@ describe("SkillService and a ticked extension's skills", () => {
     extensionSkill("second", "guide");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const skills = service.resolveConfiguredSkillsForAgent(agent({ skillNames: ["own_skill", "shared"], extensionIds: ["probe", "first", "second"] }));
+    const skills = service.resolveConfiguredSkillsForAgent(agent({ skillNames: ["own_skill", "shared"], extensionIds: ["probe", "first", "second"] }), "general");
 
     expect(skills.map((skill) => skill.name)).toEqual(["own_skill", "shared", "guide"]);
     expect(skills[2]?.rootPath).toBe(first);
@@ -96,10 +96,10 @@ describe("SkillService and a ticked extension's skills", () => {
   it("answers a configured name that no installed skill has with the extension's skill of that name", () => {
     extensionSkill("probe", "own_skill");
 
-    const bindings = service.resolveConfiguredSkillBindingsForAgent(agent());
+    const bindings = service.resolveConfiguredSkillBindingsForAgent(agent(), "general");
 
     expect(bindings).toEqual([{ kind: "resolved", skill: expect.objectContaining({ name: "own_skill", description: "From probe." }) }]);
-    expect(service.hasEffectiveSkills(agent())).toBe(true);
+    expect(service.hasEffectiveSkills(agent(), "general")).toBe(true);
   });
 
   it("leaves out a skill whose SKILL.md names another skill than its folder, or cannot be read", () => {
@@ -118,9 +118,9 @@ describe("SkillService and a ticked extension's skills", () => {
   });
 
   it("says an agent has skills when only a ticked extension gives them", () => {
-    expect(service.hasEffectiveSkills(agent({ skillNames: [] }))).toBe(false);
+    expect(service.hasEffectiveSkills(agent({ skillNames: [] }), "general")).toBe(false);
     extensionSkill("probe", "probe-skill");
-    expect(service.hasEffectiveSkills(agent({ skillNames: [] }))).toBe(true);
+    expect(service.hasEffectiveSkills(agent({ skillNames: [] }), "general")).toBe(true);
   });
 
   it("asks nothing for an agent without ticks, and fails for one with ticks before the kits are set", () => {

@@ -13,7 +13,7 @@ import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-c
 import { createBackendPreparation } from "../../agent-run-backend-preparation.js";
 import type { AgentRunBackendPreparationRequest } from "../../agent-run-backend-factory.js";
 import type { AgentRunBackendFactory } from "../../agent-run-backend-factory.js";
-import type { AgentRunConfig } from "../../../domain/agent-run-config.js";
+import { profileKindOf, type AgentRunConfig } from "../../../domain/agent-run-config.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../../../domain/agent-run-context.js";
 import { AgyAgentRunContext } from "./agy-agent-run-context.js";
 import { AgyAgentRunBackend, type AgyProgramOpener } from "./agy-agent-run-backend.js";
@@ -95,7 +95,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const workspacePath = await this.workspaces.resolveWorkingDirectory(config.workspaceId);
     const definition = await this.definitions.getAgentDefinitionById(config.agentDefinitionId);
     if (!definition) throw new Error(`AGY_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
-    const bindings = this.skills.resolveConfiguredSkillBindingsForAgent(definition);
+    const bindings = this.skills.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(config));
     const semanticMemory = await this.semanticMemory.prepareForRun(config.agentDefinitionId);
     const identity = composeSharedCarpenterPrompt({ agentDefinition: definition, memberExecutionContext: config.memberExecutionContext,
       project: config.project, semanticMemoryPath: semanticMemory.agentFolder, globalSemanticMemoryPath: semanticMemory.globalFolder });

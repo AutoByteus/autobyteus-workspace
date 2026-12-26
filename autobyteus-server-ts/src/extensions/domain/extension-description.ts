@@ -28,8 +28,10 @@ import { errorMessage } from "./extension-error.js";
  * Version 9 (autobyteus-951) is version 8 plus, for `private-network`, `ctx.privateNetwork.phoneAdded`/`connectedPhones`,
  * the phones' `state` in the role action `phones` and the first page message's `open`: the page of an owner-run network
  * adds its phones itself, which it cannot on an older AutoByteus.
+ * Version 10 (autobyteus-961) is version 9 plus, for `computer-engine`, `ctx.computers`: the engine gives agents the
+ * computer tools itself, and on an AutoByteus at 9 it would be on while each of them failed.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */

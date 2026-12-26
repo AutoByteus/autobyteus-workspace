@@ -289,7 +289,9 @@ Every runtime, AGY included, uses these bindings.
 **Extension skills.** The skills of an agent's ticked extensions are added to
 these bindings, read-only and whatever the skill scope; a skill of the agent's
 own with the same name wins. They come from the extension's package, not from the
-catalog ([Extensions](./extensions.md#tools-and-skills-for-agents)).
+catalog ([Extensions](./extensions.md#tools-and-skills-for-agents)). An
+application's run gets only the computer engine's; every lookup of a run's skills
+therefore takes the run's kind (`profileKindOf` of its config).
 
 **Boundary: application-owned agents.** Agents with
 `ownershipScope: 'application_owned'` are sandboxed bundles, not installed

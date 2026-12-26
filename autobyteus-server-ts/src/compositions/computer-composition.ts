@@ -6,6 +6,7 @@ import { appConfigProvider } from "../config/app-config-provider.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+import type { ComputersContext } from "../extensions/server-parts/server-part-host.js";
 import { getAgentRunHistoryCatalogService } from "../run-history/services/agent-run-history-catalog-service.js";
 import { ComputerDocker } from "../computers/computer-docker.js";
 import { ComputerEngine } from "../computers/computer-engine.js";
@@ -14,6 +15,8 @@ import { computerNodeImage, plainComputerImage } from "../computers/computer-ima
 import { ComputerManager } from "../computers/computer-manager.js";
 import { ComputerPairing } from "../computers/computer-pairing.js";
 import { bindProcessComputerManager } from "../computers/computer-process-binding.js";
+import { ComputerRefusal } from "../computers/computer-refusal.js";
+import type { CreateComputerInput } from "../computers/computer-calls.js";
 import { ComputerReadiness } from "../computers/computer-readiness.js";
 import { ComputerRecordsStore } from "../computers/computer-records-store.js";
 import type { RunLabels } from "../computers/computer-views.js";
@@ -21,6 +24,35 @@ import { SharedFolders } from "../computers/shared-folders.js";
 import { SharedFoldersStore } from "../computers/shared-folders-store.js";
 
 const ENGINE_ROLE = "computer-engine";
+
+/** Every error of a `ctx.computers` call has a code: a refusal its own; only the node knows what a refusal is. */
+const coded = async <T>(call: () => Promise<T>): Promise<T> => {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof ComputerRefusal) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    throw Object.assign(new Error(message, { cause: error }), { code: "COMPUTER_TOOL_FAILED" });
+  }
+};
+
+/**
+ * `ctx.computers` of the Computer Engine's server part (contract 10): the manager's calls of an agent, for the run that
+ * called the tool. The extension has checked what its declarations cannot say; the manager decides everything else.
+ */
+export const computersContextOf = (
+  manager: Pick<ComputerManager, "create" | "runIn" | "stopIn" | "destroy" | "listUsable">,
+): ComputersContext => {
+  const caller = (runId: string) => ({ kind: "run" as const, runId });
+  return Object.freeze<ComputersContext>({
+    // The contract's input is the manager's: a computer with a name comes without `autobyteus`.
+    create: (runId, input) => coded(() => manager.create(caller(runId), input as CreateComputerInput)),
+    runIn: (runId, computer, argv, timeoutSeconds) => coded(() => manager.runIn(caller(runId), computer, argv, timeoutSeconds)),
+    stop: (runId, computer) => coded(() => manager.stopIn(caller(runId), computer)),
+    destroy: (runId, computerId) => coded(() => manager.destroy(caller(runId), computerId)),
+    list: (runId) => coded(() => manager.listUsable(caller(runId))),
+  });
+};
 
 /**
  * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
@@ -46,7 +78,7 @@ export const composeComputers = (input: Readonly<{
   runLookup: Pick<ApplicationRunLookupStore, "getLookupByRunId">;
   /** An application's name, or `null` when it is not installed. */
   applicationName: (applicationId: string) => Promise<string | null>;
-}>): Readonly<{ manager: ComputerManager; sharedFolders: SharedFolders; release: () => void }> => {
+}>): Readonly<{ manager: ComputerManager; context: ComputersContext; sharedFolders: SharedFolders; release: () => void }> => {
   const docker = new ComputerDocker();
   const read = (key: string) => appConfigProvider.config.get(key);
   const plainImage = plainComputerImage();
@@ -99,6 +131,7 @@ export const composeComputers = (input: Readonly<{
   });
   return Object.freeze({
     manager,
+    context: computersContextOf(manager),
     sharedFolders,
     release: () => {
       stopRemoved();

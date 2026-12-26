@@ -91,9 +91,9 @@ describe("SkillService catalog: one skill per name (D-19)", () => {
 
       expect(service.getSkill("resume-designer")?.rootPath).toBe(used);
       const configured = service.resolveConfiguredSkillBindingsForAgent(new AgentDefinition({ name: "Designer",
-        description: "", instructions: "", skillNames: ["resume-designer"] }));
+        description: "", instructions: "", skillNames: ["resume-designer"] }), "general");
       const allInstalled = service.resolveConfiguredSkillBindingsForAgent(new AgentDefinition({ name: "Daily Assistant",
-        description: "", instructions: "", skillNames: [], skillScope: "ALL_INSTALLED" }));
+        description: "", instructions: "", skillNames: [], skillScope: "ALL_INSTALLED" }), "general");
       const pathOf = (bindings: typeof configured) => bindings.flatMap((binding) =>
         binding.kind === "resolved" && binding.skill.name === "resume-designer" ? [binding.skill.rootPath] : []);
       expect(pathOf(configured)).toEqual([used]);
@@ -226,10 +226,10 @@ describe("SkillService catalog: one skill per name (D-19)", () => {
       const installedAgent = new AgentDefinition({ id: "writer", name: "Writer", description: "", instructions: "",
         skillNames: ["tone"], sourceInfo: { agentDirPath: bundleAgent } });
 
-      expect(service.resolveConfiguredSkillsForAgent(appAgent).map((skill) => skill.rootPath)).toEqual([bundledCopy, catalogOnly]);
-      expect(service.resolveConfiguredSkillBindingsForAgent(appAgent)[0]).toEqual({ kind: "resolved",
+      expect(service.resolveConfiguredSkillsForAgent(appAgent, "general").map((skill) => skill.rootPath)).toEqual([bundledCopy, catalogOnly]);
+      expect(service.resolveConfiguredSkillBindingsForAgent(appAgent, "general")[0]).toEqual({ kind: "resolved",
         skill: expect.objectContaining({ rootPath: bundledCopy }) });
-      expect(service.resolveConfiguredSkillsForAgent(installedAgent).map((skill) => skill.rootPath))
+      expect(service.resolveConfiguredSkillsForAgent(installedAgent, "general").map((skill) => skill.rootPath))
         .toEqual([path.join(skillsDir, "tone")]);
     });
   });

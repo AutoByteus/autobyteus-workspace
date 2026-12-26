@@ -132,8 +132,8 @@ when selected (see [Agent Runtimes Tool](#agent-runtimes-tool)).
 
 **Extension tools** are not named in `toolNames`. The exposure carries the
 definition's `extensionIds`, and each runtime adds the tools those extensions
-give now, natively or as `extension_agent_tool` routes of Agent Tools MCP, to
-every run that is not an application's (see
+give now, natively or as `extension_agent_tool` routes of Agent Tools MCP. An
+application's run gets them only from the computer engine extension (see
 [Extensions](./extensions.md#tools-and-skills-for-agents)).
 
 The native AutoByteus backend owns an additional runtime-derived baseline. For

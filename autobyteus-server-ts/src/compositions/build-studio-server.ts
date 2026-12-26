@@ -316,7 +316,7 @@ export const buildStudioServer = async (input: {
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
-      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => nodeFileShares.changed(await read()));
+      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => nodeFileShares.changed(await read()), () => computers.context);
     // autobyteus-834: what core knows about file shares, before any run can start.
     const nodeFileShares: FileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
       workspaces: workspaceManager, dataDir: input.appConfig.getAppDataDir() });

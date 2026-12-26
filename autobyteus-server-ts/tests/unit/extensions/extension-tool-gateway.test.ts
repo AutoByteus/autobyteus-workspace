@@ -13,7 +13,7 @@ const answer = { content: [{ type: "text" as const, text: "said" }] };
 const gatewayWith = (overrides: Partial<ConstructorParameters<typeof ExtensionToolGateway>[0]> = {}) => {
   const callAgentTool = vi.fn(async (): Promise<unknown> => answer);
   const gateway = new ExtensionToolGateway({
-    kits: { tool: (id, name) => (id === "probe" && name === "probe_say" ? tool : null) },
+    kits: { tool: (id, name) => (id === "probe" && name === "probe_say" ? tool : null), servesApplications: () => false },
     calls: { callAgentTool },
     isApplicationRun: (runId) => runId === "application-run",
     agentNameOf: async () => "Writer",
@@ -52,7 +52,7 @@ describe("ExtensionToolGateway", () => {
   it("says what to do for a tool that no kit gives any more, as for an extension that is off, busy or gone", async () => {
     const text = "The tool probe_say is not available now. Ask the user to open Settings → Extensions, install or turn on the "
       + "extension probe there, and then try again.";
-    const gone = await refusal(call(gatewayWith({ kits: { tool: () => null } }).gateway));
+    const gone = await refusal(call(gatewayWith({ kits: { tool: () => null, servesApplications: () => false } }).gateway));
     expect([gone.kind, gone.message]).toEqual(["call", text]);
     for (const code of ["EXTENSION_OFF", "EXTENSION_BUSY", "EXTENSION_NOT_INSTALLED"] as const) {
       const { gateway } = gatewayWith({ calls: { callAgentTool: async () => { throw new ExtensionError(code, "no"); } } });

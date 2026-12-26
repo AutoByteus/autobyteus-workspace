@@ -68,8 +68,8 @@ describe("ExtensionAgentKits", () => {
     kits.subscribe((change) => changes.push(change));
     await kits.load(manager);
   };
-  const names = (ids: string[], taken: string[] = []) => kits.toolsFor(ids, new Set(taken)).map((entry) => entry.tool.declaration.name);
-  const folders = (ids: string[]) => kits.skillFoldersFor(ids).map((folder) => `${folder.extensionId}/${folder.name}`);
+  const names = (ids: string[], taken: string[] = []) => kits.toolsFor(ids, new Set(taken), "general").map((entry) => entry.tool.declaration.name);
+  const folders = (ids: string[]) => kits.skillFoldersFor(ids, "general").map((folder) => `${folder.extensionId}/${folder.name}`);
   const skillPath = (id: string, skill: string) => path.join(root, "extensions", id, "package", "skills", skill);
 
   beforeEach(async () => {
@@ -94,8 +94,8 @@ describe("ExtensionAgentKits", () => {
 
   it("answers no question before it is loaded, and is loaded once", async () => {
     kits = new ExtensionAgentKits();
-    expect(() => kits.toolsFor(["first"], new Set())).toThrow(EXTENSION_AGENT_KITS_NOT_SET);
-    expect(() => kits.skillFoldersFor(["first"])).toThrow(EXTENSION_AGENT_KITS_NOT_SET);
+    expect(() => kits.toolsFor(["first"], new Set(), "general")).toThrow(EXTENSION_AGENT_KITS_NOT_SET);
+    expect(() => kits.skillFoldersFor(["first"], "general")).toThrow(EXTENSION_AGENT_KITS_NOT_SET);
     expect(() => kits.tool("first", "first_tool")).toThrow(EXTENSION_AGENT_KITS_NOT_SET);
     expect(() => kits.subscribe(() => undefined)).not.toThrow();
     await kits.load(manager);
@@ -135,7 +135,7 @@ describe("ExtensionAgentKits", () => {
   it("tells after an update also when the kit is equal, so a skill whose text changed is read again", async () => {
     await install("first");
     await load();
-    const before = kits.skillFoldersFor(["first"]);
+    const before = kits.skillFoldersFor(["first"], "general");
     publisher.publishCatalog([await publish({ id: "first", version: "1.1.0", tools: ["shared_tool", "first_tool"], skills: ["first-skill"] })]);
     await manager.list({ refreshCatalog: true });
     changes.length = 0;
@@ -143,7 +143,7 @@ describe("ExtensionAgentKits", () => {
     await manager.update("first");
     await until(async () => (await stateOf("first"))?.installedVersion === "1.1.0" && (await stateOf("first"))?.state === "installed", "updated");
 
-    expect(kits.skillFoldersFor(["first"])).toEqual(before);
+    expect(kits.skillFoldersFor(["first"], "general")).toEqual(before);
     expect(changes).toEqual([{ extensionId: "first", skillFolderPaths: [skillPath("first", "first-skill")] }]);
   });
 
@@ -174,7 +174,7 @@ describe("ExtensionAgentKits", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     expect(names(["second", "first"])).toEqual(["second_tool", "shared_tool", "first_tool"]);
-    expect(kits.toolsFor(["second", "first"], new Set()).find((entry) => entry.tool.declaration.name === "shared_tool")?.extensionId).toBe("second");
+    expect(kits.toolsFor(["second", "first"], new Set(), "general").find((entry) => entry.tool.declaration.name === "shared_tool")?.extensionId).toBe("second");
     expect(warn.mock.calls.map(([line]) => line)).toContain(
       "EXTENSION_TOOL_NAME_TAKEN: tool shared_tool of extension first is left out: extension second has that name");
 
@@ -188,7 +188,7 @@ describe("ExtensionAgentKits", () => {
 
   it("keeps the earlier kit when a read after a change fails, so nothing is taken from a run", async () => {
     let follow!: (id: string) => Promise<void>;
-    const kit = { extensionId: "first", tools: [], skillFolders: [{ name: "first-skill", path: "/skills/first-skill" }] };
+    const kit = { extensionId: "first", tools: [], skillFolders: [{ name: "first-skill", path: "/skills/first-skill" }], servesApplications: false };
     const read = vi.fn(async () => kit);
     kits = new ExtensionAgentKits();
     await kits.load({

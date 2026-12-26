@@ -9,6 +9,7 @@ import type { DeclaredAgentToolSnapshot } from "../../../declared-agent-tools/de
 import {
   getProcessExtensionAgentKits, getProcessExtensionToolGateway,
 } from "../../../extensions/agent-kits/extension-agent-kits-process-binding.js";
+import type { AgentKitRunKind } from "../../../extensions/domain/extension-agent-kit.js";
 import { ExtensionToolError } from "../../../extensions/agent-kits/extension-tool-gateway.js";
 import type { AutoByteusAgentToolResolution } from "./autobyteus-agent-tool-resolver.js";
 import { DeclaredAgentToolNativeSchemaProjector } from "./declared-agent-tool-native-schema.js";
@@ -71,13 +72,15 @@ export class ExtensionAgentTool extends BaseTool<AgentContext, Record<string, un
   }
 }
 
-/** A run's own tools and, after them, those of its ticked extensions whose names none of them has. */
+/**
+ * A run's own tools and, after them, those its kind of run gets from its ticked extensions whose names none of them has.
+ */
 export const withExtensionAgentTools = (
-  own: AutoByteusAgentToolResolution, extensionIds: readonly string[], runId: string,
+  own: AutoByteusAgentToolResolution, extensionIds: readonly string[], runId: string, run: AgentKitRunKind,
 ): AutoByteusAgentToolResolution => {
   if (extensionIds.length === 0) return own;
   const projector = new DeclaredAgentToolNativeSchemaProjector();
-  const added = getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(own.actualToolNames));
+  const added = getProcessExtensionAgentKits().toolsFor(extensionIds, new Set(own.actualToolNames), run);
   return {
     tools: [...own.tools, ...added.map(({ extensionId, tool }) =>
       new ExtensionAgentTool(extensionId, tool, runId, projector.project(tool.declaration.inputSchema)))],

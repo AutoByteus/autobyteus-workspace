@@ -113,7 +113,7 @@ export class ExtensionManager {
     if (installed.kind !== "readable") return null;
     const skillFolders = await readAgentSkillFolders(installed.description, this.deps.store.packageDir(id),
       (name, reason) => this.deps.log.append(id, `skill ${name} is left out: ${reason}`));
-    return extensionAgentKit(id, installed.description.agentTools, skillFolders);
+    return extensionAgentKit(id, installed.description.agentTools, skillFolders, installed.description.provides);
   }
 
   /** The availability rule's local part for a role (autobyteus-770 C-3 step 1): `container` when this node cannot run it. */
