@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | `/code_reviewer`, test-code review Pass (CRR-003) | N/A | Blocked, `Local Fix` | `release-deployment-report.md` |
 | DR-002 | `/code_reviewer`, merged tree validated (CRR-005) | Blocked, `Local Fix` | Verified; releasing | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md` |
+| DR-003 | Releases done | Verified; releasing | Delivery Completed | `release-deployment-report.md`, `handoff-summary.md`, `follow-ups.md` |
 
 ## Revision Entries
 
@@ -34,3 +35,16 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Next recipient/action: delivery: finalize, AutoByteus beta, package, catalog entry, operator
 - Remaining blockers and untested scope: AC-012; macOS, Windows, packaged app, physical desktop not tried
+
+### DR-003: finalized, released and verified
+
+- Delivery round and trigger: third; continuation of `DR-002` after the releases.
+- Prior authoritative result: evidence `Sufficient`, releasing.
+- Current authoritative result: `Delivery Completed`
+- Docs sync report: unchanged; handoff summary and release/deployment report: updated; release notes: used
+- Integration and verification: target gained one `tickets/`-only commit; AC-012 proven on published nodes
+- Verification and finalization state: beta `v1.5.21-beta.13`, Desktop Control 2.0.0, signed catalog and operator
+  published; checkouts updated; cleanup done
+- Terminal return to the Solution Designer: eligible
+- Why recorded: the release results replace the plan
+- Remaining untested scope: macOS, Windows, packaged app, physical desktop
