@@ -57,7 +57,7 @@ type Woken = { targets: readonly AccountChangeTarget[]; notices: WakeNotices<Acc
 
 /** Every run is a member of one Team unless it is named in `hosts`, `unplaced` or `applications`. */
 const harness = (runs: Run[], options: {
-  hosts?: string[]; unplaced?: string[]; applications?: string[];
+  hosts?: string[]; unplaced?: string[]; applications?: string[]; orgUnits?: string[] | "unreadable";
   limited?: AccountChangeTarget[] | Error; wake?: () => Promise<readonly WakeOutcome[]>;
 } = {}) => {
   const woken: Woken[] = [];
@@ -77,6 +77,10 @@ const harness = (runs: Run[], options: {
     roots: { placeOf: (id: string) => options.unplaced?.includes(id) ? null
       : options.hosts?.includes(id) ? { root: { rootSubjectKind: "agent", rootRunId: id }, place: "host" } : memberPlace },
     running: { isOutsideCollaboration: (id: string) => options.applications?.includes(id) ?? false },
+    orgHolding: async (root: RootExecutionIdentity) => {
+      if (options.orgUnits === "unreadable") throw new Error("container file unreadable");
+      return options.orgUnits?.includes(root.rootRunId) ? { rootSubjectKind: "agent_org" as const, rootRunId: "org" } : null;
+    },
     limitStopped: { find },
     waker: { wake: wake as unknown as RunWaker["wake"] },
     claims: claims as never,
@@ -208,6 +212,30 @@ describe("RuntimeAccountRestart: the continuing", () => {
     expect(console.info).toHaveBeenCalledWith(`Account change of ${CODEX}: 3 continued, 0 skipped, 0 failed`);
   });
 
+  it("sends a unit of an Org to be woken by its Org's history, a working one and one at the limit alike", async () => {
+    switched();
+    const h = harness([run("unit", { status: "running" })], { hosts: ["unit"], limited: [limited], orgUnits: ["unit", "team"] });
+
+    await h.restart.restartOutdatedRuns(CODEX);
+    await settled();
+
+    const org = { rootSubjectKind: "agent_org", rootRunId: "org" };
+    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.root.rootRunId, target.historyRoot]))
+      .toEqual([["unit", "unit", org], ["at-limit", "team", org]]);
+  });
+
+  it("wakes by the run's own root when its Org cannot be read, and says so", async () => {
+    switched();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const h = harness([run("working", { status: "running" })], { orgUnits: "unreadable" });
+
+    await h.restart.restartOutdatedRuns(CODEX);
+    await settled();
+
+    expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.historyRoot])).toEqual([["working", undefined]]);
+    expect(warn).toHaveBeenCalledExactlyOnceWith("Account change: the Org of agent_team 'team' could not be read: Error: container file unreadable");
+  });
+
   it("continues no run outside every root and no application's run", async () => {
     switched();
     const h = harness([run("unplaced", { status: "running" }), run("of-an-application", { status: "running" })],
@@ -255,6 +283,7 @@ describe("composeRuntimeAccountRestart", () => {
       accounts: own.accounts, memoryDir: fs.mkdtempSync(`${own.root}/memory-`), stop,
       running: { liveRoots: () => [], isOutsideCollaboration: () => false },
       delegations: { openLocalRuns: () => [] },
+      containers: { containedInOf: async () => null },
       waker: { wake: vi.fn(async () => []) },
       claims: {} as never,
     });

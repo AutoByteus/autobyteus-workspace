@@ -16,7 +16,11 @@ import type { RootWakeRule } from "./root-wake-rule.js";
 export const WAKE_CONCURRENCY = 3;
 
 /** One stopped run to wake: its root's own agent (`host`) or a member of its root. */
-export type WakeTarget = Readonly<{ root: RootExecutionIdentity; agentRunId: string; place: CollaborationRunPlace }>;
+export type WakeTarget = Readonly<{
+  root: RootExecutionIdentity; agentRunId: string; place: CollaborationRunPlace;
+  /** The root whose history says whether this one may be woken, when `root` has none of its own: a unit's Org. */
+  historyRoot?: RootExecutionIdentity;
+}>;
 
 /** One run's notice, held while it is posted. */
 export type ClaimedWakeNotice = Readonly<{
@@ -116,14 +120,15 @@ export class RunWaker {
     try {
       // A cheap pre-filter before restoring; the guards are the re-check after the restore and the first-input rule.
       if (this.dependencies.liveRuns.getActiveRun(target.agentRunId)) return skipped("it is already live (it received new input)");
-      const before = await this.dependencies.rootRule.refusal(target.root);
+      const historyRoot = target.historyRoot ?? target.root;
+      const before = await this.dependencies.rootRule.refusal(target.root, historyRoot);
       if (before) return skipped(before);
       const resolved = await this.dependencies.rootResolver.resolveOrRestore(target.root);
       if (!resolved) return failed("its root is not on this node");
       if (target.place === "host" && resolved.kind !== "agent") return failed("its root is not a standalone root");
       // Restore without posting: the run's agent is made ready now; a member starts on the notice itself.
       const readyAgent = target.place === "host" && resolved.kind === "agent" ? await resolved.root.ensureAgentReady() : null;
-      const after = await this.dependencies.rootRule.historyRefusal(target.root);
+      const after = await this.dependencies.rootRule.historyRefusal(historyRoot);
       if (after) return skipped(`${after} (after the restore)`);
       // Told exactly once: whatever told the run first left nothing to claim.
       claim = await notices.claim(target);

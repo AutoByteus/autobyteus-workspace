@@ -398,7 +398,8 @@ export const buildStudioServer = async (input: {
     const { agentRunService } = processRunSupervisor;
     const accountRestart = composeRuntimeAccountRestart({ accounts: runtimeAccounts, memoryDir: input.appConfig.getMemoryDir(),
       stop: async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId),
-      running: running.runningAgents, delegations: taskSide.tree, waker: restartResume.waker, claims: turnFailureClaims });
+      running: running.runningAgents, delegations: taskSide.tree, containers: taskSide.containers, waker: restartResume.waker,
+      claims: turnFailureClaims });
     agentRuntimeStatus = composeAgentRuntimeStatus({
       restartOutdatedRuns: (kind) => accountRestart.restartOutdatedRuns(kind),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,

@@ -1,3 +1,4 @@
+import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { ActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import type { RunningAgents } from "../agent-collaboration/running/running-agents.js";
 import type { AgentRun } from "../agent-execution/domain/agent-run.js";
@@ -30,6 +31,8 @@ export class RuntimeAccountRestart {
     stop: (agentRunId: string) => Promise<boolean>;
     roots: Pick<ActiveCollaborationRootDirectory, "placeOf">;
     running: Pick<RunningAgents, "isOutsideCollaboration">;
+    /** The Org run that holds a unit's root; `null` for a root outside any Org. */
+    orgHolding: (root: RootExecutionIdentity) => Promise<RootExecutionIdentity | null>;
     limitStopped: Pick<LimitStoppedRuns, "find">;
     waker: Pick<RunWaker, "wake">;
     claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
@@ -77,7 +80,7 @@ export class RuntimeAccountRestart {
           console.warn(`Account change of ${kind}: the usage-limit runs could not be found: ${String(error)}`);
           return [] as const;
         });
-      const targets = [...working, ...limited];
+      const targets = await Promise.all([...working, ...limited].map((target) => this.withHistoryRoot(target)));
       if (!targets.length) return;
       const notices = new AccountChangeNotices({ claims: this.dependencies.claims, changedAt });
       const outcomes = await this.dependencies.waker.wake(targets, notices, "Account change");
@@ -85,6 +88,17 @@ export class RuntimeAccountRestart {
       console.info(`Account change of ${kind}: ${count("resumed")} continued, ${count("skipped")} skipped, ${count("failed")} failed`);
     } catch (error) {
       console.warn(`Account change of ${kind}: the stopped runs could not be continued: ${String(error)}`);
+    }
+  }
+
+  /** A unit of an Org has no history row of its own: the Org's says whether it may be started again. */
+  private async withHistoryRoot(target: AccountChangeTarget): Promise<AccountChangeTarget> {
+    try {
+      const org = await this.dependencies.orgHolding(target.root);
+      return org ? Object.freeze({ ...target, historyRoot: org }) : target;
+    } catch (error) {
+      console.warn(`Account change: the Org of ${target.root.rootSubjectKind} '${target.root.rootRunId}' could not be read: ${String(error)}`);
+      return target;
     }
   }
 }

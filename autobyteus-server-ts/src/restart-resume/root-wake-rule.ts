@@ -16,11 +16,11 @@ export class RootWakeRule {
     closedTasks: Pick<ClosedTaskEntryFence, "refusal">;
   }>) {}
 
-  /** `null`: the root's runs may be woken. */
-  async refusal(root: RootExecutionIdentity): Promise<string | null> {
+  /** `null`: the root's runs may be woken. `historyRoot`: whose history answers for the root (a unit of an Org: the Org). */
+  async refusal(root: RootExecutionIdentity, historyRoot: RootExecutionIdentity = root): Promise<string | null> {
     const fenced = await this.dependencies.closedTasks.refusal(root);
     if (fenced) return fenced.code === "TASK_AGENT_RESOURCE_CLOSED" ? "its Task is closed" : "its Task record cannot be read";
-    return this.historyRefusal(root);
+    return this.historyRefusal(historyRoot);
   }
 
   /** The history alone, for the check after a restore: a closed Task refuses the post itself. */

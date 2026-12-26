@@ -1,4 +1,6 @@
 import type { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
+import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
+import { createAgentOrgRootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import type { RunningAgents } from "../agent-collaboration/running/running-agents.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
@@ -22,6 +24,8 @@ export const composeRuntimeAccountRestart = (input: Readonly<{
   stop: (agentRunId: string) => Promise<boolean>;
   running: Pick<RunningAgents, "liveRoots" | "isOutsideCollaboration">;
   delegations: Pick<DelegationIndex, "openLocalRuns">;
+  /** The Org containers: a unit's history is its Org's. */
+  containers: Pick<OrgContainerPort, "containedInOf">;
   waker: Pick<RunWaker, "wake">;
   claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
 }>): RuntimeAccountRestart => {
@@ -36,6 +40,10 @@ export const composeRuntimeAccountRestart = (input: Readonly<{
     stop: input.stop,
     roots: getActiveCollaborationRootDirectory(),
     running: input.running,
+    orgHolding: async (root) => {
+      const containedIn = await input.containers.containedInOf(root);
+      return containedIn ? createAgentOrgRootExecutionIdentity(containedIn.orgRunId) : null;
+    },
     limitStopped: new LimitStoppedRuns({
       running: input.running, delegations: input.delegations, liveRuns,
       agentFoldersOf: (root) => locations.listRootAgentMemoryDirs(root),

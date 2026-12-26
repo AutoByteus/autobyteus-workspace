@@ -144,6 +144,25 @@ describe("RunWaker: restore, check again, post a first-input-only notice", () =>
     expect(console.info).toHaveBeenCalledWith("Wake skipped host run 'deleted' of agent 'deleted': its root is no longer in history");
   });
 
+  it("a unit of an Org is woken by its Org's history, having no row of its own; a stopped Org's unit is not", async () => {
+    const h = harness();
+    for (const unit of ["agent:unit", "agent_team:crew", "agent:of-a-stopped-org"]) h.history.set(unit, "gone");
+    h.history.set("agent_org:stopped-org", "terminated");
+    const org = (rootRunId: string) => ({ historyRoot: { rootSubjectKind: "agent_org" as const, rootRunId } });
+    // The restore of a unit is by its own run; only the history is the Org's.
+    const restore = h.rootResolver.resolveOrRestore.getMockImplementation()!;
+    h.rootResolver.resolveOrRestore.mockImplementation(async (root: RootExecutionIdentity) => {
+      for (const unit of ["agent:unit", "agent_team:crew"]) h.history.delete(unit);
+      return restore(root);
+    });
+
+    await expect(h.count({ ...host("unit"), ...org("org") }, { ...member("crew", "worker"), ...org("org") },
+      { ...host("of-a-stopped-org"), ...org("stopped-org") })).resolves.toEqual({ resumed: 2, skipped: 1, failed: 0 });
+
+    expect(h.posts.map((post) => post.agentRunId).sort()).toEqual(["unit", "worker"]);
+    expect(console.info).toHaveBeenCalledWith("Wake skipped host run 'of-a-stopped-org' of agent 'of-a-stopped-org': its root is terminated");
+  });
+
   it("SR-005: a root stopped or archived while it was being restored gets no notice (the check after the restore)", async () => {
     const h = harness();
     const restore = h.rootResolver.resolveOrRestore.getMockImplementation()!;
