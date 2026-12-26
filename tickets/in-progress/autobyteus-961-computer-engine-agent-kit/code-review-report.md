@@ -200,7 +200,7 @@ Overall: 9.95/10. The pass bar of 9.2 is met in every category. Category 10 was 
 ### CR-001 — Five document lines still show the skill lookups without the run's kind
 
 - Severity and category: `Low`, category 10 (`Cleanup Completeness`). Found after CRR-001, recorded in CRR-002
-- Protects: REQ-005's rule that every skill lookup takes the run's kind (`design-spec.md`); a document in agreement with the code
+- Protects: REQ-004 (what an application's agent gets), through the design's required `run` argument on every lookup (`design-spec.md`); a document in agreement with the code
 - Problem: `autobyteus-server-ts/docs/modules/agent_execution.md:114, 116` and `docs/modules/skills.md:278, 283, 309` write `resolveConfiguredSkillsForAgent(agentDefinition)`, `resolveConfiguredSkillBindingsForAgent(agentDefinition)` and `hasEffectiveSkills(agentDefinition)`. The second argument is required now. `skills.md:293` says so in words. The compiler catches a call written from these lines, so nothing breaks
 - Required action: write `(agentDefinition, run)` in the five places
 - Owner: delivery's documentation sync; no implementation round

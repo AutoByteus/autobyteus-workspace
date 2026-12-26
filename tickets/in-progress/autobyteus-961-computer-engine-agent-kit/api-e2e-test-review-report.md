@@ -45,7 +45,7 @@ None.
 
 ## Notes For Delivery
 
-Trial merge with `git merge-tree`, nothing changed, 2026-12-26 about 19:10. `personal` is at `2a29af3585`. It got autobyteus-965 (tools set on a Team reach every member) after `release-request.md` was written, so that document's list is out of date.
+Trial merge with `git merge-tree`, nothing changed, 2026-12-26. `personal` is at `611f31392b`, 74 commits ahead. It got autobyteus-965 (tools set on a Team reach every member) after `release-request.md` was written, so that document's list is out of date.
 
 | Conflict | What To Keep |
 | --- | --- |
@@ -56,6 +56,7 @@ Trial merge with `git merge-tree`, nothing changed, 2026-12-26 about 19:10. `per
 | `docs/design-cases.md` | Both cases; this ticket's Case 80 takes the next free number |
 
 - **File size:** no split is needed. The limit counts non-empty lines: `build-studio-server.ts` merges to 497 and `process-run-supervisor.ts` to 498. The 502 in `release-request.md` counts empty lines too.
+- **No hidden break found:** in the merged tree every skill and kit lookup outside the conflicts passes the run's kind. The merged source was not compiled.
 - **Contract version 10** is still free on `personal`.
 - **autobyteus-965 and this ticket do not contradict each other:** a Team's list holds tool names, not extensions. A Team that names one of the five computer tools gets nothing from it any more, as an agent's own list (UC-010).
 - **autobyteus-extensions `main`** has Desktop Control 2.0.1; no conflict.

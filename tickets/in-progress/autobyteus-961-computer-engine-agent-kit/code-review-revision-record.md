@@ -59,4 +59,4 @@ None.
 - New or remaining finding IDs: CR-001, `Low`, for delivery's documentation sync
 - Material score or classification changes: overall 10 to 9.95; no classification change
 - Recommended recipient: `/delivery_engineer`
-- Remaining risks or uncertainty: `personal` moved by 73 commits. Six files conflict; the test-review report says what to keep in each. No run has used the merged source yet
+- Remaining risks or uncertainty: `personal` moved by 74 commits. Six files conflict; the test-review report says what to keep in each. No run has used the merged source yet
