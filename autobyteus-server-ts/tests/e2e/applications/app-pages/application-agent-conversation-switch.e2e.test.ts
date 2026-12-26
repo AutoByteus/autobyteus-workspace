@@ -463,8 +463,6 @@ describeIf("An app chat switches runtime and model and continues its failed turn
         return model.requests.slice(requests).map((request) => request.lastUser);
       };
       const rows = async () => kinds((await read(bindingId, 2, MEMBER)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length;
-      // A message of the person's own: until one follows a switch, a restarted agent is handed the work over again.
-      await say("MEMBER before the picks");
       const before = await rows();
       await expect(page(bindingId, "/model", MEMBER, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
