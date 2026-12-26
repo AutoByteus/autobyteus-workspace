@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / `Architecture Design Complete` | SR-001, SR-002 | N/A | Fail (`Design Impact`) | 9.7; Design Walk 7 | AR-001, AR-002 |
 | ARCH-REV-002 | 2 / `SR-003` | SR-003 | Fail | Pass | 10; none below 10 | AR-001, AR-002 (resolved) |
+| ARCH-REV-003 | 3 / `SR-004` (after CRR-001) | SR-004 | Pass | Fail (`Design Impact`) | 9.7; Use Cases 7 | AR-003, AR-004 |
 
 ## Revision Entries
 
@@ -51,3 +52,23 @@ None
 - Score change: Design Walk 7 to 10 (both findings resolved)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: no real node run yet; the timing in MP-002 was not measured
+
+### ARCH-REV-003 — a turn stopped by an internal error is told no more
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3, `SR-004` at `f3ffb13ef5`, after the code review's `CRR-001`
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; CR-001 (`code-review-report.md`)
+- Relevant solution revision IDs: `SR-004`
+- Prior authoritative decision: `Pass` (ARCH-REV-002). It was wrong on one row: the table took an error that names no effect for a mended one (CR-001), and this review had not listed the senders.
+- Current authoritative decision: `Fail`
+- Review delta: the three rows of SR-004, REQ-002, REQ-004, UC-009, DEC-005 and DEC-006. The rules were run behind the real native agent (`evidence/architecture-review/review-r3-results.txt`).
+
+#### Prior Finding Resolution
+
+AR-001 and AR-002 stay resolved. CR-001 is corrected in the design.
+
+- New or remaining finding IDs: AR-003 (High), AR-004 (Low)
+- Material classification changes: none
+- Score change: Use Cases 10 to 7 (AR-003); Design Walk 10 to 9.5 (AR-004)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no real node run by this review; the correction at the source was tried by changing the value in the probe, without the runtime's own tests
