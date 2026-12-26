@@ -56,6 +56,7 @@ describe("ExtensionAgentKits", () => {
   const newManager = () => composeExtensions({
     dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true, runsInContainer: false,
     catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+    readUserDesktop: async () => null,
   });
   const stateOf = async (id: string) => (await manager.list({ refreshCatalog: false })).extensions.find((item) => item.id === id);
   const install = async (id: string) => {

@@ -1,0 +1,23 @@
+files 2526 2528 edges 10733 10740
++ compositions/extensions-composition.ts -> extensions/domain/extension-requirements.ts (type)
++ compositions/extensions-composition.ts -> extensions/services/user-desktop.ts (value)
++ extensions/domain/extension-availability.ts -> extensions/domain/extension-requirements.ts (value)
++ extensions/domain/extension-description.ts -> extensions/domain/extension-requirements.ts (value)
++ extensions/domain/extension-item.ts -> extensions/domain/extension-requirements.ts (type)
++ extensions/services/extension-manager.ts -> extensions/domain/extension-requirements.ts (type)
++ extensions/services/user-desktop.ts -> extensions/domain/extension-requirements.ts (type)
+new module pairs: none
+two-way pairs base/head: 62/62
+largest cyclic group base/head: 79,2 / 79,2
+desktop-control in a cycle: false
+mod cyclic 79,2 -> 79,2
+mod two-way 62 -> 62 new: none
+mod joined cycles: none | left: none
+file cyclic 6,2,3,2,3,10,4,3,3,3,2,437,2,2,2,2,2,3,5,3,3,2 -> 6,2,3,2,3,10,4,3,3,3,2,437,2,2,2,2,2,3,5,3,3,2
+file two-way 53 -> 53 new: none
+file joined cycles: none | left: none
+new module edges:
+ 
+gone module edges:
+ 
+extensions imports declared-agent-tools, distribution | declared-agent-tools imports no module

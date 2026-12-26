@@ -1,0 +1,30 @@
+export type DesktopSession = "wayland" | "x11";
+export type DesktopRequirement = Readonly<{ name: string; session: DesktopSession | null; minVersion: string | null }>;
+export type NodeDesktop = Readonly<{ name: string; version: string | null; session: string | null }>;
+export type ExtensionRequirements = Readonly<{ desktops: readonly DesktopRequirement[]; unknownDesktop: boolean; unknown: boolean }>;
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const VERSION = /^\d+(?:\.\d+)*$/;
+const readDesktop = (v: unknown): DesktopRequirement | null => {
+  if (!isRecord(v) || Object.keys(v).some((k) => !["name", "session", "minVersion"].includes(k))) return null;
+  if (typeof v.name !== "string" || !v.name.trim()) return null;
+  if (v.session !== undefined && v.session !== "wayland" && v.session !== "x11") return null;
+  if (v.minVersion !== undefined && (typeof v.minVersion !== "string" || !VERSION.test(v.minVersion))) return null;
+  return { name: v.name, session: (v.session as DesktopSession) ?? null, minVersion: (v.minVersion as string) ?? null };
+};
+export const readRequirements = (v: unknown): ExtensionRequirements | null => {
+  if (v === undefined) return null;
+  if (!isRecord(v)) return { desktops: [], unknownDesktop: false, unknown: true };
+  const list = v.desktop === undefined ? [] : Array.isArray(v.desktop) && v.desktop.length ? v.desktop.map(readDesktop) : [null];
+  return { desktops: list.filter((d): d is DesktopRequirement => d !== null), unknownDesktop: list.includes(null), unknown: Object.keys(v).some((k) => k !== "desktop") };
+};
+const atLeast = (has: string, min: string) => {
+  const a = has.split(".").map(Number), b = min.split(".").map(Number);
+  for (let i = 0; i < b.length; i++) if ((a[i] ?? 0) !== b[i]) return (a[i] ?? 0) > b[i];
+  return true;
+};
+export const desktopFits = (r: DesktopRequirement, d: NodeDesktop) =>
+  r.name === d.name && (r.session === null || r.session === d.session) && (r.minVersion === null || (d.version !== null && atLeast(d.version, r.minVersion)));
+const S: Record<string, string> = { wayland: "Wayland", x11: "X11" };
+const withSession = (d: string, s: string | null) => s && S[s] ? `${d} with ${S[s]}` : d;
+export const requirementText = (r: ExtensionRequirements, d: NodeDesktop | null) =>
+  `works on ${r.desktops.map((x) => withSession(x.minVersion ? `${x.name} ${x.minVersion} or newer` : x.name, x.session)).join(" or ")}. ${d ? `This computer runs ${withSession(d.version ? `${d.name} ${d.version}` : d.name, d.session)}.` : "AutoByteus runs here without a desktop."}`;

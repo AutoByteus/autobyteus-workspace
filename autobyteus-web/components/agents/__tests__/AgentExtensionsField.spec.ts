@@ -8,7 +8,7 @@ import type { ExtensionItem } from '~/types/extensions'
 /** The agent editor's "Extensions": what can be ticked, what a ticked one gives, and what stays when one is gone. */
 const item = (id: string, overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id, name: id === 'desktop-control' ? 'Desktop Control' : id, description: `About ${id}.`, translations: null,
-  platforms: ['linux-x64'], agentTools: ['desktop_see', 'desktop_click'], agentSkills: ['desktop-control'], provides: null,
+  platforms: ['linux-x64'], agentTools: ['desktop_see', 'desktop_click'], agentSkills: ['desktop-control'], requiredDesktops: [], provides: null,
   networkKind: null, state: 'installed', catalogVersion: '2.0.0', notAvailableReason: null, progress: null,
   installedVersion: '2.0.0', enabled: true, ready: true, message: 'Ready.', messageTranslations: null, turnOffWarning: null,
   ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: 'none', failureMessage: null,
@@ -24,7 +24,7 @@ const ITEMS = [
 const render = (modelValue: string[] = [], items: ExtensionItem[] = ITEMS, props: Record<string, unknown> = {}) => {
   const store = useExtensionsStore()
   vi.spyOn(store, 'readList').mockResolvedValue()
-  store.list = { catalog: 'verified', platform: 'linux-x64', extensions: items }
+  store.list = { catalog: 'verified', platform: 'linux-x64', userDesktop: null, extensions: items }
   return mount(AgentExtensionsField, { props: { modelValue, ...props } })
 }
 type Wrapper = ReturnType<typeof render>
@@ -106,7 +106,7 @@ describe('AgentExtensionsField', () => {
     expect([text(wrapper, 'desktop-control'), text(wrapper, 'gone')]).toEqual(['', ''])
     expect(check(wrapper, 'desktop-control').attributes('disabled')).toBeUndefined()
 
-    store.list = { catalog: 'verified', platform: 'linux-x64', extensions: ITEMS }
+    store.list = { catalog: 'verified', platform: 'linux-x64', userDesktop: null, extensions: ITEMS }
     await wrapper.vm.$nextTick()
     expect(text(wrapper, 'desktop-control')).toBe('About desktop-control.')
     expect(text(wrapper, 'gone')).toContain('Not installed')

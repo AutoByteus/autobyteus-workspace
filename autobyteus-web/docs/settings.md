@@ -575,7 +575,10 @@ rows, texts and widths are those of the design repository's
   "Remember This Selection"; anything left off is named on the card. While an agent uses the screen the card names it
   and offers **Stop**, as the desktop's own sign in the top bar does; after a stop no agent reconnects until **Resume**.
   Control also ends after 2 minutes without use and when the screen locks. **Forget permission** and **Remove** revoke
-  the permission. A missing system package is named with its install command and **Check again**; another or too old
+  the permission. Where the user's desktop is not one the extension declares (from 2.0.1 GNOME 48 or newer with
+  Wayland), the card has no Install and says what it works on and what this computer runs, or that AutoByteus sees no
+  desktop here (in the Windows app's own window: that it runs Windows). A missing system package is named with its
+  install command and **Check again**; in an installed one another or too old
   desktop reads "Not available on this desktop", and a node in a container "Not available on this node". Only agents
   with Desktop Control ticked under Extensions can use it (the Computer Use Operator has it), never an application's
   agents. The desktop tools and their skill are the extension's own
