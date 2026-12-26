@@ -30,6 +30,11 @@ Steps and results (all passed)
 11. Tunnel off, some minutes later Phone Setup: "... is not on your VPN now. Turn on the switch in
     WireGuard on it."
 12. 390 px wide, English and Chinese: no sideways scrolling; the Phone Access switch lines up with the card.
+13. VPN turned off: Phone Setup does not offer the AutoByteus VPN tab (one private network per node), as before.
+14. Another program holding UDP 52982, VPN turned on: the tab says "The VPN is not running." + Open AutoByteus
+    VPN. The program keeps that state after the port is free, as 0.1.0 did; turned off and on again, the tab
+    (reloaded) shows the phone again. A tab left open while another window did the off and on kept the list of
+    ways it had and did not move back to the VPN by itself within 90 s; that list is built as before this change.
 Keys: node console, server.log, extension.log, web log and logcat hold no line with a configuration or a key
 name. No script error on the pages.
 
