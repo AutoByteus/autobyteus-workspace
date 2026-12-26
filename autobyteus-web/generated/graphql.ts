@@ -519,7 +519,6 @@ export type AgentRuntimeAccountResult = {
   accountId?: Maybe<Scalars['String']['output']>;
   agentsNotStopped?: Maybe<Scalars['Int']['output']>;
   code?: Maybe<Scalars['String']['output']>;
-  workingAgentsStopped?: Maybe<Scalars['Int']['output']>;
 };
 
 export enum AgentRuntimeAccountState {
@@ -1338,6 +1337,13 @@ export enum EmbeddingPreparingPhase {
   Loading = 'LOADING'
 }
 
+export type ExtensionDesktopGql = {
+  __typename?: 'ExtensionDesktopGql';
+  minVersion?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  session?: Maybe<Scalars['String']['output']>;
+};
+
 export type ExtensionItemGql = {
   __typename?: 'ExtensionItemGql';
   agentSkills: Array<Scalars['String']['output']>;
@@ -1360,6 +1366,7 @@ export type ExtensionItemGql = {
   provides?: Maybe<Scalars['String']['output']>;
   ready?: Maybe<Scalars['Boolean']['output']>;
   removeWarning?: Maybe<Scalars['JSON']['output']>;
+  requiredDesktops: Array<ExtensionDesktopGql>;
   starting: Scalars['Boolean']['output'];
   state: Scalars['String']['output'];
   translations?: Maybe<Scalars['JSON']['output']>;
@@ -1373,6 +1380,7 @@ export type ExtensionListGql = {
   catalog: Scalars['String']['output'];
   extensions: Array<ExtensionItemGql>;
   platform: Scalars['String']['output'];
+  userDesktop?: Maybe<UserDesktopGql>;
 };
 
 export type ExtensionProgressGql = {
@@ -4865,6 +4873,13 @@ export type UsageUnitPricesGraphql = {
   standardInput: UsageUnitPriceGraphql;
 };
 
+export type UserDesktopGql = {
+  __typename?: 'UserDesktopGql';
+  name: Scalars['String']['output'];
+  session?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['String']['output']>;
+};
+
 export type VpnChoiceGql = {
   __typename?: 'VpnChoiceGql';
   address?: Maybe<Scalars['String']['output']>;
@@ -5238,7 +5253,7 @@ export type UseAgentRuntimeAccountMutationVariables = Exact<{
 }>;
 
 
-export type UseAgentRuntimeAccountMutation = { __typename?: 'Mutation', useAgentRuntimeAccount: { __typename?: 'AgentRuntimeAccountResult', code?: string | null, workingAgentsStopped?: number | null, agentsNotStopped?: number | null } };
+export type UseAgentRuntimeAccountMutation = { __typename?: 'Mutation', useAgentRuntimeAccount: { __typename?: 'AgentRuntimeAccountResult', code?: string | null, agentsNotStopped?: number | null } };
 
 export type RemoveAgentRuntimeAccountMutationVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
@@ -5387,21 +5402,21 @@ export type InstallExtensionMutationVariables = Exact<{
 }>;
 
 
-export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type UpdateExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type RemoveExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type SetExtensionEnabledMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5409,7 +5424,7 @@ export type SetExtensionEnabledMutationVariables = Exact<{
 }>;
 
 
-export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type WriteFileContentMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6106,14 +6121,14 @@ export type EmbeddingSettingsStatusQueryVariables = Exact<{ [key: string]: never
 
 export type EmbeddingSettingsStatusQuery = { __typename?: 'Query', embeddingModelsStatus: { __typename?: 'EmbeddingModelsStatus', activeModelId: string, defaultModelId: string, onDiskBytes: number, models: Array<{ __typename?: 'EmbeddingModelInfo', id: string, displayName: string, languages: Array<string>, downloadBytes: number, file: { __typename?: 'EmbeddingModelFile', state: EmbeddingModelFileStateKind, done?: number | null, total?: number | null, reason?: string | null }, activeDisplay?: { __typename?: 'EmbeddingActiveModelDisplay', state: EmbeddingActiveDisplayState, phase?: EmbeddingPreparingPhase | null, done?: number | null, total?: number | null, reason?: string | null } | null }> }, projectTaskIndexes: Array<{ __typename?: 'ProjectTaskIndex', projectId: string, name: string, state: ProjectTaskIndexState, done?: number | null, total?: number | null, changed?: number | null }> };
 
-export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
+export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
 
 export type GetExtensionsQueryVariables = Exact<{
   refreshCatalog?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 
-export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
+export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, userDesktop?: { __typename?: 'UserDesktopGql', name: string, version?: string | null, session?: string | null } | null, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, requiredDesktops: Array<{ __typename?: 'ExtensionDesktopGql', name: string, session?: string | null, minVersion?: string | null }>, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
 
 export type GetExtensionLogQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -7276,6 +7291,11 @@ export const ExtensionItemFieldsFragmentDoc = gql`
   platforms
   agentTools
   agentSkills
+  requiredDesktops {
+    name
+    session
+    minVersion
+  }
   provides
   networkKind
   state
@@ -8905,7 +8925,6 @@ export const UseAgentRuntimeAccountDocument = gql`
     mutation UseAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
   useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) {
     code
-    workingAgentsStopped
     agentsNotStopped
   }
 }
@@ -13054,6 +13073,11 @@ export const GetExtensionsDocument = gql`
   extensions(refreshCatalog: $refreshCatalog) {
     catalog
     platform
+    userDesktop {
+      name
+      version
+      session
+    }
     extensions {
       ...ExtensionItemFields
     }

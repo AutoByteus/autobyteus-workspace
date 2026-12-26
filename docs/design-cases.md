@@ -983,7 +983,18 @@ Principle 3 (data contract first); `DESIGN.md` rule 9.
 - **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
 - **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
 
-### Case 80: "Told Once" Checked With One Event Per Failure (autobyteus-97, AR-001)
+### Case 80: Not Loaded Read As Stopped By The User (autobyteus-959, CRR-002 CR-002)
+
+Principle 19 (walk the use cases, also in other states); see also Case 70.
+
+- **The design said:** after an account switch, agents that had stopped at the usage limit continue. They are looked for in every loaded run and every open delegated run; "a run the user stopped or archived is not loaded".
+- **What it missed:** the sentence was read backwards. After a restart most runs are not loaded, though nobody stopped them, and an Org's agents never are. They were skipped without a word in the log. The design even claimed "also after a restart", but had checked only that a failure is continued once, not that it is found.
+- **How it was found:** the API/E2E stage restarted the built server between the limit and the switch.
+- **The fix adopted:** the runs come from the history lists, by the same rule that decides whether a run may be started. The prototype then showed a second gap: an Org's agent, started alone, worked while its Org's page said "stopped", so the Org is opened first.
+- **How to notice it:** when a design looks for something among what is loaded or running, walk it once right after a restart, for each kind of run. Ask which record says the thing exists, and use that one.
+- **Again in the same ticket (ARCH-REV-003 AR-005):** "stopped by the user" was then read from the run's history row. A Stop of one Team member is not in it, and a Stop of a whole Team or Org is wiped by the next message to any of its agents, so the switch started agents he had stopped. A Stop is now kept with the failed turn it ended. Before using a stored fact, ask who clears it and whether every way to do the thing writes it.
+
+### Case 81: "Told Once" Checked With One Event Per Failure (autobyteus-97, AR-001)
 
 Principle 19 (walk every use case); Principle 8 (no rule by assumption).
 
@@ -993,7 +1004,7 @@ Principle 19 (walk every use case); Principle 8 (no rule by assumption).
 - **The fix adopted:** the reporter remembers every told turn, as many as the source of the event can repeat.
 - **How to notice it:** for a rule that says "once", list everything that can repeat the event and in which order, and test it with events made by the real source, not by hand. "The last one" as memory is enough only when nothing can come late.
 
-### Case 81: A Field With Three Values Read As Two (autobyteus-97, CR-001)
+### Case 82: A Field With Three Values Read As Two (autobyteus-97, CR-001)
 
 Principle 8 (no required behavior by absence); Principle 14 (list who writes a field before giving it a new reader).
 
@@ -1003,7 +1014,7 @@ Principle 8 (no required behavior by absence); Principle 14 (list who writes a f
 - **The fix adopted:** only the value that says "the turn goes on" means mended. No value counts as a failure, so a sender that forgets it is told, not lost.
 - **How to notice it:** a rule that ends in "any other". List the field's values, "none" included, and for each its senders and what happens after it. When something was reported for every case before, list the cases that will no longer be reported, and decide each.
 
-### Case 82: A Known Failure Left Out On A Path That Was Only Read (autobyteus-97, AR-003)
+### Case 83: A Known Failure Left Out On A Path That Was Only Read (autobyteus-97, AR-003)
 
 Principle 19 (walk every use case); Principle 8 (no rule by assumption).
 

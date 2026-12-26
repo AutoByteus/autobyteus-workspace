@@ -1,10 +1,8 @@
 /**
  * autobyteus-448 DS-002/DS-003 (REQ-002 to REQ-005, AC-004) on autobyteus-285 D3: at start the previous session's
- * entries become pending restart reminders (persisted before the record is removed); update entries are woken through
- * their roots, at most 3 posts at a time, each delivering its claimed reminder exactly once. Every run is its own root (autobyteus-461 DS-9): roots
- * are resumed bottom-up along `delegatedFrom` (from the Task entries), and a run's notice lists the resumed runs it
- * delegated to, one hop. Each run is restored without posting, re-checked, then sent a notice it admits only as its first input.
- * Temporary data root; roots and runs are doubles.
+ * entries become pending restart reminders (persisted before the record is removed); update entries are woken (by the
+ * real `RunWaker`), each delivering its claimed reminder exactly once, and a run's notice lists the resumed runs it
+ * delegated to. Temporary data root; roots and runs are doubles.
  */
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import fs from "node:fs/promises";
@@ -13,7 +11,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { RestartResumer, type RootHistoryState } from "../../../src/restart-resume/restart-resumer.js";
+import { RestartResumer } from "../../../src/restart-resume/restart-resumer.js";
+import type { RootHistoryState } from "../../../src/restart-resume/root-history.js";
+import { RootWakeRule } from "../../../src/restart-resume/root-wake-rule.js";
+import { RunWaker } from "../../../src/restart-resume/run-waker.js";
 import { busyRunRecordPath, writeBusyRunRecord, type BusyRunEntry } from "../../../src/restart-resume/busy-run-record.js";
 import { RestartReminderService } from "../../../src/restart-resume/restart-reminder-service.js";
 import { readRestartReminderRecord, restartReminderRecordPath } from "../../../src/restart-resume/restart-reminder-record.js";
@@ -35,34 +36,28 @@ const writeRecord = (record: { entries: BusyRunEntry[]; shutdownAt?: string | nu
   writeBusyRunRecord(recordPath, { shutdownAt: SHUTDOWN, ...record });
 const exists = (target: string) => fs.access(target).then(() => true, () => false);
 
-type Post = { agentRunId: string; via: "host" | "root"; message: AgentInputUserMessage; options: AgentRunInputOptions; inFlight: number };
+type Post = { agentRunId: string; via: "host" | "root"; message: AgentInputUserMessage; options: AgentRunInputOptions };
 
-/** Roots and runs as doubles: every post is recorded with its options and the in-flight count when it started. */
+/** Roots and runs as doubles: every post is recorded with its options. */
 /** `parents`: child root key → the run that delegated to it (its Task entry's `delegatedFrom.delegatingRun`). */
-const harness = (options: { current?: string | null; concurrency?: number; postDelayMs?: number; parents?: Record<string, RootExecutionIdentity>; closed?: readonly string[] } = {}) => {
+const harness = (options: { current?: string | null; postDelayMs?: number; parents?: Record<string, RootExecutionIdentity>; closed?: readonly string[] } = {}) => {
   const live = new Set<string>();
   const history = new Map<string, RootHistoryState>();
   const posts: Post[] = [];
   const refuse = new Map<string, { code: string; message: string }>();
   const published: unknown[] = [];
   const order: string[] = [];
-  let inFlight = 0;
-  let maxInFlight = 0;
   /** A run instance as AgentRun.publishEvent sees it. */
   const runOf = (runId: string) => ({ runId, publishEvent: vi.fn(async (event: unknown) => { published.push(event); }) });
   const post = async (agentRunId: string, via: Post["via"], message: AgentInputUserMessage, postOptions: AgentRunInputOptions = {}) => {
-    inFlight += 1;
-    maxInFlight = Math.max(maxInFlight, inFlight);
-    posts.push({ agentRunId, via, message, options: postOptions, inFlight });
+    posts.push({ agentRunId, via, message, options: postOptions });
     order.push(`post:${agentRunId}`);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, options.postDelayMs ?? 1));
-      const refusal = refuse.get(agentRunId);
-      if (refusal) return { accepted: false, ...refusal };
-      live.add(agentRunId);
-      postOptions.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: `turn-${agentRunId}` });
-      return { accepted: true, displayName: `Name ${agentRunId}` };
-    } finally { inFlight -= 1; }
+    await new Promise((resolve) => setTimeout(resolve, options.postDelayMs ?? 1));
+    const refusal = refuse.get(agentRunId);
+    if (refusal) return { accepted: false, ...refusal };
+    live.add(agentRunId);
+    postOptions.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: `turn-${agentRunId}` });
+    return { accepted: true, displayName: `Name ${agentRunId}` };
   };
   const roots = new Map<string, Record<string, ReturnType<typeof vi.fn>>>();
   const rootResolver = {
@@ -84,24 +79,30 @@ const harness = (options: { current?: string | null; concurrency?: number; postD
     }),
   };
   const reminders = new RestartReminderService({ recordPath: restartReminderRecordPath(appDataDir) });
-  const resumer = new RestartResumer({
-    reminders,
-    recordPath,
-    version: () => (options.current === undefined ? "1.1.0" : options.current),
-    liveRuns: { getActiveRun: (id: string) => (live.has(id) ? runOf(id) : null) as never },
+  const rootRule = new RootWakeRule({
     rootHistory: async (root) => history.get(keyOf(root)) ?? "present",
+    closedTasks: { refusal: async (root: RootExecutionIdentity) => options.closed?.includes(root.rootRunId) ? { accepted: false as const, code: "TASK_AGENT_RESOURCE_CLOSED" as const, message: "closed" } : null },
+  });
+  const waker = new RunWaker({
+    rootRule,
+    liveRuns: { getActiveRun: (id: string) => (live.has(id) ? runOf(id) : null) as never },
     rootResolver,
     tree: { parentOf: (run: { agentRunId?: string; teamRunId?: string }) => {
       const parent = options.parents?.["agentRunId" in run ? `agent:${run.agentRunId}` : `agent_team:${run.teamRunId}`];
       return parent ? { delegatingRun: parent, delegatorAgentRunId: parent.rootRunId } : null;
     } } as never,
+  });
+  const resumer = new RestartResumer({
+    reminders,
+    recordPath,
+    version: () => (options.current === undefined ? "1.1.0" : options.current),
+    rootRule,
+    waker,
     now: () => new Date("2026-11-01T10:00:30.000Z"),
-    concurrency: options.concurrency,
-    closedTasks: { refusal: async (root: RootExecutionIdentity) => options.closed?.includes(root.rootRunId) ? { accepted: false as const, code: "TASK_AGENT_RESOURCE_CLOSED" as const, message: "closed" } : null },
   });
   /** The startup: take the previous session, then (after listening) wake its update entries. */
   const run = async () => resumer.resumeAfterRestart(await resumer.takePreviousSession());
-  return { resumer, reminders, run, live, history, posts, refuse, published, order, rootResolver, roots, maxInFlight: () => maxInFlight };
+  return { resumer, reminders, run, live, history, posts, refuse, published, order, rootResolver, roots };
 };
 
 beforeEach(async () => {
@@ -241,18 +242,8 @@ describe("RestartResumer: each reminder delivered exactly once (REQ-005, DS-003/
   });
 });
 
-describe("RestartResumer: restore, re-check, post a first-input-only notice", () => {
-  it("DS-15: a run whose Task is closed is not restored and gets no notice; the others are resumed", async () => {
-    await writeRecord({ entries: [entry(agentRoot("host-1"), "host-1", "host"), entry(agentRoot("copy-1"), "copy-1", "host"),
-      entry(teamRoot("team-1"), "worker-1", "member")] });
-    const h = harness({ closed: ["copy-1", "team-1"] });
-
-    await expect(h.run()).resolves.toEqual({ recorded: 3, reminded: 0, skipped: 2, resumed: 1, failed: 0 });
-    expect(h.posts.map((post) => post.agentRunId)).toEqual(["host-1"]);
-    expect(h.rootResolver.resolveOrRestore.mock.calls.map(([root]) => (root as RootExecutionIdentity).rootRunId)).toEqual(["host-1"]);
-    expect(h.order.filter((step) => step.includes("copy-1") || step.includes("team-1") || step.includes("worker-1"))).toEqual([]);
-  });
-
+/** How the runs are restored, ordered and checked is `RunWaker`'s (run-waker.test.ts). */
+describe("RestartResumer: the wake's notice is the claimed reminder", () => {
   it("AC-002: restores each run through its root, then posts one notice that only its first input may be", async () => {
     await writeRecord({ entries: [
       entry(agentRoot("host-1"), "host-1", "host"),
@@ -292,39 +283,6 @@ describe("RestartResumer: restore, re-check, post a first-input-only notice", ()
     expect(h.published).toEqual([]);
   });
 
-  it("AC-003: the pre-filter skips live runs and runs whose root was stopped on purpose, archived or deleted, restoring nothing", async () => {
-    await writeRecord({ entries: [
-      entry(agentRoot("live"), "live", "host"),
-      entry(agentRoot("stopped"), "stopped", "host"),
-      entry(teamRoot("archived"), "member", "member"),
-      entry(agentRoot("deleted"), "deleted", "host"),
-      entry(agentRoot("ok"), "ok", "host"),
-    ] });
-    const h = harness();
-    h.live.add("live");
-    h.history.set("agent:stopped", "terminated");
-    h.history.set("agent_team:archived", "archived");
-    h.history.set("agent:deleted", "gone");
-
-    await expect(h.run()).resolves.toMatchObject({ resumed: 1, skipped: 4, failed: 0 });
-    expect(h.posts.map((post) => post.agentRunId)).toEqual(["ok"]);
-    expect(h.rootResolver.resolveOrRestore).toHaveBeenCalledTimes(1);
-  });
-
-  it("SR-005: a root stopped or archived while it was being restored gets no notice (the re-check after the restore)", async () => {
-    await writeRecord({ entries: [entry(agentRoot("host-1"), "host-1", "host"), entry(teamRoot("team-1"), "worker", "member")] });
-    const h = harness();
-    const restore = h.rootResolver.resolveOrRestore.getMockImplementation()!;
-    h.rootResolver.resolveOrRestore.mockImplementation(async (root: RootExecutionIdentity) => {
-      const resolved = await restore(root);
-      h.history.set(keyOf(root), root.rootSubjectKind === "agent" ? "archived" : "terminated");
-      return resolved;
-    });
-    await expect(h.run()).resolves.toMatchObject({ resumed: 0, skipped: 2 });
-    expect(h.posts).toEqual([]);
-    expect(console.info).toHaveBeenCalledWith(expect.stringContaining("archived (after the restore)"));
-  });
-
   it("SR-005 / F-API-001: input that reached the run first wins; the wake is refused, not counted as resumed, and the reminder waits for the next input", async () => {
     await writeRecord({ entries: [entry(agentRoot("host-1"), "host-1", "host"), entry(teamRoot("team-1"), "worker", "member")] });
     const h = harness();
@@ -351,68 +309,5 @@ describe("RestartResumer: restore, re-check, post a first-input-only notice", ()
     expect(hostNotice).toContain("These runs you delegated were resumed too and are working: Name copy-ok (copy-ok).");
     expect(hostNotice).not.toContain("copy-closed");
     expect(h.posts.find((post) => post.agentRunId === "copy-ok")!.message.content).not.toContain("you delegated");
-  });
-
-  it("DS-9: every resumed member of a Team is told the runs its team run delegated to; a chain resumes deepest first", async () => {
-    await writeRecord({ entries: [
-      entry(teamRoot("team-1"), "coordinator", "member"),
-      entry(teamRoot("team-1"), "worker", "member"),
-      entry(teamRoot("team-copy"), "team-copy-lead", "member"),
-      entry(agentRoot("grandchild"), "grandchild", "host"),
-    ] });
-    const h = harness({ parents: { "agent_team:team-copy": teamRoot("team-1"), "agent:grandchild": teamRoot("team-copy") } });
-    await h.run();
-    for (const member of ["coordinator", "worker"]) {
-      expect(h.posts.find((post) => post.agentRunId === member)!.message.content).toContain("Name team-copy-lead (team-copy-lead)");
-    }
-    // One hop only: the team run's members are not told of the grandchild; the delegated team is.
-    expect(h.posts.find((post) => post.agentRunId === "coordinator")!.message.content).not.toContain("grandchild");
-    expect(h.posts.find((post) => post.agentRunId === "team-copy-lead")!.message.content).toContain("Name grandchild (grandchild)");
-    const order = h.posts.map((post) => post.agentRunId);
-    expect(order.indexOf("grandchild")).toBeLessThan(order.indexOf("team-copy-lead"));
-    expect(order.indexOf("team-copy-lead")).toBeLessThan(order.indexOf("coordinator"));
-  });
-
-  it("DEC-002: runs at most 3 posts at a time", async () => {
-    await writeRecord({ entries: Array.from({ length: 8 }, (_, i) => entry(agentRoot(`r${i}`), `r${i}`, "host")) });
-    const h = harness({ postDelayMs: 10 });
-    await expect(h.run()).resolves.toMatchObject({ resumed: 8 });
-    expect(h.maxInFlight()).toBe(3);
-  });
-
-  it("N-7: three runs with delegated runs under the cap of 3 never deadlock (a waiting delegator holds no slot)", async () => {
-    await writeRecord({ entries: ["h1", "h2", "h3"].flatMap((host) => [
-      entry(agentRoot(host), host, "host"),
-      entry(agentRoot(`${host}-copy-a`), `${host}-copy-a`, "host"),
-      entry(agentRoot(`${host}-copy-b`), `${host}-copy-b`, "host"),
-    ]) });
-    const parents = Object.fromEntries(["h1", "h2", "h3"].flatMap((host) => [[`agent:${host}-copy-a`, agentRoot(host)], [`agent:${host}-copy-b`, agentRoot(host)]]));
-    const h = harness({ postDelayMs: 10, parents });
-    const outcome = await Promise.race([
-      h.run(),
-      new Promise((resolve) => setTimeout(() => resolve("deadlocked"), 3_000)),
-    ]);
-    expect(outcome).toMatchObject({ resumed: 9 });
-    expect(h.maxInFlight()).toBeLessThanOrEqual(3);
-    for (const host of ["h1", "h2", "h3"]) {
-      const order = h.posts.map((post) => post.agentRunId);
-      expect(order.indexOf(host)).toBeGreaterThan(order.indexOf(`${host}-copy-a`));
-      expect(order.indexOf(host)).toBeGreaterThan(order.indexOf(`${host}-copy-b`));
-    }
-  });
-
-  it("REQ-006: a failed restore, a root not on this node or a refused post is logged and left stopped; the others continue", async () => {
-    await writeRecord({ entries: [
-      entry(teamRoot("broken"), "member", "member"),
-      entry(agentRoot("not-eligible"), "not-eligible", "host"),
-      entry(agentRoot("ok"), "ok", "host"),
-    ] });
-    const h = harness();
-    h.rootResolver.resolveOrRestore.mockImplementationOnce(async () => { throw new Error("TEAM_RUN_STATE_PACKAGE_INVALID: damaged"); });
-    h.rootResolver.resolveOrRestore.mockImplementationOnce(async () => null);
-
-    await expect(h.run()).resolves.toMatchObject({ resumed: 1, failed: 2 });
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("damaged"));
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("could not resume host run 'not-eligible'"));
   });
 });

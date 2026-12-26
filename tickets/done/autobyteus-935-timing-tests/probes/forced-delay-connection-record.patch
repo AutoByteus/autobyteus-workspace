@@ -1,0 +1,29 @@
+diff --git a/tests/shared-file-system.test.mjs b/tests/shared-file-system.test.mjs
+index 554c02e..22ae5bf 100644
+--- a/tests/shared-file-system.test.mjs
++++ b/tests/shared-file-system.test.mjs
+@@ -287,6 +287,12 @@ async function sharing(options = {}) {
+ async function connected(options) {
+   const made = await sharing(options)
+   await rowState(made.laptop, made.office, 'available')
++  const { rename } = fs
++  let held = false
++  fs.rename = async (from, to) => {
++    if (!held && to === path.join(made.laptop.ctx.dir, 'connections.json')) { held = true; fs.rename = rename; await delay(300) }
++    return rename(from, to)
++  }
+   await made.laptop.act('connect', { nodeId: made.office.nodeId, name: 'projects' })
+   await rowState(made.laptop, made.office, 'connected')
+   return made
+@@ -648,7 +654,10 @@ async function refusedByMacos() {
+   } }
+   await laptop.control('denied', true)
+   await laptop.restart()
+-  await rowState(laptop, office, 'notAllowedHere')
++  await rowState(laptop, office, 'notAllowedHere').catch(async (error) => {
++    console.log('DIAG row', JSON.stringify(await laptop.row(office)), 'file', JSON.stringify(await laptop.json('connections.json').catch(String)), 'logs', JSON.stringify(laptop.logs))
++    throw error
++  })
+   return { ...made, ends }
+ }
+ const disconnect = (laptop, office) => laptop.act('disconnect', { nodeId: office.nodeId, name: 'projects' })

@@ -1,0 +1,36 @@
+# case: E2E-07 whole file
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts; pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts --reporter=verbose)
+# commit: 423eda03e4
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 17:17:11 CET, load 32.50 37.94 46.92
+# excerpt: every test result line, each FAIL block and the summary; the other 2525 lines of server output are left out
+
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > stops an idle and a working agent; the working one continues by itself, from the work journal, and the chat stays whole 4395ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team stays live while its members stop; the working member continues by itself, the idle one at its next message 2927ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > Claude: a working agent continues by itself, told of the work journal once 1327ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > an agent and a Team member that stopped at the usage limit of the account that was left continue; one the person stopped does not 2803ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team member the person stopped, alone or with a Team he used again, is not continued; his message and his Continue still start it 5255ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a stopped member sent on with Continue, into the limit again, is continued by the next Switch: the Stop held one turn 2915ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > the account switched to is at its limit too: no second try; the next Switch continues the agent once more 4574ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a continued agent whose program cannot start stays stopped, is not tried again, and goes on at the next message 3934ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start 2566ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet 1480ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > two Switches during one message's start: it arrives once, on the account in use at the end 2660ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Team member: the same, new and restored, while another member works 3780ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Task's first packet is taken once 2275ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a single agent 2719ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a Team member 2992ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds another person 3172ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds the same person 3283ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a new sign-in while an agent works > by the same person: it goes on in its old conversation, told so by the notice, without a hand-over 1969ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use 11368ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next message is handed over 41957ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 22128ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > delegated runs > a delegator and its working delegated run both continue, and so does a delegated run that stopped at the limit and was unloaded 62522ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > delegated runs > an idle delegator is not woken, only its working delegated run is; a run whose Task was cancelled is not continued 3820ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > delegated runs > a delegated Team whose member stopped at the limit and went quiet: the unloaded member continues, its idle delegator does not 63512ms
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  17:17:11
+   Duration  277.90s (transform 9.33s, setup 225ms, import 12.60s, tests 264.57s, environment 0ms)
+exit 0

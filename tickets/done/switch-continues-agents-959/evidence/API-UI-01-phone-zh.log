@@ -1,0 +1,14 @@
+# case: UI-01 (phone, zh-CN)
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-959-1 --output-dir=/tmp/959-api/ui-phone-2)
+# commit: 9f9c821d5d ; uncommitted:  M autobyteus-server-ts/tests/e2e/helpers/runtime-accounts-e2e-node.ts  M autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts  M autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts  M autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts  M autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs  M autobyteus-web/tests/e2e/runtime-management/account-failure-cases.mjs  M autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/ 
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 13:40:17 CET, load 16.01 18.45 17.11
+
+> autobyteus@1.5.21-beta.14 test:e2e:mobile-shell <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-959-1 --output-dir=/tmp/959-api/ui-phone-2
+
+[mobile-shell] MSP-959-1 …
+UI-01 none: 将 Codex App Server 切换到 codex-second@example.test？ 它在 Golf Test Node 上的智能体都将使用此账号。 取消 切换 | one: 将 Codex App Server 切换到 codex-second@example.test？ 它在 Golf Test Node 上的智能体都将使用此账号。 1 个运行中的智能体会停止。如果它正在工作或已达到用量上限，会自动继续。 取消 切换 | two: 将 Codex App Server 切换到 codex-second@example.test？ 它在 Golf Test Node 上的智能体都将使用此账号。 2 个运行中的智能体会停止。其中正在工作或已达到用量上限的会自动继续。 取消 切换 | note: 智能体现在使用 codex-second@example.test。正在工作或已达到用量上限的智能体会自动继续。 | row: 账号变更 The account this agent runs on was switched or signed in again. You were st
+[mobile-shell] MSP-959-1 Pass
+mobile-shell probe: Pass
+exit 0

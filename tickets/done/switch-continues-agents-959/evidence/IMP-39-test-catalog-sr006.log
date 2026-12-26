@@ -1,0 +1,8 @@
+==== excerpt of /tmp/check-logs-959/IMP-39-test-catalog-sr006.log
+# check: IMP-39
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.kIOxWrv4Vd COREPACK_HOME=<home>/.cache/node/corepack pnpm check:test-catalog)
+# commit: 7af18de991
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 14:51 CET, load 16.82 23.90 30.11
+check:test-catalog: 3802 test files in 66 groups, 722 folder lines; OK
+exit 0

@@ -1,0 +1,29 @@
+# check: API-11 (macOS part)
+# command: the steps of .github/workflows/ci.yml: go vet ./... ; test -z "$(gofmt -l .)" ; go test ./... -count=1 -timeout 20m
+# commit: ts 6a26edb (base 00d00b5), fresh clone
+# environment: macOS arm64, go version go1.27.4 darwin/arm64
+# date: 2026-12-26 11:09, load 36.34 30.57 24.34, recorded by api_e2e_engineer
+
+go vet exit 0
+gofmt -l: no file listed
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	39.190s
+?   	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-vpn	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	0.312s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	1.060s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	1.373s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	91.587s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	1.695s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	2.019s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	1.359s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	2.348s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	2.594s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	2.907s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	12.150s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	2.828s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	115.101s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]
+go test ./... exit 0

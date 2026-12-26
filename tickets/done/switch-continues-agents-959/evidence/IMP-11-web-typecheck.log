@@ -1,0 +1,9 @@
+==== excerpt of /tmp/check-logs-959/IMP-11-web-typecheck.log
+# check: IMP-11
+# command: (cd autobyteus-web; caffeinate -i pnpm typecheck)
+# commit: ccc85b288c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:21 CET, load 11.82 10.27 13.71
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

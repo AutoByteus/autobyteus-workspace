@@ -26,7 +26,7 @@ import { TeamRunExecutionTreeLocationService } from "../../../src/run-history/se
 import type { RunModelSelectionValidator } from "../../../src/llm-management/services/run-model-selection-service.js";
 import { testAgentNode, testTeamRunConfig } from "../../fixtures/current-team-run-fixtures.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
-import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "../../helpers/run-routing-fakes.js";
 
 const tempDirs: string[] = [];
 const createMemoryDir = async (): Promise<string> => {
@@ -147,7 +147,7 @@ const exactTeamRunService = (
     recordTeamRunRestored: vi.fn(async () => undefined), recordTeamRunTerminated: vi.fn(async () => undefined),
   },
 ): TeamRunService => {
-  return new TeamRunService({ ...NO_ROUTED_RUNS,
+  return new TeamRunService({ ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS,
     agentTeamRunManager: manager,
     memoryDir,
     memoryLocationService: new AgentMemoryLocationService({

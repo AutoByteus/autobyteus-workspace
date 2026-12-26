@@ -26,7 +26,7 @@ import { TurnFailureReplayPlacement } from "../../../src/run-history/projection/
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRunEventMessageMapper } from "../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
-import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "../../helpers/run-routing-fakes.js";
 
 const execution = createCollaborationMemberExecutionIdentity({
   root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: "agent",
@@ -86,7 +86,7 @@ const observe = async (team: boolean) => {
     provisioningService: {} as never, lifecycleService: {} as never,
   });
   const teams = new TeamRunService({
-    ...NO_ROUTED_RUNS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
+    ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
     teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never,
     workspaceManager: {} as never, definitionAdmissionService: {} as never,
   });

@@ -1,0 +1,239 @@
+{
+  "criterion": "AC-012: on the released beta, with the public catalog, Desktop Control can be installed where it fits and not where it does not",
+  "date": "2026-12-26",
+  "release": "1.5.21-beta.15",
+  "how": "Published server image in throwaway containers without published ports or host mounts. ab94-fits, ab94-existing and ab94-x11 are Ubuntu 26.04 with the real gnome-shell 50.1 and the released server copied from the image; the session variables are given. GraphQL answers.",
+  "publicCatalogEntry": {
+    "version": "2.0.1",
+    "contractVersion": 8,
+    "requires": {
+      "desktop": [
+        {
+          "name": "GNOME",
+          "session": "wayland",
+          "minVersion": "48"
+        }
+      ]
+    },
+    "packageUrl": "https://github.com/AutoByteus/autobyteus-extensions/releases/download/desktop-control-v2.0.1/desktop-control-2.0.1.tar.gz",
+    "sha256": "0a2fd145a8c6971250e67273e1bb4e31578ab3b7a88fc85e97c0bf720efcf776"
+  },
+  "nodes": {
+    "ab94-existing": {
+      "before": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "GNOME",
+          "version": "50.1",
+          "session": "wayland"
+        },
+        "id": "desktop-control",
+        "state": "installed",
+        "installedVersion": "2.0.0",
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": null,
+        "update": "available",
+        "enabled": true,
+        "message": "Not available on this desktop.",
+        "requiredDesktops": []
+      },
+      "afterUpdate": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "GNOME",
+          "version": "50.1",
+          "session": "wayland"
+        },
+        "id": "desktop-control",
+        "state": "installed",
+        "installedVersion": "2.0.1",
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": null,
+        "update": "none",
+        "enabled": true,
+        "message": "Not available on this desktop.",
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      }
+    },
+    "ab94-fits": {
+      "listed": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "GNOME",
+          "version": "50.1",
+          "session": "wayland"
+        },
+        "id": "desktop-control",
+        "state": "notInstalled",
+        "installedVersion": null,
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": null,
+        "update": null,
+        "enabled": null,
+        "message": null,
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "install": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "GNOME",
+          "version": "50.1",
+          "session": "wayland"
+        },
+        "id": "desktop-control",
+        "state": "installed",
+        "installedVersion": "2.0.1",
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": null,
+        "update": "none",
+        "enabled": true,
+        "message": "Not available on this desktop.",
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "env": {
+        "XDG_CURRENT_DESKTOP": "ubuntu:GNOME",
+        "XDG_SESSION_TYPE": "wayland"
+      }
+    },
+    "ab94-x11": {
+      "listed": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "GNOME",
+          "version": "50.1",
+          "session": "x11"
+        },
+        "id": "desktop-control",
+        "state": "notAvailableHere",
+        "installedVersion": null,
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": "desktop",
+        "update": null,
+        "enabled": null,
+        "message": null,
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "install": {
+        "refused": [
+          "EXTENSION_NOT_AVAILABLE: Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 50.1 with X11."
+        ]
+      },
+      "env": {
+        "XDG_CURRENT_DESKTOP": "ubuntu:GNOME",
+        "XDG_SESSION_TYPE": "x11"
+      }
+    },
+    "ab94-kde": {
+      "listed": {
+        "catalog": "verified",
+        "userDesktop": {
+          "name": "KDE",
+          "version": null,
+          "session": "wayland"
+        },
+        "id": "desktop-control",
+        "state": "notAvailableHere",
+        "installedVersion": null,
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": "desktop",
+        "update": null,
+        "enabled": null,
+        "message": null,
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "install": {
+        "refused": [
+          "EXTENSION_NOT_AVAILABLE: Desktop Control works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland."
+        ]
+      },
+      "env": {
+        "XDG_CURRENT_DESKTOP": "KDE",
+        "XDG_SESSION_TYPE": "wayland"
+      }
+    },
+    "ab94-nodesktop": {
+      "listed": {
+        "catalog": "verified",
+        "userDesktop": null,
+        "id": "desktop-control",
+        "state": "notAvailableHere",
+        "installedVersion": null,
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": "desktop",
+        "update": null,
+        "enabled": null,
+        "message": null,
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "install": {
+        "refused": [
+          "EXTENSION_NOT_AVAILABLE: Desktop Control works on GNOME 48 or newer with Wayland. AutoByteus does not see a desktop here."
+        ]
+      },
+      "env": "no desktop variables"
+    },
+    "ab94-docker": {
+      "listed": {
+        "catalog": "verified",
+        "userDesktop": null,
+        "id": "desktop-control",
+        "state": "notAvailableHere",
+        "installedVersion": null,
+        "catalogVersion": "2.0.1",
+        "notAvailableReason": "container",
+        "update": null,
+        "enabled": null,
+        "message": null,
+        "requiredDesktops": [
+          {
+            "name": "GNOME",
+            "session": "wayland",
+            "minVersion": "48"
+          }
+        ]
+      },
+      "install": {
+        "refused": [
+          "EXTENSION_NOT_AVAILABLE: Desktop Control works for AutoByteus running directly on a computer, not in a container."
+        ]
+      },
+      "env": "no desktop variables"
+    }
+  }
+}

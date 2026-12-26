@@ -160,7 +160,7 @@ const graphqlAnswers = {
   }),
   GetTeamMemberFileChanges: () => ({ getTeamMemberFileChanges: [] }),
   // Baseline fix (autobyteus-516, before 688): each window reads its node's extensions at start; none are installed here.
-  GetExtensions: () => ({ extensions: { catalog: 'verified', platform: 'darwin-arm64', extensions: [] } }),
+  GetExtensions: () => ({ extensions: { catalog: 'verified', platform: 'darwin-arm64', userDesktop: null, extensions: [] } }),
 };
 
 const sendJson = (socket, message) => socket.send(JSON.stringify(message));

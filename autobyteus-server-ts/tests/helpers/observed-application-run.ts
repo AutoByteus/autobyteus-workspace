@@ -28,7 +28,7 @@ import { ApplicationRunOwnershipService } from "../../src/application-orchestrat
 import { RuntimeKind } from "../../src/runtime-management/runtime-kind-enum.js";
 import { createCodexThreadEventHarness } from "../fixtures/codex-thread-event-harness.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "./explicit-host-collaborators.js";
-import { NO_ROUTED_RUNS } from "./run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "./run-routing-fakes.js";
 
 export type ObservedSubject = "agent" | "team";
 
@@ -66,6 +66,7 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
   });
   const teams = new TeamRunService({
     ...NO_ROUTED_RUNS,
+    turnFailureStops: NO_TURN_FAILURE_STOPS,
     agentTeamRunManager: {
       getActiveTeamRun: () => rootRun,
       subscribeToLifecycle: (_id: string, listener: TeamRunLifecycleListener) => { onRoot = listener; return vi.fn(); },

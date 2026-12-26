@@ -1,0 +1,49 @@
+Prototype (probes/prototype.patch) on ae4dba9, macOS arm64, Node v22.23.1. 'disk service still at work' alone, jitter seeds 14 21-40, 60 s limit each
+seed 14 exit 0 
+seed 21 exit 0 
+seed 22 exit 0 
+seed 23 exit 0 
+seed 24 exit 0 
+seed 25 exit 0 
+seed 26 exit 0 
+seed 27 exit 0 
+seed 28 exit 0 
+seed 29 exit 0 
+seed 30 exit 0 
+seed 31 exit 0 
+seed 32 exit 0 
+seed 33 exit 0 
+seed 34 exit 0 
+seed 35 exit 0 
+seed 36 exit 0 
+seed 37 exit 0 
+seed 38 exit 0 
+seed 39 exit 0 
+seed 40 exit 0 
+-- whole suite
+jitter seed 1 exit 1: # pass 260 # fail 1  load { 33.44 34.69 36.37 }
+not ok 201 - a folder neither way takes away is said, and Disconnect stays there to press again
+jitter seed 2 exit 0: # pass 261 # fail 0  load { 38.09 37.71 37.46 }
+jitter seed 3 exit 0: # pass 261 # fail 0  load { 28.46 32.55 35.31 }
+jitter seed 4 exit 0: # pass 261 # fail 0  load { 27.98 29.66 33.64 }
+jitter seed 5 exit 0: # pass 261 # fail 0  load { 28.72 31.35 33.86 }
+jitter seed 6 exit 0: # pass 261 # fail 0  load { 24.83 30.15 33.08 }
+jitter seed 7 exit 0: # pass 261 # fail 0  load { 20.76 27.63 31.69 }
+jitter seed 8 exit 0: # pass 261 # fail 0  load { 26.93 26.42 30.49 }
+jitter seed 9 exit 0: # pass 261 # fail 0  load { 21.94 25.19 29.40 }
+jitter seed 10 exit 0: # pass 261 # fail 0  load { 33.23 28.58 30.11 }
+jitter seed 11 exit 0: # pass 261 # fail 0  load { 31.72 28.41 29.73 }
+jitter seed 12 exit 1: # pass 260 # fail 1  load { 32.15 28.59 29.52 }
+not ok 241 - stop aborts start before listening; no stale late start after a provider change
+jitter seed 13 exit 0: # pass 261 # fail 0  load { 33.80 29.06 29.43 }
+jitter seed 14 exit 0: # pass 261 # fail 0  load { 32.55 29.51 29.50 }
+jitter seed 15 exit 0: # pass 261 # fail 0  load { 22.04 26.91 28.48 }
+jitter seed 16 exit 0: # pass 261 # fail 0  load { 23.76 25.84 27.82 }
+jitter seed 17 exit 0: # pass 261 # fail 0  load { 24.66 26.45 27.79 }
+jitter seed 18 exit 0: # pass 261 # fail 0  load { 12.45 22.42 26.05 }
+jitter seed 19 exit 0: # pass 261 # fail 0  load { 9.59 17.46 23.50 }
+jitter seed 20 exit 0: # pass 261 # fail 0  load { 5.52 13.01 20.79 }
+jitter seed 21 exit 0: # pass 261 # fail 0  load { 7.89 11.24 18.93 }
+jitter seed 22 exit 0: # pass 261 # fail 0  load { 7.34 9.85 17.17 }
+jitter seed 23 exit 0: # pass 261 # fail 0  load { 9.77 9.66 15.99 }
+jitter seed 24 exit 0: # pass 261 # fail 0  load { 8.78 9.13 14.80 }

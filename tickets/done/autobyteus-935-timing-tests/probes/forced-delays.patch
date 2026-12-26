@@ -1,0 +1,67 @@
+diff --git a/tests/computer-engine.test.mjs b/tests/computer-engine.test.mjs
+index c445e05..db2ff5f 100644
+--- a/tests/computer-engine.test.mjs
++++ b/tests/computer-engine.test.mjs
+@@ -22,13 +22,13 @@ echo "limactl $*" >> "$fake/calls.log"
+ inst="$LIMA_HOME/c"
+ fail() { if [[ -f "$fake/fail-$1" ]]; then cat "$fake/fail-$1" >&2; exit 1; fi; }
+ case "$1" in
+-  list) fail list; if [[ -f "$inst/status" ]]; then printf '{"name":"c","status":"%s"}\\n' "$(cat "$inst/status")"; fi; exit 0;;
++  list) fail list; if [[ -f "$fake/slow-list" ]]; then /bin/sleep 0.5; fi; if [[ -f "$inst/status" ]]; then printf '{"name":"c","status":"%s"}\\n' "$(cat "$inst/status")"; fi; exit 0;;
+   start)
+     if [[ "$2" != "--name" ]]; then cp "$fake/../data/engine.json" "$fake/stamp-at-boot.json" 2>/dev/null || true; fi
+     fail start
+     if [[ "$2" == "--name" ]]; then mkdir -p "$inst"; cp "$5" "$inst/lima.yaml"; fi
+     if [[ ! -d "$inst" ]]; then echo "instance c does not exist" >&2; exit 1; fi
+-    if [[ -f "$fake/hang-start" ]]; then sleep "$(cat "$fake/hang-start")"; fi
++    if [[ -f "$fake/hang-start" ]]; then /bin/sleep 0.2; sleep "$(cat "$fake/hang-start")"; fi
+     echo Running > "$inst/status"; exit 0;;
+   stop)
+     fail stop
+@@ -1246,7 +1246,7 @@ test('Linux lifecycle stop at the second host check invalidates a prepared fresh
+   const host = scriptedHost()
+   const part = linuxEngine(host)
+   host.openKvm = async () => {
+-    if (++checks === 2) await part.stop(ctx)
++    if (++checks === 2) { await steer(ctx, 'slow-list'); await part.stop(ctx) }
+     return 'ok'
+   }
+   await assert.rejects(part.install(ctx), { message: TEXT.cancelled })
+diff --git a/tests/private-network-tailscale.test.mjs b/tests/private-network-tailscale.test.mjs
+index d2d81ca..930c3cb 100644
+--- a/tests/private-network-tailscale.test.mjs
++++ b/tests/private-network-tailscale.test.mjs
+@@ -207,7 +207,8 @@ test('a program that stops is started again with its state; what it printed is l
+ test('a stop during start leaves no program running; without the node\'s socket the start says so', async () => {
+   await part.install(ctxOf())
+   const starting = part.start(ctxOf())
+-  // While the start is in progress: starting.
++  const readFile = fs.readFile; let slow = true
++  fs.readFile = async (...a) => { if (slow) { slow = false; await new Promise((r) => setTimeout(r, 60)) } return readFile(...a) }
+   assert.deepEqual(await part.status(ctxOf()), { ready: false, message: 'Starting the network program…' })
+   await part.stop(ctxOf())
+   await starting.catch(() => undefined)
+diff --git a/tests/shared-file-system.test.mjs b/tests/shared-file-system.test.mjs
+index 554c02e..77403c4 100644
+--- a/tests/shared-file-system.test.mjs
++++ b/tests/shared-file-system.test.mjs
+@@ -60,7 +60,7 @@ else {
+       setInterval(status, 10)
+     })
+   })
+-  process.stdin.on('end', () => { server.close(); process.exit(0) })
++  process.stdin.on('end', () => { server.close(); setTimeout(() => process.exit(0), 200) })
+ }
+ `
+ 
+@@ -287,8 +287,10 @@ async function sharing(options = {}) {
+ async function connected(options) {
+   const made = await sharing(options)
+   await rowState(made.laptop, made.office, 'available')
++  await made.laptop.control('look-takes.json', 300)
+   await made.laptop.act('connect', { nodeId: made.office.nodeId, name: 'projects' })
+   await rowState(made.laptop, made.office, 'connected')
++  await fs.rm(path.join(made.laptop.fake, 'look-takes.json'))
+   return made
+ }
+ 

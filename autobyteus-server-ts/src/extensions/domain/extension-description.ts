@@ -7,6 +7,7 @@
 import { readDeclaredAgentTools, type DeclaredAgentTool } from "../../declared-agent-tools/declared-agent-tool.js";
 import { RELEASE_VERSION } from "../../distribution/release-version.js";
 import { errorMessage } from "./extension-error.js";
+import { readRequirements, type ExtensionRequirements } from "./extension-requirements.js";
 
 /**
  * The contract versions this AutoByteus supports; an extension that needs another one is "not available here"
@@ -85,6 +86,8 @@ export type ExtensionDescription = Readonly<{
   needsThisComputer: boolean;
   /** Optional, contract version 8: the tools an agent with this extension ticked gets; empty when it declares none. */
   agentTools: readonly DeclaredAgentTool[];
+  /** Optional, read at every contract version: what the computer must have beyond `platforms`; `null` when absent. */
+  requires: ExtensionRequirements | null;
 }>;
 
 export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
@@ -164,6 +167,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
     ownerRun: provides === "private-network" && contractVersion >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
     needsThisComputer: contractVersion >= AGENT_KIT_CONTRACT_VERSION && value.needsThisComputer === true,
     agentTools: bringsAgentKit({ contractVersion }) ? readAgentTools(value.agentTools) : [],
+    requires: readRequirements(value.requires),
   };
 };
 
@@ -184,7 +188,7 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
   const canonical = (description: ExtensionDescription) => JSON.stringify([
     description.id, description.name, description.description, description.version, description.contractVersion,
     description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
-    description.ownerRun, description.needsThisComputer, description.agentTools,
+    description.ownerRun, description.needsThisComputer, description.agentTools, description.requires,
     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);

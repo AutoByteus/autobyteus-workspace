@@ -45,6 +45,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     runsInContainer: options.runsInContainer ?? false,
     catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem },
     fetch: web.fetch,
+    readUserDesktop: async () => null,
   });
   const extensionsDir = () => path.join(root, "extensions");
   const itemOf = async (id: string, refreshCatalog = false): Promise<ExtensionItem | undefined> =>
@@ -70,7 +71,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   });
 
   it("lists what the verified catalog offers here, and fetches only when asked", async () => {
-    expect(await manager.list({ refreshCatalog: false })).toEqual({ catalog: "unreachable", platform: TEST_PLATFORM, extensions: [] });
+    expect(await manager.list({ refreshCatalog: false })).toEqual({ catalog: "unreachable", platform: TEST_PLATFORM, userDesktop: null, extensions: [] });
     expect(web.requested).toEqual([]);
 
     const list = await manager.list({ refreshCatalog: true });
@@ -139,6 +140,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
         if (String(input).endsWith(".tar.gz")) await held;
         return fetchAll(input, init);
       },
+      readUserDesktop: async () => null,
     });
     let finishInstall!: () => void;
     steer("hello").installGate = new Promise((resolve) => { finishInstall = resolve; });
@@ -657,6 +659,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     const managerAt = (dataDir: string) => composeExtensions({
       dataDir, platform: TEST_PLATFORM, isDesktopNode: true, runsInContainer: false,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+      readUserDesktop: async () => null,
     });
 
     it("deletes an unfinished install's folder after its staged part's stop", async () => {
@@ -810,6 +813,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
       privateNetwork: () => ({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695, host: async () => null as never, deviceRemoved: async () => undefined,
         phoneAdded: async () => undefined, connectedPhones: async () => [] }),
+      readUserDesktop: async () => null,
     });
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await installed("network-a");

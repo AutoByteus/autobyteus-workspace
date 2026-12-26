@@ -1,0 +1,4 @@
+1 packaged node environment: {"name":"GNOME","version":"50.1","session":"wayland"} -> available
+2 list: desktop asked 1x, gnome-shell started 1x
+2 install: desktop asked 3x, gnome-shell started 3x
+3 KDE with minVersion 6 on KDE: desktop - kde works on KDE 6 or newer with Wayland. This computer runs KDE with Wayland.

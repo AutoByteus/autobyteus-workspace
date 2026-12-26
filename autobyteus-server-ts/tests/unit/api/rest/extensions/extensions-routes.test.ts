@@ -45,6 +45,7 @@ describe("extension routes and GraphQL", () => {
     manager = composeExtensions({
       dataDir: root, platform: TEST_PLATFORM, isDesktopNode: false,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+      readUserDesktop: async () => null,
     });
     app = fastify();
     await registerTestNodeAccess(app, {
