@@ -95,7 +95,8 @@ export class ApplicationAgentConversationService {
       run = { teamRunId: binding.runtime.teamRunId, memberRunId: member.agentRunId };
       read = await this.dependencies.history.teamMemberHistory(binding.runtime.teamRunId, member.agentRunId, page);
     }
-    const ended = binding.status !== "ATTACHED";
+    // Not live: no connection until it is reopened. A FAILED one is live and takes a message.
+    const ended = binding.status !== "ATTACHED" && binding.status !== "FAILED";
     const working = !ended && this.dependencies.host.isBindingWorking(binding.bindingId);
     return {
       run,

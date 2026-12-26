@@ -29,7 +29,7 @@ export type ApplicationRunAccess = Readonly<{
     | "restoreAgentRun" | "prepareIdleShutdownAsOwner" | "whenSettled">;
   teamRuns: Pick<TeamRunService,
     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
-    | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner">;
+    | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner" | "updateSelections">;
   /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
   agentRunReads: Pick<AgentRunManager, "getActiveRun" | "followRun" | "listActiveRuns" | "terminateAgentRun">;
   teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
@@ -43,8 +43,9 @@ export type ApplicationRunAccess = Readonly<{
     agentViews: Pick<AgentRunViewProjectionService, "getHistory">;
     teamMemberViews: Pick<TeamMemberRunViewProjectionService, "getHistory">;
   }>;
-  /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switch, in its transition lane. */
-  agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService, "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace">;
+  /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switches, in its transition lane. */
+  agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService,
+    "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace" | "switchQuietRunAsOwner">;
   /** What a conversation's run is now, and the main product's Continue on its failed turn (autobyteus-844). */
   conversationRuns: ApplicationConversationRuns;
   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */

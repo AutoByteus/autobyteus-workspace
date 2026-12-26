@@ -14,7 +14,10 @@ const setup = () => {
   const continuation = {
     reopen: vi.fn(async () => { order.push("reopen"); return record("ATTACHED"); }),
     shutDownIfIdle: vi.fn(async () => ({ shutDown: true, binding: record("TERMINATED") })),
+    switchModel: vi.fn(async () => ({ outcome: "SWITCHED", reason: null })),
   };
+  const launchSaveService = { save: vi.fn(async () => ({ saved: true })), savePick: vi.fn(async () => undefined) };
+  const authorizeConversation = vi.fn(async () => ({ bindingId: "b1", memberRunId: null }));
   const agentExecution = {
     interruptAgentRun: vi.fn(async () => undefined),
     postAgentInput: vi.fn(async () => { order.push("post"); return { kind: "ACCEPTED" }; }),
@@ -31,11 +34,11 @@ const setup = () => {
   const host = new ApplicationOrchestrationHostService({
     startupGate: { awaitReady: vi.fn(async () => undefined) },
     availabilityService: { requireApplicationActive },
-    agentTargetAuthorizationService: { authorizeTarget },
+    agentTargetAuthorizationService: { authorizeTarget, authorizeConversation },
     runObserverService: { isWorking: vi.fn((bindingId: string) => bindingId === "b1") },
-    agentExecution, teamExecution, queue, continuation,
+    agentExecution, teamExecution, queue, continuation, launchSaveService,
   } as never);
-  return { host, queue, order, continuation, agentExecution, teamExecution, requireApplicationActive };
+  return { host, queue, order, continuation, agentExecution, teamExecution, requireApplicationActive, launchSaveService };
 };
 
 describe("ApplicationOrchestrationHostService continuation entries (autobyteus-789)", () => {
@@ -61,6 +64,33 @@ describe("ApplicationOrchestrationHostService continuation entries (autobyteus-7
     expect(agentExecution.interruptAgentRun).toHaveBeenCalledWith("run-1");
     await host.interruptRun("app", { bindingId: "b1", memberAddress: "team" as never });
     expect(teamExecution.interruptTeamMember.mock.calls).toEqual([["team-1", "m1"], ["team-1", "m2"]]);
+  });
+
+  it("saves and resets an entry through the save service, after the app's availability check (autobyteus-98)", async () => {
+    const { host, launchSaveService, requireApplicationActive } = setup();
+    const input = { launchOverride: null };
+    await expect(host.upsertApplicationLaunchOverride("app", "tutor", input as never)).resolves.toEqual({ saved: true });
+    await host.removeApplicationLaunchOverride("app", "tutor");
+    expect(launchSaveService.save.mock.calls).toEqual([["app", "tutor", input], ["app", "tutor", null]]);
+    requireApplicationActive.mockRejectedValueOnce(new Error("Application app is not available."));
+    await expect(host.removeApplicationLaunchOverride("app", "tutor")).rejects.toThrow("not available");
+    expect(launchSaveService.save).toHaveBeenCalledTimes(2);
+  });
+
+  it("saves a model picked in a chat only when the conversation switched to it (autobyteus-98)", async () => {
+    const { host, continuation, launchSaveService } = setup();
+    const address = { bindingId: "b1", memberAddress: null };
+    const change = {
+      address, turnId: null,
+      from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" },
+      to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: null },
+    };
+    await expect(host.switchConversationModel("app", change as never)).resolves.toMatchObject({ outcome: "SWITCHED" });
+    expect(launchSaveService.savePick).toHaveBeenCalledWith("app", address, change.to);
+
+    continuation.switchModel.mockResolvedValueOnce({ outcome: "AGENT_WORKING", reason: null });
+    await host.switchConversationModel("app", change as never);
+    expect(launchSaveService.savePick).toHaveBeenCalledTimes(1);
   });
 
   it("answers the observer's working fact", () => {

@@ -60,6 +60,48 @@ describe("ApplicationAgentCommunicationSession", () => {
     expect(parse(socket).map((frame) => frame.type)).toEqual(["READY", "INPUT_ACCEPTED"]);
   });
 
+  it("passes a changed conversation to its own open stream only, and not while an input is unanswered (autobyteus-98)", async () => {
+    const socket = new TestSocket();
+    let resolveInput!: () => void;
+    const conversationChanged = vi.fn();
+    const session = new ApplicationAgentCommunicationSession({
+      sessionId: "session-switch",
+      applicationId: "app-1",
+      address,
+      socket,
+      streaming: {
+        subscribePaused: vi.fn(async () => ({
+          beginReadyCommit: () => true, enableDrain: () => true, cancelPreReady: vi.fn(), unsubscribe: vi.fn(async () => undefined), conversationChanged,
+        })),
+      } as never,
+      orchestration: { sendRunInput: vi.fn(() => new Promise<void>((resolve) => { resolveInput = resolve; })) } as never,
+      onFinalized: vi.fn(),
+    });
+
+    session.conversationChanged("app-1", address);
+    await session.establish();
+    session.conversationChanged("app-2", address);
+    session.conversationChanged("app-1", { bindingId: "binding-2", memberAddress: null });
+    session.conversationChanged("app-1", { bindingId: "binding-1", memberAddress: "/writer" });
+    expect(conversationChanged).not.toHaveBeenCalled();
+    session.conversationChanged("app-1", address);
+    expect(conversationChanged).toHaveBeenCalledTimes(1);
+
+    socket.emit("message", JSON.stringify({
+      protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT", requestId: "request-1", input: { text: "continue" },
+    }), false);
+    session.conversationChanged("app-1", address);
+    expect(conversationChanged).toHaveBeenCalledTimes(1);
+    resolveInput();
+    await flush();
+    session.conversationChanged("app-1", address);
+    expect(conversationChanged).toHaveBeenCalledTimes(2);
+
+    session.abort();
+    session.conversationChanged("app-1", address);
+    expect(conversationChanged).toHaveBeenCalledTimes(2);
+  });
+
   it("lets a pre-ready terminal callback win without exposing READY or events", async () => {
     const socket = new TestSocket();
     const cancelPreReady = vi.fn();

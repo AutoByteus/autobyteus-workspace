@@ -74,8 +74,15 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': '智能体',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': '团队',
-  // autobyteus-86: above Configure's agents and teams, which conversations their settings reach.
-  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。',
+  // autobyteus-86, autobyteus-98: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。',
+  // autobyteus-98: after "Saved." or "Defaults restored.", what happened to the conversations already there.
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedOne': '1 个对话已切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedMany': '{{count}} 个对话已切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsWaitingOne': '1 个对话会在其智能体完成工作后切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsWaitingMany': '{{count}} 个对话会在各自的智能体完成工作后切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedOne': '1 个对话无法切换：{{reason}}。发送下一条消息时会再次尝试。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedMany': '{{count}} 个对话无法切换：{{reason}}。发送下一条消息时会再次尝试。',
   'applications.fullMode.running': '运行中',
   'applications.microphoneNotice.on': '麦克风正在使用：{{name}}',
   'applications.microphoneNotice.cancel': '取消',

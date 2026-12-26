@@ -13,6 +13,7 @@ const flush = async () => { await new Promise((resolve) => setTimeout(resolve, 0
 const setup = (addresses: {
   input?: ApplicationAgentTargetAddress;
   descriptor?: ApplicationAgentTargetAddress;
+  runtime?: Record<string, unknown>;
 } = {}) => {
   const inputAddress = addresses.input ?? address;
   const descriptorAddress = addresses.descriptor ?? inputAddress;
@@ -29,7 +30,10 @@ const setup = (addresses: {
       openAgentEventStreamLease: vi.fn(async (_app, _address, onTerminal) => {
         terminal = onTerminal;
         return {
-          descriptor: { applicationId: "app-1", address: descriptorAddress, binding: {}, runtime: { subject: "AGENT_RUN", agentRunId: "run-1", producer } },
+          descriptor: {
+            applicationId: "app-1", address: descriptorAddress, binding: {},
+            runtime: addresses.runtime ?? { subject: "AGENT_RUN", agentRunId: "run-1", producer },
+          },
           release: released,
         };
       }),
@@ -107,6 +111,62 @@ describe("ApplicationAgentStreamSubscription", () => {
       { kind: "error", value: { code: "EVENT_MAPPING_FAILED", message: "The application agent event could not be projected safely.", recoverable: false } },
       { kind: "closed", value: { reason: "STREAM_FAILED" } },
     ]);
+  });
+
+  const active = async (harness: ReturnType<typeof setup>) => {
+    await harness.subscription.establishPaused();
+    expect(harness.subscription.beginReadyCommit()).toBe(true);
+    expect(harness.subscription.enableDrain()).toBe(true);
+  };
+  const types = (emitted: ReturnType<typeof setup>["emitted"]) =>
+    emitted.map((entry) => (entry.value as { event?: { type: string } }).event?.type ?? entry.kind);
+
+  it("tells a changed conversation as a turn end of the target, past the one-end-per-turn rule (autobyteus-98)", async () => {
+    const harness = setup();
+    await active(harness);
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_COMPLETED, { turnId: "turn-1" }) });
+    harness.subscription.conversationChanged();
+    harness.subscription.conversationChanged();
+    await flush();
+    expect(types(harness.emitted)).toEqual(["TURN_STARTED", "TURN_COMPLETED", "TURN_COMPLETED", "TURN_COMPLETED"]);
+    expect(harness.emitted.at(-1)?.value).toMatchObject({ sequence: 4, producer, address, event: { type: "TURN_COMPLETED" } });
+  });
+
+  it("says nothing while a turn is open on the stream; an error is its end (autobyteus-98)", async () => {
+    const harness = setup();
+    await active(harness);
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
+    harness.subscription.conversationChanged();
+    await flush();
+    expect(types(harness.emitted)).toEqual(["TURN_STARTED"]);
+
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_FAILED, { turn_id: "turn-1", code: "RATE_LIMITED", message: "no", error_kind: null, runtime_kind: "autobyteus", llm_model_identifier: "m" }) });
+    harness.subscription.conversationChanged();
+    await flush();
+    expect(types(harness.emitted)).toEqual(["TURN_STARTED", "ERROR", "TURN_COMPLETED"]);
+  });
+
+  it("names a team's target member, and waits for its open turn only (autobyteus-98)", async () => {
+    const lead = { agentRunId: "run-lead", displayName: "Lead" };
+    const writer = { agentRunId: "run-writer", displayName: "Writer" };
+    const harness = setup({ runtime: { subject: "AGENT_TEAM_RUN", teamRunId: "team-1", targetAgentRunId: "run-writer", producers: [lead, writer] } });
+    await active(harness);
+    harness.emit({ source: "AGENT", producer: lead, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
+    harness.subscription.conversationChanged();
+    await flush();
+    expect(harness.emitted.at(-1)?.value).toMatchObject({ producer: writer, event: { type: "TURN_COMPLETED" } });
+    expect(harness.emitted).toHaveLength(2);
+  });
+
+  it("says nothing on a stream that is not live (autobyteus-98)", async () => {
+    const harness = setup();
+    harness.subscription.conversationChanged();
+    await active(harness);
+    harness.terminal();
+    harness.subscription.conversationChanged();
+    await flush();
+    expect(types(harness.emitted)).toEqual(["closed"]);
   });
 
   it("retains assigned sequence values when terminal follows the READY commit start", async () => {

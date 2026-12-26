@@ -1,4 +1,6 @@
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+import { SETTINGS_LAUNCH_SOURCE } from "../../agent-collaboration/domain/launch-configuration-source.js";
+import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -78,6 +80,10 @@ export class ApplicationExecutionScope {
         this.assertAcceptingRuns();
         return this.access.agentRuntimeSwitch.switchRuntimeInPlace(input);
       },
+      switchQuietRunInPlace: async (input) => {
+        this.assertAcceptingRuns();
+        return this.access.agentRuntimeSwitch.switchQuietRunAsOwner(input);
+      },
       continueFailedTurn: async (runId, turnId) => {
         this.assertAcceptingRuns();
         return this.access.conversationRuns.continueTurn({ agentRunId: runId }, turnId);
@@ -115,6 +121,22 @@ export class ApplicationExecutionScope {
         const root = this.access.teamRuns.getActiveTeamRun(teamRunId);
         if (!root) return { kind: "failed", reason: "its Team run is not running" };
         return root.switchAgentRuntime(memberRunId, { ...input, notice: null });
+      },
+      saveMemberLaunch: async (teamRunId, memberAddress, launch) => {
+        this.assertAcceptingRuns();
+        const result = await this.access.teamRuns.updateSelections({
+          teamRunId, mayStop: "idle", launchSource: SETTINGS_LAUNCH_SOURCE,
+          selectionPatches: [{
+            scopeKind: "CONFIGURED_AGENT", scopeAddress: memberAddress, runtimeKind: launch.runtimeKind as RuntimeKind,
+            llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
+          }],
+        });
+        switch (result.outcome) {
+          case "UPDATED": return { kind: "switched" };
+          case "UNCHANGED": return { kind: "unchanged" };
+          case "MEMBERS_RUNNING": case "RUN_ACTIVE": return { kind: "working" };
+          default: return { kind: "refused", reason: result.message };
+        }
       },
       continueMemberTurn: async (teamRunId, memberRunId, turnId) => {
         this.assertAcceptingRuns();

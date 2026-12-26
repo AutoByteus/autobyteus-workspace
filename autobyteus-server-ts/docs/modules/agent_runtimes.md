@@ -147,7 +147,8 @@ between outdated.
   identity its vendor conversation was begun. If that is another one, no
   program is asked to reopen it: the run continues in a new conversation
   whose first input tells the agent to read its work journal (the renewal
-  of a lost session). A run nobody spoke with simply starts new.
+  of a lost session). A run nobody spoke with simply starts new, as at any
+  start of such a run ([Run History](run_history.md)).
 - **A start that a change overtook** is repeated by the owner of the start
   (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`)
   before its message is posted, so the message arrives once, on the account

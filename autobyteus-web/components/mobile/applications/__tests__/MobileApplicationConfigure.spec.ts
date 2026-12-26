@@ -75,6 +75,7 @@ beforeEach(() => {
     drafts: { writer: { kind: 'AGENT', runtimeKind: '', llmModelIdentifier: '', workspaceRootPath: '' } },
     defaultWorkspaceRootPath: '/data/applications/week/workspace',
     saveErrors: {} as Record<string, string | null>,
+    saveMessages: {} as Record<string, unknown>,
     notice: null as unknown,
     checking: false,
     configuration: reactive({
@@ -195,6 +196,51 @@ describe('MobileApplicationConfigure', () => {
     mocks.setup.configuration.fieldIssues = { disclosureName: 'This is required.' };
     await flushPromises();
     expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-error"]').text()).toBe('This is required.');
+  });
+
+  it('stays after a Save that told of conversations, shows that at its agent, and leaving then counts as saved (autobyteus-98)', async () => {
+    mocks.setup.configuration.dirty = true;
+    const back = '[data-testid="mobile-application-configure-back"]';
+    const message = '[data-testid="mobile-application-slot-message-writer"]';
+    const untouched = mountConfigure();
+    await flushPromises();
+    await untouched.get(back).trigger('click');
+    expect(untouched.emitted('back')).toHaveLength(1);
+    expect(untouched.emitted('saved')).toBeUndefined();
+
+    const wrapper = mountConfigure();
+    await flushPromises();
+    mocks.setup.saveAll = vi.fn(async () => {
+      mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation switched.', failed: false, aboutConversations: true };
+      return true;
+    });
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toBeUndefined();
+    expect(wrapper.get(message).text()).toBe('Saved. 1 conversation switched.');
+    expect(wrapper.get(message).classes()).toContain('text-emerald-800');
+
+    mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation could not switch: no. It is tried again with its next message.', failed: true, aboutConversations: true };
+    await flushPromises();
+    expect(wrapper.get(message).classes()).toContain('text-amber-900');
+
+    await wrapper.get(back).trigger('click');
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.emitted('back')).toBeUndefined();
+  });
+
+  it('says nothing and closes after a Save with no conversations to tell of (autobyteus-98)', async () => {
+    mocks.setup.configuration.dirty = true;
+    mocks.setup.saveAll = vi.fn(async () => {
+      mocks.setup.saveMessages.writer = { text: 'Saved.', failed: false, aboutConversations: false };
+      return true;
+    });
+    const wrapper = mountConfigure();
+    await flushPromises();
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="mobile-application-slot-message-writer"]').exists()).toBe(false);
   });
 
   it('Save shows only after a change, and "Saving…" with the rows waiting while it saves', async () => {

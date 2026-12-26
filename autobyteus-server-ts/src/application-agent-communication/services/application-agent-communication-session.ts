@@ -97,6 +97,17 @@ export class ApplicationAgentCommunicationSession {
     this.finish("ABORTED", true);
   }
 
+  /**
+   * Tells this page its conversation changed, when it follows exactly that one. Nothing while an input of it is
+   * unanswered: the turn it starts will end.
+   */
+  conversationChanged(applicationId: string, address: ApplicationAgentTargetAddress): void {
+    const own = this.input.address;
+    if (applicationId !== this.input.applicationId || address.bindingId !== own.bindingId
+      || address.memberAddress !== own.memberAddress) return;
+    if (this.state === "OPEN" && this.pendingRequestIds.size === 0) this.pausedStream?.conversationChanged();
+  }
+
   private commitReady(): void {
     if (this.state !== "READY_COMMIT_PENDING" || !this.pausedStream) return;
     if (!this.pausedStream.beginReadyCommit()) {

@@ -236,10 +236,15 @@ manifest-declared complete rotated segment with the shared memory JSONL line
 rule (`autobyteus-ts/src/memory/store/jsonl-log-file.ts`, see the
 [core memory design](../../../autobyteus-ts/docs/agent_memory_design.md)). It
 reports `present` when the complete records contain canonical prior activity —
-a `user` record, an `assistant` record, or a delegation work packet (a
-`system_task_notification` whose `sender_id` is `TASK_DELEGATION_NOTICE_SENDER_ID`,
-`system.task_delegation`; `runtime-switch-delegated-restore`, D-1) — and `none`
-when they do not. Other notices, with or without a `sender_id`, do not count. A
+a `user` record, an `assistant` record, or a notice that gives the agent its
+work: a `system_task_notification` whose `sender_id` is
+`TASK_DELEGATION_NOTICE_SENDER_ID` (`system.task_delegation`, a delegation's work
+packet; `runtime-switch-delegated-restore`, D-1) or
+`MODEL_ROUTER_REQUEST_SENDER_ID` (`system.model_router`, Model Routing's request
+to its router, which may answer with its tool only; autobyteus-98) — and `none`
+when they do not. A new kind of input that gives an agent its work as a notice
+must be added to the inspector. Other notices, with or without a `sender_id`, do
+not count. A
 damaged end of a log (what an unclean shutdown leaves after the last complete
 record: an unfinished record and/or zero bytes) is ignored, so a log whose
 complete records hold activity is `present`.
@@ -265,9 +270,14 @@ Team-member activation uses this classification before candidate construction.
 A restored native AutoByteus member with `present` activity selects local-state
 restore, while `none` permits genuinely fresh materialization. An external
 member with `present` activity but no persisted provider binding fails closed.
-`indeterminate` is always a continuation-safety error rather than permission to
-create a replacement run; the member-activation error
+For a member, `indeterminate` is a continuation-safety error rather than
+permission to create a replacement run; the member-activation error
 (`COLLABORATION_AGENT_CONTINUATION_STATE_UNREADABLE`) includes the reason.
+
+A single agent's run uses it too (autobyteus-98): when a started run is restored,
+`none` starts it plainly (it has no session to resume), and `present` and
+`indeterminate` restore the saved session, so a conversation that can't be read is
+never taken for an empty one ([Run History](run_history.md)).
 
 A delegated Agent or Team is woken like any run of its kind (since
 autobyteus-461): its own root restores it, with the same continuation checks.

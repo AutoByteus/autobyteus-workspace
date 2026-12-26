@@ -259,16 +259,18 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(storedLaunch(agentRunId).runtimeKind).toBe("codex_app_server");
     }, 120_000);
 
-    it("SW-03: the switch ends the quiet run and commits; a second pick before any message re-edits the pending switch", async () => {
+    it("SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again", async () => {
       const address = { bindingId, memberAddress: null };
       await expect(q("switchProbe", { address, from: CODEX, to: to(first), turnId: failedTurnId })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
-      expect(await status(bindingId)).toBe("TERMINATED");
-      expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: first, pendingRuntimeSwitch: { from: CODEX } });
+      // The FAILED binding is observed again with the new runtime; the app is told of no end.
+      await waitUntil("the binding to be attached again", () => status(bindingId), (value) => value === "ATTACHED", 30_000);
+      expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: first });
+      expect(storedLaunch(agentRunId).pendingRuntimeSwitch ?? null).toBeNull();
       // Another device that still shows Codex is told so.
       await expect(q("switchProbe", { address, from: CODEX, to: to(second), turnId: null })).resolves.toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
       await expect(page(bindingId, "/model", null, {}, { from: autobyteus(first), to: to(second), turnId: null }))
         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
-      expect(storedLaunch(agentRunId)).toMatchObject({ llmModelIdentifier: second, pendingRuntimeSwitch: { from: CODEX } });
+      expect(storedLaunch(agentRunId)).toMatchObject({ llmModelIdentifier: second });
       expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
     }, 120_000);
 
@@ -312,7 +314,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(offered).toEqual(expect.arrayContaining([CODEX_MODEL, first, second]));
 
       await expect(q("switchProbe", { address, from: autobyteus(second), to: toCodex, turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
-      expect(await status(bindingId)).toBe("TERMINATED");
+      expect(await status(bindingId)).toBe("ATTACHED");
       await expect(q("switchProbe", { address, from: CODEX, to: to(second), turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
       expect(storedLaunch(agentRunId).pendingRuntimeSwitch ?? null).toBeNull();
       await q("reopenProbe", { bindingId });
@@ -374,7 +376,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
       expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(autobyteus(second));
       expect(model.requests.length, "nothing is posted by a switch").toBe(requests);
-      // The end state of a Team: it runs on (an agent binding is left TERMINATED, SW-03).
+      // The end state of a Team: it runs on.
       expect(await status(bindingId)).not.toBe("TERMINATED");
 
       const seen = await turnEnds(bindingId);

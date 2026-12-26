@@ -169,6 +169,39 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     scope.abortConstruction();
   });
 
+  it("saves one member's runtime and model as a settings choice, only while the team lets it (autobyteus-98)", async () => {
+    const { scope, runAccess } = createScope();
+    const updateSelections = vi.fn(async (_input: unknown) => ({ outcome: "UPDATED" as string, message: "" }));
+    Object.assign(runAccess.access.teamRuns, { updateSelections });
+    const launch = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: null };
+    const save = () => scope.teamExecution.saveMemberLaunch("team-1", "/writer", launch);
+
+    await expect(save()).resolves.toEqual({ kind: "switched" });
+    expect(updateSelections).toHaveBeenCalledWith({
+      teamRunId: "team-1", mayStop: "idle", launchSource: { origin: "settings", fallbacks: [] },
+      selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/writer", ...launch }],
+    });
+    updateSelections.mockResolvedValueOnce({ outcome: "UNCHANGED", message: "" });
+    await expect(save()).resolves.toEqual({ kind: "unchanged" });
+    for (const outcome of ["MEMBERS_RUNNING", "RUN_ACTIVE"]) {
+      updateSelections.mockResolvedValueOnce({ outcome, message: "busy" });
+      await expect(save()).resolves.toEqual({ kind: "working" });
+    }
+    updateSelections.mockResolvedValueOnce({ outcome: "INVALID_SELECTION", message: "opus can't run now" });
+    await expect(save()).resolves.toEqual({ kind: "refused", reason: "opus can't run now" });
+    scope.abortConstruction();
+  });
+
+  it("switches a quiet agent run through the process's one owner of runtime switches (autobyteus-98)", async () => {
+    const { scope, runAccess } = createScope();
+    const switchQuietRunAsOwner = vi.fn(async () => ({ kind: "switched" }));
+    Object.assign(runAccess.access, { agentRuntimeSwitch: { switchQuietRunAsOwner } });
+    const input = { agentRunId: "run-1" } as never;
+    await expect(scope.agentExecution.switchQuietRunInPlace(input)).resolves.toEqual({ kind: "switched" });
+    expect(switchQuietRunAsOwner).toHaveBeenCalledWith(input);
+    scope.abortConstruction();
+  });
+
   it("UC-007: authorizes configured and dynamic application Team producers through the live root topology", async () => {
     const { scope, runAccess } = createScope();
     const authorizeIdentity = vi.fn();

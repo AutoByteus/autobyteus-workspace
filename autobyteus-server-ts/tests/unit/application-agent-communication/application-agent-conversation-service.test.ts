@@ -146,6 +146,11 @@ describe("ApplicationAgentConversationService", () => {
     expect(page.earlier).not.toBeNull();
   });
 
+  it("reads a FAILED binding's conversation as not ended: it takes a message (autobyteus-98)", async () => {
+    const { service } = setup(agentBinding("FAILED"), true);
+    await expect(service.read("app", { bindingId: "b1", memberAddress: null })).resolves.toMatchObject({ working: true, ended: false });
+  });
+
   it("reads the page before a cursor, and a live binding's working fact", async () => {
     const { service, historyPort } = setup(agentBinding("ATTACHED"), true);
     const first = await service.read("app", { bindingId: "b1", memberAddress: null });

@@ -42,6 +42,8 @@ export class ApplicationAgentStreamSubscription {
   private pendingFailure: ApplicationAgentStreamingEstablishmentError | null = null;
   private readyCommitStarted = false;
   private readonly turnEnds = new ApplicationAgentTurnEndFilter();
+  /** The agent runs with a turn open on this stream: `TURN_STARTED` without an end (`ERROR` is an end). */
+  private readonly openTurns = new Set<string>();
 
   constructor(private readonly input: {
     applicationId: string;
@@ -139,39 +141,27 @@ export class ApplicationAgentStreamSubscription {
     void this.closeEstablished("WORKER_STOPPED");
   }
 
+  /**
+   * The conversation's runtime or model changed (autobyteus-98): a turn end makes its page read it again, past the
+   * one-end-per-turn rule. A turn open on this stream tells that by its own end.
+   */
+  conversationChanged(): void {
+    if ((this.state !== "ACTIVE_PAUSED" && this.state !== "ACTIVE_DRAINING") || !this.descriptor) return;
+    const { runtime } = this.descriptor;
+    const producer = runtime.subject === "AGENT_RUN" ? runtime.producer
+      : runtime.producers.find((candidate) => candidate.agentRunId === runtime.targetAgentRunId);
+    if (producer && !this.openTurns.has(producer.agentRunId)) this.enqueue(producer, { type: "TURN_COMPLETED" });
+  }
+
   private onSourceEvent(source: ApplicationAgentStreamSourceEvent): void {
     if ((this.state !== "ACTIVE_PAUSED" && this.state !== "ACTIVE_DRAINING") || !this.descriptor) return;
     try {
       const mapped = this.input.mapper.map(source);
       if (!mapped || !this.turnEnds.admit(mapped.producer.agentRunId, mapped.event, mapped.turnId)) return;
-      if (this.queue.length >= APPLICATION_AGENT_EVENT_QUEUE_LIMIT) {
-        this.failConsumer("BACKPRESSURE_LIMIT", "The application agent event stream exceeded its backpressure limit.");
-        return;
-      }
-      const common = {
-        applicationId: this.input.applicationId,
-        address: structuredClone(this.descriptor.address),
-        runtimeSubject: this.descriptor.runtime.subject,
-        producer: mapped.producer,
-        event: mapped.event,
-      };
-      const sizeProbe = JSON.stringify({
-        sequence: Number.MAX_SAFE_INTEGER,
-        observedAt: "9999-12-31T23:59:59.999Z",
-        ...common,
-      });
-      if (Buffer.byteLength(sizeProbe, "utf8") > APPLICATION_AGENT_EVENT_SERIALIZED_FRAME_LIMIT) {
-        this.failConsumer("EVENT_SERIALIZATION_FAILED", "The application agent event could not be serialized safely.");
-        return;
-      }
-      const envelope: ApplicationAgentEvent = {
-        sequence: this.nextSequence,
-        observedAt: new Date().toISOString(),
-        ...common,
-      };
-      this.queue.push(envelope);
-      this.nextSequence += 1;
-      if (this.state === "ACTIVE_DRAINING") this.scheduleDrain();
+      const { type } = mapped.event;
+      if (type === "TURN_STARTED") this.openTurns.add(mapped.producer.agentRunId);
+      else if (type === "TURN_COMPLETED" || type === "TURN_INTERRUPTED" || type === "ERROR") this.openTurns.delete(mapped.producer.agentRunId);
+      this.enqueue(mapped.producer, mapped.event);
     } catch (error) {
       this.failConsumer(
         error instanceof ApplicationAgentStreamProjectionError ? "EVENT_MAPPING_FAILED" : "EVENT_SERIALIZATION_FAILED",
@@ -180,6 +170,38 @@ export class ApplicationAgentStreamSubscription {
           : "The application agent event could not be serialized safely.",
       );
     }
+  }
+
+  /** Puts one event of the stream's target in line, with the next sequence number. */
+  private enqueue(producer: ApplicationAgentEvent["producer"], event: ApplicationAgentEvent["event"]): void {
+    if (this.queue.length >= APPLICATION_AGENT_EVENT_QUEUE_LIMIT) {
+      this.failConsumer("BACKPRESSURE_LIMIT", "The application agent event stream exceeded its backpressure limit.");
+      return;
+    }
+    const common = {
+      applicationId: this.input.applicationId,
+      address: structuredClone(this.descriptor!.address),
+      runtimeSubject: this.descriptor!.runtime.subject,
+      producer,
+      event,
+    };
+    const sizeProbe = JSON.stringify({
+      sequence: Number.MAX_SAFE_INTEGER,
+      observedAt: "9999-12-31T23:59:59.999Z",
+      ...common,
+    });
+    if (Buffer.byteLength(sizeProbe, "utf8") > APPLICATION_AGENT_EVENT_SERIALIZED_FRAME_LIMIT) {
+      this.failConsumer("EVENT_SERIALIZATION_FAILED", "The application agent event could not be serialized safely.");
+      return;
+    }
+    const envelope: ApplicationAgentEvent = {
+      sequence: this.nextSequence,
+      observedAt: new Date().toISOString(),
+      ...common,
+    };
+    this.queue.push(envelope);
+    this.nextSequence += 1;
+    if (this.state === "ACTIVE_DRAINING") this.scheduleDrain();
   }
 
   private onBindingEnded(): void {

@@ -10,8 +10,8 @@ import {
 } from '~/test-support/applicationSetupFixtures'
 
 /**
- * autobyteus-86 (REQ-001..REQ-004): Configure says, once and above its agents and teams, which conversations their
- * settings reach. It never depends on the application running or on a change; the "new work" note stays only for the
+ * autobyteus-86 (REQ-001..REQ-004), autobyteus-98 (REQ-005): Configure says, once and above its agents and teams, which
+ * conversations their settings reach. It never depends on the application running or on a change; the "new work" note stays only for the
  * application's own Settings. The real panel and composables run over a fake node, with the real English catalog.
  */
 
@@ -32,8 +32,8 @@ vi.mock('~/stores/applicationStore', () => ({
 
 useEnglishTemplateTexts({ beforeAll, afterAll }, config as never)
 
-const SENTENCE = 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.'
-const SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。'
+const SENTENCE = 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder.'
+const SENTENCE_ZH = '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。'
 const NEW_WORK_NOTE = "Changes apply to Lead Radar's new work. Agents working now keep their current settings."
 const NOTE = '[data-testid="application-new-conversations-note"]'
 const WORK_NOTE = '[data-testid="application-running-changes-note"]'

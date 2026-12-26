@@ -32,6 +32,9 @@ Owns application-authored runtime orchestration after an application backend is 
 - `src/application-orchestration/services/application-published-artifact-delivery-queue.ts`
 - `src/application-orchestration/services/application-published-artifact-delivery-service.ts`
 - `src/application-orchestration/stores/application-launch-override-store.ts`
+- `src/application-orchestration/stores/application-conversation-switch-store.ts` (waiting switches, autobyteus-98)
+- `src/application-orchestration/services/application-launch-save-service.ts` (Save, Reset and a chat's pick, autobyteus-98)
+- `src/application-orchestration/services/application-run-binding-continuation-service.ts`
 - `src/application-orchestration/stores/application-run-binding-store.ts`
 - `src/application-orchestration/stores/application-run-lookup-store.ts`
 - `src/application-orchestration/stores/application-execution-event-journal-store.ts`
@@ -117,14 +120,41 @@ ATTACHED, the terminal transition service writes TERMINATED.
   and delete as well as model change and continuation one after another, so an idle shutdown never runs between
   an admitted input and its turn.
 - **Model change** checks the observed launch and, for a card, that its failure is still open. A live single agent
-  must be quiet: end as idle before committing its next launch. For a Team, reopen if ended and switch only the
-  named member through the Team's own gate. A pending choice can be edited. A header change starts no turn.
+  must be quiet, and is switched without its binding ending (`switchQuietRunInPlace`: stop, commit, start, all in one
+  turn of the run's transition lane; when the new runtime does not start, the launch it had is stored again and
+  started). Its page and the app's backend are told of no end. An ended agent only gets the launch committed. For a
+  Team, reopen if ended and switch only the named member through the Team's own gate. A pending choice can be edited.
+  A header change starts no turn. A successful pick is saved in Configure (below).
 - **Continue** is a separate queued call: reopen an ended binding, then let the run owner claim the failed turn
   and deliver a continuation notice. A second client cannot continue the same failure again. No message is
   replayed, and a committed model change survives a failed continuation.
 - **Interrupt** (`interruptRun`, the page's Stop): the authorized ATTACHED or FAILED binding's run is interrupted through
   the run's own `interrupt` (team: the root's member command `kind: "interrupt"`, each member for a team address without
   a member). The run stays open.
+
+### A Save reaches the conversations already there (autobyteus-98)
+
+`ApplicationLaunchSaveService` owns a Save or Reset in Configure and a pick in a chat; the host's
+`upsertApplicationLaunchOverride`, `removeApplicationLaunchOverride` and `switchConversationModel` are thin entries.
+
+- **Which conversations:** every binding of the application that is not ORPHANED and runs the entry's agent or team; for
+  a team, each member separately. A conversation gets a **waiting switch** when the effective runtime, model or model
+  settings of its agent or member differ before and after the change; a folder change alone reaches none. The launch
+  configuration service writes the override and the waiting switches in one transaction
+  (`__autobyteus_conversation_switches`, deleted with its binding).
+- **Applying** is `applyWaitingSwitches(applicationId, bindingId)` of the continuation service, one operation of the
+  binding's queue, at most four bindings at once. A live quiet agent switches in place; a stopped one gets the launch
+  committed and starts on it with its next message; a team member is switched through the Team's own gate. An agent
+  that works keeps its waiting switch. A switch that fails leaves the conversation on the launch it had, keeps the
+  waiting switch, and is named with its reason.
+- **The answer** of `PUT` and `DELETE` is the configuration view plus `conversationSwitches`
+  (`ApplicationConversationSwitches` of `@autobyteus/agent-presentation-contracts`): conversations `switched`,
+  `waiting`, and `notSwitched` counted by reason.
+- **A pick in a chat** that switched its conversation is saved as the choice of that agent or member, with everything
+  else of the saved override kept, and reaches the application's other conversations like a Save. The pick stands when
+  saving it fails.
+- **An open page** of a switched conversation is told by a `TURN_COMPLETED` with no turn, unless a turn of it is open
+  (see [Application communication model](application_communication_model.md)).
 
 ## Resource Configuration And Availability
 

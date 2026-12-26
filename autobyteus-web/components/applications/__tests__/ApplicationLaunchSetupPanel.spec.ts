@@ -108,6 +108,8 @@ const SlotEditorStub = defineComponent({
 })
 
 const okJson = (payload: unknown) => ({ ok: true, json: vi.fn(async () => JSON.parse(JSON.stringify(payload))) }) as unknown as Response
+/** A PUT's or DELETE's answer: the view, and no conversation to tell of. */
+const afterSave = <T extends object>(view: T) => ({ ...view, conversationSwitches: { switched: 0, waiting: 0, notSwitched: [] } })
 
 describe('ApplicationLaunchSetupPanel', () => {
   beforeEach(() => {
@@ -115,7 +117,7 @@ describe('ApplicationLaunchSetupPanel', () => {
   })
 
   it('reads one view, has no "Agents" title, and saves only the members the owner sets as { launchOverride }', async () => {
-    fetchMock.mockResolvedValueOnce(okJson(packageView)).mockResolvedValueOnce(okJson(savedView))
+    fetchMock.mockResolvedValueOnce(okJson(packageView)).mockResolvedValueOnce(okJson(afterSave(savedView)))
     const wrapper = mount(ApplicationLaunchSetupPanel, {
       props: { applicationId: 'brief-app', presentation: 'panel' },
       global: { stubs: { ApplicationExecutionResourceSlotEditor: SlotEditorStub, ApplicationLinksSection: true } },
@@ -198,7 +200,7 @@ describe('ApplicationLaunchSetupPanel', () => {
   })
 
   it('uses DELETE for Reset to defaults and shows the application\'s values again', async () => {
-    fetchMock.mockResolvedValueOnce(okJson(savedView)).mockResolvedValueOnce(okJson(packageView))
+    fetchMock.mockResolvedValueOnce(okJson(savedView)).mockResolvedValueOnce(okJson(afterSave(packageView)))
     const wrapper = mount(ApplicationLaunchSetupPanel, {
       props: { applicationId: 'brief-app' },
       global: { stubs: { ApplicationExecutionResourceSlotEditor: SlotEditorStub, ApplicationLinksSection: true } },

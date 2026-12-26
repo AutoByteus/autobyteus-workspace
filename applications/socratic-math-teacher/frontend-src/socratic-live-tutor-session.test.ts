@@ -207,6 +207,24 @@ describe("Socratic live tutor session", () => {
     });
   });
 
+  it("takes a turn end with no turn as news of the conversation only: the next answer is admitted and shown", async () => {
+    const { harness, session } = await connectExisting();
+    const before = session.getSnapshot();
+
+    // What an open page receives when the tutor's runtime or model is changed (autobyteus-98).
+    harness.emitEvent(1, { type: "TURN_COMPLETED" });
+    expect(session.getSnapshot()).toEqual({ ...before, lastSequence: 1 });
+
+    session.tryBeginObservedTurn(buildLesson())!.markDispatchAccepted();
+    harness.emitEvent(2, { type: "TURN_COMPLETED" });
+    expect(session.getSnapshot()).toMatchObject({ livePhase: "streaming", turnAdmission: "awaiting_join" });
+
+    harness.emitEvent(3, { type: "TURN_STARTED" });
+    harness.emitEvent(4, { type: "TEXT_DELTA", delta: "Subtract five." });
+    harness.emitEvent(5, { type: "TURN_COMPLETED" });
+    expect(session.getSnapshot()).toMatchObject({ status: "completed", text: "Subtract five." });
+  });
+
   it("upgrades a failed live return when durable arrives later without resending", async () => {
     const { harness, session } = await connectExisting();
     session.tryBeginObservedTurn(buildLesson())!.markDispatchAccepted();
@@ -242,7 +260,8 @@ describe("Socratic live tutor session", () => {
 
     first!.markDispatchAccepted();
     expect(session.tryBeginObservedTurn(lesson)).toBeNull();
-    harness.emitEvent(1, { type: "TURN_COMPLETED" });
+    harness.emitEvent(1, { type: "TURN_STARTED" });
+    harness.emitEvent(2, { type: "TURN_COMPLETED" });
     expect(session.tryBeginObservedTurn(lesson)).toBeNull();
     session.reconcileDurableLesson(withTutorResponse());
     expect(session.getSnapshot().turnAdmission).toBe("available");

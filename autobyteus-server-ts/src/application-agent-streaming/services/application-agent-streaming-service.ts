@@ -21,6 +21,8 @@ export type PausedApplicationAgentStream = {
   enableDrain: () => boolean;
   cancelPreReady: () => void;
   unsubscribe: (reason?: "UNSUBSCRIBED" | "ABORTED") => Promise<void>;
+  /** The conversation's runtime or model changed: its page is told to read it again. */
+  conversationChanged: () => void;
 };
 
 export class ApplicationAgentStreamingService {
@@ -55,6 +57,7 @@ export class ApplicationAgentStreamingService {
       enableDrain: () => subscription.enableDrain(),
       cancelPreReady: () => subscription.cancelPreReady(),
       unsubscribe: (reason) => subscription.unsubscribe(reason),
+      conversationChanged: () => subscription.conversationChanged(),
     };
   }
 

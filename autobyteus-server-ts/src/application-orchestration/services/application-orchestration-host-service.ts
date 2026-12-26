@@ -32,6 +32,7 @@ import type { ApplicationLaunchConfigurationService } from "../../application-pl
 import type { ApplicationRunObserverService } from "./application-run-observer-service.js";
 import type { ApplicationBindingOperationQueue } from "./application-binding-operation-queue.js";
 import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
+import type { ApplicationLaunchSaveService } from "./application-launch-save-service.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { RunningApplicationsFeed } from "./running-applications-feed.js";
@@ -83,6 +84,7 @@ export class ApplicationOrchestrationHostService {
       availabilityService: ApplicationAvailabilityService;
       executionResourceResolver: ApplicationExecutionResourceResolver;
       launchConfigurationService: ApplicationLaunchConfigurationService;
+      launchSaveService: ApplicationLaunchSaveService;
       runBindingLaunchService: ApplicationRunBindingLaunchService;
       bindingStore: ApplicationRunBindingStore;
       lookupStore: ApplicationRunLookupStore;
@@ -137,17 +139,11 @@ export class ApplicationOrchestrationHostService {
   async upsertApplicationLaunchOverride(
     applicationId: string,
     slotKey: string,
-    input: Parameters<
-      ApplicationLaunchConfigurationService["upsertOverride"]
-    >[2],
+    input: Parameters<ApplicationLaunchConfigurationService["upsertOverride"]>[2],
   ) {
     await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.dependencies.launchConfigurationService.upsertOverride(
-      applicationId,
-      slotKey,
-      input,
-    );
+    return this.dependencies.launchSaveService.save(applicationId, slotKey, input);
   }
 
   async removeApplicationLaunchOverride(
@@ -156,7 +152,7 @@ export class ApplicationOrchestrationHostService {
   ) {
     await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.dependencies.launchConfigurationService.removeOverride(applicationId, slotKey);
+    return this.dependencies.launchSaveService.save(applicationId, slotKey, null);
   }
 
   async startAgent(
@@ -325,7 +321,9 @@ export class ApplicationOrchestrationHostService {
     const { bindingId, memberRunId } = await this.dependencies.agentTargetAuthorizationService.authorizeConversation(applicationId, input.address);
     const turnId = change.turnId === null ? null : turnIdOfReplayTurnGroup(change.turnId);
     if (change.turnId !== null && !turnId) return { outcome: "ALREADY_CONTINUED", reason: null };
-    return this.dependencies.continuation.switchModel(applicationId, bindingId, { memberRunId, from: change.from, to: change.to, turnId });
+    const result = await this.dependencies.continuation.switchModel(applicationId, bindingId, { memberRunId, from: change.from, to: change.to, turnId });
+    if (result.outcome === "SWITCHED") await this.dependencies.launchSaveService.savePick(applicationId, input.address, change.to);
+    return result;
   }
 
   /** Continues one conversation's failed turn on its current model (DS-004). */

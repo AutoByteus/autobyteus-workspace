@@ -7,6 +7,7 @@ import type { AgentRuntimeSwitchOutcome } from "../../agent-collaboration/execut
 import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { ApplicationConversationRun, ApplicationConversationRuns } from "../../agent-execution/runtime/application-conversation-runs.js";
 import type { InPlaceRuntimeSwitchInput, InPlaceRuntimeSwitchResult } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
+import type { QuietRunSwitchResult } from "../../agent-execution/services/switch-quiet-run-as-owner.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AgentRunTerminationResult, CreateAgentRunInput } from "../../agent-execution/services/agent-run-service.js";
 import type { TeamMemberAgentMemoryLocation } from "../../agent-memory/domain/agent-memory-location.js";
@@ -81,6 +82,11 @@ export interface ApplicationAgentExecution {
   checkRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
   /** Switches the stopped run's runtime and model; its next input applies it. */
   switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult>;
+  /**
+   * Switches the run and keeps it its owner's live run (autobyteus-98): stopped only when quiet, switched and started
+   * again in one turn of its lane. It resolves when the start is known.
+   */
+  switchQuietRunInPlace(input: InPlaceRuntimeSwitchInput): Promise<QuietRunSwitchResult>;
   /** Continues the run's failed turn on its current model, restoring the run when needed. */
   continueFailedTurn(runId: string, turnId: string): Promise<ContinueOutcome>;
   observeAgentRunLifecycle(
@@ -90,6 +96,16 @@ export interface ApplicationAgentExecution {
 }
 
 export type { CreateTeamRunFromRootConfigInput };
+
+export type ApplicationMemberLaunch = Readonly<{
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  llmConfig: Readonly<Record<string, unknown>> | null;
+}>;
+
+export type ApplicationMemberLaunchSaveResult =
+  | Readonly<{ kind: "switched" | "unchanged" | "working" }>
+  | Readonly<{ kind: "refused"; reason: string }>;
 
 export interface ApplicationTeamExecution {
   createTeamRun(input: CreateTeamRunInput): Promise<ApplicationTeamLaunchResult>;
@@ -114,6 +130,15 @@ export interface ApplicationTeamExecution {
     memberRunId: string,
     input: Omit<InPlaceRuntimeSwitchInput, "agentRunId">,
   ): Promise<AgentRuntimeSwitchOutcome>;
+  /**
+   * Saves one member's runtime, model and model settings (autobyteus-98): a quiet live member is stopped and uses them from
+   * its next message; a working one is left as it is; a stopped Team is not started.
+   */
+  saveMemberLaunch(
+    teamRunId: string,
+    memberAddress: string,
+    launch: ApplicationMemberLaunch,
+  ): Promise<ApplicationMemberLaunchSaveResult>;
   /** Continues one member's failed turn on its current model, restoring the Team run when needed. */
   continueMemberTurn(teamRunId: string, memberRunId: string, turnId: string): Promise<ContinueOutcome>;
   observeTeamRunLifecycle(

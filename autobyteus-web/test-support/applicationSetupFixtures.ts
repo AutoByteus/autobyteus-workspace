@@ -9,6 +9,7 @@ import type {
   ApplicationLaunchSlotView,
 } from '@autobyteus/application-sdk-contracts'
 import { parseApplicationConfigurationFields } from '@autobyteus/application-sdk-contracts'
+import type { ApplicationConversationSwitches } from '@autobyteus/agent-presentation-contracts'
 
 /** A catalog as a translate function: keys resolve to its texts, `{{name}}` to the parameters; a missing key throws. */
 export const translateWith = (catalog: Record<string, string>) => (key: string, params: Record<string, string | number> = {}): string => {
@@ -127,14 +128,20 @@ export type FakeNode = {
   setLaunchView: (view: ApplicationLaunchConfigurationView) => void
   /** Makes the next request whose `METHOD path` starts with `route` fail with `detail`. */
   failNext: (route: string, detail: string) => void
+  /** What a PUT or DELETE says happened to the conversations already there, from now on (none until set). */
+  setConversationSwitches: (switches: ApplicationConversationSwitches) => void
 }
 
-/** A fake node for one application: serves the launch view and the settings; PUT and DELETE answer with the current views. */
+/**
+ * A fake node for one application: serves the launch view and the settings; a PUT or DELETE of an agent or team answers
+ * with the current view and what happened to the conversations.
+ */
 export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch: ApplicationLaunchConfigurationView; settings: ApplicationConfigurationView }): FakeNode => {
   let launch = initial.launch
   const settings = initial.settings
   const log: string[] = []
   const failures: Array<{ route: string; detail: string }> = []
+  let conversationSwitches: ApplicationConversationSwitches = { switched: 0, waiting: 0, notSwitched: [] }
   // A fresh object for every answer, as a real response body parses to.
   const json = (body: unknown) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(body)) as unknown })
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
@@ -148,7 +155,9 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
     }
     if (route === 'GET /execution-resource-configurations') return json(launch)
     if (route === 'GET /configuration' || route === 'PUT /configuration') return json(settings)
-    if (route.startsWith('PUT /execution-resource-configurations/') || route.startsWith('DELETE /execution-resource-configurations/')) return json(launch)
+    if (route.startsWith('PUT /execution-resource-configurations/') || route.startsWith('DELETE /execution-resource-configurations/')) {
+      return json({ ...launch, conversationSwitches })
+    }
     throw new Error(`unexpected request ${route}`)
   })
   return {
@@ -156,6 +165,7 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
     requests: () => [...log],
     setLaunchView: (view) => { launch = view },
     failNext: (route, detail) => { failures.push({ route, detail }) },
+    setConversationSwitches: (switches) => { conversationSwitches = switches },
   }
 }
 
