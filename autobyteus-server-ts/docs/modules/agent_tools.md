@@ -257,7 +257,8 @@ the same strict shape.
 registered together by `register-agent-discovery-tools.ts`) are **opt-in** tools
 (REQ-001; autobyteus-261 DEC-401; autobyteus-492): they are registered in the tool registry
 (category Agent Communication) so they appear in the tool picker, and an agent gets
-one only when its definition's `toolNames` select it. None is ever added
+one only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), select it. None is ever added
 automatically. `RuntimeAgentToolExposure.listAvailableAgentsEnabled`,
 `listPeerNodesEnabled` and `listRunningAgentsEnabled` record the selection. All have the same availability:
 a sender whose member context can list (a run that can delegate).
@@ -321,7 +322,8 @@ reaches only addresses already in its run.
 
 `list_available_agent_runtimes` (`src/agent-tools/agent-runtimes/`, registered by
 `register-agent-runtimes-tools.ts`, category System) is an **opt-in** tool: it is in the
-tool picker, and an agent gets it only when its definition's `toolNames` list it. It takes
+tool picker, and an agent gets it only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), list it. It takes
 an optional `runtime` ID and an optional `node` (a peer node's name from `list_peer_nodes`; autobyteus-771 DEC-017)
 and needs no member context, so standalone agents can use it too. It returns
 this node's `AvailableAgentRuntimesReport` (with `node`, that node's own report, asked through `PeerDiscoveryChannel`;

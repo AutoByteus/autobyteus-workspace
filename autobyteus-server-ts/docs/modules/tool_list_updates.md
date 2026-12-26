@@ -2,10 +2,11 @@
 
 ## Scope
 
-When an agent definition's tools change, or the configured MCP tools available
-change (the startup load, a re-discovery, a server enabled, disabled or deleted;
-autobyteus-741), every running agent concerned gets its new tool list, with its
-conversation kept:
+When an agent definition's tools change, its
+[Team's tools](./agent_team_definition.md#team-tools) change, or the configured
+MCP tools available change (the startup load, a re-discovery, a server enabled,
+disabled or deleted; autobyteus-741), every running agent concerned gets its new
+tool list, with its conversation kept:
 
 - at once where its runtime can take a new list in a running session
   (AutoByteus, Claude, Antigravity): from the runtime's next model call;
@@ -15,6 +16,15 @@ conversation kept:
 A removed tool stops working at once on every runtime, because the Agent Tools
 MCP endpoint refuses it from the next request on. The agent gets one short
 notice of what changed, and the user sees a "Tools updated" notice row in the run.
+
+Two limits:
+
+- A run that an application starts is not updated while it runs: the
+  application execution profile composes no tool list updates. The
+  application's next run has the new list.
+- Claude Code (seen on 2.1.358) keeps a removed MCP tool's definition in its
+  model requests while the session's process runs. The agent is told the tool
+  is gone, and a call of it is refused.
 
 ## TS Source
 
