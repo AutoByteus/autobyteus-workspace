@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial baseline from Task autobyteus-965 | N/A | N/A | Approved | UC-001 to UC-009, REQ-001 to REQ-009, AC-001 to AC-009 | Requirements approved within the direction |
 | SR-002 | Design | Architecture investigation and contract prototype | N/A | No design | Ready | Same | Design complete; `Medium`, `High` |
+| SR-003 | Design | Architecture review ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | Needs Revision | Ready | UC-001, UC-003, UC-009, REQ-001 | Web part corrected; server design unchanged |
 
 ## Revision Entries
 
@@ -31,3 +32,17 @@
 - Downstream impact: independent architecture review before implementation, by the handoff rules
 - Remaining gaps: None
 - Next action: hand off
+
+### SR-003 — The web part after the architecture review
+
+- Classification: Design Impact
+- Trigger: `design-review-report.md`, ARCH-REV-001 on SR-002 (Fail)
+- Findings, all accepted after checking them in the code:
+  - AR-001: the shared picker would import `GroupableTagInput.vue` from `components/agents`, a new import cycle. The tag input moves to `components/definitions`; the edges are listed; the cycle check passes on the plan
+  - AR-002: a second avatar field beside `AgentAvatarField.vue`. Dropped: the avatar is not touched, and the member card is extracted for room
+  - AR-003: DS-003 names the signal's other listeners
+  - The report's suggestion on the Antigravity and ACP factories is in Guidance For Implementation
+- Canonical documents changed: `design-spec.md` (scope, health, reuse, overlap, dependencies, mapping, removal, sequence, walk, guidance), `investigation-notes.md` (F-15 to F-17, P-4), `docs/design-cases.md` (Case 44)
+- Requirements status: Approved at SR-001, unchanged. Intended behavior changed: `No`
+- Classification: `Medium`, `High`, unchanged
+- Next action: architecture review of SR-003

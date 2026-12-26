@@ -1,8 +1,21 @@
-# Handoff: architecture review of autobyteus-965 (tools set on a Team)
+# Handoff: architecture review of autobyteus-965 (tools set on a Team), round 2
 
 - Classification: `Architecture Design Complete`; `task_size: Medium`, `architectural_risk: High` (a new stored and GraphQL field, a new personal setting, and the tool resolution all five runtimes use)
-- Current revision: SR-002
+- Current revision: SR-003, answering ARCH-REV-001 (Fail on SR-002)
 - Route: `/architecture_reviewer`, by the handoff rule for `architectural_risk=High`
+
+## What changed since round 1
+
+All three findings were right. Requirements and the server design are unchanged.
+
+| Finding | Fix in `design-spec.md` |
+| --- | --- |
+| AR-001, import cycle | `GroupableTagInput.vue` and its test move to `components/definitions`; the edges are in Dependency Rules and the mapping. The cycle check on the planned imports gives 0 new reciprocal pairs, exit 0 (P-4, `evidence/module-cycles-planned-imports.txt`). It lists two new ordinary edges in the web's existing cyclic group; accepted |
+| AR-002, second avatar field | Dropped. The avatar is not touched; the member card is extracted for room (`AgentTeamMemberCard.vue`), and it has no counterpart |
+| AR-003, other listeners | Named in DS-003 with the visible effect |
+| Suggestion on the Antigravity and ACP factories | In Guidance For Implementation |
+
+The mistake is recorded in `docs/design-cases.md`, Case 44.
 
 ## Request
 
@@ -12,7 +25,7 @@ Task autobyteus-965, from `/project_task_manager` (run `project_task_manager_7c8
 
 - `team-config.json` gets an optional `toolNames`; for a Team from a package the user's choice is a personal setting with Reset, like an agent's tools. No migration.
 - The one place where every runtime resolves a run's tools adds the names the member's Team has now to the agent's own. Start, reopen and live changes follow from that.
-- The Team form and page show the tools; the agent form's picker becomes shared.
+- The Team form and page show the tools; the agent form's picker becomes shared, with its tag input.
 
 ## Approval
 
@@ -26,10 +39,10 @@ A throwaway prototype on a real test server showed the tool lists of members sta
 
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-965-team-tools`
 - Branch: `codex/autobyteus-965-team-tools`; base and finalization target `origin/personal`, from `22fb84a7f5`
-- Ticket folder: `tickets/in-progress/autobyteus-965-team-tools/` there; only this folder has changed
+- Ticket folder: `tickets/in-progress/autobyteus-965-team-tools/` there; only this folder and `docs/design-cases.md` have changed
 - Open risk: a small merge with autobyteus-961 in `application-runtime-definition-validator.ts`
 - Follow-ups: FU-001, FU-002, not urgent, not yet sent
 
 ## Next
 
-Review the design. After a Pass it goes to implementation.
+Review SR-003: the web part and DS-003. After a Pass it goes to implementation.

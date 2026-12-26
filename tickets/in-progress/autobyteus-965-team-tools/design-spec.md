@@ -4,7 +4,7 @@ Paths are under `autobyteus-server-ts/` unless they start with `autobyteus-web/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003` (after ARCH-REV-001: AR-001 to AR-003)
 - Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-001, approved by the Solution Designer within the direction, 2026-12-26 (user informed)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
@@ -20,7 +20,7 @@ A Team definition has members, handoffs, avatar and launch defaults, no tools (F
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
-- Rationale: about 20 server source files with small edits, and three new web components with edits around them, inside existing owners.
+- Rationale: about 20 server source files with small edits, and three new web components, one moved, with edits around them, inside existing owners.
 - Architectural risk: `High`
 - Rationale: a new field in a stored file and in GraphQL, a new personal setting, and a signature change of the tool resolution all five runtimes depend on.
 - Escalation trigger: another reader of a run's tools that does not go through the shared resolution, or a runtime that cannot await it at start.
@@ -34,7 +34,10 @@ A Team definition has members, handoffs, avatar and launch defaults, no tools (F
 | F-6 | The signal covers Teams except application-owned saves | No change to `ToolListUpdateService`; add the missing signal |
 | F-8, F-9 | One Team context builder; live reader pattern | A live Team tools reader on the member context |
 | F-10 | Launch check of an application's tools | Check the Team's tools too |
-| F-11 to F-13 | Form limits, picker inside the agent form, one note text | Shared picker, two extracted parts, a Team note text |
+| F-11 to F-13 | Form limits, picker inside the agent form, one note text | Shared picker, one part extracted from the Team form, a Team note text |
+| F-15, P-4 | The generic tag input lies in `components/agents`, which already imports `components/definitions` | It moves to `components/definitions` with the picker |
+| F-16 | An avatar field exists for the agent form; the Team form shows its preview twice | The avatar block stays where it is; the member card is extracted instead |
+| F-17 | Who listens to the definition change signal | Named in DS-003 |
 
 ## Intended Change
 
@@ -42,9 +45,9 @@ A Team definition gets `toolNames`. Whenever a member's tools are resolved, the 
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-006, UC-008. Areas: Team definition (contract, service, GraphQL), personal settings, package-edit capture, member context and tool resolution, application launch check, the Team form and page, the agent form's tool picker (moved, same behavior), docs and glossary.
+- In scope: UC-001 to UC-006, UC-008. Areas: Team definition (contract, service, GraphQL), personal settings, package-edit capture, member context and tool resolution, application launch check, the Team form and page, the agent form's tool picker (moved, same behavior), the Team form's member card (moved, same behavior), docs and glossary.
 - Derived consumers of the changed structures: listed in the file mapping. The generated `autobyteus-web/generated/graphql.ts` is regenerated; the demo's Team data gets the field.
-- Deliberately left alone: `ToolListUpdateService` (it works as is); `process-run-supervisor.ts` (at its line limit, and nothing is needed there); extensions and skills; Org definitions; the agent's page; the phone's permissions. `DESIGN.md`, `TESTING.md` and `RELEASE.md` are not changed.
+- Deliberately left alone: `ToolListUpdateService` (it works as is); `process-run-supervisor.ts` (at its line limit, and nothing is needed there); extensions and skills; Org definitions; the agent's page; the phone's permissions; the avatar block of the Team form and `AgentAvatarField.vue`. `DESIGN.md`, `TESTING.md` and `RELEASE.md` are not changed.
 - Follow-ups: FU-001, FU-002.
 
 ## Terminology
@@ -76,12 +79,13 @@ A Team definition gets `toolNames`. Whenever a member's tools are resolved, the 
   - Data contract, persisted-data transition: see the two sections below.
   - Several kinds: five runtimes, and member contexts of Team members and others; one resolution and one reader serve them all.
   - Repeated coordination: "own tools plus the Team's" would repeat at every call site; it goes into the shared resolution.
-  - Responsibility overload: the Team form; two parts are extracted.
+  - Responsibility overload: the Team form; its member card is extracted.
+  - Backward dependency: a shared picker would import from one of its users' folders; the tag input moves with it.
   - Behavior by absence: a context without a Team must say so; `teamToolNames` is a required input that is `null` for no Team.
 - Deliberate deviations: None
 - Root cause classification: `No Design Issue Found` (server); `File Placement Or Responsibility Drift` (web forms)
-- Refactor needed now: `Yes`, only the two extractions from forms the change touches.
-- Evidence: F-5, F-8, F-11. Residual risk: None.
+- Refactor needed now: `Yes`: the picker out of the agent form (with the tag input's move), and the member card out of the Team form.
+- Evidence: F-5, F-8, F-11, F-15, F-16. Residual risk: the agent's and the Team's forms keep their two separate avatar blocks, as today; this change adds no third.
 
 ## Data Contract (Mandatory)
 
@@ -153,6 +157,7 @@ Examples:
 ## Return Or Event Spine(s)
 
 - DS-003: `folder reload | personal settings write | application-owned Team save -> AgentDefinitionChangeSignal -> ToolListUpdateService -> AgentRun.applyDefinitionTools -> tool resolution (as DS-002) -> runtime -> notice to the agent`
+- The signal has other listeners, unchanged: the live Team runs (`agent-team-execution/membership/team-definition-change-listener.ts`), the live Orgs (`agent-org-execution/membership/org-definition-change-listener.ts`) and the skill notices. So with the new signal, saving an application-owned Team also makes a live run of it that the application did not start take changed members and handoff rules at once, as `agent_team_execution.md` already says for an app save; today that waits for the next other announcement. A run the application started keeps its members.
 
 ## Bounded Local / Internal Spines
 
@@ -231,7 +236,8 @@ ApplicationRuntimeDefinitionValidator (existing, modified): refuses an applicati
 | Keep the user's choice | `toolsAdded`, personal settings | server `src` | `personal-settings` | Extend |
 | Live change | `notifyChanged`, `applyDefinitionTools` | server `src` | `tool-list-updates` | Reuse |
 | Live value on a member | `outgoingHandoffs` | server `src` | `MemberExecutionContext` | Extend |
-| Tool picker | `GroupableTagInput`, `toolSource` | `autobyteus-web` | Inside `AgentDefinitionForm.vue` | Extract and reuse |
+| Tool picker | `GroupableTagInput`, `toolSource` | `autobyteus-web` | Inside `AgentDefinitionForm.vue`; its tag input is `components/agents/GroupableTagInput.vue` | Extract and reuse; move the tag input with it |
+| Room in the Team form | `AvatarField`, `MemberCard`, `member-card`, the form's blocks | `autobyteus-web/components` | The avatar: `components/agents/AgentAvatarField.vue`. A Team member's card: none | Extract the member card; leave the avatar |
 
 ## Main Domain Subject Naming Check
 
@@ -251,7 +257,8 @@ ApplicationRuntimeDefinitionValidator (existing, modified): refuses an applicati
 | 1 | Reading the Team for a member | Instruction cache; the tools reader | Separate owners | The instruction is fixed when a member starts (`member-team-context-builder.ts:117`); tools must follow a live change | - |
 | 1 | Checking tools of an application | Agent check; Team check | One owner | One method for a list of names | Extracted in the validator |
 | 1 | Tool picker | Agent form; Team form | One owner | `DefinitionToolsField.vue` | Agent form uses it |
-| 2 | All of the above again | - | Settled | Nothing new | - |
+| 2 | The user's picture in a definition form | `components/agents/AgentAvatarField.vue`; the Team form's own block and canvas header | Not touched | Two owners exist today. The change neither adds one nor needs the picture; sharing it would restyle or parametrize a form part nobody asked about | - |
+| 3 | All of the above again | - | Settled | Nothing new | - |
 
 ## Ownership Boundaries
 
@@ -275,11 +282,17 @@ ApplicationRuntimeDefinitionValidator (existing, modified): refuses an applicati
 | `agent-team-execution/services/member-team-context-builder.ts` | `agent-team-definition/services` | DS-002 | Allowed (exists) |
 | `tool-list-updates/**` | `agent-team-definition/**` | - | Forbidden |
 | `agent-team-definition/services` | `agent-definition/services/agent-definition-change-signal.ts` | DS-003 | Allowed (new, type-only; the service already depends on `AgentDefinitionService`) |
-| `components/agentTeams`, `components/agents` | `components/definitions/DefinitionToolsField.vue` | DS-001 | Allowed (new) |
+| `components/agentTeams/form/AgentTeamToolsSection.vue` | `components/definitions` (`DefinitionToolsField.vue`, `PersonalSettingMark.vue`) | DS-001 | Allowed (new; an ordinary edge inside the web's existing cyclic group, listed by the check) |
+| `components/agentTeams/form/AgentTeamToolsSection.vue` | `types/personalSettings.ts` | DS-001 | Allowed (new, type-only; as above) |
+| `components/agents/AgentDefinitionForm.vue` | `components/definitions` (`DefinitionToolsField.vue`, `GroupableTagInput.vue`) | DS-001 | Allowed (the folder edge exists) |
+| `components/definitions/DefinitionToolsField.vue` | `components/definitions/GroupableTagInput.vue`, `stores/toolManagementStore.ts` | DS-001 | Allowed (new) |
+| `components/definitions/**` | `components/agents/**`, `components/agentTeams/**`, `components/agentOrgs/**` | - | Forbidden: a shared folder never imports from its users |
 
 | Contract | Owner | Files That Import It | Spine And Step |
 | --- | --- | --- | --- |
 | `MemberTeamToolNamesReader` | `member-execution-context.ts` | Team builder, resolution | DS-002 |
+
+`pnpm check:module-cycles` on this plan, with the moves done and the new files as stubs: 0 new reciprocal pairs, exit 0 (P-4). It lists the two new edges above for a disposition: accepted, both follow the direction the folders already have.
 
 Collaborators: the Team service gets the change signal as a constructor option, wired in `create-bundle-backed-definition-services.ts`, exactly as the agent service does; it is a notification, so nothing depends on it being there. No new lookup, registry or setter.
 
@@ -356,7 +369,8 @@ Web (`autobyteus-web/`):
 | --- | --- | --- |
 | `components/definitions/DefinitionToolsField.vue` | Add | The picker: groups of local and MCP tools, loading them, add all, `v-model` of names |
 | `components/agentTeams/form/AgentTeamToolsSection.vue` | Add | The Team form's section: heading, help line, personal mark and Reset, the picker |
-| `components/agentTeams/form/AgentTeamAvatarField.vue` | Add | The avatar block moved out of the form (upload, remove, preview, mark), to make room under the 500-line limit |
+| `components/definitions/GroupableTagInput.vue` and `__tests__/GroupableTagInput.spec.ts` | Move from `components/agents/` | The generic tag input and its source types, unchanged. Its texts keep their keys (`agents.components.agents.GroupableTagInput.…`), as other moved components do; its importer `AgentDefinitionForm.vue`, that form's two tests (`AgentDefinitionForm.spec.ts`, `AgentDefinitionForm.personalSettings.spec.ts`) and `autobyteus-web/docs/skills.md` follow |
+| `components/agentTeams/form/AgentTeamMemberCard.vue` | Add | One member in the form's canvas (`AgentTeamDefinitionForm.vue:145-198`, 51 lines), markup and texts unchanged. Props: `memberName`, `sourceName`, `selected`, `coordinator`. Emits: `select`, `toggle-coordinator`, `remove`. It holds no state; the form's state keeps every rule. This makes room under the 500-line limit |
 | `components/agentTeams/AgentTeamDefinitionForm.vue` | Modify | Uses both; sends and fills `toolNames`; `TOOLS` in the reset handler; the list in `filledValuesOf` (F-12) |
 | `components/agentTeams/form/useAgentTeamDefinitionFormState.ts` | Modify | `toolNames` in the form data |
 | `components/agentTeams/AgentTeamDetail.vue` | Modify | The Tools card, after the members |
@@ -366,7 +380,7 @@ Web (`autobyteus-web/`):
 | `generated/graphql.ts` | Modify | Regenerated |
 | `localization/messages/{en,zh-CN}/…` | Modify | Section, card and note texts |
 
-Docs: `docs/modules/agent_team_definition.md`, `agent_team_execution.md`, `agent_tools.md`, `personal_settings.md`, `tool_list_updates.md`, `agent_definition.md:259`, `autobyteus-web/docs/agent_teams.md`, `autobyteus-web/docs/agent_management.md:240`, `GLOSSARY.md` (Team tools; "Personal setting").
+Docs: `docs/modules/agent_team_definition.md`, `agent_team_execution.md`, `agent_tools.md`, `personal_settings.md`, `tool_list_updates.md`, `agent_definition.md:259`, `autobyteus-web/docs/agent_teams.md`, `autobyteus-web/docs/agent_management.md:240`, `docs/design-cases.md` (Case 44, written with this revision), `GLOSSARY.md` (Team tools; "Personal setting").
 
 ## Applied Patterns
 
@@ -393,7 +407,8 @@ N/A: no new layer.
 | Item | Why Unnecessary | Replaced By |
 | --- | --- | --- |
 | Tool sources, "add all" and tool loading in `AgentDefinitionForm.vue` | Shared | `DefinitionToolsField.vue` |
-| Avatar block and handlers in `AgentTeamDefinitionForm.vue` | Moved | `AgentTeamAvatarField.vue` |
+| `components/agents/GroupableTagInput.vue` and its test at that place | Moved | `components/definitions/` |
+| The member card's markup in `AgentTeamDefinitionForm.vue` | Moved | `AgentTeamMemberCard.vue` |
 | `kind === "agent"` list branches in `personal-settings-service.ts` | The kind's fields say it | `FIELDS_OF_KIND` |
 | Text `personalSettings.note.collaboration.package` | Teams and Orgs now differ | One text for Teams, one for Orgs |
 
@@ -433,7 +448,7 @@ Team page card: heading "Tools", the names as on the agent's page, or "None conf
 
 1. Contract: domain, config, reader, service, personal settings, capture, GraphQL.
 2. Member context and resolution, call sites, validator, signal.
-3. Web: extract the picker and the avatar block with no change of behavior, then add the section, the card and the texts; regenerate GraphQL.
+3. Web: move the tag input, extract the picker and the member card with no change of behavior, then add the section, the card and the texts; regenerate GraphQL.
 4. Tests and docs.
 
 No temporary seams.
@@ -459,14 +474,16 @@ No temporary seams.
 | UC-006 | Fixed | An application's Team could name an unregistered tool unnoticed: the launch check covers it |
 | UC-007 | Pass | - |
 | UC-008 | Pass | A restored member gets a new context and resolution |
-| UC-009 | Pass | The picker moves; same store calls |
+| UC-009 | Pass | The picker moves; same store calls. The skills field of the agent form keeps using the tag input from its new place |
+| UC-001, the rest of the Team form | Pass | Picking, naming, removing a member and the coordinator switch stay with the form's state; the card only shows and emits. The avatar and the canvas header are untouched |
 | Missing tool on this node | Pass | Skipped by the catalogs, as an agent's own |
 | Broken `team-config.json` | Pass | Last good version |
-| Overlap, dependencies, inventory, claims | Pass | - |
+| Overlap, dependencies, inventory, claims | Fixed (SR-003) | The picker's import from `components/agents` closed a cycle (AR-001): the tag input moves. A second avatar field was planned beside the existing one (AR-002): dropped. The signal's other listeners are named (AR-003). The cycle check passes on the plan (P-4) |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: `None`
 - A ready pattern for the real-run test: `tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts` (package Team, delegated copy, Org, live change; the scripted AGY CLI lists a run's real tools). For a configured MCP tool and a reopened run: `tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts`.
 - Existing expectations that change on purpose: `personal-setting-record.test.ts:65` and `personal-settings-service.test.ts:155` say a Team has no tools setting. Keep the refusal with a kind that still has none (an Org).
+- In the Antigravity and ACP factories, await the resolution before `assertAccepting()` (`agy-agent-run-backend-factory.ts:102-104,129-131`, `acp-agent-run-backend-factory.ts:175-177`), so that nothing asynchronous comes between that check and opening the MCP session.
 - Fourteen test files build a `MemberExecutionContext` and need the new input.
