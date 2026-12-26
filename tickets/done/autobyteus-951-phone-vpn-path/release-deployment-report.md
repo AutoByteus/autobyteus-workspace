@@ -149,14 +149,14 @@ The separate signed-in Grok 2.0.25 turn passed. Grok plan use stayed within 80% 
 Read right before the merges: `origin/personal` `41c3abd729` lists 1 to 8, the extension's `main` uses at most 8. Ours
 is 9.
 
-### 4. AutoByteus beta `v1.5.21-beta.14` — partial: the iOS upload is running
+### 4. AutoByteus beta `v1.5.21-beta.14` — `Completed`
 
 | Workflow | Run | Result |
 | --- | --- | --- |
 | Desktop Release | 51891605640 | success on attempt 2 |
 | Android APK Release | 51891605408 | success |
 | Server Docker Release | 51891605559 | success |
-| iOS App Store Connect Release | 51891605399 | build and tests passed; upload running |
+| iOS App Store Connect Release | 51891605399 | success: build 1.5.21 (437) uploaded to App Store Connect; Apple's processing not checked |
 
 Desktop attempt 1, the platform's: the two macOS jobs ran no step, "The job was not acquired by Runner of type hosted even
 after multiple attempts". Only they were rerun.
@@ -184,7 +184,8 @@ Done so far, on a test machine of delivery's own, with the released Docker image
 - The same data on `beta.14`: `GET /rest/private-network/phones` answers `outdated: true`; the VPN keeps running; the
   phone is still `connected` and its tunnel still reaches the node; the catalog offers only 1.0.0.
 
-Left: update to the fixed package, add a phone the new way, and the released app.
+Left: update to the fixed package, add a phone the new way, and the released app. For that, delivery keeps the three
+ticket worktrees and its Linux test machine (`dlv951-linux`, stopped, holding the upgraded node).
 
 ## Post-Finalization Cleanup
 
