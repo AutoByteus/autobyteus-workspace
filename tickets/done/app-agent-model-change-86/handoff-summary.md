@@ -29,4 +29,4 @@ DEC-004 (should saving in Configure also change existing conversations?) is the 
 
 ## Release
 
-Beta, decided by the user's direction (`requirements-doc.md`, Delivery Conditions). Results in `release-deployment-report.md`.
+Beta, decided by the user's direction (`requirements-doc.md`, Delivery Conditions). Released on 2026-12-26 as `v1.5.21-beta.12` (merge `86c21f019a`, release commit `6a9444ac13`); all four workflows succeeded. It is offered to desktop installs with Settings > Updates > Receive beta updates on. No action is needed from users. Details in `release-deployment-report.md`.
