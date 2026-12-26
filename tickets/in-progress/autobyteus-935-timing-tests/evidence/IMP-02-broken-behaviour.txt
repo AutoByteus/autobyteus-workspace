@@ -1,0 +1,26 @@
+# check: IMP-02
+# command: probes/implementation-checks.sh <extensions worktree> <work> broken
+# commit: a5235791ac (autobyteus-extensions), base ae4dba9
+# environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1; each case in its own copy (git archive)
+# date: 2026-12-26 10:21, load 47.56 24.55 16.19
+
+Each changed test with the behaviour it checks broken (implementation-changes.py): every case must fail.
+A case with "cancelled 1" ran into the 60 s limit after its failure: the broken part leaves a program running.
+engine-stop-kills-nothing: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: "timed out waiting for the start's process group gone"  [tests/computer-engine.test.mjs:699]
+engine-stop-at-host-check-ignored: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: The expression evaluated to a falsy value: assert.ok(!(await limaCalls(ctx)).some((line) => line.startsWith('limactl start')))  [tests/computer-engine.test.mjs:1275]
+tailscale-stopped-start-keeps-program: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: 'Missing expected rejection.'  [tests/private-network-tailscale.test.mjs:224]
+sfs-record-never-written: exit 1, # pass 0 # fail 3 # cancelled 0
+    error: 'the record did not happen'  [tests/shared-file-system.test.mjs:267]
+sfs-refused-share-kept: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: Expected values to be strictly deep-equal: + actual - expected [ -   null, { +     computers: [], +     disk: null,  [tests/shared-file-system.test.mjs:403]
+sfs-unmount-takes-any-mount: exit 1, # pass 0 # fail 1 # cancelled 1
+    error: 'the old door stopped did not happen'  [tests/shared-file-system.test.mjs:267]
+vpn-page-stops-asking: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: 'a VPN that connects while the page is open appears'  [tests/private-network-own-vpn.test.mjs:249]
+voice-cut-off-start-leaves-server: exit 1, # pass 0 # fail 1 # cancelled 1
+    error: '{"language":"auto","provider":{"kind":"endpoint","url":"http://127.0.0.1:60909","model":null,"hasApiKey":false},"status":{"ready":true,"state":"ready","reason":{"  [tests/voice-input.test.mjs:76]
+engine-one-kill-without-repair: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: "timed out waiting for the start's process group gone"  [tests/computer-engine.test.mjs:699]
