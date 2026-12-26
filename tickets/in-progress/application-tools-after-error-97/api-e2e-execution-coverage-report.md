@@ -3,11 +3,11 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: round 1; implementation review passed (`code-review-report.md`, CRR-002)
-- Prior round reviewed: N/A
-- Base merged since the prior round: N/A (first round)
+- Round and trigger: round 1, completed after the Code Reviewer's failure-origin review (`code-review-report.md`, CRR-003) of its first result (`Fail`, API-REV-001). Trigger of the round: implementation review passed (CRR-002). No case was rerun: the product code is the same
+- Prior round reviewed: API-REV-001 (same round)
+- Base merged since the prior round: `No`
 - Deviations from the investigation's plan, and why:
   - API-24, API-25 and API-26 were added during the round. The API-24 and API-25 probes were first run before their Planned Cases rows were written; the rows and reality checks were added right after.
   - API-20 and API-26 use the web app's production (static) build, not `nuxt dev`: other sessions on this host held all but 1 of the file-watch instances that `nuxt dev` needs.
@@ -20,7 +20,7 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: `Required` (when the round passes; this round is `Fail`)
+- Proportional test-code review decision: `Required`
 
 ## Tested Builds And Environments
 
@@ -49,7 +49,7 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 | API-10 | UC-001, UC-002 / AC-001, AC-002; REQ-002 | Real Codex on a real node | Stand-in drops the answer stream mid-turn; Codex reconnects; the application tool is called. Single and team | ENV-2 | Pass | `API-10-codex-journey.log` | `reported it as an error it retries (willRetry) :: [[true,"Reconnecting... 1/5"]]`, `binding ATTACHED, no last error` | — |
 | API-11 | UC-008, UC-001 / AC-008; REQ-006 | Base build, then this build, on the same data | `node probes/upgrade.mjs <backup folder>`: fault on base, `FAILED` stored; stop; this build; next message calls the tool | ENV-2 | Pass | `API-11-upgrade.log`, `API-11-upgrade-first-run.log` | `two bindings read from the stored table, both FAILED`; `updated, single: the first tool call works`; `the stored table definitions are unchanged :: {"tables":14}`; `RESULT PASS` | At server start both bindings already read `ATTACHED`, as the design says |
 | API-12 | UC-003, UC-004, UC-006 / AC-003, AC-004, AC-006 | Real Codex, failed turns | Turn refused (HTTP 400) twice, then a usage limit; the next message calls the tool each time | ENV-2 | Pass | `API-10-codex-journey.log`, `API-12-codex-status-before-error.log` | `RESULT FAIL (3)` lists only the single agent's missing failure text; every status, `RUN_FAILED`, conversation, tool and re-attach line is `PASS` | The missing text is pre-existing (API-24, FU-005) |
-| API-13 | UC-004 side path / AC-004 | Real Codex process ends at rest | After a failed turn, the run's Codex app-server is killed; send again | ENV-2 | Fail | `API-10-codex-journey.log` | `FAIL API-13 single: the next message is accepted :: {"error":"AgentRun is not accepting input.","code":null}` | First run accepted the message, a rerun on a fresh node did not; investigated as API-25. Also seen: when the program ends at rest the team is told one `RUN_FAILED` ("Codex app server process closed unexpectedly (1).") and the single agent is told nothing. The design tells a team every error that names no turn |
+| API-13 | UC-004 side path / AC-004 | Real Codex process ends at rest | After a failed turn, the run's Codex app-server is killed; send again | ENV-2 | Fail | `API-10-codex-journey.log` | `FAIL API-13 single: the next message is accepted :: {"error":"AgentRun is not accepting input.","code":null}` | **Out of scope: a defect from before this ticket, follow-up FU-006 (CRR-003).** First run accepted the message, restarted the program, ran the tool and attached the run again (the ticket's own part); a rerun on a fresh node refused; investigated as API-25. Also seen: when the program ends at rest the team is told one `RUN_FAILED` ("Codex app server process closed unexpectedly (1).") and the single agent is told nothing. The design tells a team every error that names no turn; the single agent had not worked since its last failure, so it is the same failure: no finding, the binding reads `FAILED` in both (CRR-003) |
 | API-14 | UC-001 to UC-004 / AC-001 to AC-004 | Real Claude Code on a real node | Baseline; overloaded once (529, mended); refused turns (400); CLI process killed. Single and team | ENV-3 | Pass | `API-14-claude-journey.log` | `RESULT PASS` for baseline, mended and gone; in `## failed` only the single agent's text lines fail | Single agent's failure text is empty every time, also at base (FU-005) |
 | API-15 | UC-009 / AC-010 (CR-001) | Scripted Antigravity program killed mid-turn | Kill the member's CLI while its turn is held; send again | ENV-4 | Pass | `API-15-16-agy-team-member.log` | `"lastErrorMessage":"Antigravity runtime stopped unexpectedly."`, then `binding ATTACHED, last error cleared` | — |
 | API-16 | UC-009 / AC-010 | Scripted Antigravity, message not sent | Stop a member's turn; sign-in expires; send; sign in; send | ENV-4 | Pass | `API-15-16-agy-team-member.log` | `a Stop is no failure`, `one RUN_STARTED, 2 RUN_FAILED in all` | — |
@@ -61,7 +61,7 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 | API-22 | AC-010, AC-011 | Control of the new durable cases | The whole test file against base; then TAE-8 alone | ENV-1 | Pass | `API-22-tae-base-control.log` | `Tests  7 failed \| 1 passed (8)`; TAE-8 alone: `Received … "Memory compaction failed [generation_failure]: 400 The scripted compaction model is down."` | `Pass` = the tests can fail. TAE-1 passes at base (a mended error did not fail a single agent there). TAE-8 alone fails on the pause's text (design: the retry hint replaces the runtime's error) |
 | API-23 | — | Gates | `check:test-catalog`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check:module-cycles --ticket`, server `typecheck` | ENV-1 | Pass | `API-23-gates.log` | five `exit 0`; `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` | Module cycles: one finding, the one code review accepted on `5ba1d1b9ba`. Secret gate run again after the last commit |
 | API-24 | AC-006 / REQ-004 | Real Codex and Claude Code; base control | The text of a single agent's failed turn on fresh runs, HEAD against base; both event orders replayed into the reporters | ENV-2, ENV-3 | Pass | `API-24-single-agent-failure-text.log`, `API-12-codex-status-before-error.log` | `bare status first (as logged)` gives `[null]` at base and HEAD | `Pass` = the loss is not caused by this change. It is a real defect (FU-005) |
-| API-25 | AC-004 (alternate: the run's program is gone) | Real Codex; base control | On fresh nodes: a turn, kill the app-server at rest, send again | ENV-2 | Fail | `API-25-codex-dead-app-server.log` | HEAD: `"AgentRun is not accepting input."` on 4 of 6 nodes; base: 2 of 6 | See Preliminary Classification |
+| API-25 | AC-004 (alternate: the run's program is gone) | Real Codex; base control | On fresh nodes: a turn, kill the app-server at rest, send again | ENV-2 | Fail | `API-25-codex-dead-app-server.log` | HEAD: `"AgentRun is not accepting input."` on 4 of 6 nodes; base: 2 of 6 | **Out of scope: a defect from before this ticket, follow-up FU-006 (CRR-003).** See Out-Of-Scope Failure |
 | API-26 | UC-010 / AC-011 | Studio web; base server build | API-20 unchanged | ENV-5 | Pass | `API-26-studio-web-base.log`, `API-26-studio-web-base-3-after.png` | status `Running`, `cards":[]`, the next message `Queued` | `Pass` = the control shows the fault the change removes; the probe's own `RESULT FAIL (7)` is that control |
 
 ## Acceptance-Criteria Proof
@@ -71,9 +71,9 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 | AC-001 | Yes | API-10, API-14, API-17 (TAE-3), API-05 | Proven | — |
 | AC-002 | Yes | API-10, API-14, API-17 (TAE-1), API-05 | Proven | — |
 | AC-003 | Yes | API-12, API-14, API-17 (TAE-4), API-05 | Proven | — |
-| AC-004 | Yes | API-12, API-14, API-17 (TAE-2); alternate: API-13, API-14, API-25 | Not Proven | The main outcome is proven. The alternate, "the run's program is gone: the next message starts it", fails for a single Codex agent under the condition of API-25 (also on base). It held for Claude Code (single and team) and, with a team member, Antigravity |
+| AC-004 | Yes | API-12, API-14, API-17 (TAE-2); alternate: API-13 (first run), API-14, API-15 | Proven | Proven for what the ticket changes: when the program starts again, the message is answered, the tool works and the run is attached (real Codex, Claude Code; Antigravity with a team member). The restart itself is promised "as today" (UC-004); under one condition Codex runs refuse instead, as on base: out of scope, FU-006 (CRR-003) |
 | AC-005 | Yes | API-17 (TAE-5), API-05 | Proven | — |
-| AC-006 | Yes | API-12, API-14, API-21, API-24, API-05 | Proven | Exception: a single agent's failure has no text when the runtime reports the status before the error (Claude Code every time, Codex sometimes), as on base. The design keeps this "as today"; recorded as FU-005. Please overrule if the criterion's "text" is meant to hold there |
+| AC-006 | Yes | API-12, API-14, API-21, API-24, API-05 | Proven | Exception: a single agent's failure has no text when the runtime reports the status before the error (Claude Code every time, Codex sometimes), as on base. The design keeps this "as today"; recorded as FU-005. The Code Reviewer did not overrule it (CRR-003) |
 | AC-007 | Yes | API-02, API-21 | Proven | — |
 | AC-008 | Yes | API-11, API-02 | Proven | — |
 | AC-009 | — | — | Not Proven | Delivery's criterion, not part of this validation |
@@ -84,21 +84,21 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 70% | 75% | All cases | One alternate outcome of AC-004 fails; a single agent's failure text (FU-005) | Fix or an accepted scope decision for API-25 |
+| Requirement and acceptance-criteria proof | 70% | 95% | All cases | A single agent's failure text, as on base and as the design keeps it (FU-005) | The Solution Designer's wording for AC-006 |
 | Changed-boundary execution directness | 88% | 97% | API-10 to API-21 | A member that cannot start was not run again on a real node | — |
 | Cross-boundary integration realism and mock gap | 75% | 93% | Real Codex and Claude Code; native runtime; browser | Providers are stand-ins; Antigravity is scripted | Live provider accounts |
 | Environment, configuration, identity, and fixture fidelity | 88% | 92% | Test-owned nodes, fixture application, upgrade on one data root | Linux only; fixture application, not an installed product | macOS, Windows |
-| Failure, edge-case, lifecycle, and recovery evidence | 75% | 80% | Upgrade, Stop, program death, refused turns, usage limit, unwritable memory, compaction pause | The stuck run of API-25, and whether Stop clears it | Fix and rerun API-25 |
+| Failure, edge-case, lifecycle, and recovery evidence | 75% | 93% | Upgrade, Stop, program death, refused turns, usage limit, unwritable memory, compaction pause | Errors are made by stand-ins; the older Codex cleanup defect stays until FU-006 | Live provider faults cannot be made on request |
 | User-surface, browser, and desktop-shell confidence | 50% | 95% | API-20, API-26 | Production web build, not the packaged desktop (no shell or web change) | — |
-| Durable regression coverage quality and relevance | 93% | 93% | TAE-6 to TAE-8, API-22 | TAE-6 and TAE-7 are skipped for root; no durable case for API-25 (not this change's code) | — |
+| Durable regression coverage quality and relevance | 93% | 93% | TAE-6 to TAE-8, API-22 | TAE-6 and TAE-7 are skipped for root; the test-code review is still to come; no durable case for FU-006 (not this change's code) | — |
 
 - Overall post-repository confidence: 77%
-- Overall final confidence: 89%
+- Overall final confidence: 94% (89% before API-25 was ruled out of scope)
 - Calculation method: simple average of the seven categories
-- Every critical acceptance criterion directly proven: `No` (AC-004, alternate outcome)
-- Any final applicable category below `90%`: `Yes` — requirement proof (75%), failure and recovery (80%)
-- Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: API-25; FU-005; no live provider; packaged desktop, macOS and Windows not run
+- Every critical acceptance criterion directly proven: `Yes` (in scope)
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `No`, by one point. The gap is that providers and Antigravity are stand-ins, one operating system was used, and the application is a fixture. No check available on this host closes it: a live provider cannot be made to fail on request, and the change is server code with no operating-system branch
+- Confidence-limiting residual risks: FU-006 and FU-005 (both older than this ticket); no live provider; packaged desktop, macOS and Windows not run
 
 ## Broader Validation Decision (Mandatory)
 
@@ -132,7 +132,7 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 | --- | --- | --- | --- |
 | `autobyteus-server-ts/tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts` (TAE-6, TAE-7, TAE-8; the scripted model also answers compaction summaries) | Updated | API-17, API-18, API-19, API-22 | N/A |
 
-- Added or updated paths attached for proportional test-code review: `Not Applicable` this round (`Fail`); the review is needed when the round passes
+- Added or updated paths attached for proportional test-code review: `Yes`
 - Diff or repository evidence supplied for removed paths: N/A
 
 ## Dependencies Mocked Or Emulated
@@ -156,21 +156,21 @@ Base builds (API-08, 11, 22, 24, 25, 26): `probes/base-dist.mjs` writes the base
 
 One note on the network: at start-up the real Codex CLI fetches its public plugin list with `git` (seen in the process list of API-25). No credential is involved.
 
-## Preliminary Classification (On `Fail`)
+## Out-Of-Scope Failure (API-13 rerun and API-25; CRR-003)
 
-- What each failing case's test really held, delayed or scripted: the model provider is scripted. The Codex app-server is killed with `SIGKILL` while the run is at rest, as a crash or the out-of-memory killer would end it. Nothing is held or delayed. The message is sent again 4 times, 5 seconds apart. API-13 runs the CLI behind the notice recorder; API-25 runs it as the server does for a person.
-- Observed: every retry answers `AgentRun is not accepting input.`; the node logs `CODEX_THREAD_RELEASE_FAILED` with `Codex app server client is not started.`
-- Expected (AC-004, alternate): the next message starts the program and the run is attached again.
-- Cause, from the log and the code: `codex-thread-manager.ts` `releasePreparation` sends `thread/unsubscribe` while the client is stopped but not yet `isGone` (its process group still holds a process). The request throws, the release fails, the thread stays registered, so the backend still reads active while `agent-run-input-admission-state.ts` `observeRuntimeFailure` has closed input.
-- How narrow: it needs another process of the app-server's group still alive at the cleanup. Here that was Codex's own plugin fetch in the first seconds after start. One idle child, and two runs sharing one app-server, did not reproduce it. Not measured: how often a user's installation meets it, and whether the application's Stop or a node restart clears a refused run.
-- Origin: pre-existing. Base shows it too (2 of 6 refused), and this ticket changes no Codex backend or input admission file.
-- Preliminary classification: `Unclear` — a defect outside this change's code that fails an outcome AC-004 names. Recommended owner: failure-origin review by the Code Reviewer, then the Solution Designer for scope (prerequisite or follow-up). No change to the ticket's own code is indicated by this case.
+Recorded as the failure-origin review ruled: a defect of the Codex runtime from before this ticket, follow-up FU-006, not urgent. No product change.
+
+- What the test held, delayed or scripted: the model provider is scripted; the Codex app-server is killed with `SIGKILL` while the run is at rest. Nothing is held or delayed. The message is sent 4 times, 5 seconds apart.
+- Observed: `AgentRun is not accepting input.` on every retry; node log `CODEX_THREAD_RELEASE_FAILED`, `Codex app server client is not started.` HEAD 4 of 6 nodes, base 2 of 6 (too few to show a difference).
+- Cause: `codex-thread-manager.ts` `releasePreparation` sends `thread/unsubscribe` while the ended app-server's process group is not yet empty; the release fails and the thread stays registered with input closed.
+- Condition, with the reviewer's correction to what I first reported: another process of the group must be alive at that moment (here Codex's plugin download in the first seconds), **and the app-server must serve a second run**, that is one in the same folder (`lease.isShared()`). The probe's node had one (`ab97-solo`); my two-run variant did not reproduce it because no other process was alive.
+- Stop: it clears the state (the reviewer's probe with a scripted app-server, `evidence/code-review/CRR-003-codex-dead-app-server-probe.out.txt`; not run by me with real Codex).
 
 ## Latest Authoritative Result
 
-- Result: `Fail`
-- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-004 (alternate outcome, API-25). AC-009 is delivery's.
+- Result: `Pass`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: `None` in this validation's scope. AC-009 is delivery's.
 - Evidence decisions requested: `None`
-- Preliminary classification and recommended owner: `Unclear`, pre-existing; Code Reviewer (failure-origin review)
-- Next recipient from `get_handoff_rules`: `/code_reviewer`
-- Notes: everything this change does was proven. Also for the reader: FU-004 (conversation-order writer gate fails on base too; urgent, already sent to the Solution Designer) and FU-005 (a single agent's failure text).
+- Preliminary classification and recommended owner: N/A
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review of TAE-6 to TAE-8, commit `b98661f5b2`)
+- Notes: API-13 (rerun) and API-25 failed and are out of scope (FU-006, CRR-003). Also for the reader: FU-004 (conversation-order writer gate fails on base too; urgent, already sent to the Solution Designer) and FU-005 (a single agent's failure text).

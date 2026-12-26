@@ -58,3 +58,4 @@
 | 2026-12-26 18:35 | API-23 | Started | - | catalog, licensing, hygiene, module cycles (--ticket), server typecheck on 6a1aa0c622 |
 | 2026-12-26 18:37 | API-23 | Completed | Pass | catalog, licensing, hygiene, module cycles (one finding, accepted by code review), server typecheck (0 production errors, test errors at baseline 760); API-23-gates.log |
 | 2026-12-26 18:41 | API-23 | Checkpoint | - | round complete: result Fail (API-25); report and revision record written; scratch cleaned |
+| 2026-12-26 18:47 | API-25 | Checkpoint | - | failure-origin review CRR-003: defect from before this ticket, FU-006, out of scope; API-REV-002, round passes on in-scope checks; no rerun (product code unchanged) |

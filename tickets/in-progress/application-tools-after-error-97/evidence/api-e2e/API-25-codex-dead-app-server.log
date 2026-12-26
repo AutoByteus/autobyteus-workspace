@@ -98,3 +98,7 @@ CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
 [base] [16:50:56.143] run a: sends ["accepted"]; [base] run b: sends ["accepted"]
 # Also seen: with several attempts on one node, the refusal came on the first attempt after start (while the plugin fetch listed below ran); later attempts on that node were accepted.
 # Not established: how often a user's installation meets this, and whether the application's Stop or a node restart clears a refused run.
+
+# After the failure-origin review (CRR-003): out of scope, follow-up FU-006. Its conditions, which correct what is written above:
+# the app-server must also serve a second run (same folder; the probe's node had ab97-solo), and a Stop clears the state
+# (reviewer's probe with a scripted app-server: ../code-review/CRR-003-codex-dead-app-server-probe.out.txt).
