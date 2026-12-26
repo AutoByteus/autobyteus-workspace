@@ -1,6 +1,6 @@
 # Implementation Handoff
 
-Status: **in progress**. Steps 1–3, 5, 6 of the design's Change Sequence and the DI-01 decision are implemented. **Step 4 waits for autobyteus-97** (not in `origin/personal` at `402992cdf6`; its branch passed code review at `791582d04e`). Code and test commits: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`. Not ready for review yet.
+Status: **ready for code review**. The design's Change Sequence (steps 1–6) and the DI-01 decision are implemented, and `origin/personal` `9f784903c0` is merged; the branch is not pushed. Code head: `25249ada28` (the commit that adds these documents follows it). Code and test commits: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`, `850ed4bb66` (first round); `dd13c17017`, `360ab04319`, `bed77ac15d`, `50c9a4f422` (step 4); `689f0209dc`, `734a69223f` (baseline fixes). Merges of the base: `bc19279c48`, `5f7280d0d8`, `25249ada28`.
 
 Paths are under the worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`; `server/` is `autobyteus-server-ts/src/`, `orch/` is `server/application-orchestration/`.
 
@@ -43,7 +43,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - Design classification section: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
 - Evidence: the change stayed inside the named owners; the reasons for High hold (a new stored record, live runs replaced while operations arrive, a changed REST answer, a changed pick). The escalation trigger was not met: no `@autobyteus/application-*` package changed, no existing stored shape changed, no ended Team is started for a Save.
-- Selected route: `Code Review` (when complete)
+- Selected route: `Code Review`
 - Lightweight implementation self-review for the direct route: `Not Applicable`
 - New design impact or escalation trigger: see Known Risks
 
@@ -72,6 +72,15 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - Web: `composables/useApplicationLaunchSetup.ts`, `utils/application/applicationSaveMessage.ts`, `ApplicationLaunchSetupPanel.vue`, `MobileApplicationConfigure.vue`, `localization/messages/{en,zh-CN}/applications.ts`.
 - Sample: `applications/socratic-math-teacher/frontend-src/socratic-tutor-session.ts`.
 - Docs: `GLOSSARY.md`, `docs/custom-application-development.md`, `autobyteus-web/docs/applications.md`, server `application_orchestration.md`, `application_communication_model.md`, `run_history.md`, `agent_runtimes.md`, `agent_memory.md`.
+
+## Baseline Fixes (not caused by this change; TESTING.md Rule 9)
+
+| Commit | Test | Cause | Fix |
+| --- | --- | --- | --- |
+| `689f0209dc` | `application-configuration.e2e` `API-20c`, `API-20d` | No limit of their own: vitest's 5 s, while a normal run takes 4.7 s and 2.9 s. On a busy disk `API-20d` was cut at 5,031 ms, and `API-21`, `API-25`, `API-24` then failed on the half-changed secret state | 60 s each |
+| `734a69223f` | `application-account-switch.e2e` "continues on Default after the added account hits a limit" (the other 7 failed because it left its account behind) | autobyteus-97 makes a failed binding `ATTACHED` when its run works again; the case still expected `FAILED`, and 97 did not run it | Expects `ATTACHED` after the continued turn |
+
+- `CONV-03` of `application-agent-conversation.e2e` failed once in a run that an application restart cut off, so its error text is lost. Its event list, printed just before, was the expected one. It passed in the next two runs of the file. Cause not found.
 
 ## Important Assumptions
 
@@ -105,7 +114,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - Shared structures remain tight: `Yes`
 - Design guidance reapplied: `Yes`
 - Deviations from a design principle: `None`
-- Size guardrails: `Yes`. Largest files after the change: `application-orchestration-host-service.ts` 492 non-empty lines, `standalone-agent-run-lifecycle-service.ts` 467, `application-run-binding-continuation-service.ts` 431; the largest change to one file is 192 lines.
+- Size guardrails: `Yes`. Largest files after the change: `application-orchestration-host-service.ts` 492 non-empty lines, `standalone-agent-run-lifecycle-service.ts` 467, `application-run-binding-continuation-service.ts` 431. Over the 220-changed-lines signal: `application-run-binding-continuation-service.ts`, 232 added and 28 removed against `origin/personal`. A split was considered (the waiting switches, about 130 lines, into a service of their own) and not made: the design gives the triggers to this service, and they use its binding queue and its after-switch step, which a pick shares. For the reviewer to judge.
 - Deviation from the design's file table: the sample counts `TEXT_DELTA` as well as `TURN_STARTED` as a seen turn, and ignores only a `TURN_COMPLETED` without one (a page that connects during an answer sees no `TURN_STARTED`).
 
 ## Persisted Data Transition Check
@@ -119,6 +128,8 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 
 - No dependency change. A fresh worktree needs `pnpm -C autobyteus-server-ts prebuild` and `pnpm -C autobyteus-web exec nuxt prepare`; the two SDK `dist/` folders this leaves stay untracked.
 - A built test server takes 70–200 s to answer on this machine (HDD, load); e2e files that start several at once can end in `TEST_SERVER_START_TIMEOUT`.
+- This machine's disk was busy throughout (other tickets' tests and virtual machines): a built server took up to four minutes to answer, and a run cut off by an AutoByteus restart was repeated in small batches.
+- `pnpm -C autobyteus-web typecheck` rebuilds the shared `dist/` folders: never run it beside the server typecheck or a server test.
 - Six test servers left running by my two phone probe runs (IMP-15) kept using the disk for three hours; I stopped them.
 - `test:integration:prepare` and the phone probe's SDK build left untracked `dist/` folders in the worktree (`applications/brief-studio`, application devkit, frontend SDK, backend SDK, SDK contracts). Never commit them.
 
@@ -223,22 +234,42 @@ Environment for every row: Linux 7.0, Node 22, `env -i` with a scratch HOME (`TM
 | IMP-20 | web `typecheck` gate on the merged tree | `dd13c17017` | web | — | `Pass` | `IMP-20-web-typecheck.log` | `test-file errors: 84 in 34 files (baseline 84 in 34 files)` |
 | IMP-21 | switch e2e (built server); `-t "TM-01"` again after the last test edit | `360ab04319`; `bed77ac15d` | Save and pick against busy, failed, restarted, unspoken-on-the-new-runtime conversations, over the page's chat socket | AC-001, 003, 007, 015; DS-005, DS-006 | `Pass` | `IMP-21-e2e-switch.log` | `Tests  17 passed (17)`, with `SV-01` to `SV-05` |
 | IMP-22 | the IMP-03 restart control again | `dd13c17017` source | hand-over after a restart, with autobyteus-959 | FU-002 | `Pass` | `IMP-22-handover-settled.md` | `TMP98 control {"handOver":false,"rows":1}` (was `true`) |
+| IMP-23 | server build, server and web typecheck, catalog, licensing, artifact hygiene, secret gate, `check:module-cycles` against `origin/personal` | `5f7280d0d8` | whole tree after the second merge | — | `Pass` | `IMP-23-gates-on-merge.log` | `production errors: 0`, web `test-file errors: 84 in 34 files (baseline 84 in 34 files)`, `3825 test files in 66 groups`, `new reciprocal folder pairs: 0`; the same 3 membership findings |
 | IMP-24 | server integration: the application, run-history, agent, team, org, collaboration, memory, restart-resume, tool-list and runtime-execution folders, and the other files that import application or run-lifecycle code | `bed77ac15d`; the two fakes `50c9a4f422` | the integration suites reached by step 4 and the merge | all | `Pass` | `IMP-24-server-integration.log` | first run `2 failed \| 230 passed` (the two fakes), rerun `3 passed (3)`, the others `87 passed (87)` |
+| IMP-25 | the server e2e files that step 4 and the merges reach (built server), one file at a time, with the integration and unit files the second merge reaches; usage-limit suite with `RUN_USAGE_LIMIT_SWITCH_E2E=1` | `5f7280d0d8`; configuration `689f0209dc`; account switch `734a69223f` | Configure, application chat, run control, account switch, usage-limit picker | AC-001, 003, 007, 015; UC-009 | `Pass` after two baseline fixes (below) | `IMP-25-e2e-reached.log` | batches A `54 passed`, B1 `144 passed`, B2 `8 failed \| 128 passed \| 41 skipped` (the account-switch baseline), B3 `48 passed` with account switch `14 tests`, B4 `47 passed \| 5 skipped` (live cases) |
+| IMP-26 | server `typecheck` gate, catalog, licensing, artifact hygiene, `check:module-cycles`, this ticket's web specs, the sample app tests | `25249ada28` | the tree after the third merge | — | `Pass` | `IMP-26-checks-on-third-merge.log` | `production errors: 0`, `new reciprocal folder pairs: 0`, web `Tests  50 passed (50)`, sample `Tests  28 passed (28)` |
 
 Module-cycle findings (disposition): the new server files join the existing large cyclic group only through type imports back to their owners (value imports are leaves); the folder edges `application-orchestration -> agent-execution`, `application-platform/execution -> runtime-management` and `application-platform/launch-configuration -> application-orchestration/domain` are in the design's ownership direction and add no reciprocal pair. No change needed.
 
-- IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-25 repeat them where step 4 or the merge reached them. IMP-08, 09, 14, 15 stand (no web, sample or Configure-page source changed after them on this ticket's side or in the base).
+- IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-26 repeat them where step 4 or a merge reached them.
+- IMP-10 to IMP-12 and IMP-16 are the first round's end-to-end runs. IMP-25 repeats the application, account-switch, usage-limit and error-termination files. The run-restoring, restart-resume and memory files were not repeated: step 4 changes no restore code.
+- IMP-08 (whole web suite) and IMP-14, 15 (rendered checks) stand. The base brought web changes of other tickets, none in a source file of this ticket's Configure work; the web typecheck (IMP-20, IMP-23) and this ticket's web specs (IMP-26) pass on the merged tree.
 - Not run, and why: live Codex, Claude and AGY runtimes (gated; left to API/E2E); `platform-notice-identity.e2e` (needs live Claude); a browser look at the header of an open chat following a Save (the socket events and the page read are checked; the released chat's redraw is not changed here); other workspaces' suites (`autobyteus-ts` and the web's own are untouched by step 4).
-- Base merged this round: `Yes`, `origin/personal` `5712e96675` (autobyteus-97, autobyteus-959) as `bc19279c48`.
+- Base merged this round: `Yes`, three times: `origin/personal` `5712e96675` (autobyteus-97, autobyteus-959) as `bc19279c48`; `0398aec419` (autobyteus-961, v1.5.21-beta.16) as `5f7280d0d8`; `9f784903c0` (autobyteus-784 iOS release tests, autobyteus-105 records) as `25249ada28`.
 
 ### Rerun plan after the merge
 
 - Merge commit `bc19279c48`; validated before it: `e10d51c1db`, with `850ed4bb66` for the one fix after it.
 - Own: 75 files (`a7fef927d4..99dc923cfd`). Incoming: 274 files (`99dc923cfd..bc19279c48`). No lockfile, Prisma, migration or test-setup change incoming.
 - Both: `GLOSSARY.md`, five server module documents, `application-run-access.ts` and `docs/custom-application-development.md`. The last is the only conflict: both rules kept; 97's "A failed run can work again" also names a conversation switched to another runtime or model.
-- Cheap gates: IMP-19, IMP-20, IMP-23.
+- Cheap gates: IMP-19, IMP-20.
 - Both, own and incoming: covered by the whole `test:unit` (IMP-18), the integration folders (IMP-24) and the end-to-end files (IMP-21, IMP-25). The whole unit set and not a selection: step 4 changes the run lifecycle signals and the application platform's wiring on top of 274 incoming files, so the reach cannot be bounded reliably.
-- Stands: the web suite, the sample application's tests and the rendered checks.
+- Stands: the web suite and the rendered checks; no incoming source file is one of this ticket's web files. The sample application's tests were run again (IMP-26): one of its team configuration files came in.
+
+### Rerun plan after the second merge
+
+- Merge commit `5f7280d0d8`; validated before it: `bed77ac15d` (IMP-18, 21, 22) and `50c9a4f422` (IMP-24).
+- Incoming: 110 files (`0e9217575a..5f7280d0d8`). No lockfile, Prisma, migration, test-setup or contract change.
+- Both: `GLOSSARY.md`, `application-framework-boundaries.test.ts` and `docs/custom-application-development.md`; no conflict.
+- Cheap gates: IMP-23. Server rebuilt.
+- Both, own and incoming (the server unit, integration and architecture files that `merge-rerun` selects by their imports): the architecture test (both changed); eleven unit files (this ticket's tests of incoming code, and incoming tests of this ticket's code, the run and team lifecycle tests among them); the `standalone-error-termination` end-to-end file and the two agent-run integration files that import this ticket's code. The switch end-to-end file too: 961 changes the AutoByteus backend factory it drives. All ran (IMP-25).
+- Stands: IMP-18, 20, 22, 24.
+
+### Rerun plan after the third merge
+
+- Merge commit `25249ada28`; validated before it: `734a69223f`.
+- Incoming: the iOS app and its release workflow, `RELEASE.md`, `docs/ios_mobile_access.md` and ticket folders. No file of the server, the web app, a package or a test this ticket runs; no conflict.
+- Cheap gates and typecheck: IMP-26. Nothing else is reached.
 
 ## Frontend Rendered-Result Check
 

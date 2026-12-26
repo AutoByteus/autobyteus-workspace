@@ -1,0 +1,138 @@
+Check: IMP-25
+Command: vitest run of the end-to-end files that step 4 and the two merges reach (built server), one file at a time, in batches; the usage-limit suite with RUN_USAGE_LIMIT_SWITCH_E2E=1. The first log is a run that an AutoByteus restart cut off, on bed77ac15d; the others are the batches on the second merge
+Commit: 5f7280d0d8; configuration 689f0209dc; account switch 734a69223f
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## final-e2e-reached.log
+
+(no totals: see the lines below)
+
+     × API-20d takes a secret Not set -> Set -> Set (replaced) -> Not set, and no response or file ever holds the value (AC-003) 5031ms
+     × API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002) 970ms
+     × API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008) 4875ms
+     × API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007) 97036ms
+     × CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run 54683ms
+ ✓ tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 200026ms
+ ❯ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests | 4 failed) 577792ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 76660ms
+ ✓ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests) 84102ms
+ ✓ tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts (8 tests) 68907ms
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 188590ms
+ ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 173076ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 128643ms
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests | 1 failed) 250008ms
+ ❯ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests | 6 skipped) 240142ms
+
+## merge2-e2e-A.log
+
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  21:47:45
+   Duration  1275.08s (transform 1.69s, setup 1.07s, import 2.69s, tests 1191.30s, environment 1ms)
+
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 547119ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 304887ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 328766ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 10532ms
+
+## merge2-e2e-B1.log
+
+ Test Files  7 passed (7)
+      Tests  144 passed (144)
+   Start at  22:09:47
+   Duration  684.82s (transform 8.70s, setup 819ms, import 17.16s, tests 576.16s, environment 1ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 274274ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (17 tests) 300558ms
+ ✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 597ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (60 tests) 443ms
+ ✓ tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts (14 tests) 237ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (21 tests) 31ms
+ ✓ tests/unit/application-agent-streaming/application-agent-account-move.test.ts (8 tests) 19ms
+
+## merge2-e2e-B2.log
+
+ Test Files  1 failed | 24 passed | 6 skipped (31)
+      Tests  8 failed | 128 passed | 41 skipped (177)
+   Start at  22:21:34
+   Duration  925.12s (transform 17.80s, setup 2.61s, import 65.90s, tests 801.20s, environment 4ms)
+
+   × continues on Default after the added account hits a limit; subsequent events still arrive 12242ms
+   × stop waits for the replacement that a Switch is still starting 403ms
+   × subscribe waits for the replacement that a Switch is still starting 412ms
+   × send waits for the replacement that a Switch is still starting 415ms
+   × a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 528ms
+   × Switch stops a working agent; its next message is handed over (Team: false) 445ms
+   × Switch stops a working agent; its next message is handed over (Team: true) 485ms
+   × a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 476ms
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (24 tests) 282553ms
+ ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts (8 tests) 16965ms
+ ❯ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (14 tests | 8 failed) 99132ms
+ ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 71426ms
+ ✓ tests/e2e/applications/app-pages/application-run-request.e2e.test.ts (1 test) 85011ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 16018ms
+ ✓ tests/e2e/applications/app-pages/application-removed-never-started-restart.e2e.test.ts (1 test) 83180ms
+ ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 94037ms
+ ↓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 7340ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (2 tests) 5156ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (4 tests) 6388ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts (2 tests) 995ms
+ ✓ tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts (4 tests) 1071ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts (7 tests) 744ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 340ms
+ ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests) 317ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 270ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-service.integration.test.ts (10 tests) 30ms
+ ↓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts (4 tests | 4 skipped)
+ ↓ tests/integration/agent-execution/claude-runtime/claude-agent-run-backend-factory.integration.test.ts (8 tests | 8 skipped)
+ ↓ tests/integration/agent-execution/codex-runtime/codex-agent-run-backend-factory.integration.test.ts (11 tests | 11 skipped)
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 19817ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts (1 test) 208ms
+ ✓ tests/integration/agent-execution/agent-runs/single-run-unsent-input-failure.integration.test.ts (2 tests) 168ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts (5 tests) 103ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts (12 tests) 48ms
+ ↓ tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 9863ms
+ ✓ tests/integration/agent-execution/codex-runtime/codex-command-failure-transport.integration.test.ts (1 test) 20ms
+ ↓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests | 2 skipped)
+
+## merge2-e2e-B3.log
+
+ Test Files  8 passed (8)
+      Tests  48 passed (48)
+   Start at  22:37:41
+   Duration  272.64s (transform 19.44s, setup 1.41s, import 40.38s, tests 137.93s, environment 1ms)
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (14 tests) 120598ms
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 16462ms
+ ✓ tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts (2 tests) 287ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 220ms
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 155ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts (2 tests) 119ms
+ ✓ tests/unit/application-orchestration/application-run-at-rest.test.ts (8 tests) 48ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 40ms
+
+## merge2-e2e-B4.log
+
+ Test Files  2 passed (2)
+      Tests  47 passed | 5 skipped (52)
+   Start at  22:42:22
+   Duration  929.20s (transform 739ms, setup 363ms, import 759ms, tests 884.71s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 463119ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 421590ms

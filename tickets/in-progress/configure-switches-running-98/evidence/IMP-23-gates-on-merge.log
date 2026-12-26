@@ -1,0 +1,56 @@
+Check: IMP-23
+Command: server pnpm build; server and web typecheck gates; check:test-catalog; check_licensing; artifact hygiene; secret gate; check:module-cycles against origin/personal 0398aec419
+Commit: 5f7280d0d8 (merge of origin/personal with autobyteus-961)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+Note: the server typecheck first failed with 284 "Cannot find module autobyteus-ts/..." errors because it ran beside the web typecheck, whose prepare:shared-types step rewrites autobyteus-ts/dist; alone it passes.
+
+## build
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+## server typecheck
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+## catalog
+check:test-catalog: 3825 test files in 66 groups, 724 folder lines; OK
+
+## licensing
+Licensing is consistent.
+
+## hygiene
+Repository artifact hygiene check passed.
+
+## secrets
+secret gate: PASS (no secrets found)
+
+## module cycles
+target:    origin/personal = 0398aec419d75d649617a7a30542fb0c6fe870fe
+candidate: 5f7280d0d8e71843dbbd486e496bdb2bacff1c3b (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-activation-can
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-activation-ca
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owne
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run.ts  T/V/D 1/0/0  autobyteus-s
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts  T/V/D 1/0/0  au
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts  T/V
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/stores/application-r
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-platform/launch-configuration/appl
+    new edge inside the group: application-orchestration/services -> agent-execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continua
+    new edge inside the group: application-platform/execution -> runtime-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts:3 -> autobyteus
+    new edge inside the group: application-platform/launch-configuration -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/launch-configuration/applicatio
+    new edge inside the group: application-orchestration/services -> agent-execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continua
+    new edge inside the group: application-platform/execution -> runtime-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts:3 -> autobyteus
+    new edge inside the group: application-platform/launch-configuration -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/launch-configuration/applicatio
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

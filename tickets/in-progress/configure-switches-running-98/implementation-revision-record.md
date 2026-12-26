@@ -50,13 +50,13 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Triggering finding IDs: N/A.
 - Classification: Continuation of IR-001 (the step that waited for a prerequisite).
 - Prior authoritative result: IR-001, in progress.
-- Current authoritative result: complete. Merge of `origin/personal` `5712e96675` (autobyteus-97 and 959) as `bc19279c48`; one conflict, `docs/custom-application-development.md`, both rules kept. Step 4 as `dd13c17017`, its end-to-end cases after it.
+- Current authoritative result: complete. Merge of `origin/personal` `5712e96675` (autobyteus-97 and 959) as `bc19279c48`; one conflict, `docs/custom-application-development.md`, both rules kept. Step 4 as `dd13c17017`, its end-to-end cases after it. After the Solution Designer ended the merge hold (`4627fd2c8d`), a second merge of `origin/personal` `0398aec419` (autobyteus-961, v1.5.21-beta.16) as `5f7280d0d8`, without conflicts, and a third of `9f784903c0` (iOS release tests and records only) as `25249ada28`. Two test defects of the base fixed on the way (`689f0209dc`, `734a69223f`; TESTING.md Rule 9). FU-002 closed: autobyteus-959 settles the hand-over (IMP-22).
 - Related solution revision IDs: SR-008.
 - Related architecture-review revision IDs: ARCH-REV-006.
 - Related code-review, API/E2E and delivery revision IDs: N/A.
 - Why recorded: completes the design's Change Sequence.
 - Approved behavior or requirement IDs affected: REQ-003, REQ-006, REQ-007, REQ-008; AC-003, AC-007, AC-015.
 - Implementation delta: `AGENT_AT_REST` from `ObservedRunLifecycle`; the four triggers of one operation; disposed first at shutdown. Files in `implementation-handoff.md`.
-- Focused validation: `implementation-handoff.md`, Checks Run IMP-18 onward.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-18 to IMP-26.
 - Next recipient or routing: `/code_reviewer` (Medium, High).
 - Remaining limitations or risks: see the handoff's Known Risks. Live Codex, Claude and AGY runtimes were not run.
