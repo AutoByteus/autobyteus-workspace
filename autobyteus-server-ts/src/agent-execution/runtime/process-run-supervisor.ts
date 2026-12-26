@@ -18,7 +18,6 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
-import type { AgentRunExecutionProfileKind } from "../domain/agent-run-config.js";
 import { backendFactoriesOf, type AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
 import { createApplicationConversationRuns } from "./application-conversation-runs.js";
@@ -448,7 +447,7 @@ export class ProcessRunSupervisor {
   }
 
   /** A live agent run's profile; `null` when it is not live (`RunningAgents`' collaboration rule, autobyteus-80). */
-  executionProfileKindOf(agentRunId: string): AgentRunExecutionProfileKind | null {
+  executionProfileKindOf(agentRunId: string): AgentRunExecutionProfile["kind"] | null {
     return this.agentRunManager.getActiveRun(agentRunId)?.executionProfileKind ?? null;
   }
 
