@@ -46,7 +46,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "opened"))
         let flow = flow(entries, screens)
         flow.connect(pairingJSON, form: .scan)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["connecting Desk", "open Desk pairing=true"], screens.events)
         XCTAssertTrue(entries.saved.isEmpty, "nothing is saved before the page pairs")
         XCTAssertTrue(screens.opened[0].url.contains("pairing="))
@@ -73,7 +73,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "opened"))
         let flow = flow(entries, screens)
         flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["desk.tailnet.ts.net"], entries.saved.map(\.host))
         XCTAssertEqual(false, screens.opened.first?.pairing)
     }
@@ -83,7 +83,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "unanswered"))
         let flow = flow(entries, screens, answers: .failed(ConnectionDiagnosticMapper.fromError(URLError(.cannotConnectToHost))))
         flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(
             ["connecting AutoByteus node", "unanswered AutoByteus node desk.tailnet.ts.net"], screens.events,
             "a node with no name is never shown by its address; the host only tells which network it takes")
@@ -94,7 +94,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "cant reach"))
         let flow = flow(Entries(), screens, answers: .failed(ConnectionDiagnosticMapper.phoneAccessDisabled()))
         flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["connecting AutoByteus node", "cantReach AutoByteus node phoneAccessOff"], screens.events)
     }
 
@@ -129,7 +129,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let saved = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office")
         let flow = flow(entries, screens)
         flow.open(saved)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual([saved.id], entries.selected)
         XCTAssertTrue(entries.saved.isEmpty)
     }
@@ -142,7 +142,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let migrated = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office.Tailnet.TS.net")
         let flow = flow(entries, screens)
         flow.open(migrated)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["connecting AutoByteus node", "open Office.Tailnet.TS.net pairing=false"], screens.events)
         flow.onPaired(pageNodeName: " Test Node 279 ")
         XCTAssertEqual(["Test Node 279"], entries.saved.map(\.displayName))
@@ -154,7 +154,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let named = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office")
         let flow = flow(entries, screens)
         flow.open(named)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         flow.onPaired(pageNodeName: "Something Else")
         XCTAssertTrue(entries.saved.isEmpty, "a named node is never renamed by its page")
     }

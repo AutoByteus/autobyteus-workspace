@@ -14,7 +14,7 @@ final class AddedNodeFinderTests: XCTestCase {
     }
 
     private func finder(_ addresses: [String] = []) -> AddedNodeFinder {
-        AddedNodeFinder(addresses: { addresses }, origin: node.origin, timeoutSeconds: 2)
+        AddedNodeFinder(addresses: { addresses }, origin: node.origin, timeoutSeconds: TestLimits.mustHappenSeconds)
     }
 
     private func json(_ body: String) -> (Int, [String: String], Data) {
