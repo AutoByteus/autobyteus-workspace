@@ -542,6 +542,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await rest("POST", endpoint + "/backend/ensure-ready");
     const page = (await rest("GET", endpoint + "/page")).pagePath;
     return async (team: boolean, text: string) => {
+      // A pick in an earlier conversation is saved in Configure (autobyteus-98): start on the package's own launch again.
+      await rest("DELETE", endpoint + "/execution-resource-configurations/" + (team ? "probeTeam" : "probeAgent"));
       const target = team ? "launchProbeRun" : "launchProbeAgentRun";
       const binding = (await rest("POST", page + "/backend/queries/" + target, {
         input: { launchRequestId: randomUUID(), text } })).result;
@@ -1303,14 +1305,19 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await node.setCodex("limit");
     const from = { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL };
     try {
-      // The history case follows the accepted agent switch so that this application has usable prior work.
+      let agentDefinitionId = "";
       const includeCap = process.env.RUN_ROUTING_WINDOW_E2E === "1";
       for (const kind of ["agent", "team", ...(includeCap ? ["cap"] : []), "off"]) {
         const cap = kind === "cap";
         if (cap) await setMinutes(10);
         const team = kind === "team";
         const enabled = kind !== "off";
-        if (!enabled) await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+        if (!enabled) {
+          await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+          // Starting on Codex again also switches this application's earlier conversations back (autobyteus-98), so the
+          // history case needs prior work of this agent outside them.
+          await history(agentDefinitionId, "UL-19H");
+        }
         let answerAt = 0;
         model.router = (request, requestId) => {
           const reply = scriptedProposal(request, requestId);
@@ -1331,7 +1338,10 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         const observation: Json = { bindingId, root, agentRunId, turnId, first };
         evidence[tag] = observation;
         expect(first.status).toBe(enabled ? "ASKING" : "READY");
-        if (kind === "agent") expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
+        if (kind === "agent") {
+          expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
+          agentDefinitionId = (await node.metadata(agentRunId)).agentDefinitionId;
+        }
         if (enabled) {
           observation.failedAt = Date.now();
           if (!team) await until(() => answerAt > 0, "router turn started");
