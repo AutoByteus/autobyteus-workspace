@@ -14,7 +14,7 @@ All in `tickets/in-progress/updated-team-instructions-87/`.
 - Supplemental task artifacts: `probes/updated-instructions.mjs`, `evidence/before/`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `N/A`
+- Triggering rework report, revision record, or evidence: `code-review-report.md`, `code-review-revision-record.md` (CRR-001: Fail, `Local Fix`), `evidence/code-review/`
 
 ## Current Implementation Summary
 
@@ -24,23 +24,27 @@ All in `tickets/in-progress/updated-team-instructions-87/`.
 4. **Open conversations of an application that was off are taken up on the new version (DS-004, UC-014).** Reentry calls `takeUpOpenConversationsAgain` after recovery and before the application is active. It works in two passes, each step in its binding's queue: every open conversation at rest is ended, and only then is each ended one brought back, so no old run still holds a skill folder that the new version moved. The second pass reads the binding again and leaves one that the user stopped in between (AR-008).
 5. **The members of an application's team are told of a change (REQ-004, AC-004).** Both hosts add their `TeamChangeNoticeSource` to the notices of application runs. Found by the built-server test: see Deviation 4.
 6. Docs: `GLOSSARY.md`, `docs/custom-application-development.md`, and in the server's docs `design/collaboration_model.md` §2.1 and the module docs `agent_team_execution`, `application_orchestration`, `applications`, `application_listing`, `prompt_engineering`, `agent_execution`, `skill_update_notices`. Design case 84 (written with the design as Case 80, renumbered at the merge) still matches.
+7. AR-006: the two rows are in the design's Dependency Rules table (the Solution Designer's SR-006 commit carries them). AR-007 is resolved upstream. AR-008: the second pass reads again, and the design's two sentences that said otherwise are corrected (the interface row of `takeUpOpenConversationsAgain`; autobyteus-98 under Risks).
 8. **`origin/personal` (`5712e96675`) is merged into the branch**, as the Solution Designer asked (autobyteus-97, 959, 965). The design did not need to change. Where the ticket's part sits now:
    - The members report moved with autobyteus-97: `ObservedRunLifecycle.members()` builds the `MEMBERS` event (the one place that builds lifecycle events), and `team-run-lifecycle-observer.ts` calls it before `attached()` and on every membership event. The earlier method in `TeamRunService` is gone.
    - A failed run that works again reports `ATTACHED` a second time without `MEMBERS`: the binding keeps its members and `formerMemberRunIds` (new unit case).
    - A member removed while it works stays in the reporter's running set until its own status says otherwise. It does: it is only retired when quiet, so its idle status is published first (new integration case with the real root, flat factory and reporter). Nothing is cleared at `MEMBERS`: the run really is working until then.
    - `member-team-context-builder.ts` keeps the ticket's fresh read of the team and the base's per-call team tool names.
    - `docs/design-cases.md`: the ticket's case is now Case 84.
-7. AR-006: the two rows are in the design's Dependency Rules table (the Solution Designer's SR-006 commit carries them). AR-007 is resolved upstream. AR-008: the second pass reads again, and the design's two sentences that said otherwise are corrected (the interface row of `takeUpOpenConversationsAgain`; autobyteus-98 under Risks).
+9. **Code review round 1 (CRR-001): a member that is finishing its turn after the team was edited.**
+   - CR-001: the application tool check no longer compares the caller with the member now at its address; the Team run alone says who may act there (`requireLiveTeamMember` → `authorizeSender`: run, address, live; current or leaving).
+   - CR-002: the page's Stop for a whole team now asks the Team run for every member at work (`interruptTeam` in the execution scope: the members, and former members still marked `leaving`). A named member is still one interrupt; a removed member's address is still refused.
+   - **Found while fixing and not fixed:** Brief Studio refuses such a member's late artifact. See Open Finding.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (code review round 1)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-005`, `SR-006`
 - Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A` for the baseline (AR-006 and AR-008 fixed in passing)
+- Triggering finding IDs: `CR-001`, `CR-002` (the baseline IR-001 fixed AR-006 and AR-008 in passing)
 
 ## Routing Classification (Mandatory)
 
@@ -51,7 +55,17 @@ All in `tickets/in-progress/updated-team-instructions-87/`.
 - Evidence and rationale: server orchestration and team execution, one web sentence, one stored field; it changes when running agents are stopped and who a binding's members are.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None`
+- New design impact or escalation trigger: `One open finding for a decision` (below); CR-001 and CR-002 do not depend on it
+
+## Open Finding: A Leaving Member's Artifact In Brief Studio (Needs A Decision)
+
+- **What:** `applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts` finds the producer's member address in `binding.runtime.members`. A member removed or replaced while working is no longer listed, so an artifact it publishes while finishing its turn is refused (`Brief Studio binding does not contain producer AgentRun …`). The relay only logs the failure, and the catch-up reads current members, so it is not picked up later. The artifact stays in the run's published artifacts.
+- **Scenario:** CR-001's: the user gives the writer's role to another agent while the old writer drafts (UC-005, REQ-004); the old writer publishes its draft when done.
+- **Origin:** this ticket. Before it, a binding kept the members of the launch, so the lookup found the producer (read in the base code, not run).
+- **Proof:** IMP-17 (the platform's public binding and Brief Studio's own projection).
+- **Why it is not fixed here:** the public binding does not list former members (design), and the artifact event's producer carries no member address, so closing it needs a contract change or new state in the application. I did not add either.
+- **Choices, for the owner of the design:** (a) the artifact event's producer also carries the member address (an addition to the platform's contract); (b) Brief Studio remembers run → address from the bindings it has seen; (c) accept that an application does not take a removed member's late output, and say so in `docs/custom-application-development.md`.
+- Socratic Math Teacher takes the producer from the event on its live path, so it is not affected there.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -62,7 +76,7 @@ Paths under `autobyteus-server-ts/src/` unless they say otherwise.
 | UC-001, UC-006, UC-009 | A new run gets the current team and agent texts, also after an older version is installed | `configured-agent-execution-handle.ts` (`buildAgentRunConfig`) → `flat-team-agent-execution-handle.ts` → `member-team-context-builder.ts` | Done |
 | UC-002 | A continued conversation gets the new texts, members and rules, with history | reopen → restore → `team-membership-planner.ts` follows → `team-run-lifecycle-observer.ts` `MEMBERS` → `application-run-observer-service.ts` | Done |
 | UC-003, UC-004 | A running application is stopped as by Stop, replaced, and stays stopped; the question says so | `application-package-command-service.ts` → `application-catalog-transition-service.ts` → `application-run-control-service.ts`; web `ApplicationInstallDialog.vue` | Done |
-| UC-005 | Members and rules change in an existing conversation; the app and a connected page reach a new member; the others are told | planner, observer, `models.ts` (`bindingRunIds`, `bindingMember`), codec, `application-agent-stream-runtime-source.ts`; `compositions/build-studio-server.ts` and `start-standalone-application-host.ts` (notice source) | Done |
+| UC-005 | Members and rules change in an existing conversation; the app and a connected page reach a new member; the others are told; one still working finishes its turn with its tools, and the page's whole-team Stop reaches it | planner, observer, `models.ts` (`bindingRunIds`, `bindingMember`), codec, `application-agent-stream-runtime-source.ts`; `compositions/build-studio-server.ts` and `start-standalone-application-host.ts` (notice source); `application-run-ownership-service.ts`, `application-orchestration-host-service.ts` `interruptRun`, `application-execution-scope.ts` `interruptTeam` | Done; see Open Finding (Brief Studio's projection) |
 | UC-007 | An open conversation keeps its texts until its next start | unchanged | Preserved |
 | UC-008 | A definition that cannot be used leaves the run as it is | planner (unchanged tolerance, now also for application runs) | Preserved; see Known Risks on a removed team's text |
 | UC-010 | An application that is off is not stopped; its open conversations continue on the new version | `application-reentry-service.ts` → `application-run-binding-continuation-service.ts` | Done |
@@ -78,6 +92,7 @@ Paths under `autobyteus-server-ts/src/` unless they say otherwise.
 - `agent-collaboration/execution/backends/configured-agent-execution-handle.ts`, `agent-team-execution/{local/flat-team-agent-execution-handle,services/member-team-context-builder,services/team-run-lifecycle-observer,membership/team-membership-planner}.ts`
 - `application-orchestration/{domain/models,domain/application-run-binding-record-codec,services/application-run-observer-service,services/application-run-control-service,services/application-catalog-transition-service,services/application-run-binding-continuation-service,services/application-reentry-service}.ts`
 - `runtime-management/domain/{observed-run-lifecycle,observed-run-lifecycle-event}.ts` (the event is now a union: lifecycle phases, or `MEMBERS`)
+- `application-orchestration/services/{application-run-ownership-service,application-orchestration-host-service}.ts`, `application-platform/execution/{application-execution-scope,application-execution-scope-contracts}.ts` (CR-001, CR-002)
 - `compositions/build-studio-server.ts`, `standalone-application-host/start-standalone-application-host.ts`, `application-platform/execution/application-execution-profile-builder.ts` (comment)
 - `autobyteus-web/components/applications/ApplicationInstallDialog.vue` and the `applicationsPage` messages (en, zh-CN)
 
@@ -100,6 +115,7 @@ Paths under `autobyteus-server-ts/src/` unless they say otherwise.
 - `autobyteus devkit dev --host studio` still tells the user to reopen a page that the reload now closes (FU-003).
 - **`origin/personal` moved on after the merge here** (to `0398aec419`, 1.5.21-beta.16 with autobyteus-961). It changes 5 files this ticket changes too (`GLOSSARY.md`, `docs/modules/agent_execution.md`, `compositions/build-studio-server.ts`, `docs/custom-application-development.md`, `docs/design-cases.md`), and it has its own Case 84, so this ticket's case becomes 85 there. Not merged here: the Solution Designer's note in `solution-handoff.md` (merge hold lifted; take in the newest base before merging) is for that step. They committed it after my merge (`ed42c2a6da`).
 - Two configuration built-server cases run at the 5 s limit and fail under load (FU-004).
+- `interruptTeam` reads who is at work and then sends the interrupts. A member whose turn ends in between is refused by the root and nothing happens; that refusal is not an error.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -114,12 +130,12 @@ Paths under `autobyteus-server-ts/src/` unless they say otherwise.
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed: `Yes` (`summaryCache`/`resolveSummary`, the handle's construction step, three private run-ID collectors, `bindingContainsRunId`, `resolveTeamAgentProducer`)
+- Dead code in the touched files and modules removed: `Yes` (`summaryCache`/`resolveSummary`, the handle's construction step, three private run-ID collectors, `bindingContainsRunId`, `resolveTeamAgentProducer`; the tool check's address comparison)
 - Dead code found elsewhere, added to `follow-ups.md`: `None`
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied: `Yes`
 - Deviations from a design principle: `None`
-- Changed source files stayed within size guardrails: `Yes` (none over 500 non-empty lines; largest changed-line delta 104, the continuation service). `configured-agent-execution-handle.ts` is at 500 and did not grow; `build-studio-server.ts` is at 497 after the merge (the base added to it; the ticket adds 2 lines).
+- Changed source files stayed within size guardrails: `Yes` (none over 500 non-empty lines; largest changed-line delta 104, the continuation service). `configured-agent-execution-handle.ts` grew from 499 to 500 non-empty lines, at the limit and not over it; `build-studio-server.ts` is at 497 after the merge (the base added to it; the ticket adds 2 lines).
 
 ## Persisted Data Transition Check
 
@@ -175,6 +191,8 @@ Search: every name the change removes or renames, and every owner it changes. `g
 | `ApplicationCatalogTransitionService` (new dependency) | `new ApplicationCatalogTransitionService` | `application-catalog-transition-secrets.integration`, `application-catalog-transition-service`, `application-execution-event-journal-recovery` |
 | `ApplicationReentryService` (new dependency) | `new ApplicationReentryService` | `application-reentry-service`, `application-execution-event-journal-recovery` |
 | Update/reload now stop a running application | `reloadApplicationPackage`, `importApplicationPackage`, `application-file-replace` | built-server: `application-listing-lifecycle`, `application-listing`, `application-configuration`, `application-launch-settings`, `application-owner-actions-and-link-trust`, `application-reload-repair`, `application-setup-without-default-runtime-import`; integration: `application-reinstall`; web: `ApplicationInstallDialog.spec`, `application-listing-probe.mjs` |
+| the tool check's refusal (CR-001) | `does not own configured producer`, `requireLiveApplicationToolProducer`, `createBoundRun` | `application-run-ownership-service`, `application-tools-after-error`, `application-native-run-failure-reporting`, `application-agent-tool-gateway`, `application-agent-tool`, `application-agent-tools-mcp-routes.integration`, `brief-studio-agent-tool-mcp.integration` |
+| whole-team Stop (CR-002) | `interruptRun`, `interruptTeamMember` | `application-orchestration-host-continuation-entries`, `application-execution-scope`, `application-agent-conversation-service`, built-server `application-agent-conversation` |
 | binding lookups and ownership | `replaceBindingLookups`, `ApplicationRunOwnershipService` | `application-run-ownership-service`, `application-orchestration-host-service`, `application-run-visibility.integration`, `application-owned-studio-run-model-config.integration`, `extension-agent-kits-composition.integration`, `brief-studio-agent-tool-mcp.integration` |
 
 Coverage decisions: the picked groups' tests and the search's hits. Paths are under `autobyteus-server-ts/tests/` unless they say otherwise.
@@ -209,6 +227,11 @@ Coverage decisions: the picked groups' tests and the search's hits. Paths are un
 | `integration/agent-team-execution/team-run-follows-definition.integration.test.ts`, removed working member | teams | Add (merge) | AC-004 | the report stays working until the removed member's own turn ends |
 | `unit/application-orchestration/application-run-observer-members.test.ts`, second `ATTACHED` | app-runtime | Add (merge) | AC-004 | FAILED then ATTACHED keeps members and former members |
 | `helpers/observed-application-run.ts`, `unit/application-orchestration/observed-run-lifecycle.test.ts` (both from autobyteus-97) | app-runtime, teams | Needs Update (merge) | — | the reporter needs the root's tree and tells `MEMBERS`; the event is now a union |
+| `integration/application-orchestration/application-team-member-leaving.integration.test.ts` | app-runtime | Add (CRR-001) | REQ-004, AC-004 | real team run, observer, tool gate, target authorization, execution scope and host Stop: a member removed and one replaced at work |
+| `unit/application-orchestration/application-run-ownership-service.test.ts`, stale producer | app-runtime | Needs Update (CRR-001) | — | the refusal of a wrong run is the Team run's now |
+| `unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts`, Stop | app-runtime | Needs Update (CRR-001) | — | a whole team goes to `interruptTeam`, a named member to `interruptTeamMember` |
+| `unit/application-platform/application-execution-scope.test.ts`, interrupt | app-runtime | Needs Update (CRR-001) | — | `interruptTeam` does nothing for a run that is not live; the harness moved to `helpers/application-execution-scope-harness.ts` |
+| `fixtures/driven-team-run-fixtures.ts` | teams | Add (CRR-001) | — | the real flat team run with driven agent runs, shared by the two integration files (moved out of `team-run-follows-definition`) |
 | every other picked-group test and search hit | — | Still Valid | — | no asserted behavior changes |
 
 The first three rows were search hits I had first counted as `Still Valid`; the built-server run showed that they stated the old rule.
@@ -217,7 +240,7 @@ The first three rows were search hits I had first counted as `Still Valid`; the 
 
 ## Checks Run
 
-Environment of every row: Linux 7.0.0-48-generic, Node 22.23.2, `env -i` with a short scratch `HOME` and `TMPDIR`, umask 022; stand-in models and scripted or fake runtimes only, no account. Evidence in `evidence/implementation/`. "Code" paths are under `autobyteus-server-ts/` unless they say otherwise. `PRE` = `36ceaaeef3` (the ticket before the base merge), `MERGE` = `305b61e3f5` (the merge commit; what the later commits add is ticket documents only).
+Environment of every row: Linux 7.0.0-48-generic, Node 22.23.2, `env -i` with a short scratch `HOME` and `TMPDIR`, umask 022; stand-in models and scripted or fake runtimes only, no account. Evidence in `evidence/implementation/`. "Code" paths are under `autobyteus-server-ts/` unless they say otherwise. `PRE` = `36ceaaeef3` (the ticket before the base merge), `MERGE` = `305b61e3f5` (the merge commit), `FIX` = `1b9945bfa5` (the code review fix; the other commits after `MERGE` are ticket documents only).
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -233,6 +256,11 @@ Environment of every row: Linux 7.0.0-48-generic, Node 22.23.2, `env -i` with a 
 | IMP-10 | `vitest run` on the plan's 17 e2e files; then the configuration file and the team-tools file alone, and the 3 gated files with their switches | `MERGE` | built server, scripted and fake runtimes | applications, team runs, team tools | AC-002 to AC-006 | Pass after reruns | `IMP-10-merge-e2e.log` | first run: 5 failures from two cases over the 5 s limit (FU-004); alone `Tests  14 passed (14)`. Gated: 4 and 4 pass; team tools `10 passed (10)` after its server missed the start limit once |
 | IMP-11 | `test:e2e:application-setup-without-default-runtime` | `MERGE` | built server, web dev server, headless Chrome, scripted runtimes | package reload with team changes, application setup | AC-002 | Pass | `IMP-11-merge-setup-probe.log` | `result Pass; browserErrors 0`, S01 to S05 |
 | IMP-12 | licensing, artifact hygiene, test catalog, secret scan, `check:module-cycles --ticket` and `--base 5712e96675`, localization guard and audit | `MERGE` | — | whole tree | — | Pass | `IMP-12-merge-gates.log` | `new reciprocal folder pairs: 0`; 3 review findings (two imports of the address module's name function) accepted |
+| IMP-13 | the new leaving-member case on the source before the fix, then on the fix with the four touched files | `aec6628872` source, then the tree of `FIX` | test database | tool gate, whole-team Stop | REQ-004, AC-004; CR-001, CR-002 | Fail as expected, then Pass | `IMP-13-leaving-member-fail-first.log` | before: `expected [ 1, +0 ] to deeply equal [ 1, 1 ]`, `does not own configured producer`; after: `Tests  55 passed (55)` |
+| IMP-14 | `vitest run` on the `app-runtime` unit and integration folders, the ownership and tool-route files, `team-run-follows-definition`, unit teams and architecture; reruns below | tree of `FIX` | test database | every test that reaches the changed files | AC-004 | Pass after one fix and one rerun | `IMP-14-server-tests.log` | 168 of 170 files; the architecture guard asked for one reach into the run's tree (`rootTeamOf`), and the replacement-stop case timed out beside a typecheck (27 s alone). Then `48 passed (48)` and `tests/unit/application-platform` `149 passed (149)` |
+| IMP-15 | server build; server typecheck; `application-update-reaches-agents` and `application-agent-conversation` built-server files | source of `FIX` | built server, stand-in model, scripted runtime | a team member's application tools, the page's Stop route, team follows definition | AC-001 to AC-005 | Pass | `IMP-15-typecheck-build-built-server.log` | `production errors: 0`, tests at baseline 760; `Tests  15 passed (15)` |
+| IMP-16 | licensing, artifact hygiene, test catalog, secret scan, `check:module-cycles --ticket` | `FIX` | — | whole tree | — | Pass | `IMP-16-gates.log` | `new reciprocal folder pairs: 0`; the same 3 review findings as IMP-12 |
+| IMP-17 | probe: the public binding after a swap, given to Brief Studio's artifact projection | `FIX` | source, no server | `toPublicApplicationAgentBinding`, `brief-artifact-reconciliation-service.ts` | REQ-004 (Open Finding) | Refused, as reported | `IMP-17-brief-studio-leaving-member-probe.log` | `writer-old-run: Brief Studio binding does not contain producer AgentRun` |
 
 - Base merged this round: `Yes`. Rerun plan:
   - Merged `origin/personal` `5712e96675` (merge-base `402992cdf6`); validated before it: `PRE`.
@@ -240,6 +268,7 @@ Environment of every row: Linux 7.0.0-48-generic, Node 22.23.2, `env -i` with a 
   - Group 2, tests of the files resolved by hand (`agent-run-lifecycle-observer`, `member-team-context-builder`, `team-run-service`, `observed-run-lifecycle-event`, `docs/design-cases.md`): `team-run-service`, `member-team-context-builder`, `team-run-lifecycle-observer`, `observed-run-lifecycle`, and for the single agent's reporter `application-run-failure-reporting`, `application-native-run-failure-reporting` and `application-tools-after-error` (all in IMP-09); the base's two team-tools built-server files (in IMP-10).
   - Groups 3 and 4, this ticket's tests of code or fixtures the base changed, and incoming tests of code this ticket changed: computed from the two diffs and their direct imports (IMP-09, IMP-10). `build-studio-server.ts`, which nearly every test loads, is left out of that computation and covered by each side's own built-server files; both sides' additions are in the merged file. IMP-11 reloads a package with team changes.
   - What stands: IMP-01, IMP-04, IMP-07; IMP-06 (no web file was changed by both sides; the web typecheck ran again); the files of IMP-02 and IMP-05 that are not in IMP-09 or IMP-10.
+- After the code review fix (`FIX`): what it reaches ran again (IMP-13 to IMP-16). IMP-01, IMP-04, IMP-06, IMP-07 and IMP-11 stand: no web file changed, and none of them exercises the tool check or a team Stop. The other files of IMP-02, IMP-05, IMP-09 and IMP-10 stand. No built-server test drives a whole-team Stop of an application's team; IMP-13 runs that chain in process.
 - Not run, and why (left to API/E2E, gated, needs a live system): the full mode of `check:module-cycles` (`origin/personal` moved after my merge, so HEAD no longer contains it; it is due after the next base refresh); live suites with real providers or real runtime programs (need accounts); the desktop app; web specs and the listing probe after the merge (the two sides meet in no web file).
 - Not a result of this change: a server build of mine failed once because I ran the web typecheck beside it (it rebuilds the shared packages); rebuilt alone, it passes.
 
@@ -259,6 +288,7 @@ Environment of every row: Linux 7.0.0-48-generic, Node 22.23.2, `env -i` with a 
 
 - A real AI runtime (Codex or Claude) with an application whose team text or skill folders changed: one built-server test reads prompts from a stand-in model on the AutoByteus runtime, the other runs Codex over the fake app server (the skill links are the server's own). No account or real program was used.
 - An application running real agent processes (CLI runtimes) when it is replaced: the test holds a turn of the in-process runtime; the stop itself is Stop's existing path.
+- On a built server with an application's team: edit the team in the team editor while a member works, then have it call an application tool, and press the page's Stop for the whole team.
 - The listing's Update of a running application from the Applications page: same server path as the file Replace, but no question is asked there (deliberately left alone).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required

@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `architecture_reviewer` / design-review-report.md / ARCH-REV-002 | `N/A` (AR-006, AR-007 noted to fix in passing; AR-008 from ARCH-REV-003) | `Initial Baseline` | `SR-005`, `SR-006`, `ARCH-REV-002`, `ARCH-REV-003` | Implemented with `origin/personal` merged; ready for code review |
+| IR-002 | `code_reviewer` / code-review-report.md / round 1 (CRR-001) | `CR-001`, `CR-002` | `Local Fix` | `SR-005`, `SR-006`, `ARCH-REV-003`, `CRR-001` | Both fixed; one open finding for a decision; ready for source review |
 
 ## Revision Entries
 
@@ -46,3 +47,29 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 - Local validation and result: Pass, IMP-01 to IMP-12 (the handoff's Checks Run); implementation commit `36ceaaeef3`, merge commit `305b61e3f5`
 - Next recipient or routing: `/code_reviewer` (Medium / High)
 - Remaining limitations or risks: see the handoff's Known Risks and Downstream Coverage Hints
+
+### IR-002 — A member finishing its turn after a team edit keeps its tools and is reached by the team Stop
+
+- Triggering role, report path, and round: `code_reviewer`, `code-review-report.md`, source review round 1 (CRR-001); proof `evidence/code-review/CRR-001-leaving-member-probe.log`
+- Triggering finding IDs: `CR-001` (after a swap the old member lost its application's tools), `CR-002` (the page's Stop for a whole team missed a member finishing its turn)
+- Classification: `Local Fix`. Task size `Medium` and architecture risk `High` are unchanged
+- Prior authoritative result: `Fail` (CRR-001)
+- Current authoritative result: CR-001 and CR-002 fixed, implementation checks passing; one open finding of the same kind for a decision (below); ready for source review
+- Related solution revision IDs: `SR-005`, `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-003`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this implementation revision is recorded: source review rework
+- Approved behavior or requirement IDs affected: REQ-004, AC-004, UC-005
+- Implementation delta:
+  - `application-run-ownership-service.ts`: the comparison of the caller with the binding's member at its address is removed; `requireLiveTeamMember` decides (CR-001)
+  - `application-execution-scope.ts` and its contract: new `interruptTeam`, every member at work as the live Team run lists them (members, and former members marked `leaving`); the scope's one reach into a run's tree is now `rootTeamOf` (CR-002)
+  - `application-orchestration-host-service.ts` `interruptRun`: without a member address it calls `interruptTeam`; a named member is one interrupt, and a removed member's address is still refused (CR-002)
+  - Tests: new `application-team-member-leaving.integration.test.ts`; shared fakes moved to `tests/fixtures/driven-team-run-fixtures.ts` and `tests/helpers/application-execution-scope-harness.ts`; the three existing unit files that stated the old shape updated
+  - Docs: `agent_team_execution.md` (Leaving), `application_orchestration.md` (Interrupt, the gateway's check)
+  - Handoff correction asked by the review: `configured-agent-execution-handle.ts` grew from 499 to 500 non-empty lines
+- Local validation and result: Pass, IMP-13 to IMP-17 (IMP-13 fails on the source before the fix); commit `1b9945bfa5`
+- Next recipient or routing: `/code_reviewer` (Medium / High)
+- Remaining limitations or risks: Brief Studio refuses the late artifact of a member that left (handoff, Open Finding; IMP-17), not fixed because it needs a contract or application-state decision. No built-server test drives a whole-team Stop of an application's team. `origin/personal` (`0398aec419` or newer) is still to be merged
+

@@ -1,0 +1,26 @@
+Check: IMP-13
+Command: pnpm -C autobyteus-server-ts exec vitest run application-team-member-leaving.integration.test.ts (and, after the fix, the four other touched files)
+Commit: fail: b21b3ff2f2's four source files with the new tests; pass: the tree committed as 1b9945bfa5 before rootTeamOf
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+On the source before the fix (git stash of the four source files):
+--- crr-failfirst.log
+     × removed: keeps the application's tools and is reached by the whole-team Stop; its address is refused 106ms
+     × replaced at its address: keeps the tools beside its successor; the address now means the successor 32ms
+AssertionError: expected [ 1, +0 ] to deeply equal [ 1, 1 ]
+AssertionError: expected 'Application Team binding \'binding\' …' to be 'allowed' // Object.is equality
+Received: "Application Team binding 'binding' does not own configured producer 'writer_9' at '/writer'."
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+
+With the fix:
+--- crr-new.log
+ ✓ tests/integration/agent-team-execution/team-run-follows-definition.integration.test.ts (6 tests) 258ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (19 tests) 38ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (23 tests) 18ms
+ ✓ tests/integration/application-orchestration/application-team-member-leaving.integration.test.ts (2 tests) 183ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts (5 tests) 15ms
+ Test Files  5 passed (5)
+      Tests  55 passed (55)
