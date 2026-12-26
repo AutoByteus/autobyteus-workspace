@@ -19,7 +19,7 @@
 //   MSP-902-4  AC-004  The answer is lost: before the node got the switch, after it acted, and while it still runs it; and the
 //              node stays away. Neither success nor failure is claimed until the node answers.
 //   MSP-902-5  AC-005  A chat at its limit: the card names no other account and offers no way to the accounts; after the
-//              switch the same card says which account agents use now, and Continue runs on it.
+//              switch the run goes on by itself on the chosen account and the card asks for nothing (autobyteus-959).
 //   MSP-902-6  AC-005 (UC-007)  A signed-out chat: the card says to sign in on the computer and offers Open Accounts (not
 //              Open Agent Runtimes); ← returns to the chat; after the switch Continue runs on the other account.
 //   MSP-902-7  AC-007  A switch on the computer while the screen is open, and after it was left: the phone shows it.
@@ -516,7 +516,10 @@ export const runAccountsCases = async (probe) => {
       const label = page.getByTestId('system-task-notification-segment').filter({ hasText: 'Your previous turn did not finish' });
       await waitFor('the chat shows the account change notice', async () => await label.count() === 1, 60_000);
       assert(await phone.card().locator('[data-testid="turn-failure-continue"]').count() === 0, 'nothing left to continue');
+      // The chat was opened again, so the card reads the accounts afresh: read what it says only once it has them.
+      await waitFor('the card names its own account again', async () => (await phone.cardText()).includes('codex-own@example.test'), 60_000);
       const after = await phone.cardText();
+      assert(!after.includes('continue later') && !after.includes('Agents now use'), 'the continued card asks for nothing', after);
       await phone.shot('MSP-902-5-after-switch');
       return { before, after };
     });
