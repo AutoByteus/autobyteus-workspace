@@ -1,0 +1,38 @@
+// Architecture review of autobyteus-94: how often is GNOME's version read by one page open, when the call takes 30 ms as the real one does?
+import fs from "node:fs/promises"; import os from "node:os"; import path from "node:path"; import { execFile } from "node:child_process";
+import { it } from "vitest";
+import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { nodeDesktopReader } from "../../../src/extensions/services/node-desktop.js";
+import { CATALOG_URL, describeTestExtension, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
+const G = { desktop: [{ name: "GNOME", session: "wayland", minVersion: "48" }] };
+const make = async (env: Record<string, string>, read: () => Promise<string | null>) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "r94-")); const web = new TestWeb(); const publisher = new TestCatalogPublisher(web); (globalThis as any).__extensionTest = {};
+  const entries = []; for (let i = 0; i < 6; i++) entries.push(await publisher.publishPackage(describeTestExtension({ id: `other-${i}`, platforms: ["linux-x64"] })));
+  entries.push(await publisher.publishPackage(describeTestExtension({ id: "desktop-control", name: "Desktop Control", contractVersion: 8, needsThisComputer: true, platforms: ["linux-x64"], requires: G } as any)));
+  publisher.publishCatalog(entries);
+  const m = composeExtensions({ dataDir: root, platform: "linux-x64", isDesktopNode: true, runsInContainer: false, readDesktop: nodeDesktopReader("linux-x64", env as any, read), catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch });
+  return { m, done: async () => { await m.stopAll(); await fs.rm(root, { recursive: true }); } };
+};
+const card = (l: any) => { const e = l.extensions.find((x: any) => x.id === "desktop-control"); return `${e.state} ${e.notAvailableReason ?? ""} | list.desktop ${JSON.stringify(l.desktop)}`; };
+it("counts", async () => {
+  const out: string[] = []; const GNOME = { XDG_CURRENT_DESKTOP: "ubuntu:GNOME", XDG_SESSION_TYPE: "wayland" };
+  for (const [name, ms] of [["at once (as in the ticket's prototype)", 0], ["after 30 ms (as the real program)", 30]] as const) {
+    let calls = 0, open = 0, most = 0;
+    const { m, done } = await make(GNOME, async () => { calls++; most = Math.max(most, ++open); if (ms) await new Promise((r) => setTimeout(r, ms)); open--; return "50.1"; });
+    const l = await m.list({ refreshCatalog: true }); const first = calls; await m.list({ refreshCatalog: false });
+    out.push(`GNOME, version answered ${name}: first list ${first} reads, ${most} at once; second list ${calls - first} | ${card(l)}`); await done();
+  }
+  { let calls = 0; const { m, done } = await make({ XDG_CURRENT_DESKTOP: "Budgie:GNOME", XDG_SESSION_TYPE: "x11" }, async () => { calls++; return new Promise((r) => setTimeout(() => r(null), 5)); });
+    await m.list({ refreshCatalog: true }); const first = calls; await m.list({ refreshCatalog: false }); out.push(`No GNOME Shell (Budgie:GNOME): first list ${first} reads, second list ${calls - first}`); await done(); }
+  { let calls = 0; const { m, done } = await make(GNOME, async () => { const n = ++calls; await new Promise((r) => setTimeout(r, 30)); return n <= 7 ? null : "50.1"; });
+    const l = await m.list({ refreshCatalog: true }); out.push(`GNOME, the reads for the entries fail and the later one for the list answers: ${card(l)}`); await done(); }
+  { const { m, done } = await make({}, async () => null); const l = await m.list({ refreshCatalog: true }); out.push(`Environment of the Windows app's node (linux-x64, not in a container, no XDG_CURRENT_DESKTOP): ${card(l)}`);
+    try { await m.install("desktop-control"); } catch (e: any) { out.push(`  Install: ${e.code}: ${e.message}`); } await done(); }
+  console.log("\n" + out.join("\n"));
+});
+it("the release's archive check, its call as written in docker/wsl/check-archive.sh", async () => {
+  const { unavailableReason } = await import("../../../src/extensions/domain/extension-availability.js") as any;
+  for (const [n, f] of [["requires absent, rule tests === null", () => unavailableReason({ provides: "computer-engine", contractVersion: 4, platforms: ["linux-x64"] }, { platform: "linux-x64", runsInContainer: false })]] as const) {
+    try { console.log(n, "->", (f as any)()); } catch (e: any) { console.log(n, "-> throws", e.message); }
+  }
+});
