@@ -219,7 +219,8 @@ Evidence files are in `T/evidence/`. These are implementation checks, not API/E2
 | IMP-10 | `pnpm check:test-catalog`; `pnpm check:module-cycles --ticket`; `bash scripts/check_secrets.sh origin/personal..HEAD` | `W` `25c8c9255b` | macOS, `env -i` | repository rules | — | Pass | `IMP-10-repository-checks.txt` | `3778 test files in 67 groups … OK`; `new reciprocal folder pairs: 0`; `PASS (no secrets found)` |
 
 - Base merged this round: `No`
-- The secret gate was run again on the final head before the push (the handoff message gives the result). `E`: `gitleaks git --log-opts="origin/main..HEAD" --redact .` on `59f9159`, no leaks.
+- The secret gate also passed on `476049d3e9` (21 commits in `origin/personal..HEAD`), the commit that added this note. `E`: `gitleaks git --log-opts="origin/main..HEAD" --redact .` on `59f9159`, no leaks.
+- The `W` and `E` branches are not pushed. The `P` branch is pushed, for its CI on three operating systems.
 - Not run, and why:
   - A camera scanning a code (emulator and simulator have no real camera picture of one).
   - A WireGuard code typed or pasted into the address field, on screen.
