@@ -16,16 +16,36 @@ Paths without a prefix are under `autobyteus-server-ts/src/`. "E" is the autobyt
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003`
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
+- Delivery Revision Record And Trigger Reviewed As Context: `DR-001`, `release-deployment-report.md`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`, corrected by `CRR-002` (CR-001)
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: `/implementation_engineer`, implementation ready for source review
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. The ticket's own change is the same before and after the merges, except for the hand resolutions (see [Round 2](#round-2-the-merge-of-personal-ir-002))
+- Trigger: `/implementation_engineer`, IR-002: delivery's Local Fix, `personal` merged into the server branch
+- Prior Review Round Reviewed: 1 (CRR-001, corrected by CRR-002)
+- Latest Authoritative Round: 2
 
-The failure-origin and delivery re-entry fields do not apply.
+The failure-origin fields do not apply. Sections without a round are round 1's and still hold. Delivery rewrote the author of some commits, so commit IDs named in them may be old ones; `evidence/DEL-commit-id-map.txt` maps them.
+
+## Round 2: The Merge Of `personal` (IR-002)
+
+Reviewed: server `474f4fbf20` (with `611f31392b`) and `bef6cb0365` (with `3fb004b0a4`). `47e775456c` and `81594dc556` change ticket files only. The other two repositories have no new implementation commit.
+
+| Check | Result |
+| --- | --- |
+| Hand resolutions (`git show --remerge-diff`) | Right in all six files. Both bootstrappers keep `profileKindOf(runContext.config)` and `await`, so AC-006 holds; the composer test keeps this ticket's rule and awaits each call; no conflict marker is left |
+| The ticket's own change, compared line by line before and after the merges (server source, documents, web, sample app, tests) | The same, except the resolutions: one comment, the case number 84, and `await` in one test |
+| Skill and kit lookups in the merged source and tests | None is without the run's kind |
+| `application-runtime-definition-validator.ts`, merged by Git | Right: autobyteus-965's `validateToolNames` for agents and Teams, and this ticket's `"application"` for the skills |
+| Contract 10 and autobyteus-94's `requires` | They fit: `requires` is read at every contract version, and the Computer Engine declares none |
+| File size, non-empty lines | `build-studio-server.ts` 497, `agent-run.ts` 496, `process-run-supervisor.ts` and `extension-manager.ts` 494. The ticket takes no file over 500 |
+| Dependencies (IMP-30) | No new folder pair in both directions, four removed. The three review findings are those of IMP-11, accepted in round 1 |
+| The rerun plan | It covers the four places where the sides meet; IMP-29 to IMP-37 support it. I ran no test again |
+| The one red, D-19 (IMP-37) | Not from this ticket: the same assertion fails with `personal`'s server source, and it is filed as autobyteus-834 `FU-834-05` |
+| `origin/personal` now (`5712e96675`) | Two commits further, ticket files of autobyteus-97 only |
+
+Prior finding: CR-001 is still open, as planned; delivery corrects it.
 
 ## Routing Classification Review
 
@@ -215,9 +235,11 @@ N/A (`Pass`)
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`; then `/implementation_engineer` for information
+- `/api_e2e_engineer`, for the merged state; then `/implementation_engineer` for information
 
 ## Residual Risks
+
+These are round 1's. API/E2E has since covered Mac, the desktop app, the released stable app and Computer Desk (API-REV-001). Open after round 2: no run has used the merged server with a real engine; Linux x86_64 (DEC-010); a live Claude turn.
 
 - **The package that ships is not the one the live runs used.** E's `origin/main` has the autobyteus-935 change in the command runner that every engine start and stop uses. The merged tree passes its own tests, but no live run has used it.
 - **Not run by anyone yet:** Linux; the isolated desktop app and its screens; the released stable app with the new catalog; Computer Desk live; a real Claude turn (the vault's key is used up until 2027-01-01); Antigravity, ACP, Grok and DeepSeek live with the engine's tools; a live Desktop Control call after SR-007.
@@ -233,4 +255,4 @@ N/A (`Pass`)
 - Material-Premise Gate: `Pass`
 - Score: overall 9.95/10; category 10: 9.5 (CR-001, `Low`)
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: a pass of the source, not of the running product
+- Notes: round 2, CRR-003. A pass of the source, not of the running product

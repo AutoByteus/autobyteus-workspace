@@ -8,6 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, `IR-001` | N/A | Pass | None |
 | CRR-002 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-001` | Pass (CRR-001) | Not Applicable | CR-001 (`Low`, documents) |
+| CRR-003 | `code-review-report.md` | Implementation Review, `IR-002` (merge of `personal`) | Pass (CRR-001) | Pass | CR-001 still open |
 
 ## Revision Entries
 
@@ -60,3 +61,30 @@ None.
 - Material score or classification changes: overall 10 to 9.95; no classification change
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: `personal` moved by 74 commits. Six files conflict; the test-review report says what to keep in each. No run has used the merged source yet
+
+### CRR-003 — `personal` merged into the server branch
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`, "Base merge (IR-002)"; delivery's Local Fix
+- Relevant solution revision IDs: `SR-006`, `SR-007`, `SR-008`, `SR-009`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Pass` (source, CRR-001); `Not Applicable` (test code, CRR-002)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: nothing. The conflicts are resolved rightly, and the ticket's own change is otherwise the same
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Open, `Low` | The five lines are unchanged; delivery's documentation sync corrects them |
+
+- New or remaining finding IDs: CR-001
+- Material score or classification changes: none, overall 9.95
+- Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` for information
+- Remaining risks or uncertainty: no run has used the merged server with a real engine
