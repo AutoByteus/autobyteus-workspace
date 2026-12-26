@@ -1,0 +1,8 @@
+==== excerpt of /tmp/check-logs-959/IMP-21-test-catalog.log
+# check: IMP-21
+# command: (cd <repository root>; pnpm -s check:test-catalog)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:49 CET, load 7.70 13.75 15.75
+check:test-catalog: 3800 test files in 66 groups, 722 folder lines; OK
+exit 0

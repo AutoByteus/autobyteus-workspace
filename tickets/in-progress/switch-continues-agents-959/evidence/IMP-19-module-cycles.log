@@ -1,0 +1,23 @@
+==== excerpt of /tmp/check-logs-959/IMP-19-module-cycles.log
+# check: IMP-19
+# command: (cd <repository root>; pnpm -s check:module-cycles --ticket)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:49 CET, load 8.01 14.02 15.86
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: restart-resume -> model-routing  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:9 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts (T)
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 3/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:10 -> autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-a
+    new edge inside the group: compositions -> agent-collaboration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/compositions/runtime-account-restart-composition.ts:2 -> autobyteus-server-ts/src/agent-collaboration/domai
+    new edge inside the group: restart-resume -> agent-execution/backends  T/V/D 0/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:5 -> autobyteus-server-ts/src/agent-execution/backends/shared/conversa
+    new edge inside the group: restart-resume -> agent-execution/turn-failures  T/V/D 2/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:8 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-
+    new edge inside the group: restart-resume -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:9 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 2/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:11 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (T)
+    new edge inside the group: compositions -> agent-collaboration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/compositions/runtime-account-restart-composition.ts:2 -> autobyteus-server-ts/src/agent-collaboration/domai
+    new edge inside the group: restart-resume -> agent-execution/backends/shared  T/V/D 0/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:5 -> autobyteus-server-ts/src/agent-execution/backends/shared/c
+    new edge inside the group: restart-resume -> agent-execution/turn-failures  T/V/D 2/1/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:8 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-
+    new edge inside the group: restart-resume -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:9 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts
+    new edge inside the group: restart-resume -> runtime-management  T/V/D 2/0/0  autobyteus-server-ts/src/restart-resume/limit-stopped-runs.ts:11 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (T)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

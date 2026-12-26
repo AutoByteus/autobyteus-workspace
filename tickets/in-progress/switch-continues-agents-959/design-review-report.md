@@ -9,14 +9,14 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. `T/` 
 - Upstream Solution Revision Record: `T/solution-revision-record.md`
 - Reviewed Design Spec: `T/design-spec.md`
 - Supplemental Task Artifacts Reviewed: none exist
-- Relevant Solution Revision IDs: SR-001 (approved behavior), SR-002 (design)
+- Relevant Solution Revision IDs: SR-001 (approved behavior), SR-002 (first design), SR-003 (reviewed now)
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: first review of the design
-- Prior Review Round Reviewed: `N/A`
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: branch `codex/switch-continues-agents-959` at c1cd7aa05f; the cited code opened; module-cycle check on the planned imports; a temporary test of the hand-over after a notice (removed again). The designer's prototype E-14 was read, not run again.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003, the answers to ARCH-REV-001
+- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: branch `codex/switch-continues-agents-959` at bd26ed3175 (documents only; the source is that of round 1); the cited code opened; module-cycle check on the planned imports; a temporary test of the hand-over after a notice (removed again), both from round 1. In round 2: every writer of the `preface` field, the reader's tests, and the finder's four sources. The designer's prototype E-14 was read, not run again.
 
 ## Routing Classification Review
 
@@ -28,25 +28,25 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. `T/` 
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed` for the approved behavior. The design's path for UC-007 and for UC-005 with application runs needs correction (AR-001, AR-003).
+- Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: agents stopped in the middle of work, and agents that stopped at the limit of the account left behind, continue by themselves and are told once why.
 - Relevant existing behavior and evidence confirmed: stop, wake after an update, hand-over, Continue, stored conversation account.
 - Scope guardrail confirmed: Yes. Application agents and changes to how the journal is handed over are out of scope.
 - Approved change, preserved behavior, and outside scope understood: Yes
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none
-- Use cases missing from the design: UC-007 has one trigger that is not walked: a new sign-in by the same person (AR-001).
-- Statements about existing code, opened at their lines: E-1 to E-20 hold except two. E-9 is wrong for Team members (AR-003). E-4 cites `compositions/failed-turn-continuation.ts`, which does not exist; the code is in `agent-collaboration/execution/services/failed-turn-continuation.ts` and `compositions/failed-turn-continuation-composition.ts`.
+- Use cases missing from the design: none. A new sign-in by the same person now has its own row.
+- Statements about existing code, opened at their lines: E-1 to E-23 hold. E-4 and E-9 were corrected.
 
 | UC ID | UC Status | Alignment With Intent | Trigger And Current-State Evidence | Spines And Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Pass | Pass | Pass | Confirmed | AR-002 for what follows the wake |
+| UC-001 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-002 | Changed | Pass | Pass | Pass | Confirmed | None |
-| UC-003 | Changed | Pass | Pass | Pass | Confirmed | AR-002 |
+| UC-003 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | Passing through | Pass | Pass | Pass | Confirmed | None |
-| UC-005 | Changed | Pass | Pass | Fail | Needs Correction | AR-003 |
-| UC-006 | Changed | Pass | Pass | Fail for a new sign-in by the same person | Needs Correction | AR-001 |
-| UC-007 | Changed | Fail | Pass | Fail | Needs Correction | AR-001 |
+| UC-005 | Changed | Pass | Pass | Pass | Confirmed | None |
+| UC-006 | Changed | Pass | Pass | Pass | Confirmed | AR-004, wording |
+| UC-007 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | None |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | None |
 
@@ -68,13 +68,14 @@ None.
 | Record / Message | Meaning, Writer, Reader | Identities, Lifecycle | Flows Walked, Examples | Checked Against Existing Data | Layers Follow It | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | Switch answer without `workingAgentsStopped` | Pass | Pass | Pass | Pass | Pass | Pass |
-| Notice row `system.account_change` | Fail: `runtime-handover-reader.ts` also reads the rows after the marker, and a notice row does not count for it | Pass | Fail: not walked past the first turn | Fail | Pass | Fail (AR-002) |
+| Notice row `system.account_change` | Pass | Pass | Pass: walked past the first turn too | Pass | Pass | Pass |
+| `preface` of a notice row, new reader `runtime-handover-reader.ts` | Pass: only the hand-over is ever stored there. `runtime-handover-notice-service.ts:80` is the one producer with `recordAsNotice: false`; both writers (external runtimes and the native `memory-ingest-input-processor.ts:69-75`) put it on a notice row | Pass | Pass | Pass: rows already stored follow the same rule | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
 | Subject | Decision | Evidence Sufficient | Proportionate | Migration Safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Traces, `restart-reminders.json`, `conversation_account.json` | `Not Affected` | Pass | Pass | N/A | Pass | A fix of AR-002 that reads existing rows differently needs no migration |
+| Traces, `restart-reminders.json`, `conversation_account.json` | `Not Affected` | Pass | Pass | N/A | Pass | The reader's new rule needs no migration |
 
 ## Spine Inventory Verdict
 
@@ -100,7 +101,8 @@ None.
 | Wake | Pass | Pass | Pass | Pass | Moved, not copied |
 | One continue per failure | Pass | Pass | N/A | Pass | `TurnFailureClaims` |
 | Conversation of another account | Pass | Pass | N/A | Pass | One comparison with `mayReopen` |
-| Application-owned | Pass | Pass | N/A | Pass | The table names the right owner; the planned graph then drops it (AR-003) |
+| Application-owned | Pass | Pass | N/A | Pass | Live run: `RunningAgents`, before the stop; stopped run: `run-failure-facts.ts` |
+| Hand-over still to deliver | Pass | Pass | N/A | Pass | The existing reader keeps the decision |
 | Open delegated runs here | Pass | Pass | N/A | Pass | `DelegationIndex` |
 
 ## Ownership Overlap Verdict
@@ -111,13 +113,15 @@ None.
 | May a root be woken | `restart-resumer.ts` prune and `resumeOne` | One owner | Pass | None |
 | Idle runs brought back | `running-run-restorer.ts:85` | Separate owners | Pass | It asks who started the run; a change of that rule touches only it |
 | Working | `agent-execution/services/busy-runs.ts` | One meaning, two moments | Pass | None |
-| Notice and hand-over | notice; `runtime-handover-notice-builder.ts` | Separate owners | Pass | The boundary between them rests on a false invariant (AR-001) |
+| Notice and hand-over | notice; `runtime-handover-notice-builder.ts` | Separate owners | Pass | None; the one exception is named |
 
 ## Dependency Graph Verdict
 
 Module graph of the current code: `scripts/module-cycles/check.mjs` with `--base HEAD~1`, on a clone of c1cd7aa05f with stub files that hold the planned imports. Result: exit 0, no new pair of folders that import each other. `restart-resume` <-> `compositions` (through `collaboration-root-resolver`) already exists and is only moved to `RunWaker`.
 
-The planned graph is explicit: `Fail`. `LimitStoppedRuns` has no way named to get three facts it decides by (AR-003).
+The base did not change; the graph is carried from ARCH-REV-001. SR-003 removes imports from the finder (it gets functions) and adds edges only from the new composition to `run-failure-facts.ts`, `AgentMemoryLocationService` and `RuntimeAccounts`, which `compositions` already uses.
+
+The planned graph is explicit: `Pass`. Each source of `LimitStoppedRuns` is named, and `isOutsideCollaboration` is forbidden there.
 
 | Common Dependency Break | Adds Or Extends | Evidence | Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -126,7 +130,7 @@ The planned graph is explicit: `Fail`. `LimitStoppedRuns` has no way named to ge
 | Lower module depends on a feature | No | same | — | Pass |
 | A boundary bypass | No | | — | Pass |
 | A hidden dependency | No | `bindStop` goes; `onOutdated` is registered in the composition before any run is live | — | Pass |
-| An unused or a missing edge | Yes | Dependency Rules, row `limit-stopped-runs.ts` | The stored facts of a run belong to `createRunFailureFacts`; the finder must be given them (AR-003) | Fail |
+| An unused or a missing edge | No | Dependency Rules, rows of `limit-stopped-runs.ts` | — | Pass |
 
 Claims about imports: `Pass`.
 
@@ -172,7 +176,7 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 | --- | --- | --- | --- | --- | --- |
 | New files in `restart-resume/` | Pass | Pass | Pass | Pass | |
 | `compositions/runtime-account-restart-composition.ts` | Pass | Pass | N/A | Pass | `build-studio-server.ts` has exactly 500 lines and gets shorter |
-| `agent-memory/services/runtime-handover-reader.ts` | N/A | N/A | N/A | N/A | Missing from the mapping; the omission is AR-002 |
+| `agent-memory/services/runtime-handover-reader.ts` | Pass | Pass | N/A | Pass | In the mapping since SR-003 |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -185,7 +189,7 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 | Item | Named | Replacement Clear | Scope Explicit | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Stopper, its composition, `bindStop` | Pass | Pass | Pass | Pass | |
-| `workingAgentsStopped`, `note.working` | Pass | Pass | Pass | Pass | All readers in product code are listed; more tests use it (Residual Risks) |
+| `workingAgentsStopped`, `note.working` | Pass | Pass | Pass | Pass | All readers in product code are listed; the tests too |
 | Wake mechanics in `RestartResumer` | Pass | Pass | Pass | Pass | |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -204,11 +208,11 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 
 | Topic | Needed | Present And Clear | Avoided Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Notice text, texts at the switch | Yes | Pass | Pass | Pass | The notice for a new sign-in is part of AR-001 |
+| Notice text, texts at the switch | Yes | Pass | Pass | Pass | The text is true for a switch and for a new sign-in |
 
 ## Design Walk Verdict
 
-`Fail`. UC-001 to 004, 008 and 009 hold in my walk, among them: stop, then answer, then continue; a second switch while a wake is queued; Continue pressed while the wake claims the failure; a run started between stop and wake. UC-007 fails for a new sign-in by the same person, and UC-006 with it (AR-001).
+`Pass`. All use cases hold in my walk, among them: stop, then answer, then continue; a second switch while a wake is queued; Continue pressed while the wake claims the failure; a run started between stop and wake. Walked again in round 2: a new sign-in by the same person (old conversation, the notice tells the facts); continued by the notice, then a restart, then a message (no second hand-over); an application's Team member at the limit (left out by its stored owner).
 
 ## Material Premise Validation
 
@@ -221,8 +225,8 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 - Support evidence: the Sign in button of a signed-out account, `components/settings/agent-runtimes/AgentRuntimeAccounts.vue:47`
 - Forward path: `runtime-account-actions.ts:93` stops the runs "however it ended" -> `RuntimeAccounts.isOutdated` (`runtime-accounts.ts:76-79`) is true, because the sign-in is newer than the process -> next start: `mayReopen` (`conversation-account.ts:23-24`) is true, because account and identity are the same -> the old conversation is opened again; no session renewal, so no hand-over
 - Lifecycle preconditions and consequence: an existing end-to-end test proves it: `tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts:312-330`, "the same person": stopped by the sign-in, and the next message arrives without a hand-over
-- Reachability: `Reachable`. The person signs in because the page asks for it; the agent with a waiting background task is ordinary. No further coincidence is needed.
-- Review consequence: AR-001
+- Reachability: `Reachable`. The person signs in because the page asks for it; the agent with a waiting background task is ordinary. No further coincidence is needed for the automatic notice.
+- Review consequence: AR-001, resolved. For a message that arrives between the stop and the wake in exactly this case, see MP-004
 
 ### `MP-002` — the first input after a switch is a notice, and later the run is started again
 
@@ -234,7 +238,7 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 - Forward path: the wake posts a `present_as_notice` input -> `agent-execution/input/agent-run-input-rows.ts` publishes only the notice, no `user` row -> after the next start `readPendingRuntimeHandover` (`agent-memory/services/runtime-handover-reader.ts:16-32`) finds the marker and no `user` record -> the hand-over is pending again
 - Lifecycle preconditions and consequence: run on the real recorder, trace writer, reader and notice service, with the Continue notice in place of the planned one (same shape). First input a notice: the first dispatch carried the hand-over; after unload and restore the next message carried the complete hand-over again. First input a person's message: it did not come again.
 - Reachability: `Reachable`
-- Review consequence: AR-002
+- Review consequence: AR-002, resolved
 
 ### `MP-003` — an application's Team member stopped at the usage limit is not live when the finder runs
 
@@ -246,7 +250,19 @@ Derived consumers of the removed answer field: `Pass`. Domain words: `Pass`.
 - Forward path: the member's stop (`agent-collaboration/execution/backends/configured-agent-execution-handle.ts:238-247`) releases it and starts nothing -> DS-003 runs after the stops -> `RunningAgents.isOutsideCollaboration` (`agent-collaboration/running/running-agents.ts:52-54`) asks for the profile of the live run; there is none, so it answers false
 - Lifecycle preconditions and consequence: with that fact as its rule, the finder returns the application's member as one to continue
 - Reachability: `Reachable`
-- Review consequence: AR-003
+- Review consequence: AR-003, resolved
+
+### `MP-004` — after a new sign-in by the same person, a message comes between the stop and the wake
+
+- Related approved requirement: REQ-004; DEC-005
+- Relevant use case: UC-006
+- Initiating basis kind: `User`
+- Independent trigger: as MP-001, and a message to that agent in the seconds before its wake
+- Support evidence: the Sign in button shows only on a signed-out account
+- Forward path: as MP-001; the message is the first input, the wake is then refused
+- Lifecycle preconditions and consequence: the agent goes on in its own conversation, which holds the interrupted step. Only the line about stopped background tasks is missing
+- Reachability: `Not Reachable` in the sense of the reality check: an agent still at work on a sign-in that has ended, and a message in those seconds, are two coincidences
+- Review consequence: no finding. The designer's decision DEC-005 to build nothing holds; the user was told
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -254,92 +270,64 @@ None.
 
 ## Review Decision
 
-- `Fail`, `Design Impact`. The structure is good: one wake, one owner of the change, the existing claim reused, no new cycle. Two facts about the hand-over on which "nothing stored" rests do not hold in the code, and the finder is given the wrong fact about applications.
+- `Pass`. The behavior basis is confirmed, every category is at least 9.5, and nothing in scope rests on an unsupported premise. The design is ready for implementation.
 
 ## Findings
 
-### AR-001 — After a new sign-in by the same person there is no hand-over, and the notice is untrue
+### AR-004 — REQ-004 does not name its exception
 
-- Type: `Design Impact`
-- Severity and category: `High`, category 11 (Design Walk)
-- Protects: REQ-002, REQ-004, UC-006, UC-007, AC-005
-- Scope status: `Within Approved Scope`
-- Changes approved behavior: `No`, if the facts are told. If the design wants to tell nothing in this case, REQ-004 must say so, and the user decides.
-- Affected behavior: every stop for an account continues the working agents and tells them the facts, whichever input comes first.
-- The concrete problem: the design's reason for storing nothing is "every input that starts the run after an account change carries the hand-over, because the old conversation is refused". After a sign-in on the account in use by the same person the runs are stopped, but the old conversation is opened again and no hand-over exists. Then:
-  1. a message that comes first tells the agent nothing: not that it was stopped, nor that its background tasks were;
-  2. the automatic notice says "The account this agent runs on was changed … now continue on the new one". The account is the same.
-- Evidence: MP-001. The Design Walk's UC-007 row covers only "same account, other identity".
-- Required update: walk this case and decide both points. A notice text that is true for a switch and for a new sign-in answers the second. For the first, name what tells the facts when no hand-over rides, and who owns that. Correct the invariant in Data Contract, Key Tradeoffs and the Backward-Compatibility Rejection Log.
-- Why proportionate: it closes one trigger of a stop the design already owns; it asks for no particular mechanism.
-- Recommended recipient: Solution Designer
-
-### AR-002 — The hand-over is delivered again after a run was continued by the notice
-
-- Type: `Design Impact`
-- Severity and category: `High`, category 2 (Data Contract)
-- Protects: REQ-002 ("told once"), REQ-001, UC-001, UC-002, UC-003, UC-005
-- Scope status: `Within Approved Scope`. The guardrail leaves the way the journal is handed over alone; delivering it once is what holds today for a switch followed by a message, and this change ends that.
-- Changes approved behavior: `No`
-- Affected behavior: one hand-over per switch.
-- The concrete problem: whether a hand-over is pending is read from the traces: the marker is the first record and no `user` record follows. The planned first input leaves only a notice row. So the next start of the run (restart of AutoByteus, a delegated run unloaded and messaged again, Stop and then a message) delivers the whole hand-over again: "Another agent worked on this run before you … You are taking over", read the old journal completely, and the new line about background tasks. All of it is false by then, and it costs the agent a full read of an old journal. It also takes the one place for a notice, so a waiting restart reminder is held back to a later message. Today this can happen only after Continue; with this change it is the normal case after a switch of a working agent.
-- Evidence: MP-002. The design's list of derived consumers of the new notice does not name `runtime-handover-reader.ts`.
-- Required update: add this reader to the Data Contract and the file mapping, and state the rule for "delivered" so that it also holds when the first input is a notice that carried the hand-over. The notice row already has the carried text in its `preface` field, so the fact is in the traces. Rows that do not start a turn with the hand-over (`turn_failure`, `system_instruction`) must still not count. Add the case "continued by the notice, then restarted, then a message" to the tests; the same rule covers Continue.
-- Why proportionate: one condition in the owner that already decides this, nothing new stored.
-- Recommended recipient: Solution Designer
-
-### AR-003 — The finder is not given the facts it decides by, and the one it is given does not leave applications out
-
-- Type: `Design Impact`
-- Severity and category: `Medium`, category 6 (Dependency Graph)
-- Protects: Scope Guardrail (agents of an application are out of scope), REQ-005, UC-005, AC-006
+- Type: wording
+- Severity and category: `Low`, category 1 (Use Cases And Behavior Basis)
+- Protects: REQ-004, UC-006, AC-005
 - Scope status: `Within Approved Scope`
 - Changes approved behavior: `No`
-- Affected behavior: applications continue their own agents.
-- The concrete problem: DS-003 says "An application's run is left out". The Dependency Rules give `limit-stopped-runs.ts` only `RunningAgents` for that, which knows live runs only, while the finder looks only at runs that are not live. A member of an application's Team would be continued by the platform. The rules also name no source for the account in use, nor for the runs' folders, though both are needed to compare and to read.
-- Evidence: MP-003. Note E-9 says an application's run is started again by "the member and standalone stop"; only the standalone stop does it (`agent-execution/services/standalone-agent-run-lifecycle-service.ts:132-143`).
-- Required update: name the finder's sources in the Dependency Rules: the stored fact `applicationOwned` and the run's folder (`compositions/run-failure-facts.ts:15-40` answers both, also for runs that are not live), and the account in use (`RuntimeAccounts.environmentOf(kind)`; `launchFor` prepares folders). They can come as functions from the composition. Correct E-9.
-- Why proportionate: the owners exist and the reuse table already names the first one.
-- Recommended recipient: Solution Designer
+- The concrete problem: REQ-004 says without exception that a message that comes first tells the facts with its hand-over. DEC-005 decides one case where it does not. A reader of REQ-004 or AC-005 alone would test for the opposite. Likewise the spine table lists DS-002 for "UC-001 to 006, 008", while UC-007 now uses it too.
+- Evidence: `requirements-doc.md`, REQ-004, AC-005, DEC-005; `design-spec.md`, Data-Flow Spine Inventory
+- Required update: "except DEC-005" in REQ-004, and UC-007 in the DS-002 row. No new review is needed.
+- Why proportionate: a few words
+- Recommended recipient: implementation takes DEC-005 as decided; the Solution Designer can correct the words in passing
+
+AR-001, AR-002 and AR-003 are resolved (`architecture-review-revision-record.md`, ARCH-REV-002).
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | |
-| 2 | `Data Contract And Persisted Data` | 7 | AR-002 |
-| 3 | `Data-Flow Spines` | 10 | |
-| 4 | `Boundary Encapsulation` | 10 | |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-004 (Low) |
+| 2 | `Data Contract And Persisted Data` | 10 | |
+| 3 | `Data-Flow Spines` | 10 | carried from ARCH-REV-001 |
+| 4 | `Boundary Encapsulation` | 10 | carried from ARCH-REV-001 |
 | 5 | `Ownership Overlap And Reuse` | 10 | |
-| 6 | `Dependency Graph` | 8 | AR-003 |
-| 7 | `Interface Boundaries` | 10 | |
-| 8 | `Shared Structures` | 10 | |
+| 6 | `Dependency Graph` | 10 | |
+| 7 | `Interface Boundaries` | 10 | carried from ARCH-REV-001 |
+| 8 | `Shared Structures` | 10 | carried from ARCH-REV-001 |
 | 9 | `Owner-To-File Mapping` | 10 | |
-| 10 | `Removal And Legacy` | 10 | |
-| 11 | `Design Walk` | 7 | AR-001 |
+| 10 | `Removal And Legacy` | 10 | carried from ARCH-REV-001 |
+| 11 | `Design Walk` | 10 | |
 
-Overall: 9.3 / 10. Pass bar: 9.5 in every category.
+Overall: 9.95 / 10. Pass bar: 9.5 in every category.
 
 ## Classification
 
-`Design Impact`
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-Solution Designer
+Implementation Engineer; the Solution Designer is informed.
 
 ## Residual Risks
 
 None of these blocks.
 
-- Suggestion: the update's log lines name the reminder ("its next input carried the reminder"). In `RunWaker` the words need to fit both reasons, while UC-009 keeps them for an update.
-- Suggestion: these tests also use `workingAgentsStopped` and are not in the design's test list: `runtime-account-switch-org-units.e2e`, `runtime-account-switch-restart-built-server.e2e`, `runtime-accounts-graphql.e2e`, `runtime-accounts.test.ts`, `agent-runtimes-resolver.test.ts`, `tests/helpers/runtime-account-fixtures.ts`.
 - A run that a peer node started here, stopped at the limit and not loaded since a restart, is not found by `openLocalRuns()`. Narrow; Continue remains.
+- After a new sign-in by the same person, a message that comes before the wake does not say that background tasks were stopped (DEC-005, decided).
+- A sign-in that was started and not finished also stops the runs of that account, as today; the ones at work are then woken and their turn fails, shown on the card.
+- The rule for a delivered hand-over was checked by reading the writers, not by running it. Its test cases are in the design.
 - The usage-limit path, delegated runs and real vendor programs were not prototyped; API/E2E has to prove them.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (`Design Impact`)
-- Material-Premise Gate: `Pass` (three premises, all reachable)
-- Score: overall 9.3 / 10; category 2: 7 (AR-002); category 6: 8 (AR-003); category 11: 7 (AR-001)
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-001 to MP-003 reachable and answered; MP-004 needs nothing)
+- Score: overall 9.95 / 10; category 1: 9.5 (AR-004, Low)
 - Notes: Medium / High kept.
