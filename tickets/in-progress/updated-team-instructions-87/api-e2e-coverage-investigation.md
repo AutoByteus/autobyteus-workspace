@@ -179,6 +179,7 @@ Union, after reading the Test Impact Plan:
 | API-12 | build inputs | No user sequence | fresh clone | Temporary Probe | release jobs' install and build commands | guideline: build inputs changed |
 | API-13 | gates | No user sequence | repository | Existing Test | server and web typecheck, licensing, artifact hygiene, test catalog, module cycles, secrets | after the durable test is added |
 | API-14 | UC-004, AC-003 | UC-004, as written | process runtime (scripted AGY CLI) | Temporary Probe | replace while a turn is held; every logged agent process is gone | the durable AC-003 case uses the in-process runtime; process stop itself is Stop's, already covered |
+| API-15 | AC-004 (the new durable cases) | No user sequence | the build of `305b61e3f5` (the ticket before the leaving-member fixes) | Temporary Probe | run the new file against that build; both cases must fail for the fixed faults | a new passing test has to be shown able to fail |
 
 - Test progress log needed: `Yes`
 

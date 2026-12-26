@@ -12,3 +12,7 @@
 | 2026-12-26 23:57 | API-06 | Started | | new durable file (holds API-06 and API-07), built server, stand-in model |
 | 2026-12-27 00:00 | API-06 | Completed | Pass | replaced writer: tool answered, file at the app with formerMembers |
 | 2026-12-27 00:00 | API-07 | Completed | Pass | same run as API-06: removed writer stopped by the page whole-team Stop |
+| 2026-12-27 00:03 | API-10 | Started | | upgrade journey, base clone at 9f784903c0 then this build |
+| 2026-12-27 00:05 | API-10 | Completed | Pass | 8 PASS lines, failures 0 |
+| 2026-12-27 00:05 | API-15 | Started | | build of 305b61e3f5 in the clone, then the new test file against it |
+| 2026-12-27 00:12 | API-15 | Completed | Pass | the new test fails on the pre-fix build: 4 of 4 (formerMembers; tool refused; Stop skipped) |
