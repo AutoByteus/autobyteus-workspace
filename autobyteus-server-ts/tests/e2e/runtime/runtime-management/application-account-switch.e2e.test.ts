@@ -246,10 +246,11 @@ it("continues on Default after the added account hits a limit; subsequent events
   await action("use", "default");
   const index = turns().length;
   expect(await call("continueTurn", { address: app.address, turnId: failure.turnId })).toMatchObject({ outcome: "ACCEPTED" });
-  await app.sees([...failed, ...pair], "FAILED");
+  // The continued turn works: the failed binding is ATTACHED again (autobyteus-97).
+  await app.sees([...failed, ...pair], "ATTACHED");
   app.expectNext(index, "default");
   await app.send("default");
-  await app.sees([...failed, ...completed(2)], "FAILED");
+  await app.sees([...failed, ...completed(2)], "ATTACHED");
   await app.stop();
   await app.sees([...failed, ...completed(2), closed], "TERMINATED");
   await action("remove", added);
