@@ -50,7 +50,7 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
   - The page's session holds the IDs of unanswered inputs (`pendingRequestIds`); a close while one is open shows a false send error.
   - An agent binding becomes FAILED when a turn fails; its observer then ends (until autobyteus-97 is in, see below).
   - `teamExecution.switchMemberRuntime` needs a live Team; `updateSelections` does not.
-- To be proved by the implementation first: a bound run nobody has spoken in switches runtime without an input (design, Change Sequence step 2).
+- To be proved by the implementation first: a bound run nobody has spoken in switches runtime without an input (design, Change Sequence step 2). Done, see "DI-01" below.
 
 ### autobyteus-97 (Project Task Manager, 2026-12-26; its `design-spec.md` at `0530e63095`, `Read`)
 
@@ -67,3 +67,10 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - The released chat settles from the stored page on `turn_ended`, on a close, when its connection is ready, and after its own pick or Continue. Only the first can be caused by the server without ending the connection.
 - `ApplicationAgentTurnEndFilter` drops the first turn end after an `ERROR`; an announcement must not pass through it.
 - Pages of the installed applications were searched for own listeners: none; three use the ready-made chat. One application stops quiet agents itself. The sample `socratic-math-teacher` listens itself.
+
+### DI-01, a run nobody has spoken in (2026-12-26, from the implementation; run and `Read`)
+
+- `Reproduced` by the Implementation Engineer on a real node with scripted runtimes: `evidence/IMP-01-unspoken-conversation.md`, `probes/implementation-switch-at-save.mjs`. Another runtime works; another model of Codex shows a lost session in the empty chat; the way back on AutoByteus's own runtime leaves a run that refuses every message. The last one happens at the base without any switch, when an application reopens such a run.
+- Cause: `restoreStarted` resumes every run with a `startedAt`, and an application's run has one from its launch, before anything was said.
+- `Read`: a team member's activation asks the activity inspector first and starts plainly for `none`; autobyteus-498 did the same for a single agent, for an account change only. autobyteus-599 (session renewal) says nothing about a run without a conversation.
+- `Read`: the inspector reads the active and the closed journals; `user`, `assistant` and a delegation's work packet count; damage is `indeterminate`.

@@ -60,3 +60,16 @@
 - Intended behavior changed: `No`; within the direction, the user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 3
+
+## SR-006 (2026-12-26): a conversation nobody has spoken in (DI-01)
+
+- Trigger: Implementation Engineer, `implementation-revision-record.md` DI-01 (`Design Impact`), found by the proof in Change Sequence step 2; ARCH-REV-003's AR-007
+- Prior result: SR-005, reviewed and passed (ARCH-REV-003)
+- Reality check: open a chat, write nothing, then Save or restart: ordinary use. Reproduced
+- Decision: option A. A started standalone run nobody has spoken in starts plainly, whoever owns it and whatever the reason (DEC-013). Option B, only applications' runs, rejected
+- Requirements: UC-013, REQ-011, AC-016, DEC-013 added; UC-008 unchanged
+- Design: evidence, Change Scope, UC-008 and UC-013, DS-002, file mapping, removal, step 2, risk, walk, guidance
+- AR-007: revision names corrected in the design's baseline line and in the requirements' status
+- Intended behavior changed: `No` for what the user approved; a fault outside applications is cured with it. Within the direction, the user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 4, on this difference; the implementation goes on with everything else

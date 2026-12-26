@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-005`
+- Current solution revision ID: `SR-006`
 - Package identifier: `configure-switches-running-98`
 - Request / ticket: autobyteus-98, Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-26
 - Approved by and reference: the user, 2026-12-26, in the Solution Designer's conversation, answering DEC-001 to DEC-003. His words: "when I click the bot [...] the chat component has the wrong [runtime] and the model. And that area should automatically reflect the saved one [...] it will be a platform notice that [...] [runtime] switch [...] If we had picked another model by hand in the chat, it should also switch [...] to make it more consistent, I think we need to make the application also synchronize that to the application configuration." Read back to him the same day as: yes to all three recommendations, plus that a pick in the chat is saved in Configure. DEC-007 to DEC-009 follow from it and are the Solution Designer's
-- Exact approved requirements baseline: this document, SR-002; SR-004 and SR-005 make REQ-006, REQ-007 and REQ-009 precise (DEC-009 to DEC-011, within that direction, the user informed)
+- Exact approved requirements baseline: this document, SR-002; SR-004 to SR-006 make it precise within that direction (REQ-006, REQ-007, REQ-009, REQ-011; DEC-009 to DEC-013), the user informed
 - Behavior-defining supplements: `None`
 
 ## Problem And Desired Outcome
@@ -37,6 +37,7 @@
 | UC-010 | User | He saves only another folder | New conversations use it; existing ones keep theirs and are not switched | — | Passing through | autobyteus-86, API-10 | Same as current | Supported Normal Scenario |
 | UC-011 | User | He saves the application's own Settings fields | As today | — | Passing through | autobyteus-86, UC-003 | Same as current | Supported Normal Scenario |
 | UC-012 | Contract | An application that is already installed, built with an older SDK | Its conversations are switched too, and its chat goes on working; the application gets no end of a run it did not ask for | — | Preserved | — | As in the steps | autobyteus-844 QR-001 |
+| UC-013 | User, system | A single agent's conversation nobody has spoken in is started again: by a switch, by an application, or after a restart of AutoByteus. In every chat, not only an application's | It starts like a new one; its first message is answered | The start itself fails: as today | Changed | With AutoByteus's own runtime the start fails; with Codex the empty chat says that its saved session was lost, and the agent is told to read an empty journal | As in the steps | Supported Normal Scenario: open a chat, write nothing, then Save or restart. Reproduced: `evidence/IMP-01-unspoken-conversation.md` |
 
 ### Rejected Or Unclear Scenarios
 
@@ -50,7 +51,7 @@
 
 ### In Scope
 
-UC-001 to UC-009: what saving an agent's or team's runtime, model and model settings in Configure does to the application's existing conversations, and what Configure says about it (computer and phone, English and Simplified Chinese), and saving a chat's pick in Configure.
+UC-001 to UC-009 and UC-013: what saving an agent's or team's runtime, model and model settings in Configure does to the application's existing conversations, and what Configure says about it (computer and phone, English and Simplified Chinese), and saving a chat's pick in Configure.
 
 ### Out Of Scope
 
@@ -90,6 +91,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 | REQ-008 | A switch that waits survives a restart of AutoByteus. | UC-007 | Must | Updates restart it | — | — |
 | REQ-010 | A model picked in a chat (UC-009) is saved in Configure for that agent, or for that member of the team, with its model settings; the folder and the other members' choices stay. The agent's other conversations then follow as after a Save. The person sees the pick's result as soon as his conversation is switched. | UC-009 | Must | "to make it more consistent" | The pick and the Save both exist | The user, 2026-12-26; DEC-007, DEC-008 |
 | REQ-009 | An installed application needs no update, and its backend is not told that a run ended, also not by a pick in the chat. A run that had failed counts as attached again once it is switched. | UC-012 | Must | An application can take that for the end of its work | An account change replaces a live run without it (autobyteus-498) | — |
+| REQ-011 | A single agent's conversation nobody has spoken in, when it is started again for any reason, starts like a new one: no line about a lost session, no hand-over, and its first message is answered. A conversation whose history can't be read is not taken for an empty one. | UC-008, UC-013 | Must | UC-008 and the way back to the old model fail without it | Members of a team start this way already; tried with a fix (`evidence/IMP-01-unspoken-conversation.md`) | DEC-013 |
 
 ## Acceptance Criteria
 
@@ -109,6 +111,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 | AC-010 | REQ-005, REQ-006 | UC-001 | Configure on the application page, in the entered application and on the phone, in both languages | The texts of REQ-005 and REQ-006 | autobyteus-86's sentence remains anywhere | Component tests and rendered pages |
 | AC-012 | REQ-010 | UC-009 | Two conversations of one agent; pick another model in one. The same for a member of a team of two. | Configure shows the pick (for the team: for that member only) with the folder unchanged; the other conversation answers on it too; a new conversation starts on it | Configure still shows the old model; the other member switched | As AC-001 |
 | AC-013 | REQ-010 | UC-009 | A pick that is refused | Configure and the other conversations are unchanged | — | Service test |
+| AC-016 | REQ-011 | UC-008, UC-013 | Nobody has spoken: (a) an application reopens it; (b) Save of another model of the same runtime; (c) Save of a runtime that does not start; then the first message. AutoByteus's own runtime and one with sessions of its own | It is answered: (a) as before, (b) by the new model, (c) by the old one; in (a) and (b) the chat has no line about a lost session and the agent gets no hand-over | A refused message; "The saved … session of this run was no longer available" | As AC-001 |
 | AC-011 | REQ-001 | UC-005 | "Reset to defaults" after AC-001 | The conversation answers on the application's own model | — | As AC-001 |
 
 ## Delivery Conditions (from the Task)
@@ -147,6 +150,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 | DEC-010 | An open chat whose conversation had been stopped (an application may stop a quiet agent), or that was opened after its agent's program had died | It has no connection, so nothing can tell it | Change the SDK / leave | Leave: the next message is on the new model, and the header changes with it. The next SDK can do it (FU-001). | Solution Designer | Decided, user informed |
 | DEC-011 | The new runtime does not start | It shows only at the start, for example when it is not signed in | Answer at once / wait for the start | Wait, and go back to the old model if it fails: UC-006 promises it, and "switched" would be untrue. A stopped conversation is not started for a Save; it starts with its next message, as today. | Solution Designer | Decided, user informed |
 | DEC-012 | Does a conversation whose last answer failed read as ended? | A chat opened after the failure connects only if not, and only then shows the new model by itself | As today / not while it can go on | Not ended: a message is taken without a reopen, as the public contract says of `ended`. autobyteus-97 kept today's answer (its UC-006); this ticket changes it afterwards. | Solution Designer | Decided |
+| DEC-013 | A conversation nobody has spoken in: how is it started again? | Without an answer UC-008 fails: the way back leaves a dead conversation, or the empty chat shows a line about a lost session | A: every single agent's conversation starts like a new one. B: only an application's | **A.** Nothing was said, so nothing can be lost; members of a team, and agents after an account change, already start this way. With B the same fault stays in the other chats, and there are two rules. | Solution Designer | Decided, user informed |
 
 ## Traceability
 
@@ -162,6 +166,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 | REQ-007 | UC-001, UC-002, UC-012 | AC-001, AC-014, AC-015 |
 | REQ-008 | UC-007 | AC-007 |
 | REQ-009 | UC-012 | AC-009, AC-014 |
+| REQ-011 | UC-008, UC-013 | AC-008, AC-016 |
 
 ## Readiness Check
 
