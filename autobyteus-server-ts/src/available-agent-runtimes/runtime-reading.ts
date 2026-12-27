@@ -1,6 +1,7 @@
 import type { RuntimeUsageLimit } from "../runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
 import type {
-  AutoByteusEntry, ExternalAgentRuntimeEntry, ExternalAgentRuntimeKindName, NodeRuntimesReading, UnknownText,
+  AccountName, AccountRuntimeEntry, AccountUsage, AutoByteusEntry, ExternalAgentRuntimeEntry, ExternalAgentRuntimeKindName,
+  NodeRuntimesReading, UnknownText,
 } from "./available-agent-runtimes-report.js";
 import { toLimitViews } from "./runtime-read-steps.js";
 
@@ -46,6 +47,43 @@ export const toRuntimeEntry = ({ runtime, name, models, inUse }: RuntimeReading)
   ...(inUse.limitsNote && { limitsNote: inUse.limitsNote }),
   models,
 });
+
+/** An account as `RuntimeAccounts` lists it. */
+type ListedAccount = Readonly<{ id: string; email: string | null; organization: string | null }>;
+
+export const toAccountName = ({ id, email, organization }: ListedAccount): AccountName => ({
+  accountId: id, ...(email && { email }), ...(organization && { organization }),
+});
+
+const toAccountUsage = (account: ListedAccount, reading: AccountReading): AccountUsage => ({
+  ...toAccountName(account),
+  ...(reading.signedOut ? { signIn: "signed out" as const } : {
+    ...(reading.signIn && { signIn: reading.signIn }),
+    limits: toShownLimits(reading.limits),
+    ...(reading.limitsNote && { limitsNote: reading.limitsNote }),
+  }),
+});
+
+/**
+ * By account, for a runtime that runs on one: the account in use and every other one in the page's order, each with its
+ * own limits. `accounts` names them; each reading finds its name by the account it was read for.
+ */
+export const toAccountsEntry = (
+  { runtime, name, models, inUse }: RuntimeReading & { inUse: { accountId: string } },
+  others: readonly AccountReading[],
+  accounts: readonly ListedAccount[],
+): AccountRuntimeEntry => {
+  const inUseName = accounts.find(({ id }) => id === inUse.accountId) ?? { id: inUse.accountId, email: null, organization: null };
+  const otherAccounts = accounts.flatMap((account) => {
+    const reading = others.find(({ accountId }) => accountId === account.id);
+    return reading ? [toAccountUsage(account, reading)] : [];
+  });
+  return {
+    runtime, name, models,
+    accountInUse: toAccountUsage(inUseName, inUse),
+    ...(otherAccounts.length ? { otherAccounts } : {}),
+  };
+};
 
 export const toRuntimesReading = ({ checkedAt, entries, signedOutRuntimes }: NodeReading): NodeRuntimesReading => ({
   report: { checkedAt, agentRuntimes: entries.map((entry) => "inUse" in entry ? toRuntimeEntry(entry) : entry) },

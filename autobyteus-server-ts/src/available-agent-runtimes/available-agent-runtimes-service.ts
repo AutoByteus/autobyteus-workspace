@@ -16,15 +16,16 @@ import type { AgentRuntimeSignInReader } from "../runtime-management/agent-runti
 import type { AgentRuntimeStrategy } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
 import type {
-  AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimesReport, AvailableModel, ExternalAgentRuntimeEntry,
-  NodeRuntimesReading, UnknownText,
+  AccountsReport, AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimesReport, AvailableModel,
+  ExternalAgentRuntimeEntry, NodeAccountsReading, NodeRuntimesReading, UnknownText,
 } from "./available-agent-runtimes-report.js";
 import { resolveLimitCoverage } from "./usage-limit-model-matching.js";
 import type { RuntimeUsageLimit } from "../runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
 import { readAccountLimits, readAccountSignIn, type AccountReadSources } from "./runtime-account-read.js";
 import { failureText, runStep, unreadableText, type StepOutcome } from "./runtime-read-steps.js";
 import {
-  toRuntimeEntry, toRuntimesReading, type AccountLimits, type NodeReading, type RuntimeReading,
+  toAccountsEntry, toRuntimeEntry, toRuntimesReading,
+  type AccountLimits, type AccountReading, type NodeReading, type RuntimeReading,
 } from "./runtime-reading.js";
 
 /**
@@ -203,12 +204,73 @@ export class AvailableAgentRuntimesService {
 
   /** A focused read includes model settings. An installed but signed-out runtime leaves its sign-in fact. */
   async readOne(kind: string): Promise<NodeRuntimesReading | null> {
+    const reading = await this.readFocused(kind);
+    return reading && toRuntimesReading(reading);
+  }
+
+  /**
+   * The same reading by account, for an agent that can switch accounts (autobyteus-979): each runtime that runs on an
+   * account names every one of its accounts with its own limits. Without `kind` it is the node's shared read, as
+   * `read()`; with it the focused one, as `readOne()`. The other accounts are read after it, for this caller only.
+   */
+  async readAccounts(kind?: string): Promise<NodeAccountsReading | null> {
+    const reading = kind === undefined ? await this.sharedRead().reading : await this.readFocused(kind);
+    if (!reading) return null;
+    const releases: Promise<void>[] = [];
+    try {
+      const agentRuntimes = await Promise.all(reading.entries.map((entry) => this.withAccounts(entry, releases)));
+      return { report: { checkedAt: reading.checkedAt, agentRuntimes }, signedOutRuntimes: reading.signedOutRuntimes };
+    } finally {
+      void Promise.allSettled(releases);
+    }
+  }
+
+  private async readFocused(kind: string): Promise<NodeReading | null> {
     if (!this.knownRuntimes().includes(kind)) return null;
     const releases: Promise<void>[] = [];
     try {
-      return toRuntimesReading(await this.readOnce(releases, kind));
+      return await this.readOnce(releases, kind);
     } finally {
       void Promise.allSettled(releases);
+    }
+  }
+
+  private async withAccounts(
+    entry: NodeReading["entries"][number], releases: Promise<void>[],
+  ): Promise<AccountsReport["agentRuntimes"][number]> {
+    if (!("inUse" in entry)) return entry;
+    const { accountId } = entry.inUse;
+    if (accountId === null) return toRuntimeEntry(entry);
+    const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === entry.runtime)!;
+    const accounts = getRuntimeAccounts();
+    const others = await Promise.all(accounts.list(entry.runtime).filter(({ id }) => id !== accountId)
+      .map(({ id }) => this.readOtherAccount(strategy, id, releases)));
+    // Listed again after the reads: a reading can record who is signed in.
+    return toAccountsEntry(
+      { ...entry, inUse: { ...entry.inUse, accountId } },
+      others.filter((other): other is AccountReading => other !== null),
+      accounts.list(entry.runtime),
+    );
+  }
+
+  /** An account that is not in use: its sign-in, then its limits. Null when it was removed meanwhile. */
+  private async readOtherAccount(
+    strategy: AgentRuntimeStrategy, accountId: string, releases: Promise<void>[],
+  ): Promise<AccountReading | null> {
+    const kind = strategy.runtimeKind;
+    const target = this.readTarget(kind, accountId);
+    if (!target) return null;
+    const { account } = target;
+    const executable = strategy.resolveExecutable();
+    const hold = strategy.holdClient?.(this.homeDirectory, account);
+    try {
+      const signIn = await readAccountSignIn(this.accountSources, kind, account);
+      // Removed, or signed in again while it was read: what was read is not this sign-in's.
+      if (!signIn) return { accountId, signedOut: false, limits: failureText(`${agentRuntimeName(kind)} usage limits`, null) };
+      if (signIn.signedOut) return signIn;
+      return { ...signIn, ...await readAccountLimits(this.accountSources, strategy, executable, account) };
+    } finally {
+      if (hold) releases.push(hold.release().catch(() => undefined));
     }
   }
 
