@@ -41,9 +41,6 @@ describe("imported Team memory GraphQL e2e", () => {
   let graphql: typeof graphqlFn;
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "imported-team-memory-graphql-"));
     appConfigProvider.resetForTests();
     const config = appConfigProvider.config;

@@ -23,7 +23,6 @@ import {
 } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
 import { WorkspaceRunHistoryService } from "../../../../src/run-history/services/workspace-run-history-service.js";
-import { testAgentOrgExecutionTree, testOrgAgentNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../../src/remote-collaboration/inbound/closed-delegations.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";

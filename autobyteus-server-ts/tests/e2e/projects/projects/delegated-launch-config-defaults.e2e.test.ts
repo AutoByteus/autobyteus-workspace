@@ -72,7 +72,6 @@ const NOT_OFFERED = "dlc-no-such-model";
 const TEAM_NOT_OFFERED = "dlc-no-such-team-model";
 const GROK_MODEL = "grok-4.7";
 const FAKE_GROK_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures/grok-acp/fake-grok-cli.mjs");
-const SQUAD = ["lead", "engineer", "reviewer", "offline", "unoffered", "badsettings", "incomplete"] as const;
 type Kind = "agent" | "team" | "org";
 type Frame = { type: string; payload: Record<string, any> };
 type Rec = Record<string, any>;

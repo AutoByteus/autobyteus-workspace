@@ -26,7 +26,8 @@ export type PeerRelayCall = Readonly<{
  */
 export type PeerRelayOutcome =
   | Readonly<{ kind: "answered"; status: number; headers: Headers; body: Readable | null }>
-  | Readonly<{ kind: "notSent"; reason: "peerNotPaired" }>
+  /** The relay node is not a paired peer of this node. */
+  | Readonly<{ kind: "notSent" }>
   | Readonly<{ kind: "unreachable"; detail: string }>;
 
 /**
@@ -47,7 +48,7 @@ export class PeerRelayClient {
 
   async relay(call: PeerRelayCall): Promise<PeerRelayOutcome> {
     const peer: PeerNode | null = await this.dependencies.peers.findByNodeId(call.relayNodeId);
-    if (!peer?.paired) return { kind: "notSent", reason: "peerNotPaired" };
+    if (!peer?.paired) return { kind: "notSent" };
     const fromNodeId = await this.dependencies.ownNodeId();
     const queryAt = call.rawPathAndQuery.indexOf("?");
     const providerPath = queryAt < 0 ? call.rawPathAndQuery : call.rawPathAndQuery.slice(0, queryAt);

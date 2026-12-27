@@ -296,7 +296,6 @@ const orgRunTree = (orgRunId) => runTreeOf('agent_org', orgRunId)
 /** autobyteus-461 rule 2 / SR-064: a delegated agent run's saved launch is its own run's. */
 const ownAgentLaunch = async (runId) => (await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){metadataConfig{llmModelIdentifier runtimeKind}}}', { id: runId })).getAgentRunResumeConfig?.metadataConfig ?? null
 const teamTree = async (teamRunId) => (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: teamRunId })).getTeamRunResumeConfig.executionTree
-const orgTree = async (orgRunId) => (await gql('query($id:String!){getAgentOrgRootHistory(orgRunId:$id){org}}', { id: orgRunId })).getAgentOrgRootHistory.org
 /** A run's delegated Team copies at an address, from its tree's rows: each with its team run and its members. */
 const teamCopies = (tree, key) => (tree?.rows ?? []).filter((row) => row.kind === 'team' && row.parentKey !== null && row.address === address(key))
   .map((team) => ({ address: team.address, teamRunId: team.openTarget?.runId ?? null, row: team,
@@ -1688,7 +1687,6 @@ try {
     + `  cat "${agyModelsFile}"; exit 0\nfi\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs')}" "$@"\n`, { mode: 0o755 })
   const grok = path.join(toolsDir, 'grok')
   await fs.writeFile(grok, `#!/bin/sh\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/grok-acp/fake-grok-cli.mjs')}" "$@"\n`, { mode: 0o755 })
-  // The server's own database for APP_ENV=development, which the probe reads too (autobyteus-623).
   backendPort = await freePort(); const frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })

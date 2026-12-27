@@ -96,9 +96,6 @@ describe("Memory Sync public API and imported memory e2e", () => {
   const originalEnv: Record<string, string | undefined> = {};
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
     for (const key of ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_MEMORY_DIR", "AUTOBYTEUS_LOG_DIR"]) {
       originalEnv[key] = process.env[key];
     }

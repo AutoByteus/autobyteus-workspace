@@ -469,8 +469,8 @@ summary.
 The command boundary identifies the configured execution from the strict
 execution tree. After configured Agent admission succeeds, the
 AgentOrg history catalog serializes summary attempts, commits the first
-non-empty value through the shared atomic JSON writer, strictly rereads the
-index, and only then returns the truthful accepted command acknowledgement.
+non-empty value through the shared atomic JSON writer, and only then returns the
+truthful accepted command acknowledgement.
 History-write failure is derived-metadata failure: it is logged without
 replaying or relabelling the accepted Agent input. The per-path writer retains
 a handled settlement tail, so one caller-visible write rejection cannot escape

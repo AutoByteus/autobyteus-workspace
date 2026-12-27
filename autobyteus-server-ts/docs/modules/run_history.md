@@ -542,9 +542,10 @@ task-scoped, inter-Agent, task/system, approval/interrupt, rejected, and failed
 inputs cannot replace it. Before any qualifying input, an empty summary remains
 valid and clients display `New - <AgentOrg name>`.
 
-The AgentOrg catalog serializes normal-runtime attempts and supplies a strict
-row snapshot to `AgentOrgRunHistorySummaryWriter`. A successful first write is
-atomically replaced and strictly reread before the catalog adopts it. The
+The AgentOrg catalog serializes normal-runtime attempts through its catalog
+core, which writes the rows with `AgentOrgRunHistoryIndexStore.writeIndex`. The
+write replaces the index file atomically, and the catalog adopts the new rows
+only after it succeeds. The
 shared `atomicWriteJsonFile` returns the original operation to its caller while
 storing a distinct handled settlement tail for per-path ordering and cleanup.
 Consequently, a caller can observe one deterministic write failure without an

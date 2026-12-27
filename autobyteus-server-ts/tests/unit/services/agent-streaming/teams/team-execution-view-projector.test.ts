@@ -7,7 +7,7 @@ import { createTeamAgentStatusDetails, createTeamAgentStatusSnapshot } from "../
 import { TeamRunEventSourceType } from "../../../../../src/agent-team-execution/domain/team-run-event.js";
 import { validateTeamRunExecutionTreePayload } from "../../../../../src/run-history/store/team-run-execution-tree-schema.js";
 import { validateCollaborationCommunicationMessageArray } from "../../../../../src/agent-collaboration/execution/communication/collaboration-communication-message-schema.js";
-import { projectSequencedTeamRunEvent, projectTeamExecutionViewSnapshot } from "../../../../../src/services/agent-streaming/team-execution-view-projector.js";
+import { projectSequencedTeamRunEvent } from "../../../../../src/services/agent-streaming/team-execution-view-projector.js";
 import {
   projectLiveTeamAgentStatusMessage,
   projectTeamAgentStatusSnapshotDto,
@@ -25,9 +25,6 @@ const messages = Object.freeze({
   messages: validateCollaborationCommunicationMessageArray((json(scenarioDir, "team_communication_messages.json") as { messages: unknown }).messages),
 });
 const message = messages.messages[0]!;
-const root = {
-  getExecutionTreeSnapshot: () => tree,
-};
 
 describe("Team execution view strict projection", () => {
   it("keeps snapshot placement identity out of the exact live status payload", () => {

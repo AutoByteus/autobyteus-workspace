@@ -32,9 +32,6 @@ describe("Memory view GraphQL e2e", () => {
   const config = appConfigProvider.config;
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-memory-view-"));
     if (!config.isInitialized()) {
       config.setCustomAppDataDir(tempRoot);
