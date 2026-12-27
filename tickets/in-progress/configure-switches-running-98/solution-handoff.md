@@ -18,7 +18,7 @@
 - Real provider keys only as `AGENTS.md` says; this ticket needs none (scripted runtimes).
 - After the merge an AutoByteus beta (`RELEASE.md`). The SDK changes too: 0.7.1 after a beta that carries it (requirements, Delivery Conditions).
 - **Releases** (Project Task Manager, 2026-12-27; his release hold of 2026-12-26 is over): after the merge an AutoByteus beta, then the application SDK (planned 0.7.1, with autobyteus-87's additions) as `RELEASE.md` says. No stable. Tell `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) just before each tag, so that two releases do not collide; go on unless he says that one is in progress.
-- The merge hold of 2026-12-27 is over: stable v1.5.21 is tagged (`d6fab8c979`). This ticket may be merged, with the newest `origin/personal` taken in first.
+- **Hold on merges and releases** (Project Task Manager, 2026-12-27, after stable v1.5.21): the Mac cuts a beta from `origin/personal`. No merge or push into it, no beta and no SDK release until he says that it is tagged; then the newest `origin/personal` is taken in first.
 
 ## Expected next
 
