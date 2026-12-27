@@ -4,7 +4,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Approved requirements: `requirements-doc.md` at SR-002; the user, 2026-12-27
 - User approval of the design: `Not required` (his rule: a passed architecture review is his design approval)
 - Design status: `Ready`
@@ -94,7 +94,9 @@ Nothing stored changes. Two tool answers change; their contract is documented in
 
 These fields are a type of their own, `AccountsReport`, that only the tool's read returns. `AvailableAgentRuntimesReport`, which the page, Model Routing and peers get, keeps its fields. So no email can reach them by a forgotten filter.
 
-**2. `switch_agent_runtime_account`.** Input: `runtime` (a runtime ID), `account_id` (an `accountId` from the list), both required. Answer: `runtime`, `accountInUse` (`accountId`, `email`, `organization`), `agentsNotStopped` (a number; the asking agent isn't counted). A refusal is an error text.
+**2. `switch_agent_runtime_account`.** Input: `runtime` (a runtime ID), `account_id` (an `accountId` from the list), both required. Answer: `runtime`, `accountInUse` (`accountId`, `email`, `organization`), `agentsFailedToStop` (a number; the asking agent isn't counted). A refusal is an error text.
+
+**Names.** An agent has only the names and the description to go on, so each field must be clear when read alone, and one thing has one name in both tools. `agentsFailedToStop` is the tool's name for the count `useAccount` returns as `agentsNotStopped`; the internal and GraphQL name stays.
 
 **Example, UC-001:**
 
@@ -109,11 +111,11 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
    {"accountId": "91c0…", "email": "c@example.com", "signIn": "signed out"}]}
 ```
 
-**Example, UC-002, UC-003:** `{"runtime": "claude_agent_sdk", "accountInUse": {"accountId": "default", "email": "b@example.com"}, "agentsNotStopped": 0}`
+**Example, UC-002, UC-003:** `{"runtime": "claude_agent_sdk", "accountInUse": {"accountId": "default", "email": "b@example.com"}, "agentsFailedToStop": 0}`
 
 **Example, UC-004:** `This account is signed out. The user can sign in again in Settings → Agent Runtimes. Nothing was changed.`
 
-**The tools' texts.** Added to the list tool's description: "When a runtime on this node has several accounts, accountInUse is the one it uses now, whose limits and models the entry shows, and otherAccounts lists the others with their own limits." The switch tool's description: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. Take runtime and account_id from list_available_agent_runtimes. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. If you run on this runtime yourself, finish your answer after this call: you restart on the new account when your turn ends, at the latest after one minute."
+**The tools' texts.** Added to the list tool's description: "When a runtime on this node has several accounts, accountInUse is the one it uses now, whose limits and models the entry shows, and otherAccounts lists the others with their own limits." The switch tool's description: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. Take runtime and account_id from list_available_agent_runtimes. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. agentsFailedToStop counts agents that could not be stopped and still use the previous account. If you run on this runtime yourself, finish your answer after this call: you restart on the new account when your turn ends, at the latest after one minute."
 
 ### Data Contract Validation
 
@@ -122,7 +124,7 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 | UC-001 | "What is left on both?" | `accountInUse`, `limits`, `otherAccounts[]` | nothing | Yes |
 | UC-001 | The other account is signed out, or its limits can't be read | `signIn`; `limits: "unknown: …"` | nothing | Yes |
 | UC-002 | "Switch to B" | `email` → `accountId` | the account in use | Yes |
-| UC-003 | The agent reports the result | `accountInUse`, `agentsNotStopped` | nothing | Yes |
+| UC-003 | The agent reports the result | `accountInUse`, `agentsFailedToStop` | nothing | Yes |
 | UC-004 | Refused | the text | nothing | Yes |
 | UC-006 | A peer or the page reads the report | the old type | nothing | Yes: no new field |
 
