@@ -1,7 +1,8 @@
 # Pre-tag checks for v1.5.22-beta.1 (2026-12-27)
 
 Run in the release worktree on `b1339d12ed` (= `origin/personal`), after `pnpm install --frozen-lockfile`,
-`prebuild` and `build` of the server. **Result: not passed. The release smoke check failed on Codex. No tag.**
+`prebuild` and `build` of the server. **Result: the release smoke check failed, on the Codex rows only.** No
+tag at that point; the user then waived those rows and the beta was tagged (see the report).
 
 | Check | Result |
 | --- | --- |

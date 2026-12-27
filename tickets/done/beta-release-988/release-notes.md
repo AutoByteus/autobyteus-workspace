@@ -10,3 +10,7 @@
 ## Improvements
 
 - AutoByteus no longer carries the data upgrades for versions before 1.5.14. **Settings → Migrations** lists only the ones that still apply.
+
+## Known gap
+
+- Codex was not checked with a real account for this beta.
