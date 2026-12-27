@@ -123,3 +123,14 @@
 - Intended behavior changed: `No` against what the user approved; two limits named (applications not rebuilt, runtimes that can't be asked). The user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 8, on this difference; implementation, source review, API/E2E (API-08, API-12, API-23, API-23b, API-32, API-37)
+
+## SR-011 (2026-12-27): answers to ARCH-REV-008
+
+- Trigger: architecture review round 8, Fail on SR-010: AR-010 (Medium), AR-011 (Low), `Design Impact`
+- Prior result: SR-010; DS-007 and DS-002 hold, the reach of DEC-017 and a member's live run confirmed
+- AR-010: a conversation that waits for its own background command is asked again also while another member works; the waiting outcome says which wait it is
+- AR-011: the input `getActiveRun` and its way named; reuse row for `inspectBackgroundWork`, with the reason not to build on it
+- Requirements: AC-003 names the team case, DEC-016 says plainly what a pick does; nothing else
+- Intended behavior changed: `No`; the user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 9, on this difference
