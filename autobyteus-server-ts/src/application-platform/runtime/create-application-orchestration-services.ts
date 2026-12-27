@@ -237,7 +237,6 @@ export const createApplicationOrchestrationServices = (
     bindingStore: input.bindingStore,
     lookupStore: input.runLookupStore,
     runObserverService,
-    ingressService,
     terminalTransitionService,
     continuation,
   });

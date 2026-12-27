@@ -88,7 +88,6 @@ describe("application run visibility (autobyteus-732, DS-007, SR-008)", () => {
       bindingStore,
       lookupStore,
       runObserverService: { attachBinding } as never,
-      ingressService: { appendBindingLifecycleEvent: vi.fn() } as never,
       terminalTransitionService: {} as never,
       continuation: { applyAllWaitingSwitches: vi.fn(async () => undefined) },
     }).resumeApplication(APP);

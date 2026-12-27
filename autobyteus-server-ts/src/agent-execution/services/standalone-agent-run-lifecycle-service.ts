@@ -12,7 +12,7 @@ import { RootRunPackageReadinessIndex } from "../../run-history/services/root-ru
 import type { AgentRun } from "../domain/agent-run.js";
 import { AgentRunConfig } from "../domain/agent-run-config.js";
 import { AgentRunContext } from "../domain/agent-run-context.js";
-import { RuntimeKind, isExternalProviderRuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
+import { isExternalProviderRuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../run-history/store/agent-run-metadata-types.js";
 import { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import { AgentRunHistoryCatalogService } from "../../run-history/services/agent-run-history-catalog-service.js";

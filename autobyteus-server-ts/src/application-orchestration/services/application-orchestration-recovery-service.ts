@@ -3,7 +3,6 @@ import { bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/mod
 import type { ApplicationCatalogSnapshot } from "../../application-bundles/domain/application-catalog-snapshot.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
-import type { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import type { ApplicationRunObserverService } from "./application-run-observer-service.js";
 import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
@@ -28,7 +27,6 @@ export class ApplicationOrchestrationRecoveryService {
       bindingStore: ApplicationRunBindingStore;
       lookupStore: ApplicationRunLookupStore;
       runObserverService: ApplicationRunObserverService;
-      ingressService: ApplicationExecutionEventIngressService;
       terminalTransitionService: ApplicationRunBindingTerminalTransitionService;
       continuation: Pick<ApplicationRunBindingContinuationService, "applyAllWaitingSwitches">;
     },
@@ -52,10 +50,6 @@ export class ApplicationOrchestrationRecoveryService {
 
   private get runObserverService(): ApplicationRunObserverService {
     return this.dependencies.runObserverService;
-  }
-
-  private get ingressService(): ApplicationExecutionEventIngressService {
-    return this.dependencies.ingressService;
   }
 
   private get terminalTransitionService(): ApplicationRunBindingTerminalTransitionService {

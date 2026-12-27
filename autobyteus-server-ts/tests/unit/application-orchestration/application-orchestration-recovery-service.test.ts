@@ -126,7 +126,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
-      ingressService: ingressService as never,
       terminalTransitionService,
     });
 
@@ -181,7 +180,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
-      ingressService: ingressService as never,
       terminalTransitionService: new ApplicationRunBindingTerminalTransitionService({
         bindingStore,
         ingressService: ingressService as never,
@@ -236,7 +234,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
-      ingressService: ingressService as never,
       terminalTransitionService,
     });
 
@@ -287,7 +284,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
-      ingressService: ingressService as never,
       terminalTransitionService,
     });
 

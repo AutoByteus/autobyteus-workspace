@@ -60,7 +60,7 @@ const hydrate = (row: Record<string, unknown>): ConversationSwitch => ({
   savedAt: String(row.saved_at),
 });
 
-/** The waiting switches in an application's state (autobyteus-98). Only the continuation service reads and removes them. */
+/** The waiting switches in an application's state (autobyteus-98). Only `ApplicationWaitingSwitches` reads and removes them. */
 export class ApplicationConversationSwitchStore {
   constructor(private readonly dependencies: { platformStateStore: ApplicationPlatformStateStore }) {}
 

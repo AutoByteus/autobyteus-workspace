@@ -314,17 +314,17 @@ export class ApplicationRunBindingContinuationService {
   /** Ends the run unseen by the application: detach the observer → finish (else the owner's Stop). */
   private async endRun(
     binding: ApplicationAgentBindingRecord,
-    prepared: Extract<RunIdleShutdownPreparation, { kind: "prepared" }> | null,
+    prepared: Extract<RunIdleShutdownPreparation, { kind: "prepared" }>,
     whenNotStopped: () => Promise<void> = async () => undefined,
   ): Promise<void> {
     try {
       await this.dependencies.runObserverService.detachBinding(binding.bindingId);
     } catch (error) {
-      prepared?.cancel();
+      prepared.cancel();
       void this.observeAgain(binding);
       throw error;
     }
-    if (!prepared || await this.finish(prepared)) return;
+    if (await this.finish(prepared)) return;
     try {
       await this.stopAsOwner(binding);
     } catch (error) {
