@@ -13,7 +13,7 @@ const SAVED = "2026-12-26T10:00:00.000Z";
 const LATER = "2026-12-26T11:00:00.000Z";
 
 const row = (bindingId: string, memberAddress: string, over: Partial<ConversationSwitch> = {}): ConversationSwitch => ({
-  bindingId, memberAddress, savedAt: SAVED, runtimeKind: "autobyteus", llmModelIdentifier: "model-a", llmConfig: null, ...over,
+  bindingId, memberAddress, agentDefinitionId: "writer", savedAt: SAVED, runtimeKind: "autobyteus", llmModelIdentifier: "model-a", llmConfig: null, ...over,
 });
 const override = (slotKey: string, updatedAt = SAVED) => ({ slotKey, launchOverride: null, updatedAt });
 
@@ -62,7 +62,8 @@ describe("ApplicationConversationSwitchStore (waiting switches, autobyteus-98)",
     await expect(switches.listForBinding(APPLICATION_ID, "b2")).resolves.toEqual([row("b2", "/reader"), row("b2", "/writer")]);
     await expect(switches.listBindingIds(APPLICATION_ID)).resolves.toEqual(["b1", "b2"]);
 
-    const newer = row("b1", "", { llmModelIdentifier: "model-b", savedAt: LATER });
+    // A newer Save counts, whichever agent it was for: an update can put another one at the address.
+    const newer = row("b1", "", { agentDefinitionId: "new-writer", llmModelIdentifier: "model-b", savedAt: LATER });
     await overrides.upsertOverride(APPLICATION_ID, override("team", LATER), [newer]);
     await expect(switches.listForBinding(APPLICATION_ID, "b1")).resolves.toEqual([newer]);
   });

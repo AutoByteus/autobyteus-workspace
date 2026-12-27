@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ConversationSwitch } from "../../../src/application-orchestration/domain/conversation-switch.js";
 import { ApplicationLaunchSaveService } from "../../../src/application-orchestration/services/application-launch-save-service.js";
-import type { WaitingSwitchOutcome } from "../../../src/application-orchestration/services/application-run-binding-continuation-service.js";
+import type { WaitingSwitchOutcome } from "../../../src/application-orchestration/services/application-waiting-switches.js";
 import type { ApplicationLaunchChange } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
 
 const agentRef = { source: "bundle", kind: "AGENT", localId: "writer" } as const;
@@ -98,6 +98,27 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
     expect(written[0]![0]).toMatchObject({ llmConfig: { effort: "high" } });
   });
 
+  it("writes a switch for each changed leaf of the entry, whatever members a binding has now, naming the leaf's agent", async () => {
+    const leaves = (model: string) => launch(leaf(model, "/writer"), leaf(model, "/added"));
+    const { service, written } = setup({
+      bindings: [teamBinding("t1")], slotRef: teamRef, before: leaves("model-a"), after: leaves("model-b"),
+    });
+
+    await service.save("app", "desk", { launchOverride: null });
+
+    // The binding has a writer and a reader; the entry has a writer and a member the update added.
+    expect(written[0]!.map((item) => [item.memberAddress, item.agentDefinitionId]))
+      .toEqual([["/writer", "def-/writer"], ["/added", "def-/added"]]);
+  });
+
+  it("names the agent of an agent's binding too", async () => {
+    const { service, written } = setup();
+
+    await service.save("app", "writer", { launchOverride: null });
+
+    expect(written[0]).toMatchObject([{ bindingId: "b1", memberAddress: "", agentDefinitionId: "def-writer" }]);
+  });
+
   it("writes nothing when the launch stays as it was (only the folder changed)", async () => {
     const { service, written, continuation } = setup({ after: launch(leaf("model-a")) });
 
@@ -129,7 +150,7 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
   it("counts each conversation once: not switched before waiting before switched, unchanged not at all, by reason", async () => {
     const refused = (reason: string): WaitingSwitchOutcome => ({ kind: "refused", reason });
     const { service } = setup({
-      bindings: ["b1", "b2", "b3", "b4", "b5", "b6"].map((bindingId) => agentBinding(bindingId)),
+      bindings: ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"].map((bindingId) => agentBinding(bindingId)),
       outcomes: {
         b1: [{ kind: "switched" }, { kind: "already" }],
         b2: [{ kind: "switched" }, { kind: "waiting", on: "not_quiet" }],
@@ -137,13 +158,16 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
         b4: [refused("can't run now")],
         b5: [refused("not signed in")],
         b6: [{ kind: "already" }],
+        // An agent that joins an ended conversation with its restore counts as switched, as a stopped one does.
+        b7: [{ kind: "joins" }, { kind: "already" }],
+        b8: [{ kind: "joins" }, { kind: "waiting", on: "not_quiet" }],
       },
     });
 
     const { conversationSwitches } = await service.save("app", "writer", { launchOverride: null });
 
     expect(conversationSwitches).toEqual({
-      switched: 1, waiting: 1, notSwitched: [{ count: 2, reason: "can't run now" }, { count: 1, reason: "not signed in" }],
+      switched: 2, waiting: 2, notSwitched: [{ count: 2, reason: "can't run now" }, { count: 1, reason: "not signed in" }],
     });
   });
 

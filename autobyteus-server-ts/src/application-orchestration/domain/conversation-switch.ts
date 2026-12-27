@@ -11,6 +11,8 @@ export const AGENT_CONVERSATION = "";
 export type ConversationSwitch = Readonly<ApplicationAgentModelChoice & {
   bindingId: string;
   memberAddress: string;
+  /** The agent the Save was for. An update of the application can put another one at the address (autobyteus-87). */
+  agentDefinitionId: string;
   /** When it was saved: a removal names it, so an older attempt never removes a newer Save's switch. */
   savedAt: string;
 }>;

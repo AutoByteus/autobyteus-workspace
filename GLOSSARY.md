@@ -524,8 +524,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`__autobyteus_conversation_switches`, beside the saved choice). A conversation that is at rest switches at once;
   an agent that works switches when it comes to rest, and a command it runs in the background counts as work, as far
   as its runtime can say so. One that could not switch is tried again when an agent of the run comes to rest, before
-  its next input, before a reopen or a Continue, when AutoByteus starts, and every 2 s where no rest would come (a
-  Codex command in the background, or a quiet check that said no while nothing works).
+  its next input, before a reopen or a Continue, when AutoByteus starts or the application returns after an update or a
+  reload, and every 2 s where no rest would come (a Codex command in the background, or a quiet check that said no while
+  nothing works). It is for the agent it was saved for: an open Team that no longer has that agent drops it, and an
+  ended Team that gets it with its restore applies it then.
   **At rest** (an agent): its status is not `running` and no background task of it runs.
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused

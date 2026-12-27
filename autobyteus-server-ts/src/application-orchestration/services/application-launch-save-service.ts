@@ -21,7 +21,8 @@ import {
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import { applicationFailureText } from "./application-run-errors.js";
-import type { ApplicationRunBindingContinuationService, WaitingSwitchOutcome } from "./application-run-binding-continuation-service.js";
+import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
+import type { WaitingSwitchOutcome } from "./application-waiting-switches.js";
 
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
@@ -115,11 +116,6 @@ export class ApplicationLaunchSaveService {
   }
 }
 
-/** The conversations of a binding, by member address. */
-const conversationsOf = (binding: ApplicationAgentBindingRecord): string[] => binding.runtime.subject === "AGENT_RUN"
-  ? [AGENT_CONVERSATION]
-  : binding.runtime.members.map((member) => member.memberAddress);
-
 const leafOf = (
   configuration: ApplicationEffectiveLaunchConfiguration,
   memberAddress: string,
@@ -127,7 +123,19 @@ const leafOf = (
   ? configuration.leaves[0]
   : configuration.leaves.find((leaf) => leaf.memberAddress === memberAddress);
 
-/** One per conversation of the entry's agent or team whose runtime, model or settings the change changes. */
+/**
+ * The conversations the entry's configuration has in a binding, by member address: whatever members the binding has now,
+ * since an ended Team gets those of its definition with its restore.
+ */
+const conversationsOf = (
+  binding: ApplicationAgentBindingRecord,
+  { leaves }: ApplicationEffectiveLaunchConfiguration,
+): Array<Readonly<{ memberAddress: string; leaf: ApplicationEffectiveLeafLaunchProfile }>> =>
+  binding.runtime.subject === "AGENT_RUN"
+    ? leaves.slice(0, 1).map((leaf) => ({ memberAddress: AGENT_CONVERSATION, leaf }))
+    : leaves.map((leaf) => ({ memberAddress: leaf.memberAddress!, leaf }));
+
+/** One per binding of the entry's agent or team and each of its leaves whose runtime, model or settings the change changes. */
 const waitingSwitches = (
   bindings: readonly ApplicationAgentBindingRecord[],
   { slot, before, after }: ApplicationLaunchChange,
@@ -135,15 +143,13 @@ const waitingSwitches = (
   savedAt: string,
 ): ConversationSwitch[] => bindings
   .filter((binding) => isSameExecutionResource(binding.executionResourceRef, slot.defaultExecutionResourceRef))
-  .flatMap((binding) => conversationsOf(binding).flatMap((memberAddress) => {
+  .flatMap((binding) => conversationsOf(binding, after).flatMap(({ memberAddress, leaf }) => {
     // The picked conversation runs on the pick already.
     if (picked && picked.bindingId === binding.bindingId && picked.memberAddress === memberAddress) return [];
-    const leaf = leafOf(after, memberAddress);
-    if (!leaf) return [];
     const was = before ? leafOf(before, memberAddress) : undefined;
     if (was && isSameConversationLaunch(was, leaf)) return [];
-    const { runtimeKind, llmModelIdentifier, llmConfig } = leaf;
-    return [{ bindingId: binding.bindingId, memberAddress, runtimeKind, llmModelIdentifier, llmConfig, savedAt }];
+    const { agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig } = leaf;
+    return [{ bindingId: binding.bindingId, memberAddress, agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig, savedAt }];
   }));
 
 /**
@@ -177,7 +183,10 @@ const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string, la
   } };
 };
 
-/** A binding counts once: refused if a member was, else waiting if a member works, else switched. */
+/**
+ * A binding counts once: refused if a member was, else waiting if a member works, else switched; an agent that joins an
+ * ended conversation counts as switched, as any stopped one does, for it is on the launch from its next message.
+ */
 const countSwitches = (outcomes: readonly WaitingSwitchOutcome[][]): ApplicationConversationSwitches => {
   let switched = 0;
   let waiting = 0;
@@ -186,7 +195,7 @@ const countSwitches = (outcomes: readonly WaitingSwitchOutcome[][]): Application
     const failure = members.find((outcome) => outcome.kind === "refused");
     if (failure?.kind === "refused") refused.set(failure.reason, (refused.get(failure.reason) ?? 0) + 1);
     else if (members.some((outcome) => outcome.kind === "waiting")) waiting += 1;
-    else if (members.some((outcome) => outcome.kind === "switched")) switched += 1;
+    else if (members.some((outcome) => outcome.kind === "switched" || outcome.kind === "joins")) switched += 1;
   }
   return { switched, waiting, notSwitched: [...refused].map(([reason, count]) => ({ count, reason })) };
 };

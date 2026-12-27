@@ -34,8 +34,9 @@ export class ApplicationReentryService {
   constructor(private readonly dependencies: {
     availabilityService: ApplicationAvailabilityService;
     recoveryService: Pick<ApplicationOrchestrationRecoveryService, "resumeApplication">;
-    /** Takes a returned application's open conversations up again on the version in place (autobyteus-87). */
-    continuationService: Pick<ApplicationRunBindingContinuationService, "takeUpOpenConversationsAgain">;
+    /** Takes a returned application's open conversations up again on the version in place (autobyteus-87), then applies the
+     * switches that wait for its conversations (autobyteus-98). */
+    continuationService: Pick<ApplicationRunBindingContinuationService, "takeUpOpenConversationsAgain" | "applyAllWaitingSwitches">;
     eventDispatchService: Pick<
       ApplicationExecutionEventDispatchService,
       "resumePendingEventsForApplication" | "suspendApplication"
@@ -160,6 +161,8 @@ export class ApplicationReentryService {
       try {
         await this.dependencies.recoveryService.resumeApplication(applicationId);
         await this.dependencies.continuationService.takeUpOpenConversationsAgain(applicationId);
+        // Only now, so no switch starts a run between that operation's two passes; not waited for: it starts a runtime.
+        void this.dependencies.continuationService.applyAllWaitingSwitches(applicationId);
         const record = this.dependencies.availabilityService
           .activateApplication(applicationId);
         // Dispatch needs ACTIVE; it starts the worker for a pending event.

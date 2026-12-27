@@ -14,6 +14,7 @@ const ensureTable = (db: DatabaseSync): void => {
     CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
       binding_id TEXT NOT NULL,
       member_address TEXT NOT NULL,
+      agent_definition_id TEXT NOT NULL,
       runtime_kind TEXT NOT NULL,
       llm_model_identifier TEXT NOT NULL,
       llm_config_json TEXT,
@@ -28,16 +29,18 @@ export const writeConversationSwitches = (db: DatabaseSync, switches: readonly C
   if (!switches.length) return;
   ensureTable(db);
   const write = db.prepare(
-    `INSERT INTO ${TABLE_NAME} (binding_id, member_address, runtime_kind, llm_model_identifier, llm_config_json, saved_at)
-     VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO ${TABLE_NAME}
+       (binding_id, member_address, agent_definition_id, runtime_kind, llm_model_identifier, llm_config_json, saved_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(binding_id, member_address) DO UPDATE SET
+       agent_definition_id = excluded.agent_definition_id,
        runtime_kind = excluded.runtime_kind,
        llm_model_identifier = excluded.llm_model_identifier,
        llm_config_json = excluded.llm_config_json,
        saved_at = excluded.saved_at`,
   );
   for (const item of switches) {
-    write.run(item.bindingId, item.memberAddress, item.runtimeKind, item.llmModelIdentifier,
+    write.run(item.bindingId, item.memberAddress, item.agentDefinitionId, item.runtimeKind, item.llmModelIdentifier,
       item.llmConfig ? JSON.stringify(item.llmConfig) : null, item.savedAt);
   }
 };
@@ -50,6 +53,7 @@ export const deleteBindingConversationSwitches = (db: DatabaseSync, bindingId: s
 const hydrate = (row: Record<string, unknown>): ConversationSwitch => ({
   bindingId: String(row.binding_id),
   memberAddress: String(row.member_address),
+  agentDefinitionId: String(row.agent_definition_id),
   runtimeKind: String(row.runtime_kind),
   llmModelIdentifier: String(row.llm_model_identifier),
   llmConfig: row.llm_config_json === null ? null : JSON.parse(String(row.llm_config_json)) as Record<string, unknown>,
@@ -64,7 +68,7 @@ export class ApplicationConversationSwitchStore {
     const result = await this.dependencies.platformStateStore.withExistingDatabase(applicationId, (db) => {
       if (!hasTable(db)) return [];
       return (db.prepare(
-        `SELECT binding_id, member_address, runtime_kind, llm_model_identifier, llm_config_json, saved_at
+        `SELECT binding_id, member_address, agent_definition_id, runtime_kind, llm_model_identifier, llm_config_json, saved_at
            FROM ${TABLE_NAME} WHERE binding_id = ? ORDER BY member_address ASC`,
       ).all(bindingId) as Record<string, unknown>[]).map(hydrate);
     });

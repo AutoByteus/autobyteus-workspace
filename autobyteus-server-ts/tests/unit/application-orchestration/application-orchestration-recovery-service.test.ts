@@ -189,7 +189,12 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       }),
     });
 
+    // For a replaced application the reentry service starts the switches, after its own pass over the open conversations.
     await recoveryService.resumeApplication(applicationId);
+    expect(continuation.applyAllWaitingSwitches).not.toHaveBeenCalled();
+    runObserverService.attachBinding.mockClear();
+
+    await recoveryService.resumeBindings();
 
     expect(continuation.applyAllWaitingSwitches).toHaveBeenCalledWith(applicationId);
     expect(continuation.applyAllWaitingSwitches.mock.invocationCallOrder[0])

@@ -173,7 +173,13 @@ ATTACHED, the terminal transition service writes TERMINATED.
   a team, each member separately. A conversation gets a **waiting switch** when the effective runtime, model or model
   settings of its agent or member differ before and after the change; a folder change alone reaches none. The launch
   configuration service writes the override and the waiting switches in one transaction
-  (`__autobyteus_conversation_switches`, deleted with its binding).
+  (`__autobyteus_conversation_switches`, deleted with its binding). A team gets one for every changed member of the
+  entry's configuration, whatever members the conversation has now.
+- **Whose switch it is.** It names the agent it was saved for (`agent_definition_id`) with the member's address: an
+  update can put another agent there, or remove the member (autobyteus-87). In an open Team that agent has then left,
+  and the switch is removed. In an ended one it has yet to join, since a Team follows its definition only when it is
+  restored: the switch is kept (`joins`), the conversation counts as switched, and a reopen or a Continue applies it
+  after the restore, before the agent gets any work. An agent's conversation has one agent for good.
 - **Applying** is `applyWaitingSwitches(applicationId, bindingId)` of the continuation service, one operation of the
   binding's queue, at most four bindings at once. A live quiet agent switches in place; a stopped one gets the launch
   committed and starts on it with its next message; a team member is switched through the Team's own gate. An agent
@@ -191,7 +197,9 @@ ATTACHED, the terminal transition service writes TERMINATED.
   - the conversation's next input: `sendRunInput` applies it in its own turn of the queue, then posts. The input is
     taken either way, on the old model when the switch did not work;
   - a reopen or a Continue: applied first, so a conversation whose old runtime is gone can still be opened;
-  - the start of AutoByteus, and a reload of the application: once its bindings are observed again, without waiting.
+  - the start of AutoByteus, once the application's bindings are observed again, and its return after a replacement
+    or a reload, once its open conversations were taken up again (so no switch starts a run between the two passes).
+    Neither waits for them.
 
 - **A wait that nothing would end is tried again** 2 s after an attempt (`ApplicationWaitingSwitchFollowUp`, one timer a
   binding): while a conversation waits for its own command in the background, whether or not another member works; and
@@ -333,7 +341,8 @@ publication capability or application-local definition state.
 - marks the application `REENTERING` immediately,
 - stops any pre-existing application worker before the repaired bundle returns to service; a stop always leaves the worker `stopped`, including a worker that had crashed (`failed`), so a reentry also resets a crashed worker,
 - reruns binding recovery for that one application,
-- then takes its open conversations up again on the version in place (above),
+- then takes its open conversations up again on the version in place (above), and starts the switches that wait for
+  its conversations (without waiting for them),
 - then restores `ACTIVE` with the worker still `stopped`,
 - then resumes pending-event dispatch (dispatch runs only for an `ACTIVE` application), and opens its application tools.
 

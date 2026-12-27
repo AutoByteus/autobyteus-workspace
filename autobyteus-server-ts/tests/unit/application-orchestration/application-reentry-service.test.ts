@@ -57,7 +57,13 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
       },
       continuationService: {
         takeUpOpenConversationsAgain: vi.fn(async (applicationId: string) => {
+          await new Promise((resolve) => setImmediate(resolve));
           order.push(`${applicationId}.conversations.taken-up`);
+        }),
+        // Never settles: the return does not wait for a switch, which starts a runtime (autobyteus-98).
+        applyAllWaitingSwitches: vi.fn((applicationId: string) => {
+          order.push(`${applicationId}.switches.started`);
+          return new Promise<undefined>(() => undefined);
         }),
       },
       eventDispatchService: {
@@ -99,6 +105,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
     expect(order.slice(order.indexOf("app-a.worker.stop") + 1)).toEqual([
       "app-a.recovery.resume",
       "app-a.conversations.taken-up",
+      "app-a.switches.started",
       "app-a.availability.active",
       "app-a.events.resume",
     ]);
@@ -122,7 +129,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         }),
       } as never,
       recoveryService: { resumeApplication: vi.fn(async () => undefined) },
-      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined), applyAllWaitingSwitches: vi.fn(async () => undefined) },
       eventDispatchService: {
         suspendApplication: vi.fn(),
         resumePendingEventsForApplication: vi.fn(async () => undefined),
@@ -168,7 +175,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         quarantineApplication,
       } as never,
       recoveryService: { resumeApplication: vi.fn(async () => { throw error; }) },
-      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined), applyAllWaitingSwitches: vi.fn(async () => undefined) },
       eventDispatchService: { suspendApplication: vi.fn(), resumePendingEventsForApplication: vi.fn(async () => undefined) },
       engineLauncher: { stop },
       applicationAgentToolCallLifecycle: lifecycle,

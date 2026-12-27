@@ -335,7 +335,7 @@ describe("application execution-event journal recovery", () => {
     const reentryService = new ApplicationReentryService({
       availabilityService: availabilityService as never,
       recoveryService: { resumeApplication: vi.fn(async () => undefined) },
-      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined), applyAllWaitingSwitches: vi.fn(async () => undefined) },
       eventDispatchService,
       engineLauncher: { stop: vi.fn(async () => undefined) },
       applicationAgentToolCallLifecycle: {

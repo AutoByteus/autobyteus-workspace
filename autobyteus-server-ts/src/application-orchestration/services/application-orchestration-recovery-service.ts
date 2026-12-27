@@ -105,8 +105,6 @@ export class ApplicationOrchestrationRecoveryService {
       }
       await this.markBindingOrphaned(binding, "recovery_unavailable", errorMessage);
     }
-    // Once the bindings are observed, and not waited for: a switch starts a runtime (autobyteus-98).
-    void this.dependencies.continuation.applyAllWaitingSwitches(applicationId);
   }
 
   async markBindingOrphaned(
@@ -138,6 +136,8 @@ export class ApplicationOrchestrationRecoveryService {
 
     try {
       await this.resumeApplication(applicationId);
+      // Once the bindings are observed, and not waited for: a switch starts a runtime (autobyteus-98).
+      void this.dependencies.continuation.applyAllWaitingSwitches(applicationId);
       return {
         applicationId,
         status: "RECOVERED",

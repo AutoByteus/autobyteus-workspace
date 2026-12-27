@@ -21,7 +21,7 @@ const teamBinding = (status: Status) => ({
 });
 
 const waiting = (bindingId: string, memberAddress = "", over: Partial<ConversationSwitch> = {}): ConversationSwitch => ({
-  bindingId, memberAddress, savedAt: "2026-12-26T10:00:00.000Z",
+  bindingId, memberAddress, agentDefinitionId: "writer", savedAt: "2026-12-26T10:00:00.000Z",
   runtimeKind: "autobyteus", llmModelIdentifier: "qwen3", llmConfig: null, ...over,
 });
 
@@ -78,7 +78,8 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
     saveMemberLaunch: vi.fn(async (): Promise<unknown> => { order.push("save-member"); return { kind: "switched" }; }),
   };
   const conversationRuns = {
-    factsOf: vi.fn(async (): Promise<unknown> => ({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" })),
+    factsOf: vi.fn(async (_run: unknown): Promise<unknown> => (
+      { agentDefinitionId: "writer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" })),
     failureStateOf: vi.fn(async (): Promise<string> => "open"),
     backgroundWorkOf: vi.fn(async (): Promise<string> => "none"),
   };
@@ -417,12 +418,6 @@ describe("ApplicationRunBindingContinuationService waiting switches (autobyteus-
     warn.mockRestore();
   });
 
-  it("removes the switch of a member the Team no longer has", async () => {
-    const { service, order } = setup(teamBinding("ATTACHED"), [waiting("b2", "/gone")]);
-    await expect(service.applyWaitingSwitches("app", "b2")).resolves.toEqual([{ kind: "already" }]);
-    expect(order).toEqual([]);
-  });
-
   it("observes a FAILED binding again before its pages are told", async () => {
     const { service, order } = setup(agentBinding("FAILED"), [waiting("b1")]);
     await service.applyWaitingSwitches("app", "b1");
@@ -599,6 +594,119 @@ describe("ApplicationRunBindingContinuationService: when a waiting switch is app
     switchStore.listBindingIds.mockRejectedValueOnce(new Error("database is locked"));
     await expect(service.applyAllWaitingSwitches("app")).resolves.toBeUndefined();
     warn.mockRestore();
+  });
+});
+
+describe("ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005)", () => {
+  type Member = Readonly<{ memberAddress: string; agentRunId: string; agent: string }>;
+  const WRITER = { memberAddress: "/writer", agentRunId: "member-1", agent: "writer" };
+  const NEW_WRITER = { memberAddress: "/writer", agentRunId: "member-3", agent: "new-writer" };
+  const READER = { memberAddress: "/reader", agentRunId: "member-2", agent: "reader" };
+  const teamOf = (status: Status, members: readonly Member[]) => ({ ...teamBinding(status), runtime: {
+    subject: "TEAM_RUN", teamRunId: "team-run-1", definitionId: "d",
+    members: members.map(({ agent: _agent, ...member }) => ({ ...member, displayName: member.memberAddress })),
+  } }) as never;
+  const rowFor = (member: Member) => waiting("b2", member.memberAddress, { agentDefinitionId: member.agent });
+  /** A Team whose stored runs know their agents, and whose restore leaves it with `restored` as its members. */
+  const setupTeam = (status: Status, members: readonly Member[], rows: ConversationSwitch[], restored = members) => {
+    const harness = setup(teamOf(status, members), rows);
+    harness.conversationRuns.factsOf.mockImplementation(async (run) => {
+      const member = [...members, ...restored].find((candidate) => candidate.agentRunId === (run as { memberRunId: string }).memberRunId);
+      return member ? { agentDefinitionId: member.agent, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" } : null;
+    });
+    harness.teamExecution.restoreTeamRunForInput.mockImplementation(async () => {
+      harness.order.push("restore-team");
+      harness.setStored(teamOf("TERMINATED", restored));
+    });
+    const switchedMembers = () => harness.teamExecution.saveMemberLaunch.mock.calls.map((call) => (call as unknown[])[1]);
+    const removed = () => harness.switchStore.remove.mock.calls.map(([, row]) => row.memberAddress);
+    return { ...harness, switchedMembers, removed };
+  };
+
+  it.each(["ATTACHED", "FAILED"] as const)(
+    "drops the switch of an agent that has left a %s Team, another agent at its address or nobody, and switches the others",
+    async (status) => {
+      const gone = { memberAddress: "/gone", agentRunId: "member-9", agent: "gone" };
+      const { service, switchedMembers, removed } = setupTeam(
+        status, [NEW_WRITER, READER], [rowFor(WRITER), rowFor(READER), rowFor(gone)]);
+
+      await expect(service.applyWaitingSwitches("app", "b2")).resolves
+        .toEqual([{ kind: "already" }, { kind: "switched" }, { kind: "already" }]);
+
+      expect(switchedMembers()).toEqual(["/reader"]);
+      expect(removed()).toEqual(["/writer", "/reader", "/gone"]);
+    });
+
+  it("keeps the switch of an agent that has yet to join an ended Team, and does not ask again by itself", async () => {
+    vi.useFakeTimers();
+    try {
+      const { service, switchedMembers, removed, switchStore } = setupTeam("TERMINATED", [WRITER, READER],
+        [rowFor(NEW_WRITER), rowFor(READER), waiting("b2", "/added", { agentDefinitionId: "added" })]);
+
+      await expect(service.applyWaitingSwitches("app", "b2")).resolves
+        .toEqual([{ kind: "joins" }, { kind: "switched" }, { kind: "joins" }]);
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      expect(switchedMembers()).toEqual(["/reader"]);
+      expect(removed()).toEqual(["/reader"]);
+      expect(switchStore.listForBinding).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the switch of a member whose stored run can't be read, and switches nothing by its address", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { service, conversationRuns, switchedMembers, removed } = setupTeam("ATTACHED", [WRITER], [rowFor(WRITER)]);
+    conversationRuns.factsOf.mockResolvedValue(null);
+
+    await expect(service.applyWaitingSwitches("app", "b2")).resolves
+      .toEqual([{ kind: "refused", reason: "the conversation has no stored run" }]);
+
+    expect(switchedMembers()).toEqual([]);
+    expect(removed()).toEqual([]);
+    warn.mockRestore();
+  });
+
+  const joining = [["takes the place of another", [WRITER, READER]], ["is new at its address", [READER]]] as const;
+
+  it.each(joining)("switches an agent that %s after the restore, before the reopened binding is answered", async (_case, before) => {
+    const { service, order, switchedMembers } = setupTeam("TERMINATED", before, [rowFor(NEW_WRITER)], [NEW_WRITER, READER]);
+
+    await expect(service.reopen("app", "b2")).resolves.toMatchObject({
+      status: "ATTACHED", runtime: { members: [{ agentRunId: "member-3" }, { agentRunId: "member-2" }] },
+    });
+
+    expect(order).toEqual(["restore-team", "attach-await", "save-member", "remove-waiting", "tell-pages"]);
+    expect(switchedMembers()).toEqual(["/writer"]);
+  });
+
+  it.each(joining)("switches an agent that %s after the restore, before a Continue's turn", async (_case, before) => {
+    const { service, order } = setupTeam("TERMINATED", before, [rowFor(NEW_WRITER)], [NEW_WRITER, READER]);
+
+    await service.continueTurn("app", "b2", { memberRunId: "member-2", turnId: "turn-1" });
+
+    expect(order).toEqual(["restore-team", "attach-await", "save-member", "remove-waiting", "tell-pages", "continue-member"]);
+  });
+
+  it("answers the reopen, and keeps the switch, when the agent that joined can't be switched", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { service, teamExecution, removed } = setupTeam("TERMINATED", [WRITER], [rowFor(NEW_WRITER)], [NEW_WRITER]);
+    teamExecution.saveMemberLaunch.mockResolvedValue({ kind: "refused", reason: "not signed in" });
+
+    await expect(service.reopen("app", "b2")).resolves.toMatchObject({ status: "ATTACHED" });
+
+    expect(teamExecution.saveMemberLaunch).toHaveBeenCalledTimes(1);
+    expect(removed()).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it("tries an ended Team's switches once when none of them waits for an agent to join", async () => {
+    const { service, switchStore } = setupTeam("TERMINATED", [WRITER], [rowFor(WRITER)]);
+
+    await service.reopen("app", "b2");
+
+    expect(switchStore.listForBinding).toHaveBeenCalledTimes(1);
   });
 });
 

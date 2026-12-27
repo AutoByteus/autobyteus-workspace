@@ -503,7 +503,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
       kind: "AGENT_TEAM" as const, defaults: null, memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier }],
     } });
     const row: ConversationSwitch = {
-      bindingId: "b1", memberAddress: "/writer", savedAt: "2026-12-26T10:00:00.000Z",
+      bindingId: "b1", memberAddress: "/writer", agentDefinitionId: "def-writer", savedAt: "2026-12-26T10:00:00.000Z",
       runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-b", llmConfig: null,
     };
     const modelsOf = (change: ApplicationLaunchChange) => ({
