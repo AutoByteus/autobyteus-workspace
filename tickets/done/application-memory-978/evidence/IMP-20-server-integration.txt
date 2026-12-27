@@ -1,0 +1,12 @@
+Check: IMP-20
+Command: pnpm test:integration:prepare, then pnpm test:integration --maxWorkers=2 --no-watch (autobyteus-server-ts)
+Commit: 3477e9e52e plus the IR-003 working tree (as later committed)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, caffeinate -i
+Date: 2026-12-27
+
+prepare exit 0
+integration exit 0
+ Test Files  106 passed | 21 skipped (127)
+      Tests  624 passed | 72 skipped (696)
+   Duration  253.02s (transform 8.60s, setup 5.69s, import 80.72s, tests 155.03s, environment 7ms)
+[exited with code 0]

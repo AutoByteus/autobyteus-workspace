@@ -484,7 +484,7 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
 
   it("B's 409 names each offered address with the probe's own code, reason and message, over the private network too", async () => {
     const slow = "http://slow:1"; const relayDown = "http://relay-down:1"; const another = "http://another:1";
-    const notNode = "http://not-a-node:1"; const hostRefused = "http://host-refused:1"; const migrating = "http://migrating:1";
+    const notNode = "http://not-a-node:1"; const hostRefused = "http://host-refused:1";
     const broken = "http://broken:1"; const odd = "http://odd:1";
     const probes: Record<string, () => Promise<string>> = {
       [slow]: fails("PEER_UNREACHABLE", `${slow} could not be reached: it did not answer in time.`, { reason: "timeout", address: slow }),
@@ -492,7 +492,6 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
       [another]: async () => nodeIdOf("another"),
       [notNode]: fails("PEER_NOT_AUTOBYTEUS", `${notNode} is not an AutoByteus node.`, { address: notNode }),
       [hostRefused]: fails("PEER_HOST_REFUSED", `${hostRefused} refuses the name host-refused.`, { address: hostRefused, host: "host-refused" }),
-      [migrating]: fails("NODE_IDENTITY_NOT_MIGRATED", `${migrating}: its identity waits for its data migration.`, { address: migrating }),
       [broken]: async () => { throw new TypeError("Invalid URL"); },
       [odd]: async () => { throw "x".repeat(400); },
     };
@@ -505,7 +504,6 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
       { address: another, code: "PEER_IDENTITY_MISMATCH", message: `A different node answered at ${another}.` },
       { address: notNode, code: "PEER_NOT_AUTOBYTEUS", message: `${notNode} is not an AutoByteus node.` },
       { address: hostRefused, code: "PEER_HOST_REFUSED", message: `${hostRefused} refuses the name host-refused.` },
-      { address: migrating, code: "NODE_IDENTITY_NOT_MIGRATED", message: `${migrating}: its identity waits for its data migration.` },
       { address: broken, code: "PEER_UNREACHABLE", message: `${broken} could not be reached: Invalid URL.` },
       { address: odd, code: "PEER_UNREACHABLE", message: `${odd} could not be reached: ${"x".repeat(400)}.`.slice(0, 300) },
     ];

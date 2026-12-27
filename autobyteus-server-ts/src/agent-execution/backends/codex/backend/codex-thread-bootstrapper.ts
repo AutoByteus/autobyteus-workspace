@@ -214,13 +214,12 @@ export class CodexThreadBootstrapper {
       agentDefinition,
       runContext.config.memberExecutionContext,
     );
-    const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config.agentDefinitionId);
+    const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config);
     const carpenterSystemPrompt = composeSharedCarpenterPrompt({
       agentDefinition,
       memberExecutionContext: runContext.config.memberExecutionContext,
       project: runContext.config.project,
-      semanticMemoryPath: semanticMemory.agentFolder,
-      globalSemanticMemoryPath: semanticMemory.globalFolder,
+      semanticMemory,
     });
     const dynamicToolRegistrations: CodexDynamicToolRegistration[] | null = null;
     const run = { runId: runContext.runId, agentDefinitionId: runContext.config.agentDefinitionId };

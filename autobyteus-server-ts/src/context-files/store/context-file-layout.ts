@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+import { memoryHomesOf, type MemoryHomes } from "../../agent-memory/store/memory-homes.js";
 import type {
   ContextFileDraftOwnerDescriptor,
   ContextFileResolvedFinalOwnerDescriptor,
@@ -18,7 +19,7 @@ const resolveSafeChildPath = (rootDir: string, ...segments: string[]): string =>
 
 export class ContextFileLayout {
   private readonly draftRootDir: string;
-  private readonly memoryRootDir: string;
+  private readonly memoryHomes: MemoryHomes;
   private readonly agentMemoryLayout: AgentMemoryLayout;
 
   constructor(input: { appDataDir: string; memoryDir: string }) {
@@ -26,13 +27,14 @@ export class ContextFileLayout {
     const memoryDir = input?.memoryDir?.trim();
     if (!appDataDir) throw new Error("appDataDir is required.");
     if (!memoryDir) throw new Error("memoryDir is required.");
-    this.memoryRootDir = path.resolve(memoryDir);
+    this.memoryHomes = memoryHomesOf(memoryDir);
     this.draftRootDir = path.join(appDataDir, "draft_context_files");
     this.agentMemoryLayout = new AgentMemoryLayout(memoryDir);
   }
 
-  getMemoryRootDirPath(): string {
-    return this.memoryRootDir;
+  /** The memory home a stored file lies in, or null: the folder a final file must be contained in. */
+  memoryHomeDirOf(filePath: string): string | null {
+    return this.memoryHomes.ofPath(filePath)?.dir ?? null;
   }
 
   getDraftRootDirPath(): string {

@@ -15,11 +15,7 @@ import {
 import { FileAgentDefinitionProvider } from "../providers/file-agent-definition-provider.js";
 import { filterOptionalProcessorNames } from "../utils/processor-defaults.js";
 import { normalizeDefaultLaunchConfigInput } from "../../launch-preferences/default-launch-config.js";
-import { parseTeamLocalDefinitionId } from "../../agent-team-definition/utils/team-local-definition-id.js";
-import {
-  parseCanonicalApplicationOwnedAgentId,
-  parseCanonicalApplicationOwnedTeamId,
-} from "../../application-bundles/utils/application-bundle-identity.js";
+import { applicationIdOfDefinition } from "../../application-bundles/utils/application-of-definition.js";
 import {
   getProcessAgentPackageDefinitions,
   type AgentPackageDefinitions,
@@ -75,11 +71,7 @@ type AgentLoadIssueEntry = Readonly<{
 }>;
 
 /** Application-package definitions are read from their application package, not from the agent package definitions. */
-const isApplicationOwnedAgentId = (definitionId: string): boolean => {
-  if (parseCanonicalApplicationOwnedAgentId(definitionId)) return true;
-  const teamLocal = parseTeamLocalDefinitionId(definitionId);
-  return Boolean(teamLocal && parseCanonicalApplicationOwnedTeamId(teamLocal.ownerTeamId));
-};
+const isApplicationOwnedAgentId = (definitionId: string): boolean => applicationIdOfDefinition(definitionId) !== null;
 
 type AgentDefinitionCreateInput = {
   name: string;

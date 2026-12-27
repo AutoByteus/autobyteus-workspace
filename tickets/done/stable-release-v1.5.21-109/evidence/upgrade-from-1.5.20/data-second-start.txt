@@ -1,0 +1,4 @@
+applications/configuration-probe/db/platform.sqlite __autobyteus_storage_meta: rows 2 -> 2; unchanged 1; changed-or-gone 1; new 1
+applications/_global/db/orchestration.sqlite __autobyteus_application_run_lookup: rows 1 -> 1; unchanged 0; changed-or-gone 1; new 1
+files 98 -> 100 | removed [] | added ['memory-search/memory-search.sqlite-shm', 'memory-search/memory-search.sqlite-wal']
+changed files ['applications/_global/db/orchestration.sqlite', 'applications/configuration-probe/db/platform.sqlite', 'applications/configuration-probe/runtime/engine-status.json']

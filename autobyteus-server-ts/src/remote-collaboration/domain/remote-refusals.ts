@@ -14,8 +14,6 @@ const TARGET_IS_TEAM_RUN = "TARGET_IS_TEAM_RUN";
 /** Texts for refusals decided on this node (before anything is sent). */
 export const localRefusalText = Object.freeze({
   off: () => REMOTE_ROOT_REFUSAL_TEXT.off,
-  /** autobyteus-290: this node's identity is held back (capability `node_identity`). */
-  nodeIdentityPending: () => "This node's identity is waiting for its data migration, so nothing was sent to another node.",
   peerNotRegistered: (node: string) =>
     `No peer node named "${node}" is registered on this node, so nothing was sent. Use a node name the user gave you; if you have list_peer_nodes, it lists them.`,
 });
@@ -61,7 +59,6 @@ export const peerRefusalText = (node: string, code: string, detail: string, targ
       return `${detail.replace(/\.$/, "")} on node "${node}", so the message was not sent. A stopped agent is not woken. If you have list_running_agents, call it with node "${node}" to see what runs there.`;
     // BEH-006 from a peer: its own refusal names the team's coordinator there; the agent keeps the node.
     case TARGET_IS_TEAM_RUN: return `${detail} The team runs on node "${node}": send to its coordinator with node "${node}".`;
-    case REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED: return `Node "${node}"'s identity is waiting for its data migration, so it refused the request.`;
     case REMOTE_REFUSAL.PEER_NOT_PAIRED:
       return `This node and node "${node}" are not paired, so nothing was done there. The user can pair them again on the Nodes page.`;
     default: return `Node "${node}" refused the request: ${detail}`;

@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../../helpers/run-routing-fakes.js";
-import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { CrossRunMessageDelivery } from "../../../../src/agent-collaboration/communication/cross-run-message-delivery.js";
@@ -19,7 +18,6 @@ import { buildAgentRunMessageSenderContext } from "../../../../src/agent-communi
 import { GlobalAgentRunMessageRouter } from "../../../../src/agent-communication/services/global-agent-run-message-router.js";
 import { SendMessageToDispatcher } from "../../../../src/agent-communication/services/send-message-to-dispatcher.js";
 import { OrgContainerDirectory } from "../../../../src/agent-org-execution/container/org-container-directory.js";
-import { planLogSplit } from "../../../../src/app-data-migrations/migrations/agent-org-units-own-runs-v1/org-log-split.js";
 import type { TeamRunExecutionTreeFile } from "../../../../src/agent-team-execution/domain/team-run-execution-tree.js";
 import { validateAgentOrgContainerPayload } from "../../../../src/run-history/store/agent-org-container-file-schema.js";
 import { validateTeamRunExecutionTreePayload } from "../../../../src/run-history/store/team-run-execution-tree-schema.js";
@@ -36,7 +34,7 @@ import { communicationPortDouble } from "../../agent-collaboration/helpers/commu
  * line, shown as a related line. `same_container` stays for two units. The Org of the storage contract: `/concierge` (agent
  * unit), `/software_engineering_team` (Team unit: `/solution_designer` coordinator, `/architecture_reviewer`),
  * `/product_design_prototyping_team` (Team unit: `/product_prototyper`).
- * Delegations, as the conversion writes them (contract §6) and as a unit writes them now: the concierge assigned T1 to
+ * Delegations, as stored runs hold them (contract §6) and as a unit writes them now: the concierge assigned T1 to
  * `writer_copy` (an agent run); the Team unit's solution designer assigned T2 to `pdp_copy` (a copy of the other Team unit,
  * R-1'''); an older delegation that named no delegator (T3, `old_copy`) stays with the container itself.
  */
@@ -187,20 +185,5 @@ describe("R-8, SR-014: a run an Org unit delegated messages the Org's units by O
     const toDelegator = { sender: { run: PDP_COPY }, receiver: { run: SET }, relation: "related" as const };
     expect(h.scope.inView(SET, toDelegator)).toBe(true);
     expect(h.scope.inView(PDP, toDelegator)).toBe(false);
-  });
-
-  it("SR-014 converted lines: the released Org log's line between a member and a run it delegated, split into the unit's log, equals the live line", async () => {
-    const h = await harness();
-    await h.send("writer_copy", { recipient_address: "/concierge" }, "Draft ready.");
-    const live = last(h.engineOf(CONCIERGE));
-    // The same message as the released Org log stored it (a related line: no counterpart), put through the conversion's split.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "org-chain-line-"));
-    try {
-      fs.writeFileSync(path.join(dir, "agent_org_communication_messages_active.jsonl"), `${JSON.stringify(live)}\n`);
-      const agents = new Map([["concierge_1", { unitRunId: "concierge_1", unitDir: path.join(dir, "concierge"), logName: "communication_messages" as const, orgAddress: "/concierge" }]]);
-      const split = await planLogSplit(dir, agents);
-      const lines = split.logs.get(path.join(dir, "concierge"))!.lines;
-      expect(lines.map((line) => JSON.parse(line))).toEqual([live]);
-    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });

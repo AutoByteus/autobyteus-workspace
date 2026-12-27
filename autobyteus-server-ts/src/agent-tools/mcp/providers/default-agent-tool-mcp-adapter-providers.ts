@@ -11,6 +11,7 @@ import { ListAvailableAgentsMcpAdapterProvider } from "./list-available-agents-m
 import { ListPeerNodesMcpAdapterProvider } from "./list-peer-nodes-mcp-adapter-provider.js";
 import { ListRunningAgentsMcpAdapterProvider } from "./list-running-agents-mcp-adapter-provider.js";
 import { ListAvailableAgentRuntimesMcpAdapterProvider } from "./list-available-agent-runtimes-mcp-adapter-provider.js";
+import { SwitchAgentRuntimeAccountMcpAdapterProvider } from "./switch-agent-runtime-account-mcp-adapter-provider.js";
 import { ModelRoutingToolsMcpAdapterProvider } from "./model-routing-tools-mcp-adapter-provider.js";
 
 import { ProjectTaskToolsMcpAdapterProvider } from "./project-task-tools-mcp-adapter-provider.js";
@@ -29,6 +30,7 @@ export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerD
   new ListPeerNodesMcpAdapterProvider(input.peerDiscovery),
   new ListRunningAgentsMcpAdapterProvider(input.peerDiscovery),
   new ListAvailableAgentRuntimesMcpAdapterProvider(input.peerDiscovery),
+  new SwitchAgentRuntimeAccountMcpAdapterProvider(),
   new ModelRoutingToolsMcpAdapterProvider(),
   new ProjectTaskToolsMcpAdapterProvider(),
   new MemoryToolsMcpAdapterProvider(),

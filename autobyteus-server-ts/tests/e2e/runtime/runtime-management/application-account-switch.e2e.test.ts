@@ -7,7 +7,7 @@ import "reflect-metadata";
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../../fixtures/application-configuration/build-package.mjs";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub } from "../../helpers/agent-runtimes-e2e-harness.js";
@@ -71,6 +71,8 @@ let server: Awaited<ReturnType<typeof startStudioE2eRuntimeServer>>;
 let closeKeys: () => Promise<void>;
 let pagePath: string;
 let setupPath: string;
+/** The bindings the running case opened. */
+const opened: string[] = [];
 
 async function rest(route: string, input?: object, method = input ? "POST" : "GET") {
   const reply = await sources.realFetch(new URL("/rest" + route, server.mainUrl), {
@@ -121,13 +123,31 @@ afterAll(async () => {
   await fake.dispose();
 }, 60_000);
 
-async function action(verb: "add" | "use" | "remove", id?: string) {
+async function action(verb: "add" | "use" | "remove", id?: string, kind = runtime.kind) {
   const result = await client.post(`mutation($kind:String!${id ? ", $id:String!" : ""}) {
     result:${verb}AgentRuntimeAccount(runtimeKind:$kind${id ? ", accountId:$id" : ""}){code}
-  }`, { kind: runtime.kind, id });
+  }`, { kind, id });
   expect(result.errors).toBeUndefined();
   expect(result.data.result.code).toBeNull();
 }
+
+/**
+ * After each case, also a failed one, no run of it is left and every runtime has its Default account alone: the next case
+ * starts as the first did. A run left open would be switched along with the next case's.
+ */
+afterEach(async () => {
+  releaseStart();
+  state.set("codex-turn", "complete");
+  // A case that passed has stopped its run already.
+  for (const bindingId of opened.splice(0)) await call("stop", { bindingId }).catch(() => undefined);
+  const rows = await client.rows();
+  for (const { kind } of [CODEX, ...others]) {
+    const added = rows[kind]!.accounts.filter((account: { id: string }) => account.id !== "default");
+    if (!added.length) continue;
+    await action("use", "default", kind);
+    for (const { id } of added) await action("remove", id, kind);
+  }
+});
 
 async function login(accountId?: string) {
   state.set(runtime.cli + "-login", "complete");
@@ -159,6 +179,7 @@ async function open(team: boolean) {
   const { bindingId, agentRunId } = await call(team ? "launchProbeRun" : "launchProbeAgentRun", {
     launchRequestId: randomUUID(), deferInput: true,
   });
+  opened.push(bindingId);
   const address = { bindingId, memberAddress: team ? "/probe" : null };
   let last: Turn | undefined;
   /** On the same account the conversation goes on; on another one a new conversation is told to read the work journal, once. */
@@ -246,14 +267,12 @@ it("continues on Default after the added account hits a limit; subsequent events
   await action("use", "default");
   const index = turns().length;
   expect(await call("continueTurn", { address: app.address, turnId: failure.turnId })).toMatchObject({ outcome: "ACCEPTED" });
-  // The continued turn works: the failed binding is ATTACHED again (autobyteus-97).
-  await app.sees([...failed, ...pair], "ATTACHED");
+  await app.sees([...failed, ...pair]); // a failed run that works again is attached again (autobyteus-97)
   app.expectNext(index, "default");
   await app.send("default");
-  await app.sees([...failed, ...completed(2)], "ATTACHED");
+  await app.sees([...failed, ...completed(2)]);
   await app.stop();
   await app.sees([...failed, ...completed(2), closed], "TERMINATED");
-  await action("remove", added);
 }, 60_000);
 
 it.each(["stop", "subscribe", "send"])("%s waits for the replacement that a Switch is still starting", async operation => {
@@ -273,8 +292,7 @@ it.each(["stop", "subscribe", "send"])("%s waits for the replacement that a Swit
     expect(done).toBe(false);
     releaseStart();
     await request;
-  } finally { releaseStart(); }
-  await switching;
+  } finally { releaseStart(); await switching; }
   if (operation === "subscribe") {
     await app.send(added);
     await app.sees(pair, "ATTACHED", "late");
@@ -287,8 +305,6 @@ it.each(["stop", "subscribe", "send"])("%s waits for the replacement that a Swit
   await app.sees([...completed(turnsMade), closed], "TERMINATED");
   const { AgentRunManager } = await import("../../../../src/agent-execution/services/agent-run-manager.js");
   expect(AgentRunManager.getInstance().listActiveRuns()).not.toContain(app.agentRunId);
-  await action("use", "default");
-  await action("remove", added);
 }, 60_000);
 
 it("a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened", async () => {
@@ -307,8 +323,6 @@ it("a failed start during Switch ends the binding; the Switch stands, and the bi
   await app.send(added);
   await app.sees(pair, "ATTACHED", "reopened");
   await app.stop();
-  await action("use", "default");
-  await action("remove", added);
 }, 60_000);
 
 it.each([false, true])("Switch stops a working agent; its next message is handed over (Team: %s)", async team => {
@@ -324,8 +338,6 @@ it.each([false, true])("Switch stops a working agent; its next message is handed
   await app.send(added);
   await app.sees([...interrupted, ...pair]);
   await app.stop();
-  await action("use", "default");
-  await action("remove", added);
 }, 60_000);
 
 it("a Switch while an agent is being launched: its first message arrives once, on the account in use at the end", async () => {
@@ -341,8 +353,6 @@ it("a Switch while an agent is being launched: its first message arrives once, o
   await app.send(added);
   await app.sees(pair);
   await app.stop();
-  await action("use", "default");
-  await action("remove", added);
 }, 60_000);
 
 it.each(others.flatMap((other) => [{ ...other, team: false }, { ...other, team: true }]))(

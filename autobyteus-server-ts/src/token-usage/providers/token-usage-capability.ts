@@ -1,8 +1,8 @@
 /**
- * The token-usage capability (`token_usage_history`). History reads and existing-run restore wait until the released
- * token-usage ledger has been consolidated: a restored run would otherwise write a fresh record that the consolidation
- * then conflicts with. The startup owner (`startup/app-data-capability-readiness.ts`) sets the state from the migration
- * runner's capability answer; a current-schema failure at startup is critical.
+ * The token-usage capability (`token_usage_history`). History reads and existing-run restore wait until every run's
+ * earlier usage has its row: the migration that writes those rows skips a run that already has one, so a run restored
+ * first would lose its earlier usage. The startup owner (`startup/app-data-capability-readiness.ts`) sets the state from
+ * the migration runner's capability answer; a current-schema failure at startup is critical.
  */
 export type TokenUsageCapabilityState =
   | Readonly<{ kind: "READY" }>
@@ -41,8 +41,6 @@ export class TokenUsageCapabilityUnavailableError extends Error {
 export const configureTokenUsageCapability = (state: TokenUsageCapabilityState): void => {
   capabilityState = Object.freeze({ ...state });
 };
-
-export const getTokenUsageCapabilityState = (): TokenUsageCapabilityState => capabilityState;
 
 export class TokenUsageCapability {
   assertHistoricalReadReady(): void {

@@ -18,14 +18,6 @@ const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
 };
 
-const normalizeMemoryDir = (
-  memoryDir: string | null | undefined,
-  fallbackMemoryDir: string,
-): string =>
-  typeof memoryDir === "string" && memoryDir.trim().length > 0
-    ? path.resolve(memoryDir.trim())
-    : path.resolve(fallbackMemoryDir);
-
 const normalizeTimestamp = (value: string | null | undefined): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 
@@ -46,14 +38,15 @@ const assertContainedUnit = (metadata: AgentRunMetadata): AgentRunMetadata => {
   return metadata;
 };
 
+/** `runDir`: the folder the record is in. It is the run's `memoryDir`; the stored value is not read. */
 const normalizeMetadata = (
   metadata: AgentRunMetadata,
-  fallbackMemoryDir: string,
+  runDir: string,
 ): AgentRunMetadata => assertContainedUnit({
   runId: metadata.runId.trim(),
   agentDefinitionId: metadata.agentDefinitionId.trim(),
   workspaceRootPath: canonicalizeWorkspaceRootPath(metadata.workspaceRootPath),
-  memoryDir: normalizeMemoryDir(metadata.memoryDir, fallbackMemoryDir),
+  memoryDir: runDir,
   llmModelIdentifier: metadata.llmModelIdentifier.trim(),
   llmConfig: metadata.llmConfig ?? null,
   autoExecuteTools: Boolean(metadata.autoExecuteTools),
@@ -131,7 +124,6 @@ export class AgentRunMetadataStore {
         metadata.runId !== normalizedRunId ||
         !metadata.agentDefinitionId ||
         !metadata.workspaceRootPath ||
-        !metadata.memoryDir ||
         !metadata.llmModelIdentifier ||
         !Object.values(RuntimeKind).includes(metadata.runtimeKind)
       ) {

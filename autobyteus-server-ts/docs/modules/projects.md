@@ -46,10 +46,6 @@ is not a Project-page panel or a scheduler. This feature does not guarantee
 worker completion reports, automatic DONE, scheduling, or a worker self-update
 convention.
 
-Earlier builds shipped a built-in Project Task Manager. It is retired, and
-startup migration `20261006_remove_built_in_project_task_manager` removes its
-installed copy (see the server README).
-
 Projects is always on (projects-always-on): there is no Projects capability
 query, mutation or predefined setting. A value of the retired per-node web
 visibility flag stored by an earlier release is not read; it lists as an
@@ -89,7 +85,6 @@ Neither `create_project` nor `update_project` is added automatically either
   [Runs started under a Project](#runs-started-under-a-project))
 - `src/agent-collaboration/execution/task/`: the root-neutral dispatch, fence
   and release boundary, reached only through `TaskExecutionResourcePort`
-- `src/app-data-migrations/migrations/projects-per-folder-v1/`
 - `src/agent-tools/project-tasks/` (shared contract, manifest, native tools)
 - `src/agent-tools/mcp/providers/project-task-tools-mcp-adapter-provider.ts`
 - `src/api/graphql/types/{projects,project-tasks,project-task-search}.ts`
@@ -131,17 +126,11 @@ key allocation state:
 title, its dependencies, its parent and its comments:
 `taskId, projectId, taskKey, title, description, status, dependsOnTaskIds[], partOfTaskId, createdAt, updatedAt, contextFiles[], comments[]`.
 The title is the Task's one-line name, given by its writer: trimmed, not blank,
-no length or line limit. The reader requires it; Tasks saved before titles got
-theirs once at startup from their description's first non-empty line, cut to
-200 characters with "…" (migration `project-task-titles`, after
-`projects-per-folder-v1`; nothing else in the file changes). It titles keyed and
-unkeyed Task files alike, so a Project that `project-task-keys-v1` could not key
-is titled too and is listed with its titles once a later start keys it (keys-v1
-keeps the title). A Task file without a title that the migration could not
-convert stays unchanged and is not listed.
+no length or line limit. The reader requires it: a Task file without a title is
+not listed.
 
-Tasks with no Project live outside the Projects root, so no Project scan or the
-Projects migration gate ever sees them. `AdHocTasksLayout` owns
+Tasks with no Project live outside the Projects root, so no Project scan ever
+sees them. `AdHocTasksLayout` owns
 `<appDataDir>/ad-hoc-tasks/`:
 
 ```
@@ -161,8 +150,7 @@ additive: a missing directory means no ad-hoc Tasks, and nothing is migrated.
   `project-store.ts` keep recognized fields only. A file whose IDs do not match
   its folders is not a Project or Task. Malformed optional context metadata
   never discards an otherwise valid Task. A Project needs valid `taskKeys` and a
-  Task needs a `taskKey` (both supplied by `project-task-keys-v1` for released
-  data); an absent `dependsOnTaskIds` means no dependencies, and an absent
+  Task needs a `taskKey`; an absent `dependsOnTaskIds` means no dependencies, and an absent
   `partOfTaskId` (every file written before "part of") means no parent. The
   writer always writes `partOfTaskId` (`null` when none), so an existing file
   gains it at its next ordinary save; nothing is migrated. An absent `comments`
@@ -370,79 +358,6 @@ Team tree carry no Project.
   `project.json`, and other files in it are not read. After a rollback the runs
   are listed in Workspaces as before.
 
-## One-Time Migration And The Projects Gate
-
-Released data lived in the single array file `projects/projects.json`, plus
-`task_context_files/` and `task_context_drafts/`. The STARTUP_ONLY app-data
-migration `20261005_projects_per_folder_v1` (`projects-per-folder-v1`,
-`requiredOnStartup`) moves it once into the layout above:
-
-| Before (released) | After |
-| --- | --- |
-| `projects.json` row (with `tasks[]`) | `<projectId>/project.json` and `<projectId>/tasks/<taskId>/task.json` |
-| `task_context_files/<pid>/<tid>/` | `<pid>/tasks/<tid>/context/` (directory rename) |
-| `task_context_drafts/<pid>/<draftId>/` | `<pid>/drafts/<draftId>/` (directory rename) |
-| `projects.json` | `projects.pre-folders.json` (the retained original, never read again) |
-
-How the migration behaves:
-- **Frozen Project readers.** It reads the source only through
-  `released-projects-array-v1.ts`. Project target classification, equality and
-  post-write validation use `released-project-folder-v1.ts`, retaining the
-  released four-field workspace entries. Task targets use the frozen
-  `readReleasedTaskFileV1` in the same file.
-- **Skips.** Invalid rows or Tasks, a duplicate `projectId`, and conflicting
-  existing targets are `SKIPPED` with a warning and preserved. The unshipped
-  dev `{taskLifetimes}` row is skipped silently as known residue.
-- **Failure.** An unparsable source or an I/O failure is `FAILED`, and the
-  sources stay unchanged.
-- **Retry.** A retry recognizes completed targets and redoes only the rest.
-  There are no backups, hashes or journal.
-- **Cleanup.** The old context and draft roots are removed only when empty.
-
-**No lockout.** Startup never waits on Projects. While `projects.json` still
-exists (migration not completed), **only Projects** rejects, with
-`PROJECTS_MIGRATION_PENDING` ("Projects data is being upgraded; restart the app
-to finish. Other features keep working."). Chat, agents and everything else
-keep working. Un-migrated data is never shown as an empty Project list. Current
-code checks only that `projects.json` **exists**; it never reads the old shape.
-
-**Maintenance obligation (data_migration_guideline §4).** The Project and Task
-target readers are frozen inside the migration; do not reconnect them to the
-current tolerant readers. The migration still imports current `ProjectsLayout`.
-Before changing it, freeze its released behavior inside `projects-per-folder-v1`.
-Keep historical classifiers/fixtures unchanged and rerun migration/startup coverage.
-
-### Task keys for released data (`project-task-keys-v1`)
-
-The STARTUP_ONLY migration `20261017_project_task_keys_v1` (`requiredOnStartup`,
-prerequisite `20261005_projects_per_folder_v1`) gives released per-folder data
-its keys once:
-
-- **Plan.** Projects already holding valid `taskKeys` reserve their prefixes
-  first. Unkeyed valid Projects follow in creation order (`createdAt`, then
-  `projectId`), each taking the frozen prefix rule plus the smallest free
-  suffix, so the older Project keeps the plain prefix. Each Project's valid Tasks
-  are numbered from 1 in creation order (`createdAt`, then `taskId`).
-- **Frozen shapes.** Candidates are classified only through
-  `released-project-files-v2.ts` (the readers at `c600028072`); the prefix rule
-  is frozen in `task-key-prefix-v1.ts`. Current `readProjectFile` /
-  `readTaskFile` are imported only to validate the output.
-- **Writes.** Each write adds `taskKey` (Tasks first) or `taskKeys` (the
-  Project's marker, last) to the parsed file, keeps every other key and value,
-  and replaces the file atomically. No backups or journal.
-- **Dispositions.** An invalid `project.json` or `task.json` is preserved and
-  skipped with a warning (it was already not shown); a folder without
-  `project.json` or `task.json` is not a candidate. A Task already holding a
-  different key fails that Project before anything of it is written.
-- **No lockout.** A Project that cannot be keyed keeps no marker, stays
-  preserved and hidden (the current reader requires `taskKeys`), and the rest of
-  Projects and all new work keep working. A restart retries; Tasks already
-  carrying their planned key are recognized, so an interrupted attempt finishes
-  with the same keys. A second start after success changes nothing.
-- **References (guideline checklist item 8).** `dependsOnTaskIds`, `partOfTaskId` and agent run
-  resources reference `taskId`, which the migration never changes; keys are not
-  referenced by any stored data.
-
 ## Agent Run Resources
 
 Each Task's `<projectId>/tasks/<taskId>/agent_run_resources.json` (for a Task
@@ -453,8 +368,7 @@ are *task execution resources* (`TaskExecutionResource`,
 `TaskExecutionResourceService`): the in-memory entry calls the run `execution`,
 the Team coordinator `teamCoordinatorAgentRunId`, and the list
 `executionResources`; only `task-execution-resource-schema.ts` maps the persisted
-names. Startup migration `20261111_delegated_runs_own_runs_v1` (autobyteus-461)
-converted the older fields (`hostRoot`, `assignedBy`, role `delegated`).
+names.
 
 ```jsonc
 { "taskId": "project_task_…",
@@ -1141,8 +1055,8 @@ A Task with no Project makes a description-only delegation closable. The user's
    delete. An Org run's delete does this for the Org run and for each of its unit runs: a unit run
    delegates as its own run (Collaboration Model CM-3), so the ad-hoc Tasks its agents assigned name
    the unit run (autobyteus-685). This is the only dependency from run history to Projects.
-6. **No Projects lockout.** Creation, lookup and DONE never touch the Projects
-   store, so they keep working while the Projects migration is pending.
+6. **Independent of Projects.** Creation, lookup and DONE never touch the Projects
+   store.
 
 ## Live Change Feed And Task Roots
 
@@ -1236,10 +1150,8 @@ Create/update form inputs contain `workspaces: [{workspaceRootPath, description?
 Each saved association contains exactly `workspaceRootPath` and `description`.
 The current reader projects those fields from existing files and ignores obsolete
 extra keys, without rewriting on read. Ordinary saves emit only current fields;
-Tasks, context and assignment files are not rewritten. No new migration or bulk
-cleanup is needed. The existing `projects-per-folder-v1` migration retains its
-four-field historical output and frozen target reader; its ID, retry/conflict
-classification and terminal skip behavior are unchanged.
+Tasks, context and assignment files are not rewritten. No migration or bulk
+cleanup is needed.
 
 Deploy the matching server and web contracts together: old `workspace_id` tool
 rows and `workspaceId` GraphQL inputs are not aliases for paths. Global workspace
@@ -1351,10 +1263,6 @@ Project queries and mutations keep their names; there is no Projects capability 
   runs are read with `projectRunHistory(projectId, limitPerAgent = 6)`, owned by
   [run history](./run_history.md#project-run-history).
 
-Known gap: the gated `projects` and `project` queries surface
-`PROJECTS_MIGRATION_PENDING` as a clear message without `extensions.code`. No
-current consumer reads that code.
-
 REST routes are mounted under `/rest`, within the existing main-server access
 policy (not the loopback Agent Tools MCP listener):
 
@@ -1386,15 +1294,12 @@ Coverage:
   schema, including `taskWorkerTasks`.
 - `tests/unit/agent-collaboration/task-execution-status.test.ts`: the live
   status of task executions in actual Agent, Team and Org roots.
-- `tests/app-data-migrations/projects-per-folder-v1/` and `tests/app-data-migrations/project-task-keys-v1/`
 - `tests/unit/agent-tools/project-tasks` (including `search_project_tasks`)
 - `tests/unit/projects/project-task-search.test.ts` and `tests/e2e/projects/projects/project-task-search.e2e.test.ts`: Task search,
   its delete cleanup and its GraphQL/MCP transports, with a deterministic stand-in model.
 - `tests/unit/context-files` (preserved)
 - `tests/architecture/others/projects-boundaries.test.ts`
-- `tests/e2e/projects/{projects-graphql,project-task-boundaries,project-mutation-node-locality,projects-startup-migration}.e2e.test.ts`.
-  The startup-migration e2e covers both startup entrypoints, the gate before
-  and after, and retry.
+- `tests/e2e/projects/projects/{projects-graphql,project-task-boundaries,project-mutation-node-locality}.e2e.test.ts`.
 - `tests/e2e/projects/projects/project-run-history.e2e.test.ts` (gated `RUN_AGY_FAILURE_E2E`,
   scripted Antigravity CLI): runs started under a Project, `projectRunHistory`
   (only those runs; a run that only hands out a Project's Tasks is listed

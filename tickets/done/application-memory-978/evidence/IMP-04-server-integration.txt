@@ -1,0 +1,28 @@
+Check: IMP-04
+Command: pnpm test:integration:prepare && pnpm test:integration --maxWorkers=3, then the fixed file alone
+Commit: working tree later committed as b5128f9341
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ Test Files  1 failed | 109 passed | 21 skipped (131)
+      Tests  4 failed | 629 passed | 72 skipped (705)
+   Start at  08:12:14
+
+Failures of the whole run (the test's fixture wrote run records outside a memory home; fixed):
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the a
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the pack
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > shows the draft of a writer that was replaced while it draf
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > shows the draft of a writer that was replaced while it draf
+
+Rerun of tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  08:18:34
+
+## After the merge (commit d938e4bb8f): the one integration file this ticket changed
+
+Run 2026-12-27, env -i with a temporary HOME, --maxWorkers=2.
+
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (5 tests) 1003ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

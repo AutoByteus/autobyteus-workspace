@@ -1,6 +1,4 @@
 import { NodeCatalogPort } from "../agent-collaboration/collaborators/node-catalog-port.js";
-import { RemoteCollaborationSettingsError } from "./domain/remote-collaboration-settings-error.js";
-import { NodeIdentityNotMigratedError } from "../remote-access/services/node-identity-service.js";
 import { PeerClient } from "./channel/peer-client.js";
 import { PeerExtensionClient } from "./channel/peer-extension-client.js";
 import { StreamCarrier } from "./channel/stream-carrier/stream-carrier.js";
@@ -121,16 +119,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
     ownNodeId: input.ownNodeId,
   });
   const runsInContainer = input.runsInContainer ?? processRunsInContainer;
-  // autobyteus-290: a settings change while this node's identity is held back is refused with that reason.
-  const ownNodeIdForSettings = async (): Promise<string> => {
-    try {
-      return await input.ownNodeId();
-    } catch (error) {
-      if (error instanceof NodeIdentityNotMigratedError) throw new RemoteCollaborationSettingsError("NODE_IDENTITY_NOT_MIGRATED", error.message);
-      throw error;
-    }
-  };
-  peers = new PeerDirectory({ store: new PeerStore(input.config), probe: client, ownNodeId: ownNodeIdForSettings, runsInContainer });
+  peers = new PeerDirectory({ store: new PeerStore(input.config), probe: client, ownNodeId: input.ownNodeId, runsInContainer });
   const services = { peers, catalogPort: new NodeCatalogPort(input.tempWorkspaceDir), client };
   const handlers = input.handlers(services);
   const gateway = new PeerGateway({ ownNodeId: input.ownNodeId, peers, ...handlers, receivedFiles: input.receivedFiles });
@@ -140,7 +129,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
     client: new PeerPairingClient({ signer, connector }),
     probe: client,
     nodeKey,
-    ownNodeId: ownNodeIdForSettings,
+    ownNodeId: input.ownNodeId,
     ownName: () => readComputerName(),
     ownAddresses,
     ...(input.privateNetwork ? { privateNetwork: input.privateNetwork } : {}),

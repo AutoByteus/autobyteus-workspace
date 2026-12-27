@@ -1,0 +1,38 @@
+Check: IMP-24
+Commit: 433d5ed64e plus the IR-004 working tree (as later committed)
+Date: 2026-12-27
+Environment: macOS (Darwin 25.6.0), Node v22.23.1; made-up data in a temporary folder, written here as <tmp>
+Command (in autobyteus-server-ts): pnpm exec vitest run tests/integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts --maxWorkers=2
+
+## With the migration (the test as committed)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+## A throwaway copy with the migration left out (removed after the run): it fails on the folders
+AssertionError: expected '## Agent Identity\n\n- Name: Research…' to contain '## Semantic Memory\n\nYour semantic m…'
+
+- Expected
++ Received
+
++ ## Agent Identity
++
++ - Name: Researcher
++ - Description: Researches.
++
++ ### Responsibilities and Boundaries
++
++ Research.
++
+  ## Semantic Memory
+
+- Your semantic memory is the folder `<tmp>/applications/brief-studio/memory/semantic/bundle-agent__73747564696f2d7061636b616765__62726965662d73747564696f__72657365617263686572`. It belongs to you and is shared by all your runs in this application. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
++ Your semantic memory is the folder `<tmp>/memory/semantic/bundle-agent__73747564696f2d7061636b616765__62726965662d73747564696f__72657365617263686572`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
+
+  ## Global Semantic Memory
+
+- The global semantic memory of this application is the folder `<tmp>/applications/brief-studio/memory/semantic-global`. It is shared by every agent of this application: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
++ The global semantic memory of this node is the folder `<tmp>/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+
+ ❯ tests/integration/agent-execution/claude-runtime/zz-ir004-without-migration.integration.test.ts:120:36
+ Test Files  1 failed (1)
+      Tests  1 failed (1)

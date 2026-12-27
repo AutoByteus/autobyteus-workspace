@@ -1,0 +1,132 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-11). Removed after the run; a copy is kept in the ticket's evidence.
+// The RELEASED server writes made-up data for an isolated desktop instance (`<PROBE_ROOT>/server-data`, production
+// database name): an application's own agent and team, a shared agent the application starts, the same shared agent
+// started by the user, and the application's agent started by the user. Only the model is scripted. The stand-in then
+// stays up, so a conversation can be resumed from the desktop app, until PROBE_STOP exists.
+import fs from "node:fs/promises";
+import { existsSync, readFileSync, readdirSync, writeFileSync, type Dirent } from "node:fs";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import type { Rec } from "../e2e/helpers/collaboration-root-harness.js";
+import { killBuiltStudios, managerOf, startBuiltStudio, until, type BuiltStudio } from "../e2e/helpers/built-studio-roots.js";
+import { builtFileSetting } from "../e2e/helpers/released-build-gate.js";
+import { startToolCallingModelStandIn, toolSteps, TOOL_STAND_IN_MODEL, type ToolStep } from "../e2e/helpers/tool-calling-model-stand-in.js";
+
+const BASE_APP = builtFileSetting(process.env.APPLICATION_MEMORY_UPGRADE_BASE_APP);
+const HOME_ROOT = process.env.PROBE_ROOT ?? "";
+const STOP = process.env.PROBE_STOP ?? "";
+const FACTS = process.env.PROBE_OUT ?? "";
+const PROBE = "configuration-probe";
+
+const tracesOf = (dir: string): Rec[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true, recursive: true }) as Dirent[] : [])
+  .filter((entry) => entry.isFile() && entry.name === "raw_traces_active.jsonl")
+  .flatMap((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8").split("\n").filter(Boolean)).map((line) => JSON.parse(line) as Rec);
+
+describe.skipIf(!BASE_APP || !HOME_ROOT)("released data for an isolated desktop instance", () => {
+  let server: BuiltStudio | null = null;
+  let model: Awaited<ReturnType<typeof startToolCallingModelStandIn>>;
+
+  afterAll(async () => {
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    await model?.close();
+  }, 60_000);
+
+  it("writes the data, then keeps the model stand-in up", async () => {
+    const root = path.join(HOME_ROOT, "server-data");
+    const workspace = path.join(HOME_ROOT, "workspace");
+    for (const dir of [root, workspace, path.join(root, "home")]) await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=production\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:9\n");
+    const memory = (...parts: string[]) => path.join(root, "memory", ...parts);
+    model = await startToolCallingModelStandIn();
+    const env = { AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin };
+    server = await startBuiltStudio(root, env, BASE_APP);
+    const gql = server.gql;
+    await gql(`mutation($value:String!){updateServerSetting(key:"LMSTUDIO_HOSTS",value:$value)}`, { value: model.origin });
+    await gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+    const modelIdentifier = ((await gql(`{providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))
+      .providerModelCatalogSnapshots as Rec[]).flatMap((snapshot) => snapshot.llmModels as Rec[])
+      .map((entry) => String(entry.modelIdentifier)).find((identifier) => identifier.startsWith(`${TOOL_STAND_IN_MODEL}:`))!;
+    const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: modelIdentifier, llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus" });
+    const launchConfig = { runtimeKind: "autobyteus", llmModelIdentifier: modelIdentifier, llmConfig: null };
+
+    const built = buildConfigurationProbePackage({ destination: path.join(HOME_ROOT, "package"), applicationId: PROBE, agent: true, runtimeKind: "autobyteus", model: modelIdentifier });
+    const json = async (file: string, change: (value: Rec) => void) => {
+      const value = JSON.parse(await fs.readFile(file, "utf8")) as Rec;
+      change(value);
+      await fs.writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
+    };
+    const teamRoot = path.join(built.applicationRoot, "agent-teams", "probe-team");
+    await json(path.join(built.applicationRoot, "agents", "probe-solo", "agent-config.json"), (value) => { value.toolNames = ["write_file"]; });
+    await json(path.join(teamRoot, "agents", "probe", "agent-config.json"), (value) => { value.toolNames = ["write_file", "send_message_to"]; });
+    await fs.cp(path.join(teamRoot, "agents", "probe"), path.join(teamRoot, "agents", "checker"), { recursive: true });
+    await fs.writeFile(path.join(teamRoot, "agents", "checker", "agent.md"),
+      "---\nname: Checker\ndescription: Checks what it is sent.\ncategory: Testing\nrole: Probe\n---\nYou check what you are sent.\n");
+    await json(path.join(teamRoot, "team-config.json"), (value) => {
+      value.members = [...value.members, { memberName: "checker", ref: "checker", refScope: "team_local" }];
+    });
+    await gql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+      { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    const application = ((await gql("{listApplications{id localApplicationId}}")).listApplications as Rec[]).find((app) => app.localApplicationId === PROBE)!;
+    const rest = async (method: string, route: string, body?: unknown): Promise<Rec> => {
+      const response = await fetch(`${server!.url}/rest${route}`, { method, headers: body === undefined ? {} : { "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body) });
+      const answer = await response.json().catch(() => null) as Rec;
+      expect(response.status, `${method} ${route}: ${JSON.stringify(answer)}`).toBe(200);
+      return answer;
+    };
+    const applicationId = String(application.id);
+    await rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`);
+    const appCall = async (query: string, input: Rec): Promise<Rec> => {
+      const page = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`);
+      return (await rest("POST", `${page.pagePath}/backend/queries/${query}`, { input })).result as Rec;
+    };
+    const definitions = ((await gql("{agentDefinitions{id name ownerLocalApplicationId}}")).agentDefinitions as Rec[]);
+    const solo = definitions.find((d) => d.name === "Probe Solo" && d.ownerLocalApplicationId === PROBE)!.id as string;
+    const shared = (await gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+      { input: { name: "Shared Writer", role: "assistant", description: "A shared agent of the node.", instructions: "Follow the request.",
+        toolNames: ["write_file"], defaultLaunchConfig: launchConfig } })).createAgentDefinition.id as string;
+    const steps = (file: string, content: string): ToolStep[] => [{ name: "write_file", arguments: { path: `{SEMANTIC}/${file}`, content } }];
+    const done = (runDir: string) => until(() => tracesOf(runDir).some((t) => t.trace_type === "assistant" && String(t.content).includes("DONE")),
+      `a finished turn in ${path.relative(root, runDir)}`, 120_000);
+    const facts: Rec = { standIn: model.origin, applicationId, definitions: { solo, shared }, runs: {} };
+
+    const appOwn = await appCall("launchProbeAgentRun", { launchRequestId: "desktop-own", text: toolSteps(steps("own-run.md", "Zebrafinch: note of the application's run.\n")) });
+    facts.runs.appStartsOwn = String(appOwn.agentRunId);
+    await done(memory("agents", facts.runs.appStartsOwn));
+    const appShared = await appCall("launchProbeAgentRun", { launchRequestId: "desktop-shared", definitionId: shared,
+      text: toolSteps(steps("shared-in-app.md", "Kestrelmoor: note of the shared agent's run started by the application.\n")) });
+    facts.runs.appStartsShared = String(appShared.agentRunId);
+    await done(memory("agents", facts.runs.appStartsShared));
+    for (const [key, definition, file, content] of [["userStartsAppAgent", solo, "user-run.md", "Ottersledge: note of the user's run of the application's agent.\n"],
+      ["userStartsShared", shared, "shared-platform.md", "Lapwinghollow: note of the shared agent's own run.\n"]] as const) {
+      const created = (await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+        { input: { agentDefinitionId: definition, ...config() } })).createAgentRun as Rec;
+      expect(created.success, String(created.message)).toBe(true);
+      const runId = String(created.runId);
+      facts.runs[key] = runId;
+      const channel = await managerOf(server, { kind: "agent", rootId: runId, managerRunId: runId });
+      channel.send(toolSteps(steps(file, content)));
+      await done(memory("agents", runId));
+      channel.close();
+    }
+    const team = await appCall("launchProbeRun", { launchRequestId: "desktop-team", text: toolSteps([
+      { name: "write_file", arguments: { path: "{SEMANTIC}/handover.md", content: "Pangolinferry: hand-over note.\n" } },
+      { name: "send_message_to", arguments: { recipient_address: "/checker", content: "Please check the note.", reference_files: ["{SEMANTIC}/handover.md"] } },
+    ]) });
+    facts.runs.team = String(team.teamRunId);
+    await until(() => tracesOf(memory("agent_teams", facts.runs.team)).filter((t) => t.trace_type === "assistant").length >= 2, "both members replied", 120_000);
+    await new Promise((resolve) => setTimeout(resolve, 8_000));
+
+    await server.stop();
+    server = null;
+    // The isolated app gives its own server address.
+    const environment = await fs.readFile(path.join(root, ".env"), "utf8");
+    await fs.writeFile(path.join(root, ".env"), environment.split("\n").filter((line) => !line.startsWith("AUTOBYTEUS_SERVER_HOST=")).join("\n"));
+    facts.releasedPlatformMemory = Object.fromEntries(["agents", "agent_teams", "semantic"].map((family) => [family, readdirSync(memory(family)).sort()]));
+    writeFileSync(FACTS, `${JSON.stringify(facts, null, 2)}\n`);
+    console.log("released data written; the model stand-in stays up");
+    await until(() => existsSync(STOP), "the stop file", 3_600_000);
+  }, 4_200_000);
+});

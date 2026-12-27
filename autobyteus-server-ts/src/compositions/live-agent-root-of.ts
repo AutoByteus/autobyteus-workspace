@@ -67,8 +67,8 @@ type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
  * translation, beside `liveAgentRootOf` (which uses only the switch). The root is the one the user's input restored
  * (a handler's admission, as for a message), so nothing is looked up again. `null` when the root does not hold the agent or
  * names no memory directory for it. An Org container hosts no agent of its own: its handler hands over the unit's root.
- * The folder is the stored one, which holds before the agent is ready: a standalone run's and an Org agent unit's (both are
- * `StandaloneAgentRunRoot`s) from the run's stored location, a Team member's from the root's placement.
+ * The folder is known before the agent is ready: a standalone run's and an Org agent unit's (both are
+ * `StandaloneAgentRunRoot`s) is the one the run's record is in, a Team member's comes from the root's placement.
  */
 export const agentInputTargetOf = async (
   resolved: Extract<ResolvedRoot, { kind: "agent" | "agent_team" }>,

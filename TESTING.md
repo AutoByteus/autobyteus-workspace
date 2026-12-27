@@ -719,7 +719,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   A startup test that places data a released build wrote models an install upgraded from that
   release, so its migration ledger must hold what that release ran: make it with
   `autobyteus-server-ts/tests/e2e/app-data-migrations/helpers/faithful-upgrade-ledger.ts` (a first
-  start records every migration, then the rows of those the release never ran are removed).
+  start records every migration, then the rows of those the release never ran are removed and
+  rows are added for the ones it ran that this build no longer has).
   An empty ledger reruns every earlier migration on data already past it, which no install does,
   and can fail, or pass, for that reason alone.
 - **Build outputs** such as the application SDK `dist/` folders and

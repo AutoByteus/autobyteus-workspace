@@ -51,15 +51,44 @@ for the scoped primary-key rule used to join new saved and live presentation.
 - Runs stored before were converted once by `20261130_message_sender_marks` (a released packet's `user` trace becomes
   the notice trace; a released peer heading's gains `peer_owner_node`); the readers hold no rule for the old shapes.
 
+## Memory Homes (autobyteus-978)
+
+A **memory home** is a folder that holds memory in one structure: the run folders by family (`agents/`,
+`agent_teams/`, `agent_orgs/`), `semantic/`, `semantic-global/` and `episodic/`. The node's (the platform's) is
+`<data>/memory/`. Every application has its own, `<data>/applications/<folder>/memory/`, with `<folder>` as its storage
+has it (record A, see [Application Storage](application_storage.md)). Paths below written `memory/…` are the same in
+every home.
+
+- **A run's home** is chosen once, when it is created (`MemoryHomeRule.placeNewRun`): the application that started it,
+  else the application its Agent or Team definition belongs to (a bundled Agent or Team, or an Agent local to a
+  bundled Team), else the platform. Both creators use it (`AgentRunProvisioningService`, `AgentTeamRunManager`); an
+  Org's direct agents and mounted teams and every delegated run come through them. It is never stored: **the folder says
+  where a run is** (`MemoryHomes` lists the application homes once, at the first question). `memoryDir` in a run's
+  metadata is the folder the record was read from; the stored value is not read.
+- **What follows from the home:** the semantic folders a run is told, what `search_memory` searches for it
+  ([Memory Search](memory_search.md)), and which episodic catalog lists it. The user's pages (Memory, history) show
+  every home together. Memory Sync copies the run folders of every home under the same kind and relative path.
+- **Capability:** until the startup migration `20261227_application_memory_folders` has succeeded, the capability
+  `application_memory` is off and the rule answers "platform" for every new run.
+- **The migration** moves what was stored before: run folders of `memory/agents` and `memory/agent_teams` that their
+  record gives to an application, then those applications' folders under `semantic/` and `episodic/`. Folders are
+  renamed and nothing is overwritten; then the [paths the moved runs store about themselves](#paths-a-run-stores-about-itself)
+  are corrected. A run without a readable record, a target that already exists and a shortened definition folder name
+  that no run record explains stay where they are, with a warning. An older version of AutoByteus does not see moved
+  application runs.
+- **Binding:** each host gives its process the rule after it applies the capabilities and before it serves
+  (`bindApplicationMemory`; Studio also `giveMemorySyncItsFolders`,
+  `compositions/application-memory-composition.ts`). Reading an unbound rule throws.
+
 ## Storage Layout
 
 Every run keeps its memory in its own folder; a task agent (a delegated run) is an ordinary run (since autobyteus-461): see the [Collaboration Model](../design/collaboration_model.md#3-run-storage-shape) and the memory-layout contract of task-agent-own-run (L1).
 
-Memory files live under the configured memory root:
+Memory files live under a memory home; the node's is the configured memory root:
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`
-- Agent org members (since org-teams-follow-definition): an organization's direct agent is an agent run of its own (`memory/agents/<agentRunId>/...`) and each mounted team a team run of its own (`memory/agent_teams/<teamRunId>/<memberRunId>/...`), each with `containedIn { orgRunId, address }`; `memory/agent_orgs/<orgRunId>/` holds only the container file. The startup migration `20261122_agent_org_units_own_runs_v1` renames each released member folder (`memory/agent_orgs/<orgRunId>/<...ancestorTeamRunIds>/<agentRunId>/`) there, bytes unchanged. An org member's memory is located through its unit run (`AgentOrgExecutionTreeLocationService`); the Memory page lists units under their organization, not as top-level runs.
+- Agent org members (since org-teams-follow-definition): an organization's direct agent is an agent run of its own (`memory/agents/<agentRunId>/...`) and each mounted team a team run of its own (`memory/agent_teams/<teamRunId>/<memberRunId>/...`), each with `containedIn { orgRunId, address }`; `memory/agent_orgs/<orgRunId>/` holds only the container file. An org member's memory is located through its unit run (`AgentOrgExecutionTreeLocationService`); the Memory page lists units under their organization, not as top-level runs.
 - Task agents and task agent teams are standalone runs and team runs like the above, with `delegatedFrom` in their own `run_metadata.json` or `team_run_execution_tree.json`.
 - An agent run's message log, user-started or delegated, is in its own folder: `memory/agents/<runId>/communication_messages_active.jsonl` plus sealed `communication_messages_<6 digits>.jsonl` files (see [Run History](./run_history.md), Message logs); a team run's is `team_communication_messages_*.jsonl` in its folder.
 - Imported Memory Sync sources: `memory/imports/<memorySyncSourceId>/agents/...` and
@@ -89,10 +118,10 @@ use the resolved `memoryDir` or `AgentMemoryLocationService`.
 team memory directories. Do not reintroduce a separate standalone
 `AgentRunMemoryLayout`, a versioned layout field, a compatibility alias, or
 ad-hoc string/path assembly for `memory/agents/<runId>`. Callers that need a
-concrete storage path should use `AgentMemoryLayout`, the resolved `memoryDir`,
-or `AgentMemoryLocationService`, depending on whether they are composing a
-standalone path, consuming already-persisted run metadata, or resolving
-team/member/task-agent topology.
+concrete storage path use `AgentMemoryLayout` to compose a run's folder,
+`AgentMemoryLocationService` to resolve a Team, Org or task-agent member's, or
+the `memoryDir` a metadata read returns, which is the folder the record was read
+from.
 
 Canonical active memory file names are imported from `autobyteus-ts/memory/store/memory-file-names` and low-level direct-directory IO is delegated through `RunMemoryFileStore`.
 
@@ -107,7 +136,7 @@ Common files/directories:
 - `episodic.jsonl` and `semantic.jsonl` — historical compacted output rows; current direct compaction does not append them, and the server no longer reads them (the memory view and the Memory page dropped them). They are retired: nothing writes or reads them (autobyteus-491 removed the library code), and existing files stay on disk, unread. These retired rows are unrelated to the [episodic catalog](agent_episodic_catalog.md).
 - `compaction_lineage.jsonl` — historical append-only lineage, not current continuation authority and not a normal compaction/restore dependency.
 - `working_context_snapshot.json` — native continuation state: versionless `{agent_id, messages}` with finalized messages and provenance. The normal reader ignores obsolete root version/extras but requires current shapes, identity and repairable tool facts. Codex/Claude recording does not write it. The memory view does not show it; it still counts as memory for listing a run.
-- `working_context_media/` — the native history's pinned media (autobyteus-102): a copy of each local image, audio or video file a message of the snapshot refers to, taken when the message entered the history and named `<sha256 of the bytes><lowercase extension>`. The message's `image_urls`, `audio_urls` and `video_urls` name the copy by absolute path, so a file the agent later overwrites at its original path (a screenshot saved to the same path every time) cannot change what an earlier message sends. Every snapshot write removes the files no media string of the written history names (a rollback or a compaction commit that drops a message releases its media); a file is matched by its last two path segments, so a moved run folder keeps its media. It is not memory content: the memory view does not show it, Memory Sync never exports it, and it goes with the run's folder. Histories written before pinning keep their original paths and are not pinned on load. A migration that moves run folders must rewrite media strings that name the run's own media folder, or those images are left out of each request. See [Agent Memory Design § 6](../../../autobyteus-ts/docs/agent_memory_design.md).
+- `working_context_media/` — the native history's pinned media (autobyteus-102): a copy of each local image, audio or video file a message of the snapshot refers to, taken when the message entered the history and named `<sha256 of the bytes><lowercase extension>`. The message's `image_urls`, `audio_urls` and `video_urls` name the copy by absolute path, so a file the agent later overwrites at its original path (a screenshot saved to the same path every time) cannot change what an earlier message sends. Every snapshot write removes the files no media string of the written history names (a rollback or a compaction commit that drops a message releases its media); a file is matched by its last two path segments, so a moved run folder keeps its media. It is not memory content: the memory view does not show it, Memory Sync never exports it, and it goes with the run's folder. Histories written before pinning keep their original paths and are not pinned on load. A migration that moves run folders must correct these strings with the other [paths a run stores about itself](#paths-a-run-stores-about-itself), or the images are left out of each request. See [Agent Memory Design § 6](../../../autobyteus-ts/docs/agent_memory_design.md).
 - `seen_skill_versions.json` — the skill file versions this run was last given, used by [Skill Update Notices](./skill_update_notices.md) on every runtime. It is additive and disposable: missing or invalid means "nothing seen", and the root-package validators tolerate it.
 - `work_journal/` — the [Work Journal](./agent_work_journal.md): readable Markdown rendered from the raw traces (one file per raw-trace file plus `work_journal_manifest.json`). Derived and disposable: it is rebuilt from the raw traces when missing.
 
@@ -117,67 +146,49 @@ current known fields with zero/one compacted region independently of historical
 category/lineage presence. It performs ordinary active-raw unmatched-tool repair
 before full validation and normal save; it does not generate a new summary.
 
-Startup app-data migration `20261030_raw_trace_manifest_runtime_names` (`raw-trace-manifest-runtime-names`) converts the `runtime_kind` of every manifest segment of this node's own runs (`agents/<run>`, `agent_teams/<team>/<member>`, `agent_orgs/<org>/<team>/<member>`) from the older short labels (`CODEX`, `CLAUDE`, `ANTIGRAVITY`, `GROK_BUILD`, `AUTOBYTEUS`) to the `RuntimeKind` values, through a validated temporary file `raw_traces_manifest.json.tmp` and an atomic rename. A manifest it cannot use is kept as it is and reported (`SUCCEEDED_WITH_WARNINGS`). Memory Sync imports, the label copies inside old trace records, and the archived `raw_traces_archive_manifest.json` backups keep the old spelling and are never read; code reads a segment's runtime with `runtimeKindFromString`, with no mapping. An older build does not read the field, so a rollback works; entries an older build writes after a rollback keep the old spelling after a later re-upgrade, because the migration does not run again.
+A manifest segment's `runtime_kind` holds a `RuntimeKind` value, read with `runtimeKindFromString`, with no mapping. The older short labels (`CODEX`, `CLAUDE`, `ANTIGRAVITY`, `GROK_BUILD`, `AUTOBYTEUS`) that remain in Memory Sync imports, in old trace records and in `raw_traces_archive_manifest.json` backups are not read.
 
-Startup app-data migration `20260707_raw_trace_active_file_name` renames existing active `raw_traces.jsonl` files to `raw_traces_active.jsonl` for local and imported memory corpora. Runtime steady state reads and writes only `raw_traces_active.jsonl`; the old active filename is not a compatibility alias.
-
-Required startup app-data migration
-`20260731_remove_external_runtime_working_context_snapshots` discards duplicate
-Codex/Claude snapshots only at exact standalone and recursive team-member
-locations classified by current run/team metadata. It preserves native
-AutoByteus snapshots, imported memory, unclassified or invalid-metadata
-locations, task-like locations without authoritative runtime metadata, raw
-traces/archives, metadata, provider resume ids, and artifacts. Cleanup is
-idempotent and retryable. Classification or unlink failures are recorded as
-warnings/failures without blocking later startup migrations; a failed unlink
-retains the stale file for retry, so the runtime-agnostic inspector may still
-show that old copy while current external raw recording and provider
-continuation remain healthy.
-
-After external cleanup, the registry runs the existing raw-trace rotation-layout
-and active-filename migrations before
-`20260731_migrate_native_working_context_snapshots_v5`. One shared classifier
-selects exact AutoByteus standalone/team-member locations and derives the strict
-snapshot identity from `runId` or `memberRunId`; imported, external,
-unclassified, and conflicting locations remain untouched.
-
-The native migration skips a missing snapshot and skips every nonempty-lineage
-location byte-for-byte before content inspection or cleanup. Absent or zero-byte
-lineage permits the pure core converter to decode historical v1/v3/v4 or strict-v5
-content. It retains only logical units with exact same-location active-raw
-backing, omits unsupported/invalid/unsourced/old-compacted/incomplete Tool units,
-and may publish a valid `messages: []` snapshot when nothing survives. A
-parseable identity conflict rejects without mutation. The complete strict-v5
-candidate is validated before replacement; only afterward are obsolete
-`episodic.jsonl`, `semantic.jsonl`, and `compacted_memory_manifest.json` removed.
-Raw traces, manifests, archives, and lineage are never mutated. Warning/failure
-results are recorded and retryable while ordinary server startup continues.
-
-The registered native converter is frozen historical code, not the normal
-versionless reader. Its migration-owned shape guard first preserves an exact
-current versionless successor and the entire location byte-for-byte, including
-valid pending tool intents, partial tool batches and raw-ahead recovery states.
-Invalid versionless-current data fails the item unchanged rather than being
-converted to empty historical data. The guard does not run full request-ready
-validation; ordinary bootstrap owns repair. No new migration or successful-ledger
-reset is required for the direct-summary cutover.
+Runtime steady state reads and writes only `raw_traces_active.jsonl`; the older `raw_traces.jsonl` name is not a compatibility alias.
 
 The old monolithic `raw_traces_archive.jsonl` file is no longer an active read/write target. Historical monolithic archive files are intentionally not read by the approved no-compatibility policy.
+
+### Paths a run stores about itself
+
+A run folder is found by its run ID, but some of its files name files by absolute path. A migration that moves run
+folders corrects these fields (`20261227_application_memory_folders`, `stored-run-paths.ts`):
+
+| File | Fields | What they name |
+| --- | --- | --- |
+| `working_context_snapshot.json` | `messages[].image_urls`, `audio_urls`, `video_urls` | Pinned media; in a history written before pinning, the original file |
+| `raw_traces_active.jsonl`, `raw_traces_<index>.jsonl`, `raw_traces_archive/*.jsonl` | `media.images`, `audio`, `video`, `file_attachments[].uri` | Files the user attached |
+| `communication_messages_*.jsonl`, `team_communication_messages_*.jsonl` | `referenceFiles` | Files sent with a message, `received_files/` among them |
+| `file_changes.json` | `entries[].path` | Files the agent changed outside its workspace, its knowledge documents among them |
+
+What was said stays as it was, paths included: message text, tool calls and results, reasoning, prefaces, knowledge
+documents and closed work journals. A model provider binds its kept reasoning to that text, and an agent can cite it.
+`published_artifacts.json` keeps `path`, which is part of the artifact's ID. `run_metadata.json.memoryDir` is not read.
+Files a person or another node gave (`context_files/`, `received_files/`, `published_artifacts/`,
+`working_context_media/`) are never opened.
+
+A new field that stores a path into a run folder belongs in this table.
 
 ## Semantic Memory
 
 Every agent definition has a semantic memory (autobyteus-554; there is no switch): one folder of documents with the
-reusable knowledge the agent learns, shared by every run of that definition on this node, standalone, as a team member
+reusable knowledge the agent learns, shared by every run of that definition in a memory home, standalone, as a team member
 (`refScope: shared` resolves to the same definition ID), as an org member or as a delegated run, in any Project.
-Team-local, Org-owned and application-owned agents are their own definitions with their own folders. The node also has
-one **global semantic memory**, a folder shared by every agent on the node, in every Project and team: facts that are
-true for everyone (what the product is, the words it uses, the user's standing rules).
+Team-local, Org-owned and application-owned agents are their own definitions with their own folders. Each home has
+one **global semantic memory**, a folder shared by every agent of the home: facts that are true for everyone (what the
+product is, the words it uses, the user's standing rules). The node's is shared by every agent on the node, in every
+Project and team; an application's by every agent of that application. A platform agent that an application starts has
+a folder of its own in that application's home.
 
-- **Folders:** `AgentMemoryLayout.getAgentSemanticMemoryDirPath(agentDefinitionId)` =
-  `<memory>/semantic/<definition folder name>` (absolute; an ID that would leave `semantic/` is refused), and
-  `getGlobalSemanticMemoryDirPath()` = `<memory>/semantic-global` (a sibling, so no definition ID can collide with it).
-- **Definition folder name** (autobyteus-554 DEC-016; the layout's `definitionFolderName`, the only rule, shared by
-  `semantic/`, `episodic/` and the folder view's lookup): `encodeURIComponent(agentDefinitionId)` when that is at most
+- **Folders:** `MemoryHome.agentSemanticDir(agentDefinitionId)` = `<home>/semantic/<definition folder name>`
+  (absolute; an ID that would leave `semantic/` is refused), and `MemoryHome.globalSemanticDir()` =
+  `<home>/semantic-global` (a sibling, so no definition ID can collide with it).
+- **Definition folder name** (autobyteus-554 DEC-016; `definitionFolderName` in
+  `agent-memory/store/definition-folder-name.ts`, the only rule, shared by `semantic/`, `episodic/` and the folder
+  view's lookup): `encodeURIComponent(agentDefinitionId)` when that is at most
   255 bytes, the file name limit (autobyteus-576; a team-local ID's `:` becomes `%3A`, so the name is valid on every desktop OS and distinct per
   definition); otherwise its first 120 bytes, cut between characters (never inside a `%XX` escape or between the
   escapes of one character, so the prefix decodes), then `#`, then the first 16 hex characters of the ID's SHA-256.
@@ -189,29 +200,37 @@ true for everyone (what the product is, the words it uses, the user's standing r
   the folder view's content route takes paths relative to the folder.
   Both sit next to the run roots; the memory explorer, the memory index and Memory Sync walk only the run roots, so
   they never list them, and Memory Sync does not carry them. The tool `search_memory` reads the documents of every
-  agent's folder and of the global one, and names each document's owner
+  agent's folder and of the global one in the asking run's home, and names each document's owner
   ([Memory Search](memory_search.md#semantic-memory-search)).
-- **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule and is the only
-  caller of the layout's semantic paths. `folderOf(id)` and `globalFolder()` return the paths with no file access
-  (GraphQL `AgentDefinition.semanticMemoryPath` reads the first); `prepareForRun(id)` creates both folders
-  (`mkdir -p`), each independently, and returns `{ agentFolder, globalFolder }`. `agentFolders()` lists the agents'
-  folders that exist (the direct folders under `semantic/`, sorted, links not followed) and `definitionIdOf(folder)`
+- **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule.
+  `folderOf(id)` returns the folder in the home of the definition's owner (its application's, else the platform's),
+  and `globalFolder(home?)` a home's global folder, the platform's by default; neither creates a folder
+  (GraphQL `AgentDefinition.semanticMemoryPath` reads the first). `prepareForRun({ agentDefinitionId, memoryDir })`
+  takes the home the run's own folder is in, creates both folders (`mkdir -p`), each independently, and returns
+  `{ agentFolder, globalFolder, sharedIn: "node" | "application" }`. `agentFolders(home?)` lists the agents' folders
+  that exist in a home (the direct folders under `semantic/`, sorted, links not followed) and `definitionIdOf(folder)`
   reads the definition ID back from a folder's name, null when the name does not say it (a shortened one). A folder
-  that cannot be prepared (a
-  permission, a full disk, a name the file system refuses) is `null` and logged as `SEMANTIC_MEMORY_PREPARE_FAILED
-  { definitionId, folder: "agent" | "global", reason }`: memory is auxiliary to a run, so the run still starts (DEC-015).
-  `null` means only that; the agent still has semantic memory; `folderState(id)` and `globalFolderState()` report
-  `{ folderPath, exists, isEmpty }` from one `readdir` and never create a folder (the Memory page's GraphQL
-  `agentSemanticMemoryFolder(agentDefinitionId)` and `globalSemanticMemoryFolder`, `api/graphql/types/semantic-memory-view.ts`).
-- **Runs:** each runtime backend calls `prepareForRun` with the run's definition ID when it composes a run's
-  instructions (create, and restore where the runtime composes again; Antigravity at create only) and passes both paths
-  to the carpenter composer, which adds the `## Semantic Memory` section and, right after it, the
-  `## Global Semantic Memory` section (exact texts in [prompt_engineering.md](prompt_engineering.md)); a folder that
-  could not be prepared for that run has no section. Codex adds the prepared folders to the `workspace-write`
-  sandbox's `writable_roots`; Claude gets them as additional directories (`preparedSemanticMemoryFolders`). Native
-  AutoByteus, Grok and Antigravity already write outside the workspace; the DeepSeek harness asks a sandbox escalation
-  for them while auto-execute is off. A native AutoByteus agent whose definition lists no file tool is told both
-  folders but cannot use them until a file tool is added.
+  that cannot be prepared (a permission, a full disk, a name the file system refuses, a run folder in no home) is
+  `null` and logged as `SEMANTIC_MEMORY_PREPARE_FAILED { definitionId, folder: "agent" | "global", reason }`: memory is
+  auxiliary to a run, so the run still starts (DEC-015). `null` means only that; the agent still has semantic memory;
+  `folderState(id)` and `globalFolderState()` report `{ folderPath, exists, isEmpty }` from one `readdir` and never
+  create a folder (the Memory page's GraphQL `agentSemanticMemoryFolder(agentDefinitionId)` and
+  `globalSemanticMemoryFolder`, the node's, `api/graphql/types/semantic-memory-view.ts`).
+- **Runs:** each runtime backend calls `prepareForRun` with the run's definition ID and memory folder when it composes a
+  run's instructions (create and restore; Antigravity at create only) and passes the result to the carpenter composer,
+  which adds the `## Semantic Memory` section and, right after it, the `## Global Semantic Memory` section (exact texts
+  in [prompt_engineering.md](prompt_engineering.md)); a folder that could not be prepared for that run has no section.
+  Codex adds the prepared folders to the `workspace-write` sandbox's `writable_roots`; Claude gets them as additional
+  directories (`preparedSemanticMemoryFolders`). Native AutoByteus, Grok and Antigravity already write outside the
+  workspace; the DeepSeek harness asks a sandbox escalation for them while auto-execute is off. A native AutoByteus
+  agent whose definition lists no file tool is told both folders but cannot use them until a file tool is added.
+- **What a continued conversation is told** is not on every runtime what AutoByteus composes when it resumes
+  ([When The Texts Are Read](prompt_engineering.md#when-the-texts-are-read)). Codex and AutoByteus's own runtime get
+  the current folders. Claude Code keeps the instructions the conversation began with until it compacts it;
+  Antigravity and Grok Build keep them for the whole conversation; DeepSeek Harness gets the old and then the current
+  ones. So an application's conversation that began before its memory had its own folder (autobyteus-978 DEC-005) can
+  still name the platform's folders, and what it writes there the application's new runs do not read. A new
+  conversation names the application's.
 - **Lifecycle:** the system never deletes or rewrites what is in the folders: deleting or renaming the agent, or
   updating its package, leaves them. Concurrent runs writing the same document (the global folder especially) are not
   coordinated; the agents' skills decide how documents are organized.
@@ -649,8 +668,7 @@ Current archive/rotation behavior:
 - Codex/Claude/Antigravity/Grok Build/DeepSeek Harness provider-boundary rotation moves settled active raw traces before an eligible boundary marker into `provider_compaction_boundary` segments.
 - New rotated segment files live directly beside `raw_traces_active.jsonl` as `raw_traces_<zero-padded-index>.jsonl`, for example `raw_traces_000001.jsonl`; boundary identity remains in the manifest `boundary_key`, not in the filename.
 - New writes use `raw_traces_manifest.json` and never create `raw_traces_archive_manifest.json` or `raw_traces_archive/`.
-- Readers prefer `raw_traces_manifest.json`; old `raw_traces_archive_manifest.json` plus `raw_traces_archive/` are data-read/migration fallback only when no new manifest exists.
-- Startup app-data migration `20260617_raw_trace_rotation_layout` converts old complete archive segments to direct rotated files, excludes pending entries from the new manifest, and decommissions old authoritative manifest/archive files after verification.
+- Readers prefer `raw_traces_manifest.json`; old `raw_traces_archive_manifest.json` plus `raw_traces_archive/` are read only when no new manifest exists.
 - Complete-corpus reads include complete rotated segments plus active records, ordered by timestamp, turn id, sequence, then id.
 - Complete-corpus tool projection groups physical rows by compound
   `(turn_id, tool_call_id)` identity, so a call and result may reside in
@@ -709,10 +727,7 @@ integrity. Existing historical name-less results and result rows containing
 duplicated or late/effective name/arguments remain readable through the normal
 logical read-only projection; that historical overlay is never fed back into
 recorder/writer decisions. Existing raw files are directly usable: this contract
-requires no raw-file rewrite, schema branch, or Memory Sync change. The separate
-startup transitions remove metadata-classified duplicate external snapshots and
-convert only eligible exact-native absent/empty-lineage snapshots as described
-above.
+requires no raw-file rewrite, schema branch, or Memory Sync change.
 
 ## Key Source Files
 
@@ -725,7 +740,9 @@ above.
 - Memory location owner: `src/agent-memory/services/agent-memory-location-service.ts` (falls back to a task team's members)
 - Task-team source: `src/agent-memory/services/task-team-root-memory-source.ts`
 - Conversation activity guard: `src/agent-memory/services/agent-conversation-activity-inspector.ts`
-- Memory layout owner: `src/agent-memory/store/agent-memory-layout.ts`
+- Memory layout owner: `src/agent-memory/store/agent-memory-layout.ts` (run paths, in the run's home)
+- Memory homes: `src/agent-memory/store/memory-homes.ts`, the rule `src/agent-memory/services/memory-home-rule.ts`,
+  `src/agent-memory/store/definition-folder-name.ts`
 - Run-folder discovery (every run folder, attributed from its records; memory search and the episodic catalog):
   `src/agent-memory/services/run-folder-discovery.ts`, `src/agent-memory/domain/discovered-run.ts`
 - Episodic catalog: [agent_episodic_catalog.md](agent_episodic_catalog.md)

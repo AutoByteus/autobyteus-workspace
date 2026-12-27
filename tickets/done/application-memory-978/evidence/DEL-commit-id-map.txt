@@ -1,0 +1,32 @@
+autobyteus-978: commit IDs before and after the identity rewrite (delivery, before the first push).
+Nine commits carried an author address with the computer's name; the repository is public. Only author and
+committer of those nine changed. Trees, messages and dates are unchanged; later commits have new IDs only
+because their parents changed. The ticket's documents name the old IDs.
+
+old        new        subject
+53fe495df7 ec5d5130f6 docs(autobyteus-978): requirements and design for application memory in its own folder
+35e80d16db 0b09c062f9 docs(autobyteus-978): data contract with stored locations and structures
+759628aa90 efd9cb978c docs(autobyteus-978): design revision after architecture review round 1 (SR-005)
+b5128f9341 7cc7d41756 feat(memory): each application keeps its agents' memory in its own folder (autobyteus-978)
+e24e4f7c5f 08e23fe9d3 docs(autobyteus-978): steps for merging with autobyteus-204 (SR-006)
+8bc183885f 91017fce77 docs(autobyteus-978): merge order and merge notes for autobyteus-204
+6698fa6b8e f466a10c2e docs(autobyteus-978): follow-up FU-004 recorded and sent
+e8e06d3bb3 965ad9fc9e docs(autobyteus-978): FU-004 is covered by autobyteus-979
+8c2eba0524 fa51fabb44 docs(autobyteus-978): autobyteus-204 is merged, its steps are in effect (SR-007)
+2fd3fea0e8 0d8a930fcc test(memory): find an application run's files in its application's memory (autobyteus-978)
+d938e4bb8f 3dfd4141aa merge(autobyteus-978): take personal (dc1bebabed) after autobyteus-204 retired the released migrations
+6032ea10fd 79981ca9e3 docs(autobyteus-978): implementation handoff, revision record and evidence (IR-002)
+9e58c88572 c1fb055fef docs(autobyteus-978): note how far personal moved after the last merge
+9fca7f9dc9 a92252717b docs(autobyteus-978): code review round 1, CRR-001 (Fail, Design Impact)
+3477e9e52e b98a265380 docs(autobyteus-978): the move also corrects the paths a run stores about itself (SR-008)
+2a1320d736 503877e087 fix(autobyteus-978): the move also corrects the paths a run stores about itself (SR-008)
+ebdd555c2f 539245b377 docs(autobyteus-978): IR-003 handoff, revision record and evidence
+53f1f35398 e2d4e0bace docs(autobyteus-978): code review round 2, CRR-002 (Pass)
+935bf81a3f 6743499907 test(autobyteus-978): API/E2E round 1, API-REV-001 (Fail)
+54dbb1589f dab6f0915d docs(autobyteus-978): failure-origin review, CRR-003 (Design Impact)
+433d5ed64e fbfbe9551a docs(autobyteus-978): what a conversation begun before the update is told (SR-009)
+c0606a2fa1 3c5109ef79 docs(autobyteus-978): say what a continued conversation is told, per runtime
+dd5a9c8e0a 9248bb153a docs(autobyteus-978): implementation handoff, IR-004
+7cb5ac6dd1 bcdbfad1e0 docs(autobyteus-978): code review round 4 passes (CRR-004)
+efd3cf852d eeaa66e1f1 test(autobyteus-978): API/E2E round 2, API-REV-002 (Pass)
+9cd1bdbc78 e27fc83d6f docs(autobyteus-978): API/E2E test-code review passes (CRR-005)

@@ -1,0 +1,36 @@
+Check: IMP-13
+Command: pnpm exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts [-t DCM-729]
+  --maxWorkers=1 under env -i with a temporary HOME (autobyteus-server-ts); scripted AGY and Grok
+Commit: ticket tree = e24e4f7c5f plus the test-only edits (the suite is unchanged); base = v1.5.21, release-only
+  commits over the branch's base 0101ce414a
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+The assertion that fails: the fake Grok agent's record holds no session/cancel after an update with
+stop_if_running has answered that the member was interrupted.
+
+DCM-729 alone, both variants, five rounds on each tree, alternating: 10 of 10 rounds passed.
+
+Whole file, how many runs failed on that assertion:
+                                          ticket tree   base
+  unchanged file                             2 of 2     0 of 1
+  temporary copy that prints the record      2 of 3     1 of 3
+  temporary copy with spies (below)          1 of 1     not run
+
+Where it failed on either tree, the line was still absent 10 seconds later:
+head-2:
+DIAG729 {"cancelAtReply":false,"cameWithin10s":false,"atReply":["initialize","initialize","session/new","session/set_config_option","session/set_config_option","session/prompt"],"after":["initialize","initialize","session/new","session/set_config_option","session/set_config_option","session/prompt"]
+base-3:
+DIAG729 {"cancelAtReply":false,"cameWithin10s":false,"atReply":["initialize","initialize","session/new","session/set_config_option","session/set_config_option","session/prompt"],"after":["initialize","initialize","session/new","session/set_config_option","session/set_config_option","session/prompt"]
+
+Spies on AgentRun.interrupt and AcpAgentSession.cancel, in the failing run (the failing case is the first below):
+DIAGCASE false dcm_grokker_ed5fcd_7d106d7337f74182803a5ce187fa4bed
+DIAGCANCEL {"state":"prompting","active":"5649d119-8db5-4517-9db0-656b004ff1d7","turnId":"5649d119-8db5-4517-9db0-656b004ff1d7","sent":true}
+DIAGINTERRUPT dcm_grokker_ed5fcd_7d106d7337f74182803a5ce187fa4bed {"accepted":true,"turnId":"5649d119-8db5-4517-9db0-656b004ff1d7"}
+DIAGCASE true dcm_grokker_ed5fcd_2ab714ed7a5f41b1b28efe5f7b388202
+DIAGCANCEL {"state":"prompting","active":"294786c1-f8b2-4f0e-abe4-2a66b8289341","turnId":"294786c1-f8b2-4f0e-abe4-2a66b8289341","sent":true}
+DIAGINTERRUPT dcm_grokker_ed5fcd_2ab714ed7a5f41b1b28efe5f7b388202 {"accepted":true,"turnId":"294786c1-f8b2-4f0e-abe4-2a66b8289341"}
+The interrupt is accepted and the cancel is sent. The release that follows ends the fake agent's process, and the
+fake records a line only when it reads it. This ticket changes neither step.
+
+(An earlier run of the spy copy is not counted: its spies were installed once per case and recursed.)

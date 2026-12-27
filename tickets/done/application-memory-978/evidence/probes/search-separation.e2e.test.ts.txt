@@ -1,0 +1,163 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-09). Removed after the run; a copy is kept in the ticket's evidence.
+// The built server with its DEFAULT embedding model (downloaded, not faked): two applications' agents and a platform
+// agent each have a conversation word and a knowledge note; each asks `search_memory` for all three, by exact word and
+// by meaning. Only the runtime program is scripted (it calls the real tool).
+import fs from "node:fs/promises";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import type { Rec } from "../e2e/helpers/collaboration-root-harness.js";
+import { createRoot, killBuiltStudios, managerConversation, managerOf, startBuiltStudio, until, type BuiltStudio, type Root } from "../e2e/helpers/built-studio-roots.js";
+
+const OUT = process.env.PROBE_OUT ?? "";
+const AGY = path.resolve("tests/fixtures/agy-failure-cli.mjs");
+type Owner = "lead" | "recipe" | "platform";
+/** Each owner's word of its conversation, its note, and a question about the note in other words. */
+const FACTS: Record<Owner, { word: string; note: string; question: string }> = {
+  lead: { word: "zeppelinfund", note: "Feed the sourdough starter every twelve hours with equal weights of flour and water.",
+    question: "how often should I give food to my bread dough culture" },
+  recipe: { word: "narwhalgasket", note: "Worn brake pads on the bicycle are swapped by releasing the cable and sliding the old shoes out.",
+    question: "replacing the stopping rubbers on a bike" },
+  platform: { word: "quokkaledger", note: "The company's annual tax return has to be filed with the revenue office before the end of March.",
+    question: "when is the deadline to submit our taxes" },
+};
+
+describe("search_memory keeps each home apart, with the default embedding model (autobyteus-978 API-09)", () => {
+  let base = "", root = "", workspace = "";
+  let server: BuiltStudio | null = null;
+  const runs = {} as Record<Owner, Root>;
+  const homes = {} as Record<Owner, string>;
+  const evidence: Rec = { homes: {}, searches: [] };
+
+  const folderOfApplication = (): string[] => readdirSync(path.join(root, "applications")).filter((folder) => folder !== "_global");
+  const search = async (asker: Owner, query: string): Promise<Rec> => {
+    const channel = await managerOf(server!, runs[asker]);
+    try { return await channel.call("search_memory", { query }); }
+    catch (error) {
+      // TEMPORARY DIAGNOSTIC: what the run's conversation and the server say when no result comes back.
+      const conversation = JSON.stringify(await managerConversation(server!, runs[asker]));
+      writeFileSync(`${OUT}.diag.txt`, `${conversation.slice(-4000)}\n\n=== server output\n${server!.output().slice(-12000)}`);
+      throw error;
+    } finally { channel.close(); }
+  };
+  const short = (value: unknown) => JSON.stringify(value).replaceAll(root, "<data>");
+  /** Whose words a result shows: each fact's word or note, found in the whole answer (queries are not echoed back). */
+  const shows = (answer: Rec): Owner[] => (Object.keys(FACTS) as Owner[]).filter((owner) => {
+    // Results only: an answer also lists the query words it did not find.
+    const body = JSON.stringify({ semantic: answer.semantic?.results ?? [], episodic: answer.episodic?.results ?? [] });
+    return body.includes(FACTS[owner].word) || body.includes(FACTS[owner].note.slice(0, 40)) || body.includes(`${owner}-note.md`);
+  });
+
+  beforeAll(async () => {
+    const tmpRoot = path.resolve("tests/.tmp");
+    await fs.mkdir(tmpRoot, { recursive: true });
+    base = await fs.realpath(await fs.mkdtemp(path.join(tmpRoot, "app-memory-search-")));
+    root = path.join(base, "data");
+    workspace = path.join(base, "workspace");
+    for (const dir of [root, path.join(root, "home"), workspace]) await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:9\n");
+    server = await startBuiltStudio(root, { ANTIGRAVITY_CLI_COMMAND: AGY, RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills",
+      AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9" });
+    const definitions = {} as Record<Owner, string>;
+    for (const [owner, applicationId] of [["lead", "configuration-probe"], ["recipe", "second-probe"]] as const) {
+      const built = buildConfigurationProbePackage({ destination: path.join(base, `package-${owner}`), agent: true, applicationId });
+      const config = path.join(built.applicationRoot, "agents", "probe-solo", "agent-config.json");
+      const agentConfig = JSON.parse(await fs.readFile(config, "utf8")) as Rec;
+      agentConfig.toolNames = ["search_memory"];
+      await fs.writeFile(config, JSON.stringify(agentConfig, null, 2));
+      await server.gql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+        { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+      definitions[owner] = ((await server.gql("{agentDefinitions{id name ownerLocalApplicationId}}")).agentDefinitions as Rec[])
+        .find((d) => d.name === "Probe Solo" && d.ownerLocalApplicationId === applicationId)!.id as string;
+    }
+    definitions.platform = (await server.gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+      { input: { name: "Platform Searcher", role: "assistant", description: "Platform Searcher", instructions: "Follow the request.", toolNames: ["search_memory"] } }))
+      .createAgentDefinition.id as string;
+
+    for (const owner of Object.keys(FACTS) as Owner[]) {
+      // An earlier conversation that holds the code word: a run's own current conversation is not searched.
+      const earlier = await createRoot(server, "agent", { manager: definitions[owner] }, workspace);
+      const before = await managerOf(server, earlier);
+      before.send(`Please remember the code word ${FACTS[owner].word} for our work.`);
+      await until(async () => (await folderTraces(earlier.rootId)).some((trace) => trace.trace_type === "assistant"), `${owner} earlier reply`, 120_000);
+      before.close();
+      runs[owner] = await createRoot(server, "agent", { manager: definitions[owner] }, workspace);
+      const channel = await managerOf(server, runs[owner]);
+      channel.send("Hello, we continue our work.");
+      await until(async () => (await folderTraces(runs[owner].rootId)).some((trace) => trace.trace_type === "assistant"), `${owner} reply`, 120_000);
+      channel.close();
+      const runDir = runFolder(runs[owner].rootId)!;
+      homes[owner] = path.dirname(path.dirname(runDir));
+      const prompt = readdirSync(runDir, { withFileTypes: true, recursive: true }).filter((entry) => entry.isFile() && entry.name === "agent.md")
+        .map((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8")).join("\n");
+      const semantic = new RegExp(`${homes[owner]}/semantic/[A-Za-z0-9_.%#-]+`).exec(prompt)![0].replace(/\.+$/, "");
+      await fs.mkdir(semantic, { recursive: true });
+      await fs.writeFile(path.join(semantic, `${owner}-note.md`), `# ${owner} note\n\n## What was learned\n\n${FACTS[owner].note}\n\n## Code word\n\nThe code word of this work is ${FACTS[owner].word}.\n`);
+      evidence.homes[owner] = homes[owner].replaceAll(root, "<data>");
+    }
+    // What a user does once: download the default embedding model (Settings) and start the index (Memory page).
+    const modelStatus = async () => (await server!.gql("{embeddingModelsStatus{activeModelId models{id downloadBytes file{state reason} activeDisplay{state reason}}}}")).embeddingModelsStatus as Rec;
+    const active = async () => { const status = await modelStatus(); return (status.models as Rec[]).find((m) => m.id === status.activeModelId)!; };
+    const first = await active();
+    evidence.embeddingModel = { id: first.id, downloadBytes: first.downloadBytes, atStart: first.activeDisplay?.state };
+    if (first.activeDisplay?.state !== "READY") await server.gql("mutation($m:String!){downloadEmbeddingModel(modelId:$m)}", { m: first.id });
+    await until(async () => {
+      const now = await active();
+      if (now.file.state === "FAILED" || now.activeDisplay?.state === "UNAVAILABLE") throw new Error(`model: ${JSON.stringify(now)}`);
+      return now.activeDisplay?.state === "READY";
+    }, "the embedding model is ready", 1_500_000);
+    evidence.embeddingModel.afterDownload = (await active()).activeDisplay?.state;
+    await server.gql("mutation{startMemoryIndexing}");
+  }, 1_800_000);
+
+  const familyDirs = () => [path.join(root, "memory", "agents"), ...folderOfApplication().map((folder) => path.join(root, "applications", folder, "memory", "agents"))];
+  const runFolder = (runId: string): string | null => familyDirs().map((dir) => path.join(dir, runId)).find((dir) => {
+    try { readdirSync(dir); return true; } catch { return false; }
+  }) ?? null;
+  const folderTraces = async (runId: string): Promise<Rec[]> => {
+    const dir = runFolder(runId);
+    if (!dir) return [];
+    try {
+      return readFileSync(path.join(dir, "raw_traces_active.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec);
+    } catch { return []; }
+  };
+
+  afterAll(async () => {
+    if (OUT) writeFileSync(OUT, `${JSON.stringify(evidence, null, 2)}\n`);
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 60_000);
+
+  it("gives each asker its own home only, by word and by meaning", async () => {
+    const owners = Object.keys(FACTS) as Owner[];
+    // Wait until the index has caught up: each asker finds its own note by meaning.
+    for (const owner of owners) {
+      await until(async () => shows(await search(owner, FACTS[owner].question)).includes(owner), `${owner} finds its own note by meaning`, Number(process.env.PROBE_INDEX_WAIT_MS ?? 600_000));
+    }
+    evidence.indexStatus = (await server!.gql("{memoryIndexStatus{state runCount meaningIndexModelId meaningNote}}")).memoryIndexStatus;
+    const failures: string[] = [];
+    for (const asker of owners) {
+      for (const subject of owners) {
+        for (const [how, query] of [["word", FACTS[subject].word], ["meaning", FACTS[subject].question]] as const) {
+          // Words the asker's own earlier searches put into its conversation do not count: that run is not searched.
+          const answer = await search(asker, query);
+          const seen = shows(answer);
+          evidence.searches.push({ asker, about: subject, how, query, shows: seen, wordsNotFound: answer.wordsNotFound ?? null, answer: JSON.parse(short(answer)) });
+          for (const owner of seen) if (owner !== asker) failures.push(`${asker} asking by ${how} about ${subject} was shown ${owner}'s memory`);
+          if (subject === asker && !seen.includes(asker)) failures.push(`${asker} did not find its own by ${how}`);
+          if (subject !== asker && how === "word" && !(answer.episodic?.wordsNotFound ?? []).includes(FACTS[subject].word)) {
+            failures.push(`${asker}: ${FACTS[subject].word} is not listed as not found (${JSON.stringify(answer.episodic)})`);
+          }
+          if (subject === asker && how === "word") {
+            const groups = { semantic: (answer.semantic?.results ?? []).length, episodic: (answer.episodic?.results ?? []).length };
+            if (!groups.semantic || !groups.episodic) failures.push(`${asker} by word: a group is empty ${JSON.stringify(groups)}`);
+          }
+        }
+      }
+    }
+    for (const entry of evidence.searches) console.log(`${entry.asker.padEnd(8)} asks about ${entry.about.padEnd(8)} by ${entry.how.padEnd(7)} -> shows [${entry.shows.join(",")}] not found=${JSON.stringify([...(entry.answer.semantic?.wordsNotFound ?? []), ...(entry.answer.episodic?.wordsNotFound ?? [])].slice(0, 3))} results=${(entry.answer.semantic?.results ?? []).length}+${(entry.answer.episodic?.results ?? []).length}`);
+    expect(failures).toEqual([]);
+  }, 900_000);
+});

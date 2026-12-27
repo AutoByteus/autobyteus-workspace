@@ -1,0 +1,37 @@
+Check: CRR-001, CR-001 (code review, round 1)
+Commit: 9e58c88572
+Environment: macOS (Darwin 25.6.0), Node v22.23.1
+Date: 2026-12-27
+Data: made up, in a temporary folder that was removed. The probe was a temporary vitest file and is not in the tree.
+
+What it does
+1. Makes an application's Agent run in <data>/memory/agents/run-1 (run_metadata.json with an applicationExecutionContext).
+2. Pins a PNG with the real WorkingContextSnapshotStore.pinMedia and writes the snapshot with the real store.
+3. Sends the message through the real sanitizeMediaInputMessages (what a native request goes through).
+4. Runs the real ApplicationMemoryFoldersMigration.
+5. Reads the moved snapshot and sends the same message again.
+
+Result
+{
+ "status": "SUCCEEDED",
+ "found": [
+  "brief-studio/memory/agents/run-1/working_context_snapshot.json",
+  "brief-studio/memory/agents/run-1/working_context_media/6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0.png"
+ ],
+ "urlAfter": "<data>/memory/agents/run-1/working_context_media/6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0.png",
+ "urlExists": false,
+ "imagesBefore": 1,
+ "imagesAfter": 0,
+ "diagnostics": [
+  "The image input was invalid or empty and was omitted from this request."
+ ]
+}
+
+Core of the probe
+  const store = new WorkingContextSnapshotStore(run, "run-1", { agentRootSubdir: "" });
+  const pinned = store.pinMedia("run-1", png);
+  store.write("run-1", { messages: [{ role: "user", content: "look", image_urls: [pinned] }] }, [pinned]);
+  const before = await send(pinned);
+  const result = await new ApplicationMemoryFoldersMigration(root, memory, { memoryHomesChanged: () => {} }).execute();
+  const url = <moved snapshot>.messages[0].image_urls[0];
+  const after = await send(url);

@@ -1,7 +1,7 @@
 # Handoff Summary: autobyteus-87
 
 - Ticket: `updated-team-instructions-87`. `task_size` Medium, `architectural_risk` High, reviewed route (architecture review, source review CRR-003, API/E2E API-REV-001, test-code review CRR-004).
-- Delivery revision: DR-001.
+- Delivery revision: DR-002.
 
 ## What Changed
 
@@ -28,11 +28,11 @@ Evidence judged sufficient: AC-001 to AC-007 are each proven (table in `release-
 
 ## Notes For The Solution Designer
 
-1. AC-004's example "(Brief Studio: the draft in the brief)" is wrong: Brief Studio works only with its own team, and saving an application's own team is refused. The rule is proven with a team of the user's own (API-06). No code change.
+1. AC-004's example "(Brief Studio: the draft in the brief)" had no user sequence (Brief Studio works only with its own team, which cannot be saved); the Solution Designer corrected it in SR-008. The rule is proven with a team of the user's own (API-06).
 2. autobyteus-98 was not merged when this was integrated (its branch went back to design). It changes 26 of the same files. Whoever takes this merge into autobyteus-98 runs the design's merge checks (`design-spec.md`, Risks): a waiting switch of a member that left is dropped or never applied; one saved for an address whose agent changed does not reach the new agent unseen; waiting switches in recovery start only after the take-up of open conversations (DS-004) has finished.
 3. SDK: `applicationMemberOfRun` and `formerMembers` reach outside application authors only with a later SDK release (the packages still say 0.7.0, already published). Releasing is the release owner's decision, after an AutoByteus release that carries the change.
 4. Follow-ups: `follow-ups.md`, FU-001, FU-002, FU-003 and FU-005 open, none urgent. FU-004 is fixed here.
 
 ## Release
 
-A beta is required by the Task and release notes are written (`release-notes.md`). The Project Task Manager's release hold stands: no beta is cut before its answer.
+Released as the beta `v1.5.21-beta.17` (2026-12-27), after the Project Task Manager ended its release hold and the user asked for the release. Tag on `ef92434347`; all four workflows succeeded; 30 files published; Docker `:beta` moved, `:latest` did not. No stable and no SDK publish. `release-notes.md` holds the published notes. Details: `release-deployment-report.md`.

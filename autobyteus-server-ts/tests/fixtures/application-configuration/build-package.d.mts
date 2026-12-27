@@ -12,4 +12,6 @@ export function buildConfigurationProbePackage(options: {
   job?: boolean;
   /** A single-agent slot with its own bundled agent and a `launchProbeAgentRun` query `{ launchRequestId, text }` (autobyteus-732, SR-010). */
   agent?: boolean;
+  /** The package as that release reads it (its frontend SDK contract and team slot keys); today's server refuses it. */
+  releasedFormat?: "v1.5.15-beta.11";
 }): { packageRoot: string; applicationRoot: string; manifestPath: string };

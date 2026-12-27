@@ -1,0 +1,59 @@
+# check: CRR-001 (code review), finding CR-001
+# commit: fda422b4b4; built with pnpm -C autobyteus-server-ts build, then vitest run of one throwaway e2e file (removed again)
+# environment: Darwin 25.6.0 arm64, node v22.23.1, env -i with PATH HOME TMPDIR (temporary HOME), COREPACK_HOME; stand-in programs, no real account
+# date: 2026-12-27 09:25 CET
+
+Set-up: the head of runtime-account-switch-by-agent.e2e.test.ts (same built server, same tools over Agent Tools MCP).
+The stand-in 'claude' was a copy outside the repository with one more value of claude-turn, 'holdLimit': once released, the turn ends with
+  {type: result, subtype: success, is_error: true, result: "You've hit your limit"}, and the old account's get_usage then says 100 percent used.
+
+==== the two cases
+const claudeNotices = () => turnsWith(NOTICE, "claude-turns.jsonl");
+const failAtLimit = async (agent: Agent) => {
+  states.set("claude-account-used", "100");
+  states.set("claude-turn", "complete");
+  states.set("release-claude-limit", "complete");
+  await until(() => agent.frames.some((f) => f.type === "TURN_FAILED"), "the limit", 30_000);
+};
+const setUp = async () => {
+  states.set("claude-account-used", ""); states.set("release-claude-limit", "wait");
+  await node.actionsFor(CLAUDE)("use", "default");
+  states.set("claude-turn", "holdLimit");
+};
+it("control: a Claude agent that failed at the limit some seconds ago is continued by a Switch", async () => {
+  await setUp();
+  const agent = await agentWith(CLAUDE, CLAUDE_MODEL, [LIST, SWITCH]);
+  await hears(agent, "control job", "default", "claude-turns.jsonl");
+  await failAtLimit(agent);
+  await pause(8_000);
+  const before = claudeNotices().length;
+  await node.actionsFor(CLAUDE)("use", added[CLAUDE]!);
+  await pause(15_000);
+  console.log("CRR control continued", claudeNotices().length - before, agent.status());
+  agent.socket.terminate();
+  await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: agent.runId });
+}, 120_000);
+it("subject: a Claude agent that asked, then failed at the old limit", async () => {
+  await setUp();
+  const agent = await agentWith(CLAUDE, CLAUDE_MODEL, [LIST, SWITCH]);
+  await hears(agent, "subject job", "default", "claude-turns.jsonl");
+  const tools = await toolsAt(claudeToolServer());
+  const before = claudeNotices().length;
+  const switched = await tools.call(SWITCH, { runtime: CLAUDE, account_id: added[CLAUDE]! });
+  await failAtLimit(agent);
+  await pause(25_000);
+  console.log("CRR subject", switched.text, "continued", claudeNotices().length - before, agent.status());
+  console.log("CRR log", built.output().split("\n").filter((l) => /usage limit|not blocked|Account change|ASKING|limits read/i.test(l)).join("\n"));
+  await tools.close(); agent.socket.terminate();
+}, 120_000);
+
+==== excerpt of the run's log
+CRR control continued 1 idle
+CRR subject {"runtime":"claude_agent_sdk","accountInUse":{"accountId":"b94ccf1e-0d1b-4acd-ae0f-39b4f5273643","email":"claude-added@example.invalid","organization":"North"},"agentsFailedToStop":0} continued 0 offline
+CRR log Usage limit reached by agent run 'agent_6c7c8e7e_0edc55c47afc48459b25e10d130e5235'; Model Routing is off, so it stays in Error.
+Account change resumed host run 'agent_6c7c8e7e_0edc55c47afc48459b25e10d130e5235' of agent 'agent_6c7c8e7e_0edc55c47afc48459b25e10d130e5235'
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+ ✓ tests/e2e/runtime/runtime-management/zz-crr001-throwaway.e2e.test.ts (2 tests) 54695ms
+   ✓ control: a Claude agent that failed at the limit some seconds ago is continued by a Switch  23753ms
+   ✓ subject: a Claude agent that asked, then failed at the old limit  25466ms
+      Tests  2 passed (2)

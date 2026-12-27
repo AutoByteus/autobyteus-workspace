@@ -587,8 +587,8 @@ describe("application configuration through the built Studio server", () => {
     expect(started.status, json(started.body)).toBe(200);
     const teamRunId = started.body.result.teamRunId as string;
     expect(teamRunId).toBeTruthy();
-    // wait until the scripted agent's tool result is in the run's own memory
-    const memoryRoot = path.join(runtime.runtimeRoot, "memory");
+    // wait until the scripted agent's tool result is in the run's own memory, which is the application's (autobyteus-978)
+    const memoryRoot = path.join(runtime.runtimeRoot, "applications", CONFIGURATION_PROBE_APPLICATION_ID, "memory");
     const deadline = Date.now() + 90_000;
     let toolResultSeen = false;
     while (Date.now() < deadline && !toolResultSeen) {
@@ -600,6 +600,7 @@ describe("application configuration through the built Studio server", () => {
     expect(toolResultSeen, "the tool result reached the run's memory").toBe(true);
     const memoryFiles = walk(memoryRoot).filter((file) => fs.readFileSync(file, "utf8").includes("searched with key="));
     expect(memoryFiles.length, "run memory files that hold the tool result").toBeGreaterThan(0);
+    expect(walk(path.join(runtime.runtimeRoot, "memory")).filter((file) => fs.readFileSync(file, "utf8").includes("searched with key="))).toEqual([]);
     for (const file of memoryFiles) {
       const text = fs.readFileSync(file, "utf8");
       expect(text, file).toContain(`searched with key=${MARK}`);

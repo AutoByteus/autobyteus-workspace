@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import type { MemorySearchResult } from "../domain/memory-search-models.js";
+import type { MemorySearchAsker, MemorySearchOptions } from "../memory-search.js";
 import { queryTerms } from "../index/memory-text-normalizer.js";
 import { maskSecrets } from "../search/secret-masker.js";
 
@@ -59,14 +60,14 @@ export type EvaluationReport = Readonly<{
   perQuestion: readonly EvaluationQuestionResult[];
 }>;
 
-type Search = { searchEpisodicMemory(query: string, options: { limit?: number | null; askingRunId?: string | null }): Promise<MemorySearchResult> };
+type Search = { searchEpisodicMemory(query: string, options: MemorySearchOptions): Promise<MemorySearchResult> };
 
 export type EvaluationOptions = Readonly<{
   /**
    * Search as this run, which leaves its own results out (as for an agent searching). Use the run that wrote the
    * question file: its journal quotes every question and would otherwise answer them all by its own words.
    */
-  askingRunId?: string | null;
+  asker?: MemorySearchAsker | null;
   /** The search terms that occur in no journal, from `termsAbsentFromJournals` over the same memory folder. */
   absentTerms?: ReadonlySet<string> | null;
 }>;
@@ -139,7 +140,7 @@ export const evaluateMemorySearch = async (memory: Search, questions: readonly E
     if (question.kind === "offTopic" && !reported.size) offTopicUnnamed.push(question.id);
   };
   for (const question of questions.filter((item) => item.kind !== "answerable")) {
-    const result = await memory.searchEpisodicMemory(question.q, { limit: 10, askingRunId: options.askingRunId ?? null });
+    const result = await memory.searchEpisodicMemory(question.q, { limit: 10, asker: options.asker ?? null });
     countSnippets(result);
     checkWords(question, result);
   }
@@ -151,7 +152,7 @@ export const evaluateMemorySearch = async (memory: Search, questions: readonly E
     const searches = [question.q, ...(question.rephrasings ?? [])].slice(0, 3);
     for (const [index, text] of searches.entries()) {
       const started = performance.now();
-      const result = await memory.searchEpisodicMemory(text, { limit: 10, askingRunId: options.askingRunId ?? null });
+      const result = await memory.searchEpisodicMemory(text, { limit: 10, asker: options.asker ?? null });
       if (index === 0) {
         ms = performance.now() - started;
         checkWords(question, result);

@@ -4,14 +4,11 @@
 // Run (clean environment, TESTING.md):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-files/node-files.e2e.test.ts --no-watch
-import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { testNodeKey, testSigner } from "../../helpers/peer-node-keys.js";
 import { startStudioE2eRuntimeServer, type StartedStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 
@@ -47,8 +44,6 @@ describe("Node files: one file by absolute path, read-only (autobyteus-436)", ()
       { nodeId: PEER.nodeId, name: "peer", publicKey: PEER.key.publicKeyText, address: "http://127.0.0.1:9", machine: null, account: null, relation: "own", addedAt: new Date().toISOString() },
     ] }), { mode: 0o600 });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    configureNodeIdentityCapability(true);
-    configureMemorySyncCapability(true);
     started = await startStudioE2eRuntimeServer("127.0.0.1");
     ownNodeId = (await inject({ url: "/rest/remote-access/status" })).json().nodeId;
     expect((await inject({ method: "PUT", url: "/rest/remote-access/settings", headers: { ...owner(), "content-type": "application/json" }, payload: JSON.stringify({ phoneAccessEnabled: true }) })).statusCode).toBe(200);

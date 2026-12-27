@@ -2,12 +2,12 @@
 
 ## Release / Publication / Deployment Scope
 
-Finalize into `origin/personal`. The Task requires an AutoByteus beta; it waits for the Project Task Manager (release hold). No SDK publish and no deployment in this delivery.
+Finalize into `origin/personal` and release the AutoByteus beta `v1.5.21-beta.17`. No stable, no SDK publish, no deployment.
 
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` at `origin/personal` `506597769` (last change to the three guides on the branch: `1b316aa682`).
-- Deviations from the guide and why: the ticket branch is `fix/…`, not `codex/…` (as the bootstrap recorded it). The branch was pushed for the SDK dry run while the built-server rerun was still running, to overlap the two waits; its Secret Gate had passed, and `personal` was not touched.
+- Deviations from the guide and why: the ticket branch is `fix/…`, not `codex/…` (as the bootstrap recorded it). The branch was pushed for the SDK dry run while the built-server rerun was still running, to overlap the two waits; its Secret Gate had passed, and `personal` was not touched. The beta notes hold more than the "What you need to do" section (this release's improvements, changes, fixes and the Linux statement, as beta.16's notes did and the Project Task Manager asked); they were added once the three publishing workflows had succeeded and all files were there, while the iOS upload, which publishes no file, was still running, because the update was already being offered.
 - Proposed guide fixes: `None`.
 
 ## Handoff Summary
@@ -15,7 +15,7 @@ Finalize into `origin/personal`. The Task requires an AutoByteus beta; it waits 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -65,8 +65,9 @@ Finalize into `origin/personal`. The Task requires an AutoByteus beta; it waits 
 
 ## Release Decision
 
-- Decision: `Beta`, not yet cut.
-- Decided by: the Task (merged and an AutoByteus beta released) and the user's rule of a release after every ticket. The Project Task Manager's hold: no beta or stable from `origin/personal` without asking it first.
+- Decision: `Beta` (`v1.5.21-beta.17`). No stable.
+- Decided by: the user, 2026-12-27, relayed by the Solution Designer (`Release Requested`): "we need to do release for this ticket." The Task already required a beta (requirements, SR-008).
+- Release hold: ended by the Project Task Manager, 2026-12-27: "yes, cut v1.5.21-beta.17 ... No stable." It asked for the Linux x86_64 statement about the Computer Engine update and, after telling the Mac (nothing to hold back, nothing being cut), for beta.16's computer-tools warning in the notes.
 
 ## Docs Sync Result
 
@@ -84,22 +85,76 @@ Finalize into `origin/personal`. The Task requires an AutoByteus beta; it waits 
 - Bootstrap context source: `solution-handoff.md`
 - Ticket branch: `fix/autobyteus-87-updated-team-instructions`
 - Finalization target: `origin`, `personal`
-- Commit, push, merge and checkout results: recorded after the push (below).
+- Ticket branch commit and push: `c23adeaa63`, pushed.
+- Target advanced after verification: `No` (`506597769` at the merge).
+- Merge into target: `802029f87b` (`--no-ff`, second parent `c23adeaa63`, tree identical to the ticket tip); Secret Gate and licensing passed on it; pushed to `personal`.
+- Release round: `0f6617d9b9` (Solution Designer, ticket documents only) and the release commit `ef92434347` pushed to `personal` with tag `v1.5.21-beta.17`.
+- User's checkout of the target branch (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): updated to `802029f87b`, then to `ef92434347`.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes` (beta)
-- Release/publication/deployment result: waiting for the Project Task Manager.
+- Method: `Project Release Guide`; `scripts/desktop-release.sh beta --branch finalize/updated-team-instructions-87 --no-push`, then the branch and tag pushed.
+
+### Checks Before Tagging (on `802029f87b`; the tagged commit adds ticket documents and the version number)
+
+| Check | Result |
+| --- | --- |
+| Tags and release runs: no beta.17 elsewhere | none before the tag |
+| Desktop signing trust; repository admin | passed |
+| Licensing; artifact hygiene (also on the final head) | passed |
+| Secret Gate `v1.5.21-beta.16..HEAD` (89 commits), and again on the final head | passed |
+| Extensions catalog | built-in key equals the repository key; `catalog` release holds the list and signature; lists `voice-input` |
+| Applications listing, on a built node | `status: verified`, 2 entries |
+| Release smoke | exit 0, `result PASS`; models claude `haiku`, codex `gpt-5.6-luna`, grok `grok-4.7`; all 13 rows PASS; Grok 1.x and 2.x versioned rows passed |
+| Signed-in Grok 2.x turn (2.0.25) | 1 passed; instruction marker present, `list_available_agents` succeeded, turn completed, tokens equal Grok's total |
+| Grok quota before and after | within the limit, no partial failure, on-demand use unchanged |
+
+### Pipelines (tag `v1.5.21-beta.17` on `ef92434347`)
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | `52052813059` | success, attempt 1 |
+| Android APK Release | `52052813056` | success, attempt 1 |
+| iOS App Store Connect Release | `52052813140` | success, attempt 1; "Upload IPA to App Store Connect/TestFlight" success |
+| Server Docker Release | `52052813069` | success, attempt 1 |
+
+No failed job, so nothing to triage. The application restart of 04:30 UTC stopped the release watcher; it was armed again and the runs were unaffected.
+
+### Published Artifacts Checked
+
+- https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.21-beta.17: pre-release, published 2026-12-27T03:57:01Z, 30 files (27 plus the WSL archive's `.json` and two parts).
+- All four `latest*.yml` are newer than all six server package files.
+- Server package signatures of `x64` and `arm64` verify with `server-package-signing-key.pem`; both name version `1.5.21-beta.17`.
+- Docker Hub: `1.5.21-beta.17` and `beta` have the same digest (`sha256:a66914e69a31...`), amd64 and arm64; `latest` is unchanged (2026-12-23).
+- The node this team runs on restarted into `v1.5.21-beta.17` (platform notice, 2026-12-27 04:30 UTC).
+
+Release/publication/deployment result: `Completed`. No stable, no SDK publish.
 
 ## Release Notes Summary
 
-- Release notes artifact created before verification / acceptance: `release-notes.md`
-- Release notes status: `Updated`. It has no "What you need to do" section.
+- Release notes artifact created before verification / acceptance: `release-notes.md` (this ticket's changes; no user action of its own).
+- Release notes status: `Updated`. After the release it holds the published beta.17 notes, identical to the GitHub release body, as the Project Task Manager asked.
+- What the published notes add to this ticket's text: under "What you need to do", autobyteus-961's section (its release notes changed after beta.16) and beta.16's line about updating a node on another computer or in Docker together with the desktop app (the Project Task Manager's request, for users coming from beta.15 or stable); autobyteus-784's fixes; the Computer Engine 1.0.0 to 2.0.0 check on Linux x86_64.
 
 ## Environment Or Persisted-Data Transition Notes
 
 - Approved persisted-data decision: `Directly Usable — No Migration` (API-10: data written by the base build is read and continued).
 - Delivery action required: `None`
+
+## Verification Checks
+
+See Checks Before Tagging and Published Artifacts Checked.
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions`
+- Worktree cleanup result: `Completed` (no process was running in it; its ignored files were build output, generated types and a test database)
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (`fix/…` at `c23adeaa63` and `finalize/…` at `ef92434347`, both merged, deleted with `git branch -d`)
+- Remote branch cleanup result: `Completed` (`origin/fix/autobyteus-87-updated-team-instructions`, pushed for the SDK dry run, merged, deleted)
+- Records commit: this report's final state is committed on top of `ef92434347` without a ticket worktree; the main checkout is fast-forwarded to it afterwards.
 
 ## Rollback Criteria
 
@@ -108,6 +163,8 @@ Revert the merge on `personal` and cut a new release (RELEASE.md). Whether an ol
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: see the finalization record.
-- Applicable release/deployment/rollout complete or not required: `No` (beta waits)
-- Successful terminal package eligible for return: `No`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`

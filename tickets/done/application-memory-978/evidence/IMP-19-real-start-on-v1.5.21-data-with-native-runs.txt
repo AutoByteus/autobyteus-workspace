@@ -1,0 +1,27 @@
+Check: IMP-19
+Command: APPLICATION_MEMORY_UPGRADE_BASE_APP=<dist/app.js built from a git archive of v1.5.21, d6fab8c979> pnpm exec vitest run tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts --no-watch, under env -i with a throwaway HOME
+Commit: 3477e9e52e plus the IR-003 working tree (as later committed), built
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+Data: made up, written by the released build itself; the native runs send a picture to an LM Studio stand-in
+
+application memory migration: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 10; migrated 10; skipped 0; failed 0.","error_message":null}
+corrected in agents/probe_solo_f114bf3db74f432493c1a15b4015ca56: raw_traces_active.jsonl, working_context_snapshot.json
+corrected in agent_teams/probe_team_eb9720fa75ec4a6da3f580e0ded66805/probe_agent_61517840f45f40a886406b47346f479f: raw_traces_active.jsonl, working_context_snapshot.json
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (9 tests) 23250ms
+     ✓ moves each application's runs and its agents' knowledge into the application's memory, files unchanged, and leaves platform memory  2910ms
+     ✓ sends a resumed native run's picture to the model again, and opens its attached file (CR-001, AC-008)  434ms
+     ✓ resumes the moved runs where they are now (AC-008)  885ms
+     ✓ writes a new application run to the application's memory only, and names the application's folders to it (AC-001, AC-003, AC-009)  5826ms
+     ✓ changes nothing at a second start  2581ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  13:59:17
+
+## The same suite with step 7 switched off in the built migration (the file restored afterwards)
+     × changes in a moved native run only the paths it stores about itself 5ms
+     × sends a resumed native run's picture to the model again, and opens its attached file (CR-001, AC-008) 220ms
+AssertionError: expected [] to deeply equal ArrayContaining{…}
+AssertionError: agents/probe_solo_3f53b10ec25340e99576cb0e1a45fb79: expected [] to deeply equal [ Array(1) ]
+      Tests  2 failed | 7 passed (9)
+The resumed native run sends no picture and nothing is corrected: the CR-001 failure, on released data.

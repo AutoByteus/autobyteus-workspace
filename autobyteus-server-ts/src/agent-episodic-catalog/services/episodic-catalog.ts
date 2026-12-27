@@ -2,7 +2,7 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
 import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { DiscoveredRun } from "../../agent-memory/domain/discovered-run.js";
 import { RunFolderDiscovery } from "../../agent-memory/services/run-folder-discovery.js";
-import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+import { memoryHomesOf, type MemoryHome, type MemoryHomes } from "../../agent-memory/store/memory-homes.js";
 import type { WorkJournalChange } from "../../agent-work-journal/domain/work-journal-models.js";
 import type { WorkJournalService } from "../../agent-work-journal/services/work-journal-service.js";
 import type { ProjectTaskService } from "../../projects/services/project-task-service.js";
@@ -22,7 +22,7 @@ type RunTasks = Pick<DelegationIndex, "currentTaskOf">;
 type TaskTitles = Pick<ProjectTaskService, "taskTitleOf">;
 
 export type EpisodicCatalogDependencies = Readonly<{
-  layout: AgentMemoryLayout;
+  homes: MemoryHomes;
   discovery: Discovery;
   journals: Journals;
   /** A run's current Task entry (any role), from the Task side (steps 1–2). */
@@ -34,14 +34,26 @@ export type EpisodicCatalogDependencies = Readonly<{
 /** What a pass does to one root: read its runs again, or drop them (it was deleted). */
 type RootRequest = Readonly<{ root: RootExecutionIdentity; action: "refresh" | "drop" }>;
 
+/** One home's catalogs: each listed agent definition's entries by run folder. */
+type HomeCatalogs = Readonly<{ home: MemoryHome; definitions: Map<string, Map<string, CatalogEntry>> }>;
+/** The definitions whose catalog a pass changed, per home. */
+type Affected = Map<HomeCatalogs, Set<string>>;
+
+const affect = (affected: Affected, homeCatalogs: HomeCatalogs, agentDefinitionId: string): void => {
+  const definitions = affected.get(homeCatalogs);
+  if (definitions) definitions.add(agentDefinitionId);
+  else affected.set(homeCatalogs, new Set([agentDefinitionId]));
+};
+
 const rootKey = (root: RootExecutionIdentity): string => `${root.rootSubjectKind}:${root.rootRunId}`;
 const sameRoot = (a: RootExecutionIdentity, b: RootExecutionIdentity): boolean =>
   a.rootSubjectKind === b.rootSubjectKind && a.rootRunId === b.rootRunId;
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /**
- * The episodic catalogs of this node (DS-001…DS-004): one Markdown catalog per agent definition with runs here, and the
- * overview `index.md`, all under `<memory>/episodic/` and nowhere else. It holds every catalog's entries in memory,
+ * The episodic catalogs of this node (DS-001…DS-004): in every memory home, one Markdown catalog per agent definition
+ * with runs in the home, and the home's overview `index.md`, all under its `episodic/` and nowhere else. It holds every
+ * catalog's entries in memory,
  * builds them at `start` from one full run-folder discovery, follows journal changes and run deletes through a
  * debounced queue of roots, and writes only files whose content changed. One pass runs at a time, the start pass first.
  * It never renders a journal and never writes in a run folder. Its failures are logged; callers never see them.
@@ -49,14 +61,15 @@ const message = (error: unknown): string => (error instanceof Error ? error.mess
  * `stop` at close.
  */
 export class EpisodicCatalog {
+  private readonly homes: MemoryHomes;
   private readonly discovery: Discovery;
   private readonly journals: Journals;
   private readonly tasks: RunTasks;
   private readonly store: EpisodicCatalogStore;
   private readonly quietMs: number;
   private readonly maxWaitMs: number;
-  /** Each agent definition's entries by run folder; a definition stays (with no entries) when its runs are gone. */
-  private readonly catalogs = new Map<string, Map<string, CatalogEntry>>();
+  /** By home folder; a definition stays in its home (with no entries) when its runs there are gone. */
+  private readonly homeCatalogs = new Map<string, HomeCatalogs>();
   private readonly pending = new Map<string, RootRequest>();
   /** Runs this instance has already logged as left out, by run and reason. */
   private readonly loggedLeftOut = new Set<string>();
@@ -74,7 +87,8 @@ export class EpisodicCatalog {
     this.discovery = deps.discovery;
     this.journals = deps.journals;
     this.tasks = deps.tasks;
-    this.store = new EpisodicCatalogStore(deps.layout);
+    this.homes = deps.homes;
+    this.store = new EpisodicCatalogStore();
     this.quietMs = deps.quietMs ?? EPISODIC_CATALOG_QUIET_MS;
     this.maxWaitMs = deps.maxWaitMs ?? EPISODIC_CATALOG_MAX_WAIT_MS;
     this.startPassDone = new Promise<void>((resolve) => { this.settleStartPass = resolve; });
@@ -91,14 +105,17 @@ export class EpisodicCatalog {
     this.runPass(() => this.startPass().finally(() => this.settleStartPass()));
   }
 
-  /** The agent definitions the catalogs hold (with or without entries). Read API for the Memory page (autobyteus-554). */
+  /**
+   * The agent definitions the catalogs of all homes hold (with or without entries). Read API for the Memory page
+   * (autobyteus-554).
+   */
   agentDefinitionIds(): readonly string[] {
-    return [...this.catalogs.keys()];
+    return [...new Set([...this.homeCatalogs.values()].flatMap(({ definitions }) => [...definitions.keys()]))];
   }
 
-  /** The entries of one definition's runs on this node (any order); empty for a definition the catalogs do not hold. */
+  /** The entries of one definition's runs on this node, from every home (any order); empty when no catalog holds it. */
   runsOf(agentDefinitionId: string): readonly CatalogEntry[] {
-    return [...(this.catalogs.get(agentDefinitionId)?.values() ?? [])];
+    return [...this.homeCatalogs.values()].flatMap(({ definitions }) => [...(definitions.get(agentDefinitionId)?.values() ?? [])]);
   }
 
   /** Settles when the start pass has ended; before it the entries are not yet built. Never rejects. */
@@ -165,34 +182,42 @@ export class EpisodicCatalog {
       });
   }
 
-  /** DS-003: one full discovery, every catalog folder already on disk, then every catalog and the overview. */
+  /** DS-003: one full discovery, every catalog folder already on disk, then every catalog and every overview. */
   private async startPass(): Promise<void> {
     const runs = await this.discovery.findRuns();
-    const existing = await this.store.listCatalogDefinitionIds();
+    const existing = await Promise.all(this.homes.list().map(async (home) => ({ home, ids: await this.store.listCatalogDefinitionIds(home) })));
     const entries = await this.buildEntries(runs);
     if (this.stopped) return;
-    this.catalogs.clear();
-    for (const id of existing) this.catalogs.set(id, new Map());
-    for (const { agentDefinitionId, entry } of entries) this.catalogOf(agentDefinitionId).set(entry.memoryDir, entry);
-    await this.write(new Set(this.catalogs.keys()));
+    this.homeCatalogs.clear();
+    const affected: Affected = new Map();
+    // The platform's overview is written even when it lists nothing.
+    this.catalogsOf(this.homes.platform);
+    for (const { home, ids } of existing) {
+      for (const id of ids) {
+        const homeCatalogs = this.catalogsOf(home);
+        this.catalogOf(homeCatalogs, id);
+        affect(affected, homeCatalogs, id);
+      }
+    }
+    for (const built of entries) this.add(built, affected);
+    await this.write(affected);
   }
 
   /** DS-004 and DS-002: each requested root's entries are replaced by its runs now, or dropped; changed files written. */
   private async refreshPass(requests: readonly RootRequest[]): Promise<void> {
-    const affected = new Set<string>();
+    const affected: Affected = new Map();
     for (const { root, action } of requests) {
       try {
         const runs = action === "refresh" ? await this.discovery.findRunsOfRoot(root) : [];
         const entries = await this.buildEntries(runs);
-        for (const [id, catalog] of this.catalogs) {
-          for (const [memoryDir, entry] of catalog) {
-            if (sameRoot(entry.root, root)) { catalog.delete(memoryDir); affected.add(id); }
+        for (const homeCatalogs of this.homeCatalogs.values()) {
+          for (const [id, catalog] of homeCatalogs.definitions) {
+            for (const [memoryDir, entry] of catalog) {
+              if (sameRoot(entry.root, root)) { catalog.delete(memoryDir); affect(affected, homeCatalogs, id); }
+            }
           }
         }
-        for (const { agentDefinitionId, entry } of entries) {
-          this.catalogOf(agentDefinitionId).set(entry.memoryDir, entry);
-          affected.add(agentDefinitionId);
-        }
+        for (const built of entries) this.add(built, affected);
       } catch (error) {
         console.warn("EPISODIC_CATALOG_REFRESH_FAILED", { root: rootKey(root), error: message(error) });
       }
@@ -254,29 +279,55 @@ export class EpisodicCatalog {
     return title;
   }
 
-  private catalogOf(agentDefinitionId: string): Map<string, CatalogEntry> {
-    let catalog = this.catalogs.get(agentDefinitionId);
+  /** Puts an entry into the catalog of the home its run folder is in. */
+  private add({ agentDefinitionId, entry }: { agentDefinitionId: string; entry: CatalogEntry }, affected: Affected): void {
+    const home = this.homes.ofPath(entry.memoryDir);
+    if (!home) {
+      console.warn("EPISODIC_CATALOG_REFRESH_FAILED", { root: rootKey(entry.root), error: `In no memory home: ${entry.memoryDir}` });
+      return;
+    }
+    const homeCatalogs = this.catalogsOf(home);
+    this.catalogOf(homeCatalogs, agentDefinitionId).set(entry.memoryDir, entry);
+    affect(affected, homeCatalogs, agentDefinitionId);
+  }
+
+  private catalogsOf(home: MemoryHome): HomeCatalogs {
+    let homeCatalogs = this.homeCatalogs.get(home.dir);
+    if (!homeCatalogs) {
+      homeCatalogs = { home, definitions: new Map() };
+      this.homeCatalogs.set(home.dir, homeCatalogs);
+    }
+    return homeCatalogs;
+  }
+
+  private catalogOf({ definitions }: HomeCatalogs, agentDefinitionId: string): Map<string, CatalogEntry> {
+    let catalog = definitions.get(agentDefinitionId);
     if (!catalog) {
       catalog = new Map();
-      this.catalogs.set(agentDefinitionId, catalog);
+      definitions.set(agentDefinitionId, catalog);
     }
     return catalog;
   }
 
-  /** Renders the affected catalogs and the overview, and writes those whose content changed. */
-  private async write(affected: ReadonlySet<string>): Promise<void> {
-    for (const agentDefinitionId of affected) {
-      await this.guardedWrite(agentDefinitionId, () => this.store.writeCatalog(agentDefinitionId, renderCatalog(this.agentCatalog(agentDefinitionId))));
+  /** Renders the affected catalogs and every home's overview, and writes those whose content changed. */
+  private async write(affected: Affected): Promise<void> {
+    for (const homeCatalogs of this.homeCatalogs.values()) {
+      const { home, definitions } = homeCatalogs;
+      for (const agentDefinitionId of affected.get(homeCatalogs) ?? []) {
+        await this.guardedWrite(agentDefinitionId, () =>
+          this.store.writeCatalog(home, agentDefinitionId, renderCatalog(this.agentCatalog(homeCatalogs, agentDefinitionId))));
+      }
+      const all = [...definitions.keys()].map((id) => this.agentCatalog(homeCatalogs, id));
+      await this.guardedWrite("index", () =>
+        this.store.writeIndex(home, renderIndex(all, home.applicationFolderName === null ? "node" : "application")));
     }
-    const all = [...this.catalogs.keys()].map((id) => this.agentCatalog(id));
-    await this.guardedWrite("index", () => this.store.writeIndex(renderIndex(all)));
   }
 
-  private agentCatalog(agentDefinitionId: string): AgentCatalog {
+  private agentCatalog({ definitions }: HomeCatalogs, agentDefinitionId: string): AgentCatalog {
     return {
       agentDefinitionId,
       folderName: this.store.folderNameOf(agentDefinitionId),
-      entries: [...(this.catalogs.get(agentDefinitionId)?.values() ?? [])],
+      entries: [...(definitions.get(agentDefinitionId)?.values() ?? [])],
     };
   }
 
@@ -290,11 +341,11 @@ export class EpisodicCatalog {
 }
 
 /**
- * The episodic catalogs of one memory folder, as a composition root creates them: its layout and run-folder discovery
- * over that folder, the process journal service and the Task side's run entries passed in.
+ * The episodic catalogs of one data folder's memory homes, as a composition root creates them: the homes and run-folder
+ * discovery over its memory folder, the process journal service and the Task side's run entries passed in.
  */
 export const createEpisodicCatalog = (input: Readonly<{ memoryDir: string; journals: Journals; tasks: RunTasks }>): EpisodicCatalog =>
-  new EpisodicCatalog({ layout: new AgentMemoryLayout(input.memoryDir), discovery: new RunFolderDiscovery(input.memoryDir), journals: input.journals, tasks: input.tasks });
+  new EpisodicCatalog({ homes: memoryHomesOf(input.memoryDir), discovery: new RunFolderDiscovery(input.memoryDir), journals: input.journals, tasks: input.tasks });
 
 let processCatalog: EpisodicCatalog | null = null;
 

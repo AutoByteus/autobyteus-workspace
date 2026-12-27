@@ -16,9 +16,7 @@ import {
 // tool; `AGY_FAKE_REPLY_USAGE` makes every reply record token usage. No provider inference.
 // One data root holds a standalone Agent run, an Agent Team run and an Agent Org run. Each Manager delegates three Tasks:
 // one is closed (its run leaves the tree), one stays open, and one later loses its Task record (as a run delegated before
-// Task records existed). Then the tree files get the entries an older build stored (hand-built, released key sets; shapes as
-// inventoried in tickets/.../evidence/unlink-cases-2026-11-10.txt; never user data): links to the three runs, a link and a full
-// record whose runs have no own file, an older Org link in a configured Team's list, and (Agent) a link to a run on another node.
+// Task records existed).
 // - OT-1 (AC-001, AC-006, AC-011, AC-012): a closure removes the run from the tree and the run never appears in the tree file;
 //   the Manager's Team tab keeps its message to the closed run, named from the run's own file; the Agent run's token total
 //   and the Memory page keep the closed run.
@@ -26,8 +24,7 @@ import {
 //   only; reading writes nothing; loading and using the runs reads no file of a closed run (its own file is unreadable
 //   meanwhile); the first save stores no delegated run; own files are byte-identical; the run without a Task record is in no
 //   tree, its folder unchanged, and listed on the Memory page; the token total no longer counts it (DEC-008). After the
-//   restart the Team tab still names the closed run (AC-011). autobyteus-461: the older build's hand-built tree entries this
-//   case wrote before are removed and converted by 461's migration (API-E03), so they are no longer written here.
+//   restart the Team tab still names the closed run (AC-011).
 // - OT-3 (AC-005): a Task record that cannot be read hides its run with a warning naming the Task; after the file is restored
 //   and the server restarts, the run (of a temporary Task left open) is back.
 // Prerequisite: `pnpm -C autobyteus-server-ts build` for the current worktree (a stale dist is not proof).
@@ -205,7 +202,7 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
       else expect(localEntries(stored), `${r.kind} tree file`).toEqual([]);
       // The delegating run is the sender's own run: the standalone run, the Team run, or for an Org the unit run that holds
       // the Manager, its direct agent (docs/modules/agent_orgs.md "Delegation": a delegation by a unit's agent names the
-      // unit run; units own their runs since 20261122_agent_org_units_own_runs_v1; autobyteus-546 A2).
+      // unit run; autobyteus-546 A2).
       const delegatingRunId = r.kind === "org" ? r.managerRunId : r.rootId;
       for (const id of [run.rc, run.ro, run.rg]) expect((await readJson(ownFile(memory, id))).delegatedFrom.delegatingRun.runId, `${id} own file`).toBe(delegatingRunId);
     }
@@ -238,10 +235,6 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
   }, 600_000);
 
   it("OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must", async () => {
-    // autobyteus-461: the older build's stored entries this case hand-built into each tree file (links, a full record, an
-    // Org link in a configured Team's list, a peer link) are removed and converted by 461's migration, which runs once at the
-    // install's upgrade; their conversion is API-E03 (`delegated-runs-own-runs-startup`). Written now, after that migration
-    // ran, they would be data no build writes, so this case keeps 469's start, load and save rules on the current data.
     // The run delegated for the third Task loses its Task record: a run delegated before Task records existed (DEC-008).
     for (const r of roots) await fs.rm(await taskRecordFile(root, runs.get(r.kind)!.taskGone));
     const before = await fingerprint(memory);
@@ -256,7 +249,7 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     const agentHistory = JSON.stringify((await s.gql(`{listWorkspaceRunHistory{agentDefinitions{runs{runId}}}}`)).listWorkspaceRunHistory);
     expect(agentHistory, "the standalone run is listed").toContain(roots[0]!.rootId);
 
-    // AC-009 (read): each tree holds its run of the open Task (and the link to the other node) only. The read writes nothing.
+    // AC-009 (read): each tree holds its run of the open Task only. The read writes nothing.
     for (const r of roots) {
       const run = runs.get(r.kind)!;
       const ids = await treeRunIds(s, r);

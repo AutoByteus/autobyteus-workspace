@@ -1,0 +1,42 @@
+Check: IMP-06 (account switch suite, ticket tree against base)
+Command: pnpm exec vitest run tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts --maxWorkers=2, under env -i, once in each tree
+Commit: ticket tree = e24e4f7c5f plus the test-only edits; base = git archive of d6fab8c979 (v1.5.21, release-only over the ticket base 0101ce414a)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+Result: the same 8 of 16 cases fail in both trees. The first failing case times out; the seven after it find the account it left behind.
+
+## Ticket tree
+  FAIL continues on Default after the added account hits a limit; subsequent events still arrive
+Error: Timed out waiting for binding FAILED and events 6
+  FAIL stop waits for the replacement that a Switch is still starting
+  FAIL subscribe waits for the replacement that a Switch is still starting
+  FAIL send waits for the replacement that a Switch is still starting
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL Switch stops a working agent; its next message is handed over (Team: false)
+  FAIL Switch stops a working agent; its next message is handed over (Team: true)
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 8 passed (16)
+   Start at  09:15:39
+
+## Base
+  FAIL continues on Default after the added account hits a limit; subsequent events still arrive
+Error: Timed out waiting for binding FAILED and events 6
+  FAIL stop waits for the replacement that a Switch is still starting
+  FAIL subscribe waits for the replacement that a Switch is still starting
+  FAIL send waits for the replacement that a Switch is still starting
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL Switch stops a working agent; its next message is handed over (Team: false)
+  FAIL Switch stops a working agent; its next message is handed over (Team: true)
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+  FAIL a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 8 passed (16)
+   Start at  09:18:03

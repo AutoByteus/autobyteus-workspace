@@ -67,14 +67,6 @@ own: `memory/agents/<agentRunId>/`, or `memory/agent_teams/<teamRunId>/` with it
 members inside it. `AgentRunMemoryLocator` resolves the path.
 Consumers do not derive paths from logical addresses or provider IDs.
 
-Required startup migration `20260823_repair_team_agent_memory_layout` contains
-the only knowledge of the previously released nested-member memory defect. The
-later required startup cutover
-`20260901_agent_org_flat_team_families_v1` classifies prior fixed-depth Team V2
-packages: native flat Team packages remain Team V2 without writes, while the
-supported former multi-Team shape becomes the separate AgentOrg V1 family.
-Current Team runtime and history remain target-schema-only.
-
 ## Execution Identity
 
 Every concrete Agent command, status/event projection, task participant, token
@@ -880,8 +872,9 @@ summary at the next contact; an older peer refuses the request).
 - Instruction texts are not stored in the tree. A member's handle builds its
   context anew at each start (`buildMemberExecutionContext`), so a restored run,
   a member started again and a member stopped alone in an open team read the
-  agent's and the team's instructions as they are then (see
-  [Prompt Engineering](./prompt_engineering.md)).
+  agent's and the team's instructions as they are then; what the model of a
+  continued conversation is told depends on the runtime (see
+  [Prompt Engineering](./prompt_engineering.md#when-the-texts-are-read)).
 - Stored handoffs are the rules compiled from the Team definition, as the run
   last followed it. A run that follows its definition (see
   [Membership Follows The Definition](#membership-follows-the-definition)) is
@@ -958,51 +951,9 @@ of entering a compatibility path. `TeamRunStatePackageLoader` loads the package
 for restore; delegated children come back shut down, with no repair step.
 Runs closed by a Task's DONE remain permanently non-wakeable.
 
-The required startup sequence has three distinct Team package stages:
-
-1. `20260814_team_run_execution_tree_v1` classifies predecessor roots, converts
-   released metadata/communication/task projections into a complete
-   migration-owned V1 package, reconciles eligible history/token evidence, and
-   leaves valid existing V1 packages unchanged. This stage owns all predecessor
-   schema interpretation.
-2. `20260823_repair_team_agent_memory_layout` uses that validated V1 intermediate
-   to move unambiguous nested-Agent memory directories into the canonical
-   root/ancestor-TeamRun/AgentRun layout.
-3. `20260824_team_run_execution_tree_v2` transforms exact V1 trees to exact V2.
-   It maps legacy runtime labels to current runtime values, sets the root address
-   to `/`, preserves IDs, topology, Agent snapshots, tasks, handoffs, application
-   binding, and timestamps, and materializes Team defaults from direct
-   coordinator Agent snapshots.
-4. `20260901_agent_org_flat_team_families_v1` performs the final fixed-depth
-   split. Exact native flat Team V2 packages are validated and left in place;
-   supported former organization-like Team packages move atomically to the
-   AgentOrg V1 family. Unsupported or conflicting items remain unavailable and
-   retry on the next startup; current readers never decode the retired shape.
-
-The V2 migration is required on startup, has `ANYTIME` policy, and depends on the
-memory-layout migration. Exact V2 files are idempotently skipped. Missing,
-invalid, unsupported, or non-regular entries are reported with per-item
-outcomes; current readers do not accept V1 as fallback. Each V1 candidate is
-validated before transformation, the V2 candidate is validated before write,
-and the canonical file is reread and accepted only as exact V2 after the shared
-atomic writer returns. A post-rename finalization warning is isolated as a
-warning only when the reread target is already valid V2; otherwise the item
-fails and remains retry-visible.
-
-These released migrations keep their released behavior on skip-version
-installs. Where they classify shapes ("already current" versus "old") or read
-released task-records files, they import frozen strict copies from
-`src/app-data-migrations/frozen/released-run-package-shapes/` (Team tree V2,
-Org tree V1, task-records V1, Org state-package V1), never the current tolerant
-readers. Current runtime code never imports the migration area
-(`tests/architecture/others/app-data-migration-boundaries.test.ts`). The delegated-child
-resource lifecycle added no migration of its own.
-
-The V1-to-V2 coordinator-derived Team default is a historical migration rule
-only. New launches must provide complete `teamConfigs[]` and `memberConfigs[]`,
-and every new tree node is built from those resolved values rather than inferred
-from a coordinator. The dated configured-recovery branch is not a migration or
-runtime input.
+New launches must provide complete `teamConfigs[]` and `memberConfigs[]`, and
+every new tree node is built from those resolved values rather than inferred from
+a coordinator.
 
 The execution tree owns Team identity, definition, creation/archive facts,
 application binding, handoffs, the flat configured-Agent topology, delegated
@@ -1042,8 +993,6 @@ history indexes are documented separately in [Agent Organization](./agent_orgs.m
 - `src/config/task-execution-idle-shutdown-setting.ts`
 - `src/run-history/store/run-execution-tree-shared-record-schemas.ts`
 - `src/run-history/store/team-run-execution-tree-schema.ts`
-- `src/app-data-migrations/frozen/released-run-package-shapes`
 - `src/agent-execution/shared/runtime-agent-tool-exposure.ts`
 - `src/services/agent-streaming/agent-team-stream-handler.ts`
 - `src/services/agent-streaming/team-agent-event-websocket-projector.ts`
-- `src/app-data-migrations/migrations/agent-org-flat-team-families-v1`

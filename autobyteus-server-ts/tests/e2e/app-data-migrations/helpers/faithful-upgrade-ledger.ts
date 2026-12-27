@@ -7,7 +7,8 @@ import { expect } from "vitest";
  * every historical migration on data already past them, which no install ever does.
  *
  * Made the way an install made it: a first start of this build on the empty data folder records every registered migration;
- * then the rows of the migrations the modeled release never ran are deleted. The released data is placed after this.
+ * then the rows of the migrations the modeled release never ran are deleted, and a row is written for each migration the
+ * release ran that this build no longer has (an install keeps those rows). The released data is placed after this.
  */
 export type FaithfulUpgradeLedger = Readonly<{
   /** Every migration this build registers, in registration order (the ledger of the first start). */
@@ -36,6 +37,8 @@ export const faithfulUpgradeLedger = async (input: Readonly<{
   /** Starts this build on the empty data folder, returns its migrations in registration order, and stops it. */
   firstStart: () => Promise<readonly string[]>;
   neverRan: (registered: readonly string[]) => readonly string[];
+  /** The migrations the modeled release ran that this build no longer has: `[]` when it has every one of them. */
+  recordedRetired: readonly string[];
 }>): Promise<FaithfulUpgradeLedger> => {
   const registered = [...await input.firstStart()];
   const neverRan = [...input.neverRan(registered)];
@@ -44,9 +47,17 @@ export const faithfulUpgradeLedger = async (input: Readonly<{
   try {
     const remove = db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?");
     for (const id of neverRan) remove.run(id);
+    const recorded = db.prepare("SELECT * FROM app_data_migration_records WHERE status LIKE 'SUCCEEDED%' LIMIT 1").get() as Record<string, string | number | null>;
+    for (const id of input.recordedRetired) {
+      expect(registered, `${id} is not registered in this build`).not.toContain(id);
+      const row = { ...recorded, id: null, migration_id: id, display_name: id };
+      db.prepare(`INSERT INTO app_data_migration_records (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`)
+        .run(...Object.values(row));
+    }
     const remaining = (db.prepare("SELECT migration_id FROM app_data_migration_records").all() as Array<{ migration_id: string }>)
       .map((row) => row.migration_id).sort();
-    expect(remaining, "every migration the release ran stays recorded").toEqual(registered.filter((id) => !neverRan.includes(id)).sort());
+    expect(remaining, "every migration the release ran stays recorded")
+      .toEqual([...registered.filter((id) => !neverRan.includes(id)), ...input.recordedRetired].sort());
   } finally {
     db.close();
   }

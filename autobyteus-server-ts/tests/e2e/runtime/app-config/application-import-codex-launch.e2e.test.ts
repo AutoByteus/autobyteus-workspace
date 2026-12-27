@@ -19,6 +19,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
+import { configureApplicationMemoryCapability } from "../../../../src/agent-memory/application-memory-capability.js";
+import { bindMemoryHomeRule } from "../../../../src/agent-memory/services/memory-home-rule.js";
+import { bindApplicationMemory } from "../../../../src/compositions/application-memory-composition.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../../helpers/brief-studio-package.js";
@@ -94,6 +97,10 @@ describe("Codex-default application imported while the server runs (real studio 
     fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     sources = installVendorSourceStub();
+    // A started node with no application memory left to move has the capability ready and places runs (autobyteus-978);
+    // this in-process server runs no startup steps, so the test does both.
+    configureApplicationMemoryCapability(true);
+    bindApplicationMemory(appConfigProvider.config);
     const started = await startStudioE2eRuntimeServer();
     fastify = started.fastify;
     url = started.mainUrl;
@@ -106,6 +113,8 @@ describe("Codex-default application imported while the server runs (real studio 
     sources?.restore();
     // Clients that were still starting are stopped and awaited before their commands are removed (autobyteus-579 I-5).
     await fake.dispose();
+    configureApplicationMemoryCapability(false);
+    bindMemoryHomeRule(null);
   }, 120_000);
 
   it("IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)", async () => {
@@ -142,7 +151,10 @@ describe("Codex-default application imported while the server runs (real studio 
   }, 120_000);
 
   it("IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013)", async () => {
-    const memoryDir = appConfigProvider.config.getMemoryDir();
+    // A bundled agent is the application's, so its memory and what its runs share are in the application's memory
+    // (autobyteus-978), and the node's own memory gets no folder of it.
+    const nodeMemoryDir = appConfigProvider.config.getMemoryDir();
+    const memoryDir = path.join(appConfigProvider.config.getAppDataDir(), "applications", "brief-studio", "memory");
     const globalFolder = path.join(memoryDir, "semantic-global");
     // The Memory page's way to a team member's Semantic tab: the team card, its members, the member's folder state.
     const teams = (await gql(`{ listAgentTeamsWithMemory(page: 1, pageSize: 100) { entries { teamDefinitionId teamDefinitionName } } }`))
@@ -163,6 +175,7 @@ describe("Codex-default application imported while the server runs (real studio 
       const name = definitionFolderNameByDecision(member.id);
       expect(Buffer.byteLength(name)).toBeLessThanOrEqual(255);
       const folder = path.join(memoryDir, "semantic", name);
+      expect(fs.existsSync(path.join(nodeMemoryDir, "semantic", name)), member.name).toBe(false);
       const state = (await gql(`query($id: String!) { agentSemanticMemoryFolder(agentDefinitionId: $id) { folderPath exists } }`, { id: member.id }))
         .agentSemanticMemoryFolder as { folderPath: string; exists: boolean };
       expect(state.folderPath, member.name).toBe(folder);

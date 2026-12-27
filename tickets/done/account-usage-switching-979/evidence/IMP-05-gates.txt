@@ -1,0 +1,63 @@
+==== excerpt of /tmp/979-checks/IMP-05-licensing.log
+# check: IMP-05
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.pAcdGMRBEj python3 scripts/check_licensing.py)
+# commit: 8930bc3b9f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:06 CET, load 41.74 34.41 37.09
+Licensing is consistent.
+Tracked files scanned: 10508
+exit 0
+
+==== excerpt of /tmp/979-checks/IMP-05-hygiene.log
+# check: IMP-05
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.pAcdGMRBEj python3 scripts/check_repository_artifact_hygiene.py)
+# commit: 8930bc3b9f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:06 CET, load 41.74 34.41 37.09
+Repository artifact hygiene check passed.
+Tracked files scanned: 133679
+exit 0
+
+==== excerpt of /tmp/979-checks/IMP-05-test-catalog.log
+# check: IMP-05
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.pAcdGMRBEj COREPACK_HOME=<home>/.cache/node/corepack pnpm check:test-catalog)
+# commit: 8930bc3b9f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:06 CET, load 41.74 34.41 37.09
+check:test-catalog: 3830 test files in 66 groups, 724 folder lines; OK
+exit 0
+
+==== excerpt of /tmp/979-checks/IMP-05-diff-check.log
+# check: IMP-05
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.pAcdGMRBEj git diff --check origin/personal...HEAD)
+# commit: 8930bc3b9f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:06 CET, load 41.74 34.41 37.09
+exit 0
+
+==== excerpt of /tmp/979-checks/IMP-05-module-cycles.log
+# check: IMP-05
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.pAcdGMRBEj COREPACK_HOME=<home>/.cache/node/corepack pnpm check:module-cycles --ticket)
+# commit: 8930bc3b9f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:06 CET, load 41.74 34.41 37.09
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 9b4e5689dff62d2e441acd8b72df5592ecde3941
+base:      0101ce414a648883b75ca2e39e924f0999c27837
+candidate: 8930bc3b9f0e509049342b475c1b0190e958acf8 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 446 members; prior groups [439]; members that were in no cyclic group: autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts -> autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts  T
+    new edge inside the group: autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-service.ts -> autobyteus-server-ts/src/available-agent-runtimes/runtime-account-read.ts  T/V/D 0/1/0  autobyteus-s
+    new edge inside the group: autobyteus-server-ts/src/available-agent-runtimes/runtime-account-read.ts -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.ts  T/V/D 1/0/0  autobyt
+    new edge inside the group: autobyteus-server-ts/src/available-agent-runtimes/runtime-account-read.ts -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-strategy.ts  T/V/D 1/0/0  autobyteus-se
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [247]; members that were in no cyclic group: none
+    new edge inside the group: agent-tools/agent-runtimes -> runtime-management/agent-runtimes  T/V/D 1/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts:4 -> autobyteus-se
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [281]; members that were in no cyclic group: none
+    new edge inside the group: agent-tools/agent-runtimes -> runtime-management/agent-runtimes  T/V/D 1/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts:4 -> autobyteus-se
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

@@ -135,7 +135,7 @@ export const resolveAutoByteusAgentTools = (input: {
 
     // autobyteus-771 DEC-017: `list_available_agent_runtimes` needs no member context; `node` reads through the host's discovery.
     if (name.trim() === LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME) {
-      tools.push(createBoundListAvailableAgentRuntimesTool(input.peerDiscovery));
+      tools.push(createBoundListAvailableAgentRuntimesTool(input.peerDiscovery, [...input.runtimeToolExposure.requestedToolNames]));
       actualToolNames.push(name);
       continue;
     }

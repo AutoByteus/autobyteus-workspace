@@ -157,7 +157,8 @@ ATTACHED, the terminal transition service writes TERMINATED.
 - **After a replacement** (`takeUpOpenConversationsAgain`, autobyteus-87): reentry asks for the returned application's
   open conversations to be taken up on the version now in place, in two passes, each binding in its queue. First, each
   ATTACHED or FAILED binding whose owner can prepare a quiet end has its observer detached and its run ended. Then each
-  one that was ended is read again, restored and observed again, so its agents start on the new texts and its members
+  one that was ended is read again, restored and observed again, so its agents' texts are read anew (what a continued
+  conversation is told [depends on the runtime](./prompt_engineering.md#when-the-texts-are-read)) and its members
   follow the new definition; one stopped in between stays stopped. All are ended before the first is restored because
   a live run holds the workspace's [skill folders](./skills.md) of the old version, and a new run with a skill of the same
   name in another folder could not start. A run that is not loaded or not quiet is left as it is, with no event to the

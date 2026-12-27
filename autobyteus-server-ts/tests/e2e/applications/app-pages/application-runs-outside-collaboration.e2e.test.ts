@@ -44,6 +44,7 @@ import {
 import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../../fixtures/application-configuration/build-package.mjs";
 import { pairNodes } from "../../helpers/pair-nodes.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+import { memoryFoldersUnder } from "../../../helpers/memory-folders-on-disk.js";
 
 type Json = Record<string, any>;
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
@@ -265,7 +266,7 @@ class Node {
   }
 
   memoryFilesHolding(marker: string): string[] {
-    return filesUnder(path.join(this.runtimeRoot, "memory")).filter((file) => {
+    return memoryFoldersUnder(this.runtimeRoot).flatMap(filesUnder).filter((file) => {
       try { return fs.readFileSync(file, "utf8").includes(marker); } catch { return false; }
     });
   }

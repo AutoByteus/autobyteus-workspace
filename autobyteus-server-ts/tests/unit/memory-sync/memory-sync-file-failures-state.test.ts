@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LocalFileMemorySyncStateStore } from "../../../src/memory-sync/source/local-file-memory-sync-state-store.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import type { MemorySyncFileFailure } from "../../../src/memory-sync/shared/memory-sync-types.js";
 
 const HUB = "http://hub.local";
@@ -17,7 +16,6 @@ describe("source state fileFailures", () => {
   let store: LocalFileMemorySyncStateStore;
 
   beforeEach(async () => {
-    configureMemorySyncCapability(true);
     root = await fs.mkdtemp(path.join(os.tmpdir(), "memory-state-failures-"));
     store = new LocalFileMemorySyncStateStore({ getAppDataDir: () => root });
   });

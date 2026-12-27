@@ -207,9 +207,7 @@ export class AgentOrgRunHistoryCatalogService {
     if (!orgRunId || orgRunId !== rawOrgRunId || path.isAbsolute(orgRunId)
       || /[\\/]/.test(orgRunId) || orgRunId === "." || orgRunId === "..") return null;
     try {
-      const root = path.resolve(this.layout.getOrgRootDirPath());
-      const orgDirPath = path.resolve(this.layout.getOrgDirPath(orgRunId));
-      return orgDirPath.startsWith(`${root}${path.sep}`) ? Object.freeze({ orgRunId, orgDirPath }) : null;
+      return Object.freeze({ orgRunId, orgDirPath: this.layout.getOrgDirPath(orgRunId) });
     } catch { return null; }
   }
 }

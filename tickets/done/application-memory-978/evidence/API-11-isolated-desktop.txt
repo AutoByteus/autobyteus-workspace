@@ -1,0 +1,76 @@
+Case: API-11 (UC-006, UC-007, UC-002; AC-008, AC-009, AC-013)
+Commit: 53f1f35398 (desktop app built from a fresh clone of it, case API-14)
+Date: 2026-12-27T14:47:16Z
+Environment: isolated desktop instance iso-51090-ce39 (pnpm isolated-app), macOS arm64, own data root <root>/desktop.
+  Data written beforehand by a built v1.5.21 server (APP_ENV=production) with the probe application and a shared
+  agent; every model is a local LM Studio-compatible stand-in (no provider key, no live provider).
+Steps: start the instance on that data; drive its window over the control port (DOM clicks and typing).
+
+== Migration ledger after the first start (<data>/db/production.db, app_data_migration_records)
+20261227_application_memory_folders | SUCCEEDED | attempts 1 | Scanned 10; migrated 10; skipped 0; failed 0.
+
+== Run folders at the end of the journey
+application memory, agents:
+probe_solo_9742cb0d8bb14d5295c1ba0f3a88b67e
+shared_writer_c6b84d6e8167426b8d153613ba874bcb
+application memory, agent_teams:
+probe_team_0f8d6d42dc994d1eb94e2092ece631de
+platform memory, agents:
+shared_writer_31623e11126f4107a398e272b0d15bbd
+platform memory, agent_teams:
+(end)
+
+== Knowledge files at the end of the journey
+applications/configuration-probe/memory/semantic/bundle-agent__H#5fc68835863bcc31/own-run.md
+applications/configuration-probe/memory/semantic/bundle-agent__H#5fc68835863bcc31/user-run.md
+applications/configuration-probe/memory/semantic/team-local-agent%3Abundle-team__H#d77f67a704b641ba/handover.md
+applications/configuration-probe/memory/semantic/team-local-agent%3Abundle-team__H#d77f67a704b641ba/user-team.md
+memory/semantic/shared-writer/shared-in-app.md
+memory/semantic/shared-writer/shared-platform.md
+
+== Episodic index, application (AC-009)
+# Episodic catalogs of this application
+
+One folder per agent; each holds catalog.md.
+
+- Probe Solo · `bundle-agent__H#5fc68835863bcc31/catalog.md` · 1 run · last activity 2026-12-27 14:37 UTC
+- Shared Writer · `shared-writer/catalog.md` · 1 run · last activity 2026-12-27 14:37 UTC
+- checker · `team-local-agent%3Abundle-team__H#c3423a3bf4ae00ef/catalog.md` · 1 run · last activity 2026-12-27 14:36 UTC
+- probe · `team-local-agent%3Abundle-team__H#d77f67a704b641ba/catalog.md` · 1 run · last activity 2026-12-27 14:36 UTC
+
+== Episodic index, platform: lists no application run
+# Episodic catalogs on this node
+
+One folder per agent; each holds catalog.md.
+
+- Shared Writer · `shared-writer/catalog.md` · 1 run · last activity 2026-12-27 14:36 UTC
+
+== Folders of the deleted runs anywhere under <data> (user's agent run, user's team run)
+probe_solo_2c054315*: 0
+probe_team_c1c2e4f3*: 0
+
+== Observed in the window, in order (copied from the driver's output and the screenshots)
+1. Memory > Browse > Agents lists Checker, Probe Agent, Probe Solo, Shared Writer, Daily Assistant.
+2. Shared Writer: "Episodic memory 2" - one run in the application's memory, one in the platform's
+   (API-11-01). Opening the application-started run shows its Work Journal; old paths appear only as words.
+3. Probe Solo > Semantic memory shows own-run.md and user-run.md, read from the application's folder.
+4. Memory > Index > "Index now": "Up to date", 6 runs. Search finds Kestrelmoor, Zebrafinch and the team's
+   Pangolinferry in application runs; result paths are the application's (API-11-02).
+5. Memory > Browse > Agent Teams: "Probe Team, 1 run, 2 members"; Global tab: "No global memory yet"
+   (the platform's; an application's own global memory is not shown there, a stated non-goal, FU-001).
+6. History: the user's old Probe Solo run opens; a follow-up sent from the composer ends DONE and
+   updates user-run.md in the application's folder (API-11-03). Artifacts lists exactly one changed
+   file, user-run.md under applications/configuration-probe/memory/semantic/ (API-11-04).
+7. History: "Terminate run", then "Delete run permanently" > Delete:
+   deleteStoredRun {"success":true,"message":"Run 'probe_solo_2c054315...' deleted permanently."}.
+8. Settings > Server Settings: "Show application runs" turned on. The application's runs appear under
+   "Configuration Probe"; its application-started team run opens with its hand-over conversation
+   (API-11-05). That run offers Archive and no permanent delete, by design (autobyteus-732).
+9. Agent Teams > Probe Team > Run: a new team run the user starts after the update; its note is written
+   to the application's semantic folder and its run folder to the application's agent_teams.
+10. "Terminate team", then "Delete team history permanently" > Delete (API-11-06):
+    deleteStoredTeamRun {"success":true,"message":"Team run 'probe_team_c1c2e4f3...' deleted permanently."}.
+    The note stays (knowledge is not part of the run).
+
+Driver note: Playwright's pointer clicks miss in this window (device scale 2), so controls were clicked
+from the DOM. The same terminate request then went out; no product failure was involved.

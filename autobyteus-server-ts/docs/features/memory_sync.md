@@ -82,18 +82,6 @@ The source-side hub token is stored in node-local config so background sync can
 continue after restart. Public GraphQL responses and the frontend only expose a
 configured/redacted token state.
 
-Data released before autobyteus-290 used the names `sourceNodeId`,
-`boundSourceNodeId` and `source-node.json`. The sealed startup migration
-`memory-sync-source-id-names` renames them once to `memorySyncSourceId`, `boundMemorySyncSourceId`
-and `memory-sync-source.json`, keeping a `<file>.backup-<timestamp>` copy of each file it
-rewrites; the Memory Sync source ID values, and the folder and file names made from them,
-do not change. Until that migration has succeeded (capability `memory_sync`),
-nothing reads or writes Memory Sync files: the settings card shows "Memory Sync
-is waiting for its data migration.", the background loop and Sync now do not
-run, hub ingestion answers its sources HTTP 503
-`{error: "MEMORY_SYNC_NOT_MIGRATED", message}`, and the Memory page lists only
-this node's own memory.
-
 ## URL Model And Test Connection
 
 The hub persists a user-confirmed `advertisedHubBaseUrl`. This value is the URL
@@ -169,10 +157,12 @@ public internet.
 
 ## Sync Behavior
 
-A source scans its local memory roots:
+A source scans its local memory roots, in every [memory home](../modules/agent_memory.md#memory-homes-autobyteus-978):
 
-- `memory/agents/`
-- `memory/agent_teams/`
+- `memory/agents/` and `applications/<folder>/memory/agents/`, sent as `agents`
+- `memory/agent_teams/` and `applications/<folder>/memory/agent_teams/`, sent as `agent_teams`
+
+A file has the same kind and relative path on the hub whichever home its run is in.
 
 The scanner lists regular files with their size and modification time; it reads no content. It skips
 symlinks and temporary leaves such as `.tmp`, `.partial`, `.lock`, `.swp`, `.swx`, and `.DS_Store`. It also skips
@@ -227,7 +217,7 @@ or modification time changed, and at once on **Sync now**. A warning line is log
 failure or changed reason:
 `Memory Sync could not sync <kind>/<relativePath> (<bytes> bytes): <reason>. Next attempt at <ISO time>.`
 Problems that affect every file stay run errors with the messages they always had: an invalid or revoked
-token, a disabled hub, Memory Sync held back, an unreachable hub, any network error or lost
+token, a disabled hub, an unreachable hub, any network error or lost
 connection. The run stops, batches already recorded stay recorded, and the next run resumes an
 interrupted upload.
 
@@ -256,41 +246,11 @@ that. Within this repository, **the change that introduced staged files (ticket
 `autobyteus-workspace-6`** (2 GiB context-file uploads); without it, one large attachment would stop all
 Memory Sync.
 
-### Nested Team Memory Layout Upgrades
-
-Required startup migration `20260823_repair_team_agent_memory_layout` moves an
-affected flat nested AgentRun directory into the canonical physical hierarchy
-derived from the validated migration-owned V1 intermediate Team execution tree.
-The following `20260824_team_run_execution_tree_v2` migration establishes the
-current runtime/history schema. The migrations and Memory Sync
-remain separate owners: the migration does not filter the scanner, emit a
-delete, gate sync, or clean a hub import.
-
-Because Memory Sync sends replacements but no deletes, two bounded physical
-retention cases are possible:
-
-- a source-plus-valid-canonical conflict may export files from both paths; and
-- a hub synchronized before the upgrade may keep the old flat import after a
-  later sync adds the canonical path.
-
-This may retain duplicate bytes on a trusted hub. It does not create two
-semantic Team members: both local and imported Memory Explorer resolve the
-exact member directory from `rootTeamRunId`, its V2 ancestor TeamRun chain, and
-`agentRunId`, and never fall back to the flat residue. A migration result with a
-real canonical target plus this approved residue is
-`SUCCEEDED_WITH_WARNINGS`. If the canonical target is missing or invalid, the
-migration is `FAILED`; Memory Sync availability does not make that state
-successful. Delete propagation, remote corpus cleanup, and migration-status
-sync gating require separate product scope.
-
 ### Task Agents As Their Own Runs
 
-Since `20261017_task_agent_own_run_v1`, a task agent (a delegated run) is a run of its own:
-`agents/<taskAgentRunId>/` or `agent_teams/<taskTeamRunId>/`. Memory Sync needs no change: those
-folders are exported like any run folder, now also the task agents of organization runs (whose
-memory used to sit inside `agent_orgs/`, which is not exported). The startup migration moves each
-task agent's folder once, so a node that synchronized before the upgrade re-exports the moved files
-once; the hub keeps the old nested copies as inert residue (no deletes are sent, as above).
+A task agent (a delegated run) is a run of its own: `agents/<taskAgentRunId>/` or
+`agent_teams/<taskTeamRunId>/`. Those folders are exported like any run folder, also the task
+agents of organization runs.
 
 On the hub, imported memory shows a hub's task agents once the source node runs this release and
 syncs again; an import from a node not yet upgraded shows its hubs without task agents (there is no

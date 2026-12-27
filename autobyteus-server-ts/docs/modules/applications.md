@@ -364,7 +364,7 @@ design's):
 
 | Record | Where | Owner | What it says |
 | --- | --- | --- | --- |
-| A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/` and `workspace/`; see [Application Storage](./application_storage.md#storage-layout) |
+| A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/`, `workspace/` and `memory/` (its [memory home](./agent_memory.md#memory-homes-autobyteus-978)); see [Application Storage](./application_storage.md#storage-layout) |
 | C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it (the user's, or the one before a replacement of its package), Enter clears it; it survives a restart |
 | D, how a run ended | `ended_as` (`DONE`, `STOPPED` or `FAILED`; default `DONE`) on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, written once at a binding's terminal transition | `FAILED` when the binding was failed at its end; else `STOPPED` when its run was still working; else `DONE`. Agent activity shows it for an ended binding |
 | L, default folder | `defaultWorkspaceRootPath` in the launch configuration view (`GET …/execution-resource-configurations`) | `ApplicationLaunchConfigurationService`, from the app's storage layout | the app's own folder for its agents and teams (`<folder name>/workspace`), shown as the Default folder whether or not a custom folder is saved |

@@ -1,10 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
-import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TaskExecutionReference } from "../../agent-collaboration/execution/task/task-execution-reference.js";
-
-const FOLDER_OF_KIND: Record<RootExecutionIdentity["rootSubjectKind"], string> = { agent: "agents", agent_team: "agent_teams", agent_org: "agent_orgs" };
+import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
 
 /**
  * Where a run shows in the run list (design DS-11): a run a Task entry names, delegated from a run that is still stored,
@@ -18,5 +16,6 @@ export const createTopLevelRunRule = (
   const parent = tree.parentOf(run);
   if (!parent) return true;
   const { rootSubjectKind, rootRunId } = parent.delegatingRun;
-  return !fs.existsSync(path.join(memoryDir(), FOLDER_OF_KIND[rootSubjectKind], rootRunId));
+  return !new AgentMemoryLayout(memoryDir()).runRootDirPaths(rootSubjectKind)
+    .some((root) => fs.existsSync(path.join(root, rootRunId)));
 };

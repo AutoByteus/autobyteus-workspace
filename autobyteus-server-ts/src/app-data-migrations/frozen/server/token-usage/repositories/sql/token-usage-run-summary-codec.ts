@@ -6,9 +6,6 @@ import {
 import type { TokenUsageIdentitySummary } from "../../domain/token-usage-run-record.js";
 import type { TokenUsageUnitPriceSummary } from "../../domain/token-usage-unit-price-summary.js";
 
-const MAX_QUALITY_FLAGS = 32;
-const MAX_QUALITY_FLAG_LENGTH = 96;
-
 const asRecord = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Token usage summary state must be an object.");
@@ -69,12 +66,4 @@ export const decodeTokenUsagePricingSummary = (value: string): TokenUsagePricing
       } as TokenUsageUnitPriceSummary];
     })) as unknown as TokenUsagePricingSummary["unitPrices"],
   };
-};
-
-export const normalizeTokenUsageQualityFlags = (flags: readonly string[]): string[] => {
-  const accepted = [...new Set(flags.map((flag) => flag.trim()).filter((flag) => (
-    flag.length > 0 && flag.length <= MAX_QUALITY_FLAG_LENGTH && /^[a-z0-9_]+$/.test(flag)
-  )))].sort();
-  if (accepted.length <= MAX_QUALITY_FLAGS) return accepted;
-  return [...accepted.slice(0, MAX_QUALITY_FLAGS - 1), "quality_flags_compacted"];
 };

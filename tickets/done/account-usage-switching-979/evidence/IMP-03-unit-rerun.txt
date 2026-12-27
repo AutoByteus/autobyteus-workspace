@@ -1,0 +1,15 @@
+==== excerpt of /tmp/979-checks/IMP-03-unit-rerun.log
+# check: IMP-03
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.eIcdTzHxM5 COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/architecture/others/tracked-imports.test.ts tests/unit/agent-tools/agent-runtimes tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts --no-watch --maxWorkers=4)
+# commit: fa3aac317f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:02 CET, load 26.53 31.10 37.21
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 3546ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (49 tests) 3179ms
+ ✓ tests/unit/agent-tools/agent-runtimes/switch-agent-runtime-account-tool.test.ts (22 tests) 167ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 66ms
+ ✓ tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts (15 tests) 11ms
+ Test Files  5 passed (5)
+      Tests  90 passed (90)
+   Duration  14.35s (transform 3.32s, setup 340ms, import 6.20s, tests 6.97s, environment 0ms)
+exit 0

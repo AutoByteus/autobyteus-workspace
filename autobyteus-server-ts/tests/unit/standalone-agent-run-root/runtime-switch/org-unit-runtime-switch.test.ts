@@ -9,7 +9,6 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { resetCollaborationRunHistoryCatalogState } from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 import { AgentOrgRunHistoryCatalogService } from "../../../../src/run-history/services/agent-org-run-history-catalog-service.js";
 import { AgentRunHistoryCatalogService } from "../../../../src/run-history/services/agent-run-history-catalog-service.js";
 import { AgentRunMetadataService } from "../../../../src/run-history/services/agent-run-metadata-service.js";
@@ -52,7 +51,6 @@ const unitHarness = async (input: Readonly<{ orgRows: readonly AgentOrgRunIndexR
     },
   });
   quietStop.host = h.host;
-  resetCollaborationRunHistoryCatalogState(h.memoryDir, "agent_org");
   const orgCatalog = new AgentOrgRunHistoryCatalogService(h.memoryDir, { withInactiveHistoryMutation: vi.fn() } as never, {
     indexStore: { readIndex: async () => structuredClone(input.orgRows), writeIndex: vi.fn() } as never,
     packageCatalog: { awaitReady: async () => undefined, isAdmitted: (id: string) => input.orgRows.some((row) => row.orgRunId === id) } as never,

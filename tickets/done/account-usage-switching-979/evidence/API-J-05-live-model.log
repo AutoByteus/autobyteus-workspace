@@ -1,0 +1,16 @@
+# J-05: a real model (OpenAI gpt-5.5 through the test vault, read only) on the AutoByteus runtime, invented accounts of the stand-in.
+# Probe: probes/J-05-live-model.probe.ts.txt. The answer text also holds the tool calls' argument deltas. Only P979 lines and results.
+# case: J-05
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; env RUN_LIVE_PROVIDER_TESTS=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 PROBE_SOURCE_HOME=<home> node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/zz-probe-979-live-model.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-live-model.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+P979 live model gpt-5.5 of 10
+P979 live asked "Which accounts do I have on Codex and on Claude, and how much of each limit is left on each one? Don't change anything, only tell me."
+P979 live tool calls [{"tool":"search_tools","args":{"query":"list_available_agent_runtimes switch_agent_runtime_account"}},{"tool":"list_available_agent_runtimes","args":{}}]
+P979 live answer "{\"query\":\"list_available_agent_runtimes switch_agent_runtime_account\"}{\"name\":\"list_available_agent_runtimes\",\"arguments\":{}}You have these accounts and remaining limits:\n\n## Codex\n- **codex-own@example.invalid** — account ID: `default`  \n  - Weekly: **4% remaining**  \n  - Resets: **2026-10-30 19:57:53 UTC**\n\n- **codex-added@example.invalid** — account ID: `82d4c3a9-6f58-4e1d-b307-e3e79abee7e6`  \n  - Weekly: **88% remaining**  \n  - Resets: **2026-10-30 19:57:53 UTC**\n\n## Claude\n- **claude-own@example.invalid** — account ID: `default`, organization: **North**  \n  - 5-hour: **60% remaining**  \n  - Weekly: **78% remaining**  \n  - Weekly · Fable: **100% remaining**\n\n- **claude-added@example.invalid** — account ID: `a10399dd-2cce-4fa6-9144-78600ab1ed9c`, organization: **North**  \n  - 5-hour: **27% remaining**  \n  - Weekly: **78% remaining**  \n  - Weekly · Fable: **100% remaining**\n\nI did not change anything."
+P979 live asked "Switch Codex to the account that has the most left."
+P979 live tool calls [{"tool":"switch_agent_runtime_account","args":{"runtime":"codex_app_server","account_id":"82d4c3a9-6f58-4e1d-b307-e3e79abee7e6"}}]
+P979 live answer "{\"name\":\"switch_agent_runtime_account\",\"arguments\":{\"runtime\":\"codex_app_server\",\"account_id\":\"82d4c3a9-6f58-4e1d-b307-e3e79abee7e6\"}}Switched Codex to the account with the most remaining limit:\n\n- **codex-added@example.invalid**\n- Account ID: `82d4c3a9-6f58-4e1d-b307-e3e79abee7e6`\n\nNo agents failed to stop."
+ ✓ tests/e2e/runtime/runtime-management/zz-probe-979-live-model.e2e.test.ts > a real model names every account with its limits, changes nothing when only asked, and switches when asked 19014ms
+      Tests  1 passed (1)
+exit 0

@@ -1,6 +1,6 @@
 {
   "name": "autobyteus",
-  "version": "1.5.21-beta.16",
+  "version": "1.5.22-beta.1",
   "packageManager": "pnpm@10.28.1",
   "description": "AutoByteus Desktop Application",
   "license": "AGPL-3.0-only",
@@ -131,7 +131,7 @@
     "test:e2e:settings-saved-model-refresh": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --cases SSR-001,SSR-002,SSR-003,SSR-004,DCP-001,DCP-002,DCP-003,DCP-004,DCP-005",
     "test:e2e:delegated-copy-model-change": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCP-001,DCP-002,DCP-003,DCP-004,DCP-005",
     "test:e2e:delegated-copy-own-file": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003",
-    "test:e2e:skill-improvement-removal": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002",
+    "test:e2e:skill-improvement-removal": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001",
     "test:e2e:large-runs-load-less": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005",
     "test:e2e:workspace-views-chooser": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004",
     "test:e2e:run-history-read-budget": "node tests/e2e/run-history/run-history-read-budget-probe.mjs",

@@ -1,0 +1,541 @@
+{
+ "writer": "<exports>/v1.5.12/autobyteus-server-ts/dist/app.js",
+ "between": "<exports>/v1.5.21/autobyteus-server-ts/dist/app.js",
+ "final": "<worktree>/autobyteus-server-ts/dist/app.js",
+ "ids": {
+  "solo": {
+   "kind": "agent",
+   "rootRunId": "api_solo_d931b129fdb147f99d6cbffbef8c0c10",
+   "agentRunId": "api_solo_d931b129fdb147f99d6cbffbef8c0c10"
+  },
+  "team": {
+   "kind": "agent_team",
+   "rootRunId": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+   "agentRunId": "api_crew_lead_cc9dbb4873014e759963cbd4649c7591"
+  },
+  "lead": {
+   "kind": "agent",
+   "rootRunId": "api_lead_1889180428be4335a97bd86935364bce",
+   "agentRunId": "api_lead_1889180428be4335a97bd86935364bce"
+  },
+  "delegatedAgent": "api_writer_6f06690c605b4681a852534c46290a9d",
+  "delegatedTeam": "api_crew_lead_8f94ecd0d4294d6c9a106dff3542efb5",
+  "delegatedTeamRun": "api_crew_a5377096fe254963abd52e9325f0c09c",
+  "org": {
+   "kind": "agent_org",
+   "rootRunId": "api_org_7a53f45559cd41a481ef2a948e01ff95",
+   "agentRunId": "api_manager_ef7bc7c2868942adb6172a6841e70d78"
+  },
+  "orgDelegated": "api_worker_b592fa0c87aa497d90cd8a80d38acbac",
+  "traceFolders": {
+   "DELEGATED": [
+    "agents/api_writer_6f06690c605b4681a852534c46290a9d"
+   ],
+   "CREWWORK": [
+    "agent_teams/api_crew_a5377096fe254963abd52e9325f0c09c/api_crew_lead_8f94ecd0d4294d6c9a106dff3542efb5"
+   ],
+   "ORGWORK": [
+    "agents/api_worker_b592fa0c87aa497d90cd8a80d38acbac"
+   ]
+  }
+ },
+ "writtenBy1512": {
+  "lists": {
+   "agentRuns": [
+    {
+     "agent": "Api Lead",
+     "runId": "api_lead_1889180428be4335a97bd86935364bce",
+     "summary": "Remember this. API204-OLD-LEAD"
+    },
+    {
+     "agent": "Api Solo",
+     "runId": "api_solo_d931b129fdb147f99d6cbffbef8c0c10",
+     "summary": "Remember this. API204-OLD-SOLO"
+    }
+   ],
+   "teamRuns": [
+    {
+     "team": "Api Crew",
+     "teamRunId": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    }
+   ],
+   "roots": [
+    {
+     "root_run_id": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    },
+    {
+     "root_run_id": "api_org_7a53f45559cd41a481ef2a948e01ff95",
+     "summary": "Remember this. API204-OLD-ORG"
+    }
+   ]
+  },
+  "ledger": [
+   "20260517_team_run_metadata_member_tree SUCCEEDED 1",
+   "20260521_run_history_index_v2 SUCCEEDED 1",
+   "20260521_team_run_history_index_v2 SUCCEEDED 1",
+   "20260617_raw_trace_rotation_layout SUCCEEDED 1",
+   "20260623_remove_self_evolution_run_metadata SUCCEEDED 1",
+   "20260701_team_communication_projection_addresses SUCCEEDED 1",
+   "20260706_remove_global_skill_discovery_mode SUCCEEDED 1",
+   "20260707_raw_trace_active_file_name SUCCEEDED 1",
+   "20260727_custom_provider_v1_secret_migration SUCCEEDED 1",
+   "20260730_token_usage_custom_provider_model_value_backfill SUCCEEDED 1",
+   "20260730_token_usage_provider_name_snapshot_backfill SUCCEEDED 1",
+   "20260731_migrate_native_working_context_snapshots_v5 SUCCEEDED 1",
+   "20260731_remove_external_runtime_working_context_snapshots SUCCEEDED 1",
+   "20260803_custom_provider_readable_identity SUCCEEDED 1",
+   "20260814_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20260819_token_usage_run_records_v1 SUCCEEDED 1",
+   "20260823_repair_team_agent_memory_layout SUCCEEDED 1",
+   "20260824_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20260901_agent_org_flat_team_families_v1 SUCCEEDED 1",
+   "20260905_agent_org_history_first_message_summary_v1 SUCCEEDED 1",
+   "20260924_remove_external_messaging_data SUCCEEDED 1",
+   "20260926_team_context_file_execution_locators_v1 SUCCEEDED 1",
+   "20261005_projects_per_folder_v1 SUCCEEDED 1",
+   "20261006_remove_built_in_project_task_manager SUCCEEDED 1",
+   "20261015_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261017_project_task_keys_v1 SUCCEEDED 1",
+   "20261017_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261018_append_only_message_logs_v1 SUCCEEDED 1",
+   "20261019_delegated_copy_own_file_complete_v1 SUCCEEDED 1",
+   "20261019_remove_work_trace_exports SUCCEEDED 1",
+   "20261020_remove_skill_improvement_data SUCCEEDED 1",
+   "20261024_memory_sync_source_id_names SUCCEEDED 1",
+   "20261024_node_identity_file_name SUCCEEDED 1",
+   "20261025_project_task_titles SUCCEEDED 1",
+   "20261030_raw_trace_manifest_runtime_names SUCCEEDED 1"
+  ],
+  "shown": [
+   "20260727_custom_provider_v1_secret_migration SUCCEEDED",
+   "20260706_remove_global_skill_discovery_mode SUCCEEDED",
+   "20260517_team_run_metadata_member_tree SUCCEEDED",
+   "20260814_team_run_execution_tree_v1 SUCCEEDED",
+   "20260823_repair_team_agent_memory_layout SUCCEEDED",
+   "20260824_team_run_execution_tree_v2 SUCCEEDED",
+   "20260730_token_usage_custom_provider_model_value_backfill SUCCEEDED",
+   "20260730_token_usage_provider_name_snapshot_backfill SUCCEEDED",
+   "20260819_token_usage_run_records_v1 SUCCEEDED",
+   "20260901_agent_org_flat_team_families_v1 SUCCEEDED",
+   "20260731_remove_external_runtime_working_context_snapshots SUCCEEDED",
+   "20260617_raw_trace_rotation_layout SUCCEEDED",
+   "20260707_raw_trace_active_file_name SUCCEEDED",
+   "20260926_team_context_file_execution_locators_v1 SUCCEEDED",
+   "20260731_migrate_native_working_context_snapshots_v5 SUCCEEDED",
+   "20260905_agent_org_history_first_message_summary_v1 SUCCEEDED",
+   "20260701_team_communication_projection_addresses SUCCEEDED",
+   "20260623_remove_self_evolution_run_metadata SUCCEEDED",
+   "20260521_team_run_history_index_v2 SUCCEEDED",
+   "20260521_run_history_index_v2 SUCCEEDED",
+   "20260803_custom_provider_readable_identity SUCCEEDED",
+   "20260924_remove_external_messaging_data SUCCEEDED",
+   "20261005_projects_per_folder_v1 SUCCEEDED",
+   "20261017_project_task_keys_v1 SUCCEEDED",
+   "20261025_project_task_titles SUCCEEDED",
+   "20261006_remove_built_in_project_task_manager SUCCEEDED",
+   "20261015_collaborators_to_delegated_runs_v1 SUCCEEDED",
+   "20261017_task_agent_own_run_v1 SUCCEEDED",
+   "20261018_append_only_message_logs_v1 SUCCEEDED",
+   "20261019_remove_work_trace_exports SUCCEEDED",
+   "20261019_delegated_copy_own_file_complete_v1 SUCCEEDED",
+   "20261020_remove_skill_improvement_data SUCCEEDED",
+   "20261024_node_identity_file_name SUCCEEDED",
+   "20261024_memory_sync_source_id_names SUCCEEDED",
+   "20261030_raw_trace_manifest_runtime_names SUCCEEDED"
+  ]
+ },
+ "openedBy1521": {
+  "lists": {
+   "agentRuns": [
+    {
+     "agent": "Api Lead",
+     "runId": "api_lead_1889180428be4335a97bd86935364bce",
+     "summary": "Remember this. API204-OLD-LEAD"
+    },
+    {
+     "agent": "Api Solo",
+     "runId": "api_solo_d931b129fdb147f99d6cbffbef8c0c10",
+     "summary": "Remember this. API204-OLD-SOLO"
+    }
+   ],
+   "teamRuns": [
+    {
+     "team": "Api Crew",
+     "teamRunId": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    }
+   ],
+   "roots": [
+    {
+     "root_run_id": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    },
+    {
+     "root_run_id": "api_crew_a5377096fe254963abd52e9325f0c09c",
+     "summary": ""
+    },
+    {
+     "root_run_id": "api_org_7a53f45559cd41a481ef2a948e01ff95",
+     "summary": "Remember this. API204-OLD-ORG"
+    }
+   ]
+  },
+  "ledger": [
+   "20260517_team_run_metadata_member_tree SUCCEEDED 1",
+   "20260521_run_history_index_v2 SUCCEEDED 1",
+   "20260521_team_run_history_index_v2 SUCCEEDED 1",
+   "20260617_raw_trace_rotation_layout SUCCEEDED 1",
+   "20260623_remove_self_evolution_run_metadata SUCCEEDED 1",
+   "20260701_team_communication_projection_addresses SUCCEEDED 1",
+   "20260706_remove_global_skill_discovery_mode SUCCEEDED 1",
+   "20260707_raw_trace_active_file_name SUCCEEDED 1",
+   "20260727_custom_provider_v1_secret_migration SUCCEEDED 1",
+   "20260730_token_usage_custom_provider_model_value_backfill SUCCEEDED 1",
+   "20260730_token_usage_provider_name_snapshot_backfill SUCCEEDED 1",
+   "20260731_migrate_native_working_context_snapshots_v5 SUCCEEDED 1",
+   "20260731_remove_external_runtime_working_context_snapshots SUCCEEDED 1",
+   "20260803_custom_provider_readable_identity SUCCEEDED 1",
+   "20260814_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20260819_token_usage_run_records_v1 SUCCEEDED 1",
+   "20260823_repair_team_agent_memory_layout SUCCEEDED 1",
+   "20260824_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20260901_agent_org_flat_team_families_v1 SUCCEEDED 1",
+   "20260905_agent_org_history_first_message_summary_v1 SUCCEEDED 1",
+   "20260924_remove_external_messaging_data SUCCEEDED 1",
+   "20260926_team_context_file_execution_locators_v1 SUCCEEDED 1",
+   "20261005_projects_per_folder_v1 SUCCEEDED 1",
+   "20261006_remove_built_in_project_task_manager SUCCEEDED 1",
+   "20261015_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261017_project_task_keys_v1 SUCCEEDED 1",
+   "20261017_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261018_append_only_message_logs_v1 SUCCEEDED 1",
+   "20261019_delegated_copy_own_file_complete_v1 SUCCEEDED 1",
+   "20261019_remove_work_trace_exports SUCCEEDED 1",
+   "20261020_remove_skill_improvement_data SUCCEEDED 1",
+   "20261024_memory_sync_source_id_names SUCCEEDED 1",
+   "20261024_node_identity_file_name SUCCEEDED 1",
+   "20261025_project_task_titles SUCCEEDED 1",
+   "20261030_raw_trace_manifest_runtime_names SUCCEEDED 1",
+   "20261111_delegated_runs_own_runs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED 1",
+   "20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED 1",
+   "20261118_remove_retired_built_in_agents SUCCEEDED 1",
+   "20261119_delegated_run_own_attachment_links SUCCEEDED 1",
+   "20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED 1",
+   "20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED 1",
+   "20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED 1",
+   "20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED 1",
+   "20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_own_runs_v1 SUCCEEDED 1",
+   "20261130_message_sender_marks SUCCEEDED 1",
+   "20261201_peers_to_node_keys SUCCEEDED 1",
+   "20261204_application_short_folders SUCCEEDED 1",
+   "20261206_extension_private_network_tailscale_id SUCCEEDED 1",
+   "20261206_peer_private_network_provider SUCCEEDED 1",
+   "20261207_sandboxes_to_computers SUCCEEDED 1",
+   "20261211_remove_docker_desktop_computers SUCCEEDED 1",
+   "20261216_remove_old_model_routing_logs SUCCEEDED 1",
+   "20261220_label_saved_keys SUCCEEDED 1",
+   "20261223_token_usage_earlier_usage_rows SUCCEEDED 1"
+  ],
+  "shown": [
+   "20260727_custom_provider_v1_secret_migration SUCCEEDED",
+   "20260706_remove_global_skill_discovery_mode SUCCEEDED",
+   "20260517_team_run_metadata_member_tree SUCCEEDED",
+   "20260814_team_run_execution_tree_v1 SUCCEEDED",
+   "20260823_repair_team_agent_memory_layout SUCCEEDED",
+   "20260824_team_run_execution_tree_v2 SUCCEEDED",
+   "20260730_token_usage_custom_provider_model_value_backfill SUCCEEDED",
+   "20260730_token_usage_provider_name_snapshot_backfill SUCCEEDED",
+   "20260819_token_usage_run_records_v1 SUCCEEDED",
+   "20260901_agent_org_flat_team_families_v1 SUCCEEDED",
+   "20260731_remove_external_runtime_working_context_snapshots SUCCEEDED",
+   "20260617_raw_trace_rotation_layout SUCCEEDED",
+   "20260707_raw_trace_active_file_name SUCCEEDED",
+   "20260926_team_context_file_execution_locators_v1 SUCCEEDED",
+   "20260731_migrate_native_working_context_snapshots_v5 SUCCEEDED",
+   "20260905_agent_org_history_first_message_summary_v1 SUCCEEDED",
+   "20260701_team_communication_projection_addresses SUCCEEDED",
+   "20260623_remove_self_evolution_run_metadata SUCCEEDED",
+   "20260521_team_run_history_index_v2 SUCCEEDED",
+   "20260521_run_history_index_v2 SUCCEEDED",
+   "20260803_custom_provider_readable_identity SUCCEEDED",
+   "20260924_remove_external_messaging_data SUCCEEDED",
+   "20261005_projects_per_folder_v1 SUCCEEDED",
+   "20261017_project_task_keys_v1 SUCCEEDED",
+   "20261025_project_task_titles SUCCEEDED",
+   "20261006_remove_built_in_project_task_manager SUCCEEDED",
+   "20261015_collaborators_to_delegated_runs_v1 SUCCEEDED",
+   "20261017_task_agent_own_run_v1 SUCCEEDED",
+   "20261018_append_only_message_logs_v1 SUCCEEDED",
+   "20261019_remove_work_trace_exports SUCCEEDED",
+   "20261019_delegated_copy_own_file_complete_v1 SUCCEEDED",
+   "20261020_remove_skill_improvement_data SUCCEEDED",
+   "20261024_node_identity_file_name SUCCEEDED",
+   "20261024_memory_sync_source_id_names SUCCEEDED",
+   "20261030_raw_trace_manifest_runtime_names SUCCEEDED",
+   "20261111_delegated_runs_own_runs_v1 SUCCEEDED",
+   "20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED",
+   "20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED",
+   "20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED",
+   "20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED",
+   "20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED",
+   "20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED",
+   "20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED",
+   "20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED",
+   "20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED",
+   "20261118_remove_retired_built_in_agents SUCCEEDED",
+   "20261119_delegated_run_own_attachment_links SUCCEEDED",
+   "20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED",
+   "20261122_agent_org_units_own_runs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED",
+   "20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED",
+   "20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED",
+   "20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED",
+   "20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED",
+   "20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED",
+   "20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED",
+   "20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED",
+   "20261130_message_sender_marks SUCCEEDED",
+   "20261201_peers_to_node_keys SUCCEEDED",
+   "20261204_application_short_folders SUCCEEDED",
+   "20261206_extension_private_network_tailscale_id SUCCEEDED",
+   "20261206_peer_private_network_provider SUCCEEDED",
+   "20261207_sandboxes_to_computers SUCCEEDED",
+   "20261211_remove_docker_desktop_computers SUCCEEDED",
+   "20261216_remove_old_model_routing_logs SUCCEEDED",
+   "20261220_label_saved_keys SUCCEEDED",
+   "20261223_token_usage_earlier_usage_rows SUCCEEDED"
+  ],
+  "pages": {
+   "solo": [
+    "ACK API204-OLD-SOLO"
+   ],
+   "team": [
+    "ACK API204-OLD-TEAM"
+   ],
+   "org": [
+    "ACK API204-OLD-ORG"
+   ],
+   "lead": [
+    "ACK API204-OLD-LEAD"
+   ],
+   "delegatedAgent": [
+    "ACK API204-OLD-DELEGATED"
+   ],
+   "delegatedTeam": [
+    "ACK API204-OLD-CREWWORK"
+   ],
+   "orgDelegated": [
+    "ACK API204-OLD-ORGWORK"
+   ]
+  },
+  "warnings": []
+ },
+ "thisBuild": {
+  "lists": {
+   "agentRuns": [
+    {
+     "agent": "Api Lead",
+     "runId": "api_lead_1889180428be4335a97bd86935364bce",
+     "summary": "Remember this. API204-OLD-LEAD"
+    },
+    {
+     "agent": "Api Solo",
+     "runId": "api_solo_d931b129fdb147f99d6cbffbef8c0c10",
+     "summary": "Remember this. API204-OLD-SOLO"
+    }
+   ],
+   "teamRuns": [
+    {
+     "team": "Api Crew",
+     "teamRunId": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    }
+   ],
+   "roots": [
+    {
+     "root_run_id": "api_crew_13f0793ed86043c287bf51e933b3ccc9",
+     "summary": "Remember this. API204-OLD-TEAM"
+    },
+    {
+     "root_run_id": "api_crew_a5377096fe254963abd52e9325f0c09c",
+     "summary": ""
+    },
+    {
+     "root_run_id": "api_org_7a53f45559cd41a481ef2a948e01ff95",
+     "summary": "Remember this. API204-OLD-ORG"
+    }
+   ]
+  },
+  "ledger": [
+   "20260517_team_run_metadata_member_tree SUCCEEDED 1",
+   "20260521_run_history_index_v2 SUCCEEDED 1",
+   "20260521_team_run_history_index_v2 SUCCEEDED 1",
+   "20260617_raw_trace_rotation_layout SUCCEEDED 1",
+   "20260623_remove_self_evolution_run_metadata SUCCEEDED 1",
+   "20260701_team_communication_projection_addresses SUCCEEDED 1",
+   "20260706_remove_global_skill_discovery_mode SUCCEEDED 1",
+   "20260707_raw_trace_active_file_name SUCCEEDED 1",
+   "20260727_custom_provider_v1_secret_migration SUCCEEDED 1",
+   "20260730_token_usage_custom_provider_model_value_backfill SUCCEEDED 1",
+   "20260730_token_usage_provider_name_snapshot_backfill SUCCEEDED 1",
+   "20260731_migrate_native_working_context_snapshots_v5 SUCCEEDED 1",
+   "20260731_remove_external_runtime_working_context_snapshots SUCCEEDED 1",
+   "20260803_custom_provider_readable_identity SUCCEEDED 1",
+   "20260814_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20260819_token_usage_run_records_v1 SUCCEEDED 1",
+   "20260823_repair_team_agent_memory_layout SUCCEEDED 1",
+   "20260824_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20260901_agent_org_flat_team_families_v1 SUCCEEDED 1",
+   "20260905_agent_org_history_first_message_summary_v1 SUCCEEDED 1",
+   "20260924_remove_external_messaging_data SUCCEEDED 1",
+   "20260926_team_context_file_execution_locators_v1 SUCCEEDED 1",
+   "20261005_projects_per_folder_v1 SUCCEEDED 1",
+   "20261006_remove_built_in_project_task_manager SUCCEEDED 1",
+   "20261015_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261017_project_task_keys_v1 SUCCEEDED 1",
+   "20261017_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261018_append_only_message_logs_v1 SUCCEEDED 1",
+   "20261019_delegated_copy_own_file_complete_v1 SUCCEEDED 1",
+   "20261019_remove_work_trace_exports SUCCEEDED 1",
+   "20261020_remove_skill_improvement_data SUCCEEDED 1",
+   "20261024_memory_sync_source_id_names SUCCEEDED 1",
+   "20261024_node_identity_file_name SUCCEEDED 1",
+   "20261025_project_task_titles SUCCEEDED 1",
+   "20261030_raw_trace_manifest_runtime_names SUCCEEDED 1",
+   "20261111_delegated_runs_own_runs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED 1",
+   "20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED 1",
+   "20261118_remove_retired_built_in_agents SUCCEEDED 1",
+   "20261119_delegated_run_own_attachment_links SUCCEEDED 1",
+   "20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED 1",
+   "20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED 1",
+   "20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED 1",
+   "20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED 1",
+   "20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED 1",
+   "20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED 1",
+   "20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED 1",
+   "20261122_agent_org_units_own_runs_v1 SUCCEEDED 1",
+   "20261130_message_sender_marks SUCCEEDED 1",
+   "20261201_peers_to_node_keys SUCCEEDED 1",
+   "20261204_application_short_folders SUCCEEDED 1",
+   "20261206_extension_private_network_tailscale_id SUCCEEDED 1",
+   "20261206_peer_private_network_provider SUCCEEDED 1",
+   "20261207_sandboxes_to_computers SUCCEEDED 1",
+   "20261211_remove_docker_desktop_computers SUCCEEDED 1",
+   "20261216_remove_old_model_routing_logs SUCCEEDED 1",
+   "20261220_label_saved_keys SUCCEEDED 1",
+   "20261223_token_usage_earlier_usage_rows SUCCEEDED 1"
+  ],
+  "shown": [
+   "20261130_message_sender_marks SUCCEEDED",
+   "20261201_peers_to_node_keys SUCCEEDED",
+   "20261204_application_short_folders SUCCEEDED",
+   "20261206_extension_private_network_tailscale_id SUCCEEDED",
+   "20261206_peer_private_network_provider SUCCEEDED",
+   "20261207_sandboxes_to_computers SUCCEEDED",
+   "20261211_remove_docker_desktop_computers SUCCEEDED",
+   "20261216_remove_old_model_routing_logs SUCCEEDED",
+   "20261220_label_saved_keys SUCCEEDED",
+   "20261223_token_usage_earlier_usage_rows SUCCEEDED"
+  ],
+  "pages": {
+   "solo": [
+    "ACK API204-OLD-SOLO"
+   ],
+   "team": [
+    "ACK API204-OLD-TEAM"
+   ],
+   "org": [
+    "ACK API204-OLD-ORG"
+   ],
+   "lead": [
+    "ACK API204-OLD-LEAD"
+   ],
+   "delegatedAgent": [
+    "ACK API204-OLD-DELEGATED"
+   ],
+   "delegatedTeam": [
+    "ACK API204-OLD-CREWWORK"
+   ],
+   "orgDelegated": [
+    "ACK API204-OLD-ORGWORK"
+   ]
+  },
+  "warnings": []
+ },
+ "continued": [
+  "solo",
+  "team",
+  "org",
+  "lead"
+ ]
+}

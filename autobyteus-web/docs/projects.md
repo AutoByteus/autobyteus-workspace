@@ -732,10 +732,6 @@ remove metadata and context only. They do not cancel work, and they keep the
 Task's `agent_run_resources.json` and the run history.
 
 Errors appear through the existing surfaces only; there is no new UI:
-- **Migration pending.** While the one-time Projects migration has not
-  completed, only the Projects screens show the server's
-  `PROJECTS_MIGRATION_PENDING` message ("restart the app to finish"). The rest
-  of the app keeps working.
 - **Damaged Task run file (Q-3).** The web UI has no status mutation, so DONE
   and assignment come only from agent tools. When a Task's
   `agent_run_resources.json` is damaged, assign and DONE for that Task fail

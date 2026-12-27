@@ -38,6 +38,7 @@ import {
   type FixtureRow,
 } from "./acp-fake-agent-harness.js";
 import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
+import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
 
 const DESCRIPTOR = {
   name: "autobyteus_agent_tools" as const, transport: "streamable_http" as const,
@@ -51,6 +52,15 @@ afterEach(async () => { for (const backend of backends.splice(0)) await backend.
 
 const tempDir = makeTestTempDir;
 afterAll(removeTestTempDirs);
+
+/** The server's memory folder of a test that names none. A run's folder lies in a memory home: here, this one. */
+const MEMORY_ROOT = tempDir("acp-server-memory-");
+let runFolders = 0;
+const runFolder = (memoryRoot = MEMORY_ROOT) => {
+  const folder = path.join(memoryRoot, "agents", `run-folder-${runFolders += 1}`);
+  fs.mkdirSync(folder, { recursive: true });
+  return folder;
+};
 
 const createFactory = (fixture: string, options: {
   skillScope?: "CONFIGURED" | "ALL_INSTALLED"; skillMaterializer?: unknown;
@@ -78,7 +88,7 @@ const createFactory = (fixture: string, options: {
     skillMaterializer: (options.skillMaterializer ?? getGrokWorkspaceSkillMaterializer()) as ReturnType<typeof getGrokWorkspaceSkillMaterializer>,
     integrationRunAccess: options.integrationRunAccess ?? null,
     providerRelayAccess: options.relay?.access ?? null,
-    semanticMemory: new AgentSemanticMemory({ memoryDir: options.semanticMemory?.memoryDir ?? tempDir("acp-semantic-unused-") }),
+    semanticMemory: new AgentSemanticMemory({ memoryDir: options.semanticMemory?.memoryDir ?? MEMORY_ROOT }),
   });
   const recorded = () => fs.existsSync(recordFile)
     ? fs.readFileSync(recordFile, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
@@ -87,7 +97,7 @@ const createFactory = (fixture: string, options: {
 
 const config = (overrides: Partial<ConstructorParameters<typeof AgentRunConfig>[0]> = {}) => new AgentRunConfig({
   agentDefinitionId: "def-1", llmModelIdentifier: "grok-4.7", autoExecuteTools: false,
-  memoryDir: tempDir("acp-memory-"),
+  memoryDir: runFolder(),
   runtimeKind: RuntimeKind.GROK_BUILD, ...overrides,
 });
 
@@ -140,7 +150,7 @@ describe("AcpAgentRunBackendFactory", () => {
     const folder = path.join(memoryDir, "semantic", "def-1");
     const globalFolder = path.join(memoryDir, "semantic-global");
     const created = createFactory(fixturePath("prompt"), { semanticMemory: { memoryDir, storedKey } });
-    backends.push(await created.factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare() as AcpAgentRunBackend);
+    backends.push(await created.factory.beginPreparation({ kind: "new", config: config({ memoryDir: runFolder(memoryDir) }), runId: "run-1" }).prepare() as AcpAgentRunBackend);
     const rules = created.recorded().find((message) => message.method === "session/new").params._meta.rules as string;
     // The sections follow every shared section and end the rules; no Long-Running Commands section (autobyteus-649 AC-001).
     expect(rules).toContain(`## Semantic Memory\n\nYour semantic memory is the folder \`${folder}\`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.\n\n## Global Semantic Memory\n\nThe global semantic memory of this node is the folder \`${globalFolder}\`.`);
@@ -148,6 +158,15 @@ describe("AcpAgentRunBackendFactory", () => {
     expect(rules).not.toContain("Long-Running Commands");
     expect(fs.statSync(folder).isDirectory()).toBe(true);
     expect(fs.statSync(globalFolder).isDirectory()).toBe(true);
+  });
+
+  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+    const dataDir = tempDir("acp-application-memory-");
+    const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+    const created = createFactory(fixturePath("prompt"), { semanticMemory: { memoryDir: path.join(dataDir, "memory") } });
+    backends.push(await created.factory.beginPreparation({ kind: "new", config: config({ memoryDir: runFolder(appMemory) }), runId: "run-1" }).prepare() as AcpAgentRunBackend);
+    const rules = created.recorded().find((message) => message.method === "session/new").params._meta.rules as string;
+    expect(rules).toContain(applicationSemanticSections(path.join(appMemory, "semantic", "def-1"), path.join(appMemory, "semantic-global")));
   });
 
   it("starts an allowed run's agent process with the launch profile's environment plus its integration variables (DS-002)", async () => {

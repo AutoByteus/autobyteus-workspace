@@ -96,9 +96,9 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const definition = await this.definitions.getAgentDefinitionById(config.agentDefinitionId);
     if (!definition) throw new Error(`AGY_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
     const bindings = this.skills.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(config));
-    const semanticMemory = await this.semanticMemory.prepareForRun(config.agentDefinitionId);
+    const semanticMemory = await this.semanticMemory.prepareForRun(config);
     const identity = composeSharedCarpenterPrompt({ agentDefinition: definition, memberExecutionContext: config.memberExecutionContext,
-      project: config.project, semanticMemoryPath: semanticMemory.agentFolder, globalSemanticMemoryPath: semanticMemory.globalFolder });
+      project: config.project, semanticMemory });
     const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     assertAccepting();
     const descriptor = this.activateMcp(runId, config, workspacePath, exposure);

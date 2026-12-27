@@ -1,6 +1,5 @@
 import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
-import { NodeIdentityNotMigratedError, NODE_IDENTITY_NOT_MIGRATED_TEXT } from "../../remote-access/services/node-identity-service.js";
 import type {
   RemoteAgentStreamObserver,
   RemoteAgentStreamSnapshotAnswer,
@@ -379,9 +378,6 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     if (target.kind === "unavailable") throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${target.detail}.`, { address });
     const response = await this.fetchJson(target.url.toString(), { ...fetchOptionsOf(target), method: "GET" }, timeoutMs)
       .catch((error: unknown) => { throw unreachable(error); });
-    if (await isNodeIdentityPendingAnswer(response)) {
-      throw new RemoteCollaborationSettingsError("NODE_IDENTITY_NOT_MIGRATED", `${address}: ${NODE_IDENTITY_NOT_MIGRATED_TEXT}`, { address: address });
-    }
     if (response.status === 403) {
       // A node's Host gate refuses a name it does not serve (autobyteus-426 REQ-020); any other 403 is not a node's status.
       const refused = await response.json().catch(() => null) as { code?: unknown } | null;
@@ -442,15 +438,7 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     }
     const unreachable = (detail: string, reason?: PeerUnreachableReason) =>
       refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, detail), reason);
-    let fromNodeId: string;
-    try {
-      fromNodeId = await this.dependencies.ownNodeId();
-    } catch (error) {
-      if (error instanceof NodeIdentityNotMigratedError) {
-        return refusal(REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, localRefusalText.nodeIdentityPending());
-      }
-      throw error;
-    }
+    const fromNodeId = await this.dependencies.ownNodeId();
     const notPaired = () => refusal(REMOTE_REFUSAL.PEER_NOT_PAIRED, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_NOT_PAIRED, ""));
     const identityMismatch = () => refusal(REMOTE_REFUSAL.PEER_IDENTITY_MISMATCH, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_IDENTITY_MISMATCH, ""));
     if (!peer.paired) return notPaired();
@@ -477,9 +465,6 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
         },
         body: requestBody,
       }, timeoutMs);
-      if (await isNodeIdentityPendingAnswer(response)) {
-        return refusal(REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, peerRefusalText(peer.name, REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, ""));
-      }
       // The gate there does not accept this node's signature: either the peer holds no key of this node (unpaired
       // there), or the address now reaches another node, whose gate refuses a request signed for the peer (NA-9).
       if (response.status === 401) return await this.answersAs(peer) ? notPaired() : identityMismatch();
@@ -516,17 +501,6 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     return (this.dependencies.fetch ?? fetch)(url, { ...init, signal: timeout });
   }
 }
-
-/**
- * autobyteus-290 N-910: another node answered that its identity is waiting for its data migration (HTTP 503 with
- * `NODE_IDENTITY_NOT_MIGRATED`); every other non-OK answer keeps its meaning.
- */
-const isNodeIdentityPendingAnswer = async (response: Pick<Response, "json" | "status">): Promise<boolean> => {
-  if (response.status !== 503) return false;
-  // Only a 503 is read here; a non-OK answer's body is not read again.
-  const answer = await response.json().catch(() => null) as { code?: unknown } | null;
-  return answer?.code === REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED;
-};
 
 const refusal = (code: string, message: string, reason?: PeerUnreachableReason): PeerRefusal =>
   Object.freeze({ accepted: false as const, code, message, ...(reason ? { reason } : {}) });

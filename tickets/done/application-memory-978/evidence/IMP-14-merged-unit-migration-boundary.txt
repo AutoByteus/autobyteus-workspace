@@ -1,0 +1,112 @@
+Check: IMP-14
+Command: pnpm exec vitest run <files below> --maxWorkers=2 (autobyteus-server-ts): the migration, boundary (tests/architecture),
+  conflict-resolved and this ticket's unit files, and the non-E2E tests autobyteus-204 changed that import a file of
+  this ticket
+Commit: d938e4bb8f (merged; personal at 23ac2b2fac)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ Test Files  96 passed | 1 skipped (97)
+      Tests  854 passed | 1 skipped (855)
+   Start at  11:05:53
+   Duration  95.28s (transform 6.55s, setup 4.30s, import 31.19s, tests 50.96s, environment 5ms)
+exit 0
+
+Files:
+  tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts
+  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts
+  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts
+  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts
+  tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
+  tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+  tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts
+  tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts
+  tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts
+  tests/architecture/build-release/server-package-contents.test.ts
+  tests/architecture/build-release/server-runtime-dependencies.test.ts
+  tests/architecture/others/agent-provider-composition-boundaries.test.ts
+  tests/architecture/others/agent-tool-result-boundaries.test.ts
+  tests/architecture/others/app-data-migration-boundaries.test.ts
+  tests/architecture/others/application-agent-addressing-boundaries.test.ts
+  tests/architecture/others/application-computers-dependency-rules.test.ts
+  tests/architecture/others/application-database-opens.test.ts
+  tests/architecture/others/application-framework-boundaries.test.ts
+  tests/architecture/others/application-required-extensions-dependency-rules.test.ts
+  tests/architecture/others/e2e-node-credential-paths.test.ts
+  tests/architecture/others/node-access-boundaries.test.ts
+  tests/architecture/others/person-profile-boundaries.test.ts
+  tests/architecture/others/phone-permissions-match-phone-page.test.ts
+  tests/architecture/others/projects-boundaries.test.ts
+  tests/architecture/others/runtime-labels-source-check.test.ts
+  tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts
+  tests/architecture/others/tracked-imports.test.ts
+  tests/architecture/others/user-file-replies.test.ts
+  tests/architecture/others/web-generated-graphql-current.test.ts
+  tests/release/record-released-migration-order.test.ts
+  tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-memory-homes.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog.test.ts
+  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts
+  tests/unit/agent-execution/prompt/agent-runs/carpenter-prompt-composer.test.ts
+  tests/unit/agent-execution/prompt/collaboration/collaboration-prompt-sections.test.ts
+  tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts
+  tests/unit/agent-execution/turn-failures/status-carriers.test.ts
+  tests/unit/agent-memory/agent-memory-layout.test.ts
+  tests/unit/agent-memory/agent-semantic-memory.test.ts
+  tests/unit/agent-memory/definition-folder-names.test.ts
+  tests/unit/agent-memory/memory-home-rule.test.ts
+  tests/unit/agent-memory/memory-homes.test.ts
+  tests/unit/agent-memory/team-memory-explorer-service.test.ts
+  tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts
+  tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts
+  tests/unit/agent-tools/memory/search-memory-tool.test.ts
+  tests/unit/api/graphql/types/migrations/app-data-migrations.test.ts
+  tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts
+  tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+  tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+  tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts
+  tests/unit/app-data-migrations/remove-old-model-routing-logs.test.ts
+  tests/unit/compositions/failed-turn-continuation-composition.test.ts
+  tests/unit/compositions/run-failure-facts.test.ts
+  tests/unit/context-files/context-file-access-containment.test.ts
+  tests/unit/context-files/context-file-local-path-resolver.test.ts
+  tests/unit/memory-search/memory-owners.test.ts
+  tests/unit/memory-search/memory-search-application-scope.test.ts
+  tests/unit/memory-search/memory-search-evaluation.test.ts
+  tests/unit/memory-search/memory-search-store.test.ts
+  tests/unit/memory-search/memory-search.test.ts
+  tests/unit/memory-search/semantic-memory-search.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-application-homes.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-org-units.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-received-files.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-working-context-media.test.ts
+  tests/unit/memory-sync/memory-sync-local-fixes.test.ts
+  tests/unit/memory-sync/memory-sync-run-outcomes.test.ts
+  tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts
+  tests/unit/node-access/phone-file-access.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts
+  tests/unit/run-history/services/agent-org-run-history-catalog-service.test.ts
+  tests/unit/run-history/services/collaboration-root-history-readiness.test.ts
+  tests/unit/run-history/services/collaboration-run-history-existing-index.test.ts
+  tests/unit/run-history/services/team-run-history-catalog-service.test.ts
+  tests/unit/run-history/team-run-current-package-schema.test.ts
+  tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+  tests/unit/standalone-agent-run-root/runtime-switch/org-unit-runtime-switch.test.ts
+  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+  tests/unit/startup/migrations/migrations-command.test.ts
+  tests/unit/startup/migrations/migrations-prisma-engine-env.test.ts
+  tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts
+  tests/unit/startup/migrations/token-usage-runtime-models-migration.test.ts
+  tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts
+  tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts
+  tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts
+  tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts

@@ -34,10 +34,14 @@ export class AutoByteusListAvailableAgentRuntimesTool extends BaseTool<unknown, 
     config?: ToolConfig,
     /** The host's discovery for `node`; `null` for an unbound instance, which answers as a host without remote collaboration. */
     private readonly peerDiscovery: PeerDiscoveryAccess | null = null,
+    /** The tools of the agent this instance is bound to; none for an unbound one. */
+    private readonly agentToolNames: readonly string[] = [],
   ) { super(config); }
 
   protected async _execute(_context: unknown, args: Record<string, unknown> = {}): Promise<string> {
-    const report = await listAvailableAgentRuntimesFor(args, this.peerDiscovery?.() ?? REMOTE_COLLABORATION_OFF_DISCOVERY);
+    const report = await listAvailableAgentRuntimesFor(
+      args, this.peerDiscovery?.() ?? REMOTE_COLLABORATION_OFF_DISCOVERY, this.agentToolNames,
+    );
     if (typeof report === "string") throw new Error(report);
     if (!report) throw new Error(LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE);
     return toToolResultJson(report);
@@ -60,9 +64,11 @@ export const ensureListAvailableAgentRuntimesToolRegistered = (): ToolDefinition
   return definition;
 };
 
-export const createBoundListAvailableAgentRuntimesTool = (peerDiscovery: PeerDiscoveryAccess): AutoByteusListAvailableAgentRuntimesTool => {
+export const createBoundListAvailableAgentRuntimesTool = (
+  peerDiscovery: PeerDiscoveryAccess, agentToolNames: readonly string[],
+): AutoByteusListAvailableAgentRuntimesTool => {
   const definition = ensureListAvailableAgentRuntimesToolRegistered();
-  const tool = new AutoByteusListAvailableAgentRuntimesTool(undefined, peerDiscovery);
+  const tool = new AutoByteusListAvailableAgentRuntimesTool(undefined, peerDiscovery, agentToolNames);
   tool.definition = definition;
   return tool;
 };

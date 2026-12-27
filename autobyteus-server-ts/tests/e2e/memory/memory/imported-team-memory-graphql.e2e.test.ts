@@ -11,13 +11,11 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { resetMemoryExplorerSourceServiceForTests } from "../../../../src/agent-memory/services/memory-explorer-source-service.js";
 import { resetLocalFileMemoryImportStoreForTests } from "../../../../src/memory-sync/hub/local-file-memory-import-store.js";
 import { resetMemoryImportCatalogServiceForTests } from "../../../../src/memory-sync/hub/memory-import-catalog-service.js";
-import { resetTeamRunHistoryCatalogState } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { RootRunPackageReadinessIndex, resetRootRunPackageReadinessIndex } from "../../../../src/run-history/services/root-run-package-readiness-index.js";
 import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
 import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
 import { TeamCommunicationStore } from "../../../../src/services/team-communication/team-communication-store.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
-import { configureMemorySyncCapability } from "../../../../src/memory-sync/shared/memory-sync-capability.js";
 
 const hashesOf = async (root: string): Promise<Map<string, string>> => {
   const hashes = new Map<string, string>();
@@ -43,10 +41,6 @@ describe("imported Team memory GraphQL e2e", () => {
   let graphql: typeof graphqlFn;
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
-    configureMemorySyncCapability(true);
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "imported-team-memory-graphql-"));
     appConfigProvider.resetForTests();
     const config = appConfigProvider.config;
@@ -86,7 +80,6 @@ describe("imported Team memory GraphQL e2e", () => {
         createdAt, archivedAt: null, terminatedAt: null });
     }
     await new TeamRunHistoryIndexStore(importRoot).writeIndex(rows);
-    resetTeamRunHistoryCatalogState(importRoot);
     const readiness = new RootRunPackageReadinessIndex(importRoot);
     await readiness.rebuild();
     expect(readiness.listAdmitted("agent_team")).toEqual(rootIds);
@@ -100,7 +93,6 @@ describe("imported Team memory GraphQL e2e", () => {
 
   afterAll(async () => {
     if (importRoot) {
-      resetTeamRunHistoryCatalogState(importRoot);
       resetRootRunPackageReadinessIndex(importRoot);
     }
     resetMemoryExplorerSourceServiceForTests();

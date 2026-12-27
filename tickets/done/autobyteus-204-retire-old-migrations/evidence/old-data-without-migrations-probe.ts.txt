@@ -1,0 +1,61 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { afterAll, it } from "vitest";
+import { E, I, M, MARKETING, ORG, P, put, paths, writeReleasedWorld, readJson } from "../../fixtures/app-data-migrations/released-delegation-shape-fixtures.js";
+import { killBuiltStudios, startBuiltStudio } from "../helpers/built-studio-roots.js";
+import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
+const cli = path.resolve("tests/fixtures/agy-failure-cli.mjs");
+const snap = async (root: string) => { const out: Record<string, string> = {};
+  for (const e of await fs.readdir(root, { recursive: true, withFileTypes: true })) { if (!e.isFile()) continue; const f = path.join(e.parentPath, e.name); const r = path.relative(root, f);
+    if (/^(db|logs|home)\//.test(r)) continue; out[r] = createHash("sha256").update(await fs.readFile(f)).digest("hex"); } return out; };
+const studio = (root: string, retire: boolean) => startBuiltStudio(root, { ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills", ...(retire ? { SD204_RETIRE: "1" } : {}) });
+const roots: string[] = [];
+afterAll(async () => { killBuiltStudios(); for (const r of roots) await fs.rm(r, { recursive: true, force: true }); });
+const show = async (label: string, f: () => Promise<unknown>) => { let v: string; try { v = JSON.stringify(await f()); } catch (e) { v = `REFUSED ${String(e)}`; } console.log(`SD204 ${label}: ${v.slice(0, 420)}`); };
+const look = async (s: any, tag: string) => {
+  await show(`${tag} agent definitions`, async () => (await s.gql("{agentDefinitions{id}}")).agentDefinitions.length);
+  await show(`${tag} run list`, async () => { const h = (await s.gql(`{listWorkspaceRunHistory(limitPerAgent:null){agentDefinitions{runs{runId}} teamDefinitions{runs{teamRunId}}}}`)).listWorkspaceRunHistory;
+    return h.flatMap((g: any) => [...g.agentDefinitions.flatMap((d: any) => d.runs.map((r: any) => r.runId)), ...g.teamDefinitions.flatMap((d: any) => d.runs.map((r: any) => r.teamRunId))]); });
+  for (const r of [M, I]) await show(`${tag} open agent ${r}`, async () => (await s.gql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: r })).agentRunHistoryPage?.frames?.length);
+  for (const r of [E, P, MARKETING]) await show(`${tag} open team ${r}`, async () => (await s.gql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){teamRunId}}`, { id: r })).getTeamRunResumeConfig);
+  await show(`${tag} open org`, async () => (await s.gql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){orgRunId}}`, { id: ORG })).getAgentOrgRunConfig);
+  await show(`${tag} projects`, async () => (await s.gql("{projects{projectId}}")).projects);
+};
+for (const [label, firstNeverRan] of [["recent(before 1.5.13)", "20261111_delegated_runs_own_runs_v1"], ["old(before 1.4.95)", "20261005_projects_per_folder_v1"]] as const) {
+  it(label, async () => {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "sd204-"))); roots.push(root);
+    await fs.mkdir(path.join(root, "home"));
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+    await faithfulUpgradeLedger({ databaseFile: serverDatabasePath(root, "test"), neverRan: migrationsFrom(firstNeverRan),
+      firstStart: async () => { const s = await studio(root, false); const ids = (await s.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((r: any) => r.migrationId); await s.stop(); return ids; } });
+    const world = { appData: root, memory: path.join(root, "memory") };
+    await writeReleasedWorld(world);
+    const at = paths(world);
+    for (const run of [E, P, MARKETING]) await fs.writeFile(path.join(path.dirname(at.teamFile(run)), "team_communication_messages_active.jsonl"), "");
+    await fs.writeFile(path.join(path.dirname(at.orgFile(ORG)), "agent_org_communication_messages_active.jsonl"), "");
+    const org = await readJson(at.orgFile(ORG));
+    Object.assign(org.rootOrg.members[1], { role: null, description: null, coordinatorAddress: "/dev_team/lead", defaultLaunchConfiguration: org.rootOrg.defaultLaunchConfiguration });
+    await put(at.orgFile(ORG), org);
+    let idBefore = "";
+    if (label.startsWith("old")) {
+      await put(path.join(root, "projects", "projects.json"), [{ projectId: "project_old", name: "Old", description: "d", createdAt: "2026-09-01T00:00:00.000Z", updatedAt: "2026-09-01T00:00:00.000Z", workspaces: [], tasks: [] }]);
+      const ra = path.join(root, "remote-access"); for (const f of await fs.readdir(ra).catch(() => [])) { if (/node-identity/.test(f)) { idBefore = await fs.readFile(path.join(ra, f), "utf8"); await fs.rename(path.join(ra, f), path.join(ra, "RELEASED")); } }
+    }
+    const before = await snap(root);
+    let s = await studio(root, true);
+    try { console.log(`SD204 ${label} started`); await look(s, `${label} retired`);
+      await show(`${label} create project`, async () => (await s.gql(`mutation{createProject(input:{name:"New",description:"n"}){projectId}}`)));
+      console.log("SD204 warnings", s.output().split("\n").filter((l: string) => /warn|READINESS|unavailable|migrat/i.test(l)).slice(0, 12).join("\n").slice(0, 2500));
+    } finally { await s.stop(); }
+    const after = await snap(root);
+    console.log(`SD204 ${label} gone`, JSON.stringify(Object.keys(before).filter((f) => !(f in after))), "changed", JSON.stringify(Object.keys(before).filter((f) => f in after && after[f] !== before[f])), "identity had", idBefore.length);
+    // Bridge: the last build that has every migration opens the same folder afterwards.
+    s = await studio(root, false);
+    try { const bad = (await s.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations.filter((r: any) => r.status !== "SUCCEEDED"); console.log(`SD204 ${label} bridge not SUCCEEDED`, JSON.stringify(bad)); await look(s, `${label} bridge`); } finally { await s.stop(); }
+    s = await studio(root, true);
+    try { await look(s, `${label} retired-after-bridge`); } finally { await s.stop(); }
+  }, 900_000);
+}

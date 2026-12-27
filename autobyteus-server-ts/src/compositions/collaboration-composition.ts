@@ -385,7 +385,7 @@ export const composeCollaboration = async (input: Readonly<{
     const noticeLocations = new AgentMemoryLocationService({ memoryDir });
     const noticeMemoryDir = async (agentRunId: string): Promise<string | null> => {
       const stored = await noticeMetadata.readMetadata(agentRunId);
-      return stored ? noticeLocations.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir : null;
+      return stored ? noticeLocations.getStandaloneLocation({ agentRunId }).memoryDir : null;
     };
     const runFolders = new AgentMemoryLayout(memoryDir);
     const pendingStarts = new PendingRemoteStarts({

@@ -220,8 +220,8 @@ export class FileAgentDefinitionProvider {
   }
 
   /**
-   * Exact disk read used for write results, application-owned definitions and startup data
-   * migrations. Runtime readers of registered agent packages go through the agent package definitions.
+   * Exact disk read used for write results and application-owned definitions.
+   * Runtime readers of registered agent packages go through the agent package definitions.
    */
   async getById(id: string): Promise<AgentDefinition | null> {
     if (id.startsWith("_")) {

@@ -30,6 +30,7 @@ import { TokenUsageAnalyticsProjectionWriter } from "./token-usage/services/toke
 import { configureTokenUsageCapability } from "./token-usage/providers/token-usage-capability.js";
 import { applyCapabilityReadiness, markCapabilitiesPending } from "./startup/app-data-capability-readiness.js";
 import { buildStudioServer } from "./compositions/build-studio-server.js";
+import { bindApplicationMemory, giveMemorySyncItsFolders } from "./compositions/application-memory-composition.js";
 import { getAgentRunService } from "./agent-execution/services/agent-run-service.js";
 
 const logger = createServerLogger("server.runtime");
@@ -193,6 +194,8 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
       }
     }
     applyCapabilityReadiness(await shutdown.stage(() => runner.capabilityReadiness()));
+    bindApplicationMemory(config);
+    giveMemorySyncItsFolders(config);
     await shutdown.stage(() => new RootRunPackageReadinessIndex(config.getMemoryDir()).rebuild());
   } catch (error) {
     await fatalAfterPrerequisiteUnwind({

@@ -139,7 +139,7 @@ describe("cleanup-codex-e2e-run-history script", () => {
       expect(() => execFileSync("node", [scriptPath, "--memory-dir", memoryDir], {
         encoding: "utf-8",
         stdio: "pipe",
-      })).toThrow(/migrate-agent-run-history-index-v2/);
+      })).toThrow(/cleanup requires a valid V2 run_history_index\.json/);
       await expect(readIndex(memoryDir)).resolves.toEqual({
         version: 1,
         rows: [

@@ -11,6 +11,7 @@ import {
   buildCanonicalApplicationOwnedAgentId,
   buildCanonicalApplicationOwnedTeamId,
 } from "../../../src/application-bundles/utils/application-bundle-identity.js";
+import { memoryHomesOf } from "../../../src/agent-memory/store/memory-homes.js";
 import { MemoryOwners } from "../../../src/memory-search/semantic/memory-owners.js";
 import { createDiskDefinitionServices } from "../../helpers/agent-package-definitions-test-support.js";
 
@@ -101,11 +102,12 @@ afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
-const ownerOfAgent = (definitionId: string) => owners.ownerOf(folders.folderOf(definitionId));
+const platformHome = () => memoryHomesOf(path.join(root, "memory")).platform;
+const ownerOfAgent = (definitionId: string) => owners.ownerOf(platformHome(), folders.folderOf(definitionId));
 
 describe("MemoryOwners", () => {
   it("names everyone for the global folder", async () => {
-    expect(await owners.ownerOf(folders.globalFolder())).toBe(EVERYONE);
+    expect(await owners.ownerOf(platformHome(), folders.globalFolder())).toBe(EVERYONE);
   });
 
   it("names every kind of agent, with the team or org it belongs to", async () => {
@@ -125,7 +127,7 @@ describe("MemoryOwners", () => {
     const listed = vi.spyOn(services.agents, "getAgentDefinitionsWithTeamLocal");
     const byId = vi.spyOn(services.agents, "getAgentDefinitionById");
 
-    expect(await owners.ownerOf(folder)).toBe("Worker (Lead Radar)");
+    expect(await owners.ownerOf(platformHome(), folder)).toBe("Worker (Lead Radar)");
     expect(listed).toHaveBeenCalledTimes(1);
     expect(byId).not.toHaveBeenCalled();
     // Every other folder is read back to its ID: the list is not asked for it.
@@ -137,9 +139,9 @@ describe("MemoryOwners", () => {
     expect(await ownerOfAgent("removed-agent")).toBe("removed-agent");
     expect(await ownerOfAgent(buildTeamLocalAgentDefinitionId("gone-team", "writer"))).toBe(buildTeamLocalAgentDefinitionId("gone-team", "writer"));
     const unlisted = folders.folderOf(`gone-${"long".repeat(100)}`);
-    expect(await owners.ownerOf(unlisted)).toBe(path.basename(unlisted));
+    expect(await owners.ownerOf(platformHome(), unlisted)).toBe(path.basename(unlisted));
     // A folder no rule of ours made.
-    expect(await owners.ownerOf(path.join(path.dirname(unlisted), "100%"))).toBe("100%");
+    expect(await owners.ownerOf(platformHome(), path.join(path.dirname(unlisted), "100%"))).toBe("100%");
   });
 
   it("logs a definition that cannot be read, with its ID and the reason, and gives the ID", async () => {

@@ -219,8 +219,15 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     }
   }
 
-  async useAccount(kind: AgentRuntimeKind, id: string) {
+  /**
+   * The one switch of the account in use, for the page and for an agent. `askedBy`: the run whose agent asked; it is
+   * stopped last (autobyteus-979).
+   */
+  async useAccount(kind: AgentRuntimeKind, id: string, askedBy?: string) {
     const row = this.requireRow(kind);
+    // Nothing has checked the runtime since the start (or its first check still runs). Read before the refusals below:
+    // no wait may come between "no other change is in progress" and claiming the row.
+    if (row.checkedAt === null) await this.readInstalledVersion(row);
     if (!row.installed) throw REFUSAL_ERRORS.NOT_INSTALLED(0);
     if (row.changingAccount) throw REFUSAL_ERRORS.BUSY(0);
     return this.change(row, async () => {
@@ -229,8 +236,8 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
       if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
       // Written first: what starts from here on starts on the new account.
       this.dependencies.accounts.use(kind, id);
-      const { notStopped } = await this.dependencies.restartOutdatedRuns(kind);
-      return { agentsNotStopped: notStopped };
+      const { notStopped } = await this.dependencies.restartOutdatedRuns(kind, askedBy);
+      return { agentsNotStopped: notStopped, accountInUse: this.dependencies.accounts.list(kind).find((account) => account.id === id)! };
     });
   }
 
@@ -252,11 +259,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
         !(this.dependencies.createTerminal || getCommandSessionFactory())) {
       throw new AgentRuntimeError("AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", "Cannot sign in on this node.");
     }
-    if (row.checkedAt === null && !row.checking) {
-      const { version } = await this.readInstalled(row);
-      row.installedVersion = version;
-      row.installed = version !== null;
-    }
+    if (row.checkedAt === null && !row.checking) await this.readInstalledVersion(row);
     this.requireIdleInstalledRow(runtimeKind);
     this.beginLogin(row, accountId);
   }
@@ -328,6 +331,13 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     row.latestVersion = null;
     row.channel = null;
     row.newerChannel = null;
+  }
+
+  /** Whether a runtime no check has finished for is installed; the rest of its row is a check's to fill. */
+  private async readInstalledVersion(row: Row): Promise<void> {
+    const { version } = await this.readInstalled(row);
+    row.installedVersion = version;
+    row.installed = version !== null;
   }
 
   /** The runtime's executable and installed version; the version is null when it cannot be read. */
@@ -469,6 +479,9 @@ export const configureAgentRuntimeStatusService = (
     },
   });
 };
+
+/** The bound service; null on a server that does not compose it. */
+export const findAgentRuntimeStatusService = (): AgentRuntimeStatusService | null => configuredService;
 
 export const getAgentRuntimeStatusService = (): AgentRuntimeStatusService => {
   if (!configuredService) throw new Error("The agent runtime status service is not configured.");

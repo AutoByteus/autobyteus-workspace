@@ -1,0 +1,15 @@
+Check: IMP-17
+Command: node ./scripts/typecheck.mjs, then pnpm build (autobyteus-server-ts)
+Commit: 3477e9e52e plus the IR-003 working tree (as later committed)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, caffeinate -i
+Date: 2026-12-27
+
+typecheck exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.4s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 34.5s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+build exit 0
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[exited with code 0]

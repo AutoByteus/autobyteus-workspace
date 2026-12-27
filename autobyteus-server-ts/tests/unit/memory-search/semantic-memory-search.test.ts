@@ -41,7 +41,7 @@ describe("MemorySearch.searchSemanticMemory (every agent's semantic memory and t
     fs.writeFileSync(file, content, "utf-8");
     return file;
   };
-  const search = (query: string) => memory.searchSemanticMemory(query);
+  const search = (query: string) => memory.searchSemanticMemory(query, { asker: { runId: "asker", memoryDir: path.join(memoryDir, "agents", "asker") } });
   const names = (result: SemanticMemorySearchResult) => result.results.map((match) => path.basename(match.file));
   /** Searches until the meaning index covers every section. */
   const settled = async () => until(async () => (await search("anything")).coverage === null);

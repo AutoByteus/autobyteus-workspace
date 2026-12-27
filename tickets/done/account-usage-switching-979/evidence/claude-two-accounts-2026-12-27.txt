@@ -1,0 +1,9 @@
+Probe: claude-usage-of-one-account.mjs, one Claude account per run, clean environment, macOS arm64, 2026-12-27T06:35:35Z.
+The account not in use: no CLAUDE_CONFIG_DIR (the user's own sign-in). The one in use: CLAUDE_CONFIG_DIR = its AutoByteus account folder.
+An input that never yields: no message, no tokens. accounts.json unchanged before and after (same checksum).
+
+not in use, alone     534 ms  Weekly 100 % left, resets 2027-01-03T00:00Z
+not in use, together  387 ms  Weekly 100 % left, resets 2027-01-03T00:00Z
+in use, together      412 ms  Weekly  60 % left, resets 2027-01-02T16:00Z
+
+Not run on real accounts: Codex, Grok, Antigravity (this node has one account for each).

@@ -67,7 +67,7 @@ export const createApplicationConversationRuns = (input: Readonly<{
     if ("agentRunId" in run) {
       const stored = await input.metadata.readMetadata(run.agentRunId);
       if (!stored) return null;
-      const { memoryDir } = input.memoryLocations.getStandaloneLocation({ agentRunId: run.agentRunId, storedMemoryDir: stored.memoryDir });
+      const { memoryDir } = input.memoryLocations.getStandaloneLocation({ agentRunId: run.agentRunId });
       return { agentDefinitionId: stored.agentDefinitionId, runtimeKind: stored.runtimeKind, llmModelIdentifier: stored.llmModelIdentifier,
         llmConfig: stored.llmConfig ?? null, memoryDir };
     }

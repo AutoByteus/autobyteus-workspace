@@ -49,7 +49,7 @@ const memberContext = () => testMemberExecutionContext({
 
 describe("Semantic Memory section (semantic-memory-prompt-contract.md)", () => {
   it("§2: renders exactly the three lines of the contract", () => {
-    expect(renderSemanticMemorySection(FOLDER)).toBe(
+    expect(renderSemanticMemorySection(FOLDER, "node")).toBe(
       "## Semantic Memory\n\nYour semantic memory is the folder `/home/u/.autobyteus/server-data/memory/semantic/computer-use-operator`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.",
     );
   });
@@ -57,7 +57,7 @@ describe("Semantic Memory section (semantic-memory-prompt-contract.md)", () => {
   it("§5.1: standalone, under a Project, native AutoByteus: follows the Project section, before Working Environment", () => {
     const prompt = composeNativeAutoByteusPrompt({
       agentDefinition: operator(), workspaceRootPath: "/home/u/work/marketing", memberExecutionContext: null,
-      project, semanticMemoryPath: FOLDER, globalSemanticMemoryPath: GLOBAL,
+      project, semanticMemory: { agentFolder: FOLDER, globalFolder: GLOBAL, sharedIn: "node" },
     });
     expect(prompt).toContain(SECTION_5_1);
     expect(prompt.split("## Semantic Memory")).toHaveLength(2);
@@ -65,9 +65,9 @@ describe("Semantic Memory section (semantic-memory-prompt-contract.md)", () => {
 
   it("§5.2: team member without a Project (shared composer): the section follows the collaboration sections, with the same folder, and the global one ends the prompt", () => {
     const prompt = composeSharedCarpenterPrompt({
-      agentDefinition: operator(), memberExecutionContext: memberContext(), project: null, semanticMemoryPath: FOLDER, globalSemanticMemoryPath: GLOBAL,
+      agentDefinition: operator(), memberExecutionContext: memberContext(), project: null, semanticMemory: { agentFolder: FOLDER, globalFolder: GLOBAL, sharedIn: "node" },
     });
-    expect(prompt.endsWith(`\n\n${renderSemanticMemorySection(FOLDER)}\n\n${GLOBAL_SECTION}`)).toBe(true);
+    expect(prompt.endsWith(`\n\n${renderSemanticMemorySection(FOLDER, "node")}\n\n${GLOBAL_SECTION}`)).toBe(true);
     expect(prompt).not.toContain("Long-Running Commands"); // autobyteus-649
     expect(prompt.split("## Semantic Memory")).toHaveLength(2);
     expect(prompt.split("## Global Semantic Memory")).toHaveLength(2);
@@ -75,26 +75,26 @@ describe("Semantic Memory section (semantic-memory-prompt-contract.md)", () => {
   });
 
   it("§5.3: renders a Windows folder as given", () => {
-    expect(renderSemanticMemorySection("C:\\Users\\u\\.autobyteus\\server-data\\memory\\semantic\\computer-use-operator"))
+    expect(renderSemanticMemorySection("C:\\Users\\u\\.autobyteus\\server-data\\memory\\semantic\\computer-use-operator", "node"))
       .toContain("Your semantic memory is the folder `C:\\Users\\u\\.autobyteus\\server-data\\memory\\semantic\\computer-use-operator`. It belongs to you");
   });
 
   it("autobyteus-554 AC-009: the Global Semantic Memory section is exactly the DEC-013 text with the folder", () => {
-    expect(renderGlobalSemanticMemorySection(GLOBAL)).toBe(GLOBAL_SECTION);
+    expect(renderGlobalSemanticMemorySection(GLOBAL, "node")).toBe(GLOBAL_SECTION);
   });
 
   it("autobyteus-554: every prompt carries both sections, the global one right after the agent's; on the shared path they follow the Project section and end the prompt", () => {
-    const prompt = composeSharedCarpenterPrompt({ agentDefinition: operator(), project, semanticMemoryPath: FOLDER, globalSemanticMemoryPath: GLOBAL });
-    expect(prompt.endsWith(`ask the user before working on another Project.\n\n${renderSemanticMemorySection(FOLDER)}\n\n${GLOBAL_SECTION}`)).toBe(true);
+    const prompt = composeSharedCarpenterPrompt({ agentDefinition: operator(), project, semanticMemory: { agentFolder: FOLDER, globalFolder: GLOBAL, sharedIn: "node" } });
+    expect(prompt.endsWith(`ask the user before working on another Project.\n\n${renderSemanticMemorySection(FOLDER, "node")}\n\n${GLOBAL_SECTION}`)).toBe(true);
   });
 
   it("§6: refuses a relative folder, the agent's or the global one", () => {
     for (const compose of [
-      () => composeSharedCarpenterPrompt({ agentDefinition: operator(), semanticMemoryPath: "memory/semantic/computer-use-operator", globalSemanticMemoryPath: GLOBAL }),
-      () => composeSharedCarpenterPrompt({ agentDefinition: operator(), semanticMemoryPath: FOLDER, globalSemanticMemoryPath: "memory/semantic-global" }),
+      () => composeSharedCarpenterPrompt({ agentDefinition: operator(), semanticMemory: { agentFolder: "memory/semantic/computer-use-operator", globalFolder: GLOBAL, sharedIn: "node" } }),
+      () => composeSharedCarpenterPrompt({ agentDefinition: operator(), semanticMemory: { agentFolder: FOLDER, globalFolder: "memory/semantic-global", sharedIn: "node" } }),
       () => composeNativeAutoByteusPrompt({
-        agentDefinition: operator(), workspaceRootPath: "/tmp/workspace", semanticMemoryPath: "memory/semantic/computer-use-operator",
-        globalSemanticMemoryPath: GLOBAL,
+        agentDefinition: operator(), workspaceRootPath: "/tmp/workspace",
+        semanticMemory: { agentFolder: "memory/semantic/computer-use-operator", globalFolder: GLOBAL, sharedIn: "node" },
       }),
     ]) {
       expect(compose).toThrow("Semantic memory folder must be an absolute path.");

@@ -39,4 +39,9 @@ After he installs a newer version of an application, or edits a team, its agents
 
 ## Expected Next
 
-Architecture review of the SR-007 delta only: `formerMembers` in the stored and public binding, `applicationMemberOfRun` and its callers. On pass, the Implementation Engineer builds it with CR-004 (remove `producers` of a Team target), merges the newest `origin/personal`, and returns to code review.
+`Release Requested` (SR-008). The user, 2026-12-27: "we need to do release for this ticket." The ticket is merged (`802029f87b`) and archived; nothing in the software changes.
+
+- Kind: AutoByteus **beta**, next number by `RELEASE.md`, from `origin/personal` with this merge. No stable: not asked for.
+- First: the answer of `/project_task_manager` on its release hold. The Solution Designer has asked it, with the user's words, to answer the Delivery Engineer directly.
+- Then: the release checks, the release record, the cleanup, and `Delivery Completed` to the Solution Designer.
+- Notes 1 to 4 of `handoff-summary.md` are read: AC-004's example is corrected; the follow-ups are sent when the ticket leaves the team; an SDK release is not part of this request.

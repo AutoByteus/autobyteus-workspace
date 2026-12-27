@@ -3,7 +3,6 @@ import { getMemoryImportCatalogService, type MemoryImportCatalogService } from "
 import { getLocalFileMemoryImportStore, type LocalFileMemoryImportStore } from "../../memory-sync/hub/local-file-memory-import-store.js";
 import type { MemoryExplorerSourceInput, MemoryExplorerSourceOption } from "../../memory-sync/shared/memory-sync-types.js";
 import { normalizeMemorySyncSourceId } from "../../memory-sync/shared/memory-sync-source-id.js";
-import { isMemorySyncReady, MEMORY_SYNC_NOT_MIGRATED, MEMORY_SYNC_NOT_MIGRATED_TEXT } from "../../memory-sync/shared/memory-sync-capability.js";
 
 export type ResolvedMemoryExplorerSource = {
   source: MemoryExplorerSourceInput;
@@ -13,7 +12,7 @@ export type ResolvedMemoryExplorerSource = {
 };
 
 export class MemoryExplorerSourceError extends Error {
-  constructor(message: string, public readonly code: "UNKNOWN_IMPORTED_SOURCE" | "INVALID_SOURCE" | typeof MEMORY_SYNC_NOT_MIGRATED) {
+  constructor(message: string, public readonly code: "UNKNOWN_IMPORTED_SOURCE" | "INVALID_SOURCE") {
     super(message);
     this.name = "MemoryExplorerSourceError";
   }
@@ -36,9 +35,7 @@ export class MemoryExplorerSourceService {
     private readonly importStore: LocalFileMemoryImportStore = getLocalFileMemoryImportStore(),
   ) {}
 
-  /** While Memory Sync is held back (autobyteus-290 `memory_sync`), only this node's own memory is listed. */
   async listSources(): Promise<MemoryExplorerSourceOption[]> {
-    if (!isMemorySyncReady()) return [localOption()];
     const imports = await this.catalogService.listImports();
     return [
       localOption(),
@@ -65,9 +62,6 @@ export class MemoryExplorerSourceService {
       };
     }
 
-    if (!isMemorySyncReady()) {
-      throw new MemoryExplorerSourceError(MEMORY_SYNC_NOT_MIGRATED_TEXT, MEMORY_SYNC_NOT_MIGRATED);
-    }
     let memorySyncSourceId: string;
     try {
       memorySyncSourceId = normalizeMemorySyncSourceId(input.memorySyncSourceId);

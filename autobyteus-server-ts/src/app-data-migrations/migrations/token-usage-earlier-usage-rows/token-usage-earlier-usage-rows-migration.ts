@@ -11,7 +11,6 @@ import {
 } from "../../frozen/token-usage-source-shaping-constants.js";
 import { daysOfUse, earlierUsageRowOf, type EarlierUsageRecord } from "./earlier-usage-row.js";
 
-const TOKEN_USAGE_RUN_RECORDS_V1_MIGRATION_ID = "20260819_token_usage_run_records_v1";
 const DAY_INSERT_SIZE = 250;
 
 /** The record's figures that a row has, as columns of both tables. */
@@ -42,9 +41,8 @@ type Outcome = Readonly<{ scannedCount: number; migratedCount: number; unreadabl
  * autobyteus-687 (data contract M-1): each run record with usage from before the update gets one row that holds all of
  * it, and the UTC days it was used on. It only adds; the record keeps its figures, so an older build still reads them.
  *
- * Its prerequisite is the only other writer of these records. Of the earlier migrations, the two token usage backfills
- * write the old ledger that the prerequisite reads, `agent_org_flat_team_families_v1` changes only a record's root Team,
- * and no other touches token usage. Records that already have a row are left out, so a repeated run changes nothing.
+ * No other registered migration writes these records. Records that already have a row are left out, so a repeated run
+ * changes nothing.
  */
 export class TokenUsageEarlierUsageRowsMigration implements AppDataMigrationDefinition {
   readonly id = "20261223_token_usage_earlier_usage_rows";
@@ -52,7 +50,6 @@ export class TokenUsageEarlierUsageRowsMigration implements AppDataMigrationDefi
   readonly description = "Shows usage from before the update as one row of its run, with its figures unchanged.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
-  readonly prerequisiteMigrationIds = [TOKEN_USAGE_RUN_RECORDS_V1_MIGRATION_ID] as const;
   readonly holdsBackCapabilities = ["token_usage_history"] as const;
 
   constructor(private readonly prisma: PrismaClient = rootPrismaClient) {}

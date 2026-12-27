@@ -48,7 +48,6 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.cause.dns': "{{host}} can't be found from here.",
   'settings.components.settings.NodesPage.cause.dnsFrom': "{{host}} can't be found from {{node}}.",
   'settings.components.settings.NodesPage.cause.notAutobyteus': "Something answers there, but it isn't an AutoByteus node.",
-  'settings.components.settings.NodesPage.cause.identityPending': "This node's identity is waiting for its data migration.",
   'settings.components.settings.NodesPage.cause.hostRefused': 'The node at this address doesn’t accept the name {{host}}. Add {{host}} to AUTOBYTEUS_ALLOWED_HOSTS on that node, or use its IP address.',
   'settings.components.settings.NodesPage.cause.windowRefused': 'Something answers at {{host}}, but it doesn’t accept requests from this page. If it is an AutoByteus node, allow this page’s address (AUTOBYTEUS_ALLOWED_ORIGINS) or the name {{host}} (AUTOBYTEUS_ALLOWED_HOSTS) on it.',
   'settings.components.settings.NodesPage.dir.thisToIt': 'This node → {{name}}',

@@ -1,0 +1,20 @@
+Case: API-15 — what a continued Claude Code conversation is told before and after Claude Code compacts it
+Command: cd autobyteus-server-ts && APPLICATION_MEMORY_UPGRADE_BASE_APP=<v1.5.21 dist/app.js> PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/claude-compaction.e2e.test.ts (temporary probe; copy in evidence/probes/)
+Commit: 7cb5ac6dd1 (product source = reviewed 2a1320d736)
+Environment: macOS, Node v22.23.1, claude 2.1.358 (Claude Code), released build v1.5.21 (d6fab8c979), made-up data, model scripted by a local stand-in (no key, no provider)
+Date: 2026-12-27T15:24:03.466Z
+Case ID: API-15
+
+released v1.5.21: SCRIPT-claude-1 -> instructions name platform folders ["<data>/memory/semantic-global","<data>/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 2; reply reports 1000 input tokens
+released v1.5.21: SCRIPT-claude-2 -> instructions name platform folders ["<data>/memory/semantic-global","<data>/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 5; reply reports 1000 input tokens
+
+updated to this build; the run folder moved:
+  platform copy left: false; in the application's memory: true
+resumed, before compaction: SCRIPT-claude-3 -> instructions name platform folders ["<data>/memory/semantic-global","<data>/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 8; reply reports 985000 input tokens
+Claude Code's own compaction requests before SCRIPT-claude-4 was answered (no /compact was typed): 1
+after compaction: SCRIPT-claude-4 -> instructions name application folders ["<data>/applications/configuration-probe/memory/semantic-global","<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 5; reply reports 1000 input tokens
+after compaction, next message: SCRIPT-claude-5 -> instructions name application folders ["<data>/applications/configuration-probe/memory/semantic-global","<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 8; reply reports 1000 input tokens
+after another restart of the server: SCRIPT-claude-6 -> instructions name application folders ["<data>/applications/configuration-probe/memory/semantic-global","<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c6963…#96411bf8bfd272c4"]; messages in request 11; reply reports 1000 input tokens
+
+model the turns asked for: claude-haiku-5-5; anthropic-beta: interleaved-thinking-2025-05-14,context-management-2025-06-27,claude-code-20250219,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18,extended-cache-ttl-2025-04-11
+requests in order: turn(1), turn(2), turn(3), compaction, turn(4), turn(5), turn(6)

@@ -20,7 +20,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureNodeIdentityCapability, resetNodeIdentityServiceForTests } from "../../../src/remote-access/services/node-identity-service.js";
+import { resetNodeIdentityServiceForTests } from "../../../src/remote-access/services/node-identity-service.js";
 import { outsideRequests } from "../../helpers/outside-request-guard.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 
@@ -45,14 +45,11 @@ describe.skipIf(!resolvesToLoopback)(`A peer address at a host name its node ref
     dataDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "peer-host-refused-")));
     fs.writeFileSync(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    // A fresh data folder has nothing to migrate: startup marks the node identity ready (as the other route E2Es do).
-    configureNodeIdentityCapability(true);
     server = await startStudioE2eRuntimeServer();
   }, 120_000);
 
   afterAll(async () => {
     await server?.fastify.close();
-    configureNodeIdentityCapability(false);
     resetNodeIdentityServiceForTests();
     if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true });
   });

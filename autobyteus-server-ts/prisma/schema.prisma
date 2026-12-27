@@ -92,8 +92,8 @@ model TokenUsageLedgerEvent {
 }
 
 // Current token accounting is one cumulative record per canonical agent run.
-// TokenUsageLedgerEvent remains declared only so direct/skip-version upgrades
-// can run the bounded app-data transition before a later contract migration.
+// TokenUsageLedgerEvent is read by nothing; it stays declared until a later
+// schema migration drops its table.
 model TokenUsageRunRecord {
   id                                   Int       @id @default(autoincrement())
   runId                                String    @unique @map("run_id")

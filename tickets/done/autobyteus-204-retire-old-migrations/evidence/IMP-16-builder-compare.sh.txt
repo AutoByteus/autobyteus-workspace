@@ -1,0 +1,16 @@
+#!/bin/bash
+# Builds the probe package with the builder before d34a4c6e44 and with the builder now, without releasedFormat, and compares.
+set -eu
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations
+F=autobyteus-server-ts/tests/fixtures/application-configuration
+S=$(mktemp -d /private/tmp/ab204.acItJy/builder-compare.XXXXXX)
+trap 'rm -f "$W/$F/.before-build-package.mjs"; rm -rf "$S"' EXIT
+git -C "$W" show d34a4c6e44~1:$F/build-package.mjs > "$W/$F/.before-build-package.mjs"
+cat > "$S/build.mjs" <<'JS'
+const [builder, out] = process.argv.slice(2)
+const { buildConfigurationProbePackage } = await import(builder)
+for (const [name, options] of [['default', {}], ['agent-job', { agent: true, job: true }]]) buildConfigurationProbePackage({ destination: `${out}/${name}`, ...options })
+JS
+node "$S/build.mjs" "$W/$F/.before-build-package.mjs" "$S/before"
+node "$S/build.mjs" "$W/$F/build-package.mjs" "$S/after"
+diff -r "$S/before" "$S/after" && echo "identical: $(cd "$S/after" && find . -type f | wc -l | tr -d ' ') files (default and agent+job packages)"

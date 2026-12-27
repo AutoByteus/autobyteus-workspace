@@ -206,7 +206,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `PHONE_ACCESS_ROUTE_REFUSED`.
 - **Content folder:** a folder inside a node's data folder that holds the
   owner's content (the default workspace, memory, media, projects, skills,
-  agent definitions and the like) and stays readable on a phone. Every other
+  agent definitions and the like, and each application's `workspace/` and
+  `memory/`) and stays readable on a phone. Every other
   file of the data folder is closed to phones
   (`NODE_FILE_CLOSED_TO_PHONE`). Outside the data folder, the system's process
   information and a Docker or WSL node's server packages are closed too.
@@ -298,6 +299,16 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   snapshots, pinned media, file changes, context files and its Work Journal
   ([Collaboration Model § 3](autobyteus-server-ts/docs/design/collaboration_model.md)).
   It is not a global knowledge base.
+- **Memory home** (autobyteus-978): a folder that holds memory in one
+  structure: the run folders by family (`agents/`, `agent_teams/`,
+  `agent_orgs/`), `semantic/`, `semantic-global/` and `episodic/`. The node's
+  (the platform's) is `<data>/memory/`; each application has its own,
+  `<data>/applications/<folder>/memory/`. A new run is placed in one home for
+  life: that of the application that started it, else of the application its
+  definition belongs to, else the node's. What a run is told, what
+  `search_memory` searches for it and which catalog lists it follow from its
+  home; the Memory page shows every home together. It is not a run's own folder,
+  and not Memory Sync's imports.
 - **Pinned media** (autobyteus-102): a copy of a local image, audio or video file
   a native run's history refers to, taken when the message entered the history and
   kept in the run's own folder (`working_context_media/<sha256><extension>`) while
@@ -321,26 +332,30 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   a switch, Model Routing's continue row, the account change and runtime change notices, the person's
   message after a Settings switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
-  the reusable knowledge it learns, `<memory>/semantic/<definition folder
-  name>/` on the node (the URI-encoded agent definition ID, or, for an ID too
-  long for one file name, a shortened `<prefix>#<hash>`). Every run of that agent definition (standalone,
-  team member, delegated run, in any Project) is told its path and shares it;
+  the reusable knowledge it learns, `semantic/<definition folder name>/` in a
+  memory home (the URI-encoded agent definition ID, or, for an ID too long for
+  one file name, a shortened `<prefix>#<hash>`). Every run of that agent
+  definition in that home (standalone, team member, delegated run, in any
+  Project) is told its path and shares it;
   the agent and its skills write and organize it, and the system never deletes
   it. Every agent has one (autobyteus-554; there is no switch). It is not the
   memory of a run, and not the retired `semantic.jsonl` rows of old run folders
   (unread, kept on disk)
   ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
-- **Global semantic memory** (of a node): the node's one folder of facts that are
-  true for every agent, `<memory>/semantic-global/`, shared by every agent on the
-  node in every Project and team (what the product is, the words it uses, the
-  user's standing rules). Every run is told its path right after its own
-  semantic memory, and every agent may read and write it; the system creates it
-  when missing at a run's start and never writes into it otherwise. Shown read
-  only in Memory → Browse → Global. Team- or org-level shared memory is not part
-  of it ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
+- **Global semantic memory** (of a memory home): the home's one folder of facts
+  that are true for every agent of the home, `semantic-global/` (what the
+  product is, the words it uses, the user's standing rules). The node's is shared
+  by every agent on the node in every Project and team; an application's by
+  every agent of that application. Every run is told the path of its home's
+  right after its own semantic memory, and may read and write it; the system
+  creates it when missing at a run's start and never writes into it otherwise.
+  The node's is shown read only in Memory → Browse → Global. Team- or org-level
+  shared memory is not part of it
+  ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
 - **Episodes** (of an agent): its runs from every place it works (standalone,
   delegated, as a team or org member), newest first: the Episodic memory of its
-  Memory page, from its episodic catalog on this node.
+  Memory page, from its episodic catalogs on this node, those of every memory
+  home.
 - **Owner** (on the Memory page): what a Browse card stands for: Global, an
   agent, a team or an org. A shared agent has one memory and opens the same page
   wherever it appears; membership is not ownership.
@@ -356,10 +371,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`TASK_DELEGATION_NOTICE_SENDER_ID`). Shown in the chat as the "New task"
   notice.
 - **Episodic catalog** (of an agent): the system-maintained list of an agent
-  definition's runs on this node, oldest first, pointing to their Work
-  Journals: `<memory>/episodic/<definition folder name>/catalog.md`, the
-  sibling of the agent's semantic folder with the same name, plus the node
-  overview `<memory>/episodic/index.md`. Each entry (a **catalog entry**) gives
+  definition's runs in one memory home, oldest first, pointing to their Work
+  Journals: `episodic/<definition folder name>/catalog.md` in the home, the
+  sibling of the agent's semantic folder with the same name, plus the home's
+  overview `episodic/index.md`. Each entry (a **catalog entry**) gives
   the run's start and last activity, run ID, its Project Task's title, its
   workspace and its journal files; never a quote of a conversation. It is not a
   copy of the journals, and not the retired `episodic.jsonl` rows of old run
@@ -371,10 +386,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   read). Memory search keeps a memory run of it.
 - **Memory search:** searching memory with the tool `search_memory`, which
   answers in two groups: semantic (the documents of every agent's semantic
-  memory and of the global one, each result naming its owner) and episodic (episodic memory:
-  past work of every run on this node, today through their Work Journals). The
-  Memory page's Search searches past work only. It points to where to read; it
-  does not answer from memory, and it does not search other nodes.
+  memory and of the global one, each result naming its owner) and episodic
+  (episodic memory: past work of its runs, today through their Work Journals).
+  A run searches its own memory home: an application's agent finds its
+  application's, every other agent the node's without the applications'. The
+  Memory page's Search searches past work only, of every home. It points to
+  where to read; it does not answer from memory, and it does not search other
+  nodes.
 - **Memory index:** the derived index memory search reads: the text index and
   the meaning index, built by the indexing pipeline from Work Journals
   (`memory-search/`). It is not a copy of the journals.
@@ -855,13 +873,16 @@ The Shared File System extension (autobyteus-834,
   own sign-in comes first; added accounts use separate folders. One is in
   use per runtime. Switching it stops that runtime's agents and continues
   those that were working or had stopped at the usage limit; it does not
-  switch the model or the runtime.
+  switch the model or the runtime. The account in use changes only on the
+  user's word, by his own action or by an agent he asked; an asking agent on
+  that runtime is stopped last, after its turn.
 - **Account change notice:** the message by which the platform continues a
   run after the account of its runtime changed, whether by a switch or by a
   new sign-in (sender `system.account_change`, shown as "Account change").
   It goes to a run that was working (in a turn, or with a background task
-  of its own running) or had stopped at the usage limit, never to an
-  application's run.
+  of its own running) or had stopped at the usage limit, and to an agent
+  that asked for the switch when its turn then failed for any reason;
+  never to an application's run.
 - **Runtime change notice** (autobyteus-98): the message by which the platform
   tells an agent to go on after it stopped the agent at its work for another
   runtime, model or model settings that the person saved for it (sender

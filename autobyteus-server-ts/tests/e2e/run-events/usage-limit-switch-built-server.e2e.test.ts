@@ -88,6 +88,7 @@ import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } fr
 import { turnIdOfReplayTurnGroup } from "../../../src/run-history/projection/historical-replay-event-identity.js";
 import { delegatedRunsOf, readRunTree } from "../helpers/run-tree-delegated.js";
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
+import { runFolderUnder } from "../../helpers/memory-folders-on-disk.js";
 const ENABLED = process.env.RUN_USAGE_LIMIT_SWITCH_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
@@ -219,9 +220,10 @@ class TestNode {
   get workspace(): string { return path.join(this.root, "workspace"); }
   get codexState(): string { return path.join(this.root, "codex-state.json"); }
   get codexLog(): string { return path.join(this.root, "codex-turns.jsonl"); }
-  metadata(runId: string): Promise<Json> { return fs.readFile(path.join(this.root, "memory", "agents", runId, "run_metadata.json"), "utf8").then((text) => JSON.parse(text) as Json); }
+  metadata(runId: string): Promise<Json> { return fs.readFile(path.join(runFolderUnder(this.root, "agents", runId), "run_metadata.json"), "utf8").then((text) => JSON.parse(text) as Json); }
   tree(teamRunId: string): Promise<Json> {
-    return fs.readFile(path.join(this.root, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8").then((text) => JSON.parse(text) as Json);
+    // The user's team runs are in the node's memory, an application's in its own.
+    return fs.readFile(path.join(runFolderUnder(this.root, "agent_teams", teamRunId), "team_run_execution_tree.json"), "utf8").then((text) => JSON.parse(text) as Json);
   }
   setCodex(mode: "ok" | "limit" | "error"): Promise<void> { return fs.writeFile(this.codexState, JSON.stringify({ mode })); }
 

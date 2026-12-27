@@ -1,15 +1,22 @@
 import { asText } from "../command-text.js";
-import { actionLine, messageParts, quoted, readLine, textItems, type PlatformToolConverter } from "./platform-line-parts.js";
+import { actionLine, messageParts, parseObject, quoted, readLine, textItems, type PlatformToolConverter } from "./platform-line-parts.js";
 
 /**
- * Small read and answer tools (contract §3): agent, node and runtime discovery, memory search,
- * published artifacts and the Model Router's routing and switch answers.
+ * Small read and answer tools (contract §3): agent, node and runtime discovery, a runtime's account switch, memory
+ * search, published artifacts and the Model Router's routing and switch answers.
  */
 
 const listAvailableAgents: PlatformToolConverter = (_call, result) => readLine("List available agents", result);
 const listPeerNodes: PlatformToolConverter = (_call, result) => readLine("List peer nodes", result);
 const listRunningAgents: PlatformToolConverter = (_call, result) => readLine("List running agents", result);
 const listAvailableAgentRuntimes: PlatformToolConverter = (_call, result) => readLine("List available agent runtimes", result);
+
+/** `Switch agent runtime account: <runtime> to <email, or the account ID>` (autobyteus-979). */
+const switchAgentRuntimeAccount: PlatformToolConverter = (call, result) => {
+  const accountInUse = parseObject(result?.output ?? null)?.accountInUse as Record<string, unknown> | undefined;
+  const account = asText(accountInUse?.email) ?? asText(call.args.account_id) ?? "(account not recorded)";
+  return actionLine(`Switch agent runtime account: ${asText(call.args.runtime) ?? "(runtime not recorded)"} to ${account}`, result);
+};
 
 const searchMemory: PlatformToolConverter = (call, result) =>
   readLine(`Search memory ${quoted(asText(call.args.query) ?? "")}`, result);
@@ -84,6 +91,7 @@ export const discoveryToolConverters: ReadonlyMap<string, PlatformToolConverter>
   ["list_peer_nodes", listPeerNodes],
   ["list_running_agents", listRunningAgents],
   ["list_available_agent_runtimes", listAvailableAgentRuntimes],
+  ["switch_agent_runtime_account", switchAgentRuntimeAccount],
   ["search_memory", searchMemory],
   ["publish_artifacts", publishArtifacts],
   ["submit_launch_choices", submitLaunchChoices],

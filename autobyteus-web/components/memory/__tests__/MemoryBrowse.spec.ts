@@ -86,7 +86,7 @@ describe('MemoryBrowse', () => {
     const heading = wrapper.get('[data-test="global-memory-page"] h1');
     expect(heading.text()).toBe('Global memory');
     expect(heading.classes()).toContain('sr-only');
-    const description = 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it.';
+    const description = 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.';
     expect(wrapper.text()).not.toContain(description);
     expect(wrapper.get('[data-test="memory-browse-tab-global"]').attributes('title')).toBe(description);
     expect(wrapper.get('[data-test="memory-browse-tab-agents"]').attributes('title')).toBeUndefined();

@@ -4,9 +4,7 @@
 //
 // Servers (`autobyteus-server-ts/dist/app.js`, each with its own temp data root, HOME and the probe's launch owner
 // credential, fixtures/probe-node-access.mjs; paired by invite): alpha is the window's node and a
-// Memory Sync hub; beta is alpha's peer and syncs its memory into alpha. Both are set up through their public APIs. Then
-// beta is turned into a node whose identity file is the released `server-instance.json`, cut short, with no record of the
-// SM-1 migration (what a damaged file on a released node gives at upgrade), so beta holds back `node_identity`.
+// Memory Sync hub; beta is alpha's peer and syncs its memory into alpha. Both are set up through their public APIs.
 //
 // The window is served on this machine's LAN address (a phone pairing needs a non-local address) and starts with the
 // released browser storage: the node list under `autobyteus.node_registry.v1` (with `serverInstanceId` and `isSystem`) and,
@@ -15,27 +13,23 @@
 // Cases:
 // - NVP-01 (SM-7): the released list becomes `autobyteus.node_registry` with `nodeId`, no `isSystem`, the same entries;
 //   the released key is gone. The Nodes tab lists beta once.
-// - NVP-02 (REQ-913): beta's row says "This node's identity is waiting for its data migration." while the page works.
 // - NVP-03 (REQ-910): the Memory Sync card's label is "Memory Sync source ID" (en) and "记忆同步源 ID" (zh-CN); the Memory
 //   page lists this node's memory and beta's imported memory.
 // - NVP-04 (SM-8): the phone shell opens paired (its run list, not the pairing screen) from the released session; the session
 //   is stored as `autobyteus.remote_access.mobile_session` with `entryId` and without `version`; the released key is gone.
-// - NVP-05 (REQ-913): alpha restarted with its hub credentials released and cut short (no record of SM-2 … SM-5): the card
-//   shows "Memory Sync is waiting for its data migration."; the Memory page lists only this node's memory.
 //
-// Prerequisites: `pnpm -C autobyteus-server-ts build`; `sqlite3` on PATH; a LAN IPv4 address. Run:
+// Prerequisites: `pnpm -C autobyteus-server-ts build`; a LAN IPv4 address. Run:
 // `pnpm -C autobyteus-web test:e2e:node-vocabulary`. `--output-dir=<dir>` keeps the evidence, `--browser-executable=<path>`
 // selects Chrome. Takes about 3–4 minutes.
-import { createWriteStream, existsSync, mkdtempSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdtempSync, realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { waitForDevServerReady } from '../fixtures/dev-server-ready.mjs';
 import { attachToBrowserContext, ownerHeaders, pairNodes, probeNodeEnvironment } from '../fixtures/probe-node-access.mjs';
 
 const require = createRequire(import.meta.url);
@@ -54,8 +48,6 @@ const RELEASED_REGISTRY_KEY = 'autobyteus.node_registry.v1';
 const REGISTRY_KEY = 'autobyteus.node_registry';
 const RELEASED_SESSION_KEY = 'autobyteus.remote_access.mobile_session.v1';
 const SESSION_KEY = 'autobyteus.remote_access.mobile_session';
-const IDENTITY_TEXT = "This node's identity is waiting for its data migration.";
-const MEMORY_SYNC_TEXT = 'Memory Sync is waiting for its data migration.';
 const SOURCE_ID = 'nvp-beta-source';
 const redact = text => String(text).replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…');
 let phase = 'setup';
@@ -148,18 +140,6 @@ const serverAt = async (name, port) => {
   evidence.servers[name] = { port, nodeId: node.nodeId };
   return node;
 };
-const listFiles = dir => !existsSync(dir) ? [] : readdirSync(dir).flatMap(name => {
-  const full = path.join(dir, name);
-  return statSync(full).isDirectory() ? listFiles(full) : [full];
-});
-/** Removes a migration's record, as on a node whose released build never ran it. */
-const forgetMigration = (node, id) => {
-  const database = listFiles(node.dataDir).find(file => file.endsWith('.db'));
-  execFileSync('sqlite3', [database, `DELETE FROM app_data_migration_records WHERE migration_id='${id}';`]);
-};
-const renameKey = (value, from, to) => Object.fromEntries(Object.entries(value).map(([key, entry]) => [key === from ? to : key, entry]));
-const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
-
 let frontend, browser;
 await fs.mkdir(outputDir, { recursive: true });
 try {
@@ -179,16 +159,6 @@ try {
     { i: { enabled: true, memorySyncSourceId: SOURCE_ID, displayName: 'Beta', hubBaseUrl: alpha.baseUrl, hubToken: hub.updateMemoryHubConfig.oneTimePlaintextToken, backgroundEnabled: false, batchSize: 25 } });
   const synced = (await beta.gql('mutation{startMemorySync{committedBatches}}')).startMemorySync;
   assert(synced.committedBatches === 1, `beta synced into alpha: ${JSON.stringify(synced)}`);
-
-  // Beta upgraded over a damaged released identity file: held back.
-  await beta.stop();
-  const identityFile = path.join(beta.dataDir, 'remote-access', 'node-identity.json');
-  await fs.rm(identityFile);
-  await fs.writeFile(path.join(beta.dataDir, 'remote-access', 'server-instance.json'), '{ "serverInstanceId": ');
-  forgetMigration(beta, '20261024_node_identity_file_name');
-  await beta.start();
-  const betaStatus = await beta.rest('GET', '/remote-access/status');
-  assert(betaStatus.status === 503 && betaStatus.body?.code === 'NODE_IDENTITY_NOT_MIGRATED', `beta is held back: ${JSON.stringify(betaStatus)}`);
 
   // Phone access: a real pairing for the phone shell's released session.
   await alpha.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
@@ -240,7 +210,7 @@ try {
   await page.goto(`${frontendUrl}/nodes?nodeTab=manage`, { waitUntil: 'domcontentloaded' });
   const storage = key => page.evaluate(storageKey => localStorage.getItem(storageKey), key);
 
-  phase = 'NVP-01..03';
+  phase = 'NVP-01, NVP-03';
   await runCase('NVP-01', async () => {
     await waitFor('the converted list', async () => (await storage(REGISTRY_KEY)) !== null, 30_000);
     const stored = JSON.parse(await storage(REGISTRY_KEY));
@@ -255,15 +225,6 @@ try {
     const names = await page.locator('[data-testid^="node-name-"]').allInnerTexts();
     expect(names.filter(name => /beta/.test(name)).length === 1, `beta is listed once: ${JSON.stringify(names)}`);
     return { stored, names, backup: await storage(`${RELEASED_REGISTRY_KEY}:backup`) };
-  });
-
-  await runCase('NVP-02', async () => {
-    let lines = [];
-    await waitFor('beta\'s reason', async () => (lines = await page.locator('[data-testid^="node-line-"]').allInnerTexts()).some(text => text.includes(IDENTITY_TEXT)), 30_000)
-      .catch(() => undefined);
-    expect(lines.some(text => text.includes(IDENTITY_TEXT)), `a row says beta's identity is waiting: ${JSON.stringify(lines)}`);
-    await page.screenshot({ path: path.join(outputDir, 'NVP-02-nodes-tab.png'), fullPage: true });
-    return { lines };
   });
 
   /**
@@ -331,38 +292,8 @@ try {
     return { shown, storedKeys: stored ? Object.keys(stored) : null, entryId: stored?.entryId };
   });
 
-  phase = 'NVP-05 restart';
-  await runCase('NVP-05', async () => {
-    await alpha.stop();
-    // Alpha's Memory Sync files under the released names, its hub credentials cut short, and no record of SM-2 … SM-5.
-    const credentials = path.join(alpha.dataDir, 'memory-sync', 'hub-credentials.json');
-    await fs.writeFile(credentials, '[{ "boundSourceNodeId": ');
-    const importDir = path.join(alpha.dataDir, 'memory', 'imports', SOURCE_ID);
-    const metadata = path.join(importDir, 'memory-sync-source.json');
-    await fs.writeFile(path.join(importDir, 'source-node.json'), JSON.stringify(renameKey(await readJson(metadata), 'memorySyncSourceId', 'sourceNodeId'), null, 2));
-    await fs.rm(metadata);
-    forgetMigration(alpha, '20261024_memory_sync_source_id_names');
-    await alpha.start();
-    // The dev server proxies alpha and may restart after alpha went away: navigate once it answers again.
-    await waitForDevServerReady(frontendUrl);
-    phase = 'NVP-05';
-    await page.goto(`${frontendUrl}/nodes?nodeTab=memorySync`, { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-testid="node-manager-panel-memorySync"]').waitFor({ state: 'visible', timeout: 60_000 });
-    let panel = '';
-    await waitFor('the card\'s reason', async () => (panel = await page.locator('[data-testid="node-manager-panel-memorySync"]').innerText()).includes(MEMORY_SYNC_TEXT), 30_000)
-      .catch(() => undefined);
-    await page.screenshot({ path: path.join(outputDir, 'NVP-05-card-held-back.png'), fullPage: true });
-    const sources = await memorySources();
-    await page.screenshot({ path: path.join(outputDir, 'NVP-05-memory-page.png'), fullPage: true });
-    expect(panel.includes(MEMORY_SYNC_TEXT), `the card shows the reason: ${panel.slice(0, 400)}`);
-    expect(JSON.stringify(sources) === JSON.stringify(['local']), `only this node's memory: ${JSON.stringify(sources)}`);
-    return { sources, cardHasReason: panel.includes(MEMORY_SYNC_TEXT) };
-  });
-
-  // Expected browser errors: the held-back answers the page reports (503s from beta's status and alpha's Memory Sync), and
-  // the open page's connections to alpha while NVP-05 restarts it.
-  evidence.unexpectedBrowserErrors = evidence.browserErrors.filter(({ phase: at, text }) => !/favicon|DevTools|503|Service Unavailable|waiting for its data migration/.test(text)
-    && !(at === 'NVP-05 restart' && /ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET|WebSocket connection/.test(text))
+  // Expected browser errors: a missing favicon and DevTools notices.
+  evidence.unexpectedBrowserErrors = evidence.browserErrors.filter(({ phase: at, text }) => !/favicon|DevTools/.test(text)
     // Harness: the phone shell's sockets go to its session's address, here the `nuxt dev` origin, whose proxy covers only
     // /graphql and /rest (nuxt.config.ts); a phone's session address is the node itself.
     && !(text.includes(`WebSocket connection to 'ws://${lanAddress}:${frontendPort}/ws/`) && text.includes('Unexpected response code: 200'))

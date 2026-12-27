@@ -1,0 +1,44 @@
+Check: IMP-16
+Command: pnpm exec vitest run <files> --maxWorkers=2 (autobyteus-server-ts), under env -i with a temporary HOME,
+  RUN_NATIVE_BUSY_MESSAGE_E2E=1
+Commit: d938e4bb8f (branch); base: a build of v1.5.21. The two suites, tests/helpers/migrated-test-database.ts, the
+  keyring helper and src/secret-management/ are identical in v1.5.21 and origin/personal (23ac2b2fac); of tests/setup/
+  only prisma-env.ts differs, by two removed lines. This branch adds one file there, platform-memory-homes.ts, which
+  only binds the memory home rule.
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+What happens: autobyteus-busy-agent-message.e2e.test.ts leaves a row in secret_encryption_metadata of the shared test
+database. A later file in the same vitest run that copies that database into its own data folder
+(useMigratedTestDatabase) finds a vault whose key it does not hold, and fails in setup.
+
+Rows in the shared test database (select count(*) from secret_encryption_metadata), one suite per run:
+  before:                                              0
+  after autobyteus-busy-agent-message (11 passed):     1
+  after claude-busy-agent-message-loopback (9 passed): 0
+
+Branch, the two files in one run:
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts (11 tests) 106884ms
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (7 tests | 7 skipped) 24ms
+SecretVaultError: SECRET_VAULT_LOCKED
+ ❯ VaultEntries.requireOpen src/secret-management/entries/vault-entries.ts:87:13
+ ❯ VaultEntries.has src/secret-management/entries/vault-entries.ts:31:10
+ ❯ OwnKeyrings.hasIndex src/secret-management/keyrings/own-keyrings.ts:144:25
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 passed | 7 skipped (18)
+
+Base (v1.5.21), the same two files in one run:
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts (11 tests) 107417ms
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (7 tests | 7 skipped) 28ms
+SecretVaultError: SECRET_VAULT_LOCKED
+ ❯ VaultEntries.requireOpen src/secret-management/entries/vault-entries.ts:87:13
+ ❯ VaultEntries.has src/secret-management/entries/vault-entries.ts:31:10
+ ❯ OwnKeyrings.hasIndex src/secret-management/keyrings/own-keyrings.ts:144:25
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 passed | 7 skipped (18)
+
+Branch, the two files that failed in the 208-file run, without the busy-message suite:
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 67805ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (7 tests) 3447ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
