@@ -90,6 +90,7 @@ export default { ...base,
   eventHandlers: { runStarted: tell("RUN_STARTED"), runFailed: tell("RUN_FAILED"), runTerminated: tell("RUN_TERMINATED"), runOrphaned: tell("RUN_ORPHANED") },
   queries: { ...base.queries,
     showTheTeam: async (input) => { shows = "team"; shownMember = input?.member ?? "/probe"; return { shows }; },
+    showTheAgent: async () => { shows = "agent"; return { shows }; },
     reopen: async (input, context) => ({ status: (await context.agentExecution.reopen(input.bindingId)).status }),
     sayProbe: async (input, context) => { await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: input.memberAddress }, input: { text: input.text } }); return { sent: true }; },
     theConversation: async (_input, context) => {
@@ -112,7 +113,8 @@ const flag = process.env.PROBE_NO_START_FILE;
 const needle = flag && fs.existsSync(flag) ? fs.readFileSync(flag, 'utf8').trim() : '';
 const emitIn = process.stdin.emit.bind(process.stdin);
 process.stdin.emit = (name, chunk, ...rest) => { if (name === 'data' && process.env.PROBE_INPUT_LOG) fs.appendFileSync(process.env.PROBE_INPUT_LOG, JSON.stringify({ args: process.argv.slice(2), chunk: String(chunk) }) + '\\n'); return emitIn(name, chunk, ...rest); };
-if (needle && !['models', '--version', 'login', '-p'].includes(process.argv[2]) && (needle === '*' || process.argv.join(' ').includes('no-start'))) {
+// Only the start of a run fails (it names its folder); the server's model lookup (--help, models) goes on working.
+if (needle && process.argv.includes('--add-dir') && (needle === '*' || process.argv.join(' ').includes('no-start'))) {
   process.stdout.write(JSON.stringify({ event: 'result', result: { status: 'ERROR', error: 'the scripted program could not start in this folder' } }) + '\\n');
   process.exit(1);
 }
@@ -350,6 +352,7 @@ try {
   /** Each case starts alone: Configure on the application's own choice, the conversation on `key`, a chat loaded after that. */
   const fresh = async key => {
     await fs.rm(noStartFlag, { force: true });
+    await q('showTheAgent', {}); // a Team case before may have left the page on a member's chat
     await enter();
     if ((await saved()) !== null) await reset();
     if (key !== 'A') await saveModel(key);

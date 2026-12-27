@@ -88,7 +88,7 @@ const claudeServer = createServer(async (req, res) => {
   const lastText = texts.at(-1) ?? '';
   const background = /BG(\d+)#(Q\d+)/.exec(lastText) ?? /FG(\d+)#(Q\d+)/.exec(lastText);
   const foreground = Boolean(background && lastText.includes(`FG${background[1]}#`));
-  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), goOn: lastText.includes(GO_ON), cut: lastText.includes(CUT), tasks: lastText.includes(TASKS), lastText: lastText.slice(-400) });
+  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), handOverNow: HAND_OVER.test(lastText), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), goOn: lastText.includes(GO_ON), cut: lastText.includes(CUT), tasks: lastText.includes(TASKS), lastText: lastText.slice(-400) });
   const call = bash && background && toolResults.length === 0;
   const block = call ? { type: 'tool_use', id: `toolu_${claude.requests.length}_${Date.now()}`, name: 'Bash', input: {} } : { type: 'text', text: '' };
   const input = call ? { command: `sleep ${background[1]} && echo ${foreground ? 'FG' : 'BG'}-DONE-${background[2]}`, description: 'Invented long task', ...(foreground ? { timeout: 600000 } : { run_in_background: true }) } : null;
@@ -144,7 +144,7 @@ const main = async () => {
   for (const [name, cli] of [['codex', codexCli], ['claude', claudeCli], ['agy', agyCli]]) evidence.versions[name] = execFileSync(cli, ['--version']).toString().trim();
   const claudeBroken = path.join(folder, 'claude-no-start');
   const claudeWrapper = path.join(folder, 'claude-program.sh');
-  fs.writeFileSync(claudeWrapper, `#!/bin/sh\nif [ -f "${claudeBroken}" ]; then case "$*" in *"$(cat "${claudeBroken}")"*) echo "the program could not start" >&2; exit 1;; esac; fi\nexec "${claudeCli}" "$@"\n`, { mode: 0o755 });
+  fs.writeFileSync(claudeWrapper, `#!/bin/sh\nif [ -f "${claudeBroken}" ]; then case "$*" in *"--model $(cat "${claudeBroken}")"*|*"--model=$(cat "${claudeBroken}")"*) echo "the program could not start" >&2; exit 1;; esac; fi\nexec "${claudeCli}" "$@"\n`, { mode: 0o755 });
   const agyLog = path.join(folder, 'agy-argv.log');
   const agyWrapper = path.join(folder, 'agy-host-login.sh');
   fs.writeFileSync(agyWrapper, `#!/bin/sh\nprintf '%s\\n' "$*" >> "${agyLog}"\nHOME="${realHome}" exec "${agyCli}" "$@"\n`, { mode: 0o755 });
@@ -497,7 +497,7 @@ const main = async () => {
     await atWork(run.bindingId, fg('Q102', 150, marker), marker);
     const b = await saveWhileAtWork(marker, () => agentSave(claude1));
     b.chat = await goneOn(run.bindingId, 'Q102', null, /stand-in answer/);
-    b.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut, tasks: r.tasks })); b.model = await modelOf(run.bindingId); b.ends = (await ends()) - ends0;
+    b.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut, tasks: r.tasks })); b.model = await modelOf(run.bindingId); b.ends = (await ends()) - ends0;
     note('API-59', 'codexToClaude', b);
     check('API-59', 'Codex to Claude while at work: stopped, goes on by itself on Claude with the hand-over (AC-003)', b.commandGoneAfter !== null && b.told.length >= 1 && b.told[0].cut && b.told[0].handOver && b.model.model === claude1.llmModelIdentifier && b.saved.switches?.notSwitched.length === 0 && b.ends === 0, b);
 
@@ -507,7 +507,7 @@ const main = async () => {
     const c = await saveWhileAtWork(marker, () => agentSave(claude2));
     await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
     await atRest(run.bindingId);
-    c.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut })); c.chat = after(await read(run.bindingId), 'Q103').map(e => ({ kind: e.kind, text: String(e.text ?? e.notice ?? '').slice(0, 80) })); c.ends = (await ends()) - ends0;
+    c.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut })); c.chat = after(await read(run.bindingId), 'Q103').map(e => ({ kind: e.kind, text: String(e.text ?? e.notice ?? '').slice(0, 80) })); c.ends = (await ends()) - ends0;
     note('API-59', 'claudeSameRuntime', c);
     check('API-59', 'Claude, another model: stopped, goes on by itself on it, told the turn did not finish, no hand-over (AC-003)', c.commandGoneAfter !== null && c.told.length >= 1 && c.told[0].cut && !c.told[0].handOver && c.told[0].model.includes(claude2.llmModelIdentifier.split('-')[1] ?? claude2.llmModelIdentifier) && c.chat.some(e => e.kind === 'AGENT_TEXT') && c.ends === 0, c);
 
@@ -544,7 +544,7 @@ const main = async () => {
     const f = await saveWhileAtWork(marker, () => teamSave(claude2));
     await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
     await atRest(id, '/probe'); await sleep(5000);
-    f.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut })); f.lead = await modelOf(id, '/probe'); f.helper = await modelOf(id, '/helper'); f.chat = after(await read(id, '/probe'), 'Q110').map(x => x.kind); f.ends = (await ends()) - ends0;
+    f.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut })); f.lead = await modelOf(id, '/probe'); f.helper = await modelOf(id, '/helper'); f.chat = after(await read(id, '/probe'), 'Q110').map(x => x.kind); f.ends = (await ends()) - ends0;
     note('API-59', 'claudeTeam', f);
     check('API-59', 'Claude Team: the working member is stopped and goes on by itself, the resting one gets nothing (AC-003, AC-020)', f.commandGoneAfter !== null && f.told.length >= 1 && f.told.every(t => t.cut && !t.handOver) && f.chat.includes('AGENT_TEXT') && f.lead.model === claude2.llmModelIdentifier && f.helper.model === claude2.llmModelIdentifier && f.ends === 0, f);
   });
@@ -603,7 +603,7 @@ const main = async () => {
     const gone = await goneWithin(marker, 30_000);
     await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
     await atRest(run.bindingId);
-    const told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut, tasks: r.tasks }));
+    const told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut, tasks: r.tasks }));
     note('API-34', 'save', { saved, running, gone, told, ends: await ends() });
     check('API-34', 'a Save while a Claude background command runs ends it, and the agent is told and goes on on the saved model (AC-021)', running && gone !== null && saved.switches?.switched >= 1 && saved.switches.notSwitched.length === 0 && told.length >= 1 && told[0].tasks && !told[0].cut && !told[0].handOver && (await modelOf(run.bindingId)).model === claude2.llmModelIdentifier && (await ends()) === 0, { saved, running, gone, told });
     const asked1 = claudeTold().length;
