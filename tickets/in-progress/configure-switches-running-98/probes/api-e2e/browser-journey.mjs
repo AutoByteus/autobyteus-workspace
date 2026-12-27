@@ -641,7 +641,7 @@ try {
     await sleep(2000);
     Object.assign(r.rest, { chatAfterMessage: (await transcript()).slice(-600), inputKeeps: await chat('agent-chat-input').inputValue(), answered: (await count('Q41 ECHO_INPUT')) >= 2 });
     await page.screenshot({ path: path.join(outputDir, 'API-22-rest-chat-message.png') });
-    await check('API-22', 'at rest: Configure says it switched but could not start, with the reason, amber (AC-023, REQ-006)', r.rest.colour === 'amber' && /switched, but the new runtime could not start: .*could not start.*\. They try again with their next message\./.test(r.rest.message), { message: r.rest.message, colour: r.rest.colour });
+    await check('API-22', 'at rest: Configure says it switched but could not start, with the reason, amber (AC-023, REQ-006)', r.rest.colour === 'amber' && /^Saved\. (1 conversation switched, but the new runtime could not start: .*could not start in this folder\. It tries again with its next message|[2-9] conversations switched, but the new runtime could not start: .*could not start in this folder\. They try again with their next message)\.$/.test(r.rest.message), { message: r.rest.message, colour: r.rest.colour });
     await check('API-22', 'nothing goes back: the conversation stays on the saved model, stopped, and the application is told one end (AC-023)', r.rest.run.model === 'A' && r.rest.status === 'TERMINATED' && r.rest.endsAfter === r.rest.ends + 1, r.rest);
     await check('API-22', 'the next message shows the reason in the chat (AC-023)', /could not start/i.test(r.rest.chatAfterMessage) && !r.rest.answered, r.rest);
     // A usable model saved: the next message is answered by it, in the same conversation.
