@@ -93,6 +93,16 @@ Paths are relative to `autobyteus-server-ts/` unless they start with a package n
 - **AR-002:** made `resetCollaborationRunHistoryCatalogState` return at once and ran its ten test files: 50 of 51 cases pass. The one that fails, "retries strict read failures without overwriting the index", shares a fixed path with an earlier case. The source change was undone.
 - **AR-003:** searched for the gate names and codes in all tests and for the 39 folder names in all documents; the results are in the design's tables.
 
+## FU-004 and autobyteus-708 Round 2 (2026-12-27)
+
+- **The failing Team cases:** `send` in `context-file-process-fixture.ts` waits for `ASSISTANT_COMPLETE` on the socket it sends on. On a Team stream that frame never comes: the frames in `evidence/IMP-14-context-file-on-base.log` hold the member's input and status only. The PM adds that autobyteus-784 saw the same: the Team stream carries no member replies since autobyteus-688. Not yet proved by a passing test.
+- **Does this ticket make autobyteus-708 Round 2 unnecessary?** Partly. Read in worktree `context-file-cases-708` (`edab739756`, unchanged by us):
+  - *Its cause for the known case goes.* An interrupted `20260926` overtaken by `20261111` cannot happen in a version that has neither.
+  - *The runner rule it changes stays.* `app-data-migration-runner.ts` 29 and 160 still treat an interrupted migration as running for 15 minutes while later ones run. That could matter only for the ten that stay and for new ones. No such pair is known.
+  - *Damage already on disk stays.* Its repair converts old attachment links of Team members, moved task runs (K4) and delegated runs of Org members (K5). Its records say K4 and K5 come from an ordinary upgrade, not only an interrupted one. An install at v1.5.14 or later can hold such links; those old attachments do not open in the history, and their files are still on disk. This ticket neither causes nor repairs that.
+  - *As built it cannot be merged after this ticket:* its predecessors, tests and prerequisites name removed migrations, and its ID `20261222` was planned before `20261223` was released.
+  - *Conclusion for the delivery report:* the interrupted-upgrade fix is no longer needed for the retired migrations. Whether to repair the links already broken is a product decision, and would need Round 2 reworked to only that repair.
+
 ## Supplements
 | Artifact | Purpose | Status |
 |---|---|---|

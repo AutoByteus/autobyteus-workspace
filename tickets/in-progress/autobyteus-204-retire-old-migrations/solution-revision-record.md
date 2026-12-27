@@ -6,6 +6,7 @@
 | SR-002 | Requirements | The user's answer, 2026-12-27 | Ready for Approval | Approved | DEC-001, DEC-002, DEC-003; UC-003, UC-004; REQ-003 to REQ-006 | v1.5.14, hard cut |
 | SR-003 | Design | Architecture investigation | N/A | Ready | All REQ | Design complete; Large / High |
 | SR-004 | Design | Architecture review round 1 (ARCH-REV-001) | Ready | Ready | REQ-001, REQ-002, REQ-003, REQ-005 | AR-001 to AR-003 resolved; Large / High unchanged |
+| SR-005 | Mixed | The PM put FU-004 into this Task, 2026-12-27 | Approved / Ready | Approved / Ready | REQ-007, AC-009 | Test repair added; Large / High unchanged; no new architecture review |
 
 ## SR-001 — first requirements baseline
 
@@ -42,3 +43,12 @@
 - Also changed: v1.5.21 is tagged with the same 82 migrations, so ASM-001 is confirmed, the merge hold is lifted, and the branch holds the tag. AC-007 can run now.
 - Sections changed in `design-spec.md`: Investigation Evidence, Target File Mapping, Tests, Documents, Removal Plan, Change Sequence, Risks, Design Walk, Guidance.
 - Next: architecture review round 2.
+
+## SR-005 — FU-004 is part of this Task
+
+- Classification: Refinement (scope added by the Task). Product behavior changed: No.
+- Trigger: `/project_task_manager`, 2026-12-27, and its Task comment: fix the two Team cases of `context-file-storage-runtime.e2e.test.ts` here, in their own commit; if they still fail on the member's own stream, stop and report a product fault.
+- Changed: REQ-007, AC-009 and the guardrail in the requirements; one row in the design's test table; the answer about autobyteus-708 Round 2 in the investigation notes.
+- Approval: the Solution Designer, within the Task's direction; the user informed in the conversation.
+- Review: ARCH-REV-002 still covers the design. This adds one test repair and no product code, so it goes straight to implementation.
+- For delivery: the report says what this ticket means for autobyteus-708 Round 2 (investigation notes). The worktrees `context-file-cases-708` and `context-file-cases-708-delivery` are not ours and are not deleted.

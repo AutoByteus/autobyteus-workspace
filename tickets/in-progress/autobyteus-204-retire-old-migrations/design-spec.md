@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Approved requirements baseline: SR-002, approved by the user on 2026-12-27 ([requirements-doc.md](requirements-doc.md))
 - Behavior-defining supplements: `N/A`
 - User approval of the design: `Not required`
@@ -225,6 +225,7 @@ After these, repeat a search for unused exports in the touched files until nothi
 | `autobyteus-web/tests/e2e/teams/blocked-team-root-reason-probe.mjs` | Remove. Its input came only from the removed test. Its backend half is now in shape 12. Its page half asserts that the run list leaves the Team out; that was true only because the Team was in an old shape. A current Team is listed, so the check would fail on correct behavior |
 | The ten tests that import `resetTeamRunHistoryCatalogState` or `resetCollaborationRunHistoryCatalogState` (`tests/unit/run-history/services/` 5, `tests/unit/agent-memory/` 2, `org-unit-runtime-switch.test.ts`, `tests/e2e/memory/memory/` 2) | Remove the calls. Nine need nothing else: each uses its own new folder. `collaboration-run-history-catalog-core.test.ts` uses two fixed paths; give each case its own |
 | `tests/setup/prisma-env.ts` and the kept tests that call `configureNodeIdentity…`, `configureMemorySync…` or `configureCustomLlmProviderAvailability` (about 20) | Remove the calls and imports. In `node-identity-service`, `node-key-peer-verifier`, `peer-pairing`, `memory-hub-response-parser`, `project-store-per-folder`, `project-service`, `ad-hoc-tasks` and `ad-hoc-task-delegation`, also the cases about the removed codes |
+| `tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts`, its two Team cases, and `send` in `tests/e2e/helpers/context-file-process-fixture.ts` | Repair (REQ-007), in its own commit. Send on the Team stream as now, and wait for `ASSISTANT_COMPLETE` and idle on the member's own stream; `MEMBER_INPUT_MESSAGE` is still checked on the Team stream. Do not weaken a check or change product code |
 | `autobyteus-server-ts/typecheck-baseline.json` | Shrink with `pnpm typecheck:update-baseline`; it may only lose entries |
 | `app-data-migration-registry-order.test.ts` | The count check becomes "not empty"; the case about 461 goes; the rule cases stay |
 | `faithful-upgrade-ledger.ts` | Also writes rows for IDs the release recorded that this build no longer has, so an upgraded install is modelled faithfully |

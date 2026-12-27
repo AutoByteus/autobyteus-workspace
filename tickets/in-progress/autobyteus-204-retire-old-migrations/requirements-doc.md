@@ -3,12 +3,12 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-005
 - Requested by: `/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`
 - Requirements owner: Solution Designer
 - Date: 2026-12-27
 - Approved by and reference: the user, in the Solution Designer conversation, 2026-12-27: "You will decide which version is the best. So then we will do this hard cut ... If you think of 5.14 is the best version, then let's go for it."
-- Exact approved baseline: this document at SR-002
+- Exact approved baseline: this document at SR-002, plus REQ-007 and AC-009, a test repair the Task gained on 2026-12-27 (Task comment of `/project_task_manager`; approved by the Solution Designer within the direction, no product behavior changes)
 - Behavior-defining supplements: None
 
 ## Problem And Desired Outcome
@@ -35,8 +35,8 @@
 
 ## Scope Guardrail
 
-- In scope: UC-003, UC-004, and the removal of code that only the removed migrations need, the "waiting for its data migration" states of node identity, Memory Sync, custom providers and Projects included.
-- Out of scope: the 10 migrations after v1.5.14, except their references to removed ones; Prisma schema migrations and tables; client-side migrations (desktop, browser, phones); the migration runner's behavior; changes to v1.5.21; a release.
+- In scope: UC-003, UC-004, and the removal of code that only the removed migrations need, the "waiting for its data migration" states of node identity, Memory Sync, custom providers and Projects included. Also the two failing Team cases of `context-file-storage-runtime.e2e.test.ts` (REQ-007).
+- Out of scope: the 10 migrations after v1.5.14, except their references to removed ones; Prisma schema migrations and tables; client-side migrations (desktop, browser, phones); the migration runner's behavior; changes to v1.5.21; a release; a product fault in attachment delivery to Team members, if AC-009 shows one; the parked autobyteus-708 Round 2.
 - Non-goals: any help inside the app for data older than v1.5.14.
 - Preserved: UC-001, UC-002.
 - Prerequisites: None. The v1.5.21 tag, which the merge waited for, is out (2026-12-27).
@@ -52,6 +52,7 @@
 | REQ-004 | A removed migration is not listed in Settings and cannot be run | UC-003 | autobyteus-982 |
 | REQ-005 | RELEASE.md, the migration guideline and the release notes say: v1.5.14 is the oldest version that updates directly; open older data once with v1.5.21 first | UC-004 | Task |
 | REQ-006 | The change adds no code that changes or deletes older data | UC-004 | Task constraint |
+| REQ-007 | The two Team cases of `context-file-storage-runtime.e2e.test.ts` check attachment delivery to a Team member as the app works today: the reply comes on the member's own stream | UC-002 | Task comment, 2026-12-27 (was FU-004) |
 
 ## Acceptance Criteria
 
@@ -65,6 +66,7 @@
 | AC-006 | REQ-004 | UC-003 | A ledger holding `20260814_team_run_execution_tree_v1` with warnings and another removed one as FAILED | Neither is listed; a retry request is refused as unknown; the Team history is unchanged | E2E through GraphQL |
 | AC-007 | REQ-005 | UC-004 | Test data in the shape before v1.5.13, opened with the released v1.5.21, then with this version | The old runs, Teams and Org are listed and open | E2E, with v1.5.21 built from its tag |
 | AC-008 | REQ-005 | UC-004 | Documents and release notes | State the minimum and the v1.5.21 step | Review |
+| AC-009 | REQ-007 | UC-002 | The file with `RUN_CONTEXT_FILE_PROCESS_E2E=1` on the built server | Every case passes, with the checks of the Team cases kept: bytes over HTTP, the provider request, the Team stream's member input, the trace after a restart. If a Team case still fails when it reads the member's own stream, the work on it stops and it is reported as a product fault | Gated E2E |
 
 UI: no new screen. One node connection message (`identity_pending`) is removed. Product design: N/A.
 
@@ -89,7 +91,7 @@ UI: no new screen. One node connection message (`identity_pending`) is removed. 
 
 ## Traceability
 
-REQ-001 AC-001; REQ-002 AC-002, AC-003, AC-004; REQ-003 AC-005; REQ-004 AC-006; REQ-005 AC-007, AC-008; REQ-006 AC-007.
+REQ-001 AC-001; REQ-002 AC-002, AC-003, AC-004; REQ-003 AC-005; REQ-004 AC-006; REQ-005 AC-007, AC-008; REQ-006 AC-007; REQ-007 AC-009.
 
 ## Readiness Check
 
