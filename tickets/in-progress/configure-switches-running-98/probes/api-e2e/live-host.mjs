@@ -266,8 +266,22 @@ const main = async () => {
   const launchAgent = async (label, marker, text) => q('launchProbeAgentRun', { launchRequestId: `${label}-${Date.now()}`, ...(text ? { text: `${marker} ${text}` } : { deferInput: true }) });
   const atRest = (bindingId, member = null) => until('the conversation to be at rest', async () => (await read(bindingId, member)).working, w => w === false, 240_000);
   /** Codex's own session records of this test (my throwaway CODEX_HOME): which model and effort ran a turn holding `marker`. */
+  const codexSessions = () => fs.existsSync(path.join(codexHome, 'sessions')) ? fs.readdirSync(path.join(codexHome, 'sessions'), { recursive: true }).map(String).filter(f => f.endsWith('.jsonl')) : [];
+  /** The order of one session: turn contexts, messages, tool calls and turn events, as Codex wrote them. */
+  const codexSequence = session => {
+    const file = codexSessions().find(f => f.includes(session));
+    if (!file) return [];
+    return fs.readFileSync(path.join(codexHome, 'sessions', file), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(l => {
+      const item = l.payload ?? {}, at = String(l.timestamp).slice(11, 23);
+      if (l.type === 'turn_context') return `${at} context ${item.model}`;
+      if (l.type === 'response_item' && item.type === 'message' && item.role !== 'developer') return `${at} ${item.role}: ${(item.content ?? []).map(c => c.text ?? '').join(' ').replace(/\s+/g, ' ').slice(0, 60)}`;
+      if (l.type === 'response_item' && /call/.test(item.type)) return `${at} ${item.type} ${item.name ?? ''}`;
+      if (l.type === 'event_msg' && /abort|interrupt|task_started|task_complete|turn_/.test(item.type)) return `${at} event ${item.type}`;
+      return null;
+    }).filter(Boolean);
+  };
   const codexTurn = marker => {
-    const files = fs.readdirSync(path.join(codexHome, 'sessions'), { recursive: true }).map(String).filter(f => f.endsWith('.jsonl'));
+    const files = codexSessions();
     for (const file of files) {
       const lines = fs.readFileSync(path.join(codexHome, 'sessions', file), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
       const textOf = l => (l.payload?.content ?? []).map(c => c.text ?? '').join('\n');
@@ -283,7 +297,7 @@ const main = async () => {
   /** Codex's own session records: each message that told an agent it was stopped, with the model that turn ran on. */
   const codexTold = () => {
     const found = [];
-    for (const file of fs.readdirSync(path.join(codexHome, 'sessions'), { recursive: true }).map(String).filter(f => f.endsWith('.jsonl'))) {
+    for (const file of codexSessions()) {
       const lines = fs.readFileSync(path.join(codexHome, 'sessions', file), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
       lines.forEach((line, at) => {
         if (line.type !== 'response_item' || line.payload?.role !== 'user') return;
@@ -413,30 +427,59 @@ const main = async () => {
   });
 
   await step('API-43', async () => {
-    // A message written while the Save is still being applied to a working agent.
+    // A message written while the Save is still being applied to a working agent, at two moments.
     await agentSave(codex1);
     const run = await launchAgent('api43', 'Q40', 'Reply with exactly: HELLO');
     await until('the first answer', () => read(run.bindingId), p => !p.working && after(p, 'Q40').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
-    const marker = `ab98wm${Date.now() % 100000}`;
-    await q('sayProbe', { bindingId: run.bindingId, text: `Q41 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 150; echo ${marker}'. Then reply with exactly FINISHED.` });
-    await until('the command to be running', async () => commandRunning(marker), Boolean, 240_000, 500);
-    const told0 = codexTold().length;
-    const startedAt = Date.now();
-    const saving = agentSave(codex2);
+    const atWork = async marker => {
+      const tag = `ab98wm${marker}${Date.now() % 100000}`;
+      await q('sayProbe', { bindingId: run.bindingId, text: `${marker} Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 150; echo ${tag}'. Then reply with exactly FINISHED.` });
+      await until('the command to be running', async () => commandRunning(tag), Boolean, 240_000, 500);
+      await sleep(4000);
+      return tag;
+    };
+    const texts = async marker => after(await read(run.bindingId), marker).filter(e => e.kind === 'AGENT_TEXT').map(e => e.text);
+    const chatHas = async marker => (await read(run.bindingId)).entries.filter(e => e.kind === 'USER_MESSAGE' && e.text.includes(marker)).length;
+
+    // (a) Right after Save: it may still join the turn that is running (DEC-020).
+    await atWork('Q41');
+    let told0 = codexTold().length;
+    let startedAt = Date.now();
+    let saving = agentSave(codex2);
     await sleep(400);
-    const sent = await q('sayProbe', { bindingId: run.bindingId, text: 'Q42 Reply with exactly: DURING' });
-    const sentAfter = Date.now() - startedAt;
-    const saved = await saving;
-    const savedAfter = Date.now() - startedAt;
+    let sent = await q('sayProbe', { bindingId: run.bindingId, text: 'Q42 Reply with exactly: DURING' });
+    const a = { sent, sentAfter: Date.now() - startedAt };
+    a.saved = await saving;
+    a.savedAfter = Date.now() - startedAt;
     await goneOn(run.bindingId, 'Q42');
     await atRest(run.bindingId);
-    const page = await read(run.bindingId);
-    const answered = after(page, 'Q42').filter(e => e.kind === 'AGENT_TEXT').map(e => e.text);
-    const told = codexTold().slice(told0);
-    const record = codexTurn('Q42');
-    const userItems = page.entries.filter(e => e.kind === 'USER_MESSAGE').map(e => String(e.text).slice(0, 24));
-    note('API-43', 'during', { saved, sent, sentAfter, savedAfter, answered, told, record, userItems, recorded: recorded(run.agentRunId) });
-    check('API-43', 'a message written while the Save is applied is not lost: the notice comes first, then the message, on the saved model (AC-003)', sent.error === null && saved.switches?.notSwitched.length === 0 && told.length === 1 && told[0].cut && record?.model === codex2.llmModelIdentifier && answered.length >= 1 && told[0].session === record.session, { sent, saved, told, record, answered });
+    a.answered = await texts('Q42'); a.told = codexTold().slice(told0); a.record = codexTurn('Q42'); a.inChat = await chatHas('Q42');
+    a.sequence = a.record ? codexSequence(a.record.session) : [];
+    // The notice says a turn was cut only when one was: the old turn may have ended on the message before the stop.
+    const from = a.sequence.findIndex(line => line.includes('Q42 ')), to = a.sequence.findIndex((line, i) => i > from && line.includes('[Platform notice'));
+    a.turnEndedBeforeTheStop = from >= 0 && to > from && a.sequence.slice(from, to).some(line => line.includes('task_complete'));
+    note('API-43', 'rightAfterSave', a);
+    check('API-43', 'right after Save: the message is not lost: it is in the chat and in the session the new model reads (answered, when the new model takes it), and the agent is told and goes on on the saved model (AC-003, DEC-020)', a.sent.error === null && a.saved.switches?.notSwitched.length === 0 && a.inChat === 1 && a.told.length === 1 && a.told[0].cut === !a.turnEndedBeforeTheStop && a.told[0].tasks && a.told[0].model === codex2.llmModelIdentifier && a.told[0].session === a.record?.session && a.answered.includes('RESUMED') && (a.record.model !== codex2.llmModelIdentifier || a.answered.includes('DURING')), { saved: a.saved, told: a.told, record: a.record, answered: a.answered, inChat: a.inChat, turnEndedBeforeTheStop: a.turnEndedBeforeTheStop });
+
+    // (b) Once the old agent has been stopped, the Save not yet answered: the notice first, then the message.
+    const tag = await atWork('Q43');
+    told0 = codexTold().length;
+    startedAt = Date.now();
+    let answeredAt = null;
+    saving = agentSave(codex1).then(result => { answeredAt = Date.now() - startedAt; return result; });
+    await until('the old agent to be stopped', async () => commandRunning(tag), running => !running, 45_000, 20);
+    const stoppedAfter = Date.now() - startedAt, saveAnsweredBeforeTheMessage = answeredAt !== null;
+    sent = await q('sayProbe', { bindingId: run.bindingId, text: 'Q44 Reply with exactly: AFTERSTOP' });
+    const b = { sent, stoppedAfter, sentAfter: Date.now() - startedAt, saveAnsweredBeforeTheMessage };
+    b.saved = await saving;
+    b.savedAfter = answeredAt;
+    await goneOn(run.bindingId, 'Q44');
+    await atRest(run.bindingId);
+    b.answered = await texts('Q44'); b.told = codexTold().slice(told0); b.record = codexTurn('Q44');
+    b.sequence = b.record ? codexSequence(b.record.session) : [];
+    const noticeAt = b.sequence.findLastIndex(line => line.includes(GO_ON.slice(0, 20)) || line.includes('[Platform notice')), messageAt = b.sequence.findIndex(line => line.includes('Q44 '));
+    note('API-43', 'afterTheStop', { ...b, noticeAt, messageAt });
+    check('API-43', 'after the old agent is stopped: the notice comes first, then the message, answered on the saved model (AC-003)', b.sent.error === null && b.saved.switches?.notSwitched.length === 0 && b.told.length === 1 && b.told[0].model === codex1.llmModelIdentifier && b.record?.model === codex1.llmModelIdentifier && noticeAt >= 0 && messageAt > noticeAt && b.answered.includes('AFTERSTOP'), { saveAnsweredBeforeTheMessage, told: b.told, record: b.record, noticeAt, messageAt, answered: b.answered });
   });
 
   await step('API-44', async () => {
