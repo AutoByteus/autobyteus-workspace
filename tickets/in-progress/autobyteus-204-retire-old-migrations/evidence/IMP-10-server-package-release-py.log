@@ -1,0 +1,11 @@
+# check: IMP-10
+# command: (cd .; python3 scripts/tests/test_server_package_release.py)
+# commit: f8a54ca961 plus 66 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 08:29 CET, load 47.36 42.43 40.33
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 11.674s
+
+OK
+exit 0

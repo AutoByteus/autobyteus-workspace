@@ -1,0 +1,50 @@
+#!/bin/bash
+# TESTING.md "Fresh-start build" of the ticket's HEAD: a new clone, the frozen install, the checks the desktop workflow runs
+# first, its macOS ARM64 build command and verify steps, then the server type check. Unsigned; run on this Mac.
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations
+T=/private/tmp/ab204.acItJy
+F="$T/fresh"
+BRANCH=codex/autobyteus-204-retire-old-migrations
+COMMIT=$(git -C "$W" rev-parse HEAD)
+STORE=$(cd "$W" && pnpm store path)
+mkdir -p "$T/home-fresh"
+step() { echo; echo "## $1"; shift; "$@"; local rc=$?; echo "## exit $rc"; [ $rc -eq 0 ] || { echo "FRESH_FAILED at: $*"; exit $rc; }; }
+
+echo "# check: IMP-13"
+echo "# command: bash fresh-start.sh (see IMP-13-fresh-start.sh.txt)"
+echo "# commit: $(echo "$COMMIT" | cut -c1-10), shallow clone of the ticket branch"
+echo "# environment: $(uname -s) $(uname -r) $(uname -m), Node $(node -v), pnpm $(pnpm -v); build under env -i with a temporary HOME"
+echo "# date: $(date '+%Y-%m-%d %H:%M %Z'), load $(uptime | sed 's/.*averages*: //')"
+
+step "clone" git clone --quiet --depth 1 --branch "$BRANCH" "file://$W" "$F"
+cd "$F" || exit 1
+step "commit under test" test "$(git rev-parse HEAD)" = "$COMMIT"
+step "hygiene" python3 scripts/check_repository_artifact_hygiene.py
+step "licensing" python3 scripts/check_licensing.py
+step "pnpm install --frozen-lockfile" pnpm install --frozen-lockfile --prefer-offline
+
+clean() {
+  env -i PATH="$PATH" HOME="$T/home-fresh" TMPDIR="$TMPDIR" npm_config_store_dir="$STORE" \
+    NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal CSC_IDENTITY_AUTO_DISCOVERY=false \
+    PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x \
+    GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace "$@"
+}
+cd autobyteus-web || exit 1
+step "pnpm build:electron:mac -- --arm64" clean pnpm build:electron:mac -- --arm64
+cd .. || exit 1
+
+prisma_targets() {
+  local engines client
+  engines="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+  client="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+  test -f "$engines/schema-engine-darwin-arm64" && test -f "$client/libquery_engine-darwin-arm64.dylib.node"
+}
+step "verify bundled Prisma ARM64 engines" prisma_targets
+step "verify packaged terminal runtime (resources)" clean node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server --platform darwin --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+step "verify packaged terminal runtime (app)" clean node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" --platform darwin --arch arm64
+step "server type check" clean pnpm -C autobyteus-server-ts typecheck
+echo
+echo FRESH_OK

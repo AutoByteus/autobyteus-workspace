@@ -1,0 +1,17 @@
+# check: IMP-00
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts -t shape 12 --no-watch --maxWorkers=1)
+# commit: 71303c6224 plus 1 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 07:59 CET, load 43.36 38.87 36.86
+# note: run before any source change (source = the v1.5.21 base), after a server build of this worktree; the test change is commit 145d624d06
+
+ ✓ tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests | 3 skipped) 6746ms
+     ✓ shape 12: without a coverage record it is the first start of the new version, also when the first migration failed  4026ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+exit 0
+
+# server build of the same tree:
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

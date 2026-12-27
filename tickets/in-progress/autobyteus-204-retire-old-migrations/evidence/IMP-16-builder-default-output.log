@@ -1,0 +1,7 @@
+# check: IMP-16
+# command: builder-compare.sh (below): the probe package from the builder before d34a4c6e44 and from the current one, without releasedFormat
+# commit: d34a4c6e44 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-27 09:28 CET
+identical: 21 files (default and agent+job packages)
+exit 0
