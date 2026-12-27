@@ -1,6 +1,6 @@
 # Implementation Handoff
 
-Status: **ready for code review**, round 3 (IR-004: CR-004 to CR-006, autobyteus-87 taken in, SR-012 and SR-013). The design's Change Sequence (steps 1–8) is implemented, `origin/personal` `802029f87b` is merged, and the branch is not pushed. `origin/personal` has since moved to `0101ce414a` (a version bump and autobyteus-87's ticket records; no code), not merged. Code head: `54c90eb137` (the commit that adds these documents follows it). This round: `ccff8ce607` (review findings), `88546bb6f3` (architecture review records), `fa1f62646c` (merge of 87), `0c28ee9964` (the row's agent), `54c90eb137` (one test expectation). Earlier rounds: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`, `850ed4bb66`, `dd13c17017`, `360ab04319`, `bed77ac15d`, `50c9a4f422`, `689f0209dc`, `734a69223f`, `a81b33000e`; merges `bc19279c48`, `5f7280d0d8`, `25249ada28`, `9391177a94`.
+Status: **ready for code review**, round 4 (IR-005: the two cleanups of CRR-004, CR-007 and CR-008; before it IR-004: CR-004 to CR-006, autobyteus-87 taken in, SR-012 and SR-013). The design's Change Sequence (steps 1–8) is implemented, `origin/personal` `802029f87b` is merged, and the branch is not pushed. `origin/personal` has since moved to `0101ce414a` (a version bump and autobyteus-87's ticket records; no code), not merged. Code head: `c48826b71c` (IR-005; the commit that adds these documents follows it). IR-004: `ccff8ce607` (review findings), `88546bb6f3` (architecture review records), `fa1f62646c` (merge of 87), `0c28ee9964` (the row's agent), `54c90eb137` (one test expectation). Earlier rounds: `91d6daa465`, `fcab35e747`, `637a28b237`, `1353172609`, `850ed4bb66`, `dd13c17017`, `360ab04319`, `bed77ac15d`, `50c9a4f422`, `689f0209dc`, `734a69223f`, `a81b33000e`; merges `bc19279c48`, `5f7280d0d8`, `25249ada28`, `9391177a94`.
 
 Paths are under the worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`; `server/` is `autobyteus-server-ts/src/`, `orch/` is `server/application-orchestration/`.
 
@@ -33,13 +33,13 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 - A run nobody has spoken in starts plainly also with a switch pending (CR-006). The SDK's ready-made chat connects again after a pick or a Continue of a conversation that is not ended (CR-004).
 - A waiting switch names the agent it was saved for (autobyteus-87 lets an update put another one at a member's address): an open Team that no longer has that agent drops it; an ended one keeps it, counts as switched, and applies it after the reopen or before the Continue (SR-012, SR-013).
 
-- Implementation cycle: `Rework` (CRR-003), and the merge of the moved base
+- Implementation cycle: `Local Fix` (CRR-004); before it `Rework` (CRR-003) and the merge of the moved base
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-004`
+- Current implementation revision ID: `IR-005`
 - Related solution revision IDs: SR-005 to SR-013
 - Related architecture-review revision IDs: ARCH-REV-003, 005, 006, 007, 009, 011
-- Related code-review, API/E2E, delivery revision IDs: CRR-001 to CRR-003; API-REV-001; N/A
-- Triggering finding IDs: CR-004, CR-005, CR-006
+- Related code-review, API/E2E, delivery revision IDs: CRR-001 to CRR-004; API-REV-001; N/A
+- Triggering finding IDs: CR-007, CR-008 (IR-005); CR-004, CR-005, CR-006 (IR-004)
 
 ## Routing Classification (Mandatory)
 
@@ -120,7 +120,7 @@ All in `tickets/in-progress/configure-switches-running-98/`.
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in touched files removed: `Yes` (ending an agent's binding for a switch, `renewLostSession`'s account-case question, a `null` branch in the continuation service)
+- Dead code in touched files removed: `Yes` (ending an agent's binding for a switch, `renewLostSession`'s account-case question; the run end with nothing prepared (`null`) in the continuation service, its second half in IR-005 (CR-007); in IR-005 also the recovery service's unused `ingressService` and an unused import left by the lifecycle service's split)
 - Dead code found elsewhere: none added
 - Shared structures remain tight: `Yes`
 - Design guidance reapplied: `Yes`
@@ -290,10 +290,12 @@ Environment for every row: Linux 7.0, Node 22, `env -i` with a scratch HOME (`TM
 | IMP-41 | built-server end-to-end files where 87 and this ticket meet (20 files, the new across-update file among them; usage-limit suite with `RUN_USAGE_LIMIT_SWITCH_E2E=1`; the Codex failure case with `RUN_CODEX_E2E=1`, a throwaway `CODEX_HOME` and a made-up key) | `54c90eb137` (server build of `0c28ee9964`) | Save, pick and switch; updates; the application chat; run control and deletion; Configure; accounts | AC-001, 003, 007, 012, 015, 018, 019 | `Pass` | `IMP-41-e2e-built-server.log` | `2 passed`, `32 passed`, `37 passed \| 1 skipped` (the Codex case, then `1 passed` with its gate), `39 passed`, `33 passed \| 5 skipped` (live cases) |
 | IMP-42 | API/E2E's unspoken-conversation probe and browser-journey probe, run by me (built server; real Nuxt web app and headless Chrome) | `54c90eb137` | Configure, the application's open chat, picks, waiting and refused switches | AC-001 to AC-006, AC-009 to AC-012, AC-014 to AC-016 | `Pass` | `IMP-42-*` | `IMP-42-probes.log`: `checks: 34 passed, 0 failed`; `IMP-42-unspoken-probe.json`: 17 checks `"result": "Pass"`, `"error": null` |
 | IMP-43 | this ticket's seven web specs, the sample app's tests, web `typecheck` gate | `54c90eb137` | Configure's texts and messages, the sample page; web, Electron and cross-package types on the merged tree | REQ-005, 006; AC-010, 014 | `Pass` | `IMP-43-web-after-merge.log` | web `Tests  50 passed (50)`, sample `Tests  28 passed (28)`, `production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)` |
+| IMP-44 | server `typecheck` gate; vitest of orchestration, platform, standalone host, the lifecycle service, architecture and `application-run-visibility` integration; unused-code scan of this ticket's server source | `c48826b71c` | the continuation and recovery services, the composition, the lifecycle service's import | — (cleanup) | `Pass` | `IMP-44-review-cleanup.log` | `production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)`, `Test Files  78 passed (78)`, `Tests  719 passed (719)` |
 
 Module-cycle findings (disposition; IR-004 has the same three groups, and its new files add type-only edges): the new server files join the existing large cyclic group only through type imports back to their owners (value imports are leaves); the folder edges `application-orchestration -> agent-execution`, `application-platform/execution -> runtime-management` and `application-platform/launch-configuration -> application-orchestration/domain` are in the design's ownership direction and add no reciprocal pair. No change needed.
 
-- IMP-31 to IMP-43 are this round's (IR-004); its rerun plan is below.
+- IMP-44 is IR-005's: the typecheck, and the unit and integration tests around the changed files. The end-to-end, web and SDK results of IMP-31 to IMP-43 stand, although they ran before it: the change removes code nothing runs and no behavior changes (CRR-004 asks for no end-to-end rerun).
+- IMP-31 to IMP-43 are IR-004's; its rerun plan is below.
 - The IMP-01 probe (`probes/implementation-switch-at-save.mjs`) now fails its two "the old model answers" checks in S4 and S5, as API/E2E round 1 already judged: it lets the runtime start again before the message, so REQ-006's retry answers with the new model. IMP-42 ran API/E2E's copy, `probes/api-e2e/unspoken-conversation.mjs`.
 - IMP-04 to IMP-07, IMP-13 and IMP-17 are the first round's results; IMP-18 to IMP-30 repeat them where step 4, a merge or the review findings reached them.
 - IMP-10 to IMP-12 and IMP-16 are the first round's end-to-end runs. IMP-25 repeats the application, account-switch, usage-limit and error-termination files. The run-restoring, restart-resume and memory files were not repeated: step 4 changes no restore code.

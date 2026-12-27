@@ -10,6 +10,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | IR-002 | `/solution_designer`, message: autobyteus-97 is merged into `origin/personal` | N/A | `Continuation` | IR-001, SR-008, ARCH-REV-006 | Complete: step 4 done, base merged; ready for code review |
 | IR-003 | `/architecture_reviewer`, message: ARCH-REV-007 Pass on SR-009; code review CRR-001 | CR-001, CR-002, CR-003 | `Local Fix` with a revised design (CR-001) | IR-002, CRR-001, SR-009, ARCH-REV-007 | Complete: ready for code review |
 | IR-004 | `/architecture_reviewer`, messages: ARCH-REV-009 Pass on SR-011, ARCH-REV-011 Pass on SR-013; code review CRR-003 on API-REV-001 | CR-004, CR-005, CR-006 (AR-010 to AR-012 answered in the design) | Implementation of the revised design | IR-003, CRR-003, API-REV-001, SR-011, SR-013, ARCH-REV-009, ARCH-REV-011 | Complete: ready for code review |
+| IR-005 | `/code_reviewer`, message: CRR-004 Fail `Local Fix` | CR-007, CR-008 | `Local Fix` | IR-004, CRR-004 | Complete: leftovers removed; ready for code review again |
 
 ## Revision Entries
 
@@ -104,3 +105,21 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Focused validation: `implementation-handoff.md`, Checks Run IMP-31 to IMP-43.
 - Next recipient or routing: `/code_reviewer` (Medium, High).
 - Remaining limitations or risks: live Codex, Claude and AGY runtimes were not run; `origin/personal` has since moved by a version bump and ticket records (`0101ce414a`), not merged.
+
+### IR-005 — Leftovers removed (CR-007, CR-008)
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md`, round 4 (CRR-004, Fail `Local Fix`).
+- Triggering finding IDs: CR-007 (Medium), CR-008 (Low).
+- Classification: `Local Fix`. Task size `Medium`, architectural risk `High`, unchanged.
+- Prior authoritative result: IR-004 complete; code review CRR-004 `Fail`.
+- Current authoritative result: complete, commit `c48826b71c`.
+- Related solution revision IDs: SR-013. Architecture review: ARCH-REV-011. Code review: CRR-004. API/E2E: API-REV-001. Delivery: N/A.
+- Why recorded: review cleanup.
+- Behavior or requirement IDs affected: none.
+- Implementation delta:
+  - **CR-007:** `endRun` in the continuation service takes a prepared end only; the two checks for `null` are gone. The handoff's dead-code row is corrected.
+  - **CR-008:** the switch store's comment names `ApplicationWaitingSwitches`.
+  - **Found by the same kind of check** (`tsc --noUnusedLocals` over this ticket's files): the recovery service's `ingressService` dependency had no use left (a getter nobody called, already so on the base), removed with where it was passed in; `RuntimeKind` was still imported by the lifecycle service after code moved out of it. Nine unused names in test files the ticket touches were all there on the base and are left.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-44.
+- Next recipient or routing: `/code_reviewer`.
+- Remaining limitations or risks: as IR-004.
