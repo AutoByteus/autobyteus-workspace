@@ -2,15 +2,15 @@
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: independent architecture review was selected (Large, High) and passed (ARCH-REV-002); the reviewer's rule sent the package here. After code review CRR-001, the revised design (SR-008) passed again (ARCH-REV-003) and the reviewer's rule sent it here.
+- Upstream review applicability and handoff-rule result: independent architecture review was selected (Large, High) and passed (ARCH-REV-002); the reviewer's rule sent the package here. After code review CRR-001, the revised design (SR-008) passed again (ARCH-REV-003). After API/E2E round 1 (API-REV-001) and its failure-origin review (CRR-003), SR-009 passed (ARCH-REV-004) and the reviewer's rule sent it here.
 - Requirements doc: `requirements-doc.md`
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-005; SR-006 and SR-007 arrived during implementation; SR-008 answers CRR-001)
+- Solution revision record: `solution-revision-record.md` (SR-005; SR-006 and SR-007 arrived during implementation; SR-008 answers CRR-001; SR-009 answers CRR-003)
 - Design spec (required on every route): `design-spec.md`
 - Supplemental task artifacts: `data-contract.md`; `follow-ups.md`; `prototype/memory-homes-prototype.patch` (evidence only, not used as code)
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md`, `code-review-revision-record.md` (CRR-001)
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md`, `code-review-revision-record.md` (CRR-001, CRR-003); for CRR-003, `api-e2e-execution-coverage-report.md`, `evidence/API-07-real-clis-across-update.txt`, `evidence/API-08-deepseek-resume.txt`
 
 ## Current Implementation Summary
 
@@ -26,24 +26,25 @@ Each application keeps its agents' memory in `applications/<folder>/memory/`, a 
 - **Stored paths** (step 7, D-9, IR-003): in every moved run the migration corrects the path fields that name a moved folder by its old place (pictures in the history, attached, received and changed files), so they still reach the model and open (CR-001). Words are not changed. An attempt stopped after the renames is finished by the next one.
 - **autobyteus-204 is merged in** (SR-007): it retired the 72 migrations `v1.5.14` shipped, so D-8 and the longer prerequisite list are gone.
 - **Texts:** the Global tab tooltip says applications keep their own; GLOSSARY and module documents updated.
+- **What a continued conversation is told** (IR-004, SR-009, DEC-005): the documents now say it per runtime; search's and the global folder's scope is corrected where two documents still said "every"; one new test shows what a moved Claude run is given when it resumes. **No product source changed since `2a1320d736`.**
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003` (IR-001 the baseline, IR-002 the SR-007 steps, IR-003 the SR-008 steps)
-- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007`, `SR-008` (all implemented)
-- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
-- Related code-review revision IDs: `CRR-001`
-- Related API/E2E revision IDs: `N/A`
+- Current implementation revision ID: `IR-004` (IR-001 the baseline, IR-002 the SR-007 steps, IR-003 the SR-008 steps, IR-004 the SR-009 steps)
+- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007`, `SR-008`, `SR-009` (all implemented)
+- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`, `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`
+- Related API/E2E revision IDs: `API-REV-001` (Fail)
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: CR-001, CR-002 (code review); AR-009, AR-010, AR-011 (Low, architecture review round 3); earlier rounds AR-008, AR-009
+- Triggering finding IDs: IR-004: CR-003, CR-004 (CRR-003), AR-012 (Low, architecture review round 4). Earlier: CR-001, CR-002; AR-008 to AR-011
 
 ## Routing Classification (Mandatory)
 
 - Task size (`Small`/`Medium`/`Large`): `Large`
 - Architecture risk (`Low`/`High`): `High`
-- Design classification section / evidence reference: `design-spec.md`; carried by SR-005, ARCH-REV-002 and ARCH-REV-003
+- Design classification section / evidence reference: `design-spec.md`; carried by SR-005, ARCH-REV-002, ARCH-REV-003, SR-009 and ARCH-REV-004
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale for confirmation or change: the change moves persisted user data, now also rewrites path fields in it, and touches every reader of run memory.
+- Evidence and rationale for confirmation or change: the change moves persisted user data, now also rewrites path fields in it, and touches every reader of run memory. IR-004 adds only documents and a test; the classification is the ticket's.
 - Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
 - New design impact or escalation trigger: `None`
@@ -61,6 +62,7 @@ Each application keeps its agents' memory in `applications/<folder>/memory/`, a 
 | UC-011 | Platform runs as before | prompt sections, layout | Platform prompt text unchanged |
 | UC-012 | Standalone host | `standalone-application-host/start-standalone-application-host.ts` | Same composition, its own data folder |
 | UC-013 | An application's agent receives a peer's files | `remote-collaboration/inbound/received-files.ts` | Done |
+| UC-001 (REQ-003, AC-003), runs begun before the update | On resume AutoByteus composes and passes the application's folders; what the runtime then shows the model is DEC-005's table | No change in code: each backend composes on restore as before (Antigravity at create only) | Claude: what is passed to the SDK is in IMP-24. Per runtime, with real programs: API-07, API-08 |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
@@ -80,8 +82,10 @@ All under `autobyteus-server-ts/src/`:
 
 ## Known Risks
 
-- An Antigravity or Grok Build conversation keeps the prompt of its creation, so an application's old one still names the old knowledge folder, and what it writes from then on lies in the platform's folder, where the application's new runs do not read it (accepted; AR-010). A new conversation is not affected.
-- **Release note, also:** for an application's old Antigravity or Grok Build conversations, start a new conversation.
+- **An application's conversation begun before the update can go on naming the platform's knowledge folders** (accepted, DEC-005): Claude Code until it compacts the conversation; Antigravity and Grok Build for the whole conversation; DeepSeek Harness gets the old and then the current instructions. What it writes there, the application's new runs do not read. Codex and AutoByteus's own runtime get the current ones; a new conversation is not affected on any runtime.
+- **Release note, also** (design spec, "Guidance For Implementation"): an application's conversation on Claude Code, Antigravity, Grok Build or DeepSeek Harness that began before the update can go on writing knowledge to the platform's folder (Claude Code: until it compacts the conversation); start a new conversation to use the application's. An agent of yours that an application uses starts with an empty knowledge folder there; what it learned before stays in its own.
+- **A changed instruction does not reach a continued Claude Code conversation until it compacts,** with or without this ticket (FU-008, not urgent). The documents now say so.
+- **The new test stops at the SDK:** it shows what AutoByteus passes, not what Claude Code does with it; API-07 is that proof. What Claude Code and the other runtimes do can change with their versions.
 - **A platform run's message or Task that names a file in an application run's folder keeps the old path** (design, "From outside"): the file stays, the link says it is not available.
 - A shortened semantic or episodic folder that no run record explains stays in platform memory, with a warning.
 - A folder that cannot be renamed fails the attempt: `application_memory` stays off and new application runs join platform memory until a later start succeeds (AC-012).
@@ -89,7 +93,7 @@ All under `autobyteus-server-ts/src/`:
 - **Release note, for whoever releases:** an application's memory now lies in its own folder; an older version does not see the moved application runs. A corrected file is uploaded once more by Memory Sync.
 - **Not run on Windows:** step 7's handling of doubled backslashes is checked by two tests of the pure function only.
 - **Module cycle check** (`pnpm check:module-cycles --ticket`, base `23ac2b2fac` after the merge): no new mutual pair. Its three review findings record new one-way edges into the large cyclic groups, and that `application-bundles/utils` now belongs to them at depths 2 and 3 (`application-of-definition.ts` → `team-local-definition-id.ts`). Disposition: these are the placements and imports of the design's dependency table, among them the registry's and the capability readiness's imports of `agent-memory` (the live port for the migration, and the new capability), plus `parseCanonicalApplicationId` in the composition (AR-008). The findings were the same before the merge and are the same at `2a1320d736` (IR-003). Counting type-only imports, at `d938e4bb8f` `src/` has the same mutual module pairs at base and head (61 by my count; the review counted 62).
-- **For delivery: author identity on this branch.** The document commits that are not mine (`53fe495df7`, `35e80d16db`, `759628aa90`, `e24e4f7c5f`, `8bc183885f`, `6698fa6b8e`, `e8e06d3bb3`, `8c2eba0524`) carry this computer's default git identity, which holds a computer and account name. The repository is public and the base history uses `@localhost` authors; consider rewriting the authors before merging.
+- **For delivery: author identity on this branch.** The document commits that are not mine (`53fe495df7`, `35e80d16db`, `759628aa90`, `e24e4f7c5f`, `8bc183885f`, `6698fa6b8e`, `e8e06d3bb3`, `8c2eba0524`) carry this computer's default git identity, which holds a computer and account name; `935bf81a3f` (API/E2E round 1) carries a personal address with a computer name too. The repository is public and the base history uses `@localhost` authors; consider rewriting the authors before merging.
 - **`application-account-switch` has one failing case**, the same on the base; the seven cases after it fail only because of it (FU-004; an outdated expectation, fixed in autobyteus-979, which reached `personal` after this branch's merge). Neither this ticket nor autobyteus-204 changes the suite.
 - **DCM-729 fails now and then** when its whole file runs, the same on the base (FU-006, IMP-13; recorded on autobyteus-827).
 - **E2E files that open a secret vault can fail in one long vitest run** with `SECRET_VAULT_LOCKED`, after `autobyteus-busy-agent-message` leaves a vault row in the shared test database; the same on the base (FU-007, IMP-16). Run them without it.
@@ -129,7 +133,7 @@ All under `autobyteus-server-ts/src/`:
 
 - macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2. No new dependency.
 - The released builds used by IMP-05, IMP-08, IMP-15, IMP-19, IMP-21 and the base comparisons were built from `git archive` exports of the tags in a temporary folder.
-- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204. Fetched again in IR-003 it is at `6711554fb0` (2026-12-27 13:50 +0100: autobyteus-979, `1.5.22-beta.1` and its records), **not merged**: a trial merge of `2a1320d736` conflicts only in `docs/design-cases.md`, and the base adds no data migration. Delivery takes `personal` before the merge (at `097c173c09` or newer).
+- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204. Fetched again in IR-003 it is at `6711554fb0` (2026-12-27 13:50 +0100: autobyteus-979, `1.5.22-beta.1` and its records), **not merged**: a trial merge of `2a1320d736` conflicts only in `docs/design-cases.md`, and the base adds no data migration. Delivery takes `personal` before the merge (at `097c173c09` or newer). Fetched again in IR-004 it is still at `6711554fb0`; a trial merge of `433d5ed64e` has the same single conflict.
 - The application restarted during the rounds (twice in IR-002, once in IR-003); each check it cut was run again.
 
 ## Test Impact Plan
@@ -273,6 +277,32 @@ real-start suite (IMP-19). P2, P4, P5, P6, P9 and P10 are shown in process only.
 | `e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts` | `migrations` | Needs Update, Add | AC-008, AC-011 | A native Agent run and a native Team member with a picture, resumed after the update |
 | `e2e/helpers/context-file-process-fixture.ts` | test infrastructure | Needs Update | - | Exports its LM Studio stand-in; its three importers ran (IMP-19, IMP-22) |
 
+### IR-004 plan (architecture review round 4, ARCH-REV-004, SR-009)
+
+Written before any edit (2026-12-27, at `433d5ed64e`). Change: what some module and developer documents say (CR-003,
+CR-004, AR-012), and one new test. No product source changes, so no name is removed or renamed and no owner changes.
+
+| Group | Reason | Kind |
+| --- | --- | --- |
+| `claude-runtime` | The new test: what a moved Claude run is given when it resumes | — |
+| `others` | Always | — |
+
+Unaffected: every other group, `migrations` included (no file its tests read or run changes). No test reads an edited
+document (searched).
+
+What runs: the new test; the same test with the migration left out, to show that it can fail; the server typecheck;
+`pnpm check:test-catalog`.
+
+| # | Proof | How |
+| --- | --- | --- |
+| P1 | A Claude run of an application's agent, begun before the update, is moved and then resumes the same conversation | Real migration on a made-up platform record; the product's own activation; the SDK's `resume` is the record's session |
+| P2 | AutoByteus passes the application's two folders, in DEC-002's text, to the SDK | `systemPrompt` holds both sections exactly and names no platform folder; `additionalDirectories` are exactly the two folders |
+| — | Not proved: what Claude Code does with them on a resumed conversation | Its own behavior (DEC-005); API-07 is the proof |
+
+| Test Path (changed in IR-004) | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| New `integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts` | `claude-runtime` | Add | AC-003, DEC-002, DEC-005 | No test joined a moved run's record to what the SDK is given |
+
 ## Checks Run
 
 Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; server E2E under `env -i` with a temporary `HOME`. Evidence files are in `evidence/`. "Tree" means the working tree that was then committed; what changed after a run is said in its evidence header. `b5128f9341` is the implementation commit; `2fd3fea0e8` adds test-only changes on top of it; `d938e4bb8f` merges `personal` (autobyteus-204).
@@ -302,6 +332,8 @@ Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; s
 | IMP-21 | `application-short-folders-upgrade.e2e.test.ts` with a built `v1.5.15-beta.11`, twice, the second time keeping its data | tree of `2a1320d736` | both folder migrations on older data | AC-011 | Pass: 2 of 2; this migration `SUCCEEDED`, 4 of 4 moved | `IMP-21-short-folders-upgrade.txt` | `Scanned 4; migrated 4; skipped 0; failed 0.` |
 | IMP-22 | 13 built-server E2E files: context files, pinned media, Memory Sync, application conversations, turn failure and account switch | tree of `2a1320d736` | the files stored paths open; the callers of the location lookup (CR-002) | AC-008, AC-010 | Pass: 105 tests passed, 9 skipped (live providers and long timing cases) | `IMP-22-built-server-e2e.txt` | `62 passed \| 7 skipped` |
 | IMP-23 | `git grep` for the removed argument and the old wording; `pnpm check:test-catalog`; `pnpm check:module-cycles --ticket` | `2a1320d736` | sources, docs, test catalog, folder cycles | Dependency Rules | Pass: catalog OK (3735 files, 66 groups); no new mutual pair; the same three review findings as before, see Known Risks | `IMP-23-searches-catalog-cycles.txt` | `(no match)`; `OK` |
+| IMP-24 | `pnpm exec vitest run` on `claude-moved-application-run-resume.integration.test.ts`; a throwaway copy without the migration | tree of the IR-004 commit (on `433d5ed64e`) | migration, record read, activation, Claude factory, session, SDK client up to `query` | AC-003 (run begun before the update); DEC-002, DEC-005 | Pass: 1 of 1. Without the migration it fails: the platform's folders are passed | `IMP-24-moved-claude-run-resume.txt` | `1 passed (1)`; `1 failed (1)` |
+| IMP-25 | `node ./scripts/typecheck.mjs` (server); `pnpm check:test-catalog`; `git grep -niP` for the replaced claims | tree of the IR-004 commit (on `433d5ed64e`) | server source and tests, test catalog, documents | All | Pass | `IMP-25-typecheck-catalog-searches.txt` | `production errors: 0`; `3738 test files in 66 groups`; `(no match)` |
 
 - Base merged in IR-003: `No`. In IR-002: `origin/personal` at `23ac2b2fac` (autobyteus-204), merge commit `d938e4bb8f`; validated before it: `2fd3fea0e8`. Run again then where the two sides met:
   - cheap whole-tree checks: server and web typecheck, test catalog, module cycles, source searches (IMP-01, 09, 10);
@@ -310,7 +342,9 @@ Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; s
   - the one integration file this ticket changed (IMP-04).
   What stands from before the merge: the E2E files already run that neither side changed, and IMP-02, 03, 07, 11, 12, 13, with the rest of IMP-04.
 - **What stands from IR-002 after this round's change:** IMP-05 to IMP-16 for code the change does not reach. IMP-17 to IMP-23 are this round's runs. E2E files that start on fresh data have no run for step 7 to read and were not repeated, apart from those in IMP-22; web checks (IMP-07, IMP-11) stand, no web source changed; the `v1.5.14` upgrade suite stands, its data has no application run.
-- Not run, and why:
+- **What stands after IR-004:** every earlier result on product source, which has not changed since `2a1320d736`; the test added by IR-004 is new and the documents are read by no test. API/E2E's round 1 results are in its own report.
+- Not run in IR-004, and why: no suite beyond the new test (no product source or other test changed); module cycles (no source file changed); any real runtime program (API-07 and API-08 hold those results, and the new test does not claim them).
+- Not run in the earlier rounds, and why:
   - Live provider suites (need the test vault or a signed-in CLI): Codex and Claude live application cases, the live router cases UL-16, UL-23 and UL-31, the live Claude turn-failure case, Codex live memory persistence, DeepSeek live, live computers.
   - Meaning search with a real embedding model: covered with fake embeddings in unit tests only.
   - `phone-closed-system-files-docker.e2e.test.ts` (needs a Docker image of this build).
@@ -344,6 +378,8 @@ Each one is reachable by a normal user action.
 - On data from a released build: an application's agent that was sent a picture, sent or received a file and changed a file outside its workspace, on the native runtime; after the update, open each from the conversation and go on talking about the picture (AC-008, CR-001).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+The list below was written before API/E2E round 1. What that round covered and what it still has to run is in `api-e2e-execution-coverage-report.md`; IR-004 changes no product source.
 
 - AC-008 on an isolated instance, through the real Memory page and history list.
 - Live runtimes and live embedding search for AC-003, AC-005 and AC-006.

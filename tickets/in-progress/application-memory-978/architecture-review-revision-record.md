@@ -9,6 +9,7 @@ The latest `design-review-report.md` is authoritative. This record is the histor
 | ARCH-REV-001 | Round 1: first complete package | SR-002, SR-003, SR-004 | N/A | Fail | 9.0; 7 (categories 1, 2, 11) | AR-001 to AR-007 |
 | ARCH-REV-002 | Round 2: SR-005 after ARCH-REV-001 | SR-005 | Fail | Pass | 9.9; 9.5 (categories 6, 11) | AR-001 to AR-007 resolved; AR-008, AR-009 new (Low) |
 | ARCH-REV-003 | Round 3: SR-008 after the code review failed (CRR-001) | SR-006, SR-007, SR-008 | Pass | Pass | 9.9; 9.5 (categories 1, 2, 11) | AR-008 resolved; AR-009 open; AR-010, AR-011 new (Low) |
+| ARCH-REV-004 | Round 4: SR-009 after CRR-003 (API-07) | SR-009 | Pass | Pass | 9.95; 9.5 (category 9) | AR-009, AR-010, AR-011 resolved; AR-012 new (Low) |
 
 ## Revision Entries
 
@@ -84,3 +85,29 @@ None
 - Score change and the findings behind it: 1: 10 to 9.5 (AR-010); 2: 10 to 9.5 (AR-011); 6: 9.5 to 10 (AR-008 resolved); 11: 9.5 (AR-009); the others 10
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: no test was run in this review; a real installation's move is not verified. Delivery takes `personal` at `097c173c09` or newer first.
+
+### ARCH-REV-004 — what a conversation begun before the update is told
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 4; documents-only delta at `433d5ed64e`
+- Triggering role, report path, and finding IDs: code reviewer, `code-review-report.md` (CRR-003), CR-003 and CR-004, from API-07, through the Solution Designer
+- Relevant solution revision IDs: SR-009
+- Prior authoritative decision: Pass. One walk of round 3 was wrong: a resumed Claude conversation is not told the new folders. I had checked what AutoByteus passes, not what the model receives
+- Current authoritative decision: Pass
+- What changed in the review result: the limit is stated per runtime and accepted by DEC-005. Each row of its table was compared with the evidence of the real program, the reasons with Anthropic's page
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open, Low | Resolved | IR-003 | Checklist says F-1 to F-18; the ended D-8 work is out of the file mapping, the sequence and Guidance |
+| AR-010 | Open, Low | Resolved | IR-003, SR-009 | Requirements, "Accepted"; design, Risks and release notes: all runtimes and the consequence |
+| AR-011 | Open, Low | Resolved | IR-003 | Step 7, "Memory Sync"; UC-009 |
+| CR-003 (code review) | Open, High | Answered: accepted limit; documents and one test to do | SR-009, DEC-005 | Report, Review Decision and `MP-004` |
+| CR-004 (code review) | Open, Low | In the file mapping; to do | SR-009 | `agent_tools.md`, `design/collaboration_model.md` |
+
+- New or remaining finding IDs: AR-012 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the findings behind it: 1: 9.5 to 10 (AR-010); 2: 9.5 to 10 (AR-011); 11: 9.5 to 10 (AR-009); 9: 10 to 9.5 (AR-012); the others 10
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: no test was run in this review. Delivery takes `personal` at `097c173c09` or newer first.
