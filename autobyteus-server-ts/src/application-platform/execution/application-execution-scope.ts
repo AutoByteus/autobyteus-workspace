@@ -116,6 +116,14 @@ export class ApplicationExecutionScope {
       interruptTeamMember: async (teamRunId, memberRunId) => {
         await this.access.teamRunReads.getActiveTeamRun(teamRunId)?.executeAgentCommand(memberRunId, { kind: "interrupt" });
       },
+      interruptTeam: async (teamRunId) => {
+        const root = this.access.teamRunReads.getActiveTeamRun(teamRunId);
+        if (!root) return;
+        // A former member without the mark has stopped and is not asked.
+        const { members, formerMembers = [] } = this.rootTeamOf(root);
+        await Promise.all([...members, ...formerMembers.filter((member) => member.leaving)]
+          .map((member) => root.executeAgentCommand(member.agentRunId, { kind: "interrupt" })));
+      },
       switchMemberRuntime: async (teamRunId, memberRunId, input) => {
         this.assertAcceptingRuns();
         const root = this.access.teamRuns.getActiveTeamRun(teamRunId);
@@ -263,11 +271,16 @@ export class ApplicationExecutionScope {
     return disposition;
   }
 
+  /** The scope's one reach into a Team run's tree. */
+  private rootTeamOf(run: Pick<Awaited<ReturnType<ApplicationRunAccess["teamRuns"]["createTeamRun"]>>, "getExecutionTreeSnapshot">) {
+    return run.getExecutionTreeSnapshot().rootTeam;
+  }
+
   private projectTeamLaunch(
     run: Awaited<ReturnType<ApplicationRunAccess["teamRuns"]["createTeamRun"]>>,
   ): ApplicationTeamLaunchResult {
     const members: ApplicationTeamLaunchMember[] = [];
-    for (const node of run.getExecutionTreeSnapshot().rootTeam.members) {
+    for (const node of this.rootTeamOf(run).members) {
       members.push(Object.freeze({ memberAddress: node.address, agentRunId: node.agentRunId }));
     }
     return Object.freeze({ teamRunId: run.teamRunId, members: Object.freeze(members) });

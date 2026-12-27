@@ -124,6 +124,19 @@ describe("ApplicationRunOwnershipService", () => {
     },
   );
 
+  it("keeps a removed member's run as the binding's own (autobyteus-87)", async () => {
+    const team = binding({ team: true });
+    const { service } = harness({
+      lookup: null,
+      storedBinding: { ...team, runtime: { ...team.runtime, formerMembers: [
+        { memberAddress: "/checker", displayName: "checker", agentRunId: "removed-run-1" }] } } as ApplicationAgentBindingRecord,
+    });
+    const applicationBinding = { applicationId: "app-1", bindingId: "binding-1" };
+
+    await expect(service.hasLiveRunOwnership({ runId: "removed-run-1", applicationBinding })).resolves.toBe(true);
+    await expect(service.hasLiveRunOwnership({ runId: "someone-else", applicationBinding })).rejects.toThrow("does not own run");
+  });
+
   it("uses canonical provenance while a nonterminal Team lookup is being rebuilt", async () => {
     const { service, getBinding } = harness({
       lookup: null,
@@ -274,7 +287,7 @@ describe("ApplicationRunOwnershipService", () => {
     });
   });
 
-  it("rejects mismatched or stale Team producer identity without dispatch", async () => {
+  it("rejects a producer of another root without asking, and any other as the Team run judges it", async () => {
     const { service, requireLiveTeamMember } = harness({
       storedBinding: binding({ team: true }),
       requireLiveTeamMember: async () => { throw new Error("Team member is not live."); },
@@ -301,8 +314,7 @@ describe("ApplicationRunOwnershipService", () => {
         memberAddress: "/worker",
         agentRunId: "wrong-member-run",
       },
-    })).rejects.toThrow("does not own configured producer");
-    expect(requireLiveTeamMember).not.toHaveBeenCalled();
+    })).rejects.toThrow("Team member is not live");
 
     await expect(service.requireLiveApplicationToolProducer({
       applicationId: "app-1",
@@ -314,6 +326,6 @@ describe("ApplicationRunOwnershipService", () => {
         agentRunId: "stale-dynamic-run",
       },
     })).rejects.toThrow("Team member is not live");
-    expect(requireLiveTeamMember).toHaveBeenCalledTimes(1);
+    expect(requireLiveTeamMember).toHaveBeenCalledTimes(2);
   });
 });

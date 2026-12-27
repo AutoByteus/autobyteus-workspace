@@ -7,14 +7,27 @@
  * `FAILED`: a failure, once each; the report goes on after it. `TERMINATED`: the last one.
  * `AGENT_AT_REST` (autobyteus-98): one agent of the run stopped working, background tasks included; once on that change,
  * after a `FAILED` of the same status.
+ *
+ * `MEMBERS` (autobyteus-87): a Team run's members now, as it follows its definition. Sent before the first `ATTACHED`,
+ * and after every membership change.
  */
-type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED" | "AGENT_AT_REST";
+export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED" | "AGENT_AT_REST";
 
-export type ObservedRunLifecycleEvent = {
+type ObservedRun = {
   /** Which kind of run this is: a standalone agent run or a team run. */
   runtimeSubject: "AGENT_RUN" | "TEAM_RUN";
   runId: string;
-  phase: ObservedRunLifecyclePhase;
   occurredAt: string;
-  errorMessage?: string | null;
 };
+
+export type ObservedTeamMember = Readonly<{ memberAddress: string; agentRunId: string }>;
+
+export type ObservedRunLifecycleEvent = ObservedRun & (
+  | { phase: ObservedRunLifecyclePhase; errorMessage?: string | null }
+  | {
+    phase: "MEMBERS";
+    members: readonly ObservedTeamMember[];
+    /** Members the definition removed, with the address each had. */
+    formerMembers: readonly ObservedTeamMember[];
+  }
+);

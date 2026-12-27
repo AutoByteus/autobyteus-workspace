@@ -16,7 +16,7 @@ import {
   type ApplicationAgentStreamEmitter,
   type ApplicationAgentStreamSourceEvent,
 } from "../domain/application-agent-streaming-models.js";
-import { ApplicationAgentEventMapper } from "./application-agent-stream-event-mapper.js";
+import { ApplicationAgentEventMapper, teamMemberProducer } from "./application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamProjectionError } from "./application-agent-stream-event-projector.js";
 import { ApplicationAgentTurnEndFilter } from "./application-agent-turn-end-filter.js";
 import type { ApplicationExecutionStreaming } from "../../application-platform/execution/application-execution-scope-contracts.js";
@@ -147,9 +147,11 @@ export class ApplicationAgentStreamSubscription {
    */
   conversationChanged(): void {
     if ((this.state !== "ACTIVE_PAUSED" && this.state !== "ACTIVE_DRAINING") || !this.descriptor) return;
-    const { runtime } = this.descriptor;
+    const { runtime, address } = this.descriptor;
     const producer = runtime.subject === "AGENT_RUN" ? runtime.producer
-      : runtime.producers.find((candidate) => candidate.agentRunId === runtime.targetAgentRunId);
+      : runtime.targetAgentRunId && address.memberAddress !== null
+        ? teamMemberProducer(runtime.targetAgentRunId, address.memberAddress)
+        : null;
     if (producer && !this.openTurns.has(producer.agentRunId)) this.enqueue(producer, { type: "TURN_COMPLETED" });
   }
 

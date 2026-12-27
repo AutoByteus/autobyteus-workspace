@@ -204,6 +204,7 @@ describe("TeamRunService current root lifecycle", () => {
         return vi.fn();
       }),
       getLeafAgentStatusSnapshots: vi.fn(() => []),
+      getExecutionTreeSnapshot: () => ({ rootTeam: { members: [] } }),
     };
     const { service } = createSubject(activeRun);
     const observed: Array<{ phase: string; errorMessage?: string | null }> = [];
@@ -225,6 +226,7 @@ describe("TeamRunService current root lifecycle", () => {
     });
 
     expect(observed).toEqual([
+      expect.objectContaining({ runtimeSubject: "TEAM_RUN", phase: "MEMBERS", runId: "team-1" }),
       expect.objectContaining({ runtimeSubject: "TEAM_RUN", phase: "ATTACHED", runId: "team-1" }),
       expect.objectContaining({ phase: "FAILED", runId: "team-1", errorMessage: "terminal failure" }),
     ]);
@@ -246,11 +248,12 @@ describe("TeamRunService current root lifecycle", () => {
         { execution: member("member-run-1", "/Coordinator"), details: { status: "running" } },
         { execution: member("member-run-2", "/Reviewer"), details: { status: "idle" } },
       ]),
+      getExecutionTreeSnapshot: () => ({ rootTeam: { members: [] } }),
     };
     const { service } = createSubject(activeRun);
     const observed: string[] = [];
     const unsubscribe = await service.observeTeamRunLifecycle("team-1", (event) => observed.push(event.phase));
-    expect(observed).toEqual(["ATTACHED", "WORKING"]);
+    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING"]);
 
     const status = (agentRunId: string, memberAddress: string, value: string) => eventListener!({
       eventSourceType: TeamRunEventSourceType.AGENT,
@@ -259,11 +262,38 @@ describe("TeamRunService current root lifecycle", () => {
     } as never);
     status("member-run-2", "/Reviewer", "running");
     status("member-run-1", "/Coordinator", "idle");
-    expect(observed).toEqual(["ATTACHED", "WORKING", "AGENT_AT_REST"]);
+    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING", "AGENT_AT_REST"]);
     status("member-run-2", "/Reviewer", "idle");
     status("member-run-1", "/Coordinator", "running");
 
-    expect(observed).toEqual(["ATTACHED", "WORKING", "AGENT_AT_REST", "WAITING", "AGENT_AT_REST", "WORKING"]);
+    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING", "AGENT_AT_REST", "WAITING", "AGENT_AT_REST", "WORKING"]);
+    unsubscribe?.();
+  });
+
+  it("tells the run's members and former members before ATTACHED, and again after each membership change (autobyteus-87)", async () => {
+    let eventListener: ((event: TeamRunEvent) => void) | null = null;
+    const node = (address: string, agentRunId: string) => ({ address, agentRunId });
+    const rootTeam: { members: unknown[]; formerMembers?: unknown[] } = { members: [node("/Coordinator", "run-1"), node("/Reviewer", "run-2")] };
+    const activeRun = {
+      teamRunId: "team-1",
+      subscribeToEvents: vi.fn((listener) => { eventListener = listener; return vi.fn(); }),
+      getLeafAgentStatusSnapshots: vi.fn(() => []),
+      getExecutionTreeSnapshot: () => ({ rootTeam }),
+    };
+    const { service } = createSubject(activeRun);
+    const observed: unknown[] = [];
+    const unsubscribe = await service.observeTeamRunLifecycle("team-1", (event) => observed.push(event));
+    rootTeam.members = [node("/Coordinator", "run-1"), node("/Editor", "run-3")];
+    rootTeam.formerMembers = [node("/Reviewer", "run-2")];
+    eventListener!({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP, payload: {} } as never);
+
+    expect(observed).toEqual([
+      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMembers: [],
+        members: [{ memberAddress: "/Coordinator", agentRunId: "run-1" }, { memberAddress: "/Reviewer", agentRunId: "run-2" }] }),
+      expect.objectContaining({ phase: "ATTACHED", runId: "team-1" }),
+      expect.objectContaining({ phase: "MEMBERS", runId: "team-1", formerMembers: [{ memberAddress: "/Reviewer", agentRunId: "run-2" }],
+        members: [{ memberAddress: "/Coordinator", agentRunId: "run-1" }, { memberAddress: "/Editor", agentRunId: "run-3" }] }),
+    ]);
     unsubscribe?.();
   });
 

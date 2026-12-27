@@ -7,6 +7,7 @@ import type {
 } from "./application-availability-service.js";
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationRecoveryService } from "./application-orchestration-recovery-service.js";
+import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
 import type { ApplicationRunControlService } from "./application-run-control-service.js";
 
 type ParticipantRecord = Readonly<{
@@ -33,6 +34,8 @@ export class ApplicationReentryService {
   constructor(private readonly dependencies: {
     availabilityService: ApplicationAvailabilityService;
     recoveryService: Pick<ApplicationOrchestrationRecoveryService, "resumeApplication">;
+    /** Takes a returned application's open conversations up again on the version in place (autobyteus-87). */
+    continuationService: Pick<ApplicationRunBindingContinuationService, "takeUpOpenConversationsAgain">;
     eventDispatchService: Pick<
       ApplicationExecutionEventDispatchService,
       "resumePendingEventsForApplication" | "suspendApplication"
@@ -77,7 +80,8 @@ export class ApplicationReentryService {
   }
 
   /**
-   * Returns each participant to service, as startup does: bindings recovered, ACTIVE with the worker stopped, pending
+   * Returns each participant to service, as startup does: bindings recovered, its open conversations at rest taken up again
+   * on the version in place (autobyteus-87), ACTIVE with the worker stopped, pending
    * events dispatched, tools open (closed as stopped, events held, for an app the user stopped). The worker starts on demand (ensure-ready, a tool call, a pending event), when its
    * own host calls are admitted. A current application with a setup-required detail is quarantined with it.
    */
@@ -155,6 +159,7 @@ export class ApplicationReentryService {
       }
       try {
         await this.dependencies.recoveryService.resumeApplication(applicationId);
+        await this.dependencies.continuationService.takeUpOpenConversationsAgain(applicationId);
         const record = this.dependencies.availabilityService
           .activateApplication(applicationId);
         // Dispatch needs ACTIVE; it starts the worker for a pending event.

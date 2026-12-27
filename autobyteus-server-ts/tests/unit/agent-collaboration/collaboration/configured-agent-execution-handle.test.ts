@@ -102,6 +102,7 @@ const build = (
   const releaseExactRun = vi.fn(async () => { await localFinish(); return { accepted: true }; });
   const publishAgentEvent = vi.fn();
   const commitPlatformBindingChange = vi.fn();
+  const buildMemberExecutionContext = vi.fn(async () => memberExecutionContext);
   const handle = new ConfiguredAgentExecutionHandle({ storedModelChecks: { agentDefinitions, storedModels },
     identity,
     physicalScope: scope,
@@ -116,7 +117,7 @@ const build = (
       platformAgentRunId: null,
     },
     activationMode: mode,
-    memberExecutionContext,
+    buildMemberExecutionContext,
     callbacks: { publishAgentEvent, commitPlatformBindingChange },
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreAgentRunFromPlatformState, restorePreparation: prepareRestoreAgentRun,
@@ -133,7 +134,7 @@ const build = (
   });
   return {
     activity, commitPlatformBindingChange, prepareRestoreAgentRunFromPlatformState, prepareRestoreAgentRun, handle, root,
-    identity, scope, memberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
+    identity, scope, memberExecutionContext, buildMemberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
     prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptForAccountChange,
     /** The runtime died: AgentRunManager discovers it inactive and stops publishing it. */
     crash: () => { fakeRun.isActive.mockReturnValue(false); },
@@ -157,6 +158,48 @@ describe("ConfiguredAgentExecutionHandle", () => {
     },
   );
 
+  it("asks what the member is told at each start, so a restarted member gets the texts of then", async () => {
+    const fixture = build("agent_team");
+    const later = new MemberExecutionContext({ ...fixture.memberExecutionContext, authoredEnclosingScopeInstruction: "The later text." });
+    fixture.buildMemberExecutionContext.mockResolvedValueOnce(fixture.memberExecutionContext).mockResolvedValueOnce(later);
+    expect(fixture.buildMemberExecutionContext).not.toHaveBeenCalled();
+    await fixture.handle.getOrCreateAgentRun();
+    fixture.crash();
+    fixture.fakeRun.isActive.mockReturnValueOnce(false).mockReturnValue(true);
+    await fixture.handle.getOrCreateAgentRun();
+    expect(fixture.buildMemberExecutionContext).toHaveBeenCalledTimes(2);
+    const told = [...fixture.prepareNewAgentRun.mock.calls, ...fixture.prepareRestoreAgentRun.mock.calls]
+      .map((call) => (call as unknown as [{ config: { memberExecutionContext: MemberExecutionContext } }])[0].config.memberExecutionContext);
+    expect(told).toHaveLength(2);
+    expect(told[0]).toBe(fixture.memberExecutionContext);
+    expect(told[1]).toBe(later);
+  });
+
+  it("is not stopped while what it is told is still read, and a root shutdown then ends the start", async () => {
+    const fixture = build("agent_team");
+    let ready!: (context: MemberExecutionContext) => void;
+    fixture.buildMemberExecutionContext.mockImplementationOnce(() => new Promise((resolve) => { ready = resolve; }));
+    const starting = fixture.handle.getOrCreateAgentRun();
+    await vi.waitFor(() => expect(fixture.buildMemberExecutionContext).toHaveBeenCalledOnce());
+    expect(fixture.handle.isStopped()).toBe(false);
+    await expect(fixture.handle.tryPrepareTerminationIfQuiescent()).resolves.toBeNull();
+    await expect(fixture.handle.releaseRuntime()).resolves.toMatchObject({ accepted: false, code: "RUNTIME_RELEASE_PENDING" });
+    ready(fixture.memberExecutionContext);
+    await expect(starting).rejects.toThrow("closed for input");
+    expect(fixture.prepareNewAgentRun).not.toHaveBeenCalled();
+    expect(fixture.handle.isStopped()).toBe(true);
+  });
+
+  it("starts nothing when what it is told names another member, and asks again at the next start", async () => {
+    const fixture = build("agent_team");
+    const other = build("agent_org").memberExecutionContext;
+    fixture.buildMemberExecutionContext.mockResolvedValueOnce(other);
+    await expect(fixture.handle.getOrCreateAgentRun()).rejects.toThrow("same execution");
+    expect(fixture.prepareNewAgentRun).not.toHaveBeenCalled();
+    await expect(fixture.handle.getOrCreateAgentRun()).resolves.toBe(fixture.fakeRun);
+    expect(fixture.buildMemberExecutionContext).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects identity, physical scope, and sender-bound context mismatches", () => {
     const fixture = build("agent_team");
     const otherRoot = createAgentOrgRootExecutionIdentity("root-run");
@@ -166,7 +209,7 @@ describe("ConfiguredAgentExecutionHandle", () => {
       memoryPlacement: runPartPlacement(fixture.scope),
       execution: {} as never,
       activationMode: "fresh",
-      memberExecutionContext: fixture.memberExecutionContext,
+      buildMemberExecutionContext: async () => fixture.memberExecutionContext,
       callbacks: { publishAgentEvent: vi.fn(), commitPlatformBindingChange: vi.fn() },
     })).toThrow("same root");
   });

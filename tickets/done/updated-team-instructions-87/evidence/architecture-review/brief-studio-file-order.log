@@ -1,0 +1,48 @@
+Check: which file Brief Studio shows when a former and a current writer both published (ARCH-REV-004, AR-009)
+Code: Brief Studio's backend-src at 590fa71cf4, in a scratch copy, with SR-007's change applied to
+  services/brief-artifact-reconciliation-service.ts: the member by a local applicationMemberOfRun over both lists,
+  and the catch-up reads former members' runs first, then the current ones. Real repositories, migrations and SQLite.
+Command: esbuild probe.ts --bundle --platform=node --format=esm --outfile=probe.mjs; node probe.mjs <migrations> <scratch folder>
+Environment: Node 22.23.2, env -i with a scratch HOME. Date: 2026-12-26
+"new" is the current writer's final brief, "old" the former writer's draft; the time is when it was published.
+
+Output:
+1 both live, former member last (new 10:02, old 10:03)             shown: old@10:03 | brief: draft_ready
+2 both missed, same times, catch-up                                shown: new@10:02 | brief: in_review
+3 new live, former's later file missed, catch-up                   shown: old@10:03 | brief: draft_ready
+4 former's earlier file missed (10:01), new live, catch-up         shown: old@10:01 | brief: draft_ready
+5 both missed, former earlier, catch-up                            shown: new@10:02 | brief: in_review
+6 only the former's file, live                                     shown: old@10:01 | brief: draft_ready
+7 only the former's file, missed, catch-up                         shown: old@10:01 | brief: draft_ready
+
+Probe source:
+| import fs from "node:fs"; import path from "node:path"; import { DatabaseSync } from "node:sqlite";
+| import { createBriefArtifactReconciliationService } from "./backend-src/services/brief-artifact-reconciliation-service.ts";
+| const mig = process.argv[2], tmp = process.argv[3];
+| const D = "brief-studio/brief-draft.md", F = "brief-studio/final-brief.md";
+| type A = { run: string; rev: string; path: string; at: string };
+| const old1: A = { run: "writer-old", rev: "old@10:01", path: D, at: "2026-12-26T10:01:00.000Z" };
+| const old3: A = { run: "writer-old", rev: "old@10:03", path: D, at: "2026-12-26T10:03:00.000Z" };
+| const new2: A = { run: "writer-new", rev: "new@10:02", path: F, at: "2026-12-26T10:02:00.000Z" };
+| const binding: any = { bindingId: "b", applicationId: "app", launchRequestId: "l", status: "ATTACHED", createdAt: "2026-12-26T10:00:00.000Z", updatedAt: "", terminatedAt: null, lastErrorMessage: null,
+|   runtime: { subject: "TEAM_RUN", teamRunId: "t", definitionId: "d", members: [{ memberAddress: "/writer", displayName: "writer", agentRunId: "writer-new" }], formerMembers: [{ memberAddress: "/writer", displayName: "writer", agentRunId: "writer-old" }] } };
+| let n = 0;
+| const play = async (name: string, all: A[], live: A[], catchUp: boolean) => {
+|   const file = path.join(tmp, `app${n++}.sqlite`); const db = new DatabaseSync(file);
+|   for (const f of fs.readdirSync(mig).sort()) db.exec(fs.readFileSync(path.join(mig, f), "utf8"));
+|   db.prepare(`INSERT INTO briefs (brief_id,title,status,created_at,updated_at) VALUES ('br','t','not_started','x','x')`).run();
+|   db.prepare(`INSERT INTO pending_launch_requests (launch_request_id,brief_id,status,binding_id,created_at,updated_at,committed_at) VALUES ('l','br','PENDING_START',NULL,'x','x',NULL)`).run(); db.close();
+|   const s = createBriefArtifactReconciliationService({ storage: { appDatabasePath: file }, publishNotification: async () => {}, agentExecution: { list: async () => [binding] },
+|     publishedArtifacts: { list: async (r: string) => all.filter((a) => a.run === r).map((a) => ({ id: a.rev, runId: r, path: a.path, revisionId: a.rev, description: null, createdAt: a.at, updatedAt: a.at })), readRevision: async (i: any) => i.revisionId } } as never);
+|   for (const a of live) await s.projectArtifactRevision({ binding, producer: { agentRunId: a.run, displayName: "writer" }, runId: a.run, revisionId: a.rev, path: a.path, description: null, publishedAt: a.at });
+|   if (catchUp) await s.reconcilePublishedArtifacts();
+|   const v = new DatabaseSync(file);
+|   console.log(name.padEnd(66), "shown:", (v.prepare("SELECT body FROM brief_artifacts").get() as any)?.body, "| brief:", (v.prepare("SELECT status FROM briefs").get() as any).status); v.close();
+| };
+| await play("1 both live, former member last (new 10:02, old 10:03)", [new2, old3], [new2, old3], false);
+| await play("2 both missed, same times, catch-up", [new2, old3], [], true);
+| await play("3 new live, former's later file missed, catch-up", [new2, old3], [new2], true);
+| await play("4 former's earlier file missed (10:01), new live, catch-up", [old1, new2], [new2], true);
+| await play("5 both missed, former earlier, catch-up", [old1, new2], [], true);
+| await play("6 only the former's file, live", [old1], [old1], false);
+| await play("7 only the former's file, missed, catch-up", [old1], [], true);

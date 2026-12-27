@@ -339,6 +339,7 @@ export const createApplicationOrchestrationServices = (
   const reentryService = new ApplicationReentryService({
     availabilityService,
     recoveryService,
+    continuationService: continuation,
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,

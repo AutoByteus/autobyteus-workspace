@@ -1,6 +1,11 @@
-import type { ApplicationComputerRemovalReason, ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
+import {
+  applicationMemberOfRun,
+  type ApplicationComputerRemovalReason,
+  type ApplicationExecutionProducer,
+} from "@autobyteus/application-sdk-contracts";
 import { createServerLogger } from "../logging/server-app-logger.js";
 import type { ComputerLifecycleEvent, ComputerLifecycleListener, ComputerRemovalReason } from "../computers/computer-lifecycle.js";
+import { toPublicApplicationAgentBinding } from "../application-orchestration/domain/models.js";
 import type { ApplicationOrchestrationStartupGate } from "../application-orchestration/services/application-orchestration-startup-gate.js";
 import type { ApplicationRunBindingStore } from "../application-orchestration/stores/application-run-binding-store.js";
 import type { ApplicationExecutionEventIngressService } from "../application-orchestration/services/application-execution-event-ingress-service.js";
@@ -53,9 +58,7 @@ export class ApplicationComputerEventRelay {
     }
     const binding = await this.deps.bindings.getBinding(owner.applicationId, owner.bindingId);
     if (!binding) throw new Error(`binding ${owner.bindingId} of application ${owner.applicationId} is not found`);
-    const member = binding.runtime.subject === "TEAM_RUN"
-      ? binding.runtime.members.find((entry) => entry.agentRunId === agentRunId)
-      : undefined;
+    const member = applicationMemberOfRun(toPublicApplicationAgentBinding(binding), agentRunId);
     const producer: ApplicationExecutionProducer = { agentRunId, displayName: member?.displayName ?? null };
     const payload = { computerId: computer.computerId, kind: computer.kind };
     await this.deps.ingress.appendComputerEvent(removedFor === null

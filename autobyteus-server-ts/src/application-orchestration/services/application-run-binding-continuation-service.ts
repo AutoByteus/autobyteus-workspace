@@ -93,11 +93,13 @@ const continueResult = (result: ContinueOutcome): ApplicationAgentContinueResult
 
 /**
  * The continuation of an app's binding (autobyteus-789 DS-F2): reopen and idle shutdown, the switch of its runtime and
- * model and the Continue of its failed turn (autobyteus-844), and the switches that a saved launch leaves waiting for its
- * conversations (autobyteus-98), each in the binding's operation queue. A waiting switch is applied when an agent comes to
- * rest, before the conversation's next input, before a reopen or a Continue, and when the application's bindings are
- * resumed, and tried again as its follow-up says. It writes no status itself: the observer writes ATTACHED (its initial ATTACHED handling), the terminal
- * transition service writes TERMINATED. When to reopen or shut down is the app's; whether a run is quiet is its owner's.
+ * model and the Continue of its failed turn (autobyteus-844), the open conversations of a replaced app taken up again on
+ * its new version (autobyteus-87), and the switches that a saved launch leaves waiting for its conversations
+ * (autobyteus-98), each in the binding's operation queue. A waiting switch is applied when an agent comes to rest, before
+ * the conversation's next input, before a reopen or a Continue, and when the application's bindings are resumed, and tried
+ * again as its follow-up says. It writes no status itself: the observer writes ATTACHED (its initial ATTACHED handling),
+ * the terminal transition service writes TERMINATED. When to reopen or shut down is the app's; whether a run is quiet is
+ * its owner's.
  */
 export class ApplicationRunBindingContinuationService {
   private conversationSwitched: ConversationSwitchedListener | null = null;
@@ -225,6 +227,59 @@ export class ApplicationRunBindingContinuationService {
     });
   }
 
+  /**
+   * After a replaced application returns to service (autobyteus-87, DS-004): each open conversation at rest is ended by
+   * its owner and brought back, as a restart of AutoByteus does, so its agents start on the version now in place. All are
+   * ended before the first is brought back: a run still alive holds the workspace's skill folders of the old version, and
+   * a new one with a skill of the same name in another folder could not start (UC-014). The bindings stay open and the
+   * application is told nothing. One that works is left as it is until it next starts. One that cannot be brought back
+   * ends as idle, so it can be reopened later and then says why. Never rejects.
+   */
+  async takeUpOpenConversationsAgain(applicationId: string): Promise<void> {
+    const failed = (what: string) => (error: unknown): void =>
+      logger.warn(`${what} could not be taken up again after its application changed: ${applicationFailureText(error)}`);
+    const inTurn = <T>(bindingId: string, step: () => Promise<T>): Promise<T | void> =>
+      this.dependencies.queue.run(applicationId, bindingId, step).catch(failed(`Application conversation '${bindingId}'`));
+    try {
+      const ended: string[] = [];
+      for (const { bindingId } of await this.dependencies.bindingStore.listNonterminalBindings(applicationId)) {
+        if (await inTurn(bindingId, () => this.endIfQuiet(applicationId, bindingId))) ended.push(bindingId);
+      }
+      for (const bindingId of ended) await inTurn(bindingId, () => this.bringBackOrEnd(applicationId, bindingId));
+    } catch (error) {
+      failed(`The open conversations of '${applicationId}'`)(error);
+    }
+  }
+
+  /** The first pass for one binding, in its queue: true when its run was ended and is to be brought back. */
+  private async endIfQuiet(applicationId: string, bindingId: string): Promise<boolean> {
+    const binding = await this.openBinding(applicationId, bindingId);
+    if (!binding) return false;
+    const prepared = await this.prepare(binding);
+    if (prepared.kind !== "prepared") return false;
+    // A run that was not ended keeps its binding open, so it is observed again.
+    await this.endRun(binding, prepared, () => this.observeAgain(binding));
+    return true;
+  }
+
+  /** The second pass for one ended binding, in its queue. One stopped since the first pass stays stopped. */
+  private async bringBackOrEnd(applicationId: string, bindingId: string): Promise<void> {
+    const binding = await this.openBinding(applicationId, bindingId);
+    if (!binding) return;
+    try {
+      await this.bringBack(applicationId, binding);
+    } catch (error) {
+      logger.warn(`Application conversation '${bindingId}' could not be brought back and is ended: ${applicationFailureText(error)}`);
+      await this.endedAsIdle(applicationId, binding);
+    }
+  }
+
+  /** The binding while its conversation is open (ATTACHED or FAILED), else null. */
+  private async openBinding(applicationId: string, bindingId: string): Promise<ApplicationAgentBindingRecord | null> {
+    const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
+    return binding && (binding.status === "ATTACHED" || binding.status === "FAILED") ? binding : null;
+  }
+
   private async requireBinding(applicationId: string, bindingId: string): Promise<ApplicationAgentBindingRecord> {
     const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
     if (!binding || binding.status === "ORPHANED") throw targetNotAvailable("its run is gone.");
@@ -242,7 +297,11 @@ export class ApplicationRunBindingContinuationService {
 
   /** `reopen`, for a caller already in the binding's queue. */
   private async reopenEnded(applicationId: string, binding: ApplicationAgentBindingRecord): Promise<ApplicationAgentBindingRecord> {
-    if (binding.status !== "TERMINATED") return binding;
+    return binding.status === "TERMINATED" ? this.bringBack(applicationId, binding) : binding;
+  }
+
+  /** Restores the binding's stopped run through its owner and observes it again; resolves when it is ATTACHED. */
+  private async bringBack(applicationId: string, binding: ApplicationAgentBindingRecord): Promise<ApplicationAgentBindingRecord> {
     try {
       if (binding.runtime.subject === "AGENT_RUN") await this.dependencies.agentExecution.restoreAgentRun(binding.runtime.agentRunId);
       else await this.dependencies.teamExecution.restoreTeamRunForInput(binding.runtime.teamRunId);
@@ -262,19 +321,42 @@ export class ApplicationRunBindingContinuationService {
     binding: ApplicationAgentBindingRecord,
     prepared: Extract<RunIdleShutdownPreparation, { kind: "prepared" }>,
   ): Promise<ApplicationAgentBindingRecord | null> {
-    const { bindingId } = binding;
+    await this.endRun(binding, prepared);
+    return this.endedAsIdle(applicationId, binding);
+  }
+
+  /** Ends the run unseen by the application: detach the observer → finish (else the owner's Stop). */
+  private async endRun(
+    binding: ApplicationAgentBindingRecord,
+    prepared: Extract<RunIdleShutdownPreparation, { kind: "prepared" }> | null,
+    whenNotStopped: () => Promise<void> = async () => undefined,
+  ): Promise<void> {
     try {
-      await this.dependencies.runObserverService.detachBinding(bindingId);
+      await this.dependencies.runObserverService.detachBinding(binding.bindingId);
     } catch (error) {
-      prepared.cancel();
-      void this.dependencies.runObserverService.attachBinding(binding).catch((attachError: unknown) => {
-        logger.warn(`Binding '${bindingId}' could not be observed again after a cancelled idle shutdown: ${String(attachError)}`);
-      });
+      prepared?.cancel();
+      void this.observeAgain(binding);
       throw error;
     }
-    if (!(await this.finish(prepared))) await this.stopAsOwner(binding);
+    if (!prepared || await this.finish(prepared)) return;
+    try {
+      await this.stopAsOwner(binding);
+    } catch (error) {
+      await whenNotStopped();
+      throw error;
+    }
+  }
+
+  /** The end of a binding whose run ended as idle: TERMINATED, and the application is told. */
+  private endedAsIdle(applicationId: string, binding: ApplicationAgentBindingRecord): Promise<ApplicationAgentBindingRecord | null> {
     return this.dependencies.terminalTransitionService.transition({
-      applicationId, bindingId, status: "TERMINATED", reason: IDLE_SHUTDOWN_REASON, endedWhileWorking: false,
+      applicationId, bindingId: binding.bindingId, status: "TERMINATED", reason: IDLE_SHUTDOWN_REASON, endedWhileWorking: false,
+    });
+  }
+
+  private async observeAgain(binding: ApplicationAgentBindingRecord): Promise<void> {
+    await this.dependencies.runObserverService.attachBinding(binding).catch((error: unknown) => {
+      logger.warn(`Binding '${binding.bindingId}' could not be observed again after an end that did not happen: ${String(error)}`);
     });
   }
 

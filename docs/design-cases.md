@@ -1035,3 +1035,27 @@ Principle 10 (one owner per fact: the ownership overlap check).
 - **How it was found:** the architecture review listed the forms an application's agent has and read each form's definition.
 - **The fix adopted:** the run answers for both, by the rule that already existed (`profileKindOf`). The skill lookup takes the answer as a required argument, and every caller is named with what it passes.
 - **How to notice it:** when a rule is about a run but the code at hand holds only a definition, list every way such a run can start, and ask whether the definition tells them apart.
+
+### Case 85: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+
+Cited as Case 80 and then as Case 84 in autobyteus-87's records (renumbered at each merge of the base: autobyteus-959's Case 80 and autobyteus-961's Case 84 were merged first).
+
+Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
+
+- **The design said:** the member context builder keeps each team's instruction, so it is read once; a member's handle builds its context once and uses it at every start.
+- **What it missed:** the definition can change while the server runs, and a member starts more than once in one handle. The builder's copy was never cleared, so an updated application's new conversations got the new agent text and members, and the old team text, until AutoByteus restarted. Clearing it would have left the second copy in the handle.
+- **How it was found:** an application was updated in a running server and an agent did not follow its team's new text.
+- **The fix adopted:** neither holds the text. The handle holds a function and calls it at each start; the definition service, which already holds the current definition, is the only holder.
+- **How to notice it:** for each value given to an object when it is made, ask what else can happen to the object later (a stop and a start) and whether the value may have changed by then. For a cache, ask who clears it, and whether its source was slow at all.
+
+### Case 86: A Public List Changed Its Meaning, And Only The Server's Readers Were Searched (autobyteus-87, CR-003)
+
+Cited as Case 85 in autobyteus-87's records before the merge of autobyteus-961.
+
+Principle 19 (walk every use case); Principle 10 (one owner per fact).
+
+- **The design said:** an application's binding lists the team's current members. The runs of those that left are kept apart, as IDs, for the server's own readers; the public binding does not show them.
+- **What it missed:** the list is public. Applications look up in it whose file an event is about, and the developer guide tells them to. A member replaced while it works still finishes its turn; its file reached the application, which did not know the run and refused it.
+- **How it was found:** the implementer followed such a member's last step into a sample application.
+- **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
+- **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.

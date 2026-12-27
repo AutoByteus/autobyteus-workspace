@@ -1,0 +1,27 @@
+Check: API-10
+Command: node probes/api10-upgrade-from-base.mjs <worktree> <base clone>
+Commit: base server built from 9f784903c0 (local clone, pnpm install --frozen-lockfile, pnpm -C autobyteus-server-ts build); this server built at f8d55c93eb
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022; one data folder for both builds; stand-in model
+Date: 2026-12-27 00:05
+
+API10 base server up
+API10 base: bundled team, lead {"team":"TEAM-TEXT-V1","agent":"LEAD-TEXT-V1","userMessages":2,"toldOfChange":false} helper {"team":"TEAM-TEXT-V1","agent":"LEAD-TEXT-V1","userMessages":1,"toldOfChange":false}
+API10 PASS control on the base build: the application's run does not follow the edited team | ["/lead","/scribe"]
+API10 base: stored [{"bindingId":"0e3cc9c6","status":"ATTACHED","hasFormerMembers":false},{"bindingId":"4ffecfde","status":"ATTACHED","hasFormerMembers":false}]
+API10 base server stopped
+API10 this build's server up
+API10 this build, before Enter: stored [{"bindingId":"0e3cc9c6","status":"ATTACHED","hasFormerMembers":false},{"bindingId":"4ffecfde","status":"ATTACHED","hasFormerMembers":false}]
+API10 PASS the base build's bindings are read as stored: attached, no former members | [{"bindingId":"0e3cc9c6","status":"ATTACHED","hasFormerMembers":false},{"bindingId":"4ffecfde","status":"ATTACHED","hasFormerMembers":false}]
+API10 PASS the bundled team's conversation keeps its members | {"members":["/helper","/probe"],"former":null}
+API10 PASS it goes on with its history and the installed version's texts | {"team":"TEAM-TEXT-V1","agent":"LEAD-TEXT-V1","userMessages":3,"toldOfChange":false}
+API10 PASS its helper goes on with its history | {"team":"TEAM-TEXT-V1","agent":"LEAD-TEXT-V1","userMessages":2,"toldOfChange":false}
+API10 PASS a shared team edited before the upgrade: the conversation now follows it | {"members":["/lead","/reviewer","/scribe"],"leadWasGiven":{"team":"CREW-TEXT","agent":"CREW-LEAD","userMessages":2,"toldOfChange":true}}
+API10 PASS the member added before the upgrade answers | {"team":"CREW-TEXT","agent":null,"userMessages":1,"toldOfChange":false}
+API10 reopen {"status":"ATTACHED"}
+API10 reopen {"status":"ATTACHED"}
+API10 PASS after the newer version: new texts, told of the change, history kept | {"team":"TEAM-TEXT-V2","agent":"LEAD-TEXT-V2","userMessages":4,"toldOfChange":true}
+API10 PASS the binding lists the new members and the one that left | {"members":["/checker","/probe"],"former":["/helper"]}
+API10 PASS the new member answers | {"team":"TEAM-TEXT-V2","agent":"LEAD-TEXT-V2","userMessages":1,"toldOfChange":false}
+API10 PASS the member that left is refused | {"error":"The application agent target is invalid."}
+API10 after: stored [{"bindingId":"0e3cc9c6","status":"ATTACHED","hasFormerMembers":true},{"bindingId":"4ffecfde","status":"ATTACHED","hasFormerMembers":false}]
+API10 failures 0

@@ -75,6 +75,20 @@ describe("MemberExecutionContextBuilder", () => {
     expect(Object.isFrozen(result.collaboration.outgoingHandoffs())).toBe(true);
   });
 
+  it("reads the team's text at each build, so a member that starts again is told the text of then (autobyteus-87)", async () => {
+    const coordinator = testAgentNode("/coordinator", { agentRunId: "run-coordinator" });
+    const config = testTeamRunConfig({ rootTeamRunId: "team-1", rootTeamDefinitionId: "team-def-1",
+      coordinatorAddress: coordinator.address, children: [coordinator] });
+    const definitions = { "team-def-1": { instructions: "The first text." } };
+    const builder = buildBuilder(definitions);
+    const build = () => builder.build({ teamContext: buildContext(config, [coordinator]), agentNode: coordinator,
+      deliverInterAgentMessage: acceptedDelivery, taskCapability: testMemberTaskCapability("team-1") });
+
+    expect((await build()).authoredEnclosingScopeInstruction).toBe("The first text.");
+    definitions["team-def-1"] = { instructions: "The later text." };
+    expect((await build()).authoredEnclosingScopeInstruction).toBe("The later text.");
+  });
+
   it("delivers through the Team-private adapter with the exact sender identity", async () => {
     const coordinator = testAgentNode("/coordinator", { agentRunId: "run-coordinator" });
     const reviewer = testAgentNode("/reviewer", { agentRunId: "run-reviewer" });

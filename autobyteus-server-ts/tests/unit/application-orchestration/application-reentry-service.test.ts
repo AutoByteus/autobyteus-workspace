@@ -55,6 +55,11 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
           order.push(`${applicationId}.recovery.resume`);
         }),
       },
+      continuationService: {
+        takeUpOpenConversationsAgain: vi.fn(async (applicationId: string) => {
+          order.push(`${applicationId}.conversations.taken-up`);
+        }),
+      },
       eventDispatchService: {
         suspendApplication: vi.fn((applicationId: string) => {
           order.push(`${applicationId}.events.suspend`);
@@ -89,9 +94,11 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
 
     await service.recoverParticipants(token, ["app-a"], new Map());
     // autobyteus-296 (AC-005), as startup: bindings recovered, ACTIVE, then pending events (dispatch needs ACTIVE).
+    // autobyteus-87: in between, open conversations are taken up again on the version in place.
     // Reentry starts no worker (its launcher dependency is `stop` only); it starts on demand once ACTIVE.
     expect(order.slice(order.indexOf("app-a.worker.stop") + 1)).toEqual([
       "app-a.recovery.resume",
+      "app-a.conversations.taken-up",
       "app-a.availability.active",
       "app-a.events.resume",
     ]);
@@ -115,6 +122,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         }),
       } as never,
       recoveryService: { resumeApplication: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
       eventDispatchService: {
         suspendApplication: vi.fn(),
         resumePendingEventsForApplication: vi.fn(async () => undefined),
@@ -160,6 +168,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         quarantineApplication,
       } as never,
       recoveryService: { resumeApplication: vi.fn(async () => { throw error; }) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
       eventDispatchService: { suspendApplication: vi.fn(), resumePendingEventsForApplication: vi.fn(async () => undefined) },
       engineLauncher: { stop },
       applicationAgentToolCallLifecycle: lifecycle,

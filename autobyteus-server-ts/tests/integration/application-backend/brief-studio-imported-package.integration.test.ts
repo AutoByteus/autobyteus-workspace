@@ -36,11 +36,13 @@ import { ApplicationOrchestrationStartupGate } from "../../../src/application-or
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
 import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
 import { ApplicationRunObserverService } from "../../../src/application-orchestration/services/application-run-observer-service.js";
+import { ApplicationPublishedArtifactRelayService } from "../../../src/application-orchestration/services/application-published-artifact-relay-service.js";
+import type { ObservedRunLifecycleEvent } from "../../../src/runtime-management/domain/observed-run-lifecycle-event.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
 import { ApplicationAgentTargetAuthorizationService } from "../../../src/application-orchestration/services/application-agent-target-authorization-service.js";
 import { ApplicationExecutionResourceResolver } from "../../../src/application-orchestration/services/application-execution-resource-resolver.js";
-import { ApplicationExecutionContext } from "../../../src/application-orchestration/domain/models.js";
+import { ApplicationExecutionContext, toPublicApplicationAgentBinding } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationExecutionEventJournalStore } from "../../../src/application-orchestration/stores/application-execution-event-journal-store.js";
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
@@ -421,13 +423,7 @@ describe("Brief Studio imported package integration", () => {
   let executionContextByRouteKey: Map<string, ApplicationExecutionContext>;
   let memberRunIdByRouteKey: Map<string, string>;
   let teamRunById: Map<string, { postMessage: (message: unknown, target: string | null) => Promise<{ accepted: boolean; message?: string | null }> }>;
-  let lifecycleListenersByRunId: Map<string, (event: {
-    runtimeSubject: "TEAM_RUN";
-    runId: string;
-    phase: "ATTACHED" | "TERMINATED" | "FAILED";
-    occurredAt: string;
-    errorMessage?: string | null;
-  }) => void>;
+  let lifecycleListenersByRunId: Map<string, (event: ObservedRunLifecycleEvent) => void>;
   let onObserveBoundRun: ((descriptor: { runtimeSubject: "TEAM_RUN"; runId: string }) => Promise<void>) | null;
 
   beforeEach(async () => {
@@ -563,13 +559,7 @@ describe("Brief Studio imported package integration", () => {
         descriptor:
           | { runtimeSubject: "TEAM_RUN"; teamRunId: string }
           | { runtimeSubject: "AGENT_RUN"; agentRunId: string },
-        listener: (event: {
-          runtimeSubject: "TEAM_RUN";
-          runId: string;
-          phase: "ATTACHED" | "TERMINATED" | "FAILED";
-          occurredAt: string;
-          errorMessage?: string | null;
-        }) => void,
+        listener: (event: ObservedRunLifecycleEvent) => void,
       ) => {
         const runId = descriptor.runtimeSubject === "TEAM_RUN"
           ? descriptor.teamRunId
@@ -1703,6 +1693,74 @@ describe("Brief Studio imported package integration", () => {
       appDb.close();
     }
   }, 20_000);
+
+  it.each(["delivered live", "missed live and found by the catch-up"] as const)(
+    "shows the draft of a writer that was replaced while it drafted: %s (autobyteus-87 AC-004)",
+    async (delivery) => {
+      const client = await createHostedBriefStudioClient(applicationId, baseUrl, { applicationId });
+      const createdBrief = await client.createBrief({ title: "Replaced Writer Brief" });
+      const launchedRun = await client.launchDraftRun({ briefId: createdBrief.briefId });
+      const teamRunId = launchedRun.runId!;
+      const writerRunId = memberRunIdByRouteKey.get("writer")!;
+      const writerContext = executionContextByRouteKey.get("writer")!;
+
+      // The team editor replaces /writer while it drafts: the run reports its members, and the binding follows.
+      lifecycleListenersByRunId.get(teamRunId)!({
+        runtimeSubject: "TEAM_RUN", runId: teamRunId, phase: "MEMBERS", occurredAt: new Date().toISOString(),
+        members: [
+          { memberAddress: "/researcher", agentRunId: memberRunIdByRouteKey.get("researcher")! },
+          { memberAddress: "/writer", agentRunId: `${teamRunId}::writer-2` },
+        ],
+        formerMembers: [{ memberAddress: "/writer", agentRunId: writerRunId }],
+      });
+      await vi.waitFor(async () => expect((await bindingStore.getBinding(applicationId, launchedRun.bindingId))!.runtime)
+        .toMatchObject({ formerMembers: [{ memberAddress: "/writer", agentRunId: writerRunId }] }));
+
+      // Its turn ends: the writer that left publishes its draft.
+      const published = await persistPublishedArtifactForRun({
+        runId: writerRunId,
+        binding: toPublicApplicationAgentBinding((await bindingStore.getBinding(applicationId, launchedRun.bindingId))!),
+        producer: writerContext.producer,
+        path: path.join(tempRoot, "replaced-writer-source", "brief-studio", "brief-draft.md").replace(/\\/g, "/"),
+        body: "Draft of the writer that was replaced.",
+        revisionId: "replaced-writer-draft-1",
+        publishedAt: "2026-04-19T10:55:00.000Z",
+        fixtureRoot: tempRoot,
+      });
+      if (delivery === "delivered live") {
+        const relay = new ApplicationPublishedArtifactRelayService({
+          bindingReader: bindingStore,
+          artifactDeliverySink: {
+            accept: async ({ event }) => {
+              await engineRuntime.engineController.invokeApplicationArtifactHandler(applicationId, { event });
+            },
+          },
+        });
+        await relay.relayArtifactForExecutionContext({
+          runId: writerRunId,
+          applicationExecutionContext: writerContext,
+          artifact: {
+            id: published.artifactId, runId: writerRunId, path: published.path, type: "file", status: "available",
+            description: null, revisionId: published.revisionId,
+            createdAt: published.publishedAt, updatedAt: published.publishedAt,
+          },
+        });
+      } else {
+        // Never delivered: the application reads what its runs published when it starts again.
+        await engineRuntime.engineLauncher.stop(applicationId);
+        await engineRuntime.engineLauncher.ensureReady(applicationId);
+      }
+
+      await expect(client.brief(createdBrief.briefId)).resolves.toMatchObject({
+        status: "draft_ready",
+        artifacts: [expect.objectContaining({
+          artifactKind: "writer", publicationKind: "draft", body: "Draft of the writer that was replaced.",
+          producerMemberAddress: "/writer",
+        })],
+      });
+    },
+    20_000,
+  );
 
   it("rejects unexpected Brief Studio producers without committing projection state", async () => {
     expect(await bundleService.getApplicationById(applicationId)).not.toBeNull();

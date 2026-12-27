@@ -28,7 +28,11 @@ const waiting = (bindingId: string, memberAddress = "", over: Partial<Conversati
 const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof teamBinding> | null, rows: ConversationSwitch[] = []) => {
   let stored = initial;
   const order: string[] = [];
-  const bindingStore = { getBinding: vi.fn(async () => (stored ? structuredClone(stored) : null)) };
+  const bindingStore = {
+    getBinding: vi.fn(async () => (stored ? structuredClone(stored) : null)),
+    listNonterminalBindings: vi.fn(async () => (stored && stored.status !== "TERMINATED" && stored.status !== "ORPHANED"
+      ? [structuredClone(stored)] : [])),
+  };
   /** The listener the service gave the observer, while it follows it. */
   let atRest: ((applicationId: string, bindingId: string) => void) | null = null;
   const runObserverService = {
@@ -94,7 +98,8 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   service.onConversationSwitched(told);
   return {
     service, queue, order, prepared, agentExecution, teamExecution, runObserverService, terminalTransitionService,
-    agentActivity, conversationRuns, switchStore, told, setStored: (value: typeof stored) => { stored = value; },
+    agentActivity, conversationRuns, bindingStore, switchStore, told,
+    setStored: (value: typeof stored) => { stored = value; }, stored: () => stored,
     /** An agent of the binding's run came to rest, as the observer tells it. */
     comeToRest: (bindingId = stored?.bindingId ?? "b1") => atRest?.("app", bindingId),
   };
@@ -659,5 +664,134 @@ describe.each(keyProblems)("C11: continuation with $problem", (keyProblem) => {
     if (!team) return;
     teamExecution.switchMemberRuntime.mockResolvedValueOnce({ kind: "failed", reason, keyProblem });
     await expect(service.switchModel("app", "b2", change("member-1"))).resolves.toEqual({ outcome: "REFUSED", reason: appText });
+  });
+});
+
+describe("ApplicationRunBindingContinuationService open conversations of a replaced app (autobyteus-87 DS-004)", () => {
+  it.each(["ATTACHED", "FAILED"] as const)("ends a quiet %s agent conversation and brings it back at once, telling the app nothing", async (status) => {
+    const { service, order, stored, terminalTransitionService, agentActivity } = setup(agentBinding(status));
+
+    await service.takeUpOpenConversationsAgain("app");
+
+    expect(order).toEqual(["prepare", "detach", "finish", "restore", "attach-await"]);
+    expect(terminalTransitionService.transition).not.toHaveBeenCalled();
+    expect(stored()).toMatchObject({ status: "ATTACHED" });
+    expect(agentActivity.agentActivityChanged).toHaveBeenCalledWith("app");
+  });
+
+  it("does the same for a team's conversation", async () => {
+    const { service, order, terminalTransitionService } = setup(teamBinding("ATTACHED"));
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual(["prepare-team", "detach", "finish", "restore-team", "attach-await"]);
+    expect(terminalTransitionService.transition).not.toHaveBeenCalled();
+  });
+
+  it.each([{ kind: "not_quiet" }, { kind: "not_active" }])("leaves a conversation whose run answers %o as it is", async (answer) => {
+    const { service, order, agentExecution } = setup(agentBinding("ATTACHED"));
+    agentExecution.prepareIdleShutdown.mockResolvedValueOnce(answer as never);
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual([]);
+  });
+
+  it.each(["TERMINATING", "TERMINATED"] as const)("leaves a %s conversation as it is", async (status) => {
+    const { service, order } = setup(agentBinding(status));
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual([]);
+  });
+
+  it.each([
+    { why: "its run cannot be restored", arrange: (h: ReturnType<typeof setup>) => h.agentExecution.restoreAgentRun.mockRejectedValueOnce(new Error("no such agent")) },
+    { why: "its run ended before it was observed", arrange: (h: ReturnType<typeof setup>) => h.runObserverService.attachBinding.mockResolvedValueOnce(false) },
+  ])("ends the conversation as idle, so it can be reopened later, when $why", async ({ arrange }) => {
+    const harness = setup(agentBinding("ATTACHED"));
+    arrange(harness);
+
+    await expect(harness.service.takeUpOpenConversationsAgain("app")).resolves.toBeUndefined();
+
+    expect(harness.order.at(-1)).toBe(`transition:${IDLE_SHUTDOWN_REASON}`);
+    expect(harness.stored()).toMatchObject({ status: "TERMINATED" });
+  });
+
+  it("stops the run as its owner when the quiet end is not accepted, then brings it back", async () => {
+    const { service, order, prepared } = setup(agentBinding("ATTACHED"));
+    prepared.finish.mockResolvedValueOnce(false);
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual(["prepare", "detach", "stop", "restore", "attach-await"]);
+  });
+
+  it("observes the run again, and keeps the conversation open, when it could not be ended at all", async () => {
+    const { service, order, prepared, agentExecution, stored } = setup(agentBinding("ATTACHED"));
+    prepared.finish.mockResolvedValueOnce(false);
+    agentExecution.terminateAgentRun.mockRejectedValueOnce(new Error("the program does not answer"));
+
+    await expect(service.takeUpOpenConversationsAgain("app")).resolves.toBeUndefined();
+
+    expect(order).toEqual(["prepare", "detach", "attach"]);
+    expect(stored()).toMatchObject({ status: "ATTACHED" });
+  });
+
+  it("goes on to the next conversation when one fails, and never rejects", async () => {
+    const { service, order, bindingStore } = setup(agentBinding("ATTACHED"));
+    bindingStore.listNonterminalBindings.mockResolvedValueOnce([agentBinding("ATTACHED"), agentBinding("ATTACHED")]);
+    bindingStore.getBinding.mockRejectedValueOnce(new Error("unreadable binding"));
+
+    await expect(service.takeUpOpenConversationsAgain("app")).resolves.toBeUndefined();
+    expect(order).toEqual(["prepare", "detach", "finish", "restore", "attach-await"]);
+
+    bindingStore.listNonterminalBindings.mockRejectedValueOnce(new Error("unreadable database"));
+    await expect(service.takeUpOpenConversationsAgain("app")).resolves.toBeUndefined();
+  });
+
+  /** Two open conversations, an agent's (`b1`) and a team's (`b2`), read by their ids. */
+  const two = () => {
+    const harness = setup(agentBinding("ATTACHED"));
+    const both = [agentBinding("ATTACHED"), teamBinding("ATTACHED")];
+    harness.bindingStore.listNonterminalBindings.mockResolvedValue(both as never);
+    const read = async (_applicationId: string, bindingId: string) => structuredClone(both.find((entry) => entry.bindingId === bindingId)!);
+    harness.bindingStore.getBinding.mockImplementation(read as never);
+    return { ...harness, read };
+  };
+
+  it("ends every conversation before it brings the first one back, so none holds what the old version used (UC-014)", async () => {
+    const { service, order } = two();
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual(["prepare", "detach", "finish", "prepare-team", "detach", "finish",
+      "restore", "attach-await", "restore-team", "attach-await"]);
+  });
+
+  it("does not let one conversation's failure in either pass stop the others", async () => {
+    const first = two();
+    first.prepared.finish.mockRejectedValueOnce(new Error("no answer"));
+    first.agentExecution.terminateAgentRun.mockRejectedValueOnce(new Error("no answer"));
+    await first.service.takeUpOpenConversationsAgain("app");
+    // The agent's run could not be ended: it is observed again and not brought back; the team's is taken up.
+    expect(first.order).toEqual(["prepare", "detach", "attach", "prepare-team", "detach", "finish", "restore-team", "attach-await"]);
+
+    const second = two();
+    second.bindingStore.getBinding.mockImplementationOnce(second.read as never).mockImplementationOnce(second.read as never)
+      .mockRejectedValueOnce(new Error("unreadable binding"));
+    await second.service.takeUpOpenConversationsAgain("app");
+    expect(second.order).toEqual(["prepare", "detach", "finish", "prepare-team", "detach", "finish", "restore-team", "attach-await"]);
+  });
+
+  it("leaves a conversation that was stopped between the two passes (AR-008)", async () => {
+    const { service, order, prepared, setStored, terminalTransitionService } = setup(agentBinding("ATTACHED"));
+    prepared.finish.mockImplementationOnce(async () => { order.push("finish"); setStored(agentBinding("TERMINATED")); return true; });
+    await service.takeUpOpenConversationsAgain("app");
+    expect(order).toEqual(["prepare", "detach", "finish"]);
+    expect(terminalTransitionService.transition).not.toHaveBeenCalled();
+  });
+
+  it("takes its turn in the conversation's queue, behind a send admitted first", async () => {
+    const { service, queue, order } = setup(agentBinding("ATTACHED"));
+    let release!: () => void;
+    const sending = queue.run("app", "b1", () => new Promise<void>((resolve) => { release = () => { order.push("sent"); resolve(); }; }));
+    const taking = service.takeUpOpenConversationsAgain("app");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(order).toEqual([]);
+    release();
+    await Promise.all([sending, taking]);
+    expect(order[0]).toBe("sent");
+    expect(order).toContain("restore");
   });
 });

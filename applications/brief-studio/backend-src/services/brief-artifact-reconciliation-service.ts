@@ -1,9 +1,10 @@
-import type {
-  ApplicationExecutionProducer,
-  ApplicationHandlerContext,
-  ApplicationPublishedArtifactEvent,
-  ApplicationAgentBinding,
-  ApplicationAgentTeamBinding,
+import {
+  applicationMemberOfRun,
+  type ApplicationExecutionProducer,
+  type ApplicationHandlerContext,
+  type ApplicationPublishedArtifactEvent,
+  type ApplicationAgentBinding,
+  type ApplicationAgentTeamBinding,
 } from "@autobyteus/application-backend-sdk";
 import { withAppDatabase, withTransaction } from "../repositories/app-database.js";
 import { createArtifactRepository } from "../repositories/artifact-repository.js";
@@ -21,11 +22,12 @@ const TERMINAL_BINDING_STATUSES = new Set(["TERMINATED", "FAILED", "ORPHANED"]);
 const isTerminalBinding = (binding: ApplicationAgentBinding | ApplicationAgentTeamBinding): boolean =>
   TERMINAL_BINDING_STATUSES.has(binding.status);
 
+// Members that left the Team are read first: of files not recorded yet, a current member's is so taken last.
 const resolveBindingRunIds = (binding: ApplicationAgentBinding | ApplicationAgentTeamBinding): string[] => {
-  if (binding.runtime.members.length > 0) {
-    return binding.runtime.members.map((member) => member.agentRunId);
+  if (binding.runtime.subject === "TEAM_RUN") {
+    return [...(binding.runtime.formerMembers ?? []), ...binding.runtime.members].map((member) => member.agentRunId);
   }
-  return [binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId];
+  return [binding.runtime.agentRunId];
 };
 
 const sortArtifacts = <T extends { updatedAt: string; createdAt: string }>(artifacts: T[]): T[] =>
@@ -41,10 +43,7 @@ const resolveProducerForRun = (
   binding: ApplicationAgentBinding | ApplicationAgentTeamBinding,
   runId: string,
 ): { producer: ApplicationExecutionProducer; memberAddress: string } | null => {
-  if (binding.runtime.subject !== "TEAM_RUN") {
-    return null;
-  }
-  const member = binding.runtime.members.find((candidate) => candidate.agentRunId === runId) ?? null;
+  const member = applicationMemberOfRun(binding, runId);
   if (!member) {
     return null;
   }
@@ -160,9 +159,7 @@ export const createBriefArtifactReconciliationService = (context: ApplicationHan
       throw new Error("Brief Studio artifact projection requires producer.agentRunId.");
     }
     const producer = input.producer;
-    const producerMemberAddress = input.binding.runtime.subject === "TEAM_RUN"
-      ? input.binding.runtime.members.find((member) => member.agentRunId === producer.agentRunId)?.memberAddress ?? null
-      : null;
+    const producerMemberAddress = applicationMemberOfRun(input.binding, producer.agentRunId)?.memberAddress ?? null;
     if (!producerMemberAddress) {
       throw new Error(`Brief Studio binding does not contain producer AgentRun '${producer.agentRunId}'.`);
     }

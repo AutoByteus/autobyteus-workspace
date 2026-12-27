@@ -107,13 +107,10 @@ const resolvedRuntime = (
     ? null
     : binding.runtime.members.find((member) => member.memberAddress === memberAddress) ?? null;
   if (memberAddress !== null && !selectedMember) fail("INVALID_TARGET");
-  const members = selectedMember ? [selectedMember] : binding.runtime.members;
   return Object.freeze({
     subject: "TEAM_RUN",
     teamRunId: binding.runtime.teamRunId,
     targetAgentRunId: selectedMember?.agentRunId ?? null,
-    producers: Object.freeze(members.map((member) =>
-      producer(member.agentRunId, member.displayName))),
   });
 };
 

@@ -1,0 +1,16 @@
+Check: IMP-11
+Command: pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime -- --output-dir=<new folder>
+Commit: 305b61e3f5
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+result Pass; browserErrors 0
+S01 Pass: Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)
+S02 Pass: Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)
+S03 Pass: Walk (c): /writer saved with its own Thinking on M1; the app team model becomes M3; Reset (AC-013)
+S04 Pass: The team becomes writer + editor: writer keeps its model, editor follows, no reviewer, no warning (AC-017)
+S05 Pass: The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never "unavailable"; Grok signed in + Check again: Enter on (CR-005)
+
+A first run beside the server typecheck failed only its closing browser-errors assertion (9 'Failed to
+fetch' console lines on the first page load, S01 to S05 passing); alone it passes.

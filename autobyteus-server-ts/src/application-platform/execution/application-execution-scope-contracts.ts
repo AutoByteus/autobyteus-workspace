@@ -62,7 +62,6 @@ export type ResolvedApplicationAgentExecutionTarget =
       subject: "TEAM_RUN";
       teamRunId: string;
       targetAgentRunId: string | null;
-      producers: readonly ApplicationExecutionProducer[];
     }>;
 
 export interface ApplicationAgentExecution {
@@ -118,6 +117,11 @@ export interface ApplicationTeamExecution {
   prepareIdleShutdown(teamRunId: string): Promise<RunIdleShutdownPreparation>;
   /** Interrupts one member's current turn; nothing when the Team run is not live or no turn runs. */
   interruptTeamMember(teamRunId: string, memberRunId: string): Promise<void>;
+  /**
+   * Interrupts the current turn of every member at work: the current ones, and those finishing their turn after the
+   * team changed (autobyteus-87). Nothing when the Team run is not live.
+   */
+  interruptTeam(teamRunId: string): Promise<void>;
   /** Switches one member of the live Team run and posts nothing; the other members keep running (autobyteus-844). */
   switchMemberRuntime(
     teamRunId: string,

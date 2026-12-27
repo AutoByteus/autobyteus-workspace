@@ -1,6 +1,6 @@
 import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import { throwApplicationRunError } from "./application-run-errors.js";
-import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingRunIds, toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import {
   ApplicationAgentTargetError,
   type ApplicationAgentContinueResult, type ApplicationAgentContinueTurnInput,
@@ -243,11 +243,7 @@ export class ApplicationOrchestrationHostService {
     if (memberMemoryDir) {
       return this.dependencies.artifacts.getPublishedArtifactsFromMemoryDir(memberMemoryDir);
     }
-    return this.dependencies.artifacts.getRunPublishedArtifacts(
-      binding.runtime.members.some((member) => member.agentRunId === runId)
-        ? runId
-        : binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId,
-    );
+    return this.dependencies.artifacts.getRunPublishedArtifacts(runId);
   }
 
   async readPublishedArtifactRevision(
@@ -304,13 +300,14 @@ export class ApplicationOrchestrationHostService {
 
   /**
    * Interrupts the addressed run's current turn (autobyteus-789 DS-F3, the page's Stop): an ATTACHED or FAILED binding of
-   * the app; a team address without a member interrupts each of its members. The run stays open.
+   * the app; a team address without a member interrupts every member at work, which only its Team run knows (also one
+   * finishing its turn after the team changed, autobyteus-87). The run stays open.
    */
   async interruptRun(applicationId: string, address: ApplicationAgentTargetAddress): Promise<void> {
     const { runtime } = await this.dependencies.agentTargetAuthorizationService.authorizeTarget(applicationId, address);
     if (runtime.subject === "AGENT_RUN") return this.dependencies.agentExecution.interruptAgentRun(runtime.agentRunId);
-    await Promise.all(runtime.producers.map((producer) =>
-      this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, producer.agentRunId)));
+    if (runtime.targetAgentRunId === null) return this.dependencies.teamExecution.interruptTeam(runtime.teamRunId);
+    await this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, runtime.targetAgentRunId);
   }
 
   /**
@@ -458,10 +455,7 @@ export class ApplicationOrchestrationHostService {
     runId: string,
   ): Promise<ApplicationAgentBindingRecord> {
     const bindings = await this.dependencies.bindingStore.listBindings(applicationId, null);
-    const binding = bindings.find((candidate) =>
-      (candidate.runtime.subject === "AGENT_RUN" ? candidate.runtime.agentRunId : candidate.runtime.teamRunId) === runId ||
-        candidate.runtime.members.some((member) => member.agentRunId === runId),
-    ) ?? null;
+    const binding = bindings.find((candidate) => bindingRunIds(candidate).includes(runId)) ?? null;
     if (!binding) {
       throw new Error(`Application runtime '${runId}' is not bound to application '${applicationId}'.`);
     }
@@ -472,7 +466,8 @@ export class ApplicationOrchestrationHostService {
     binding: ApplicationAgentBindingRecord,
     runId: string,
   ): Promise<string | null> {
-    if (binding.runtime.subject !== "TEAM_RUN" || !binding.runtime.members.some((member) => member.agentRunId === runId)) {
+    // Any other run of a Team binding is a member's, present or former.
+    if (binding.runtime.subject !== "TEAM_RUN" || binding.runtime.teamRunId === runId) {
       return null;
     }
 

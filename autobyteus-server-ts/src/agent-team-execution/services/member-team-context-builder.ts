@@ -27,8 +27,6 @@ import {
 
 /** Team subject adapter that prepares the root-neutral AgentRun member context. */
 export class MemberExecutionContextBuilder {
-  private readonly summaryCache = new Map<string, Promise<{ instruction: string | null }>>();
-
   constructor(
     private readonly teamDefinitionService: Pick<AgentTeamDefinitionService, "getDefinitionById">,
     /** Whether the team run works on a Task an org assigned (the organization line, SR-058), and a Team unit's Org rules. */
@@ -89,15 +87,16 @@ export class MemberExecutionContextBuilder {
       describeTeam: input.describeTeam ? address => input.describeTeam!(identity, address) : null,
       listAvailableAgents: input.listAvailableAgents ? () => input.listAvailableAgents!(identity) : null,
     });
-    const summary = scope.instructionDefinition
-      ? await this.resolveSummary(scope.instructionDefinition.definitionId)
-      : { instruction: null };
+    // Read at each build, never held: a member that starts again is told the team's text as it is then.
+    const instructing = scope.instructionDefinition
+      ? await this.teamDefinitionService.getDefinitionById(scope.instructionDefinition.definitionId)
+      : null;
     return new MemberExecutionContext({
       identity,
       teamScoped: true,
       collaborationRole: scope.role,
       inOrganization: await this.tree.collaborationTreeOf(root).inOrganization(),
-      authoredEnclosingScopeInstruction: summary.instruction,
+      authoredEnclosingScopeInstruction: instructing?.instructions?.trim() || null,
       teamToolNames: scope.role === "team_member" && scope.instructionDefinition
         ? this.teamToolNamesReader(scope.instructionDefinition.definitionId)
         : null,
@@ -116,16 +115,8 @@ export class MemberExecutionContextBuilder {
     return () => membership.stateOf(agentNode.agentRunId) === "current" ? [...space.rulesToOrg(teamRules()), ...unit.orgRulesFrom(orgAddress)] : [];
   }
 
-  /** Reads the Team on each call, never the summary cache, so a member gets the tools its Team has now. */
+  /** Reads the Team on each call, so a member gets the tools its Team has now. */
   private teamToolNamesReader(teamDefinitionId: string): () => Promise<readonly string[]> {
     return async () => (await this.teamDefinitionService.getDefinitionById(teamDefinitionId))?.toolNames ?? [];
-  }
-
-  private resolveSummary(teamDefinitionId: string): Promise<{ instruction: string | null }> {
-    if (!this.summaryCache.has(teamDefinitionId)) {
-      this.summaryCache.set(teamDefinitionId, this.teamDefinitionService.getDefinitionById(teamDefinitionId)
-        .then((definition) => ({ instruction: definition?.instructions?.trim() || null })));
-    }
-    return this.summaryCache.get(teamDefinitionId)!;
   }
 }

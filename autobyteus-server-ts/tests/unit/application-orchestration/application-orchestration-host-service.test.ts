@@ -372,6 +372,29 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     );
   });
 
+  it("still reads a removed member's artifacts from its own folder, and no other binding's run (autobyteus-87)", async () => {
+    const team = buildTeamBinding();
+    const binding = { ...team, runtime: { ...team.runtime, formerMembers: [
+      { memberAddress: "/checker", displayName: "checker", agentRunId: "checker-member-run-1" }] } } as ApplicationAgentBindingRecord;
+    const artifacts = { getPublishedArtifactsFromMemoryDir: vi.fn(async () => []), getRunPublishedArtifacts: vi.fn() };
+    const resolveTeamMemberLocation = vi.fn(async () => ({ memoryDir: "/tmp/memory/agent_teams/team-run-1/checker-member-run-1" }));
+    const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
+      startupGate: { awaitReady: vi.fn(async () => undefined) } as never,
+      availabilityService: { requireApplicationActive: vi.fn(async () => undefined) } as never,
+      bindingStore: { listBindings: vi.fn(async () => [cloneBinding(binding)]) } as never,
+      artifacts: artifacts as never,
+      memory: { resolveTeamMemberLocation } as never,
+    } as never);
+
+    await hostService.listRunPublishedArtifacts(applicationId, "checker-member-run-1");
+
+    expect(resolveTeamMemberLocation).toHaveBeenCalledWith({ teamRunId: "team-run-1", agentRunId: "checker-member-run-1" });
+    expect(artifacts.getPublishedArtifactsFromMemoryDir).toHaveBeenCalledOnce();
+    await expect(hostService.listRunPublishedArtifacts(applicationId, "another-run"))
+      .rejects.toThrow("is not bound to application");
+  });
+
   it("posts addressed application team input with the exact bound agentRunId", async () => {
     const binding = buildTeamBinding();
     const postMessage = vi.fn(async () => ({ accepted: true }));
@@ -402,7 +425,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
             subject: "TEAM_RUN",
             teamRunId: "team-run-1",
             targetAgentRunId: "researcher-member-run-1",
-            producers: [{ agentRunId: "researcher-member-run-1", displayName: "Researcher" }],
           },
         })),
       } as never,
@@ -452,7 +474,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
             subject: "TEAM_RUN",
             teamRunId: "team-run-1",
             targetAgentRunId: "researcher-member-run-1",
-            producers: [{ agentRunId: "researcher-member-run-1", displayName: "Researcher" }],
           },
         })),
       } as never,

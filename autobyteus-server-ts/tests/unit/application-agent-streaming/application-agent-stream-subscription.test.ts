@@ -148,9 +148,12 @@ describe("ApplicationAgentStreamSubscription", () => {
   });
 
   it("names a team's target member, and waits for its open turn only (autobyteus-98)", async () => {
-    const lead = { agentRunId: "run-lead", displayName: "Lead" };
-    const writer = { agentRunId: "run-writer", displayName: "Writer" };
-    const harness = setup({ runtime: { subject: "AGENT_TEAM_RUN", teamRunId: "team-1", targetAgentRunId: "run-writer", producers: [lead, writer] } });
+    const lead = { agentRunId: "run-lead", displayName: "lead" };
+    const writer = { agentRunId: "run-writer", displayName: "writer" };
+    const harness = setup({
+      input: { bindingId: "binding-1", memberAddress: "/writer" },
+      runtime: { subject: "TEAM_RUN", teamRunId: "team-1", targetAgentRunId: "run-writer" },
+    });
     await active(harness);
     harness.emit({ source: "AGENT", producer: lead, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
     harness.subscription.conversationChanged();

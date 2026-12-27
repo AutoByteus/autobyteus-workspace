@@ -1,4 +1,6 @@
-import type { ObservedRunLifecycleEvent } from "./observed-run-lifecycle-event.js";
+import type {
+  ObservedRunLifecycleEvent, ObservedRunLifecyclePhase, ObservedTeamMember,
+} from "./observed-run-lifecycle-event.js";
 
 /**
  * When a bound run counts as working, failed and attached again, for a standalone agent run and for a team alike
@@ -25,6 +27,14 @@ export class ObservedRunLifecycle {
   /** The run failed and has not worked since. */
   get failed(): boolean {
     return this.failureNotWorkedSince;
+  }
+
+  /** A team's members as it follows its definition, and those the definition removed (autobyteus-87). */
+  members(members: readonly ObservedTeamMember[], formerMembers: readonly ObservedTeamMember[]): void {
+    this.listener({
+      runtimeSubject: this.runtimeSubject, runId: this.runId, phase: "MEMBERS", occurredAt: new Date().toISOString(),
+      members, formerMembers,
+    });
   }
 
   /** The report's start. */
@@ -71,7 +81,7 @@ export class ObservedRunLifecycle {
     this.emit(working ? "WORKING" : "WAITING");
   }
 
-  private emit(phase: ObservedRunLifecycleEvent["phase"], errorMessage?: string | null): void {
+  private emit(phase: ObservedRunLifecyclePhase, errorMessage?: string | null): void {
     this.listener({
       runtimeSubject: this.runtimeSubject, runId: this.runId, phase, occurredAt: new Date().toISOString(),
       ...(errorMessage === undefined ? {} : { errorMessage }),

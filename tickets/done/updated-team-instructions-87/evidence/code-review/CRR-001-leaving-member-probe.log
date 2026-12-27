@@ -1,0 +1,62 @@
+Check: CRR-001 probe for CR-001 and CR-002: an application's team member that is finishing its turn after the team was edited
+Command: copy CRR-001-leaving-member-probe.test.ts.txt to autobyteus-server-ts/tests/integration/agent-team-execution/crr87-leaving-member-probe.integration.test.ts, then in autobyteus-server-ts: vitest run <that file> --no-watch
+Commit: b21b3ff2f2 (source as in 305b61e3f5)
+Environment: Linux, Node 22.23.2, env -i with a scratch HOME and TMPDIR
+Date: 2026-12-26
+Real: team manager, membership planner and commit, flat team factory, lifecycle report, run observer, tool ownership check, target authorization, interruptRun, team root's identity check. Stand-ins: the members' agent runs, the binding store (in memory).
+Result: exit 1; control (team not edited) passes, "removed" fails CR-002, "another agent takes its address" fails CR-001 and CR-002
+
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > the team is not edited
+the team is not edited {"members":[{"memberAddress":"/lead","displayName":"lead","agentRunId":"lead_9"},{"memberAddress":"/writer","displayName":"writer","agentRunId":"writer_9"}]}
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > the team is not edited
+the team is not edited whole-team interrupt reaches: lead_9,writer_9 | the root takes writer_9's own interrupt: true
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > the member is removed
+the member is removed {"members":[{"memberAddress":"/lead","displayName":"lead","agentRunId":"lead_9"}],"former":["writer_9"],"tree":[["writer_9",true]]}
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > the member is removed
+the member is removed whole-team interrupt reaches: lead_9 | the root takes writer_9's own interrupt: true
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > another agent takes its address
+another agent takes its address {"members":[{"memberAddress":"/lead","displayName":"lead","agentRunId":"lead_9"},{"memberAddress":"/writer","displayName":"writer","agentRunId":"agent-writer-two-run"}],"former":["writer_9"],"tree":[["writer_9",true]]}
+stdout | tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > another agent takes its address
+another agent takes its address whole-team interrupt reaches: lead_9,agent-writer-two-run | the root takes writer_9's own interrupt: true
+ ❯ tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts (3 tests | 2 failed) 239ms
+     ✓ the team is not edited 106ms
+     × the member is removed 70ms
+     × another agent takes its address 61ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > the member is removed
+AssertionError: the working member is interrupted: expected [ 'lead_9' ] to include 'writer_9'
+ ❯ tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts:204:67
+    202|       teamExecution: { interruptTeamMember: async (_team: string, id: …
+    203|     console.log(_label, "whole-team interrupt reaches:", interrupted.j…
+    204|     expect.soft(interrupted, "the working member is interrupted").toCo…
+       |                                                                   ^
+    205|     await expect(gate.requireLiveApplicationToolProducer({ application…
+    206|       producer: { kind: "team_member", rootTeamRunId: "team_9", member…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > another agent takes its address
+AssertionError: the working member is interrupted: expected [ 'lead_9', 'agent-writer-two-run' ] to include 'writer_9'
+ ❯ tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts:204:67
+    202|       teamExecution: { interruptTeamMember: async (_team: string, id: …
+    203|     console.log(_label, "whole-team interrupt reaches:", interrupted.j…
+    204|     expect.soft(interrupted, "the working member is interrupted").toCo…
+       |                                                                   ^
+    205|     await expect(gate.requireLiveApplicationToolProducer({ application…
+    206|       producer: { kind: "team_member", rootTeamRunId: "team_9", member…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts > CRR-001 probe: the application tool call of a member that is finishing its turn > another agent takes its address
+AssertionError: promise rejected "Error: Application Team binding 'b' does …" instead of resolving
+ ❯ tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts:206:127
+    204|     expect.soft(interrupted, "the working member is interrupted").toCo…
+    205|     await expect(gate.requireLiveApplicationToolProducer({ application…
+    206|       producer: { kind: "team_member", rootTeamRunId: "team_9", member…
+       |                                                                                                                               ^
+    207|       .resolves.toMatchObject({ agentRunId: "writer_9" });
+    208|   });
+Caused by: Error: Application Team binding 'b' does not own configured producer 'writer_9' at '/writer'.
+ ❯ ApplicationRunOwnershipService.requireLiveApplicationToolProducer src/application-orchestration/services/application-run-ownership-service.ts:156:13
+ ❯ tests/integration/agent-team-execution/crr87-swapped-member-tool-probe.integration.test.ts:205:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  21:17:56
+   Duration  71.62s (transform 6.88s, setup 318ms, import 9.07s, tests 239ms, environment 0ms)

@@ -326,6 +326,14 @@ Each answers `200 { requiredExtensions }`, or the application routes' error.
   reloaded while the server runs; and then reconciles, recovers, or quarantines
   only the affected applications. An `update` swaps the files of an installed listing or file package under the same
   package ID (the application keeps its identity, data and configuration) and swaps them back if the commit fails.
+- **Replacing a running application stops it first** (autobyteus-87). Before an `update` or `reload` is prepared, each
+  application of the package that is running (or whose last Stop did not finish) is stopped exactly as the user's Stop
+  does (`ApplicationRunControlService.stopBeforeReplacement`): its worker, its agents and teams. A stop that fails
+  refuses the change with its reason and nothing is replaced. The application then stays stopped until the user enters
+  it, also when the install fails and the old files are put back; a folder's Reload has no old files to put back, so the
+  application is then unavailable with the reason. An application that was not running is not stopped or marked, and its
+  open conversations are taken up on the new version (see
+  [Application Orchestration](./application_orchestration.md#continuing-a-binding-reopen-and-idle-shutdown-autobyteus-789)).
 - Every operation that installs, updates, reloads or removes a package is an owner action (none of them is on the phone list, `phone-permissions.ts`): installing runs code on the node.
 - Default list rows hide empty platform-owned built-in packages, show non-empty built-ins as `Platform Applications`, and keep raw internal built-in paths behind explicit details.
 - Linked local package rows may show the user-chosen root path directly; `LISTING` rows are named by the listing, `FILE` rows by the application and the file name; the managed folders AutoByteus owns for them (`<data>/application-packages/{listing,file}/…`) stay in details/debug-only surfaces.
@@ -357,7 +365,7 @@ design's):
 | Record | Where | Owner | What it says |
 | --- | --- | --- | --- |
 | A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/` and `workspace/`; see [Application Storage](./application_storage.md#storage-layout) |
-| C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it, Enter clears it; it survives a restart |
+| C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it (the user's, or the one before a replacement of its package), Enter clears it; it survives a restart |
 | D, how a run ended | `ended_as` (`DONE`, `STOPPED` or `FAILED`; default `DONE`) on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, written once at a binding's terminal transition | `FAILED` when the binding was failed at its end; else `STOPPED` when its run was still working; else `DONE`. Agent activity shows it for an ended binding |
 | L, default folder | `defaultWorkspaceRootPath` in the launch configuration view (`GET …/execution-resource-configurations`) | `ApplicationLaunchConfigurationService`, from the app's storage layout | the app's own folder for its agents and teams (`<folder name>/workspace`), shown as the Default folder whether or not a custom folder is saved |
 
