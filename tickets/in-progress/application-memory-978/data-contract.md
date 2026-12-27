@@ -1,8 +1,8 @@
 # Data Contract: memory of the platform and of applications
 
-Solution revision: `SR-005`. This document says what is stored, where, and in which shape. All names and IDs are made up.
+Solution revision: `SR-008`. This document says what is stored, where, and in which shape. All names and IDs are made up.
 
-**What changes is the place, not the files.** The files inside a run folder, the knowledge documents and the catalogs keep the structure they have today. Rows marked **New** or **Changed** are the difference.
+**What changes is the place, not the structure.** The files inside a run folder, the knowledge documents and the catalogs keep the structure they have today. A few fields that name a file by its full path get the new folder's name (9.1). Rows marked **New** or **Changed** are the difference.
 
 ## 1. Where Everything Is Stored
 
@@ -55,7 +55,7 @@ Solution revision: `SR-005`. This document says what is stored, where, and in wh
 ```
 
 - `memory/` in an application's folder appears with its first run.
-- A run folder can hold more files (media, published files, notices). They move with it, unchanged. The full list is in `autobyteus-server-ts/docs/modules/agent_memory.md`, "Storage Layout".
+- A run folder can hold more files (media, published files, notices). They move with it. The full list is in `autobyteus-server-ts/docs/modules/agent_memory.md`, "Storage Layout".
 - **Definition folder name:** the agent's definition ID, URL-encoded, for example `team-local-agent%3Abundle-team__…%3Alead-researcher`. An ID too long for a file name: its first 120 bytes, `#` and 16 characters of its hash. Same rule as today.
 
 ## 2. A Run
@@ -247,4 +247,29 @@ A name never changes, and removing an application keeps the row, so its memory i
 | `memory/semantic/<definition folder name>/` | `applications/lead-radar/memory/semantic/<definition folder name>/` |
 | `memory/episodic/<definition folder name>/` | `applications/lead-radar/memory/episodic/<definition folder name>/` |
 
-Each is one rename; the files inside are not changed. What belongs to the platform is not touched.
+Each is one rename. What belongs to the platform is not touched, and nothing is deleted.
+
+### 9.1 Paths That Are Corrected
+
+Some fields of a run name a file in the run's own folder by its full path. After the move they name it in the new folder. Everything else in the files stays the same, the words of every conversation included.
+
+| File | Fields | Names |
+| --- | --- | --- |
+| `working_context_snapshot.json` | `messages[].image_urls`, `audio_urls`, `video_urls` | Pictures, audio and video in the conversation |
+| `raw_traces_*.jsonl` | `media.images`, `media.audio`, `media.video`, `file_attachments[].uri` | Attached files |
+| `communication_messages_*.jsonl`, `team_communication_messages_*.jsonl` | `referenceFiles` | Files sent with a message |
+| `file_changes.json` | `entries[].path` | Files the agent changed, its knowledge documents included |
+
+One message of a conversation, before and after:
+
+```json
+{ "role": "user", "content": "What is in this picture?",
+  "image_urls": ["/data/memory/agents/lead_researcher_1a2b/working_context_media/9f2c….png"] }
+```
+
+```json
+{ "role": "user", "content": "What is in this picture?",
+  "image_urls": ["/data/applications/lead-radar/memory/agents/lead_researcher_1a2b/working_context_media/9f2c….png"] }
+```
+
+Not corrected: `run_metadata.json.memoryDir` (not read, 2.1), the source path in `published_artifacts.json` (the file itself is opened by its relative path), and a path that is part of a conversation's text.

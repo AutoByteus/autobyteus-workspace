@@ -51,6 +51,20 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. Line numb
 | `agent-memory/services/memory-explorer-source-service.ts` | `agent-memory` imports `memory-sync`; not the other way. |
 | `file-shares/file-shares.ts:211`, `tests/setup/no-file-shares.ts` | The existing pattern for an owner the host binds for the process. |
 
+**Paths a run folder stores about itself (SR-008, after CRR-001).** Found by reading every writer of a file in a run folder (`path.join(memoryDir, …)` in both packages, and the recorders). The full list with each decision is the design's table "Stored paths".
+
+| Source | Finding |
+| --- | --- |
+| `autobyteus-ts/src/memory/store/working-context-snapshot-store.ts:82`, `memory-manager-working-context-controller.ts:107` | A picture, audio or video of the native history is copied into the run folder and named by absolute path. Pinning came on 2026-12-14; v1.5.14 (the oldest version that updates directly) stored the original path. |
+| `agent-execution/input/agent-run-provider-input-normalizer.ts:29`, `autobyteus-ts/src/memory/raw-trace-ingestion.ts:149` | A native run's raw trace stores attached media by local path. Other runtimes store the `/rest/…` address, which names the run by ID. |
+| `run-history/store/message-log.ts:28`, `run-history/services/message-reference-content-reader.ts:68` | `referenceFiles` holds absolute paths, and the page's file is opened by them. |
+| `agent-execution/domain/agent-run-file-change-path.ts` | A changed file outside the workspace is stored by absolute path; the ID is computed on reading (`run-file-change-projection-normalizer.ts`). |
+| `services/published-artifacts/**` | Content by `snapshotRelativePath`; the source path is in the artifact's ID. |
+| `autobyteus-ts/docs/agent_memory_design.md` §8.3 | Anthropic's signed thinking is bound to the conversation before it: the text of a history must not change. |
+| `agent-memory/store/memory-file-store.ts:64`, `memory-run-summary-builder.ts:21` | The Memory page takes a run's last activity from file modification times. |
+
+The premise "attachments are relative to the run folder" was wrong and is withdrawn. `agent_memory.md:138` already stated the rule for moves; it was not read against this migration.
+
 The first search for consumers looked for the folder names only and missed the checks against the memory folder; the second search is in the design's Risks.
 
 ## Corrections To The 973 Analysis
@@ -74,6 +88,8 @@ In the requirements doc, UC-001 to UC-012, with their current behavior and evide
 
 - Temporary diagnostics: the prototype; removed from the source, kept as the patch.
 - Reproduction to start from: the probe test in the patch.
+
+**Antigravity after its folder moved (SR-008, 2026-12-27).** A run's Antigravity conversation belongs to `agy-project/` in the run folder, so it was not clear that it resumes after a move. Run with the real program 1.6.4 against a scripted local model, with a made-up key and an empty home folder (no account of the user): start in folder A, rename A to B, resume the conversation from B. Result: the same conversation ID, both turns in the history sent to the model, working folder B, the agent text loaded, and the tool server address read from B's own settings (changed after the rename, and the new one was called). Removed again.
 
 ## Persisted Data And State Facts
 
@@ -100,6 +116,12 @@ Read-only, names and counts only, on one real installation:
 | Two local applications whose definition folder names begin alike, one removed and without a row, with a shortened folder | Code | F-11 |
 | An attempt that ended after the runs and before the definition folders, with a shortened folder | Code | F-12 |
 | Platform agent's semantic folder; `semantic-global` | Yes | F-6 |
+| Native history with pinned media (`working_context_media/`, since 2026-12-14) | Code | F-13 |
+| Native history written before pinning, as v1.5.14 wrote it: media named at their original place, for example `context_files/` | Code | F-14 |
+| Raw traces with `media` and `file_attachments` as local paths, in the active, a sealed and an older archive file | Code | F-15 |
+| Message log with a file in `received_files/`, active and sealed | Code | F-16 |
+| `file_changes.json` with a document in the agent's semantic folder, and with one in the workspace | Code | F-17 |
+| An attempt that ended after the renames and before the stored paths | Code | F-18 |
 
 ## Open Unknowns
 

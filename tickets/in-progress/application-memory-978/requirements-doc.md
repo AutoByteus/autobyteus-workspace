@@ -119,7 +119,8 @@ None beyond the project's rules. The move renames folders on one disk; it copies
 ## Data Continuity And Acceptable Loss
 
 - Persisted data affected: `Yes`.
-- Must be preserved: every run folder, semantic document and journal.
+- Must be preserved: every run folder, semantic document and journal; the pictures and files of a conversation still reach the model and still open.
+- Accepted: the text of an old conversation can name a file by its old place. The file is in the application's folder and opens from the conversation; the text itself is not changed.
 - May be rebuilt: episodic catalogs, search index, embeddings of moved items.
 - Going back to an older AutoByteus after the update: the moved application runs are still on disk, but that version does not look there. The release notes say so (guideline § 4).
 

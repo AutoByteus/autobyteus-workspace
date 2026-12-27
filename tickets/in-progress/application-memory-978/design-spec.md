@@ -4,7 +4,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007` (autobyteus-204 is in `personal` at `dc1bebabed`: the table "Together with autobyteus-204" is in effect and replaces D-8). Before it: `SR-006` (SR-005 answers ARCH-REV-001; SR-006 adds what a merge with autobyteus-204 needs)
+- Current solution revision ID: `SR-008` (answers CRR-001: the migration also corrects the paths a moved run stores about itself, D-9). Before it: `SR-007` (autobyteus-204 is in `personal` at `dc1bebabed`: the table "Together with autobyteus-204" is in effect and replaces D-8), `SR-006` (SR-005 answers ARCH-REV-001; SR-006 adds what a merge with autobyteus-204 needs)
 - Approved requirements baseline: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, user informed (result message of this round)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -17,7 +17,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 `<data>/memory/` holds all memory of the node in one structure: `agents/`, `agent_teams/`, `agent_orgs/` (run folders with their journals), `semantic/`, `semantic-global/`, `episodic/`. `AgentMemoryLayout` composes every path, almost always from a run ID. An application's own folder is `applications/<folder>/`, recorded in record A (`ApplicationFolderStore`), but its runs and its agents' memory are in the node's folder. Every run is told the node's global memory, and `search_memory` searches everything.
 
-What helps: callers ask for a run's path by its ID, so an application's run can lie elsewhere without the callers knowing. What does not: about eleven places read the run root folders themselves, two places accept a file or folder only when it lies inside `<data>/memory` (attachments, files received from another node), and one record stores its own absolute path.
+What helps: callers ask for a run's path by its ID, so an application's run can lie elsewhere without the callers knowing. What does not: about eleven places read the run root folders themselves, two places accept a file or folder only when it lies inside `<data>/memory` (attachments, files received from another node), and a run's files name files in the run's own folder by absolute path: `run_metadata.json` its folder, the native history its pictures, the raw traces and message logs attached and received files.
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -25,7 +25,7 @@ What helps: callers ask for a run's path by its ID, so an application's run can 
 - Size rationale: about 45 source files in 12 areas (memory layout, run creation, prompt, search, catalogs, run history, attachments, received files, sync, phone access, startup, migrations), one small Web text, docs.
 - Architectural risk: `High`
 - Risk rationale: it moves users' stored runs (a one-way migration), and it changes where every run is looked up.
-- Escalation trigger: a run path that is composed without a run ID; a stored absolute run path other than `run_metadata.json.memoryDir`; a migration that needs to read a run's conversation.
+- Escalation trigger: a run path that is composed without a run ID; a stored absolute path into a run folder that is not in the table "Stored paths"; a migration that would have to change what a conversation says.
 
 ## Architecture Investigation Evidence
 
@@ -33,7 +33,9 @@ What helps: callers ask for a run's path by its ID, so an application's run can 
 | --- | --- | --- | --- | --- |
 | Prototype and its probe | `prototype/memory-homes-prototype.patch`; Investigation, Probe Findings | Moved runs are admitted, found, read, listed and deleted when the layout looks up the run's home | D-1, D-2 | None |
 | Scoped text search | Same | A scope applied after the candidate limit loses the application's match | D-5 | None |
-| `memoryDir` from the run's own folder | Same; 1,082 nearby tests pass | Moving a run needs no rewrite | D-3 | None |
+| `memoryDir` from the run's own folder | Same; 1,082 nearby tests pass | The record needs no rewrite. (Read too widely at first as "a run needs no rewrite"; see the next row) | D-3 | None |
+| Media after a move | `evidence/CRR-001-pinned-media-after-the-move.txt` | The history names a picture by its old path; the request goes out without it, and nothing says so | D-9 | None |
+| Antigravity after a move | Investigation, Probe Findings, SR-008 | The real program 1.6.4 resumes the same conversation from the moved folder, with that folder's agent and tool settings | Nothing to rewrite in `agy-project/` | Other versions not tried |
 | Late or repeated index rebuild | `app-data-migrations/migrations/team-run-history-index-v2/existing-team-row-repair.ts:82`, `run-history-index-v2/run-history-index-v2-migration.ts:308`; `app-data-migration-runner.ts:180` | Drops rows of runs outside `memory/`; Settings can run both again after a warning | D-7, D-8 | None |
 | Checks against the memory folder | Investigation, Source Log | Attachments and received files are refused outside `<data>/memory` | D-1's `ofPath` in both | None |
 | Data disk | `config/app-config.ts:310` | Same disk: rename | D-7 | None |
@@ -51,6 +53,7 @@ Decisions:
 - **D-5 Search is scoped inside the query,** before the candidate limits.
 - **D-6 The folder name of a definition stays as it is** (encoded ID or its short form), so the move is a rename.
 - **D-7 One migration, one capability.** `application_memory` is held back until the migration has succeeded. Until then the rule answers "platform" for everything and the node works exactly as before the update. So the first run of every earlier migration of run folders ends before any run is in an application's home.
+- **D-9 The migration corrects the paths, not the words.** After the move, the fields that name a file by path get the new folder in place of the old one (Migration Plan, step 7). What a conversation says is never changed: Anthropic's signed thinking is bound to the exact text before it, and a record says what was said. The new place is read from disk, so an attempt that stopped in between is finished by the next one.
 - **D-8 (ended by SR-007: the migrations it is about are gone) An earlier migration that is run again by hand stays harmless.** Settings can run a migration again when it finished with warnings. Two of them write the run history lists again from the folders under `memory/`; both keep the row of a run that is in an application's home (a same-ID correction, the guideline's section 7). The others look only at folders under `memory/` and do not see a moved run.
 
 ## Change Scope (Mandatory)
@@ -62,6 +65,7 @@ Decisions:
 | --- | --- |
 | Run history, readiness, resume, delete, projections, artifacts, file changes, journals | Follow through the layout (by run ID) |
 | Places that list run roots | Read every home (`runRootDirPaths`) |
+| What a moved run's files say about their own place | Corrected by the migration (D-9) |
 | Attachments of a run (`context-files`) | The file must lie in the home its path is in, instead of in `<data>/memory` |
 | Files from another node (`remote-collaboration/inbound/received-files.ts`) | Same, for the agent's folder |
 | Text and meaning index | One index; application run keys start with `applications/<folder>/`; scoped at query time |
@@ -136,18 +140,20 @@ Decisions:
 | UC-006, restart | Where is run X? | Folder listing of the homes | - | Yes, no stored fact needed |
 | UC-006, attachment | Page or agent asks for a file of a run | The run's folder, `ofPath` | - | Yes |
 | UC-007, an old migration again | History rows without a folder under `memory/` | Folders of the application homes | The list, with those rows | Yes |
-| UC-007 | See the migration | Run records, folder names, record A | Renames; record A | Yes |
+| UC-007 | See the migration | Run records, folder names, record A, the files of "Stored paths" | Renames; record A; the path fields of moved runs | Yes |
+| UC-006, resume with a picture in the history | Native run restored, next request | Snapshot, `working_context_media/` | - | Yes, after step 7. Not before: the failure CRR-001 found |
+| UC-006, UC-013, an attached or received file in an old message | History, message reference route | Raw traces, message logs | - | Yes, after step 7 |
 | UC-008 | Added again | Record A finds the same folder | - | Yes |
 | UC-009 | Scan | `<home>/agents/<id>/…` gives `agents/<id>/…` | - | Yes: same kind and relative path as before the move |
 
 - Checks run: prototype on made-up data; names and counts on a real installation (Investigation, Persisted Data).
-- Changes the validation caused: `memoryDir` is no longer read (found by the moved run whose record named the old folder); the capability (found by walking a late index rebuild); D-8, and proof instead of a guess for a shortened name (architecture review).
+- Changes the validation caused: `memoryDir` is no longer read (found by the moved run whose record named the old folder); the capability (found by walking a late index rebuild); D-9 (found by the code review, because this table had no step that reads a file through a stored path); D-8, and proof instead of a guess for a shortened name (architecture review).
 
 ## Persisted Data / State Transition Decision
 
 - Subject: application runs, and semantic and episodic folders of application agents, in `<data>/memory/`. On the inspected installation: 4 of 1,848 run folders and 2 definition folders.
 - Decision: `Migration Required`
-- Rationale: without it an application's agents would start with an empty memory, and the platform's agents would still find the old one. The user asks to move it. The cost is one small file read per run folder, once, and one rename per moved item.
+- Rationale: without it an application's agents would start with an empty memory, and the platform's agents would still find the old one. The user asks to move it. The cost is one small file read per run folder, once, one rename per moved item, and one read of the moved runs' own files (4 of 1,848 on the inspected installation).
 - Not migrated: `memoryDir` in records (D-3), the search index and the embeddings (rebuilt for moved runs by the existing index pass), the platform's `episodic/index.md` (rewritten by the start pass).
 
 ### Migration Plan
@@ -156,8 +162,8 @@ Decisions:
 - Owner: `app-data-migrations/migrations/application-memory-folders/`
 - `requiredOnStartup: true`, `STARTUP_ONLY`, `holdsBackCapabilities: ["application_memory"]`
 - Prerequisites: `20261204_application_short_folders`, and every earlier migration that reads or writes run folders. They are the `run-folders` class of a predecessors file that classifies every earlier migration (`run-folders` or `none`), as `message-sender-marks-predecessors.ts` does. A test fails when an earlier ID is missing there. For each `run-folders` entry that Settings can run again (`ANYTIME`) the file also says what a second run does after the move; see "Earlier migrations run again".
-- Completion: the ledger record. Safe to run again at any point: it looks only at what is still in the platform's home.
-- Backup: none; a rename changes no file. Rollback to an older version is not possible for moved runs (they stay on disk, the older version does not see them); the release notes say so.
+- Completion: the ledger record. Safe to run again at any point: steps 1 to 6 look only at what is still in the platform's home, step 7 at every run in an application's home.
+- Backup: none. A rename changes no file, and step 7 replaces each file in one step with the same content except the old folder's name in listed fields. Rollback to an older version is not possible for moved runs (they stay on disk, the older version does not see them); the release notes say so.
 - Two versions on one data folder at once: not supported today, unchanged.
 
 | Step | Source | Target | Validation | Failure |
@@ -168,9 +174,32 @@ Decisions:
 | 4 | The run folder | Renamed to `applications/<folder>/memory/<family>/<id>` | The target exists, the source is gone | Target already there: stays, warning. Rename error: the item is `FAILED`, the others continue |
 | 5 | Each folder in `memory/semantic` and `memory/episodic`, after the runs | Owner: from the decoded full name. A shortened name: only from a known definition ID whose folder name is equal. Known are the definition IDs in the run records (Team members included) under `memory/` **and** in every application's home | The name computed from the ID equals the folder's | A shortened name that begins like an application's definition and equals none: stays, warning. Not an application's: stays, not counted |
 | 6 | The definition folder | Renamed to `<home>/{semantic,episodic}/<same name>` | As step 4 | See below |
+| 7 | The files of "Stored paths" in every run folder of every application's home, Team members included | The same file; a value that names a moved folder by its old path names the new one | Read again: no listed field holds a moved folder's old path | A file that is not JSON, or a line that is not and names an old path: left as it is, warning. A write error: the run is `FAILED`, the others continue |
 
 - No guess for a shortened name: it keeps only the start of the ID, and two local applications in neighbouring folders can start alike. Limit: when all runs of such an agent were deleted, its folder stays in the platform's home with a warning, readable there. The application homes are read too because an attempt that failed in between may already have moved the runs that prove the owner.
 - Step 6, target already there (only after an attempt that failed in between): semantic files move in one by one; a file whose name is taken moves beside it as `<name>-2.<ext>` (the first free number). The old `episodic` folder is removed when it holds only `catalog.md`: the start pass writes it again from the runs.
+- **Stored paths (step 7, D-9).** Every absolute path a run folder holds into the memory folder, and what happens to it:
+
+| Where | What it names | Decision |
+| --- | --- | --- |
+| `working_context_snapshot.json`: `messages[].image_urls`, `.audio_urls`, `.video_urls` | Pinned media in `working_context_media/`; in a history written before pinning (v1.5.14 is one), the original file, for example in `context_files/` | Rewritten |
+| `raw_traces_active.jsonl`, `raw_traces_<number>.jsonl`, `raw_traces_archive/*.jsonl`: `media.images`, `.audio`, `.video`, `file_attachments[].uri` | Files the user attached (a native run stores the local path, other runtimes the `/rest/…` address, which names the run by ID) | Rewritten |
+| `communication_messages_*.jsonl`, `team_communication_messages_*.jsonl`: `referenceFiles` | Files sent with a message; those from another node lie in `received_files/` | Rewritten |
+| `file_changes.json`: `entries[].path` | A file the agent changed outside its workspace; its own knowledge documents in `semantic/` are such files | Rewritten. The entry's ID is computed when it is read |
+| `run_metadata.json`: `memoryDir` | The run folder | Not read (D-3); the next write of the record corrects it |
+| `published_artifacts.json`: `path` | Where a published file came from | Kept. The content is opened by `snapshotRelativePath`; the path is part of the artifact's ID, which applications keep |
+| Message text, tool calls and results, reasoning, prefaces, in the snapshot, the raw traces and the message logs; the agent's own knowledge documents | Anything that was said, paths included | Kept (D-9). Limit, below |
+| `work_journal/*.md` | The same words, made readable | Kept in closed files; the active one is written again from the traces |
+| `agy-project/` | The agent text names the semantic folder and is checked by its hash; skill links lead to the skills; the tool settings are written at each start | Kept; resuming works (probe) |
+| `agy-provider-diagnostics/` | Error output of the program | Kept; nothing opens a file by it |
+| `compaction_lineage.jsonl`, the manifests, the team tree, `seen_*.json`, `conversation_account.json`, `stopped_turn_failure.json` | No path into the memory folder; `workspaceRootPath` is not in it | Nothing to do |
+| Files the user or another node gave (`context_files/`, `received_files/`, `published_artifacts/`, `working_context_media/`) | - | Never opened, whatever their names |
+
+  - *A moved folder* is found on disk, not remembered: a run folder `<home>/<family>/<id>` in an application's home was `memory/<family>/<id>`; a definition folder in an application's home that the platform's home does not have was `memory/semantic/<name>`. A value matches when it is that old folder or goes on with a separator after it (`\` counts as `/`). Everything else, also a path under an unmoved folder, is kept. A file of one moved run may name another moved run; both are corrected.
+  - *Writing:* a file without the old memory folder's text is not opened for writing. JSON lines are read and written line by line, unchanged lines byte for byte; an unfinished last line stays. A temporary file beside it, synced, with the original's mode and modification time (the Memory page shows that time as the last activity), then a rename over it. A temporary file an earlier attempt left is removed first.
+  - *Stopped or failed in between:* the attempt did not succeed, so the capability is off and the next start runs step 7 again over all application homes. Until then such a run opens without its pictures; none is lost, because the snapshot store keeps a pinned file by its last two path parts.
+  - *Limit:* an old message can still name an old path in its text. An agent that opens such a path finds nothing there; the file is in the new folder, and the user can open or attach it again from the conversation. The runtimes' own session files hold the same words and are not ours to change.
+  - *From outside:* a platform run's message, or a Task, that names a file in an application run's folder keeps the old path. Such files are normally in a workspace; the case needs an agent the user started from the application's team to send a file of its own run folder to a platform agent. Finding them would mean reading the conversations of every run on the node. The file stays; the link says "not available".
 - Orgs: `memory/agent_orgs` is not touched. An Org's unit run moves by the same rule as any Agent or Team run; the Org finds it by ID.
 - Status: `FAILED` with any failed item (the next start retries and the capability stays off: runs already moved open as usual, new runs go to the platform's home; an application whose semantic folder had moved already starts with an empty one there until the next successful start, which joins both); `SUCCEEDED_WITH_WARNINGS` with any that stayed; else `SUCCEEDED`.
 - After it: the port `MemoryHomesInvalidation.memoryHomesChanged(memoryDir)` (`app-data-migrations/domain/memory-homes-invalidation.ts`) clears the process's lookup. The registry, which already wires `liveRunHistoryCatalogs`, gives the migration the live one.
@@ -214,11 +243,11 @@ Both branches change 18 files. When merging:
 1. *Need:* yes, see the rationale; a tolerant reader would mix the memories for good.
 2. *Availability:* nothing is held back but the new place. With all history unreadable the node starts, and applications run.
 3. *Source and target:* shape inventory in the notes, F-1 to F-12; each has a fixture. The target is admitted by the readiness index, as before.
-4. *Disposition:* moved, already moved (read only for its definition IDs), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
-5. *Commit and retry:* the rename is atomic. No marker, hash or journal.
+4. *Disposition:* moved, already moved (read for its definition IDs, and its stored paths corrected when an old one is left), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
+5. *Commit and retry:* each rename is atomic, each corrected file is replaced in one step. No marker, hash or journal: what is left to do is read from disk.
 6. *Late and repeated predecessors:* prerequisites for the first run, D-8 for a run by hand. *Current-only boundary:* current code never asks whether a run "should" have moved; it finds it where it is.
-7. *Cost:* one JSON read per Agent and Team run folder in every home, no conversation file is opened, no copy. Later starts: one listing of the application homes.
-8. *References:* delegation links, Task entries, history rows and an Org's units name runs by ID. Attachments are relative to the run folder.
+7. *Cost:* one JSON read per Agent and Team run folder in every home, the conversation files of moved runs only, no copy of a run. Later starts: one listing of the application homes.
+8. *References:* delegation links, Task entries, history rows and an Org's units name runs by ID. A run's files name files by path: the table "Stored paths".
 9. *Evidence:* the tests in Guidance; not verified by us: a real installation's move.
 10. *Lessons:* rename instead of copy (`team-agent-memory-layout`), appended last (CR-461-048), every predecessor classified (CR-461-074), no lockout (API-REV-002). Independent review: architecture and code review.
 
@@ -261,7 +290,7 @@ None.
 | DS-002 | The home comes from the run's own folder, so a Team member and a resumed run need nothing extra | Run, home, semantic folders | Bootstrappers | Logging a folder that cannot be made |
 | DS-003 | The asker's folder gives the home. Text: the scope is in the SQL. Meaning: a filter before the cut. Semantic: only the home's folders, in the home's collection | Query, home, index | `MemorySearch` | Secret masking, coverage |
 | DS-004 | Listings loop over the homes; everything after that is by run ID. A check "is this inside the memory?" asks for the home of the path and checks inside it | Homes, runs | `MemoryHomes` | - |
-| DS-005 | As in the Migration Plan | Runs, definition folders, record A | Runner, migration | Ledger |
+| DS-005 | As in the Migration Plan: move, then correct the stored paths | Runs, definition folders, stored paths, record A | Runner, migration | Ledger |
 | DS-006 | The catalog keeps its entries per home | Episode, home | `EpisodicCatalog` | Debounce |
 
 ## Ownership Map
@@ -510,12 +539,14 @@ With this the change adds no pair of modules that import each other. The check w
 | `node-files/phone-file-access.ts` | Modify | `applications/<folder>/memory` |
 | `startup/app-data-capability-readiness.ts`, `app-data-migrations/domain/app-data-migration-types.ts` | Modify | `application_memory` |
 | `app-data-migrations/migrations/application-memory-folders/{application-memory-folders-migration,memory-owner,application-memory-folders-predecessors}.ts` | Add | The migration |
+| `app-data-migrations/migrations/application-memory-folders/stored-run-paths.ts` | Add | Step 7: the moved folders from disk, the listed files and fields, the rewriting. The migration only calls it |
+| `agent-memory/services/agent-memory-location-service.ts`, `compositions/{collaboration-composition,failed-turn-continuation-composition,run-failure-facts}.ts`, `agent-execution/runtime/application-conversation-runs.ts` | Modify | No stored folder argument (CR-002) |
 | `app-data-migrations/frozen/application-folders/` | Add (partly moved from `application-short-folders/`) | Record A access, naming rule, ID parsers; `run-folder-in-application-home.ts` (D-8) |
 | `app-data-migrations/migrations/run-history-index-v2/run-history-index-v2-migration.ts`, `migrations/team-run-history-index-v2/existing-team-row-repair.ts` | Modify | D-8 |
 | `app-data-migrations/domain/memory-homes-invalidation.ts` | Add | The port |
 | `app-data-migrations/app-data-migration-registry.ts` | Modify | Appended entry and its port |
 | `autobyteus-web/localization/messages/{en,zh-CN}/memory.ts` | Modify | `memory.global.subtitle` |
-| `GLOSSARY.md`; `autobyteus-server-ts/docs/modules/{agent_memory,agent_episodic_catalog,memory_search,application_storage,applications,prompt_engineering}.md`; `docs/design/data_migration_guideline.md` | Modify | Homes; in the guideline one sentence: a migration of run folders covers every home |
+| `GLOSSARY.md`; `autobyteus-server-ts/docs/modules/{agent_memory,agent_episodic_catalog,memory_search,application_storage,applications,prompt_engineering}.md`; `docs/design/data_migration_guideline.md` | Modify | Homes; in the guideline: a migration of run folders covers every home, and a migration that moves them lists and corrects every path the moved files store. In `agent_memory.md` also: the migration's description (not "renames only"), where a run's path comes from (lines 118-123), and the table of stored paths beside the storage layout, which the next move can start from |
 
 `agent-team-run-manager.ts` (495 lines) and `process-run-supervisor.ts` (505) are at the size limit: the first gets one import and one call; the second needs no change, because the creators take the rule from the process binding by default (the reasons for the binding are in Structural triggers). `build-studio-server.ts` (502) is not touched either: both hosts bind before they build their server.
 
@@ -532,6 +563,7 @@ With this the change adds no pair of modules that import each other. The check w
 | Semantic and episodic methods and constants of the layout | Belong to a home | `MemoryHome` |
 | `normalizeMemoryDir` in the metadata store | The stored path is not a source | The run's folder |
 | `memoryDirOf(…, storedMemoryDir)` in `agent-run-status-projection-service.ts:54` | Same | The run's folder |
+| `storedMemoryDir` of `getStandaloneLocation` (`agent-memory/services/agent-memory-location-service.ts:47`) and the argument in its four callers (CR-002) | Same: always equal to the run's folder since D-3 | The run's folder. The callers keep their check that the record exists |
 | `ContextFileLayout.getMemoryRootDirPath` | One memory root no longer covers all runs | `memoryHomeDirOf` |
 | `AppConfigLike` in the scanner | It takes folders, not the configuration | `MemorySyncFolders` |
 | `FOLDER_OF_KIND` in `top-level-run-rule.ts` | Second copy of the names | `MemoryHome` |
@@ -542,7 +574,10 @@ With this the change adds no pair of modules that import each other. The check w
 | Mechanism | Why Considered | Decision | Instead |
 | --- | --- | --- | --- |
 | Look in the platform's home for an application's older semantic memory | No migration needed | Rejected | The migration |
-| Links from the old folders | Old paths in old texts | Rejected | None; an old text may name an old path |
+| Links from the old folders | Every old path, in fields and in texts, would work | Rejected | D-9. A link in the platform's home for each application run would join again what the user wants apart, every listing, sync scan and delete would have to know it, and Windows may refuse it |
+| The snapshot store finds pinned media by their last two path parts when it reads | No rewriting | Rejected | It helps only pinned pictures: not those of older histories, attachments, received files or changed files. One rule in one place is the rewriting, as `agent_memory.md` already says |
+| Change the old folder's name everywhere in the run's files, texts included | No list of fields | Rejected | It would change signed conversations and the record of what was said (D-9) |
+| Correct the files before the rename | No second look at moved runs | Rejected | A stop in between leaves a run in its old place that names a folder that does not exist |
 | Store the home of a run in its record or the index | Quick lookup | Rejected | The folder says it (D-2) |
 | Follow-up migrations after each run-folder migration | Late predecessors | Rejected | Prerequisites and the capability; D-8 for a run by hand |
 | The runner refuses to run a migration again once one that requires it has succeeded | One rule for all repeated runs | Rejected | D-8. It would take Retry away for warnings that a retry really repairs, for example a file that could not be read at the time |
@@ -588,6 +623,7 @@ One pull request; no temporary seam remains.
 
 ## Risks
 
+- A stored path field we did not list: that file would not open after the move. Checked by a test that fails for any string value outside the "Kept" rows that still names a moved run's old folder, over run folders written by the real recorders (Guidance).
 - A missed place that joins a run path itself: the run would not be found there. Checked by the search for `"agents"`, `"agent_teams"`, `"agent_orgs"` as memory folder names outside `MemoryHome`, Memory Sync's file kinds and the migrations, which must be empty when done (checked at the base: the scanner, `top-level-run-rule.ts`, `memory-file-store.ts` and the layout are the only ones).
 - A missed check that a path lies in the platform's folder: the run would be refused there. Checked by a second search outside the migrations: `getMemoryRootDirPath`, and `path.relative(`, `startsWith(`, `inside(`, `isInside`, `resolveUnderRoot` with the memory folder. At the base it finds `context-file-read-service.ts:41`, `context-file-local-path-resolver.ts:146`, `received-files.ts:170`, `memory-search.ts:119`, `semantic-memory-search.ts:72`, `run-folder-discovery.ts:150,234`, all changed here, and `memory-sync/shared/memory-sync-manifest.ts:8` (imported memory, not affected).
 - An Antigravity run keeps the prompt of its creation: an application's old Antigravity run, resumed after the move, still names the old folder. One old conversation; new runs are right. Accepted.
@@ -605,10 +641,15 @@ One pull request; no temporary seam remains.
 | UC-006, delete | Pass | Prototype |
 | UC-006, a run the index knows only by its folder | Fixed | `runFolderMemoryDir` refused a key outside `memory/`; now `dirOfRunKey` |
 | UC-006, restart | Pass | Homes read from disk |
+| UC-006, resume a moved native run whose history has a picture | Fixed | Walked before only to "the run opens": the snapshot named the old folder and the picture was left out of each request without a word. Step 7 (CR-001) |
+| UC-006, open an attached file, a changed file or a published file of a moved run | Fixed | The first two were found by the stored path; step 7. The published file opens by its relative path |
+| UC-013, open a file another node sent before the move | Fixed | Same |
+| UC-006, resume a moved run on each runtime | Pass | Claude, Codex, ACP and Grok sessions belong to the workspace, which does not move. Antigravity's belongs to a folder in the run; it resumes from the new place (probe) |
 | UC-006, attachments: page, and the agent at a new message | Fixed | The file had to lie in `<data>/memory`, so an application run's was "not found" and silently left out for the agent. Now in its home (AR-001) |
 | UC-013, a file from another node | Fixed | Not walked before, because the requirements said such a run cannot delegate; `planFor` would have thrown. Now any home (AR-002) |
 | UC-007 | Pass | Migration Plan |
 | UC-007, attempt interrupted or failed | Fixed | A recreated folder in the platform's home could block the next attempt; step 6 merges without losing a file |
+| UC-007, attempt ended after the renames and before step 7 | Fixed | The next attempt would not have looked at a run already moved; step 7 reads every application home |
 | UC-007, attempt ended between runs and definition folders | Fixed | The records that prove a shortened name's owner had moved and were not read; now every home is read (AR-004) |
 | UC-007, two local applications that start alike, one removed | Fixed | The guess gave one the other's memory; now proof only (AR-004) |
 | UC-007, an old migration run again from Settings | Fixed | It would drop the rows of application runs; D-8 (AR-003). One such migration empties the list on the base already: FU-002 |
@@ -633,7 +674,8 @@ One pull request; no temporary seam remains.
   - Received files: a user-started run of an application's agent gets a file from a peer; a folder outside every home still refused.
   - An unbound rule and unbound Memory Sync folders throw.
   - D-8: for every `ANYTIME` `run-folders` entry, run it again after the move: no file in an application's home changes; for the two index migrations all rows, the platform's and the applications', are still there.
-  - Migration: F-1 to F-12; a second run changes nothing; a waiting prerequisite; a failed rename and the next attempt, with a recreated semantic folder; bytes of every moved file unchanged; every earlier migration classified.
+  - Migration: F-1 to F-12; a second run changes nothing; a waiting prerequisite; a failed rename and the next attempt, with a recreated semantic folder; bytes of every moved file unchanged except the fields of "Stored paths"; every earlier migration classified.
+  - Migration, stored paths (F-13 to F-18), each for an Agent run and a Team member: a picture in the history reaches the request that is sent, with the real snapshot store and sanitizer; the same for a history of v1.5.14, which names `context_files/`; an attached, a received and a changed file open; message text, tool results, reasoning and `published_artifacts.json` are byte-identical; modification times stay; a user's file named `raw_traces_active.jsonl` in `context_files/` is untouched; a stop between rename and step 7, and a write error, are finished by the next attempt; a second run changes nothing. No string outside the "Kept" rows names a moved run's old folder.
   - Real start on made-up released data: moved runs open, resume and are deleted (AC-008, AC-011).
   - Sync scan before and after; phone access to `memory`, and `db`, `logs`, `runtime` still closed.
 - Never run the migration on real data or a copy of it. Fixtures are made up; no real IDs, paths or names.

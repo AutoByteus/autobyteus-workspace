@@ -11,6 +11,7 @@
 | SR-005 | Requirements, Design | ARCH-REV-001 (`Fail`, Design Impact) | AR-001 to AR-007 | Ready | Ready | UC-013 (added, preserved), REQ-005; D-7, D-8 | All seven resolved |
 | SR-006 | Design | autobyteus-204 removes migrations this design names (found while handling FU-003) | N/A | Ready | Ready | D-8, prerequisites | Steps for the ticket that merges second |
 | SR-007 | Design | autobyteus-204 merged into `personal` (`dc1bebabed`) | N/A | Ready | Ready | D-8 ended; prerequisites are two | The steps of SR-006 are in effect |
+| SR-008 | Design | CRR-001 (`Fail`, Design Impact) | CR-001; CR-002 (Removal Plan) | Ready | Ready | D-9 (new), Migration Plan step 7, F-13 to F-18 | The migration corrects the paths a moved run stores about itself |
 
 ## Revision Entries
 
@@ -77,3 +78,22 @@
 - Trigger: `/project_task_manager`, 2026-12-27; checked: `dc1bebabed` is in `origin/personal`.
 - In effect: the table and merge notes in the design spec, "Together with autobyteus-204". Its designer checked them against the new code: both remaining prerequisites are registered.
 - FU-002 (Task autobyteus-982) is resolved by the removal of that migration.
+
+### SR-008: code review, round 1
+
+- Classification: `Design Impact` (CR-001 checked in the code and accepted: a user who continues a conversation with a picture after the update meets it every time)
+- Trigger: `code-review-report.md`, CRR-001
+- Intended behavior changed: `No`. REQ-005 and REQ-007 already ask that moved runs work as before. The requirements now name the one accepted remainder: an old path inside the text of an old conversation.
+- What was wrong: the design took "attachments are relative to the run folder" as a fact without tracing it. A written rule in `agent_memory.md` said the opposite.
+
+| Finding, Required Point | Resolution | Where |
+| --- | --- | --- |
+| CR-001, 1: a list of every such path, each decided | Table "Stored paths": four rewritten, the rest kept with a reason | Migration Plan |
+| CR-001, 2: pinned media reach the model | The migration rewrites the fields, for all four files by one rule | D-9, step 7; the alternatives are in the Rejection Log |
+| CR-001, 3: a stop in between is repaired | Step 7 looks at every run in an application's home at each attempt | Step 7, "Stopped or failed in between" |
+| CR-001, 4: tests with media, Agent run and Team member, resumed | F-13 to F-18, up to the request that is sent | Guidance |
+| CR-002: the leftover `storedMemoryDir` | Added to the Removal Plan; a Local Fix for the implementation | Removal Plan, file mapping |
+
+- Also checked: resuming a moved run on each runtime, Antigravity with the real program (Investigation, Probe Findings).
+- Task size and risk: unchanged, `Large`, `High`
+- Next action: architecture review, round 3
