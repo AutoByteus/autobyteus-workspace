@@ -220,7 +220,7 @@ describe('MobileApplicationConfigure', () => {
     expect(wrapper.get(message).text()).toBe('Saved. 1 conversation switched.');
     expect(wrapper.get(message).classes()).toContain('text-emerald-800');
 
-    mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation could not switch: no. It is tried again with its next message.', failed: true, aboutConversations: true };
+    mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation could not switch: no. Choose the model in its chat to try again.', failed: true, aboutConversations: true };
     await flushPromises();
     expect(wrapper.get(message).classes()).toContain('text-amber-900');
 

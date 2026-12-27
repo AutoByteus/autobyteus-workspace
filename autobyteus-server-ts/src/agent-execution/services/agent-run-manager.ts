@@ -28,7 +28,10 @@ import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-
 
 const logger = console;
 
-/** How long an account change waits for a program to answer the interrupt of its turn. */
+/**
+ * How long a stop waits for a program to answer the interrupt of its turn: a run that is to go on (an account change, a
+ * switch of a run at work), and a member stopped by the person or for a save.
+ */
 const INTERRUPT_LIMIT_MS = 10_000;
 
 const normalizeRequiredRunId = (runId: string): string => {

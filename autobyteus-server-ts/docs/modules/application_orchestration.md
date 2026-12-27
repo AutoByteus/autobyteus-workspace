@@ -332,8 +332,7 @@ publication capability or application-local definition state.
 - marks the application `REENTERING` immediately,
 - stops any pre-existing application worker before the repaired bundle returns to service; a stop always leaves the worker `stopped`, including a worker that had crashed (`failed`), so a reentry also resets a crashed worker,
 - reruns binding recovery for that one application,
-- then takes its open conversations up again on the version in place (above), and starts the switches that wait for
-  its conversations (without waiting for them),
+- then takes its open conversations up again on the version in place (above),
 - then restores `ACTIVE` with the worker still `stopped`,
 - then resumes pending-event dispatch (dispatch runs only for an `ACTIVE` application), and opens its application tools.
 

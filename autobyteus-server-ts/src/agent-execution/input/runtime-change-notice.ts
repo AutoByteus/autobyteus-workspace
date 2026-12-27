@@ -16,7 +16,7 @@ export const stoppedWorkLines = (input: Readonly<{ interruptedTurn: boolean }>):
 /**
  * The notice to an agent that was stopped at work because its runtime or model was being changed (autobyteus-98): a
  * SYSTEM message shown as a notice and recorded with its sender. It names no runtime or model, and it is true too when
- * the agent goes on with the launch it had, because the new one did not start.
+ * the agent goes on with the launch it had, because the new one could not be saved.
  */
 export const buildRuntimeChangeNotice = (input: Readonly<{ interruptedTurn: boolean }>): AgentInputUserMessage =>
   new AgentInputUserMessage([
