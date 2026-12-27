@@ -120,6 +120,9 @@ try {
   const argvLog = path.join(owned, 'argv.jsonl'), noStartFlag = path.join(owned, 'no-start.flag');
   const cli = path.join(owned, 'agy.mjs');
   await fs.writeFile(cli, cliScript(path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs')), { mode: 0o755 });
+  // Errors the node prints keep their inner causes (an AggregateError is cut off at Node's default depth).
+  const depth = path.join(owned, 'inspect-depth.mjs');
+  await fs.writeFile(depth, "import util from 'node:util';\nutil.inspect.defaultOptions.depth = 8;\n");
   await new Promise(resolve => standInServer.listen(0, '127.0.0.1', resolve));
   const standInOrigin = `http://127.0.0.1:${standInServer.address().port}`;
   const [bp, fp] = [await choosePort(), await choosePort()];
@@ -143,7 +146,7 @@ try {
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(bp), '--data-dir', data], serverDir,
     withNodeCredential({ ...process.env, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'temp_workspace'),
       ANTIGRAVITY_CLI_COMMAND: cli, RUN_AGY_FAILURE_E2E: '1', AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: C, PROBE_NO_START_FILE: noStartFlag,
-      OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: standInOrigin, AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true' }), path.join(outputDir, 'backend.log'));
+      OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: standInOrigin, AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true', NODE_OPTIONS: `--import ${pathToFileURL(depth).href}` }), path.join(outputDir, 'backend.log'));
   await waitFor('backend', async () => { if (exited(backend)) throw new Error('backend exited'); return (await fetch(`${backendUrl}/rest/health`)).ok; }, 420000);
   const graphql = async (query, variables) => { const b = await (await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json(); if (b.errors?.length) throw new Error(JSON.stringify(b.errors)); return b.data; };
   const restRaw = async (method, route, body) => { const r = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), ...(body ? { body: JSON.stringify(body) } : {}) }); return { status: r.status, body: await r.json().catch(() => null) }; };
@@ -168,6 +171,14 @@ try {
     await context.addInitScript(mode => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', mode); }, locale);
     const p = await context.newPage();
     p.on('pageerror', e => evidence.browserErrors.push(e.message));
+    // The application page's sockets: when each opened and closed. Never the address (it carries the page's grant).
+    p.on('websocket', ws => {
+      if (!ws.url().includes('/application-pages/')) return;
+      const socket = (evidence.sockets ??= []).length + 1;
+      const entry = { socket, opened: new Date().toISOString().slice(11, 23), closed: null };
+      evidence.sockets.push(entry);
+      ws.on('close', () => { entry.closed = new Date().toISOString().slice(11, 23); });
+    });
     return p;
   };
   const page = await newPage();
@@ -218,7 +229,14 @@ try {
     await waitFor('agent card', () => page.locator('[data-testid="application-agents-section"]').isVisible());
     await sleep(1000);
   };
-  const closeConfigure = async () => { await page.keyboard.press('Escape'); await sleep(700); if (await panel().isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await sleep(700); } };
+  // By its close button: Escape reaches the drawer only while focus is inside it. The chat is looked at once it is gone.
+  const drawer = () => page.locator('[data-testid="application-configure-panel"]');
+  const closeConfigure = async () => {
+    if (!(await drawer().isVisible().catch(() => false))) return;
+    await drawer().getByRole('button', { name: /close|关闭/i }).first().click();
+    await drawer().waitFor({ state: 'detached', timeout: 15000 });
+    await sleep(300);
+  };
   const runtimeOf = { A: 'antigravity_cli', C: 'antigravity_cli', B: 'autobyteus' };
   const modelId = { A, C, B };
   const choose = async key => {
@@ -228,8 +246,9 @@ try {
     await page.locator(`[data-test="chat-model-option-${modelId[key]}"]`).first().click({ timeout: 30000 }); await sleep(800);
   };
   const message = () => page.locator('[data-testid="application-launch-setup-message-probeAgent"]');
+  const shownMessage = async () => (await message().count()) ? await message().innerText() : '';
   const pressSave = async () => {
-    const before = await message().innerText().catch(() => '');
+    const before = await shownMessage();
     await page.locator('[data-testid="application-launch-setup-save-probeAgent"]').click();
     await waitFor('the Save message', async () => { const now = await message().innerText(); return now && (now !== before || !(await page.locator('[data-testid="application-launch-setup-save-probeAgent"]').isVisible())); }, 90000);
     await sleep(500);
@@ -239,8 +258,8 @@ try {
   const saveModel = async (key, shot) => { await openConfigure(); await choose(key); const text = await pressSave(); if (shot) await page.screenshot({ path: path.join(outputDir, `${shot}.png`) }); await closeConfigure(); return text; };
   const reset = async () => {
     await openConfigure();
-    const before = await message().innerText().catch(() => '');
-    await page.locator('[data-testid="application-launch-setup-reset-probeAgent"]').click();
+    const before = await shownMessage();
+    await page.locator('[data-testid="application-launch-setup-package-reset-probeAgent"]').click();
     await waitFor('the Reset message', async () => { const now = await message().innerText(); return now && now !== before && /Defaults restored|已恢复/.test(now); }, 90000);
     await sleep(500);
     const text = (await message().innerText()).replace(/\s+/g, ' ').trim();
@@ -260,6 +279,23 @@ try {
       await closeConfigure().catch(() => undefined);
     }
     await save();
+  };
+
+  // What the node itself says the conversation runs on (the chat's header is what the page shows of it).
+  const serverModel = async bindingId => {
+    const model = (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}?version=2`)).body.model;
+    return JSON.parse(JSON.stringify(model ?? null).replace(/@127\.0\.0\.1:\d+/g, '@<stand-in>'));
+  };
+  const openSockets = () => (evidence.sockets ?? []).filter(entry => !entry.closed).length;
+  /** Each case starts alone: Configure on the application's own choice, the conversation on `key`, a chat loaded after that. */
+  const fresh = async key => {
+    await fs.rm(noStartFlag, { force: true });
+    await enter();
+    if ((await saved()) !== null) await reset();
+    if (key !== 'A') await saveModel(key);
+    await waitFor(`the conversation on ${key}`, async () => (await runs())[oldRun].model === key, 90000);
+    await enter();
+    await headerIs(key); await idle();
   };
 
   await enter();
@@ -288,7 +324,9 @@ try {
     // AC-014: nothing typed in the chat; the application's backend gives the agent work.
     await q('sendProbeInput', { bindingId: X, text: 'Q2 work from the application' });
     await waitFor('the backend turn in the open chat', async () => (await count('Answer from runtime B to Q2.')) >= 1, 60000);
-    r.backendTurnShown = { message: await count('Q2 work from the application'), answer: await count('Answer from runtime B to Q2.') };
+    const answerAt = Date.now();
+    await waitFor('the application message in the open chat', async () => (await count('Q2 work from the application')) >= 1, 30000).catch(() => undefined);
+    r.backendTurnShown = { message: await count('Q2 work from the application'), answer: await count('Answer from runtime B to Q2.'), messageAfterAnswerMs: Date.now() - answerAt };
     await page.screenshot({ path: path.join(outputDir, 'API-20-backend-turn.png') });
     await check('API-20', 'work given by the application shows live in the open chat (AC-014)', r.backendTurnShown.message >= 1 && r.backendTurnShown.answer === 1, r.backendTurnShown);
     await idle();
@@ -305,6 +343,7 @@ try {
   });
 
   await step('API-25', async r => {
+    await fresh('B');
     r.message = await reset();
     await headerIs('A');
     r.header = await header();
@@ -315,6 +354,7 @@ try {
 
   await step('API-24', async r => {
     const other = await folderDir('other-folder');
+    await fresh('A');
     r.before = { run: await stateOfX(), launches: (await launches()).length, notices: await notices(), header: await header() };
     await openConfigure();
     await slot().locator('[data-testid="application-folder-custom-tab"]').click();
@@ -329,18 +369,20 @@ try {
     await reset();
   });
 
+  const pick = async () => {
+    await idle(); await chat('agent-chat-model').click();
+    await chat('agent-chat-picker-model').waitFor({ timeout: 90000 }); await chat('agent-chat-picker-model').click();
+    await chat('agent-chat-picker-models').locator(`[data-focus-key*=":option:antigravity_cli:${C}"]`).first().click();
+    await chat('agent-chat-picker-submit').click();
+    await headerIs('C', 90000);
+  };
+
   await step('API-23', async r => {
+    await fresh('A');
     // A second conversation of the same agent, started by the application.
     const Y = (await q('launchProbeAgentRun', { launchRequestId: `second-${Date.now()}`, text: 'Q6 ECHO_INPUT' })).agentRunId;
     await waitFor('the second conversation', async () => (await runs())[Y], 90000);
     await sleep(5000);
-    const pick = async () => {
-      await idle(); await chat('agent-chat-model').click();
-      await chat('agent-chat-picker-model').waitFor({ timeout: 90000 }); await chat('agent-chat-picker-model').click();
-      await chat('agent-chat-picker-models').locator(`[data-focus-key*=":option:antigravity_cli:${C}"]`).first().click();
-      await chat('agent-chat-picker-submit').click();
-      await headerIs('C', 90000);
-    };
     const look = async () => {
       await openConfigure();
       const trigger = (await slot().locator('[data-test="chat-model-trigger"]').first().innerText()).replace(/\s+/g, ' ').trim();
@@ -351,9 +393,15 @@ try {
     await waitFor('the other conversation to follow', async () => (await runs())[Y].model === 'C', 60000);
     r.picked = await look();
     await page.screenshot({ path: path.join(outputDir, 'API-23-picked-C.png') });
+    r.socketsAfterPick = openSockets();
     const saveB = await saveModel('B', 'API-23-saved-B');
-    await headerIs('B');
-    r.savedB = { message: saveB, ...(await look()) };
+    await waitFor('both conversations on B', async () => { const all = await runs(); return all[oldRun].model === 'B' && all[Y].model === 'B'; }, 60000);
+    const followed = await headerIs('B', 45000).then(() => true, () => false);
+    await page.screenshot({ path: path.join(outputDir, 'API-23-open-chat-after-save-B.png') });
+    r.savedB = { message: saveB, ...(await look()), openChatFollowed: followed, notices: await notices(), server: await serverModel(X), openSockets: openSockets() };
+    // What brings the open chat up to date: its next message.
+    await sayB('Q22');
+    r.afterNextMessage = { header: await header(), notices: await notices(), openSockets: openSockets() };
     await pick();
     await waitFor('the other conversation to follow again', async () => (await runs())[Y].model === 'C', 60000);
     r.pickedAgain = await look();
@@ -361,20 +409,51 @@ try {
     await waitFor('the third conversation', async () => (await runs())[third], 90000);
     r.newConversation = (await runs())[third];
     await check('API-23', 'a pick shows in Configure and the other conversation follows (AC-012)', HEADER.C.test(r.picked.configure) && r.picked.saved === C && r.picked.X === 'C' && r.picked.Y === 'C', r.picked);
-    await check('API-23', 'then Save B: chat, Configure and both conversations on B (AC-004)', /second-runtime-model/i.test(r.savedB.configure) && r.savedB.X === 'B' && r.savedB.Y === 'B' && HEADER.B.test(r.savedB.header) && /2 conversations switched/.test(r.savedB.message), r.savedB);
+    await check('API-23', 'then Save B: Configure and both conversations on B (AC-004)', /second-runtime-model/i.test(r.savedB.configure) && r.savedB.X === 'B' && r.savedB.Y === 'B' && /2 conversations switched/.test(r.savedB.message), r.savedB);
+    await check('API-23', 'then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007)', r.savedB.openChatFollowed, r.savedB);
     await check('API-23', 'picking C again: C again everywhere (AC-004)', HEADER.C.test(r.pickedAgain.configure) && r.pickedAgain.saved === C && r.pickedAgain.X === 'C' && r.pickedAgain.Y === 'C' && HEADER.C.test(r.pickedAgain.header), r.pickedAgain);
     await check('API-23', 'a new conversation starts on the pick (AC-012)', r.newConversation?.model === 'C', r.newConversation);
   });
 
   const onB = async () => { if ((await runs())[oldRun].model !== 'B') { await saveModel('B'); } await headerIs('B'); await idle(); };
-  const onA = async () => { if ((await runs())[oldRun].model !== 'A') { await saveModel('A'); } await headerIs('A'); await idle(); };
+
+  await step('API-23c', async r => {
+    // Control for API-23: the same two changes of model, both made in Configure; the chat stays as loaded.
+    await fresh('A');
+    r.socketsAtStart = openSockets();
+    await saveModel('C'); await headerIs('C');
+    r.first = { header: await header(), openSockets: openSockets() };
+    const message = await saveModel('B');
+    const followed = await headerIs('B', 45000).then(() => true, () => false);
+    r.second = { message, openChatFollowed: followed, header: await header(), notices: await notices(), openSockets: openSockets() };
+    await q('sendProbeInput', { bindingId: X, text: 'Q24 work from the application' });
+    r.applicationWorkShown = await waitFor('the application turn in the open chat', async () => (await count('Answer from runtime B to Q24.')) >= 1, 45000).then(() => true, () => false);
+    await check('API-23c', 'two changes made in Configure both reach the open chat, and application work shows live (control)', followed && r.applicationWorkShown, r);
+  });
+
+  await step('API-23b', async r => {
+    // A pick in the chat and nothing else; then the application gives the same agent work.
+    await fresh('A');
+    r.socketsAtStart = openSockets();
+    await pick(); await idle();
+    await sleep(3000);
+    r.afterPick = { header: await header(), openSockets: openSockets(), server: await serverModel(X) };
+    await q('sendProbeInput', { bindingId: X, text: 'Q23 ECHO_INPUT' });
+    r.applicationWorkShown = await waitFor('the application turn in the open chat', async () => (await count('Q23 ECHO_INPUT')) >= 2, 45000).then(() => true, () => false);
+    await page.screenshot({ path: path.join(outputDir, 'API-23b-application-work-after-pick.png') });
+    r.shownNow = { occurrences: await count('Q23 ECHO_INPUT'), openSockets: openSockets() };
+    await enter();
+    r.afterReload = { occurrences: await waitFor('the stored turn', async () => (await count('Q23 ECHO_INPUT')) >= 2, 45000).then(() => count('Q23 ECHO_INPUT'), () => 0), header: await header() };
+    await check('API-23b', 'after a pick in the chat, work given by the application shows live in the open chat (REQ-007, AC-014)', r.applicationWorkShown, r);
+  });
 
   await step('API-21', async r => {
-    await onB();
+    await fresh('B');
     r.conversations = Object.keys(await runs()).length;
-    await type('Q8 SLOW25');
+    await type('Q8 SLOW45');
     await waitFor('the slow turn at the model', () => askedB('Q8').length === 1, 60000);
     await openConfigure(); await choose('A'); r.message = await pressSave(); r.colour = await messageColour();
+    r.savedSecondsIntoTheTurn = Math.round((Date.now() - askedB('Q8')[0].at) / 1000);
     await page.screenshot({ path: path.join(outputDir, 'API-21-configure-while-working.png') });
     await closeConfigure();
     r.whileWorking = { header: await header(), run: await stateOfX(), answered: await count('Answer from runtime B to Q8.') };
@@ -394,12 +473,13 @@ try {
   });
 
   await step('API-29', async r => {
-    await onB();
+    await fresh('B');
     r.noticesBefore = await notices();
-    await type('Q10 SLOW30');
+    await type('Q10 SLOW45');
     await waitFor('the slow turn at the model', () => askedB('Q10').length === 1, 60000);
     r.first = await saveModel('A');
     r.second = await saveModel('B', 'API-29-saved-back');
+    r.savedBackSecondsIntoTheTurn = Math.round((Date.now() - askedB('Q10')[0].at) / 1000);
     r.waitingOver = await stateOfX();
     await waitFor('the running answer', async () => (await count('Answer from runtime B to Q10.')) >= 1, 60000);
     await idle(); await sleep(8000);
@@ -410,12 +490,13 @@ try {
   });
 
   await step('API-28', async r => {
-    await onA();
+    await fresh('A');
     const seconds = 40;
     await type(`Q12 BACKGROUND_STEP:{"seconds":${seconds},"exitCode":0,"label":"sync"}`);
     const startedAt = Date.now();
     await sleep(6000);
     await openConfigure(); await choose('B'); r.message = await pressSave();
+    r.savedSecondsSinceSend = Math.round((Date.now() - startedAt) / 1000);
     await page.screenshot({ path: path.join(outputDir, 'API-28-configure-background.png') });
     await closeConfigure();
     await sleep(8000);
@@ -430,7 +511,7 @@ try {
   });
 
   await step('API-27', async r => {
-    await onB();
+    await fresh('B');
     await type('Q14 FAIL_TURN');
     await waitFor('the failed turn in the chat', async () => (await frame.locator('[data-testid="agent-chat-turn-failure"]').count()) >= 1, 60000);
     await sleep(3000);
@@ -461,6 +542,7 @@ try {
   await step('API-22', async r => {
     // A conversation whose folder cannot get a new scripted run, started on B; the chat's own conversation is on B too.
     const bad = await folderDir('no-start');
+    await fresh('A');
     await openConfigure(); await choose('B');
     await slot().locator('[data-testid="application-folder-custom-tab"]').click();
     await slot().locator('[data-testid="application-folder-custom-path"]').fill(bad); await sleep(600);
