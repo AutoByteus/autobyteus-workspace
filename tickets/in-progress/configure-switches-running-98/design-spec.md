@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-012` (autobyteus-87 is merged; builds on it and on autobyteus-97)
-- Approved requirements baseline: `requirements-doc.md`, SR-012; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-017 by the Solution Designer within that direction
+- Current solution revision ID: `SR-013` (answers ARCH-REV-010; builds on autobyteus-87 and autobyteus-97)
+- Approved requirements baseline: `requirements-doc.md`, SR-013; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-018 by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -21,7 +21,7 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 
 **Builds on autobyteus-87** (merged, `origin/personal` `802029f87b`; its `design-spec.md`, Risks). What it changes for this design:
 
-- An application's Team run follows its definition: at a restore, and live. A member that left, or whose address has another agent now, is a **former member**; the new agent has a run of its own; a member that returns with the same agent gets its old run back (`team-membership-change.ts`). The binding's `members` are the current ones, told as `MEMBERS` before the first `ATTACHED` and after each change. So an address does not name one conversation for good; a run ID does.
+- An application's Team run follows its definition: at a restore, and live. A member that left, or whose address has another agent now, is a **former member**; the new agent has a run of its own; a member that returns with the same agent gets its old run back (`team-membership-change.ts`). The binding's `members` are the current ones, told as `MEMBERS` before the first `ATTACHED` and after each change. So an address does not name one conversation for good. An **ended** conversation still has the members from before an update, in its binding and in its stored Team, until it is restored (`followStored`, then `MEMBERS`).
 - After an application was replaced (`ApplicationReentryService.recoverParticipants`), `takeUpOpenConversationsAgain` runs after `resumeApplication`: first it ends **every** open conversation at rest, then it restores them. A run that starts in between can hold, or miss, the workspace's skill folders of the version in place.
 - A running application is stopped before it is replaced: its conversations are ended, their waiting switches stay.
 
@@ -123,8 +123,9 @@ Saving a launch for an application's agent or team, in Configure or by a pick in
 
 | Record / Message | Stored Where, Or Boundary | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- | --- | --- |
-| `ConversationSwitch` (new) | Application's `platform.sqlite`, table `__autobyteus_conversation_switches`, key (`binding_id`, `agent_run_id`) | `binding_id` | The conversation's binding | The launch save's transaction | Continuation service |
-| | | `agent_run_id` TEXT NOT NULL | The conversation's agent run: the binding's own, or the team member's. Not the member's address: another agent can get that (autobyteus-87) | same | same |
+| `ConversationSwitch` (new) | Application's `platform.sqlite`, table `__autobyteus_conversation_switches`, key (`binding_id`, `member_address`) | `binding_id` | The conversation's binding | The launch save's transaction | Continuation service |
+| | | `member_address` TEXT NOT NULL | The team member's place; `''` for an agent's binding | same | same |
+| | | `agent_definition_id` TEXT NOT NULL | The agent the Save was for: the leaf's. An update can put another agent at the address (autobyteus-87) | same | same |
 | | | `runtime_kind`, `llm_model_identifier` | The launch to switch to | same | same |
 | | | `llm_config_json` | Its model settings; NULL: none | same | same |
 | | | `saved_at` | When it was saved; a delete names it, so a newer one is never removed by an older attempt | same | same |
@@ -134,9 +135,9 @@ Saving a launch for an application's agent or team, in Configure or by a pick in
 | `ObservedRunLifecycleEvent.phase` | In process | `AGENT_AT_REST` (new) | One agent of the run stopped working: sent once, on the change from working to at rest, after a `FAILED` of the same status | `ObservedRunLifecycle` | Run observer service |
 | `TURN_COMPLETED` on a page's stream (existing) | Page connection | One more occasion | Sent without a turn when the conversation's runtime or model was changed: read the conversation again. Every turn that starts still has exactly one end | The page's subscription | Application pages |
 
-- Identities: a conversation = binding + agent run. The address a page or Configure's leaf needs is read from the binding's current members. A conversation has at most one waiting switch.
-- Lifecycle: **created or replaced** in the transaction that writes or removes the override, for each non-ORPHANED binding of the slot's `defaultExecutionResourceRef` and each of its leaves whose runtime, model or model settings differ before and after. **Removed** when the run is on that launch (started on it now, or already there), when a pick switched that conversation, when its run is no longer one of the binding's current members, and with its binding. A pick's own save writes no row for the picked conversation. **Kept** when the agent works, the switch was refused or the new runtime did not start.
-- Counting: a binding counts once: `notSwitched` if a member was refused, else `waiting` if a member works, else `switched`; a binding on which nothing had to change is not counted.
+- Identities: a conversation = binding + member. A row is for the agent `agent_definition_id` there. A conversation has at most one waiting switch: a newer Save replaces the row, whichever agent it was for.
+- Lifecycle: **created or replaced** in the transaction that writes or removes the override, for each non-ORPHANED binding of the slot's `defaultExecutionResourceRef` and each of the **slot's** leaves whose runtime, model or model settings differ before and after. **Removed** when the run is on that launch (started on it now, or already there), when a pick switched that conversation, when its agent has left an open Team, and with its binding. A pick's own save writes no row for the picked conversation. **Kept** when the agent works, the switch was refused, the new runtime did not start, or its agent has not joined the ended conversation yet.
+- Counting: a binding counts once: `notSwitched` if a member was refused, else `waiting` if a member works, else `switched`, which a `joins` counts as too: like any stopped conversation it uses the launch from its next message; a binding on which nothing had to change is not counted.
 - `ApplicationConversationSwitches` is in `@autobyteus/agent-presentation-contracts` (server and web both use it; no published SDK depends on it). `GET` is unchanged.
 
 Examples:
@@ -151,9 +152,9 @@ Examples:
 ```
 
 ```text
-binding_id | agent_run_id   | runtime_kind | llm_model_identifier | llm_config_json          | saved_at
-b-1        | run-agent-1    | codex_...    | model-b              | NULL                     | 2026-12-26T10:00:00Z
-b-2        | run-writer-1   | claude_...   | model-c              | {"reasoning_effort":"…"} | 2026-12-26T10:00:00Z
+binding_id | member_address | agent_definition_id | runtime_kind | llm_model_identifier | llm_config_json          | saved_at
+b-1        | ''             | assistant           | codex_...    | model-b              | NULL                     | 2026-12-26T10:00:00Z
+b-2        | /writer        | writer              | claude_...   | model-c              | {"reasoning_effort":"…"} | 2026-12-26T10:00:00Z
 ```
 
 ### Data Contract Validation
@@ -166,7 +167,8 @@ b-2        | run-writer-1   | claude_...   | model-c              | {"reasoning_
 | UC-003 | Saved back to the old model while waiting | Row replaced by the old launch; `factsOf` | Run is on it → row removed, nothing stopped | Yes |
 | UC-006 | Refused | Row | Kept; the reason is only in the answer | Yes: a stored reason was dropped, nothing reads it |
 | UC-007 | Restart | Rows | As UC-003 | Yes |
-| UC-007 | The application's update replaces the agent at a waiting member's address, or removes the member | Row, current members | Its run is not among them → row removed, the new agent untouched | Yes: with the address as key it reached the new agent (SR-012) |
+| UC-007 | The application's update replaces the agent at a waiting member's address, or removes the member | Row, current members, their agents | Team open: another agent or nobody there → row removed, the new agent untouched. Ended: the old agent is there still → its stored launch, row removed | Yes: with the address alone it reached the new agent (SR-012) |
+| UC-002 | An update replaced or added a member; an older conversation is ended; then a Save for the team | Row, members, their agents | Row kept (`joins`) and counted; applied after the restore | Yes: with the run as key it reached the agent that leaves (AR-012) |
 | UC-009 | Pick while a refused switch is stored | Row | Removed by the pick; its save writes rows for the others only | Yes: "removed by a pick" added |
 | UC-006 | New runtime does not start, agent live | Row, the run's launch before | Launch written, then the launch before again; row kept | Yes |
 | UC-010 | Folder only | No leaf differs | No row | Yes |
@@ -239,7 +241,12 @@ What counts as conversation: a message, an answer, and an input that gives the a
 3. *Before a reopen or a Continue:* `reopen` and `continueTurn` apply the rows first, read the binding again, then go on as today. A TERMINATED one is committed, then restored, so a conversation whose old runtime is gone can still be opened; ATTACHED and FAILED are switched live.
 4. *Start, and return after an update:* `applyAllWaitingSwitches` for the application's rows, not waited for. Its two callers start it, not `resumeApplication` itself: `resumeStartupApplication` after `resumeApplication`, and `ApplicationReentryService.recoverParticipants` after `takeUpOpenConversationsAgain`, so no switch of this trigger starts a run between that operation's two passes. Of an application that was stopped for its update the rows are committed on the ended conversations; nothing starts.
 
-*Whose switch it is.* An attempt looks the row's `agent_run_id` up in the binding read inside the queue: the agent binding's run, or a **current** member's, whose address `saveMemberLaunch` and the page's notice get. Not found → the row is removed, nothing is switched, nothing is counted. So a switch never reaches another agent at the same address, and a former member that still finishes its turn is left alone. The save writes rows for current members only. A save's leaf is still found by address: it is the application's present agent there.
+*Whose switch it is.* A row is for one agent at one place: `member_address` with `agent_definition_id`, which is how autobyteus-87 tells members apart; the same pair keeps, or gets back, its run. For a Team binding an attempt takes the binding read inside the queue, its current member at that address, and that member's `agentDefinitionId` from `factsOf` (already read for the comparison):
+- *The same agent:* as described.
+- *Another agent there, or nobody, and the binding is TERMINATED:* the row is **kept**, outcome `joins`. A stopped Team follows its definition only when it is restored, so the agent the Save is for has not joined yet. Nothing of the present member is changed.
+- *The same, and the binding is ATTACHED or FAILED:* the Team follows its definition already, so the agent has left: the row is removed, nothing is switched or counted.
+
+A `reopen` or `continueTurn` whose first attempt answered `joins` tries the rows once more after the restore, when the binding's new members are stored, before the binding is answered or the turn goes on. So the agent that joins is on the saved launch before anybody gives it work; nobody has spoken in it, so it starts plainly. If that switch is refused, the agent works on the launch it joined with, the reason is logged, and the next input tries again (UC-006). An agent's binding has one agent for good; its row is not checked.
 
 A switch while another trigger runs is impossible: all pass the binding's queue. Attempts read the rows inside the queue and remove by `saved_at`. Before any stop an attempt compares the row with `conversationRuns.factsOf`, runtime, model and settings (no settings and empty settings are the same): equal → the row is removed, nothing else happens. The same reading gives the switch's `from`. The observer service does not wait for the attempt, so an attempt may observe the run again. Disposal clears the follow-up timers.
 
@@ -392,7 +399,7 @@ All collaborators come by constructor from `create-application-orchestration-ser
 | --- | --- | --- | --- |
 | `LaunchSaveService.save(applicationId, slotKey, override \| null)` | Save or Reset | slot | Yes / Yes |
 | `LaunchSaveService.savePick(applicationId, {bindingId, memberAddress}, launch)` | A pick into Configure | conversation | Yes / Yes |
-| `Continuation.applyWaitingSwitches(applicationId, bindingId)` → per member `switched \| already \| waiting \| refused(reason)` | Apply | binding | Yes / Yes |
+| `Continuation.applyWaitingSwitches(applicationId, bindingId)` → per member `switched \| already \| waiting \| joins \| refused(reason)` | Apply | binding | Yes / Yes |
 | `agentExecution.switchQuietRunInPlace(input)` → `{kind:"not_quiet"} \| refused \| already_switched \| {kind:"switched"}`, when the start is known | Agent run of an open binding | run ID in `InPlaceRuntimeSwitchInput` | Yes / Yes |
 | `conversationRuns.backgroundWorkOf(run)` → `running \| none \| unknown` | What a runtime says only when asked | `ApplicationConversationRun` | Yes / Yes |
 | `teamExecution.saveMemberLaunch(teamRunId, memberAddress, launch)` | One member | Team run + member | Yes / Yes |
@@ -471,7 +478,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 5. `savePick`; `conversationChanged`, the sample.
 6. Web, texts, glossary, docs.
 7. After API/E2E round 1: DS-002's one place for a run nobody has spoken in; DS-005's question and repetition; DS-007 with the version step left to the release (`RELEASE.md`).
-8. With autobyteus-87 merged: the row's key, the two callers of the start trigger, the merge checks (Guidance).
+8. With autobyteus-87 merged: the row's agent and `joins`, the two callers of the start trigger, the merge checks (Guidance).
 
 ## Key Tradeoffs
 
@@ -487,7 +494,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 ## Risks
 
 - **The plain start of a run nobody has spoken in reaches every standalone run.** What could go wrong is a run that did hold a conversation and is taken for empty. Every user message, answer and work packet is recorded, archived journals are read too, and damage keeps the restore. A new kind of input that gives an agent its work as a notice must be added to the inspector; its comment says so.
-- **A new member of an application's team starts on its agent's own default or the run's first launch, not on what Configure shows** (87's rule for members that join). Not a Save's effect; FU-010.
+- **A new member of an application's team starts on its agent's own default or the run's first launch, not on what Configure shows** (87's rule for members that join). That holds for a Save made before it joined; one made after the update reaches it (DS-005, `joins`). FU-010.
 - **A live team changes its members in the milliseconds before the binding is told:** an attempt in that moment could name an address that has just got another agent. Accepted: it needs an edit of a shared team at the instant a switch is applied, and the member's model can be saved again.
 - **959 (merged, in this branch)** changed the hand-over notice, the wake after a restart and `conversation-account.ts`. API/E2E repeats AC-001, AC-007 and the A → B → C hand-over.
 - **Two slots with the same agent:** no known application has this. A Save on either reaches all its conversations; a pick is saved in both. The last one counts.
@@ -516,7 +523,9 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 | UC-007 | `Pass` | A run woken by the restart works first, then switches |
 | UC-007 the application is updated while a switch waits (87): running → stopped first | `Pass` | Ended conversations, rows committed after the return; the next message is on the saved model |
 | UC-007 the same, its program off, conversations open and at rest (87) | `Fixed` | The trigger in `resumeApplication` could start a run between the two passes: started after them |
-| UC-002, UC-007 the update gives the waiting member's address to another agent, or removes it (87) | `Fixed` | The row named the address and would have reached the new agent, or stayed for a later one: it names the run |
+| UC-002, UC-007 the update gives the waiting member's address to another agent, or removes it (87) | `Fixed` | The row named only the address and would have reached the new agent, or stayed for a later one: it names the agent too |
+| UC-002 an update replaced W by X and added Y; an older conversation is ended; Save for the team; message, or Continue | `Fixed` | The Save reached W, said "switched", and X answered on its default (AR-012): the rows wait for X and Y and are applied after the restore, before the message or the turn |
+| UC-002 the same, the Team cannot follow the new version | `Pass` | It opens with W: another agent in an open Team, row removed; W keeps its model |
 | UC-001 a failed Team binding is attached again (87) | `Pass` | `MEMBERS` comes before `ATTACHED`; each event reads the stored binding, so the members stay |
 | UC-009 pick in the chat, then the application gives work, or Configure saves another model | `Fixed` | The chat had closed its own connection (CR-004): it connects again. Released chat: stated exception. New chat on an older AutoByteus: the page reads ended, as today |
 | UC-003 Codex command outlives the turn: Save during it; it ends; AutoByteus restarts during it; a message during it | `Fixed` | The Save ended it (CR-005): asked, waits, asked again every 2 s. Restart: the run is not live, applied at the start. Message: old model, then at rest, asked again |
@@ -551,7 +560,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - One type for a conversation's launch: the SDK's `ApplicationAgentModelChoice`; `ConversationLaunch` and `ApplicationMemberLaunch` go (CR-002).
 - Docs of the rule: `docs/modules/run_history.md` (session renewal), `docs/modules/agent_runtimes.md` (its last sentence on accounts), `GLOSSARY.md`, *Session renewal*. `run_history.md` also says "an application run never has a pending switch": untrue, correct it.
 - Merge of autobyteus-87 (`802029f87b`): both split the continuation service's reopen and idle end. Keep 87's `bringBack`, `endRun` and `endAsIdle`, which `takeUpOpenConversationsAgain` uses, and this ticket's `requireSwitchedBinding` in front of a reopen; one copy of each step. `AGENT_AT_REST` joins 87's `ObservedRunLifecyclePhase`; `MEMBERS` stays a variant of its own. The composition builds the continuation service once, before recovery and reentry.
-- Tests of it: a row of a member whose address has another agent now, and of one that left: removed, `saveMemberLaunch` not called, the others switched. The order after an update: no switch before `takeUpOpenConversationsAgain` has resolved; at the start of AutoByteus as before. On the built server (AC-018), from 87's update tests.
+- Tests of it: another agent at the row's address, and nobody there: open Team → removed; ended → kept, counted as switched; in both `saveMemberLaunch` is not called for it and the others are switched. Reopen, and Continue, after a kept row: applied after the restore and before the turn, once. A removed member that comes back. The order after an update: no switch before `takeUpOpenConversationsAgain` has resolved; at the start of AutoByteus as before. On the built server (AC-018, AC-019), from 87's update tests.
 - The probe `probes/implementation-switch-at-save.mjs` stays as the ticket's proof of AC-016.
 - `application-orchestration-host-service.ts` has 493 lines: it only delegates.
 - Test data and instances on the HDD, never the user's running AutoByteus. No private application's name anywhere.

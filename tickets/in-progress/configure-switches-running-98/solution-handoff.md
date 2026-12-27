@@ -1,6 +1,6 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-012 (autobyteus-87 is merged: the waiting switch names the agent run, and starts after the application's return from an update); for architecture review round 10, on the difference to SR-011 (`2e10b76185`)
+- Result: `Architecture Design Complete`, SR-013 (answers ARCH-REV-010, AR-012: the waiting switch names place and agent, and waits for a member that has yet to join); for architecture review round 11, on the difference to SR-012 (`2471159cfd`)
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26 (requirements, "Approved by and reference")
@@ -21,7 +21,7 @@
 
 ## Expected next
 
-Architecture review of SR-012's difference; then its implementation with CR-004 to CR-006 (in progress), code review again, API/E2E and delivery by the team's rules.
+Architecture review of SR-013's difference; then its implementation with CR-004 to CR-006 (in progress), code review again, API/E2E and delivery by the team's rules.
 
 ## Documents
 

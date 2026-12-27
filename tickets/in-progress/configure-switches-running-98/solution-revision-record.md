@@ -148,3 +148,14 @@
 - Intended behavior changed: `No`
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 10, on this difference; the implementation takes `802029f87b` in meanwhile
+
+## SR-013 (2026-12-27): answers to ARCH-REV-010
+
+- Trigger: architecture review round 10, Fail on SR-012: AR-012 (Medium), `Design Impact`
+- Prior result: SR-012; its three merge checks hold for a switch that already waits when the update comes
+- Reality check: update an application, save a model for its team, continue an older conversation: ordinary use
+- AR-012: accepted, the reviewer's preferred way. The row names the place and the agent (`member_address`, `agent_definition_id`), not the run. A Save writes a row for each changed leaf of the slot. In an ended conversation without that agent the row is kept (`joins`), counts as switched, and is applied after the restore. Added to the reviewer's way: also before a Continue's turn, which has no input before it
+- Requirements: REQ-002 and REQ-006 name the case; AC-019, DEC-018 added; FU-010 made exact
+- Intended behavior changed: `No`; a promise that SR-012 would have broken is kept. The user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 11, on this difference
