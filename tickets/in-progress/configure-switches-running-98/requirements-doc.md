@@ -125,7 +125,7 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick is refus
 - After the merge an AutoByteus **beta** is released as `RELEASE.md` says, and the application SDK too if it changed.
 - The SDK changes (DEC-015): `0.7.1` is released after an AutoByteus beta that carries it, as `RELEASE.md` says (Application SDK packages); it also carries autobyteus-87's SDK additions, merged and not published yet, so the notes name both. The ticket is done when both are out; the release conditions below apply to both.
 - **Releases** (Project Task Manager, 2026-12-27; his release hold of 2026-12-26 is over): after the merge an AutoByteus beta, then the application SDK (planned 0.7.1, with autobyteus-87's additions) as `RELEASE.md` says. No stable. Tell `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) just before each tag, so that two releases do not collide; go on unless he says that one is in progress.
-- **Merge hold** (Project Task Manager, 2026-12-27, until he says that v1.5.21 is tagged): nothing is merged or pushed into `origin/personal`; the stable release is cut from it. Taking `origin/personal` into this branch is allowed; the newest one is taken in before the merge.
+- The merge hold of 2026-12-27 is over: stable v1.5.21 is tagged (`d6fab8c979`). This ticket may be merged, with the newest `origin/personal` taken in first.
 - Clean up; follow-ups recorded; the Project Task Manager told.
 
 ## UI, Interaction, And Experience Requirements
