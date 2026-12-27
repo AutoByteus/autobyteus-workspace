@@ -14,6 +14,7 @@ const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
 import { expect } from "vitest";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "./built-server-launch-credential.js";
+import { memberStreamPath } from "./agent-stream-frames.js";
 
 export type Attachment = { storedFilename: string; displayName: string; locator: string; phase: string };
 export type Event = { type: string; payload: Record<string, any> };
@@ -175,20 +176,35 @@ export class ContextFileProcessFixture {
     expect(response.status, await response.clone().text()).toBe(200);
     return (await response.json() as { attachments: Attachment[] }).attachments;
   }
+  /**
+   * Sends on `socketPath` and returns that stream's frames. The reply and the idle after it are read from the run's own
+   * stream: a Team's stream takes the command and shows the member's input but carries no member content (autobyteus-688
+   * C-6), so for a Team member (`agentRunId` set) the member's own stream is open too.
+   */
   async send(socketPath: string, agentRunId: string | null, content: string, attachments: Attachment[]): Promise<Event[]> {
-    const ws = new WebSocket(this.origin.replace("http:", "ws:") + socketPath);
-    const events: Event[] = [];
-    ws.on("message", raw => events.push(JSON.parse(String(raw))));
-    try {
+    const sockets: WebSocket[] = [];
+    const listen = async (streamPath: string) => {
+      const ws = new WebSocket(this.origin.replace("http:", "ws:") + streamPath);
+      const events: Event[] = [];
+      ws.on("message", raw => events.push(JSON.parse(String(raw))));
+      sockets.push(ws);
       await until(() => events.some(e => e.type === "CONNECTED"), "socket connected");
-      sendE2eSendMessageCommand(ws, { ...(agentRunId ? { agent_run_id: agentRunId } : {}), content, context_file_paths: attachments.map(a => a.locator) });
+      return { ws, events };
+    };
+    try {
+      const sent = await listen(socketPath);
+      const own = agentRunId ? await listen(memberStreamPath(agentRunId, "agent_team", socketPath.split("/").pop()!)) : sent;
+      sendE2eSendMessageCommand(sent.ws, { ...(agentRunId ? { agent_run_id: agentRunId } : {}), content, context_file_paths: attachments.map(a => a.locator) });
       await until(() => {
-        const error = events.find(e => e.type === "ERROR");
+        const error = [...sent.events, ...own.events].find(e => e.type === "ERROR");
         if (error) throw new Error(JSON.stringify(error));
-        return events.some(e => e.type === "ASSISTANT_COMPLETE");
+        return own.events.some(e => e.type === "ASSISTANT_COMPLETE");
       }, "provider response");
-      await until(() => events.some(e => e.type === "AGENT_STATUS" && e.payload.status === "idle"), "idle after response");
-      return events;
-    } finally { const closed = once(ws, "close"); ws.close(); await closed; }
+      await until(() => own.events.slice(own.events.findIndex(e => e.type === "ASSISTANT_COMPLETE"))
+        .some(e => e.type === "AGENT_STATUS" && e.payload.status === "idle"), "idle after response");
+      return sent.events;
+    } finally {
+      for (const ws of sockets) { const closed = once(ws, "close"); ws.close(); await closed; }
+    }
   }
 }
