@@ -522,8 +522,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   to, because its agent or team member was saved with another one (in Configure, or by a pick in a chat). Stored
   until the conversation runs on it, or a later Save or pick replaces it
   (`__autobyteus_conversation_switches`, beside the saved choice). A conversation that is at rest switches at once;
-  an agent that works switches when it comes to rest. One that could not switch is tried again when an agent of the
-  run comes to rest, before its next input, before a reopen or a Continue, and when AutoByteus starts.
+  an agent that works switches when it comes to rest, and a command it runs in the background counts as work, as far
+  as its runtime can say so. One that could not switch is tried again when an agent of the run comes to rest, before
+  its next input, before a reopen or a Continue, when AutoByteus starts, and every 2 s where no rest would come (a
+  Codex command in the background, or a quiet check that said no while nothing works).
   **At rest** (an agent): its status is not `running` and no background task of it runs.
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
@@ -963,8 +965,9 @@ The Shared File System extension (autobyteus-834,
   It happens at activation, for a standalone run, a Team or Org member and a
   delegated run alike, in the studio, in application-scope runs and on the
   standalone application host; the user sees the marker, not an error. A run
-  nobody has spoken in is not renewed: there is nothing to hand over, so it
-  starts plainly (autobyteus-98).
+  nobody has spoken in is not renewed, and a switch pending for it is no
+  hand-over: there is nothing to hand over, so it starts plainly on the runtime
+  and model chosen last (autobyteus-98).
 - **Continuation** (`continuation`): how a stopped record's save continues the
   run (autobyteus-53, REQ-003): `same_session` (the session the record last ran
   on goes on with the new model — an undo, a re-edit, or a plain model-only

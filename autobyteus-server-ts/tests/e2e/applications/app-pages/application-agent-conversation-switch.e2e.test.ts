@@ -29,6 +29,7 @@
  *         conversation follows
  *   SV-07 a Save for one Team member switches only that member; a Save for the Team switches the other; a folder alone
  *         switches nothing; a working member finishes first while the other switches at once; Reset switches both back
+ *   SV-08 a Team member's Codex command that still runs holds its switch while the other member works, until it ends
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -745,6 +746,38 @@ describeIf("An app chat switches runtime and model and continues its failed turn
         await atRest(member);
       }
       expect(await status(bindingId)).toBe("ATTACHED");
+    }, 600_000);
+
+    it("SV-08: a member's command still running in the background holds its switch, while the other works, until it ends (AC-003)", async () => {
+      setCodex("ok");
+      const HELPER = "/helper";
+      await configure("probeTeam", null);
+      const { bindingId } = await q("launchProbeRun", { launchRequestId: `sv98-bg-${randomBytes(4).toString("hex")}`, text: "SV08 START_BACKGROUND build" }) as { bindingId: string };
+      const working = async (member: string) => (await read(bindingId, 1, member)).working as boolean;
+      const runtimeOf = async (member: string) => (await read(bindingId, 2, member)).model.runtimeKind as string;
+      await waitUntil("the lead's turn to run", () => codexTurns().some((turn) => String(turn.text).includes("SV08 START_BACKGROUND")), Boolean, 90_000);
+      await waitUntil("the lead to be at rest", () => working(MEMBER), (now) => now === false, 30_000);
+      await q("sayProbe", { bindingId, memberAddress: HELPER, text: "SV08 helper HOLD_TURN:45000" });
+      await waitUntil("the helper to be working", () => working(HELPER), (now) => now === true, 60_000);
+
+      const saved = await configure("probeTeam", teamLaunch(second));
+      expect(saved.notSwitched).toEqual([]);
+      expect(saved.waiting).toBeGreaterThanOrEqual(1);
+      // Asked again and again meanwhile: the command runs, so the lead keeps its program.
+      await sleep(6_000);
+      expect(await runtimeOf(MEMBER)).toBe(CODEX.runtimeKind);
+
+      fs.writeFileSync(codexState, JSON.stringify({ mode: "ok", backgroundEnded: true }));
+      // Codex tells of no end: the next question finds it, long before the helper's turn ends.
+      await waitUntil("the lead to switch once its command ended", () => runtimeOf(MEMBER), (now) => now === "autobyteus", 15_000);
+      expect(await working(HELPER), "the helper still works").toBe(true);
+      await waitUntil("the helper to switch after its turn", () => runtimeOf(HELPER), (now) => now === "autobyteus", 90_000);
+
+      await q("sayProbe", { bindingId, memberAddress: MEMBER, text: "SV08 after the command" });
+      const request = await waitUntil("the lead's answer", () => model.requests.find((entry) => entry.lastUser.includes("SV08 after the command")),
+        (found) => found !== undefined, 60_000);
+      expect(second.startsWith(request!.model)).toBe(true);
+      expect(request!.all).toMatch(HAND_OVER);
     }, 600_000);
 
     it("SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)", async () => {

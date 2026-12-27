@@ -173,6 +173,7 @@ export class ApplicationExecutionScope {
       factsOf: (run) => this.access.conversationRuns.factsOf(run),
       failureStateOf: (run, turnId) => this.access.conversationRuns.failureStateOf(run, turnId),
       continuableTurnOf: (run) => this.access.conversationRuns.continuableTurnOf(run),
+      backgroundWorkOf: (run) => this.access.conversationRuns.backgroundWorkOf(run),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>

@@ -132,8 +132,8 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
       bindings: ["b1", "b2", "b3", "b4", "b5", "b6"].map((bindingId) => agentBinding(bindingId)),
       outcomes: {
         b1: [{ kind: "switched" }, { kind: "already" }],
-        b2: [{ kind: "switched" }, { kind: "waiting" }],
-        b3: [{ kind: "waiting" }, refused("can't run now")],
+        b2: [{ kind: "switched" }, { kind: "waiting", on: "not_quiet" }],
+        b3: [{ kind: "waiting", on: "background_work" }, refused("can't run now")],
         b4: [refused("can't run now")],
         b5: [refused("not signed in")],
         b6: [{ kind: "already" }],

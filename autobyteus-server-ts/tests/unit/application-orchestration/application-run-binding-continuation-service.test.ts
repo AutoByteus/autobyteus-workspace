@@ -76,6 +76,7 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   const conversationRuns = {
     factsOf: vi.fn(async (): Promise<unknown> => ({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" })),
     failureStateOf: vi.fn(async (): Promise<string> => "open"),
+    backgroundWorkOf: vi.fn(async (): Promise<string> => "none"),
   };
   const agentActivity = { agentActivityChanged: vi.fn() };
   const switchStore = {
@@ -362,8 +363,8 @@ describe("ApplicationRunBindingContinuationService waiting switches (autobyteus-
   });
 
   it.each([
-    ["the agent works", { kind: "not_quiet" }, { kind: "waiting" }],
-    ["a switch is under way", { kind: "already_switched" }, { kind: "waiting" }],
+    ["the agent works", { kind: "not_quiet" }, { kind: "waiting", on: "not_quiet" }],
+    ["a switch is under way", { kind: "already_switched" }, { kind: "waiting", on: "not_quiet" }],
     ["the new runtime did not start", { kind: "refused", code: "start_failed", reason: "it did not start" }, { kind: "refused", reason: "it did not start" }],
   ])("keeps the switch for later while %s", async (_case, answer, outcome) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -387,7 +388,7 @@ describe("ApplicationRunBindingContinuationService waiting switches (autobyteus-
 
   it("leaves a switch of an ending binding waiting, and does nothing for an orphaned one", async () => {
     const ending = setup(agentBinding("TERMINATING"), [waiting("b1")]);
-    await expect(ending.service.applyWaitingSwitches("app", "b1")).resolves.toEqual([{ kind: "waiting" }]);
+    await expect(ending.service.applyWaitingSwitches("app", "b1")).resolves.toEqual([{ kind: "waiting", on: "binding_ending" }]);
     const orphaned = setup(agentBinding("ORPHANED"), [waiting("b1")]);
     await expect(orphaned.service.applyWaitingSwitches("app", "b1")).resolves.toEqual([]);
     expect([...ending.order, ...orphaned.order]).toEqual([]);
@@ -396,7 +397,7 @@ describe("ApplicationRunBindingContinuationService waiting switches (autobyteus-
   it.each([
     [{ kind: "switched" }, { kind: "switched" }, ["save-member", "remove-waiting", "tell-pages"]],
     [{ kind: "unchanged" }, { kind: "already" }, ["save-member", "remove-waiting"]],
-    [{ kind: "working" }, { kind: "waiting" }, ["save-member"]],
+    [{ kind: "working" }, { kind: "waiting", on: "not_quiet" }, ["save-member"]],
     [{ kind: "refused", reason: "qwen3 can't run now" }, { kind: "refused", reason: "qwen3 can't run now" }, ["save-member"]],
   ])("saves a Team member's launch and answers %j as %j", async (answer, outcome, order) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -445,7 +446,7 @@ describe("ApplicationRunBindingContinuationService: when a waiting switch is app
     await vi.waitFor(() => expect(order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages"]));
   });
 
-  it("tries once more after 1 s when an agent still counts as working though the binding does not", async () => {
+  it("tries again every 2 s while a quiet check says no and the binding does no turn, until it switches", async () => {
     vi.useFakeTimers();
     const { comeToRest, order, agentExecution } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
     agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "not_quiet" });
@@ -453,11 +454,16 @@ describe("ApplicationRunBindingContinuationService: when a waiting switch is app
     await settled();
     expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(1);
 
-    await vi.advanceTimersByTimeAsync(1_000);
-    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(5_000);
-    expect(agentExecution.switchQuietRunInPlace, "once more, not again and again").toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(3);
     expect(order).not.toContain("remove-waiting");
+
+    agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "switched" });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(order.filter((step) => step === "remove-waiting")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(agentExecution.switchQuietRunInPlace, "the timer ends with the wait").toHaveBeenCalledTimes(4);
     vi.useRealTimers();
   });
 
@@ -467,8 +473,67 @@ describe("ApplicationRunBindingContinuationService: when a waiting switch is app
     agentExecution.switchQuietRunInPlace.mockResolvedValue({ kind: "not_quiet" });
     runObserverService.isWorking.mockReturnValue(true);
     comeToRest();
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(10_000);
     expect(agentExecution.switchQuietRunInPlace).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("waits while the conversation's runtime runs a command in the background, asking again though the binding does no turn", async () => {
+    vi.useFakeTimers();
+    const { service, conversationRuns, agentExecution, order } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    conversationRuns.backgroundWorkOf.mockResolvedValue("running");
+    await expect(service.applyWaitingSwitches("app", "b1")).resolves.toEqual([{ kind: "waiting", on: "background_work" }]);
+    expect(conversationRuns.backgroundWorkOf).toHaveBeenCalledWith({ agentRunId: "run-1" });
+    expect(order, "nothing of the run is asked to stop").toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(agentExecution.switchQuietRunInPlace, "a running command is waited for as long as it runs").not.toHaveBeenCalled();
+
+    conversationRuns.backgroundWorkOf.mockResolvedValue("none");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages"]);
+    vi.useRealTimers();
+  });
+
+  it("asks again for a Team member's command while another member works", async () => {
+    vi.useFakeTimers();
+    const { comeToRest, conversationRuns, runObserverService, order } = setup(teamBinding("ATTACHED"), [waiting("b2", "/writer")]);
+    runObserverService.isWorking.mockReturnValue(true);
+    conversationRuns.backgroundWorkOf.mockResolvedValue("running");
+    comeToRest();
+    await settled();
+    expect(conversationRuns.backgroundWorkOf).toHaveBeenCalledWith({ teamRunId: "team-1", memberRunId: "member-1" });
+    expect(order).toEqual([]);
+
+    conversationRuns.backgroundWorkOf.mockResolvedValue("none");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(order).toEqual(["save-member", "remove-waiting", "tell-pages"]);
+    vi.useRealTimers();
+  });
+
+  it("counts a runtime that has not answered for a whole minute as running nothing", async () => {
+    vi.useFakeTimers();
+    const { service, conversationRuns, order } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    conversationRuns.backgroundWorkOf.mockResolvedValue("unknown");
+    await expect(service.applyWaitingSwitches("app", "b1")).resolves.toEqual([{ kind: "waiting", on: "background_work" }]);
+
+    await vi.advanceTimersByTimeAsync(58_000);
+    expect(order).toEqual([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(order).toEqual(["check", "switch-quiet", "remove-waiting", "tell-pages"]);
+    vi.useRealTimers();
+  });
+
+  it("starts the minute anew after an answer", async () => {
+    vi.useFakeTimers();
+    const { service, conversationRuns, order } = setup(agentBinding("ATTACHED"), [waiting("b1")]);
+    conversationRuns.backgroundWorkOf.mockResolvedValue("unknown");
+    await service.applyWaitingSwitches("app", "b1");
+    await vi.advanceTimersByTimeAsync(40_000);
+    conversationRuns.backgroundWorkOf.mockResolvedValueOnce("running");
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(58_000);
+    expect(order).toEqual([]);
     vi.useRealTimers();
   });
 
@@ -480,7 +545,7 @@ describe("ApplicationRunBindingContinuationService: when a waiting switch is app
     await settled();
 
     service.dispose();
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(10_000);
     comeToRest();
     await settled();
 

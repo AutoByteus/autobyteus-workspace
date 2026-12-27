@@ -550,6 +550,8 @@ Matched `item/completed` command observations occur before segment-turn admissio
 solely for this read-only view. The normal transcript/Activity gate is unchanged:
 a rejected old-turn notification is still rejected there. Matching terminal facts
 win over stale list replies; absence without terminal evidence is unknown. The
-view neither publishes `BACKGROUND_TASK_UPDATED` nor changes idle work policy.
+view neither publishes `BACKGROUND_TASK_UPDATED` nor changes idle work policy. One reader acts on it: an application's
+waiting switch waits while a conversation's Codex agent runs such a command
+([Application orchestration](../modules/application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98)).
 Runtime release/client close clears the view and fences pending reads. Only 100
 terminal rows are retained; live/unknown rows are not evicted for that limit.

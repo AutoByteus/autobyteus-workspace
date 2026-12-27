@@ -154,17 +154,26 @@ ATTACHED, the terminal transition service writes TERMINATED.
 - **Applying** is `applyWaitingSwitches(applicationId, bindingId)` of the continuation service, one operation of the
   binding's queue, at most four bindings at once. A live quiet agent switches in place; a stopped one gets the launch
   committed and starts on it with its next message; a team member is switched through the Team's own gate. An agent
-  that works keeps its waiting switch. A switch that fails leaves the conversation on the launch it had, keeps the
-  waiting switch, and is named with its reason.
+  that works keeps its waiting switch, and nothing of it is stopped. A switch that fails leaves the conversation on the
+  launch it had, keeps the waiting switch, and is named with its reason.
+- **A command in the background is work too**, as far as the runtime can say so. A runtime that reports its background
+  tasks itself (Claude, Antigravity, AutoByteus) keeps its agent busy while one runs. Codex tells of none, so before a
+  waiting switch the live run is asked (`conversationRuns.backgroundWorkOf`, from
+  `AgentRun.inspectBackgroundTasks()`): a running command keeps the switch waiting. No answer (`unknown`) keeps it
+  waiting too, until it has lasted a minute. A runtime that can't be asked holds nothing up.
 - **A waiting switch is applied** by the same operation, at whichever of these comes first:
   - an agent of the run comes to rest (`AGENT_AT_REST`, see [Run failure and recovery](#run-failure-and-recovery)). The
     observer service tells the continuation service (`onAgentAtRest`) after what the run reported before it, a failure
-    included, is stored. When a switch still finds an agent working although the binding does no work, it is tried once
-    more after 1 s;
+    included, is stored;
   - the conversation's next input: `sendRunInput` applies it in its own turn of the queue, then posts. The input is
     taken either way, on the old model when the switch did not work;
   - a reopen or a Continue: applied first, so a conversation whose old runtime is gone can still be opened;
   - the start of AutoByteus, and a reload of the application: once its bindings are observed again, without waiting.
+
+- **A wait that nothing would end is tried again** 2 s after an attempt (`ApplicationWaitingSwitchFollowUp`, one timer a
+  binding): while a conversation waits for its own command in the background, whether or not another member works; and
+  while a quiet check said no although the binding does no work. A member that waits for its own turn while the binding
+  works needs no timer: its rest comes. A refused switch is not repeated; the conversation's next input tries it.
 
   At shutdown the continuation service stops following the observer before anything is quiesced.
 - **The answer** of `PUT` and `DELETE` is the configuration view plus `conversationSwitches`

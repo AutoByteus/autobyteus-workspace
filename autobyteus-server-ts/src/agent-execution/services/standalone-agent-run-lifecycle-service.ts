@@ -252,11 +252,28 @@ export class StandaloneAgentRunLifecycleService {
         ? `Run '${runId}' is activated only by its standalone run root (its agent's member context is missing).`
         : `Run '${runId}' is not collaboration-eligible; it takes no member context.`);
     }
+    if (metadata.startedAt) return this.activateStarted(metadata, input);
     // The explicit pending field decides, not a missing session ID.
     if (metadata.pendingRuntimeSwitch) return this.activateSwitched(metadata, input);
-    if (metadata.preparedAt && !metadata.startedAt) return this.activatePrepared(metadata, input);
-    if (!metadata.startedAt) throw new Error(`Run '${runId}' is not in a supported activation state.`);
-    return this.restoreStarted(metadata, input);
+    if (metadata.preparedAt) return this.activatePrepared(metadata, input);
+    throw new Error(`Run '${runId}' is not in a supported activation state.`);
+  }
+
+  /**
+   * A run that started before: a pending switch is made, else its session is restored. A run nobody has spoken with has
+   * nothing to hand over or to resume (Codex keeps no rollout, AutoByteus no snapshot): it starts plain, which also clears
+   * a pending switch. A pending launch was checked when it was saved; a restore's own checks come first.
+   */
+  private async activateStarted(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
+    const pending = Boolean(metadata.pendingRuntimeSwitch);
+    if (!pending) {
+      this.tokenUsageReadiness.assertExistingRunRestoreReady();
+      await this.refuseStoredModelNotOffered(metadata);
+    }
+    if (getAgentConversationActivityInspector().inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") {
+      return this.activatePrepared(metadata, input);
+    }
+    return pending ? this.activateSwitched(metadata, input) : this.restoreStarted(metadata, input);
   }
 
   /** The first start of a prepared run, or a plain new one of a run nobody spoke with, which keeps its first start time. */
@@ -266,11 +283,13 @@ export class StandaloneAgentRunLifecycleService {
     const candidate = await this.agentRunManager.beginActivation({ kind: "new", runId: metadata.runId, config }).prepare();
     await validateCandidateOrAbort(candidate, metadata.runtimeKind, metadata.runId);
     const startedAt = metadata.startedAt ?? new Date().toISOString();
+    // The commit of a start removes a pending switch.
+    const { pendingRuntimeSwitch: _pending, ...stored } = metadata;
     return this.persistAndPublish({
       candidate,
       original: metadata,
       target: {
-        ...metadata,
+        ...stored,
         runtimeKind: candidate.runtimeKind,
         platformAgentRunId: candidate.platformAgentRunId,
         startedAt,
@@ -371,13 +390,8 @@ export class StandaloneAgentRunLifecycleService {
     }
   }
 
+  /** The restore of a spoken run's session; `activateStarted` made its checks. */
   private async restoreStarted(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
-    this.tokenUsageReadiness.assertExistingRunRestoreReady();
-    await this.refuseStoredModelNotOffered(metadata);
-    // A run nobody spoke with has no session to resume (Codex keeps no rollout, AutoByteus no snapshot): it starts plain.
-    if (getAgentConversationActivityInspector().inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") {
-      return this.activatePrepared(metadata, input);
-    }
     const config = await this.buildConfig(metadata, input);
     let candidate: AgentRunActivationCandidate;
     if (isExternalProviderRuntimeKind(metadata.runtimeKind)) {

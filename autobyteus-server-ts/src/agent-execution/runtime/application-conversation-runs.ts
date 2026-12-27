@@ -5,6 +5,7 @@ import type { TeamRunService } from "../../agent-team-execution/services/team-ru
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { presentAsNoticePostOptions } from "../input/post-as-notice.js";
+import type { AgentRunManager } from "../services/agent-run-manager.js";
 import type { AgentRunService } from "../services/agent-run-service.js";
 import type { TurnFailureClaims } from "../turn-failures/turn-failure-claims.js";
 
@@ -26,6 +27,9 @@ export type ApplicationConversationRunFacts = Readonly<{
 /** Whether a failed turn can be continued now: open and unclaimed, already continued, or nothing to continue. */
 export type ApplicationTurnFailureState = "open" | "already_continued" | "not_continuable";
 
+/** Whether a conversation's agent still runs a command in the background (autobyteus-98); `unknown`: no answer now. */
+export type ApplicationConversationBackgroundWork = "running" | "none" | "unknown";
+
 export type ApplicationConversationRuns = Readonly<{
   /** `null` when the run has no stored record. */
   factsOf(run: ApplicationConversationRun): Promise<ApplicationConversationRunFacts | null>;
@@ -34,6 +38,11 @@ export type ApplicationConversationRuns = Readonly<{
   continuableTurnOf(run: ApplicationConversationRun): Promise<string | null>;
   /** The main product's Continue on the run's current model: one claim per failure, then the continue notice to the live or restored run. */
   continueTurn(run: ApplicationConversationRun, turnId: string): Promise<ContinueOutcome>;
+  /**
+   * Asked of a live run whose runtime does not report its background tasks by itself (Codex). Every other run answers
+   * `none`: one that reports them is busy while they run, one that can't be asked has no answer to wait for.
+   */
+  backgroundWorkOf(run: ApplicationConversationRun): Promise<ApplicationConversationBackgroundWork>;
 }>;
 
 const runIdOf = (run: ApplicationConversationRun): string => "agentRunId" in run ? run.agentRunId : run.memberRunId;
@@ -46,6 +55,7 @@ const runIdOf = (run: ApplicationConversationRun): string => "agentRunId" in run
 export const createApplicationConversationRuns = (input: Readonly<{
   claims: TurnFailureClaims;
   agentRuns: Pick<AgentRunService, "resolveInputReadyAgentRun">;
+  agentRunManager: Pick<AgentRunManager, "getActiveRun">;
   teamRuns: Pick<TeamRunService, "resolveActiveTeamRun">;
   metadata: Pick<AgentRunMetadataService, "readMetadata">;
   memoryLocations: Pick<AgentMemoryLocationService, "getStandaloneLocation" | "resolveTeamMemberLocation">;
@@ -94,6 +104,11 @@ export const createApplicationConversationRuns = (input: Readonly<{
       if (!facts) return { outcome: "not_continuable" };
       return continuation.continueTurn({ turnId, switchTo: null,
         target: { agentRunId: runIdOf(run), memoryDir: facts.memoryDir, postNotice: postNoticeTo(run) } });
+    },
+    backgroundWorkOf: async (run) => {
+      const view = await input.agentRunManager.getActiveRun(runIdOf(run))?.inspectBackgroundTasks();
+      if (view?.kind === "snapshot") return view.tasks.some((task) => task.status === "running") ? "running" : "none";
+      return view?.kind === "unavailable" && view.reason !== "inactive" ? "unknown" : "none";
     },
   });
 };

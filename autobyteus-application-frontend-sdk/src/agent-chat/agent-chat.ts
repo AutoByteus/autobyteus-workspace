@@ -93,6 +93,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
           if (mine === generation && result.outcome === "SWITCHED") {
             if (!conversation!.address.memberAddress) disconnect();
             await settle(true);
+            await followSwitched(mine);
           }
           return switchOutcome(result);
         } catch (error) {
@@ -115,6 +116,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
           }
           // Catch fast turns, other devices' claims and a switch that committed even if the continue was refused.
           if (mine === generation) await settle(true);
+          await followSwitched(mine);
           return outcome;
         } catch (error) {
           return switchTo ? { outcome: "switch_refused", reason: messageOf(error) } : { outcome: "not_accepted" };
@@ -211,6 +213,14 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     ];
     await next.ready;
     if (mine === generation) void settle(true); // catch-up: what happened before the connection was ready
+  };
+
+  /**
+   * A conversation that has not ended has a connection (autobyteus-98): after a pick or a Continue the page, just read,
+   * says which it is. AutoByteus keeps a switched agent's run, so the chat connects again; an older one ends it.
+   */
+  const followSwitched = async (mine: number): Promise<void> => {
+    if (mine === generation && !ended) await connect().catch(() => undefined);
   };
 
   const load = async (current: AgentChatConversation): Promise<void> => {

@@ -114,6 +114,7 @@ export const createApplicationRunAccess = (input: Readonly<{
     agentCatalog: input.agentCatalog, teamCatalog: input.teamCatalog }),
   agentRuntimeSwitch: input.lifecycle,
   conversationRuns: createApplicationConversationRuns({ claims: input.claims, agentRuns: input.agentRunService,
-    teamRuns: input.teamRunService, metadata: input.metadata, memoryLocations: input.memoryLocations }),
+    agentRunManager: input.agentRunManager, teamRuns: input.teamRunService, metadata: input.metadata,
+    memoryLocations: input.memoryLocations }),
   attachApplicationProfile: (profile) => input.agentRunManager.attachApplicationProfile(profile),
 });

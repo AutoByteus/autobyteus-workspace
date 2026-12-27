@@ -241,10 +241,11 @@ General lifecycle owners:
   ([Application orchestration](application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98)).
   Studio's run-selection surface can't switch an application's run (`canSwitchRuntime`), and the standalone host serves none.
 - A started run nobody has spoken in has nothing to resume: AutoByteus's own runtime keeps no snapshot before the first
-  message and Codex no session (autobyteus-98). `StandaloneAgentRunLifecycleService.restoreStarted` asks
+  message and Codex no session (autobyteus-98). `StandaloneAgentRunLifecycleService.activateStarted` asks
   `AgentConversationActivityInspector` ([Agent memory](agent_memory.md#conversation-activity-classification-for-restore))
-  before it restores: `none` is a plain start of the same runtime and model, which keeps the run's first start time and
-  stores the new session, with no marker and no hand-over; `present` and `indeterminate` restore the saved session.
+  before it restores or switches: `none` is a plain start on the runtime and model stored now, which keeps the run's first
+  start time and stores the new session, with no marker and no hand-over, and clears a switch still pending in the same
+  write; `present` and `indeterminate` make the pending switch, or restore the saved session.
 - A session renewal (autobyteus-599; GLOSSARY "Lost runtime session", "Session renewal") takes the same steps without a
   pending field. When the restore of the saved session fails with that runtime's own not-found answer
   or a [Codex provider refusal or mismatch](codex_integration.md#authentication-and-environment-boundary)

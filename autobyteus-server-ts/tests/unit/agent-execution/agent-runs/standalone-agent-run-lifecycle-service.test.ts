@@ -1041,6 +1041,27 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     expect(result.metadata).toMatchObject({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: THREAD_ID, startedAt: "2026-10-29T09:00:00.000Z" });
   });
 
+  it("a pending switch of a run nobody has spoken in is a plain start: no marker, and its commit clears the switch (autobyteus-98)", async () => {
+    const order: string[] = [];
+    const { memory, switching } = ports(order);
+    const unspoken = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-lifecycle-unspoken-"));
+    const fresh = codexCandidate(order);
+    const recordRunStarted = vi.fn(async (input: StartedInput) => { order.push("commit"); return startedMetadata(input); });
+    const current = harness({ metadataStates: [{ kind: "present", metadata: switchedMetadata({ memoryDir: unspoken }) }], recordRunStarted, switching });
+    current.agentRunManager.newPreparation.mockImplementation(async () => { order.push("prepare"); return fresh; });
+
+    const result = await current.service.activateRunAgent(RUN_ID, HOST);
+    fs.rmSync(unspoken, { recursive: true, force: true });
+
+    expect(order).toEqual(["prepare", "commit", "publish"]);
+    expect(memory.begin).not.toHaveBeenCalled();
+    expect(current.agentRunManager.platformPreparation).not.toHaveBeenCalled();
+    expect(recordRunStarted).toHaveBeenCalledWith(expect.objectContaining({
+      runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-5", platformAgentRunId: THREAD_ID,
+      startedAt: "2026-10-29T09:00:00.000Z", clearPendingRuntimeSwitch: true }));
+    expect(Object.hasOwn(result.metadata, "pendingRuntimeSwitch")).toBe(false);
+  });
+
   it("the explicit pending field decides, not the missing session ID: a started run with no pending switch and no session is not a switch", async () => {
     const { memory, switching } = ports();
     const current = harness({

@@ -666,8 +666,8 @@ Use the panel below for the default controls. If building your own, the methods 
 ### A saved runtime or model reaches your conversations
 
 The user can save another runtime, model or model settings for your agent or team in Configure. New conversations start
-with them, and the conversations you already have switch to them and keep their history; an agent that is working
-finishes first. A conversation that could not switch yet is tried again, at the latest before its next message, which
+with them, and the conversations you already have switch to them and keep their history; an agent that is working,
+in a turn or in a command it still runs in the background, finishes first. A conversation that could not switch yet is tried again, at the latest before its next message, which
 it takes either way. Your bindings stay as they are: a switch sends nothing to the agent and no `RUN_TERMINATED` to your
 backend. An open page is told by a `TURN_COMPLETED` with no turn (above). You write no code for it.
 

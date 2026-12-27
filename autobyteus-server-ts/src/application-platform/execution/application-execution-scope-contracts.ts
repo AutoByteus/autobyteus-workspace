@@ -145,7 +145,8 @@ export interface ApplicationTeamExecution {
 export type { ApplicationConversationRun, InPlaceRuntimeSwitchInput };
 
 /** What a conversation's run is now, and whether a failed turn of it can be continued (autobyteus-844). */
-export type ApplicationExecutionConversationRuns = Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf">;
+export type ApplicationExecutionConversationRuns =
+  Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf" | "backgroundWorkOf">;
 
 export interface ApplicationExecutionStreaming {
   /** Resolves when the target's run is not being replaced: its runtime can be attached to, if it is live. */
