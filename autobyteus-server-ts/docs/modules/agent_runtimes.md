@@ -120,7 +120,11 @@ credentials. Added accounts have their own private vendor home or config
 folder. Only specified settings link to the user's normal folder.
 Conversations are never shared between accounts, and nothing is written
 into the user's normal folder. Deleting an account's folder never follows a
-link. If the node cannot read the selection and an added folder exists, it
+link. The account in use changes only on the user's word: by his own action on
+Settings -> Agent Runtimes or the phone, or by an agent he asked
+(`switch_agent_runtime_account`, see
+[Agent Runtimes tools](agent_tools.md#agent-runtimes-tool)). Nothing switches by
+itself. If the node cannot read the selection and an added folder exists, it
 refuses a start rather than guessing.
 
 Each run knows its process account (account, sign-in revision, identity)
@@ -133,7 +137,10 @@ account was signed in again since (`RuntimeAccounts.isOutdated`). A reading
 that finds another person after a sign-in also makes the runs started in
 between outdated.
 
-- **The stop.** After a Switch, a sign-in on a listed line, such a reading
+- **The stop.** After a Switch (the page's or an agent's; an asking agent on
+  the switched runtime is stopped last, after its turn:
+  [After an account change](restart_resume.md#after-an-account-change)), a
+  sign-in on a listed line, such a reading
   and before Remove, `RuntimeAccountRestart` stops every outdated run of
   the runtime, idle or working, each through its owner: its live root, or
   `AgentRunService`. The interrupt waits at most 10 seconds for the
@@ -141,7 +148,8 @@ between outdated.
   many could not be stopped.
 - **Continuing.** Runs that were working, and runs that had stopped at the
   usage limit of the account that was left, then continue by themselves with
-  the account change notice; idle ones are not woken. See
+  the account change notice, and so does an asking agent whose turn failed;
+  idle ones are not woken. See
   [After an account change](restart_resume.md#after-an-account-change).
 - **A run that could not be stopped** takes no input: a message is refused
   with an error. The user's Stop, or another Switch or Remove, ends it once
@@ -255,7 +263,11 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   sign-in, discarding an unconfirmed Add or reporting the outcome.
   An interrupted Add has a pending marker for cleanup on restart.
 - `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
-  stops the runtime's outdated runs. It answers `agentsNotStopped`, which does
+  stops the runtime's outdated runs. It and the tool
+  `switch_agent_runtime_account` are one switch,
+  `AgentRuntimeStatusService.useAccount`; on a runtime nothing has checked since
+  the start it reads the installed version first, so it also works when nobody
+  opened the page. It answers `agentsNotStopped`, which does
   not undo the switch. The runs that were working, or had stopped at the usage
   limit, then continue
   ([After an account change](restart_resume.md#after-an-account-change)).
@@ -483,9 +495,31 @@ gives: install → left out; sign-in → `signIn: "not checked"`; models →
 `"unknown: …"` (an empty model list is never "no models"); limits →
 `"unknown: …"`.
 
+### Accounts and their limits
+
+A limit belongs to the account it was read for; what can run now belongs to the
+runtime. The service reads into that model (`runtime-reading.ts`:
+`RuntimeReading` with the `AccountReading` of the account in use; an account
+reading is made by `runtime-account-read.ts` in two steps, sign-in with the
+reported identity recorded, then limits), and two answers are views of it:
+
+- **By runtime** (`AvailableAgentRuntimesReport`): what this node can run now,
+  with the limits of the account in use on the runtime's entry. Its readers ask
+  exactly that: the page, the conversation cards, Model Routing, the launch
+  usability rule, peers and every agent without the switch tool. It names no
+  account.
+- **By account** (`AccountsReport`, `readAccounts`, autobyteus-979): for an
+  agent whose tools include `switch_agent_runtime_account`, on its own node. A
+  runtime that runs on an account (its own sign-in, not an API key or a relay)
+  holds `accountInUse` and `otherAccounts`, each with its own limits, and has no
+  limits on its entry. The other accounts are read in parallel after the node's
+  shared read, for that caller only, each within the sign-in and limits caps; an
+  account that is signed out or cannot be read says so in its own place. They
+  carry no models. Nothing is switched and no tokens are spent.
+
 **Limits** (`AgentRuntimeStrategy.readUsageLimits`, parsers in
-`usage-limits/`; plans, tiers, credits, account data and vendor texts are
-dropped):
+`usage-limits/`; plans, tiers, credits and vendor texts are dropped, and only
+the by-account answer names accounts):
 
 | Runtime | Source (0 tokens) | Limits | A model is blocked when |
 | --- | --- | --- | --- |

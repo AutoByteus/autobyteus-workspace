@@ -1046,7 +1046,9 @@ shows what its Model Router was asked and how it answered (server side:
 
 The **Runtimes** tab ("Agent runtimes now") shows what the node can run now: the same answer
 the opt-in agent tool
-`list_available_agent_runtimes` gives, read through the GraphQL query
+`list_available_agent_runtimes` gives an agent that cannot switch accounts (one that can gets
+it [by account](../../autobyteus-server-ts/docs/modules/agent_tools.md#accounts-autobyteus-979)),
+read through the GraphQL query
 `availableAgentRuntimes` (one JSON value, rendered as the tool returns it).
 
 - **When it reads.** When the section opens, on **Check again**, and when

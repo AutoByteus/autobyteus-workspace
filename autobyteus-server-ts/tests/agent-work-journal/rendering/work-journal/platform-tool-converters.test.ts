@@ -126,6 +126,12 @@ describe("browser, media, discovery (AC-001)", () => {
   it("discovery, memory search, artifacts, routing answer", () => {
     expect(lines("list_available_agents", {}, "[]")[0]).toBe("List available agents → ok");
     expect(lines("list_available_agent_runtimes", {}, "[]")[0]).toBe("List available agent runtimes → ok");
+    // autobyteus-979: the switch names the account by its email, else by its ID; a refusal keeps its words.
+    expect(lines("switch_agent_runtime_account", { runtime: "claude_agent_sdk", account_id: "default" },
+      JSON.stringify({ runtime: "claude_agent_sdk", accountInUse: { accountId: "default", email: "b@example.com" }, agentsFailedToStop: 0 })))
+      .toEqual(["Switch agent runtime account: claude_agent_sdk to b@example.com → ok"]);
+    expect(lines("switch_agent_runtime_account", { runtime: "codex_app_server", account_id: "91c0" }, null, "This account is signed out. Nothing was changed."))
+      .toEqual(["Switch agent runtime account: codex_app_server to 91c0 → failed: This account is signed out. Nothing was changed."]);
     expect(lines("search_memory", { query: "fees" }, "[]")).toEqual(["Search memory \"fees\" → ok", `${I}[]`]);
     expect(lines("publish_artifacts", { artifacts: [{ path: "/a.md" }, { path: "/b.md", description: "d" }] }, "{}")).toEqual(["Publish artifacts: /a.md, /b.md → ok"]);
     expect(lines("publish_artifacts", {}, "{}")[0]).toBe("Publish artifacts: (paths not recorded) → ok");

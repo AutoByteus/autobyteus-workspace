@@ -401,7 +401,7 @@ export const buildStudioServer = async (input: {
       running: running.runningAgents, history: restartResume.history, containers: taskSide.containers, waker: restartResume.waker,
       claims: turnFailureClaims });
     agentRuntimeStatus = composeAgentRuntimeStatus({
-      restartOutdatedRuns: (kind) => accountRestart.restartOutdatedRuns(kind),
+      restartOutdatedRuns: (kind, askedBy) => accountRestart.restartOutdatedRuns(kind, askedBy),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     await agentRuntimeStatus.service.discardLeftovers();

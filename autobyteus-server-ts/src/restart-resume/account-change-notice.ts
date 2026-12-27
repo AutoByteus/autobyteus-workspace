@@ -8,9 +8,12 @@ import type { ClaimedWakeNotice, WakeNotices, WakeTarget } from "./run-waker.js"
 
 /** A run to continue after an account change. */
 export type AccountChangeTarget = WakeTarget & Readonly<{
-  /** Its turn did not finish: it was in one when it was stopped, or its last one failed at the usage limit. */
+  /** Its turn did not finish: it was in one when it was stopped, or its last one failed and is continued here. */
   interruptedTurn: boolean;
-  /** The usage-limit failure this wake continues; `null` for a run that was working when it was stopped. */
+  /**
+   * The failed turn this wake continues (a usage limit; for the agent that asked for the change, any failure); `null` for
+   * a run that was working when it was stopped.
+   */
   failure: Readonly<{ turnId: string; memoryDir: string }> | null;
 }>;
 
@@ -54,8 +57,8 @@ export const buildAccountChangeNotice = (input: Readonly<{
   });
 
 /**
- * The notices of one account change. A usage-limit failure is continued once, by whichever of the user's Continue, Model
- * Routing or the change claims it first; a run that was working has nothing to claim.
+ * The notices of one account change. A failed turn is continued once, by whichever of the user's Continue, Model Routing
+ * or the change claims it first; a run that was working has nothing to claim.
  */
 export class AccountChangeNotices implements WakeNotices<AccountChangeTarget> {
   readonly skipReasons = {

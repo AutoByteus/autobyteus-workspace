@@ -263,8 +263,8 @@ it("drops malformed identity pairs without losing the selection or overwriting a
   expect(new RuntimeAccounts(data, home, "linux").accountsMode("antigravity_cli")).toBe("OWN_ONLY");
 });
 
-async function page() {
-  const restartOutdatedRuns = vi.fn(async (_kind: string) => ({ notStopped: 0 }));
+async function page({ checked = true, version = async (): Promise<string | null> => "1.0.0" } = {}) {
+  const restartOutdatedRuns = vi.fn(async (_kind: string, _askedBy?: string) => ({ notStopped: 0 }));
   const createProcess = vi.fn(() => ({ finished: Promise.resolve({ exitCode: 0 }) }) as never);
   let finish!: (reason?: "closed" | "timeout" | "exited", gone?: boolean) => void;
   const createTerminal = vi.fn(() => ({
@@ -274,14 +274,17 @@ async function page() {
     end: () => finish("closed"), write: async () => {}, resize: () => {}, attach: () => () => {},
   }));
   const read = vi.fn(async (): Promise<SignInReading> => ({ state: "signedIn" }));
-  const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
+  const readVersion = vi.fn(version);
+  const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"], readVersion: readVersion as never });
   const service = new AgentRuntimeStatusService({
     accounts, restartOutdatedRuns, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
     countRunningAgents: () => 0, signInReader: { read, readKey: async () => null }, homeDirectory: home,
   });
-  await service.checkAll();
-  await settle();
-  return { service, runtime, read, restartOutdatedRuns, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
+  if (checked) {
+    await service.checkAll();
+    await settle();
+  }
+  return { service, runtime, read, readVersion, restartOutdatedRuns, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
 }
 
 it("Remove stops the agents still on the account first, and refuses while one can't be stopped: nothing is signed out or deleted", async () => {
@@ -343,9 +346,50 @@ it("Use restarts the agents after the choice is saved, and answers how many coul
     expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
     return { notStopped: 1 };
   });
-  await expect(service.useAccount(CODEX, id)).resolves.toEqual({ agentsNotStopped: 1 });
-  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
+  await expect(service.useAccount(CODEX, id)).resolves.toMatchObject({ agentsNotStopped: 1, accountInUse: { id, active: true } });
+  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX, undefined);
   await service.close();
+});
+
+it("Use by an agent passes on who asked, and answers the account now in use (autobyteus-979)", async () => {
+  const id = add(CODEX);
+  const { service, restartOutdatedRuns } = await page();
+  await expect(service.useAccount(CODEX, id, "run-1")).resolves.toEqual({
+    agentsNotStopped: 0, accountInUse: expect.objectContaining({ id, email: accounts.list(CODEX)[1]!.email }),
+  });
+  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX, "run-1");
+  await service.close();
+});
+
+it("Use switches a runtime that nothing has checked since the start, also while its first check still runs (autobyteus-979)", async () => {
+  const id = add(CODEX);
+  const unopened = await page({ checked: false });
+  await expect(unopened.service.useAccount(CODEX, id)).resolves.toMatchObject({ agentsNotStopped: 0 });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
+  await unopened.service.close();
+
+  const checking = await page({ checked: false });
+  const first = checking.service.checkAll();
+  await expect(checking.service.useAccount(CODEX, "default")).resolves.toMatchObject({ agentsNotStopped: 0 });
+  await first;
+  await settle();
+  await checking.service.close();
+});
+
+it("Use on an unchecked runtime refuses one that is not installed, and lets one of two switches at once through", async () => {
+  const id = add(CODEX);
+  const missing = await page({ checked: false, version: async () => null });
+  await expect(missing.service.useAccount(CODEX, id)).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe("default");
+  await missing.service.close();
+
+  const both = await page({ checked: false });
+  const outcomes = await Promise.allSettled([both.service.useAccount(CODEX, id), both.service.useAccount(CODEX, "default")]);
+  expect(outcomes.map(outcome => outcome.status)).toEqual(["fulfilled", "rejected"]);
+  expect((outcomes[1] as PromiseRejectedResult).reason).toMatchObject({ code: "AGENT_RUNTIME_BUSY" });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
+  expect(both.restartOutdatedRuns).toHaveBeenCalledOnce();
+  await both.service.close();
 });
 
 it("says that an account change runs from before a Use's or a Remove's first wait until it answers, a refusal included", async () => {
