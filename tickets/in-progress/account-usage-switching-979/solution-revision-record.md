@@ -3,3 +3,4 @@
 | SR | Kind | Trigger | Prior status | Status | Affected | Approval impact | Next |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 (2026-12-27) | Requirements and evidence | Project Task autobyteus-979; the terms check it asks for first | N/A | Draft | UC-001 to UC-003, DEC-001 | The user decides DEC-001 | Measure reading real accounts, then acceptance criteria |
+| SR-002 (2026-12-27) | Requirements, evidence and design | The user's answers of 2026-12-27: two tools for the manager, on his word; can other accounts be read without a switch | SR-001 Draft | Requirements Approved; design Ready | UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008, DEC-001 to DEC-003; E-03 measured, E-07 to E-12 added; `design-spec.md` new | Approved by the user; details by the Solution Designer, user informed | Medium / High: independent architecture review |
