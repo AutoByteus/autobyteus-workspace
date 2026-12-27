@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | `/code_reviewer`, test-code review Pass (CRR-008) | N/A | Verified; finalization in progress; release waiting on one user decision | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md` |
 | DR-002 | The user's release decision and Codex waiver, relayed by `/solution_designer` | DR-001 | Merged into `personal`; beta then SDK in progress | `release-deployment-report.md`, `release-notes.md`, `handoff-summary.md`, `requirements-doc.md` (Solution Designer's commit `55978a7f3f`) |
+| DR-003 | Releases finished | DR-002 | `v1.5.22-beta.2` and application SDK 0.7.1 published | `release-deployment-report.md`, `handoff-summary.md` |
 
 ## Revision Entries
 
@@ -31,3 +32,13 @@
 - Terminal return to the Solution Designer: `Not yet eligible`.
 - Next action: release smoke check, beta, application SDK 0.7.1.
 - Remaining blockers, rollback concerns, or untested scope: Codex not checked with a real account for this beta.
+
+### DR-003 — Beta and SDK published
+
+- Delivery round and trigger: completion of the release pipelines.
+- Prior authoritative result: DR-002.
+- Current authoritative result: `v1.5.22-beta.2` released (four workflows `success`, after platform runner drops were rerun); application SDK 0.7.1 published and matching its verified tarballs; ticket worktree and merged branches removed.
+- Release/publication/deployment report: `release-deployment-report.md`.
+- Terminal return to the Solution Designer: sent after the final records commit.
+- Next action: none for delivery. Follow-ups are the Solution Designer's to send.
+- Remaining blockers, rollback concerns, or untested scope: Codex not checked with a real account for this beta; fix forward only (autobyteus-978's migration).

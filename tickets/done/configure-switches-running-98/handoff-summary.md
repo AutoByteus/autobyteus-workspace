@@ -29,10 +29,13 @@ Judged **sufficient** from the evidence; the criterion table is in `release-depl
 
 ## Release
 
-- After the merge: an AutoByteus **beta**, then the application **SDK** (planned 0.7.1, with autobyteus-87's additions). **No stable release.**
-- `/project_task_manager` is told just before each tag.
+- After the merge: an AutoByteus **beta**, then the application **SDK** 0.7.1, with autobyteus-87's additions. **No stable release.**
+- `/project_task_manager` was told just before each tag.
+- This beta also carries autobyteus-978, whose data migration means an older version does not show the moved application runs; the beta's notes say so.
 - **Codex waived for this beta only** (the user, 2026-12-27: "And also waive for codex"): the account has no usage left until 2027-01-02 23:33. The release notes name it as a known gap.
 - Merged into `personal` as `d3f1fb284c`.
+- **Released:** AutoByteus `v1.5.22-beta.2` (all four workflows succeeded, 30 assets) and application SDK `0.7.1` on npm.
+- **Cleaned up:** the ticket worktree and its merged branches, local and remote.
 
 ## Follow-ups
 
