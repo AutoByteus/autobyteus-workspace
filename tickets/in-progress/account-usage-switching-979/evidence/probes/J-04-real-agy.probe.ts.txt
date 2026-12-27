@@ -1,0 +1,156 @@
+// 979 probe (AC-001, AC-003, AC-005): the REAL Antigravity program as the agent that switches, on a scripted local model,
+// the program behind a loopback-only fence. The stand-in keeps the sign-ins and readings (two invented accounts).
+import "reflect-metadata";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { agentSwitchKit, ANTIGRAVITY, ANTIGRAVITY_MODEL, HANDOVER, interrupted, LIST, NOTICE, pause, SWITCH } from "../../helpers/runtime-account-switch-by-agent.js";
+import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
+
+const fake = await vi.hoisted(async () => {
+  const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
+  const runtime = prepareFakeRuntimes({ label: "agent-switch-agy-real", grokInstalled: false });
+  vi.stubEnv("DISPLAY", ":42");
+  vi.stubEnv("HOME", runtime.root);
+  vi.stubEnv("PATH", runtime.binDir + ":" + process.env.PATH);
+  return runtime;
+});
+const states = fakeRuntimeState(fake.stateDir);
+type Request = { account: string; rule: string; last: string; all: string };
+const requests: Request[] = [];
+let declared: any[] = [];
+let node: RuntimeAccountsNode;
+let model: http.Server;
+let releaseAnswer: () => void = () => {};
+const released = new Promise<void>((resolve) => { releaseAnswer = resolve; });
+const plain = (text: string) => text.replace(/\\+n/g, " ").replace(/\\+"/g, '"');
+
+/** A call of an AutoByteus tool, in whichever way the program declares it to the model. */
+const call = (suffix: string, args: Record<string, unknown>) => {
+  const direct = declared.find((one) => String(one.name).endsWith(suffix));
+  if (direct) return { name: direct.name, args };
+  const relay = declared.find((one) => /mcp/i.test(one.name) && /call|use/i.test(one.name));
+  const keys = Object.keys((relay?.parameters ?? relay?.parametersJsonSchema)?.properties ?? {});
+  const key = (pattern: RegExp) => keys.find((name) => pattern.test(name))!;
+  return { name: relay.name, args: { [key(/server/i)]: "autobyteus_agent_tools", [key(/tool.?name/i)]: suffix, [key(/arg|input|param/i)]: args,
+    ...Object.fromEntries(keys.filter((name) => /summary|action/i.test(name)).map((name) => [name, "account tools"])) } };
+};
+
+beforeAll(async () => {
+  model = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => { body += chunk; });
+    req.on("end", async () => {
+      const parsed = body ? JSON.parse(body) : {};
+      const contents = parsed.contents ?? [];
+      const declarations = (parsed.tools ?? []).flatMap((tool: any) => tool.functionDeclarations ?? []);
+      if (declarations.length) declared = declarations;
+      const last = contents.at(-1) ?? {};
+      const json = plain(JSON.stringify(last));
+      const isResult = (last.parts ?? []).some((part: any) => part.functionResponse);
+      const account = String(req.headers["x-goog-api-key"] ?? "none").replace("invented-", "");
+      const listed = /"otherAccounts":\s*\[\s*\{\s*"accountId":\s*"([0-9a-f-]{36})"/.exec(json)?.[1];
+      const rule = !declarations.length ? "side" : isResult && json.includes("agentsFailedToStop") ? "answer" : isResult && listed ? "switch"
+        : !isResult && json.includes("SCRIPT_SWITCH") ? "list" : isResult ? "other-result" : "text";
+      requests.push({ account, rule, last: json, all: plain(JSON.stringify(contents)) });
+      let parts: any[] = [{ text: "Scripted reply." }];
+      try {
+        if (rule === "list") parts = [{ functionCall: call(LIST, {}) }];
+        if (rule === "switch") parts = [{ functionCall: call(SWITCH, { runtime: ANTIGRAVITY, account_id: listed }) }];
+      } catch (error) { console.log("P979 agy could not build the call", String(error), JSON.stringify(declared.map((one) => one.name))); }
+      if (rule === "answer") { await released; parts = [{ text: "I switched the account." }]; }
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.end("data: " + JSON.stringify({ candidates: [{ content: { role: "model", parts }, finishReason: "STOP", index: 0 }],
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 }, modelVersion: "local" }) + "\n\n");
+    });
+  });
+  await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));
+  const url = "http://127.0.0.1:" + (model.address() as { port: number }).port;
+
+  const real = process.env.PROBE_AGY!, fence = process.env.PROBE_FENCE!;
+  const standin = path.join(fake.binDir, "agy"), kept = path.join(fake.root, "stub", "agy");
+  fs.mkdirSync(path.dirname(kept));
+  fs.renameSync(standin, kept);
+  fs.writeFileSync(standin, `#!/bin/sh
+case "$*" in
+  *"--input-format stream-json"*)
+    if [ "$HOME" = "${fake.root}" ]; then slot=own; else slot=added; fi
+    echo "$slot $$" >> "${fake.stateDir}/real-agy"
+    unset GOOGLE_API_KEY
+    export GEMINI_API_KEY="invented-$slot" GOOGLE_GEMINI_BASE_URL="${url}"
+    exec /usr/bin/sandbox-exec -f "${fence}" "${real}" --settings '{"modelProvider":"gemini"}' "$@" ;;
+esac
+exec "${kept}" "$@"
+`, { mode: 0o700 });
+  states.set("agy-account", "signedIn");
+  node = await startRuntimeAccountsNode(fake, [ANTIGRAVITY]);
+}, 120_000);
+
+afterAll(async () => {
+  try { await node?.close(); }
+  finally {
+    releaseAnswer();
+    model.closeAllConnections(); model.close();
+    vi.unstubAllEnvs();
+    await fake.dispose();
+  }
+}, 60_000);
+
+const programs = () => (states.read("real-agy") ?? "").split("\n").filter(Boolean).map((line) => line.split(" ")[0]);
+
+it("real agy: the agent lists both accounts, switches, answers, and its next message is heard on the new account", async () => {
+  const say = (...line: unknown[]) => console.log("P979 agy", ...line);
+  const { agentWith, accountInUse } = agentSwitchKit(states, () => node);
+  say("program", execFileSync(process.env.PROBE_AGY!, ["--version"], { encoding: "utf8" }).trim());
+  const fenced = (...command: string[]) => { try { execFileSync("/usr/bin/sandbox-exec", ["-f", process.env.PROBE_FENCE!, ...command], { stdio: "pipe" }); return "reachable"; }
+    catch (error) { return String((error as { stderr?: Buffer }).stderr ?? "").trim().split("\n").at(-1) ?? "refused"; } };
+  const outside = fenced(process.execPath, "-e", 'require("net").connect(443,"192.0.2.1").on("connect",()=>process.exit(0)).on("error",e=>{process.stderr.write(e.code);process.exit(1)})');
+  const theirs = fenced("/bin/ls", process.env.PROBE_REAL_HOME + "/.gemini");
+  say("fence, outside address:", outside, "| the person's Antigravity folder:", theirs);
+  expect(outside).not.toBe("reachable");
+  expect(theirs).not.toBe("reachable");
+  const added = await node.login(ANTIGRAVITY);
+  const agent = await agentWith(ANTIGRAVITY, ANTIGRAVITY_MODEL, [LIST, SWITCH]);
+  try {
+    agent.send("SCRIPT_SWITCH list the accounts and switch to the other one");
+    await until(() => requests.some((one) => one.rule === "answer"), "the switch result reached the model", 120_000);
+    say("how the tools are declared", declared.map((one) => one.name).filter((name) => /mcp|account|agent_runtime/i.test(name)).join(" "), "of", declared.length);
+    const listed = requests.find((one) => one.rule === "switch")!.last;
+    for (const email of ["agy-own@example.invalid", "agy-added@example.invalid"]) expect(listed, "the list the model got").toContain(email);
+    say("the list the model got (cut)", listed.slice(listed.indexOf('"agentRuntimes"'), listed.indexOf('"agentRuntimes"') + 700));
+    const result = requests.find((one) => one.rule === "answer")!.last;
+    say("the switch result (cut)", result.slice(Math.max(0, result.indexOf('"accountInUse"') - 40), result.indexOf("agentsFailedToStop") + 30));
+    expect(await accountInUse(ANTIGRAVITY)).toEqual([added]);
+    await pause(1_500);
+    expect([agent.status(), interrupted(agent).length], "not stopped while it answers").toEqual(["running", 0]);
+    releaseAnswer();
+    await until(() => agent.status() === "offline", "stopped once its turn has ended", 60_000);
+    await pause(3_000);
+    expect(requests.some((one) => one.all.includes(NOTICE)), "nothing was left to continue").toBe(false);
+    expect(interrupted(agent)).toHaveLength(0);
+    const before = requests.length, started = programs().length;
+    agent.send("SCRIPT_NEXT what did we do?");
+    await until(() => requests.slice(before).some((one) => one.rule !== "side" && one.all.includes("SCRIPT_NEXT")), "the next message reaches the model", 90_000);
+    await until(() => agent.status() === "idle", "answered", 60_000);
+    const next = requests.slice(before).find((one) => one.rule !== "side" && one.all.includes("SCRIPT_NEXT"))!;
+    say("requests", requests.map((one) => one.account + ":" + one.rule).join(" "));
+    say("program starts", programs().join(" "), "| for the next message", programs().slice(started).join(" "));
+    expect(next.account).toBe("added");
+    expect(next.all).toContain(HANDOVER);
+  } catch (error) {
+    say("state at the failure", agent.status(), "requests", requests.map((one) => one.account + ":" + one.rule).join(" "), "programs", programs().join(" "));
+    say("frames", agent.frames.map((frame) => frame.type).slice(-16).join(","));
+    say("errors", agent.frames.filter((frame) => /ERROR|FAILED/.test(frame.type)).map((frame) => JSON.stringify(frame.payload).slice(0, 400)).join(" | "));
+    say("declared", JSON.stringify(declared.filter((one) => /mcp/i.test(one.name))).slice(0, 1500));
+    say("last request", (requests.at(-1)?.last ?? "").slice(0, 1200));
+    throw error;
+  } finally {
+    releaseAnswer();
+    agent.socket.terminate();
+    await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: agent.runId });
+  }
+}, 420_000);

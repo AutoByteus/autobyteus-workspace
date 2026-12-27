@@ -1,0 +1,49 @@
+// 979 J-06: the person's real Claude accounts, READ ONLY, through the tool's own by-account answer (the built server's code).
+// The account list is a temporary copy, so nothing of the person's is written; emails and organization names are masked.
+// Usage: node j06-read-real-accounts.mjs <server dir> <temp data dir> <real accounts root>
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [serverDir, tempData, realRoot, ...runtimes] = process.argv.slice(2);
+const load = (file) => import(pathToFileURL(path.join(serverDir, "dist", file)).href);
+const { RuntimeAccounts, setRuntimeAccounts } = await load("runtime-management/runtime-accounts/runtime-accounts.js");
+const { createAgentRuntimeStrategies } = await load("runtime-management/agent-runtimes/strategies/create-agent-runtime-strategies.js");
+const { AgentRuntimeSignInReader } = await load("runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js");
+const { AvailableAgentRuntimesService, configureAvailableAgentRuntimesService } = await load("available-agent-runtimes/available-agent-runtimes-service.js");
+const { listAvailableAgentRuntimesFor } = await load("agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js");
+
+const accounts = new RuntimeAccounts(tempData);
+// An added account's sign-in is found by its folder's exact path: the real one, never a copy.
+accounts.folder = (kind, id) => path.join(realRoot, kind, id);
+setRuntimeAccounts(accounts);
+const { getCodexAppServerClientManager } = await load("runtime-management/codex/client/codex-app-server-client-manager.js");
+const codexClientManager = getCodexAppServerClientManager();
+const strategies = createAgentRuntimeStrategies({ codexClientManager });
+configureAvailableAgentRuntimesService(new AvailableAgentRuntimesService({
+  strategies,
+  signInReader: new AgentRuntimeSignInReader(strategies, () => null),
+  // Models and keyed providers are not what is being read.
+  modelCatalog: { runtimeModelSelectionCatalog: async () => ({ offeredModels: [] }), reloadProviderModelCatalog: async () => undefined },
+  providerCredentials: { listProviderCredentialSettings: async () => [] },
+  providerUsageReaders: {},
+}));
+
+for (const runtime of runtimes) {
+  const started = Date.now();
+  const answer = await listAvailableAgentRuntimesFor({ runtime }, undefined, ["switch_agent_runtime_account"]);
+  const elapsed = Date.now() - started;
+  const masked = JSON.stringify(answer, (key, value) =>
+    key === "email" ? "<email>" : key === "organization" ? "<organization>" : key === "accountId" && value !== "default" ? String(value).slice(0, 8) + "…" : value, 1)
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<email>");
+  console.log("== " + runtime + " read in ms " + elapsed);
+  console.log(masked);
+  const entry = typeof answer === "string" ? null : answer.agentRuntimes[0];
+  if (entry?.accountInUse) {
+    const all = [entry.accountInUse, ...entry.otherAccounts ?? []];
+    console.log("SUMMARY", runtime, "accounts", all.length, "distinct emails", new Set(all.map((one) => one.email)).size,
+      "limits per account", all.map((one) => Array.isArray(one.limits) ? one.limits.length : one.limits).join(","),
+      "runtime entry has limits", "limits" in entry);
+  } else console.log("SUMMARY", runtime, "no accounts in the answer");
+}
+await codexClientManager.close?.();
+process.exit(0);

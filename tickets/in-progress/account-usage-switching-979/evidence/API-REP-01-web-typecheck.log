@@ -1,0 +1,63 @@
+# case: REP-01
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979; pnpm -C autobyteus-web typecheck)
+# commit: 832d608a54 ; uncommitted: ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-27 10:00:01 CET, load 7.38 8.10 16.06
+
+> autobyteus@1.5.21-beta.17 typecheck <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.21-beta.17 prepare:shared-types <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 135ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "actions", the one from "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

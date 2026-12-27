@@ -25,7 +25,8 @@
 //                                release-turn=complete)                                             (default inProgress)
 //   <account file>-used          Codex and Claude: an account's own used percent of its first limit, in place of the
 //                                recorded one (`<account file>`: <runtime>-account, or -account-<added id>)
-//   grok-turn / agy-turn         as codex-turn; agy also background (the turn ends, its background command goes on)
+//   grok-turn / agy-turn         complete or inProgress; agy also held, and background (the turn ends, its background
+//                                command goes on)
 //   claude-turn                  complete; command (it runs a command until it is stopped, and then says what Claude Code
 //                                2.1.354 says of a stopped call: the user doesn't want to proceed); default: a turn runs until it is stopped
 // A turn of Grok or Antigravity is recorded in turns.jsonl as Codex's is, Claude's in claude-turns.jsonl; every reopened
@@ -51,6 +52,7 @@
 // Records: <runtime>-<command>.pid (pid of a running login/update), emitted-secrets.log (every secret-looking
 // value this fake printed, so a secret scan can prove it had something to find), app-server-requests.log,
 // codex-thread-start-configs.jsonl (each `thread/start` params.config, e.g. its Agent Tools MCP server),
+// agy-tool-server-configs.jsonl (each Antigravity run's `.agents/mcp_config.json`, read from its project),
 // codex-thread-start-instructions.jsonl (each `thread/start` params.baseInstructions, the run's prompt; same order),
 // claude-stdin-frames.log (`<type> <subtype>` of every frame the SDK wrote to the CLI, so a test can prove no `user`
 // message was sent), grok-acp-requests.log, hung-pids.log (`<runtime> <step> <pid>` of every call told to hang), and
@@ -468,6 +470,9 @@ const main = async () => {
         cwd: process.cwd(), permission_mode: "always-proceed", tools: ["view_file", "write_to_file", "replace_file_content", "grep_search",
           "list_dir", "find_by_name", "run_command", "generate_image"] } });
       let step = 0;
+      // The run's tool server as the program finds it in its project (the current directory).
+      const toolServers = path.join(process.cwd(), ".agents", "mcp_config.json");
+      if (fs.existsSync(toolServers)) append("agy-tool-server-configs.jsonl", JSON.stringify(JSON.parse(fs.readFileSync(toolServers, "utf8"))));
       readline.createInterface({ input: process.stdin }).on("line", (line) => {
         if (!line.trim()) return;
         recordTurn("turns.jsonl", conversation_id, String(JSON.parse(line).message?.content ?? ""));
@@ -480,8 +485,12 @@ const main = async () => {
           emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "tool", state: "ACTIVE", tool_name: "run_command",
             tool_info: { parameters: { CommandLine: "npm run watch", IsDaemon: true } } } });
         }
-        emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "agent_response", state: "DONE", text_delta: "Done." } });
-        emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "Done." } });
+        const finish = () => {
+          emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "agent_response", state: "DONE", text_delta: "Done." } });
+          emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "Done." } });
+        };
+        if (mode === "held") void waitFor("release-turn").then(finish);
+        else finish();
       }).on("close", () => process.exit(0));
       return;
     }

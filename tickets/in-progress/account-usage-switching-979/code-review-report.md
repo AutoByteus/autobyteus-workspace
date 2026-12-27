@@ -5,25 +5,25 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. Docum
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (Approved, SR-006)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (Approved, SR-009)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
-- Design Spec Reviewed As Context: `design-spec.md` (SR-006)
-- Supplemental Task Artifacts Reviewed As Context: `evidence/IMP-01` to `IMP-08`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-005, SR-006
+- Design Spec Reviewed As Context: `design-spec.md` (SR-009)
+- Supplemental Task Artifacts Reviewed As Context: `evidence/IMP-01` to `IMP-10`, `follow-ups.md`, `docs/design-cases.md` Case 88
+- Relevant Solution Revision IDs: SR-005 to SR-009
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-002 (Pass)
+- Relevant Architecture Review Revision IDs: ARCH-REV-002, ARCH-REV-003 (Pass)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: IR-001 ready for source review
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. The source delta `fda422b4b4..832d608a54` is 4 files, all in the two findings' own places; one optional argument is added to `LimitStoppedRuns.find`, no spine, stored data or dependency edge changes. Unaffected checks of round 1 (`e8533edfec..fda422b4b4`) are carried forward.
+- Trigger: IR-002 ready for source review
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - API/E2E and delivery fields: `N/A`
 
 ## Routing Classification Review
@@ -35,26 +35,25 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. Docum
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `e8533edfec..fda422b4b4`, 19 source files, their tests, fixtures and module documents
-- Also read, because the change relies on it: `agent-execution/domain/{agent-run,agent-run-termination}.ts`, the turn lifecycle state, the four backends' snapshots, `backends/shared/late-usage-limit-classification.ts`, `restart-resume/limit-stopped-runs.ts`, `turn-failure-records.ts`, `RuntimeAccounts`, `RuntimeAccountActions`
+- Changed implementation and behavior reviewed: `fda422b4b4..832d608a54`: `restart-resume/{limit-stopped-runs,runtime-account-restart,account-change-notice}.ts`, `agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts`, their three unit test files, `GLOSSARY.md` and three module documents
 - Explicit exclusions: real accounts and live runtimes; no web code changes
-- Run for this review: one throwaway end-to-end file on the built server for CR-001 (`evidence/CRR-001-claude-asking-agent-at-limit.txt`, file removed); `git merge-tree` with `origin/personal` `9b4e5689df`: clean, no file changed on both sides; `git diff --check`: clean; `scripts/check_secrets.sh origin/personal..HEAD`: pass; every address in the diff is `@example.com` or `@example.invalid`. No recorded check was run again.
+- Run for this review: round 1's throwaway end-to-end file again, on the built `832d608a54` (`evidence/CRR-002-claude-asking-agent-at-limit.txt`, file removed), because nobody had run CR-001's case against the fix; `git merge-tree` with `origin/personal` `9b4e5689df` (not moved since round 1): clean; `git diff --check`: clean; `scripts/check_secrets.sh origin/personal..HEAD`: pass. No recorded check was run again.
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: he asks an agent what every account has left and to switch; the agent that asked finishes its answer, and its work goes on.
 - Design spec's use cases and production paths verified against the implementation: yes; the code follows the design in all of them.
-- Design review report and round confirmed: round 2
-- Behavior-basis status: `Confirmed`. The code misses one approved outcome of UC-003 (CR-001); what is approved is clear.
-- Changed or newly discovered behavior: none
+- Design review report and round confirmed: round 3
+- Behavior-basis status: `Confirmed`
+- Changed or newly discovered behavior: DEC-006 (SR-007, SR-009): the asking agent is continued after any failed turn. The user gave this case low priority and accepted the fix as long as it is reasonable
 - Remaining material ambiguity: none
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | `listAvailableAgentRuntimesFor` -> `readAccounts` -> shared or focused reading -> each other account's sign-in, then limits -> `toAccountsEntry` | |
 | UC-002 | Confirmed | `switchAgentRuntimeAccount` -> `useAccount` -> `accounts.use` -> `restartOutdatedRuns(kind, askedBy)`. Row unchecked: installed version read before the refusals; no wait between the `BUSY` check and the claim | |
-| UC-003 | Confirmed | `restartAfterItsTurn`. The end of the turn is decided by `AgentTurnLifecycleState` the same way on every runtime, and an ended turn is never reopened by a snapshot, so an idle end, one minute and a background task hold on all four | A turn that fails at the old limit is continued on Codex only (CR-001) |
-| UC-004 | Confirmed | Every refusal is thrown before `accounts.use`; a record over every `AccountRefusal` | Words of `BUSY`: CR-002 |
+| UC-003 | Confirmed | `restartAfterItsTurn`. The end of the turn is decided by `AgentTurnLifecycleState` the same way on every runtime, and an ended turn is never reopened by a snapshot, so an idle end, one minute, a background task and a failed turn hold on all four. After the stop, `continueRuns(..., askedBy)` -> `find(..., askedBy)` takes that one run by its open failure | |
+| UC-004 | Confirmed | Every refusal is thrown before `accounts.use`; a record over every `AccountRefusal`; `BUSY` now names its cause | |
 | UC-005 | Confirmed | GraphQL, Remove and sign-in pass no `askedBy`: all stopped together, also an asking agent that is still waiting | |
 | UC-006 | Confirmed | `toRuntimeEntry` keeps fields and order; peers and the page never reach `readAccounts` | |
 
@@ -69,17 +68,19 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. Docum
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | An asking agent on Claude, Grok or Antigravity whose turn fails at the old limit is stopped before its failure is known as a usage limit | S-1 | The user, once, for the ordinary reason to switch. One event: the next request is refused. No coincidence | See CR-001 | Code and a run with its control | Promote | This ticket | CR-001 |
-| C-2 | The words for `BUSY` name an update and a sign-in, which never cause it | S-2 | The user presses Switch while an agent asks for one; one overlap | See CR-002 | Code | Promote | This ticket | CR-002 |
+| C-1 | An asking agent on Claude, Grok or Antigravity whose turn fails at the old limit is stopped before its failure is known as a usage limit | S-1 | The user, once, for the ordinary reason to switch. One event: the next request is refused. No coincidence | See CR-001 | Code and a run with its control | Promote (round 1) | This ticket | CR-001, resolved |
+| C-2 | The words for `BUSY` name an update and a sign-in, which never cause it | S-2 | The user presses Switch while an agent asks for one; one overlap | See CR-002 | Code | Promote (round 1) | This ticket | CR-002, resolved |
 | C-3 | Two switches by one run in one turn start two waits (handoff, Known Risks) | UC-003 | He would have to correct himself within one turn, with three accounts, and a background task still running at its end | Switched back: left alone. After one minute: the second wait finds another run object and returns. Idle end: a stop of a stopped run | Read | Reject | | Several coincidences; no guard needed |
 | C-4 | The cyclic group of server files grows from 439 to 446 | `DESIGN.md`, dependency rules | N/A (structure) | The new edge, tool contract to status service, is the design's own; no new reciprocal folder pair; the group is old | `evidence/IMP-05-module-cycles.log` | Reject | | The recorded disposition holds |
 | C-5 | The page's Switch pressed while the classification of a fresh failure still runs loses it the same way | autobyteus-959 | He sees the error, opens Settings and switches within a second or two | As CR-001 | Read | Reject | | Not this change, and hardly reached by hand; the decision for CR-001 may cover it at no cost |
+| C-6 | The asking agent also goes on once after a failure that was no limit | DEC-006 | He asked for a switch and the turn broke for another reason: ordinary, but rare | One continue on the new account; a failure there is not taken up again (claim; tested) | `limit-stopped-runs.ts`; unit test | Reject | | Decided behavior, bounded to one run and one continue |
+| C-7 | The design's Guidance For Implementation asks for a built-server case on Claude; none was added | AC-005 | N/A (test) | Unit tests use the real search and claims with a failure without a kind | This review's run on the built server passes | Reject | | The user wants no further work on this case (DEC-006); the outcome is shown once |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-001; every other path traced holds | CR-001 |
+| Runtime correctness | 1 | Pass | CR-001 resolved: shown on the built server; every other condition of the search still applies to the asking run | |
 | Matches behavior-defining supplements | 1 | N/A | none exist | |
 | Data contract followed | 2 | Pass | Both answers as the contract's tables; limits only inside accounts, `accountIdentityId` left out; a reading keeps the ID of the account it was read for | |
 | Persisted-data decision followed | 2 | Pass | `Not Affected` | |
@@ -100,15 +101,15 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. Docum
 | Separation of concerns | 7 | Pass | | |
 | File placement | 7 | Pass | | |
 | Flat vs over-split | 7 | Pass | | |
-| Naming and readability | 8 | Fail | CR-002 | CR-002 |
-| Patch-on-patch control | 9 | Pass | | |
-| Test scenarios and assertions | 11 | Pass | They prove what they name; the limit case names Codex only. The missing runtime belongs to CR-001 | with CR-001 |
+| Naming and readability | 8 | Pass | CR-002 resolved | |
+| Patch-on-patch control | 9 | Pass | The fix extends the one owner of "which stopped runs are continued"; no wait, timer or signal added | |
+| Test scenarios and assertions | 11 | Pass | They prove what they name; the new cases run the real search and claims over real trace files | |
 | Fixtures and helpers | 11 | Pass | Built-node start shared by two tests | |
 | No stale tests | 11 | Pass | `ba051d7d96` follows autobyteus-97's rule and cleans up after a failed case; test code only | |
 | Tests outside the picked groups | 11 | Pass | None | |
 | Added tests' folder and name | 11 | Pass | All three in their group's folder | |
-| Catalog | 11 | Pass | IMP-08: 3830 files, 66 groups, OK | |
-| API/E2E readiness | 11 | Pass | Waits for CR-001 | |
+| Catalog | 11 | Pass | IMP-09; no test file added or moved | |
+| API/E2E readiness | 11 | Pass | IMP-09 (170 unit), IMP-10 (69/69 built server) on `7f33774440`; only documents after it | |
 
 ## Source File Size And Structure Audit
 
@@ -117,7 +118,7 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. Docum
 | `compositions/build-studio-server.ts` | 497 | 497 | Pass | Pass | Pass | Pass | | |
 | `runtime-management/agent-runtimes/agent-runtime-status-service.ts` | 434 | 445 | Pass | Pass | Pass | Pass | | |
 | `available-agent-runtimes/available-agent-runtimes-service.ts` | 408 | 420 | Pass | Pass (106/95) | Pass | Pass | | |
-| `restart-resume/runtime-account-restart.ts` | 97 | 143 | Pass | Pass | Pass | Pass | | |
+| `restart-resume/runtime-account-restart.ts` | 97 | 160 | Pass | Pass | Pass | Pass | | |
 | The other 15 files | up to 156 | up to 156 | Pass | Pass | Pass | Pass | | |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -134,8 +135,8 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, done, and correct except for one sentence
-- Why: `autobyteus-server-ts/docs/modules/restart_resume.md` says the asking agent "is also continued when its turn failed at the old account's limit"; true for Codex only (CR-001)
+- Docs impact: `Yes`, done and correct
+- Why: `restart_resume.md`, `agent_runtimes.md`, `agent_tools.md` and `GLOSSARY.md` say what the code now does
 
 ## Additional Material Premise Validation
 
@@ -144,7 +145,7 @@ None.
 | Premise ID | Current Status | Changed Evidence / Reason |
 | --- | --- | --- |
 | MP-001 | Confirmed | |
-| MP-002 | Confirmed | Reachable as judged. The answer given to it in the design (the second search finds the run once it is no longer live) holds for Codex only: CR-001 |
+| MP-002 | Confirmed | The revised answer (DS-004, SR-007) holds on every runtime |
 
 New or reclassified: None.
 
@@ -152,43 +153,28 @@ New or reclassified: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001 (High) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
 | 5 | `Dependency Graph And Direction` | 10 | |
 | 6 | `API / Interface / Query / Command Clarity` | 10 | |
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
-| 8 | `Naming Quality And Local Readability` | 9.5 | CR-002 (Low) |
+| 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.7 / 10. Pass bar: 9.2 in every category.
+Overall: 10 / 10. Pass bar: 9.2 in every category.
 
 ## Findings
 
-### CR-001 — An asking agent on Claude, Grok or Antigravity whose turn fails at the old account's limit is not continued
+No open finding.
 
-- Severity and category: `High`, category 1
-- Protects: UC-003, REQ-005, AC-005 ("its turn fails at the old account's usage limit: it is stopped and continues with the account change notice"); candidate C-1, scenario S-1, MP-002
-- The problem:
-  - Only Codex says at once that a failure is a usage limit. For Claude, Grok and Antigravity the `ERROR` goes out without a kind. `LateUsageLimitClassification` then reads the runtime's limits, detached, and delivers `ERROR_CLASSIFIED` when the model is blocked (`agent-execution/backends/shared/late-usage-limit-classification.ts:63-72`; `docs/modules/run_events.md`, "Who decides 'usage limit'"). That read has the caps of a runtime read, up to 18 s.
-  - `turnEndOf` ends at the first status that is neither `initializing` nor `running` (`restart-resume/runtime-account-restart.ts:40`), so at `error`, before that read has ended. The run is stopped, and the stop detaches it from its backend (`agent-execution/domain/agent-run-termination.ts:206`), so the late classification never reaches its record.
-  - The second search then sees a failure without a kind and leaves the run out (`restart-resume/limit-stopped-runs.ts:54`).
-  - The user sees a failed turn, no answer, and an agent that stays stopped, although the tool's text and AC-005 say its work goes on. His manager runs on Claude, and a nearly used-up account is the reason to switch.
-- Proof (`evidence/CRR-001-claude-asking-agent-at-limit.txt`; built server, stand-in Claude, real Agent Tools MCP): the same failed turn, with the switch made 8 s after the failure: continued once. Asked for by the failing agent itself: continued 0 times, still `offline` 25 s later. The implementer's own case for this passes because it runs on Codex, and the unit test's finder answers as soon as the run is stopped.
-- Required action: the design decides how the restart learns the kind of a failed turn before it stops the asking agent, or how the kind still reaches the record after the stop. Then the code, a case on a runtime that classifies late, and the sentences in DS-004, the design walk and `restart_resume.md`. For that decision: a run's listeners get `ERROR_CLASSIFIED`, but nothing says that the read ended with "not a limit"; so a wait needs either that signal from the classification's owner or a time limit.
-- Why proportionate: one approved outcome, on three of the four runtimes, for the reason the feature exists. The other ends of a turn need no change.
-- Classification and owner: `Design Impact`, Solution Designer. The code does what DS-004 says; DS-004 assumes that the failure's kind is on record when the run is stopped.
-
-### CR-002 — The words for "busy" name causes that never occur, and leave out one that does
-
-- Severity and category: `Low`, category 8
-- Protects: UC-004, AC-006 ("the answer names the reason"); candidate C-2
-- The problem: `agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts:49` says "an update, a sign-in or another switch". `useAccount` refuses only while the runtime's account is being changed (`agent-runtime-status-service.ts:232`), which is another switch or the removal of an account. An update or a sign-in does not refuse a switch, so the agent would send the user to look for something that is not there.
-- Required action: name what it is, for example "Another account change of this runtime is in progress. Try again when it has ended."
-- Classification and owner: `Local Fix`, Implementation Engineer, in the same round
+| Finding | Round 1 | Now | Evidence |
+| --- | --- | --- | --- |
+| CR-001: an asking agent on Claude, Grok or Antigravity whose turn fails at the old account's limit is not continued | High, `Design Impact` | Resolved | `10eb0f1242`: `limit-stopped-runs.ts` takes the run that asked for any open failure of the runtime, so it no longer depends on when the limit is known. The same run as in round 1 on the built server, stand-in Claude: continued 1 (was 0); control 1 |
+| CR-002: the words for "busy" name causes that never occur | Low, `Local Fix` | Resolved | `7f33774440`: "Another account change of this runtime is in progress. Try again when it has ended."; the test asserts the whole text |
 
 ## Follow-ups
 
@@ -196,24 +182,25 @@ Overall: 9.7 / 10. Pass bar: 9.2 in every category.
 
 ## Classification
 
-`Design Impact` (CR-001). CR-002 is a `Local Fix` that goes along.
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-- `/solution_designer`
+- `/api_e2e_engineer`
 
 ## Residual Risks
 
+- The failed turn is shown on the built server for Codex (durable test) and Claude (this review, once). Grok and Antigravity go the same way in the code. No further work on it (DEC-006).
 - Real second accounts of Codex, Grok and Antigravity, live models with the tool's text, and one minute on a real clock: not run, as the handoff says.
 - The delivery report must name `ba051d7d96` (FU-002, test code only).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`, round 1
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`, round 2
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7 / 10; category 1: 7 (CR-001); category 8: 9.5 (CR-002)
+- Score: overall 10 / 10; no category below 10
 - Failure Origin: `N/A`
-- Recommended Recipient: `/solution_designer`
-- Notes: everything else in the package holds; the next round can be a targeted one if the fix stays in the restart and the classification.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-001 and CR-002 resolved; no open finding

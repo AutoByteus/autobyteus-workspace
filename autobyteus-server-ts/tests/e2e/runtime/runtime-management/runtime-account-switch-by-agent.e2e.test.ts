@@ -8,23 +8,17 @@
  */
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import {
+  agentSwitchKit, CLAUDE, CLAUDE_MODEL, CODEX, CODEX_MODEL, HANDOVER, interrupted, LIST, pause, SWITCH, toolsAt, type AgentTools,
+} from "../../helpers/runtime-account-switch-by-agent.js";
 import { builtRuntimeAccountsNode } from "../../helpers/runtime-accounts-built-node.js";
 import type { runtimeAccountsClient } from "../../helpers/runtime-accounts-e2e-node.js";
 
 const fake = prepareFakeRuntimes({ label: "account-switch-by-agent", grokInstalled: true });
 const states = fakeRuntimeState(fake.stateDir);
-const CODEX = "codex_app_server";
-const CLAUDE = "claude_agent_sdk";
-const CODEX_MODEL = "gpt-5.6-luna";
-const CLAUDE_MODEL = "claude-fake-sonnet";
-const LIST = "list_available_agent_runtimes";
-const SWITCH = "switch_agent_runtime_account";
-const HANDOVER = "runtime hand-over";
-const NOTICE = "[Platform notice — account change]";
 // Antigravity keeps several accounts on macOS only (ASM-003).
 const accountRuntimes = [
   { cli: "codex", kind: CODEX }, { cli: "claude", kind: CLAUDE }, { cli: "grok", kind: "grok_build" },
@@ -33,6 +27,8 @@ const accountRuntimes = [
 const built = builtRuntimeAccountsNode(fake, "account-switch-by-agent", accountRuntimes.map(({ kind }) => kind));
 let node: ReturnType<typeof runtimeAccountsClient>;
 const added: Record<string, string> = {};
+const { notices, codexToolServer, claudeToolServer, agentWith, hears, answered, accountInUse: uses, terminate } =
+  agentSwitchKit(states, () => node);
 
 beforeAll(async () => {
   for (const { cli } of accountRuntimes) {
@@ -55,65 +51,23 @@ afterAll(async () => {
   }
 }, 60_000);
 
-type Turn = { account: string; text: unknown };
-const lines = (file: string) => (states.read(file) ?? "").split("\n").filter(Boolean);
-const turns = (file = "turns.jsonl") => lines(file).map((line) => JSON.parse(line) as Turn);
-const turnsWith = (words: string, file = "turns.jsonl") => turns(file).filter((turn) => JSON.stringify(turn.text).includes(words));
-const notices = () => turnsWith(NOTICE);
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** A new agent with these tools and a window on it. */
-const agentWith = async (runtimeKind: string, llmModelIdentifier: string, toolNames: string[]) => {
-  const definition = (await node.client.post("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
-    { input: { name: "Agent " + randomUUID().slice(0, 8), role: "assistant", instructions: "Help.", description: "Test", toolNames } }))
-    .data.createAgentDefinition.id as string;
-  const made = (await node.client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
-    agentDefinitionId: definition, workspaceRootPath: node.newFolder(), runtimeKind, llmModelIdentifier, autoExecuteTools: true } }))
-    .data.createAgentRun;
-  expect(made.runId, made.message).toBeTruthy();
-  return { runId: made.runId as string, ...await node.agentWindow(made.runId) };
-};
 type Agent = Awaited<ReturnType<typeof agentWith>>;
-/** Sends a message and waits until the program has its turn, on the expected account. */
-const hears = async (agent: Agent, words: string, account: string, file = "turns.jsonl"): Promise<Turn> => {
-  agent.send(words);
-  await until(() => turnsWith(words, file).length > 0, words + " reaches the program", 30_000);
-  expect(turnsWith(words, file)[0]!.account, words).toBe(account);
-  return turnsWith(words, file)[0]!;
-};
-const answered = (agent: Agent, what: string) =>
-  until(() => agent.frames.some((f) => f.type === "TURN_COMPLETED") && agent.status() === "idle", what, 30_000);
-const interrupted = (agent: Agent) => agent.frames.filter((f) => f.type === "TURN_INTERRUPTED");
-
-/** The tool server's address as each program was given it, for the agent whose program started last. */
-const codexToolServer = () => JSON.parse(lines("codex-thread-start-configs.jsonl").at(-1)!).mcp_servers.autobyteus_agent_tools.url as string;
-const claudeToolServer = () => /"url":"([^"]+)"/.exec(lines("cli-calls.log").filter((line) => line.includes("--mcp-config")).at(-1)!)![1]!;
-
-/** The node's Agent Tools MCP server, called as the agent's own program calls it. */
-const toolsAt = async (url: string) => {
-  const client = new Client({ name: "account-switch-by-agent", version: "1.0.0" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(url)));
-  return {
-    names: async () => (await client.listTools()).tools.map((tool) => tool.name),
-    call: async (name: string, args: Record<string, unknown> = {}) => {
-      const reply = await client.callTool({ name, arguments: args });
-      const text = (reply.content as { text: string }[])[0]!.text;
-      return { text, refused: reply.isError === true, answer: reply.isError === true ? null : JSON.parse(text) };
-    },
-    close: () => client.close(),
-  };
-};
 const entryOf = (answer: { agentRuntimes: { runtime: string }[] }, kind: string) =>
   answer.agentRuntimes.find((entry) => entry.runtime === kind) as any;
-const uses = async (kind: string) => (await node.row(kind)).accounts.filter((one: { active: boolean }) => one.active).map((one: { id: string }) => one.id);
 const neverOpened = async () => {
   for (const { kind } of accountRuntimes) expect((await node.row(kind)).checkedAt, kind + " was never checked").toBeNull();
 };
 
+it("offers the switch to agent definitions in the node's tool catalog", async () => {
+  const listed = (await node.client.post("query{tools(origin: LOCAL){name description}}", {})).data.tools as { name: string; description: string }[];
+  expect(listed.filter((tool) => tool.name === SWITCH || tool.name === LIST).map((tool) => tool.name).sort()).toEqual([LIST, SWITCH]);
+  expect(listed.find((tool) => tool.name === SWITCH)!.description).toContain("account");
+});
+
 it("an agent on another runtime lists every account and switches one on a node whose page was never opened", async () => {
   node = await built.restart();
-  const open: (Agent | Awaited<ReturnType<typeof toolsAt>>)[] = [];
-  const keep = <T extends Agent | Awaited<ReturnType<typeof toolsAt>>>(one: T): T => { open.push(one); return one; };
+  const open: (Agent | AgentTools)[] = [];
+  const keep = <T extends Agent | AgentTools>(one: T): T => { open.push(one); return one; };
   try {
     // Three Codex agents: one idle, one stopped at the usage limit, one working.
     const idle = keep(await agentWith(CODEX, CODEX_MODEL, []));
@@ -202,7 +156,7 @@ it("an agent on another runtime lists every account and switches one on a node w
     for (const one of open) {
       if ("socket" in one) {
         one.socket.terminate();
-        await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: one.runId });
+        await terminate(one.runId);
       } else await one.close();
     }
   }
@@ -216,7 +170,7 @@ it("an agent on the switched runtime gets the result and ends its turn with its 
   states.set("codex-turn", "held");
   states.set("release-turn", "");
   const manager = await agentWith(CODEX, CODEX_MODEL, [LIST, SWITCH]);
-  let tools: Awaited<ReturnType<typeof toolsAt>> | undefined;
+  let tools: AgentTools | undefined;
   try {
     await hears(manager, "switch my own account", account);
     tools = await toolsAt(codexToolServer());
@@ -243,7 +197,7 @@ it("an agent on the switched runtime gets the result and ends its turn with its 
     states.set("release-turn", "");
     await tools?.close();
     manager.socket.terminate();
-    await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: manager.runId });
+    await terminate(manager.runId);
   }
 }, 120_000);
 
@@ -255,7 +209,7 @@ it("an agent whose turn fails at the old account's limit after it asked is stopp
   states.set("codex-turn", "holdLimit");
   states.set("release-limit", "");
   const manager = await agentWith(CODEX, CODEX_MODEL, [LIST, SWITCH]);
-  let tools: Awaited<ReturnType<typeof toolsAt>> | undefined;
+  let tools: AgentTools | undefined;
   try {
     await hears(manager, "switch before the limit", "default");
     tools = await toolsAt(codexToolServer());
@@ -277,6 +231,6 @@ it("an agent whose turn fails at the old account's limit after it asked is stopp
     states.set("release-limit", "");
     await tools?.close();
     manager.socket.terminate();
-    await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: manager.runId });
+    await terminate(manager.runId);
   }
 }, 120_000);
