@@ -4,7 +4,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (SR-005 answers ARCH-REV-001; SR-006 adds what a merge with autobyteus-204 needs)
+- Current solution revision ID: `SR-007` (autobyteus-204 is in `personal` at `dc1bebabed`: the table "Together with autobyteus-204" is in effect and replaces D-8). Before it: `SR-006` (SR-005 answers ARCH-REV-001; SR-006 adds what a merge with autobyteus-204 needs)
 - Approved requirements baseline: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, user informed (result message of this round)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -51,7 +51,7 @@ Decisions:
 - **D-5 Search is scoped inside the query,** before the candidate limits.
 - **D-6 The folder name of a definition stays as it is** (encoded ID or its short form), so the move is a rename.
 - **D-7 One migration, one capability.** `application_memory` is held back until the migration has succeeded. Until then the rule answers "platform" for everything and the node works exactly as before the update. So the first run of every earlier migration of run folders ends before any run is in an application's home.
-- **D-8 An earlier migration that is run again by hand stays harmless.** Settings can run a migration again when it finished with warnings. Two of them write the run history lists again from the folders under `memory/`; both keep the row of a run that is in an application's home (a same-ID correction, the guideline's section 7). The others look only at folders under `memory/` and do not see a moved run.
+- **D-8 (ended by SR-007: the migrations it is about are gone) An earlier migration that is run again by hand stays harmless.** Settings can run a migration again when it finished with warnings. Two of them write the run history lists again from the folders under `memory/`; both keep the row of a run that is in an application's home (a same-ID correction, the guideline's section 7). The others look only at folders under `memory/` and do not see a moved run.
 
 ## Change Scope (Mandatory)
 
@@ -176,7 +176,7 @@ Decisions:
 - After it: the port `MemoryHomesInvalidation.memoryHomesChanged(memoryDir)` (`app-data-migrations/domain/memory-homes-invalidation.ts`) clears the process's lookup. The registry, which already wires `liveRunHistoryCatalogs`, gives the migration the live one.
 - Sealed code: record A's access (`application-folder-records.ts`), the naming rule and the ID parsers that this and `20261204` need move to `app-data-migrations/frozen/application-folders/`, without a change in behavior. The definition folder name rule is copied there.
 
-**Earlier migrations run again (D-8).** A migration can be run again from Settings when its policy is `ANYTIME` and its status is not `SUCCEEDED`. After the move, for the `run-folders` entries this means:
+**Earlier migrations run again (D-8, ended by SR-007).** A migration can be run again from Settings when its policy is `ANYTIME` and its status is not `SUCCEEDED`. After the move, for the `run-folders` entries this means:
 
 | Migrations | Second run after the move | Change |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ Decisions:
 - `runFolderInApplicationHome(memoryDir, family, runId)` lives in `app-data-migrations/frozen/application-folders/`: it looks for `applications/*/memory/<family>/<runId>` beside the memory folder. On a data folder without application homes both migrations do exactly what they do now.
 - The correction changes no ledger record: a migration that succeeded is not run again because of it.
 
-**Together with autobyteus-204 (SR-006).** That ticket removes the 72 migrations that v1.5.14 shipped, on its own branch. The registry refuses to load when a prerequisite is not registered, so the server would not start with both changes merged as they are. Merging them needs these steps, whichever comes second:
+**Together with autobyteus-204 (SR-006; in effect since SR-007, where it differs from the rest of this document it is right).** That ticket removes the 72 migrations that v1.5.14 shipped, on its own branch. The registry refuses to load when a prerequisite is not registered, so the server would not start with both changes merged as they are. Merging them needs these steps, whichever comes second:
 
 | Part of this design | With the 72 removed |
 | --- | --- |
