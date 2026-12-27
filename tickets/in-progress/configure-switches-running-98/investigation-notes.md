@@ -112,3 +112,8 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - Inputs: Codex, Claude, AutoByteus's own runtime and Grok Build take a message into the running turn, Antigravity and DeepSeek Harness do not. A stop cancels what has not started (`AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD`).
 - An application chat's `toNotice` answers `null` for a sender it does not know. The live stream was not traced to the end: named as a test.
 - After ARCH-REV-012 (`Read`): `runningMemberAddresses` counts background tasks as running. `releaseRuntimeForUserStop` awaits `interrupt()` without a limit; the account change's stop of the same handle has it. The reviewer traced the live stream: both live projections drop the hidden notice, and the turn's end is delivered before the stop answers.
+
+### A new runtime that does not start (2026-12-27, `Read`; nothing run)
+
+- `origin/personal`: a Settings Save or a pick checks that the model is offered, commits on the stopped run and starts nothing; a start that fails shows its reason with the next message, and the run stays on the saved launch. Usage limits are not checked at the save: the runtime starts, its first answer fails, and the failed turn's card offers "Switch and continue"; Model Routing with auto-approve switches by itself, never an application's run.
+- `agent-run-lifecycle-observer.ts` `checkEnd` reports a run that is down once no lane turn is open; until then the binding reads ATTACHED, and a message goes through `resolveInputReadyAgentRun`, which starts the run or fails with the reason.

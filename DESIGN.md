@@ -570,6 +570,12 @@ update it in the same change.
   coordination, and where each run's memory and messages are stored. Changes to
   Teams, Orgs, standalone collaboration, Tasks, messaging or run storage follow
   it or update it in the same change.
+- **Switching an agent's runtime or model:**
+  [Agent Runtime Switch: The Standard Behavior](autobyteus-server-ts/docs/design/runtime_switch.md)
+  is the canonical behavior for every place that changes the runtime, model or
+  model settings of an agent that has a conversation: stop, update, hand over;
+  no waiting, no going back, no later retry. A feature uses it as it is.
+  Something beyond it needs the user's decision, and changes that page.
 - **Node access and security:** the
   [Node Access Model](autobyteus-server-ts/docs/design/node_access_model.md)
   is the canonical contract for who may reach a node: network admission, the

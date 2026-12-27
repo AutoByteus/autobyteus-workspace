@@ -1059,3 +1059,13 @@ Principle 19 (walk every use case); Principle 10 (one owner per fact).
 - **How it was found:** the implementer followed such a member's last step into a sample application.
 - **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
 - **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.
+
+### Case 87: A Switch With Its Own Rules Beside The Platform's (autobyteus-98, SR-014 and SR-016)
+
+`DESIGN.md`: start simple; Principle 7 (search for an existing owner first).
+
+- **The design said:** when an application's saved model changes, a working agent finishes first and then switches; a new runtime that does not start is replaced by the old one again; a switch that could not be done is stored and tried again later.
+- **What it missed:** AutoByteus already had a way to switch an agent: stop, update, hand over. The three rules were the designer's own. Only the first had been put to the user, as a choice, without saying how the platform does it. They brought a table, timers, a new lifecycle signal, questions to Codex every 2 seconds and a second path for each failure, and round after round of review found another case in them.
+- **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
+- **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
+- **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
