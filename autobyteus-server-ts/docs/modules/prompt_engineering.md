@@ -56,9 +56,18 @@ An agent's instructions and its team's are read from the definition services eac
 time the agent starts: a new run, a restore, and a later start of the same member
 (after a stop, an idle shutdown or a runtime that died). No run or handle keeps a
 copy, and an agent that is running keeps the texts it began with until its next
-start. So an edit, or a newer application package, reaches the agents without a
-restart of AutoByteus. Grok Build and Antigravity take instructions only when a
-conversation begins: a conversation continued there keeps the ones it began with.
+start. So an edit, or a newer application package, is read without a restart of
+AutoByteus, and a new conversation gets it on every runtime. What the model of a
+continued conversation is then told depends on the runtime:
+
+| Runtime | A continued conversation is told |
+| --- | --- |
+| Codex App Server, native AutoByteus | The instructions composed now |
+| Claude Agent SDK | The instructions it began with, until Claude Code compacts it: AutoByteus passes the current ones, and Claude Code (2.1.265 or later) reuses the ones it recorded |
+| Antigravity, Grok Build | The instructions it began with, for the whole conversation: they take instructions only when a conversation begins |
+| DeepSeek Harness | The instructions it began with and then the current ones |
+
+This covers everything composed here, the semantic memory folders included.
 
 The shared logical order is Agent Identity, optional Team Instruction, the
 collaboration sections for the agent's role, the optional Project section and

@@ -217,14 +217,20 @@ a folder of its own in that application's home.
   create a folder (the Memory page's GraphQL `agentSemanticMemoryFolder(agentDefinitionId)` and
   `globalSemanticMemoryFolder`, the node's, `api/graphql/types/semantic-memory-view.ts`).
 - **Runs:** each runtime backend calls `prepareForRun` with the run's definition ID and memory folder when it composes a
-  run's instructions (create, and restore where the runtime composes again; Antigravity at create only, so an
-  Antigravity run keeps the folders of its creation) and passes the result to the carpenter composer, which adds the
-  `## Semantic Memory` section and, right after it, the `## Global Semantic Memory` section (exact texts in
-  [prompt_engineering.md](prompt_engineering.md)); a folder that could not be prepared for that run has no section.
+  run's instructions (create and restore; Antigravity at create only) and passes the result to the carpenter composer,
+  which adds the `## Semantic Memory` section and, right after it, the `## Global Semantic Memory` section (exact texts
+  in [prompt_engineering.md](prompt_engineering.md)); a folder that could not be prepared for that run has no section.
   Codex adds the prepared folders to the `workspace-write` sandbox's `writable_roots`; Claude gets them as additional
   directories (`preparedSemanticMemoryFolders`). Native AutoByteus, Grok and Antigravity already write outside the
   workspace; the DeepSeek harness asks a sandbox escalation for them while auto-execute is off. A native AutoByteus
   agent whose definition lists no file tool is told both folders but cannot use them until a file tool is added.
+- **What a continued conversation is told** is not on every runtime what AutoByteus composes when it resumes
+  ([When The Texts Are Read](prompt_engineering.md#when-the-texts-are-read)). Codex and AutoByteus's own runtime get
+  the current folders. Claude Code keeps the instructions the conversation began with until it compacts it;
+  Antigravity and Grok Build keep them for the whole conversation; DeepSeek Harness gets the old and then the current
+  ones. So an application's conversation that began before its memory had its own folder (autobyteus-978 DEC-005) can
+  still name the platform's folders, and what it writes there the application's new runs do not read. A new
+  conversation names the application's.
 - **Lifecycle:** the system never deletes or rewrites what is in the folders: deleting or renaming the agent, or
   updating its package, leaves them. Concurrent runs writing the same document (the global folder especially) are not
   coordinated; the agents' skills decide how documents are organized.

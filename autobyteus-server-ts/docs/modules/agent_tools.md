@@ -114,8 +114,10 @@ then unions:
 
 Last, for every run with or without a member context, the exposure adds the
 platform-given tools, `PLATFORM_GIVEN_TOOL_NAMES` (today only `search_memory`,
-which searches every agent's semantic memory, the global one and the past
-work of every run; see [Memory Search](./memory_search.md#entry-points)). Every run on every
+which searches the semantic memory and past work of the asking run's
+[memory home](./agent_memory.md#memory-homes-autobyteus-978): an application's
+agent finds its own application's memory, every other agent the node's without
+the applications'; see [Memory Search](./memory_search.md#entry-points)). Every run on every
 runtime has them, application-owned runs included, and a definition that also
 lists one gets it once, in its configured position.
 

@@ -607,8 +607,10 @@ restart of AutoByteus (autobyteus-87):
   again. Your open bindings end (`RUN_TERMINATED`); `reopen` continues each one. An application that was not running is
   not stopped: its open conversations are restarted on the new version and stay open, and one the node cannot restore
   ends as an idle shutdown ends it.
-- **Instructions are read at each agent's start,** so a continued conversation and a new one both get your new agent and
-  team texts, with the history kept. Grok Build and Antigravity take instructions only when a conversation begins.
+- **Instructions are read at each agent's start,** so a new conversation gets your new agent and team texts on every
+  runtime. A continued conversation keeps its history; what it is told depends on the runtime. Codex and AutoByteus's own
+  runtime give it the new texts. Claude Code keeps the ones it began with until it compacts the conversation, Antigravity
+  and Grok Build keep them for the whole conversation, and DeepSeek Harness gives it the old ones and then the new ones.
 - **A team's members follow your new definition.** `binding.runtime.members` lists the current ones and
   `binding.runtime.formerMembers` those that left, each with the address it had; the members are told of the change. You
   cannot write to a member you removed (the input is refused); if a later version adds it again, it comes back with its
