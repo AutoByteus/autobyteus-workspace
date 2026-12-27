@@ -97,6 +97,9 @@ beforeEach(() => {
     applicationExecutionContext: { applicationId: APPLICATION, bindingId: "binding-1",
       producer: { agentRunId: RUN_ID, displayName: null } },
   }));
+  // Something was said: only such a run has a conversation to resume, any other starts plain (autobyteus-98).
+  write(platformMemory("agents", RUN_ID, "raw_traces_active.jsonl"),
+    `${JSON.stringify({ id: "rt_1", ts: 1, trace_type: "user", content: "hello" })}\n`);
   write(platformMemory("semantic", definitionFolderName(AGENT), "notes.md"), "# Notes\n");
 });
 afterEach(() => {
