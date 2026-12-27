@@ -17,7 +17,8 @@
 - The repository is public: no private application's name, text or picture. Test-owned instances and invented data; the user's running AutoByteus is not touched; test data on the HDD.
 - Real provider keys only as `AGENTS.md` says; this ticket needs none (scripted runtimes).
 - After the merge an AutoByteus beta (`RELEASE.md`). The SDK changes too: 0.7.1 after a beta that carries it (requirements, Delivery Conditions).
-- **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. The merge hold of 2026-12-26 is over (v1.5.21-beta.16, `0398aec419`): since then this ticket could be merged, with the newest `origin/personal`, which now has autobyteus-961, taken in first. **Merge hold** (Project Task Manager, 2026-12-27, until he says that v1.5.21 is tagged): nothing is merged or pushed into `origin/personal`; the stable release is cut from it. Taking `origin/personal` into this branch is allowed.
+- **Releases** (Project Task Manager, 2026-12-27; his release hold of 2026-12-26 is over): after the merge an AutoByteus beta, then the application SDK (planned 0.7.1, with autobyteus-87's additions) as `RELEASE.md` says. No stable. Tell `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) just before each tag, so that two releases do not collide; go on unless he says that one is in progress.
+- **Merge hold** (Project Task Manager, 2026-12-27, until he says that v1.5.21 is tagged): nothing is merged or pushed into `origin/personal`; the stable release is cut from it. Taking `origin/personal` into this branch is allowed; the newest one is taken in before the merge.
 
 ## Expected next
 
