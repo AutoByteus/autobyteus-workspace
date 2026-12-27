@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1; IR-002 | N/A | Fail, Design Impact | CR-001, CR-002 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2; IR-003 | Fail (CRR-001) | Pass | CR-001, CR-002 |
 
 ## Revision Entries
 
@@ -32,3 +33,31 @@ None
 - Material score or classification changes: first scores: category 1 is 7, category 10 is 8, the others 10
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the media loss in requests was reproduced; the other stored absolute paths named in CR-001 were established by reading the code
+
+### CRR-002 — `The move carries the paths stored inside the files`
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review` (`git diff 9e58c88572 2a1320d736`)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` (IR-003); CR-001, CR-002
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: both findings are fixed in the code, and the design, data contract and documents now say what the code does.
+- Supported product scenario / material-premise basis changes: MP-CR-001 is answered by D-9. UC-009 now says that a corrected file is uploaded once more.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | SR-008, ARCH-REV-003, IR-003 | `stored-run-paths.ts` corrects the fields of `data-contract.md` 9.1 and finds moved folders on disk, so a stopped attempt is finished. F-13 to F-18 pass on the committed tree (run by the reviewer, 32 of 32 with the migration and sync tests). On v1.5.21 data the resumed runs send the picture; with step 7 off they do not (IMP-19) |
+| CR-002 | Open, Medium | Resolved | SR-008, IR-003 | `getStandaloneLocation({ agentRunId })`; no `storedMemoryDir` in source, tests or documents; the callers keep their check that the record exists; `agent_memory.md` corrected |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10, category 10 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: received and changed files not shown on released data; nothing run on Windows
