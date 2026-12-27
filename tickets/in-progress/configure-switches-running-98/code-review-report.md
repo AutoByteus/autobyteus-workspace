@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-009, Approved)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (searched for the pick's save; not read whole)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -16,16 +16,33 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the ten changed files are those of CR-001 and CR-002, one document and their tests. No stored shape, spine or contract of a package changed. The base has not moved. Checks not touched by them are carried from CRR-001
-- Trigger: `/implementation_engineer`, IR-003 on CRR-001, SR-009 and ARCH-REV-007
-- Prior Review Round Reviewed: 1 (`CRR-001`, Fail)
-- Latest Authoritative Round: 2
-- Coverage, API/E2E and delivery inputs, failing cases: `N/A`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `N/A` (failure-origin round; the sections it does not touch are those of CRR-002)
+- Trigger: `/api_e2e_engineer`, API/E2E round 1, `Fail`
+- Prior Review Round Reviewed: 2 (`CRR-002`, Pass)
+- Latest Authoritative Round: 3
+- Coverage Investigation Reviewed As Context: `api-e2e-coverage-investigation.md`
+- API/E2E Execution Coverage Report Reviewed As Context: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (by ID)
+- Relevant API/E2E Revision IDs: API-REV-001
+- Delivery inputs: `N/A`
+- Failing cases: `API-23`, `API-23b` (F-1), `API-32` (F-2), `API-08` step S3 (F-3); see API/E2E Failure Context
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.
+
+## API/E2E Failure Context
+
+The commands are in the Cases table of `api-e2e-execution-coverage-report.md`. I read the evidence, the scripted parts and the code; I ran nothing.
+
+| Case | Expected / Observed | Evidence (`evidence/`) | Reality check, answered before the code | Approved behavior | Reached in normal use |
+| --- | --- | --- | --- | --- | --- |
+| `API-23` | The open chat names the model saved in Configure / it keeps the one picked before | `API-20-29-browser-run-2.log`, `-run-3.log`; `API-23-open-chat-after-save-B.png` | A person picks a model in a chat, later saves another in Configure beside it. That is UC-004 as written. Coincidences: none. Nothing held; the scripted answers end 700 ms late, which plays no part | REQ-007, AC-004 | Yes: the real page, chat and node |
+| `API-23b` | Work the application gives the agent shows live / nothing until a reload | `API-20-29-browser-run-2.log`; `API-23b-application-work-after-pick.png` | He picks a model and goes on using the application, which gives the same agent work. Coincidences: none | REQ-007 ("goes on showing the conversation live") | Yes |
+| `API-32` | The command ends, then the switch / the Save says 3 switched, 0 waiting, and the 90 s command is gone at 19 s | `API-31-32-live-codex-run-2.log`, `API-30-31-32-live-codex-run-1.log` | He has the agent run a long build or test and changes the model meanwhile. That is UC-003. Coincidences: one at most, the Save during the command. Real Codex, nothing held | REQ-003, UC-003 | Yes |
+| `API-08` S3 | No hand-over / the agent is told to take over another agent's work, and the empty chat has a "Model changed" row | `API-08-unspoken-run-2.log` | The application opened the chat; he changes the model before he writes. That is UC-008. Coincidences: none. Nothing held | REQ-011, AC-016 (b) | Yes |
+
+Controls that pass and isolate the cause: `API-23c` (both changes in Configure), `API-42` (a team member's chat keeps its connection), `API-32b` (the same command without a Save), `API-34` (Claude waits), `API-08` S2 and `API-30` (Codex, nobody has spoken).
 
 ## Routing Classification Review
 
@@ -40,7 +57,8 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 - Changed implementation and behavior reviewed: `origin/personal` `9f784903c0` against `84639b0a2e` (code head `25249ada28`), 102 files without the ticket folder.
 - Files / areas reviewed: every changed server, contract, web and sample source file; the documents; the changed end-to-end tests and the tests of the new services; the two baseline test commits.
 - Round 2: `git diff 84639b0a2e a81b33000e` without the ticket folder; every changed line read, and the changed sections of the requirements, design, design review and handoff.
-- Explicit exclusions: live runtimes; the untracked `dist/` folders.
+- Round 3: only the code of the three failures: `agent-chat.ts` of the frontend SDK, `agent-background-task-count.ts` with its callers, `run-model-selection-service.ts` and `standalone-in-place-runtime-switch.ts`. The first three are not in this ticket's diff.
+- Explicit exclusions (rounds 1 and 2): live runtimes; the untracked `dist/` folders.
 - Run by me: one probe with a control (`evidence/code-review/CRR-001-pick-not-saved*`), `check:module-cycles` on the head, and a comparison of every import of base and branch. In round 2: `check:module-cycles` again on `dc6e051fd3`. The implementer's checks IMP-01 to IMP-30 were read and not repeated.
 
 ## Use Cases And Behavior Basis
@@ -81,12 +99,16 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | C-7 | The at-rest rule does not ask why the run came to rest (the implementer's point 1) | REQ-003 | — | A stop can't start a stopped run again: `endBinding` detaches the observer before it stops the run | `orch/services/application-orchestration-host-service.ts:429-436` | `Reject` | — | Correct as written |
 | C-8 | A background task that ends in a preClose hook can start one attempt at shutdown (point 2) | UC-007 | Someone quits while a native command runs and a switch waits; possible, harmless | Switched and then stopped, or the row stays: both are right after the restart | continuation service `dispose`; platform lifecycle `stop` | `Reject` | — | No code needed |
 | C-9 | Configure left open shows the old model after a pick | UC-009 | Needs a second window: the panel is built and loaded again whenever it is opened | — | `ApplicationShell.vue`, `useApplicationLaunchSetup.ts` | `Reject` | — | Not reached in ordinary use |
+| C-10 | After a pick in a single agent's chat, the chat has no connection | REQ-007, UC-004, UC-009 | `API-23`, `API-23b` above | A later Save, or work from the application, does not show | CR-004 | `Promote` | This ticket | The ticket promises that the open chat follows |
+| C-11 | A Codex background command does not count as work | REQ-003, UC-003 | `API-32` above | The Save ends the command | CR-005 | `Promote` | This ticket | The Save is the new path that ends it |
+| C-12 | A model change on AutoByteus's own runtime hands over a conversation nobody has spoken in | REQ-011, UC-008 | `API-08` S3 above | The agent is told to take over work that does not exist | CR-006 | `Promote` | This ticket | AC-016 (b) names this case |
+| C-13 | Spoken, switched to Codex, AutoByteus restarted before the next message: the chat has a lost-session row (O-1) | — | He saves and AutoByteus restarts before he writes: possible, one coincidence | Answered with the hand-over; nothing is lost | `API-35`, `API-35b`; design, "restore as today" | `Reject` | — | No criterion covers it and the design accepts it. The Solution Designer may weigh it with the others |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | `Pass` | UC-009 traced again after the fix; the others carried from CRR-001 | — |
+| Runtime correctness of each use case's changed path | 1 | `Fail` (round 3) | UC-003, UC-004, UC-008 and UC-009: CR-004 to CR-006. Before that: UC-009 traced again after the fix; the others carried from CRR-001 | See Findings |
 | Approved behavior-defining supplemental artifacts | 1 | `N/A` | None exist | — |
 | Data contract followed | 2 | `Pass` | One row per conversation, written with the override, removed by `saved_at` or with its binding | — |
 | Approved persisted-data transition decision followed | 2 | `Pass` | New table, no migration; a missing table reads as no rows | — |
@@ -160,9 +182,46 @@ Files with a signal; every other changed source file is under 420 lines with a s
 
 ## Findings
 
-`None` open. CR-001, CR-002 and CR-003 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002, and the findings' text in this file at commit `eb28b719e8`.
+Three open, all `High`, category 1, `Design Impact`, owner Solution Designer. CR-001 to CR-003 stay resolved (`code-review-revision-record.md`, CRR-002).
 
-A correction to CR-001: a running AutoByteus keeps the models it has read from a server, so the pick was refused only when AutoByteus had been started without that server (IMP-27, SV-06). My probe replaced that part and did not show it. It is still ordinary use, for example after the computer was started and the model server was not.
+### CR-004 — after a pick in the chat, the open chat no longer follows its conversation (F-1)
+
+- Protects: REQ-007, AC-004; UC-004, UC-009. Candidate C-10.
+- Cause: after a successful pick the released chat closes its own connection for a single agent and reads the page once: `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:94`. It connects again only with the next message, a Continue or a load. The server can tell only open connections. When a pick still ended the run this was right; since this ticket the run stays attached.
+- Design: `design-spec.md` lines 29, 57, 183 and 232 rely on a chat that "stays connected". Line 68 leaves the SDK alone, and the released SDK is what breaks it.
+- What to decide: the server can't repair this for applications built with the released SDK.
+  - A: change the SDK so that the chat stays connected after a pick. It needs an SDK release, and an application gets it when it is rebuilt. Until then REQ-007 needs a stated exception.
+  - B: accept the exception for all: after a pick the chat follows again with the next message or a reload. Then REQ-007 and AC-004 must say so, and the user must be told.
+  - I would take A with the stated exception: a chat that silently misses the application's work looks broken.
+- Checks that must pass or be reworded: `API-23`, `API-23b`.
+
+### CR-005 — saving another model ends a Codex agent's background command (F-2)
+
+- Protects: REQ-003, AC-003; UC-003 ("Nothing of the work is lost"). Candidate C-11.
+- Cause: the at-rest check counts background tasks only for runtimes that report them as events: `agent-execution/domain/agent-background-task-count.ts`. Codex must be asked, so it always counts 0. `tryPrepareIfQuiescent` (`agent-execution/domain/agent-run-termination.ts`) then takes the run as quiet, and the switch stops it. By the code, a pick in the chat goes through the same stop (not tested).
+- Design: `design-spec.md` line 74 defines at rest as "no background task of it runs", without asking which runtimes can say so.
+- What to decide:
+  - Before the stop, ask Codex. The question exists: `inspectBackgroundTasks()`, used by `agent-execution/services/busy-runs.ts`. Decide what a missing answer means; that file says it is no evidence of rest.
+  - How the switch comes "by itself" once the command has ended: Codex sends no event for it. One small way is to ask again while a switch waits, as `busy-run-recorder.ts` does every 2 s.
+  - What holds for a runtime that can't be asked at all (ACP).
+  - Whether idle shutdown, which has the same gap today, uses the new check too or becomes a follow-up.
+- Check that must pass: `API-32`, with the switch following after the command's end.
+
+### CR-006 — a conversation nobody has spoken in gets a hand-over on AutoByteus's own runtime (F-3)
+
+- Protects: REQ-011, AC-016 (b); UC-008, UC-013. Candidate C-12.
+- Cause: `standalone-in-place-runtime-switch.ts:108` counts a run that was started as one that has a session, spoken in or not. On AutoByteus's own runtime, `continuationFor` (`llm-management/services/run-model-selection-service.ts:135`) then chooses a hand-over unless both context sizes are known and the new one is not smaller. The pending switch goes to `activateSwitched` and never reaches the plain start in `restoreStarted` (`standalone-agent-run-lifecycle-service.ts:374`). By the code, every change between LM Studio models takes this way, because their sizes are not known.
+- Design: `design-spec.md` line 68 leaves alone only an unspoken conversation switched to another **runtime**. Another model of the same runtime was not considered.
+- What to decide: whether an unspoken conversation is ever handed over. REQ-011 says "started again for any reason … no hand-over", and line 68 allows one for another runtime (`API-08` S1 shows it). The two must agree. I would take REQ-011 as written: an unspoken conversation starts plainly on the new launch. The question "has anybody spoken?" already has one owner, the activity inspector that `restoreStarted` asks.
+- Check that must pass: `API-08` S3, and S1 as decided.
+
+### Could the source review have found them?
+
+Yes, all three, by reading. They are gaps of CRR-001 and CRR-002, and of the design review:
+
+- CR-004: line 94 of `agent-chat.ts`; and `design-review-report.md:345` names the disconnect as a residual risk. I read that line and did not hold it against REQ-007.
+- CR-005: the comment in `agent-background-task-count.ts` says that Codex counts 0, and so does `GLOSSARY.md` ("Codex always counts 0"). In CRR-002 I named a Save during a background task only as a case not tested live.
+- CR-006: `plan` and `continuationFor`. The implementer's check IMP-01 had recorded the hand-over of S3 without asserting it, and I reused that result.
 
 ## Follow-ups
 
@@ -172,7 +231,7 @@ A correction to CR-001: a running AutoByteus keeps the models it has read from a
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 (CRR-002: 10) | CR-004, CR-005, CR-006 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -184,30 +243,30 @@ A correction to CR-001: a running AutoByteus keeps the models it has read from a
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-- Pass bar `9.2` in every category: met. Categories 1, 2, 5 and 11 were scored again in round 2; the others are carried from CRR-001.
-- Overall: `10/10`
+- Pass bar `9.2` in every category: not met (category 1). Round 3 changes only category 1; the others are carried from CRR-002, where the overall score was `10/10`. It is not worked out again.
 
 ## Classification
 
-`N/A` (Pass)
+`Design Impact` for CR-004, CR-005 and CR-006. The code does what the design says; the design relied on existing code that behaves otherwise. CR-004, and CR-006 for another runtime, also need the requirements to be made to agree with the decision. Size `Medium` and risk `High` stay right.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`; `/implementation_engineer` is informed
+- `/solution_designer`. After the revision: architecture review, implementation, source review, API/E2E.
 
 ## Residual Risks
 
 - `CONV-03` failed once in a run that a restart of AutoByteus cut off; its error text is lost and its cause is not known (it passed twice after). TESTING.md Rule 9 asks for the cause: when API/E2E sees it again, keep the text.
-- Live Codex, Claude and AGY runtimes were not run. The plain start of a conversation nobody has spoken in was only read for them.
 - After such a pick, a new conversation still starts only when every member's model can be used, as today (AC-012 says so).
+- Stopping a test node once printed `Backend shutdown incomplete … Application platform lifecycle cleanup failed` (`evidence/API-20-29-browser-run-1-node-stop.log`). Seen once, cause not known. If it comes back, keep the inner errors, which that log cuts off.
+- `API-12` and `API-37` are left for the next API/E2E round.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail`
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (all failing cases are ordinary use)
 - Material-Premise Gate: `Pass`
-- Score: overall `10/10`; no category below `10`
-- Failure Origin: `N/A`
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: no open finding. FU-003 stays a follow-up.
+- Score: not scored again; category 1 falls from 10 to 7 (CR-004, CR-005, CR-006)
+- Failure Origin: design impact, and an earlier review gap for all three
+- Recommended Recipient: `/solution_designer`
+- Notes: three open findings, all `High`. FU-003 stays a follow-up.

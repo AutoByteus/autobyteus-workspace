@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-002 | N/A | Fail (`Design Impact`) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Pass | CR-001, CR-002, CR-003 (resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail (`Design Impact`) | CR-004, CR-005, CR-006 |
 
 ## Revision Entries
 
@@ -62,3 +63,30 @@
 - Material score or classification changes: category 1: 7 to 10; category 2: 8 to 10; category 11: 9.5 to 10; overall 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: live runtimes not run; `CONV-03` failed once without a known cause
+
+### CRR-003 — three failures of API/E2E round 1 come from the design
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; `API-23`, `API-23b` (F-1), `API-32` (F-2), `API-08` S3 (F-3)
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-002)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: all three failures are real and in ordinary use. In each the design relied on existing code that behaves otherwise: the chat closes its connection after a pick, a Codex background command is not counted, and a conversation nobody has spoken in is handed over. All three could have been read in the code in rounds 1 and 2.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001, CR-002, CR-003 | Resolved | Resolved | IR-003 | Not touched by the failures; `API-14` (SV-06) passes for CR-001 |
+
+- New or remaining finding IDs: CR-004, CR-005, CR-006 (all `High`)
+- Material score or classification changes: category 1 from 10 to 7; `Design Impact`
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: a node stop once printed an incomplete shutdown, cause not known; `API-12` and `API-37` still to run
