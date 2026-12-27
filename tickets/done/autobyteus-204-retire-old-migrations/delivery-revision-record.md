@@ -18,8 +18,8 @@
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: merge `c43771de95`; `evidence/DLV-01-merge-gates.log`
-- Verification and finalization state: evidence judgement, no user check; finalization recorded in `release-deployment-report.md`
-- Terminal return to the Solution Designer: `Not yet eligible` until finalization and cleanup are done
+- Verification and finalization state: evidence judgement, no user check; finalized as `dc1bebabed` on `origin/personal`, cleanup done (`release-deployment-report.md`)
+- Terminal return to the Solution Designer: eligible; sent right after this record was committed (a merge notice went earlier, right after the push)
 - Why recorded: delivery baseline, including the identity rewrite of two unpushed commits
-- Next recipient/action: finalize, tell the Solution Designer once it is in `personal`
+- Next recipient/action: the Solution Designer checks the receipt and sends the follow-ups FU-001, FU-002, FU-003, FU-005, FU-006 and FU-007
 - Remaining blockers, rollback concerns, or untested scope: no blocker; limits in `handoff-summary.md`
