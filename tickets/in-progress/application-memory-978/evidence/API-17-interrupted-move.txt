@@ -1,0 +1,23 @@
+Case: API-17 — the first start after the update is force-killed while it moves application memory, reopened at once, and started again 15 minutes later
+Command: cd autobyteus-server-ts && APPLICATION_MEMORY_UPGRADE_BASE_APP=<v1.5.21 dist/app.js> PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/interrupted-move.e2e.test.ts (temporary probe; copy in evidence/probes/)
+Commit: 7cb5ac6dd1 (product source = reviewed 2a1320d736)
+Environment: macOS, Node v22.23.1, released build v1.5.21 (d6fab8c979), native runtime, made-up data, model scripted by a local stand-in (no key, no provider)
+Date: 2026-12-27T15:30:43.109Z
+Case ID: API-17
+
+released v1.5.21 wrote 40 runs of the application's agent in <data>/memory/agents, and 1 semantic folder(s); a made-up note was put into each
+quit 1 (SIGKILL; exit SIGKILL): stopped with 1 of 40 runs in the application's memory and 39 still in the platform's; migration record: {"status":"RUNNING","attempts":1,"summary":null}
+
+reopened at once: migration record {"status":"RUNNING","attempts":1,"summary":null}
+  runs in the application's memory: 1 of 40; in the platform's: 39; listed in the run history: 40
+  made-up semantic notes now in the application's memory, unchanged: 0 of 1
+  a run that moved before the quit: replied; its prompt names the application's knowledge folders; run folder in the application's memory
+  a run that had not moved: replied; its prompt names the platform's knowledge folders; run folder in the platform's memory
+  a new run of the application's agent: replied; its prompt names the platform's knowledge folders; run folder in the platform's memory
+
+waited 927 s of real time
+started again: migration record {"status":"SUCCEEDED","attempts":2,"summary":"Scanned 42; migrated 42; skipped 0; failed 0."}
+  runs in the application's memory: 41 of 41; in the platform's: 0; listed in the run history: 41
+  made-up semantic notes now in the application's memory, unchanged: 1 of 1
+  the run resumed earlier that had not moved: replied; its prompt names the application's knowledge folders; run folder in the application's memory
+  the run begun while the move was pending: replied; its prompt names the application's knowledge folders; run folder in the application's memory

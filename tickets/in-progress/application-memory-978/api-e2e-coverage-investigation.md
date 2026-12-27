@@ -4,24 +4,40 @@
 
 All paths are in `tickets/in-progress/application-memory-978/`.
 
-- Requirements Doc: `requirements-doc.md` (SR-005)
+- Requirements Doc: `requirements-doc.md` (SR-009)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-008)
+- Design Spec: `design-spec.md` (SR-009)
 - Supplemental Task Artifacts: `data-contract.md` (SR-008)
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
 - Implementation Handoff: `implementation-handoff.md`
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (round 2, CRR-002, Pass)
+- Code Review Report: `code-review-report.md` (round 4, CRR-004, Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record / Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md` (after the first result)
-- Current API/E2E Revision ID: `API-REV-001` (round 1, result `Fail`)
-- Current Investigation Round: 1
-- Trigger: code review pass, CRR-002 (task_size Large, architectural_risk High)
-- Prior Investigation Reviewed: N/A
+- Current API/E2E Revision ID: `API-REV-002` (round 2, `Pass`)
+- Current Investigation Round: 2
+- Trigger: round 1, code review pass CRR-002; round 2, code review pass CRR-004 (task_size Large, architectural_risk High)
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
+
+## Round 2: What Changed And What It Needs
+
+- Upstream now: `requirements-doc.md` SR-009 (DEC-005), design SR-009, ARCH-REV-004, IR-004, CRR-004.
+- Requirement change: REQ-003 and AC-003 narrowed. A conversation begun before the update can keep its earlier
+  instructions; for such a run AC-003 asks for what AutoByteus composes and passes at resume. "Accepted" lists what
+  each runtime then tells the model, and bounds Claude Code's case: until it compacts the conversation.
+- Code change: none. `git diff 53f1f35398 HEAD` outside tickets holds documents, my round 1 tests and one new
+  integration test. Installed CLI versions are those of round 1. Round 1 results on product source are reused.
+- Re-decide API-07, API-08 and API-13 against SR-009 and the corrected documents.
+- Gap found in the new basis: no round has shown that compaction ends Claude Code's old instructions. DEC-005, the
+  release note text and three documents state it, on the vendor's page alone (API-15).
+- Windows (raised by the review): the shipped Windows app runs the server only inside its own Linux, at
+  `/home/autobyteus/data`, and neither moves nor deletes data of an older native Windows server
+  (`autobyteus-web/README.md` 92-96, `docs/electron_packaging.md` 1246). The migration therefore meets Linux paths
+  there (API-12), and no Windows shell code changed. No added case.
 
 ## Current Requirement And Design Basis
 
@@ -129,7 +145,7 @@ Reviewed source: `2a1320d736`. Commit validated: `53f1f35398` (documents only af
   attached pictures, changed knowledge and workspace files, a published artifact, reference files between members, a
   file from a paired node; platform runs beside them. Required: all open after the update, platform bytes unchanged.
 - Evidence planned: API-02 (migration tests, real starts), API-03 to API-06 (surfaces on upgraded data), API-12 (Linux).
-- Completion and recovery: second start changes nothing (API-03); warnings, retries and a failed predecessor are
+- Completion and recovery: a start force-stopped mid-move and started again (API-17); second start changes nothing (API-03); warnings, retries and a failed predecessor are
   covered by migration tests (reused, API-02).
 - Upstream ambiguity: none.
 
@@ -211,6 +227,9 @@ files that matter for what I add:
 | API-11 | UC-006, UC-007, UC-002; AC-008, AC-009, AC-013 | Passed | Isolated desktop instance on upgraded data | Journey | History, open runs, file views, Memory page Browse and Search, resume, delete; added during the run: show application runs, start the application's team from the Agent Teams page, delete that team run | |
 | API-12 | UC-007; AC-011 | UC-007, as written | Linux (test-owned container): migration tests and the upgrade suite | Temporary Probe | In the Docker builder image built by API-14 | Platform proof of the same durable tests |
 | API-13 | UC-004, UC-006; AC-013 | No user sequence | Tool description, Memory page text, glossary and module docs | Temporary Probe | Read what the model and the page show, and the documents | A reading check |
+| API-15 | UC-006; AC-003, REQ-003, DEC-005 | Passed | Real `claude` through built servers: a conversation begun on v1.5.21, resumed, then compacted by Claude Code | Temporary Probe | Own Anthropic stand-in that reports a nearly full window for one reply; read the instructions of each model request before compaction, after it, and after another restart | The stated end of the accepted limit is in documents and release notes and was not shown |
+| API-16 | UC-006; AC-003 | No user sequence | The implementation's new integration test (moved Claude run, what reaches the SDK) | Existing Test | `vitest run` on `claude-moved-application-run-resume.integration.test.ts` | It is the durable proof of the narrowed criterion |
+| API-17 | UC-007; AC-011, REQ-007 | Passed | Built v1.5.21 data, built HEAD server quit (SIGTERM), then force-killed (SIGKILL), during its first start, reopened, started again 15 minutes later | Temporary Probe | Quit, then force-kill, the server once the first run folder has reached the application's memory; check that it stopped with runs on both sides; reopen at once and use the runs; start again after 15 minutes of real time; every run moved once, listed and resumable | Closes the gap round 1 left in the lifecycle score: an unfinished attempt was shown by the migration's tests, not by stopping a real start. The design says the next start finishes it; the runner treats a RUNNING record as in progress for 15 minutes |
 
 - Test progress log needed: `Yes`
 
@@ -225,6 +244,8 @@ files that matter for what I add:
 | API-07 | A user talks to an application's agent on a CLI runtime, updates, and goes on in the same conversation; also starts a new one | Every user of a long conversation | None | The model is scripted; the programs are real | Passed | |
 | API-08 | The same for DeepSeek Harness, with the app restarted | Same | None | Model scripted; server in the test process | Passed | |
 | API-11 | After the update the user opens the app, looks through his runs and the Memory page, goes on in an old run, deletes it, shows application runs, starts the application's team and deletes that run | Every user after an update; only a run the user started offers a permanent delete, so a team delete starts with his own team run | None | Data made by scripted agents; the model is a stand-in | Passed | |
+| API-15 | A user has a conversation with an application's agent on Claude Code, updates, goes on in it; it grows until Claude Code compacts it on its own; he goes on, and later restarts the app and goes on again | Every user of a long conversation | None | Model replies and their token counts are scripted by a stand-in; Claude Code decides by itself to compact; nothing is held or delayed | Passed | |
+| API-17 | A user updates and opens the app; while its first start is still moving application memory he quits or force-quits it, or the machine loses power; he opens it again at once and goes on working; another day, or an hour later, he restarts it | Anyone on the first start after an update, sooner the more runs he has | The stop falls while runs are being moved; the design plans for it | The server is sent SIGTERM (ordinary quit) or SIGKILL (force-quit, power loss) when the first moved folder appears; nothing else is held or delayed; the 15 minutes pass in real time | Passed | |
 
 ## Durable Coverage To Add
 
@@ -268,7 +289,7 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up |
 | --- | --- | --- | --- | --- |
 | Live provider inference | Changed behavior is the request content and file places, recorded exactly by a scripted model | Low: a real model reading a different folder name | No | None |
-| Windows-native server | Not a shipped configuration since v1.5.17 (the desktop runs the server in WSL); Linux is covered by API-12 | Step 7's backslash handling stays unit-tested only | No | None |
+| A run on a Windows PC | None here. The shipped app runs the server inside its own Linux (WSL), covered by API-12 (arm64); an older native Windows server's data is left unused | Step 7's handling of Windows-written paths stays unit-tested only; linux/amd64 not built | No | Delivery's release pipeline |
 | Real phone app | The server rule and route are what changed; the phone client is unchanged | Low | No | None |
 
 ## Ambiguities Or Reroute Triggers
@@ -286,8 +307,13 @@ Found during execution (round 1):
 
 ## Investigation Decision
 
+- Round 2: proceed. The new integration test is `Still Valid` (it asserts AC-003 as narrowed and says what it does not
+  prove). No durable test to add, update or remove: what Claude Code does with its instructions is the vendor's behavior,
+  which the design leaves unpinned; API-15 is a temporary probe.
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (add, update; none removed)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: N/A
 - Notes: heavy runs one at a time; machine load is recorded, not waited for.
+- Round 2 outcome: all planned cases ran and passed (API-15, API-16, API-17; API-07, API-08, API-13 decided again). No
+  reroute. API-17 found the retry delay of the migration runner, older than this ticket: FU-009.

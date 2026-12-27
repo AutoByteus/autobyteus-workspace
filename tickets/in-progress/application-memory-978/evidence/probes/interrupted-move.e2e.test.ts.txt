@@ -1,0 +1,206 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-17). Removed after the run; a copy is kept in the ticket's evidence.
+// A RELEASED build writes application runs; THIS build is force-killed during its first start, as soon as the first run
+// folder has reached the application's memory (quit as the desktop app quits: SIGTERM). It is reopened at once, and
+// started once more after the 15 minutes for which the runner treats a RUNNING record as still in progress.
+import { spawn } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { afterAll, describe, expect, it } from "vitest";
+import { serverDatabasePath } from "../../src/config/server-database-location.js";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import type { Rec } from "../e2e/helpers/collaboration-root-harness.js";
+import { builtServerLaunchEnvironment } from "../e2e/helpers/built-server-launch-credential.js";
+import { killBuiltStudios, managerOf, startBuiltStudio, until, type BuiltStudio } from "../e2e/helpers/built-studio-roots.js";
+import { restoreAgentRunByMessage } from "../e2e/helpers/restore-agent-run.js";
+import { builtFileSetting } from "../e2e/helpers/released-build-gate.js";
+import { knowledgeFoldersIn, startToolCallingModelStandIn, TOOL_STAND_IN_MODEL } from "../e2e/helpers/tool-calling-model-stand-in.js";
+
+const BASE_APP = builtFileSetting(process.env.APPLICATION_MEMORY_UPGRADE_BASE_APP);
+const OUT = process.env.PROBE_OUT ?? "";
+const PROBE = "configuration-probe";
+const MIGRATION_ID = "20261227_application_memory_folders";
+const RUNS = 40;
+const STALE_MS = 15 * 60_000;
+const QUIT: NodeJS.Signals = "SIGKILL";
+
+describe.skipIf(!BASE_APP)("an update force-stopped while it moves application memory (autobyteus-978 API-17)", () => {
+  let server: BuiltStudio | null = null;
+  let model: Awaited<ReturnType<typeof startToolCallingModelStandIn>> | null = null;
+  let base = "";
+  const lines: string[] = [];
+
+  afterAll(async () => {
+    if (OUT) writeFileSync(OUT, `${lines.join("\n")}\n`);
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    await model?.close();
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 60_000);
+
+  it("keeps every run usable when reopened at once, and finishes the move at a start 15 minutes later", async () => {
+    const tmpRoot = path.resolve("tests/.tmp");
+    await fs.mkdir(tmpRoot, { recursive: true });
+    base = await fs.realpath(await fs.mkdtemp(path.join(tmpRoot, "app-memory-interrupt-")));
+    const root = path.join(base, "data");
+    const backup = path.join(base, "data-before-update");
+    const workspace = path.join(base, "workspace");
+    for (const dir of [root, workspace, path.join(root, "home")]) await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:9\n");
+    model = await startToolCallingModelStandIn();
+    const env = { AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin };
+    const memory = (...parts: string[]) => path.join(root, "memory", ...parts);
+    const applicationMemory = (...parts: string[]) => path.join(root, "applications", PROBE, "memory", ...parts);
+    const dirs = (dir: string) => existsSync(dir) ? readdirSync(dir).sort() : [];
+    const replies = (runDir: string) => existsSync(runDir) ? readdirSync(runDir, { withFileTypes: true, recursive: true })
+      .filter((entry) => entry.isFile() && /^raw_traces.*\.jsonl$/.test(entry.name))
+      .flatMap((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8").split("\n").filter(Boolean))
+      .map((line) => JSON.parse(line) as Rec).filter((trace) => trace.trace_type === "assistant").length : 0;
+    const reloadModel = async () => {
+      await server!.gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+      return ((await server!.gql(`{providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))
+        .providerModelCatalogSnapshots as Rec[]).flatMap((snapshot) => snapshot.llmModels as Rec[])
+        .map((entry) => String(entry.modelIdentifier)).find((identifier) => identifier.startsWith(`${TOOL_STAND_IN_MODEL}:`))!;
+    };
+    const record = () => {
+      const db = new DatabaseSync(serverDatabasePath(root, "test"));
+      try {
+        return db.prepare("SELECT status, attempts, summary FROM app_data_migration_records WHERE migration_id = ?").get(MIGRATION_ID) as Rec | undefined;
+      } finally { db.close(); }
+    };
+
+    lines.push("Case: API-17 — the first start after the update is force-killed while it moves application memory, reopened at once, and started again 15 minutes later",
+      "Command: cd autobyteus-server-ts && APPLICATION_MEMORY_UPGRADE_BASE_APP=<v1.5.21 dist/app.js> PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/interrupted-move.e2e.test.ts (temporary probe; copy in evidence/probes/)",
+      `Commit: ${spawnSync("git", ["rev-parse", "--short=10", "HEAD"], { encoding: "utf8" }).stdout.trim()} (product source = reviewed 2a1320d736)`,
+      `Environment: macOS, Node ${process.version}, released build v1.5.21 (d6fab8c979), native runtime, made-up data, model scripted by a local stand-in (no key, no provider)`,
+      `Date: ${new Date().toISOString()}`, "Case ID: API-17", "");
+
+    // The released build writes the data: runs of the application's agent, each with a conversation.
+    server = await startBuiltStudio(root, env, BASE_APP);
+    const modelIdentifier = await reloadModel();
+    const built = buildConfigurationProbePackage({ destination: path.join(base, "package"), agent: true, runtimeKind: "autobyteus", model: modelIdentifier });
+    await server.gql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+      { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    const definition = ((await server.gql("{agentDefinitions{id name}}")).agentDefinitions as Rec[]).find((d) => d.name === "Probe Solo")!.id as string;
+    const runIds: string[] = [];
+    const createRun = async () => {
+      const created = (await server.gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+        { input: { agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: modelIdentifier, llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus" } })).createAgentRun as Rec;
+      expect(created.success, String(created.message)).toBe(true);
+      return String(created.runId);
+    };
+    const say = async (runId: string, runDir: () => string, content: string) => {
+      const channel = await managerOf(server!, { kind: "agent", rootId: runId, managerRunId: runId });
+      channel.send(content);
+      await until(() => replies(runDir()) > 0, `reply to ${content}`, 60_000);
+      channel.close();
+    };
+    for (let index = 0; index < RUNS; index += 1) {
+      const runId = await createRun();
+      await say(runId, () => memory("agents", runId), `message ${index}`);
+      runIds.push(runId);
+    }
+    await server.stop();
+    server = null;
+    runIds.sort();
+    const semanticNames = dirs(memory("semantic"));
+    for (const name of semanticNames) writeFileSync(memory("semantic", name, "note.md"), `made-up note of ${name}\n`);
+    lines.push(`released v1.5.21 wrote ${runIds.length} runs of the application's agent in <data>/memory/agents, and ${semanticNames.length} semantic folder(s); a made-up note was put into each`);
+    await fs.cp(root, backup, { recursive: true, preserveTimestamps: true });
+
+    // This build's first start, force-killed as soon as one run folder is in the application's memory.
+    let moved: string[] = [];
+    let left: string[] = [];
+    let attempt = 0;
+    while (attempt < 5) {
+      attempt += 1;
+      if (attempt > 1) {
+        await fs.rm(root, { recursive: true, force: true });
+        await fs.cp(backup, root, { recursive: true, preserveTimestamps: true });
+      }
+      const app = path.resolve("dist/app.js");
+      const childEnv: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
+      Object.assign(childEnv, { HOME: path.join(root, "home"), ...env, ...builtServerLaunchEnvironment(undefined) });
+      const child = spawn(process.execPath, [app, "--data-dir", root, "--host", "127.0.0.1", "--port", "0"], { cwd: path.dirname(path.dirname(app)), env: childEnv, stdio: "ignore" });
+      const exited = once(child, "exit");
+      const target = applicationMemory("agents");
+      const deadline = Date.now() + 90_000;
+      // A tight synchronous watch: the move of one run takes far less than any timer interval.
+      while (Date.now() < deadline) {
+        if (existsSync(target) && readdirSync(target).length > 0) break;
+      }
+      child.kill(QUIT);
+      const force = setTimeout(() => child.kill("SIGKILL"), 10_000);
+      await exited;
+      clearTimeout(force);
+      moved = dirs(applicationMemory("agents")).filter((id) => runIds.includes(id));
+      left = dirs(memory("agents")).filter((id) => runIds.includes(id));
+      lines.push(`quit ${attempt} (${QUIT}; exit ${child.exitCode ?? child.signalCode}): stopped with ${moved.length} of ${RUNS} runs in the application's memory and ${left.length} still in the platform's; migration record: ${JSON.stringify(record() ?? null)}`);
+      if (moved.length > 0 && left.length > 0) break;
+    }
+    expect(moved.length, "some runs had moved").toBeGreaterThan(0);
+    expect(left.length, "some runs had not moved").toBeGreaterThan(0);
+
+    const startedAt = Date.now();
+    const whereOf = (folders: { semantic: string; global: string }) => [folders.semantic, folders.global].every((folder) => folder.startsWith(applicationMemory() + path.sep))
+      ? "the application's" : [folders.semantic, folders.global].every((folder) => folder.startsWith(memory() + path.sep)) ? "the platform's" : "mixed or other";
+    const promptOf = (marker: string) => whereOf(knowledgeFoldersIn((model!.requests.find((request) => JSON.stringify(request.messages).includes(marker))!.messages) as Rec[]));
+    const runDirOf = (runId: string) => existsSync(applicationMemory("agents", runId)) ? applicationMemory("agents", runId) : memory("agents", runId);
+    const goOn = async (label: string, runId: string, marker: string) => {
+      const before = replies(runDirOf(runId));
+      const ack = await restoreAgentRunByMessage({ url: server!.url, runId, content: marker, timeoutMs: 90_000 });
+      expect(ack.accepted, JSON.stringify(ack)).toBe(true);
+      await until(() => replies(runDirOf(runId)) > before, `reply of the run ${label}`, 90_000);
+      lines.push(`  ${label}: replied; its prompt names ${promptOf(marker)} knowledge folders; run folder in ${runDirOf(runId).startsWith(applicationMemory()) ? "the application's" : "the platform's"} memory`);
+    };
+    const state = async (ids: string[]) => {
+      const inApplication = dirs(applicationMemory("agents")).filter((id) => ids.includes(id));
+      const inPlatform = dirs(memory("agents")).filter((id) => ids.includes(id));
+      const notes = semanticNames.filter((name) => existsSync(applicationMemory("semantic", name, "note.md"))
+        && readFileSync(applicationMemory("semantic", name, "note.md"), "utf8") === `made-up note of ${name}\n`).length;
+      const history = JSON.stringify((await server!.gql("{listWorkspaceRunHistory(limitPerAgent:null){agentDefinitions{runs{runId}}}}")).listWorkspaceRunHistory);
+      const listed = ids.filter((id) => history.includes(id));
+      lines.push(`  runs in the application's memory: ${inApplication.length} of ${ids.length}; in the platform's: ${inPlatform.length}; listed in the run history: ${listed.length}`,
+        `  made-up semantic notes now in the application's memory, unchanged: ${notes} of ${semanticNames.length}`);
+      return { inApplication, inPlatform, notes, listed };
+    };
+
+    // The user reopens at once.
+    server = await startBuiltStudio(root, env);
+    await reloadModel();
+    lines.push("", `reopened at once: migration record ${JSON.stringify(record())}`);
+    await state(runIds);
+    await goOn("a run that moved before the quit", moved[0]!, "again-early-moved");
+    await goOn("a run that had not moved", left[0]!, "again-early-left");
+    const fresh = await createRun();
+    await say(fresh, () => runDirOf(fresh), "first-message-of-a-new-run");
+    lines.push(`  a new run of the application's agent: replied; its prompt names ${promptOf("first-message-of-a-new-run")} knowledge folders; run folder in ${runDirOf(fresh).startsWith(applicationMemory()) ? "the application's" : "the platform's"} memory`);
+    await server.stop();
+    server = null;
+
+    // Real time passes: no record is edited.
+    const wait = Math.max(0, startedAt + STALE_MS + 30_000 - Date.now());
+    lines.push("", `waited ${Math.round(wait / 1000)} s of real time`);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+
+    server = await startBuiltStudio(root, env);
+    await reloadModel();
+    const after = record()!;
+    const all = [...runIds, fresh].sort();
+    lines.push(`started again: migration record ${JSON.stringify(after)}`);
+    const final = await state(all);
+    await goOn("the run resumed earlier that had not moved", left[0]!, "again-late-left");
+    await goOn("the run begun while the move was pending", fresh, "again-late-fresh");
+
+    expect(String(after.status)).toBe("SUCCEEDED");
+    expect(final.inApplication).toEqual(all);
+    expect(final.inPlatform).toEqual([]);
+    expect(final.notes).toBe(semanticNames.length);
+    expect(final.listed).toEqual(all);
+    expect(promptOf("again-late-left")).toBe("the application's");
+    expect(promptOf("again-late-fresh")).toBe("the application's");
+  }, 1_800_000);
+});
