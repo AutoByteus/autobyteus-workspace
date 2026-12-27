@@ -1,0 +1,327 @@
+import fs from "node:fs/promises";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { once } from "node:events";
+import { randomUUID } from "node:crypto";
+import { createServer, type Server } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { spawn, type ChildProcess } from "node:child_process";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { pairNodes } from "../helpers/pair-nodes.js";
+import { builtFileSetting } from "../helpers/released-build-gate.js";
+import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
+const NATIVE = "autobyteus";
+const LOCAL_KEY = "api204-local";
+const GATEWAY_MODEL = "api204-gateway-model";
+const GATEWAY_KEY = "api204-made-up-key";
+/** Two of the migrations v1.5.14 shipped, set to the two states that offered a retry or a warning (AC-006). */
+const WARNED_ID = "20260814_team_run_execution_tree_v1";
+
+type Json = Record<string, any>;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 90_000) => {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) { if (await check()) return; await wait(150); }
+  throw new Error(`Timed out: ${label}`);
+};
+const freePort = () => new Promise<number>((resolve, reject) => {
+  const server = net.createServer(); server.once("error", reject);
+  server.listen(0, "127.0.0.1", () => { const { port } = server.address() as net.AddressInfo; server.close(() => resolve(port)); });
+});
+const filesUnder = (dir: string): string[] => {
+  let names: string[] = [];
+  try { names = readdirSync(dir); } catch { return []; }
+  return names.flatMap((name) => { const full = path.join(dir, name); return statSync(full).isDirectory() ? filesUnder(full) : [full]; });
+};
+const traceFilesHolding = (memoryDir: string, text: string) => filesUnder(memoryDir)
+  .filter((file) => file.endsWith(".jsonl") && !file.includes(`${path.sep}imports${path.sep}`) && readFileSync(file, "utf8").includes(text));
+const textOf = (content: unknown): string => typeof content === "string" ? content
+  : Array.isArray(content) ? content.map((part: Json) => part?.text ?? "").join("") : JSON.stringify(content ?? "");
+const byKey = <T extends Json>(rows: T[], key: string) => [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+
+type ModelRequest = Readonly<{ model: string; authorization: string; messages: Json[] }>;
+
+/**
+ * The model: LM Studio's and an OpenAI-compatible provider's model lists, and chat completions. `NATIVE_CALL:{…}` calls
+ * that tool; a turn is answered `ACK <marker>` (the newest `API204-…` in the newest user message), and a tool result
+ * `CALLED <marker>`.
+ */
+const startModel = async () => {
+  const requests: ModelRequest[] = [];
+  const server: Server = createServer(async (req, res) => {
+    if (req.method === "GET") {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({
+        models: [{ key: LOCAL_KEY, max_context_length: 32768, loaded_instances: [{ config: { context_length: 32768 } }] }],
+        object: "list", data: [{ id: GATEWAY_MODEL, object: "model", context_window: 32768 }],
+      }));
+      return;
+    }
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const body = JSON.parse(raw) as Json;
+    const messages = (body.messages ?? []) as Json[];
+    requests.push({ model: String(body.model), authorization: String(req.headers.authorization ?? ""), messages });
+    const last = messages.at(-1) ?? {};
+    const lastUser = textOf(messages.filter((message) => message.role === "user").at(-1)?.content);
+    const marker = lastUser.match(/API204-[A-Z0-9-]+/g)?.at(-1) ?? "NONE";
+    const call = last.role === "user" ? /NATIVE_CALL:(\{.*\})/s.exec(textOf(last.content)) : null;
+    const base = { id: `api204-${requests.length}`, object: "chat.completion.chunk", created: 1, model: body.model };
+    const choices = call
+      ? [{ index: 0, delta: { role: "assistant", content: null, tool_calls: [{ index: 0, id: `call_${randomUUID().slice(0, 8)}`, type: "function",
+          function: { name: JSON.parse(call[1]!).name, arguments: JSON.stringify(JSON.parse(call[1]!).arguments) } }] }, finish_reason: null },
+        { index: 0, delta: {}, finish_reason: "tool_calls" }]
+      : [{ index: 0, delta: { role: "assistant", content: `${last.role === "tool" ? "CALLED" : "ACK"} ${marker}` }, finish_reason: null },
+        { index: 0, delta: {}, finish_reason: "stop" }];
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    for (const choice of choices) res.write(`data: ${JSON.stringify({ ...base, choices: [choice] })}\n\n`);
+    res.write(`data: ${JSON.stringify({ ...base, choices: [], usage: { prompt_tokens: 100, completion_tokens: 7, total_tokens: 107 } })}\n\n`);
+    res.end("data: [DONE]\n\n");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`;
+  return { origin, requests, close: () => { server.closeAllConnections(); return new Promise<void>((resolve) => server.close(() => resolve())); } };
+};
+type Model = Awaited<ReturnType<typeof startModel>>;
+
+/** One node: a build's `dist/app.js` on a data folder, on the same port across restarts (peers keep its address). */
+class Node {
+  child: ChildProcess | null = null;
+  logs = "";
+  port = 0;
+  constructor(readonly label: string, readonly root: string, private readonly model: Model, public app: string) {}
+  get memory() { return path.join(this.root, "memory"); }
+  get url() { return `http://127.0.0.1:${this.port}`; }
+  async start(): Promise<void> {
+    await this.stop();
+    if (!this.port) this.port = await freePort();
+    await fs.mkdir(path.join(this.root, "home"), { recursive: true });
+    await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
+    const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
+      .flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.model.origin });
+    this.logs = "";
+    this.child = spawn(process.execPath, [this.app, "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
+      { cwd: path.dirname(path.dirname(this.app)), env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
+    this.child.stdout!.on("data", (data: Buffer) => { this.logs += data.toString(); });
+    this.child.stderr!.on("data", (data: Buffer) => { this.logs += data.toString(); });
+    await until(async () => {
+      if (this.child!.exitCode !== null) throw new Error(`${this.label} exited: ${this.logs.slice(-4000)}`);
+      return fetch(`${this.url}/rest/health`).then((response) => response.ok, () => false);
+    }, `${this.label} ready`, 180_000);
+  }
+  async stop(): Promise<void> {
+    if (!this.child || this.child.exitCode !== null) return;
+    const exited = once(this.child, "exit");
+    this.child.kill("SIGTERM");
+    const force = setTimeout(() => this.child?.kill("SIGKILL"), 20_000);
+    try { await exited; } finally { clearTimeout(force); }
+  }
+  async answer(query: string, variables?: Record<string, unknown>): Promise<Json> {
+    const response = await fetch(`${this.url}/graphql`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }),
+    });
+    return await response.json() as Json;
+  }
+  gql = async (query: string, variables?: Record<string, unknown>): Promise<Json> => {
+    const body = await this.answer(query, variables);
+    if (!body.data || body.errors?.length) throw new Error(`${this.label}: ${JSON.stringify(body.errors ?? body)} <- ${query.slice(0, 160)}`);
+    return body.data;
+  };
+  async nodeId(): Promise<string> {
+    return ((await (await fetch(`${this.url}/rest/remote-access/status`)).json()) as { nodeId: string }).nodeId;
+  }
+  rows<T = Json>(sql: string, ...values: string[]): T[] {
+    const database = new DatabaseSync(serverDatabasePath(this.root, "test"));
+    try { return database.prepare(sql).all(...values) as T[]; } finally { database.close(); }
+  }
+  ledger() { return this.rows("SELECT * FROM app_data_migration_records ORDER BY migration_id"); }
+}
+
+type Target = Readonly<
+  | { kind: "agent"; rootRunId: string; agentRunId: string }
+  | { kind: "agent_team" | "agent_org"; rootRunId: string; agentRunId: string }>;
+// E2E-03 (AC-007): temporary probe, removed after the run.
+const V1512 = process.env.API204_V1512!;
+const V1521 = process.env.API204_V1521!;
+const THIS_APP = path.resolve("dist/app.js");
+const EVIDENCE = process.env.API204_EVIDENCE!;
+
+describe("data in the shape before v1.5.13, opened with v1.5.21, then this build", () => {
+  let base = "";
+  let model: Model;
+  let node: Node;
+  let localModel = "";
+  const ids: Json = {};
+  const receipt: Json = { writer: V1512, between: V1521, final: THIS_APP };
+  const workspace = () => path.join(base, "workspace");
+  const config = () => ({ workspaceRootPath: workspace(), llmModelIdentifier: localModel, llmConfig: null, autoExecuteTools: true, runtimeKind: NATIVE });
+
+  const localModels = async () => {
+    await node.gql("mutation($p: String!, $r: String) { reloadProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }", { p: "LMSTUDIO", r: NATIVE });
+    const data = await node.gql("query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: NATIVE });
+    return (data.providerModelCatalogSnapshots.flatMap((s: Json) => s.llmModels.map((e: Json) => e.modelIdentifier)) as string[]).find((id) => id.startsWith(`${LOCAL_KEY}:`))!;
+  };
+  const agentDefinition = async (name: string, toolNames: string[] = []) => (await node.gql(
+    "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+    { input: { name, role: "assistant", description: `${name} (upgrade probe)`, instructions: "Follow the request.", toolNames,
+      defaultLaunchConfig: { runtimeKind: NATIVE, llmModelIdentifier: localModel } } })).createAgentDefinition.id as string;
+  const agentRun = async (agentDefinitionId: string): Promise<Target> => {
+    const created = (await node.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId, ...config() } })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+    return { kind: "agent", rootRunId: created.runId, agentRunId: created.runId };
+  };
+  const say = async (target: Target, content: string, expected: string) => {
+    const route = target.kind === "agent" ? "agent" : target.kind === "agent_team" ? "agent-team" : "agent-org";
+    const frames: Json[] = [];
+    const socket = new WebSocket(`ws://127.0.0.1:${node.port}/ws/${route}/${target.rootRunId}`);
+    socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as Json); } catch { /* not JSON */ } });
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    try {
+      await until(() => frames.some((frame) => frame.type === "CONNECTED"), `${route} CONNECTED`);
+      const payload = target.kind === "agent_org"
+        ? { root_subject_kind: "agent_org", root_run_id: target.rootRunId, target_agent_run_id: target.agentRunId, command_id: randomUUID(),
+          ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], content }
+        : { agent_run_id: target.agentRunId, ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], content };
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload }));
+      await until(() => traceFilesHolding(node.memory, expected).length > 0, `"${expected}" stored`, 60_000)
+        .catch((error: unknown) => { throw new Error(`${String(error)}\nframes: ${JSON.stringify(frames.slice(-6)).slice(0, 2000)}\nlog: ${node.logs.slice(-3000)}`); });
+      await wait(400);
+    } finally {
+      socket.terminate();
+    }
+  };
+  const delegate = (recipient: string, marker: string) =>
+    `NATIVE_CALL:${JSON.stringify({ name: "delegate_task", arguments: { recipient_address: recipient, description: `Do it. ${marker}` } })}`;
+  const delegatedRunOf = async (marker: string, caller: Target) => {
+    const own = () => traceFilesHolding(node.memory, `ACK ${marker}`).filter((file) => path.basename(path.dirname(file)) !== caller.agentRunId);
+    await until(() => own().length > 0, `delegated ${marker}`, 60_000);
+    return path.basename(path.dirname(own()[0]!));
+  };
+  const pageTexts = async (target: Target) => {
+    const page = (await node.gql(
+      "query($id: String!, $root: AgentRunHistoryRoot) { agentRunHistoryPage(agentRunId: $id, root: $root) { frames } }",
+      { id: target.agentRunId, root: target.kind === "agent" ? null : { kind: target.kind, runId: target.rootRunId } })).agentRunHistoryPage;
+    return historyEntriesOfFrames(page.frames as HistoryFrame[]).map((entry) => entry.content ?? "").join("\n");
+  };
+  const listed = async () => {
+    const history = (await node.gql(`{ listWorkspaceRunHistory(limitPerAgent: 100) { workspaceRootPath
+      agentDefinitions { agentName runs { runId summary } } teamDefinitions { teamDefinitionName runs { teamRunId summary } } } }`)).listWorkspaceRunHistory as Json[];
+    const roots = (await node.gql(`{ listCollaborationRootHistory {
+      ... on AgentOrgRootHistoryObject { root_run_id summary } ... on AgentTeamRootHistoryObject { root_run_id summary } } }`)).listCollaborationRootHistory as Json[];
+    return {
+      agentRuns: byKey(history.flatMap((g) => g.agentDefinitions.flatMap((e: Json) => e.runs.map((r: Json) => ({ agent: e.agentName, ...r })))), "runId"),
+      teamRuns: byKey(history.flatMap((g) => g.teamDefinitions.flatMap((e: Json) => e.runs.map((r: Json) => ({ team: e.teamDefinitionName, ...r })))), "teamRunId"),
+      roots: byKey(roots, "root_run_id"),
+    };
+  };
+  const ledger = () => node.ledger().map((row) => ({ id: row.migration_id, status: row.status, attempts: row.attempts }));
+  const shown = async () => (await node.gql("{ getAppDataMigrations { migrationId status errorMessage } }")).getAppDataMigrations as Json[];
+  const open = async () => ({
+    solo: await pageTexts(ids.solo), team: await pageTexts(ids.team), org: await pageTexts(ids.org), lead: await pageTexts(ids.lead),
+    delegatedAgent: await pageTexts({ kind: "agent", rootRunId: ids.lead.rootRunId, agentRunId: ids.delegatedAgent }),
+    delegatedTeam: await pageTexts({ kind: "agent_team", rootRunId: ids.delegatedTeamRun, agentRunId: ids.delegatedTeam }),
+    orgDelegated: await pageTexts({ kind: "agent", rootRunId: ids.orgDelegated, agentRunId: ids.orgDelegated }),
+  });
+  const expectOpen = (pages: Json) => {
+    for (const [key, marker] of [["solo", "SOLO"], ["team", "TEAM"], ["org", "ORG"], ["lead", "LEAD"], ["delegatedAgent", "DELEGATED"], ["delegatedTeam", "CREWWORK"], ["orgDelegated", "ORGWORK"]] as const) {
+      expect(pages[key], key).toContain(`ACK API204-OLD-${marker}`);
+    }
+  };
+
+  afterAll(async () => {
+    await node?.stop();
+    if (model) await model.close();
+    await fs.writeFile(EVIDENCE, `${JSON.stringify(receipt, null, 2).split(base).join("<data-root>")}\n`);
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 120_000);
+
+  it("old runs, Teams and Org are listed and open", async () => {
+    base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "api204-e2e03-")));
+    await fs.mkdir(workspace(), { recursive: true });
+    model = await startModel();
+    node = new Node("alpha", path.join(base, "alpha"), model, V1512);
+    await node.start();
+    localModel = await localModels();
+
+    ids.solo = await agentRun(await agentDefinition("Api Solo"));
+    await say(ids.solo, "Remember this. API204-OLD-SOLO", "ACK API204-OLD-SOLO");
+    const crewLead = await agentDefinition("Api Crew Lead");
+    const crew = (await node.gql("mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }",
+      { input: { name: "Api Crew", description: "Api Crew", instructions: "Deliver.", coordinatorMemberName: "lead",
+        nodes: [{ memberName: "lead", ref: crewLead, refScope: "SHARED" }] } })).createAgentTeamDefinition.id;
+    const teamRun = (await node.gql("mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
+      { input: { teamDefinitionId: crew, teamConfigs: [{ teamAddress: "/", ...config() }],
+        memberConfigs: [{ memberAddress: "/lead", agentDefinitionId: crewLead, ...config() }] } })).createAgentTeamRun;
+    expect(teamRun.success, teamRun.message).toBe(true);
+    const teamTree = (await node.gql("query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: teamRun.teamRunId })).getTeamRunResumeConfig.executionTree;
+    ids.team = { kind: "agent_team", rootRunId: teamRun.teamRunId, agentRunId: teamTree.root_team.members.find((m: Json) => m.address === "/lead").agent_run_id };
+    await say(ids.team, "Remember this. API204-OLD-TEAM", "ACK API204-OLD-TEAM");
+
+    await agentDefinition("Api Writer");
+    ids.lead = await agentRun(await agentDefinition("Api Lead", ["delegate_task"]));
+    await say(ids.lead, "Remember this. API204-OLD-LEAD", "ACK API204-OLD-LEAD");
+    await say(ids.lead, delegate("/api_writer", "API204-OLD-DELEGATED"), "CALLED API204-OLD-DELEGATED");
+    ids.delegatedAgent = await delegatedRunOf("API204-OLD-DELEGATED", ids.lead);
+    await say(ids.lead, delegate("/api_crew", "API204-OLD-CREWWORK"), "CALLED API204-OLD-CREWWORK");
+    ids.delegatedTeam = await delegatedRunOf("API204-OLD-CREWWORK", ids.lead);
+    ids.delegatedTeamRun = path.basename(path.dirname(path.dirname(traceFilesHolding(node.memory, "ACK API204-OLD-CREWWORK").find((file) => path.basename(path.dirname(file)) === ids.delegatedTeam)!)));
+
+    const manager = await agentDefinition("Api Manager", ["delegate_task"]);
+    const worker = await agentDefinition("Api Worker");
+    const orgDefinition = (await node.gql("mutation($input: CreateAgentOrgDefinitionInput!) { createAgentOrgDefinition(input: $input) { id } }",
+      { input: { name: "Api Org", description: "Api Org", instructions: "Deliver.", handoffs: [], members: [
+        { memberName: "manager", ref: manager, refType: "AGENT", refScope: "SHARED" },
+        { memberName: "worker", ref: worker, refType: "AGENT", refScope: "SHARED" }] } })).createAgentOrgDefinition.id;
+    const orgRun = (await node.gql("mutation($i: CreateAgentOrgRunInput!) { createAgentOrgRun(input: $i) { success message agentOrgRunId } }",
+      { i: { agentOrgDefinitionId: orgDefinition, rootConfiguration: config(), agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+    expect(orgRun.success, orgRun.message).toBe(true);
+    const orgTree = (await node.gql("query($id: String!) { getAgentOrgRunConfig(orgRunId: $id) { executionTree } }", { id: orgRun.agentOrgRunId })).getAgentOrgRunConfig.executionTree;
+    ids.org = { kind: "agent_org", rootRunId: orgRun.agentOrgRunId, agentRunId: orgTree.rootOrg.members.find((m: Json) => m.address === "/manager").agentRunId };
+    await say(ids.org, "Remember this. API204-OLD-ORG", "ACK API204-OLD-ORG");
+    await say(ids.org, delegate("/worker", "API204-OLD-ORGWORK"), "CALLED API204-OLD-ORGWORK");
+    ids.orgDelegated = await delegatedRunOf("API204-OLD-ORGWORK", ids.org);
+    ids.traceFolders = Object.fromEntries(["DELEGATED", "CREWWORK", "ORGWORK"].map((name) => [name, traceFilesHolding(node.memory, `ACK API204-OLD-${name}`).map((file) => path.relative(node.memory, path.dirname(file)))]));
+    receipt.ids = ids;
+    receipt.writtenBy1512 = { lists: await listed(), ledger: ledger(), shown: await shown() };
+    await node.stop();
+
+    node.app = V1521;
+    await node.start();
+    receipt.openedBy1521 = { lists: await listed(), ledger: ledger(), shown: await shown(), pages: await open(),
+      warnings: node.logs.split("\n").filter((line) => /\b(WARN|ERROR)\b/.test(line)).slice(0, 20) };
+    expectOpen(receipt.openedBy1521.pages);
+    await node.stop();
+
+    node.app = THIS_APP;
+    await node.start();
+    const lists = await listed();
+    const after = { lists, ledger: ledger(), shown: await shown(), pages: await open(),
+      warnings: node.logs.split("\n").filter((line) => /\b(WARN|ERROR)\b/.test(line)).slice(0, 20) };
+    receipt.thisBuild = after;
+    expect(after.shown.filter((row) => row.status !== "SUCCEEDED"), JSON.stringify(after.shown)).toEqual([]);
+    expect(after.shown).toHaveLength(10);
+    expect(lists).toEqual(receipt.openedBy1521.lists);
+    expect(lists.agentRuns.map((r: Json) => r.runId)).toEqual(expect.arrayContaining([ids.solo.rootRunId, ids.lead.rootRunId]));
+    expect(lists.teamRuns.map((r: Json) => r.teamRunId)).toContain(ids.team.rootRunId);
+    expect(lists.roots.map((r: Json) => r.root_run_id)).toContain(ids.org.rootRunId);
+    expectOpen(after.pages);
+
+    localModel = await localModels();
+    for (const [target, name] of [[ids.solo, "SOLO"], [ids.team, "TEAM"], [ids.org, "ORG"], [ids.lead, "LEAD"]] as const) {
+      const marker = `API204-NEW-${name}`;
+      await say(target, `And now this. ${marker}`, `ACK ${marker}`);
+      const request = model.requests.filter((e) => textOf(e.messages.filter((m) => m.role === "user").at(-1)?.content).includes(marker)).at(-1)!;
+      expect(request.messages.map((m) => textOf(m.content)).join("\n"), name).toContain(`ACK API204-OLD-${name}`);
+      expect(await pageTexts(target)).toContain(`ACK ${marker}`);
+    }
+    receipt.continued = ["solo", "team", "org", "lead"];
+  }, 900_000);
+});
