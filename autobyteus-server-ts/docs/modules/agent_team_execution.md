@@ -157,6 +157,9 @@ before stopping. An idle-only batch reserves every affected live member before s
 change stops the root and saves the stopped tree within one transition. The service records the stop even
 if the write fails. A failed stop never commits settings.
 
+A Save that reaches an application's conversations passes `all` too, for one member at a time; see
+[Application orchestration](./application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98).
+
 Each patch targets the root Team address `/` or one exact direct configured
 Agent address. `team-run-selection-mutator.ts` resolves that address in the
 stored tree and replaces only the scope's agent runtime
