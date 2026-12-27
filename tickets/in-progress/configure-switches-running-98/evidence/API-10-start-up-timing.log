@@ -1,0 +1,20 @@
+Check: API-10 (cause of the start-up limit failures)
+Command: env -i … node tickets/in-progress/configure-switches-running-98/probes/api-e2e/start-time.mjs --backup=<folder> --output=<file>, then base-dist.mjs verify
+Commit: this = 366098107f (server code as a81b33000e); base = 9f784903c0 versions of the 25 modified server files
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME and TMPDIR on the HDD; nothing else of mine running; other agents' suites on the host
+Date: 2026-12-27 00:47 to 00:55
+Fields: milliseconds from spawn to each log line, and healthMs to the first 200 of /rest/health; first = new data folder, second = the same folder again
+
+start-up timing, head 366098107f, base 9f784903c0, 2026-12-27 00:47:28, load 3.74 4.71 4.86
+{"build":"this","kind":"first","load":"3.7","migrationsStart":2648,"migrationsDone":71402,"vault":71912,"healthMs":119510}
+{"build":"this","kind":"second","load":"5.2","migrationsStart":2046,"migrationsDone":3057,"vault":3090,"healthMs":3796}
+dist now holds the 9f784903c0 versions of 25 files
+{"build":"base","kind":"first","load":"5.2","migrationsStart":2146,"migrationsDone":67446,"vault":67890,"healthMs":111931}
+{"build":"base","kind":"second","load":"4.0","migrationsStart":2058,"migrationsDone":3009,"vault":3045,"healthMs":3792}
+{"build":"base","kind":"first","load":"4.0","migrationsStart":2363,"migrationsDone":81243,"vault":81973,"healthMs":118058}
+{"build":"base","kind":"second","load":"3.6","migrationsStart":2060,"migrationsDone":2405,"vault":2440,"healthMs":3025}
+dist restored: 25 files, checksums equal
+{"build":"this","kind":"first","load":"3.5","migrationsStart":2075,"migrationsDone":48998,"vault":49434,"healthMs":85339}
+{"build":"this","kind":"second","load":"3.7","migrationsStart":2123,"migrationsDone":3107,"vault":3135,"healthMs":3787}
+exit 0  2026-12-27 00:55:00, load 3.77 4.17 4.61
+25 of 25 modified files: HEAD compiled here equals the built dist

@@ -1,0 +1,453 @@
+Check: API-14 (the whole switch file), API-10 (second run of the start-up and shutdown files)
+Command: env -i … RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 … pnpm exec vitest run <data-folder-state-locations> <busy-run-stop-now> <native-standalone-host-shutdown> <application-agent-conversation-switch> --no-watch --reporter=verbose   (cwd autobyteus-server-ts, one file at a time)
+Commit: 366098107f plus the uncommitted SV-06/SV-07
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME and TMPDIR on the HDD; nothing else of mine running; other agents' suites on the host
+Date: 2026-12-27 00:33 to 00:46
+Note: ANSI codes removed, home directory written as ~
+
+batch B (sequential, one file at a time), head 366098107f + uncommitted SV-06/SV-07, 2026-12-27 00:33:40, load 3.40 4.67 4.84
+
+ RUN  v4.1.12 ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts
+SW-01 page read with an open usage-limit failure: version 1 10 ms then 7 ms, version 2 296 ms then 85 ms
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts 4911ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing
+SW-02 suggested for the failure: {"runtimeKind":"antigravity_cli","llmModelIdentifier":"claude-opus-5-5-low","llmConfig":{}}
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing 9751ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again 5592ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick 1062ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-05: a switch while a turn runs is WORKING and changes nothing 8646ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message 16038ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-07: a new thinking level on the same model is a switch too, with no model change row 9581ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace 12408ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive 16091ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace 5333ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown 10321ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a paired phone's application page > PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn 19954ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-01: a Save while the agent works waits, and switches it when its turn ends 17872ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told 14514ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again 7369ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed 19384ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-05: two Saves before any message: only the last model answers, with the hand-over 27371ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-07: a Save for one Team member switches only that member, and a Reset switches both back (AC-002, 005, 011) 25636ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012) 25093ms
+stdout | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+{"result":"Pass","error":null,"terminate":{"runId":"busy_stop_bq284_3362897_1798328456446_f4433515733a4dbd93081d7dd2f7d5ff","result":{"success":true,"message":"Agent run terminated successfully."},"elapsedMs":556,"foregroundGone":true},"shutdown":{"exit":{"code":0,"signal":null,"at":1798328552533},"elapsedMs":1107,"survivors":[],"markedLeft":[]},"history":{"terminatedRun":{"runId":"busy_stop_bq284_3362897_1798328456446_f4433515733a4dbd93081d7dd2f7d5ff","terminatedAt":"2026-12-26T23:42:29.706Z","isActive":false},"shutdownRun":{"runId":"busy_stop_bq284_3362897_1798328456446_f118acc8501046519a49880fac808a34","terminatedAt":null,"isActive":false}},"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 100595ms
+ × tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn 60232ms
+   → Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:24:165)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:76:3","applicationTerminate":null,"close":null,"rootRemoved":true}
+
+
+ × tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources 60343ms
+   → Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs
+
+{"case":"native-standalone-host-shutdown","date":"2026-12-26T23:43:37.594Z","own":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-cfVyUh","steps":[{"step":"cleanup forced","value":3364486,"at":"2026-12-26T23:44:37.804Z"}],"hostPid":3364486,"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:19:228)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:79:3","childrenAbsent":true,"rootRemoved":true}
+
+
+(node:3365525) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 98147ms
+   → The server did not start: Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x
+Config file path: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/.env
+◇ injected env (4) from ../../../../t98-api/tmp/data-folder-locations-akNTn2/x/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db/production.db"
+
+SQLite database production.db created at file:~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:3365533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 9 connections.
+[2026-12-26T23:45:59.854Z] [INFO] [secret-management.vault] Secret vault: application database
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn
+Error: Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:24:165)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:76:3","applicationTerminate":null,"close":null,"rootRemoved":true}
+
+
+ ❯ runFixture tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:31:11
+     29|   } catch (error) {
+     30|     const output = error as Error & { stdout?: string; stderr?: string…
+     31|     throw new Error(`${output.message}\n${output.stdout ?? ''}\n${outp…
+       |           ^
+     32|   }
+     33| };
+ ❯ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:48:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+Error: Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs
+
+{"case":"native-standalone-host-shutdown","date":"2026-12-26T23:43:37.594Z","own":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-cfVyUh","steps":[{"step":"cleanup forced","value":3364486,"at":"2026-12-26T23:44:37.804Z"}],"hostPid":3364486,"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:19:228)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:79:3","childrenAbsent":true,"rootRemoved":true}
+
+
+ ❯ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts:28:13
+     26|     } catch (error) {
+     27|       const output = error as Error & { stdout?: string; stderr?: stri…
+     28|       throw new Error(`${output.message}\n${output.stdout ?? ''}\n${ou…
+       |             ^
+     29|     }
+     30|   }, 160_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env
+Error: The server did not start: Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x
+Config file path: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/.env
+◇ injected env (4) from ../../../../t98-api/tmp/data-folder-locations-akNTn2/x/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db/production.db"
+
+SQLite database production.db created at file:~/hdd_drive/t98-api/tmp/data-folder-locations-akNTn2/x/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:3365533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 9 connections.
+[2026-12-26T23:45:59.854Z] [INFO] [secret-management.vault] Secret vault: application database
+
+ ❯ tests/e2e/startup/data-folder-state-locations.e2e.test.ts:72:40
+     70|     while (!output.includes("Server listening on 127.0.0.1:0")) {
+     71|       if (child.exitCode !== null) throw new Error(`The server exited:…
+     72|       if (Date.now() > deadline) throw new Error(`The server did not s…
+       |                                        ^
+     73|       await new Promise((resolve) => setTimeout(resolve, 100));
+     74|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  3 failed | 20 passed (23)
+   Start at  00:33:42
+   Duration  753.76s (transform 418ms, setup 619ms, import 273ms, tests 665.25s, environment 1ms)
+
+exit 1  2026-12-27 00:46:16, load 5.40 5.15 5.01

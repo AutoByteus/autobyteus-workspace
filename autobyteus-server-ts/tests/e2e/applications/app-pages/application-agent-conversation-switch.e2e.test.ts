@@ -1,7 +1,7 @@
 /**
  * Switching an app chat's runtime and model, and continuing its failed turn, through the BUILT Studio server
- * (autobyteus-844). The application is the configuration probe (its single agent and its one-member Team) on Codex; only
- * inference is scripted: Codex is the usage-limit app-server fake, and AutoByteus is a scripted OpenAI-compatible endpoint
+ * (autobyteus-844). The application is the configuration probe (its single agent, and its Team with a second member added
+ * for SV-07) on Codex; only inference is scripted: Codex is the usage-limit app-server fake, and AutoByteus is a scripted OpenAI-compatible endpoint
  * announced as an LM Studio host with two models. The page routes and the backend's `switchModel`/`continueTurn` are both
  * used, as a page and an app backend use them.
  *
@@ -27,6 +27,8 @@
  *   SV-05 two Saves before any message (A, B, C): C answers, with the hand-over
  *   SV-06 with the model server of a Team's shared default off, a member's pick is still saved, and the other
  *         conversation follows
+ *   SV-07 a Save for one Team member switches only that member; a Save for the Team switches the other; a folder alone
+ *         switches nothing; a working member finishes first while the other switches at once; Reset switches both back
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -127,6 +129,8 @@ export default {
     getProbe: async (input, context) => ({ status: (await context.agentExecution.get(input.bindingId))?.status ?? null }),
     reopenProbe: async (input, context) => ({ status: (await context.agentExecution.reopen(input.bindingId)).status }),
     idleProbe: async (input, context) => ({ shutDown: (await context.agentExecution.shutDownIfIdle(input.bindingId)).shutDown }),
+    sayProbe: async (input, context) => { await context.agentExecution.sendInput({ address: { bindingId: input.bindingId,
+      memberAddress: input.memberAddress }, input: { text: input.text } }); return { sent: true }; },
     switchProbe: async (input, context) => context.agentExecution.switchModel(input),
     continueProbe: async (input, context) => context.agentExecution.continueTurn(input),
   },
@@ -241,6 +245,14 @@ describeIf("An app chat switches runtime and model and continues its failed turn
     [first, second] = MODEL_KEYS.map((key) => models.find((id: string) => id.startsWith(key)) ?? "");
     expect([first, second], models.join(", ")).toEqual([expect.stringContaining(MODEL_KEYS[0]), expect.stringContaining(MODEL_KEYS[1])]);
     const built = buildConfigurationProbePackage({ destination: path.join(folder("pkg"), "package"), applicationId: CONFIGURATION_PROBE_APPLICATION_ID, agent: true, runtimeKind: "codex_app_server", model: CODEX_MODEL });
+    // A second member, after the first, so that the member the other cases use stays first.
+    const teamRoot = path.join(built.applicationRoot, "agent-teams", "probe-team");
+    const teamConfig = JSON.parse(fs.readFileSync(path.join(teamRoot, "team-config.json"), "utf8")) as Json;
+    teamConfig.members.push({ memberName: "helper", ref: "helper", refScope: "team_local" });
+    fs.writeFileSync(path.join(teamRoot, "team-config.json"), JSON.stringify(teamConfig));
+    fs.cpSync(path.join(teamRoot, "agents", "probe"), path.join(teamRoot, "agents", "helper"), { recursive: true });
+    const helper = path.join(teamRoot, "agents", "helper", "agent.md");
+    fs.writeFileSync(helper, fs.readFileSync(helper, "utf8").replace(/^name: .*$/m, "name: Helper Agent"));
     const dist = path.join(built.applicationRoot, "backend", "dist");
     fs.renameSync(path.join(dist, "entry.mjs"), path.join(dist, "probe-entry-844.mjs"));
     fs.writeFileSync(path.join(dist, "entry.mjs"), WRAPPER);
@@ -665,6 +677,76 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(await modelChanges(bindingId)).toBe(2);
     }, 300_000);
 
+    it("SV-07: a Save for one Team member switches only that member, and a Reset switches both back (AC-002, 005, 011)", async () => {
+      setCodex("ok");
+      const HELPER = "/helper";
+      await configure("probeTeam", teamLaunch(first));
+      const { bindingId } = await q("launchProbeRun", { launchRequestId: `sv98-two-${randomBytes(4).toString("hex")}`, text: "SV07 lead starts" }) as { bindingId: string };
+      /** Sends to one member and returns the AutoByteus request that answered it. */
+      const tell = async (member: string, text: string) => {
+        await q("sayProbe", { bindingId, memberAddress: member, text });
+        return (await waitUntil(`the request for '${text}'`, () => model.requests.find((entry) => entry.lastUser.includes(text)),
+          (found) => found !== undefined, 60_000))!;
+      };
+      const atRest = async (member: string) =>
+        waitUntil(`${member} to be at rest`, async () => (await read(bindingId, 1, member)).working, (working) => working === false, 30_000);
+      const modelOf = async (member: string) => (await read(bindingId, 2, member)).model as Json;
+      await waitUntil("the lead's first turn", () => model.requests.some((entry) => entry.lastUser.includes("SV07 lead starts")), Boolean, 60_000);
+      await atRest(MEMBER);
+      await tell(HELPER, "SV07 helper starts");
+      await atRest(HELPER);
+      const view = (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`)).body as Json;
+      const leaf = (view.slots as Json[]).find((entry) => entry.slot.slotKey === "probeTeam")!
+        .effectiveConfiguration.leaves.find((entry: Json) => entry.memberAddress === HELPER) as Json;
+      const helperOnly = { memberAddress: HELPER, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId, ...to(second) };
+
+      const one = await configure("probeTeam", { ...teamLaunch(first), memberProfiles: [helperOnly] });
+      expect(one.notSwitched).toEqual([]);
+      await waitUntil("the helper to be on the second model", () => modelOf(HELPER), (now) => now.llmModelIdentifier === second, 30_000);
+      expect(await modelOf(MEMBER)).toMatchObject(autobyteus(first));
+      const helperAfter = await tell(HELPER, "SV07 helper after its own Save");
+      expect(second.startsWith(helperAfter.model)).toBe(true);
+      expect(helperAfter.all).toMatch(HAND_OVER);
+      await atRest(HELPER);
+      const leadAfter = await tell(MEMBER, "SV07 lead after the helper's Save");
+      expect(first.startsWith(leadAfter.model)).toBe(true);
+      expect(leadAfter.all).not.toMatch(HAND_OVER);
+      expect([await modelChanges(bindingId, HELPER), await modelChanges(bindingId, MEMBER)]).toEqual([1, 0]);
+      await atRest(MEMBER);
+
+      expect((await configure("probeTeam", teamLaunch(second))).notSwitched).toEqual([]);
+      await waitUntil("the lead to be on the second model", () => modelOf(MEMBER), (now) => now.llmModelIdentifier === second, 30_000);
+      expect(second.startsWith((await tell(MEMBER, "SV07 lead after the Team's Save")).model)).toBe(true);
+      expect([await modelChanges(bindingId, HELPER), await modelChanges(bindingId, MEMBER)]).toEqual([1, 1]);
+      await atRest(MEMBER);
+
+      // Only the folder: nothing to switch.
+      expect(await configure("probeTeam", { kind: "AGENT_TEAM", defaults: { ...to(second), workspaceRootPath: folder("other-ws") }, memberProfiles: [] }))
+        .toEqual({ switched: 0, waiting: 0, notSwitched: [] });
+
+      // One member works: it finishes first; the other switches at once.
+      await q("sayProbe", { bindingId, memberAddress: MEMBER, text: "SV07 SLOW lead" });
+      await waitUntil("the lead to be working", async () => (await read(bindingId, 1, MEMBER)).working, (working) => working === true, 30_000);
+      const busy = await configure("probeTeam", teamLaunch(first));
+      expect(busy.notSwitched).toEqual([]);
+      expect(busy.waiting).toBeGreaterThanOrEqual(1);
+      await waitUntil("the idle helper to have switched", () => modelOf(HELPER), (now) => now.llmModelIdentifier === first, 30_000);
+      expect(await modelOf(MEMBER)).toMatchObject(autobyteus(second));
+      await waitUntil("the lead to switch after its turn", () => modelOf(MEMBER), (now) => now.llmModelIdentifier === first, 60_000);
+      await atRest(MEMBER);
+
+      // Reset to defaults: the application's own model, for both.
+      expect((await configure("probeTeam", null)).notSwitched).toEqual([]);
+      for (const member of [MEMBER, HELPER]) {
+        await waitUntil(`${member} to be on the application's model`, () => modelOf(member), (now) => now.runtimeKind === CODEX.runtimeKind, 60_000);
+        const text = `SV07 ${member.slice(1)} after the Reset`;
+        await q("sayProbe", { bindingId, memberAddress: member, text });
+        await waitUntil(`the answer to '${text}'`, () => codexTurns().some((turn) => String(turn.text).includes(text)), Boolean, 90_000);
+        await atRest(member);
+      }
+      expect(await status(bindingId)).toBe("ATTACHED");
+    }, 600_000);
+
     it("SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)", async () => {
       setCodex("ok");
       await configure("probeTeam", teamLaunch(first));
@@ -692,7 +774,10 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       // Configure holds the pick for the member; the Team's shared default stays as it was.
       const view = (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`)).body as Json;
       const slot = (view.slots as Json[]).find((entry) => entry.slot.slotKey === "probeTeam")!;
-      expect(slot.effectiveConfiguration.leaves[0]).toMatchObject(CODEX);
+      // By address: the leaves are ordered by member address. The other member, whose model can't be used now, keeps it.
+      const leafOf = (memberAddress: string) => (slot.effectiveConfiguration.leaves as Json[]).find((leaf) => leaf.memberAddress === memberAddress);
+      expect(leafOf(MEMBER)).toMatchObject(CODEX);
+      expect(leafOf("/helper")).toMatchObject(autobyteus(first));
       expect(slot.effectiveConfiguration.teamScopes[0]).toMatchObject(autobyteus(first));
       // The other conversation follows, and answers on the pick.
       await waitUntil("the other conversation to switch", async () => (await read(other.bindingId, 2, MEMBER)).model.runtimeKind as string,

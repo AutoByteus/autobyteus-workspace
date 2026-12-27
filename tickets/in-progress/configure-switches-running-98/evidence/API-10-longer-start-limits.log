@@ -1,0 +1,245 @@
+Check: API-10 (the three cases whose start-up limits this host exceeds)
+Command: env -i … RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run <three zz-ab98 copies> --no-watch --reporter=verbose   (cwd autobyteus-server-ts); copies removed afterwards
+Commit: 366098107f (server code as a81b33000e)
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME and TMPDIR on the HDD; nothing else of mine running
+Date: 2026-12-27 00:55 to 01:05
+Note: ANSI codes removed, home directory written as ~
+
+===== the whole difference between the files and their copies: start-up limits and file names only =====
+--- ../startup/data-folder-state-locations.e2e.test.ts	2026-12-26 12:13:56.623063804 +0100
++++ ../startup/zz-ab98-data-folder.e2e.test.ts	2026-12-27 00:55:22.686265944 +0100
+@@ -66,7 +66,7 @@
+       { env: environment, stdio: ["ignore", "pipe", "pipe"] });
+     child.stdout!.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+     child.stderr!.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+-    const deadline = Date.now() + 90_000;
++    const deadline = Date.now() + 420_000;
+     while (!output.includes("Server listening on 127.0.0.1:0")) {
+       if (child.exitCode !== null) throw new Error(`The server exited: ${output}`);
+       if (Date.now() > deadline) throw new Error(`The server did not start: ${output}`);
+@@ -97,5 +97,5 @@
+       "LOG_LEVEL=INFO",
+       "",
+     ].join("\n"));
+-  }, 120_000);
++  }, 600_000);
+ });
+--- busy-application-terminate-fixture.mjs	2026-12-26 12:13:56.621907097 +0100
++++ zz-ab98-busy-app-fixture.mjs	2026-12-27 00:55:22.689301579 +0100
+@@ -73,7 +73,7 @@
+   record.hostPid = host.pid;
+   host.stdout.on('data', b => { logs += b; }); host.stderr.on('data', b => { logs += b; });
+   host.on('message', message => { note('host IPC', message); if (message.kind === 'ready') ready = message; if (message.kind === 'closed') closed = true; });
+-  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 45_000);
++  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 300_000);
+   assert(ready.model, 'fixture model missing');
+   const call = async (kind, name, input = {}, timeout = 20_000) => { const response = await fetch(`${ready.url}/_autobyteus/backend/${kind}/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input }), signal: AbortSignal.timeout(timeout) }); const body = await response.json(); note('application ' + name, body); assert(response.ok, JSON.stringify(body)); return body.result; };
+   const binding = await call('commands', 'start', { id: 'busy-1', model: ready.model, workspace });
+--- busy-run-stop-now-fixture.mjs	2026-12-26 12:13:56.622750698 +0100
++++ zz-ab98-busy-server-fixture.mjs	2026-12-27 00:55:22.692086736 +0100
+@@ -73,7 +73,7 @@
+   child.stdout.on('data', b => { server.log += b; }); child.stderr.on('data', b => { server.log += b; });
+   child.on('exit', (code, signal) => { server.exit = { code, signal, at: Date.now() }; });
+   servers.push(server);
+-  await wait(async () => { if (server.exit) throw Error(`server exited ${JSON.stringify(server.exit)}\n${server.log.slice(-3000)}`); return fetch(`http://127.0.0.1:${port}/rest/health`).then(r => r.ok, () => false); }, `${label} health`, 90_000);
++  await wait(async () => { if (server.exit) throw Error(`server exited ${JSON.stringify(server.exit)}\n${server.log.slice(-3000)}`); return fetch(`http://127.0.0.1:${port}/rest/health`).then(r => r.ok, () => false); }, `${label} health`, 300_000);
+   server.gql = async (query, variables = {}, timeout = 30_000) => {
+     const body = await fetch(`http://127.0.0.1:${port}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(timeout) }).then(r => r.json());
+     if (body.errors?.length) throw Error(JSON.stringify(body.errors)); return body.data;
+--- busy-run-stop-now.e2e.test.ts	2026-12-26 12:13:56.622750698 +0100
++++ zz-ab98-busy-run.e2e.test.ts	2026-12-27 00:55:22.694652743 +0100
+@@ -19,7 +19,7 @@
+ const runFixture = async (file: string): Promise<Record<string, unknown>> => {
+   try {
+     const result = await promisify(execFile)(process.execPath, [resolve(`tests/e2e/shutdown/${file}`)], {
+-      cwd: process.cwd(), timeout: 150_000, maxBuffer: 8 * 1024 * 1024,
++      cwd: process.cwd(), timeout: 900_000, maxBuffer: 8 * 1024 * 1024,
+       env: { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR, BUSY_STOP_SERVER_DIR: process.env.BUSY_STOP_SERVER_DIR,
+         TEST_BUSY_STOP_EVIDENCE_DIR: process.env.TEST_BUSY_STOP_EVIDENCE_DIR, TEST_BUSY_STOP_LABEL: process.env.TEST_BUSY_STOP_LABEL },
+     });
+@@ -34,7 +34,7 @@
+ 
+ describe.skipIf(!enabled)('stop now with a busy run', () => {
+   it('server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind', async () => {
+-    const receipt = await runFixture('busy-run-stop-now-fixture.mjs');
++    const receipt = await runFixture('zz-ab98-busy-server-fixture.mjs');
+     expect(receipt.result, String(receipt.error)).toBe('Pass');
+     expect(receipt).toMatchObject({
+       terminate: { result: { success: true }, foregroundGone: true },
+@@ -42,11 +42,11 @@
+       rootRemoved: true,
+     });
+     expect((receipt.history as { shutdownRun: { terminatedAt: unknown } }).shutdownRun.terminatedAt).toBeNull();
+-  }, 160_000);
++  }, 960_000);
+ 
+   it('application: an application terminating its busy run interrupts the turn', async () => {
+-    const receipt = await runFixture('busy-application-terminate-fixture.mjs');
++    const receipt = await runFixture('zz-ab98-busy-app-fixture.mjs');
+     expect(receipt.result, String(receipt.error)).toBe('Pass');
+     expect(receipt).toMatchObject({ applicationTerminate: { foregroundGone: true }, close: { exitCode: 0 }, rootRemoved: true });
+-  }, 160_000);
++  }, 960_000);
+ });
+--- native-standalone-host-fixture.mjs	2026-12-26 12:13:56.622750698 +0100
++++ zz-ab98-native-fixture.mjs	2026-12-27 00:55:22.697086702 +0100
+@@ -15,7 +15,7 @@
+ const note = (step, value) => record.steps.push({ step, value, at: new Date().toISOString() });
+ const delay = ms => new Promise(r => setTimeout(r, ms));
+ const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
+-let cleaning = false; const executionDeadline = Date.now() + 90_000;
++let cleaning = false; const executionDeadline = Date.now() + 600_000;
+ const wait = async (fn, label, timeout = 30_000) => { const end = cleaning ? Date.now() + timeout : Math.min(Date.now() + timeout, executionDeadline); while (Date.now() < end) { if (await fn()) return; await delay(75); } throw Error(`Timed out: ${label}`); };
+ const status = port => fetch(`http://127.0.0.1:${port}`, { signal: AbortSignal.timeout(750) }).then(r => r.status, () => null);
+ const quote = s => "'" + s.replaceAll("'", "'\\''") + "'";
+@@ -76,7 +76,7 @@
+   record.hostPid = host.pid;
+   host.stdout.on('data', b => { logs += b; }); host.stderr.on('data', b => { logs += b; });
+   host.on('message', message => { note('host IPC', message); if (message.kind === 'ready') ready = message; if (message.kind === 'closed') closed = true; });
+-  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 45_000);
++  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 300_000);
+   assert(ready.model, 'fixture model missing'); assert.equal((await fetch(ready.url + '/_autobyteus/health')).status, 200);
+   const call = async (kind, name, input = {}) => { const response = await fetch(`${ready.url}/_autobyteus/backend/${kind}/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input }), signal: AbortSignal.timeout(20_000) }); const body = await response.json(); note('application ' + name, body); assert(response.ok, JSON.stringify(body)); return body.result; };
+   for (turn = 1; turn <= 2; turn++) {
+--- native-standalone-host-shutdown.e2e.test.ts	2026-12-26 12:13:56.622750698 +0100
++++ zz-ab98-native.e2e.test.ts	2026-12-27 00:55:22.700621900 +0100
+@@ -12,8 +12,8 @@
+ describe.skipIf(!enabled)('full standalone native command ownership', () => {
+   it('stops an ended run\'s commands at run end and drains the active run\'s at host close, without touching unrelated resources', async () => {
+     try {
+-      const result = await promisify(execFile)(process.execPath, [resolve('tests/e2e/shutdown/native-standalone-host-fixture.mjs')], {
+-        cwd: process.cwd(), timeout: 150_000, maxBuffer: 8 * 1024 * 1024,
++      const result = await promisify(execFile)(process.execPath, [resolve('tests/e2e/shutdown/zz-ab98-native-fixture.mjs')], {
++        cwd: process.cwd(), timeout: 900_000, maxBuffer: 8 * 1024 * 1024,
+         env: { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR,
+           TEST_NATIVE_SHUTDOWN_EVIDENCE_DIR: process.env.TEST_NATIVE_SHUTDOWN_EVIDENCE_DIR },
+       });
+@@ -27,5 +27,5 @@
+       const output = error as Error & { stdout?: string; stderr?: string };
+       throw new Error(`${output.message}\n${output.stdout ?? ''}\n${output.stderr ?? ''}`);
+     }
+-  }, 160_000);
++  }, 960_000);
+ });
+===== the run =====
+batch C: copies with longer start-up limits only, head 366098107f, 2026-12-27 00:55:30, load 3.37 4.03 4.54
+
+ RUN  v4.1.12 ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+(node:3374652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/startup/zz-ab98-data-folder.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 131430ms
+stdout | tests/e2e/shutdown/zz-ab98-busy-run.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+{"result":"Pass","error":null,"terminate":{"runId":"busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a","result":{"success":true,"message":"Agent run terminated successfully."},"elapsedMs":571,"foregroundGone":true},"shutdown":{"exit":{"code":0,"signal":null,"at":1798329667596},"elapsedMs":1444,"survivors":[],"markedLeft":[]},"history":{"terminatedRun":{"runId":"busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a","terminatedAt":"2026-12-27T00:01:04.366Z","isActive":false},"shutdownRun":{"runId":"busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14","terminatedAt":null,"isActive":false}},"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/zz-ab98-busy-run.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 136053ms
+stdout | tests/e2e/shutdown/zz-ab98-busy-run.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn
+{"result":"Pass","error":null,"applicationTerminate":{"bindingId":"b739d984-31a0-437a-b6c8-a86240c131a5","result":{"binding":{"bindingId":"b739d984-31a0-437a-b6c8-a86240c131a5","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"busy-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:03:02.507Z","updatedAt":"2026-12-27T00:03:08.185Z","terminatedAt":"2026-12-27T00:03:08.185Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_b2026a3ea71745cba4587fae358bc3c3","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"elapsedMs":2044},"roundTripMs":3128,"foregroundGone":true},"close":{"exitCode":0,"closed":true,"elapsedMs":806},"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/zz-ab98-busy-run.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn 118961ms
+stdout | tests/e2e/shutdown/zz-ab98-native.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+{"case":"native-standalone-host-shutdown","date":"2026-12-27T00:03:11.486Z","own":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs","steps":[{"step":"host IPC","value":{"kind":"ready","url":"http://127.0.0.1:45183","model":"shutdown-fixture:lmstudio@127.0.0.1:46581"},"at":"2026-12-27T00:05:06.823Z"},{"step":"model","value":{"calls":1,"turn":1,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-27T00:05:14.173Z"},{"step":"application start","value":{"result":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:05:10.178Z","updatedAt":"2026-12-27T00:05:10.178Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-27T00:05:14.735Z"},{"step":"model","value":{"calls":2,"turn":1,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-27T00:05:15.351Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-27T00:05:14.139Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:14.619Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:14.688Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}}]},"at":"2026-12-27T00:05:15.352Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-27T00:05:14.139Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:14.619Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:14.688Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-27T00:05:15.551Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-27T00:05:15.553Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-27T00:05:15.913Z"},{"step":"application end","value":{"result":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:05:10.178Z","updatedAt":"2026-12-27T00:05:17.093Z","terminatedAt":"2026-12-27T00:05:17.093Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-27T00:05:19.127Z"},{"step":"run end stopped its commands","value":{"elapsedMs":3171},"at":"2026-12-27T00:05:19.136Z"},{"step":"live work","value":{"turn":1,"binding":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:05:10.178Z","updatedAt":"2026-12-27T00:05:10.178Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":3380358,"port":34165,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json","anchor":3380347},{"pid":3380374,"port":41753,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json","anchor":3380364}]},"at":"2026-12-27T00:05:19.136Z"},{"step":"model","value":{"calls":3,"turn":2,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-27T00:05:24.978Z"},{"step":"application start","value":{"result":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:05:20.850Z","updatedAt":"2026-12-27T00:05:20.850Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-27T00:05:25.487Z"},{"step":"model","value":{"calls":4,"turn":2,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-27T00:05:26.101Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-27T00:05:14.139Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:14.619Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:14.688Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-27T00:05:15.551Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-27T00:05:15.553Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-27T00:05:24.973Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:25.403Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:25.471Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:25.891Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:25.892Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}}]},"at":"2026-12-27T00:05:26.103Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-27T00:05:14.139Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:14.619Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:14.688Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:15.154Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-27T00:05:15.551Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-27T00:05:15.553Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"44397b4d-4e09-4b60-bbbf-2509807f7d2f","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_cd2abd4c58364a7a8f700fe9384a2d3c","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-27T00:05:24.973Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-27T00:05:25.403Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-0","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-27T00:05:25.471Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-1","toolName":"run_bash","arguments":{"command":"'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json' ]; do sleep 0.01; done","cwd":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"}}},{"sequence":4,"observedAt":"2026-12-27T00:05:25.891Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-27T00:05:25.892Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-27T00:05:26.405Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-27T00:05:26.406Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-27T00:05:26.641Z"},{"step":"live work","value":{"turn":2,"binding":{"bindingId":"bbd9dee8-81de-48e0-9c4d-806ea004df41","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-27T00:05:20.850Z","updatedAt":"2026-12-27T00:05:20.850Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_c8a17dbeb6af409ab0b8716824fe02b1","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":3380436,"port":42433,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json","anchor":3380425},{"pid":3380452,"port":41857,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json","anchor":3380437}]},"at":"2026-12-27T00:05:26.694Z"},{"step":"host IPC","value":{"kind":"closed"},"at":"2026-12-27T00:05:27.377Z"},{"step":"post close","value":[{"pid":3380358,"port":34165,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json","anchor":3380347,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":3380374,"port":41753,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json","anchor":3380364,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":3380436,"port":42433,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json","anchor":3380425,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":3380452,"port":41857,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json","anchor":3380437,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"at":"2026-12-27T00:05:27.449Z"}],"hostPid":3379157,"elapsedMs":752,"observations":[{"pid":3380358,"port":34165,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json","anchor":3380347,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":3380374,"port":41753,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json","anchor":3380364,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":3380436,"port":42433,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json","anchor":3380425,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":3380452,"port":41857,"receipt":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json","anchor":3380437,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"sentinel":200,"data":"preserve owned data","result":"Pass","childrenAbsent":true,"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/zz-ab98-native.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources 136038ms
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  00:55:32
+   Duration  594.53s (transform 265ms, setup 483ms, import 40ms, tests 522.49s, environment 0ms)
+
+exit 0  2026-12-27 01:05:27, load 4.01 4.42 4.55
+copies left: 0
