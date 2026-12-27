@@ -122,4 +122,27 @@ A stopped run that stays listed as running, or a new runtime starting beside the
 
 ## Final Status
 
-- See the Finalization Record at the end of this report.
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this record is pushed
+- Terminal message/reference: `Delivery Completed` to `/solution_designer`
+
+## Finalization Record
+
+- Ticket branch commit result: `Completed`, head `92e05b4e6f` (base merge `ae649856f6`, testing-guide sentence `ddd57dfc24`, records and archive `92e05b4e6f`)
+- Ticket branch push result: `Completed`
+- Finalization target: `origin`, `personal`
+- Target advanced after verification: `No` (`9f784903c0` at the fetch before the push)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Merge into target: `Completed`, `e7a16afa02` (parents `9f784903c0`, `92e05b4e6f`), tree identical to the ticket branch
+- Gates before the pushes: secret gate, artifact hygiene and the privacy check passed
+- Push target branch: `Completed`
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded to `e7a16afa02`, then to the commit that holds this record; the uncommitted files there were not touched
+- Ticket worktree `autobyteus-worktrees/autobyteus-784-test-fixes`: removed (beyond the commits it held only build output, probe logs and test temp data) and pruned
+- Local branches `codex/autobyteus-784-test-fixes`, `finalize/autobyteus-784-test-fixes`: deleted
+- Remote branch `codex/autobyteus-784-test-fixes` (tip `92e05b4e6f`): deleted; `git ls-remote` lists no `autobyteus-784` branch
+- Delivery's temporary folder `/tmp/dlv784b`: deleted
