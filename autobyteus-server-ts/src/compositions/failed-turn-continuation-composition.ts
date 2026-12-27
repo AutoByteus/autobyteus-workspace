@@ -28,7 +28,7 @@ export const composeFailedTurnContinuation = (input: Readonly<{
   const locations = new AgentMemoryLocationService({ memoryDir: input.memoryDir });
   const standaloneMemoryDir = async (agentRunId: string): Promise<string | null> => {
     const stored = await metadata.readMetadata(agentRunId);
-    return stored ? locations.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir : null;
+    return stored ? locations.getStandaloneLocation({ agentRunId }).memoryDir : null;
   };
   const standaloneInputTarget = async (agentRunId: string): Promise<AgentInputTarget | null> => {
     const root = await input.standaloneRuns.resolveRoot(agentRunId);

@@ -4,19 +4,22 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. `TF` is t
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-005; requirements and criteria as at SR-002)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-008: one sentence added under Data Continuity And Acceptable Loss)
 - Upstream Investigation Notes: `investigation-notes.md`
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001 to SR-005)
-- Reviewed Design Spec: `design-spec.md` (SR-005)
-- Supplemental Task Artifacts Reviewed: `data-contract.md`, `prototype/memory-homes-prototype.patch`, `follow-ups.md`, `docs/design-cases.md` (cases 37, 44, 87)
-- Relevant Solution Revision IDs: SR-005 (answers ARCH-REV-001)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001 to SR-008)
+- Reviewed Design Spec: `design-spec.md` (SR-008)
+- Supplemental Task Artifacts Reviewed: `data-contract.md` (9.1 is new), `prototype/memory-homes-prototype.patch`, `follow-ups.md`, `docs/design-cases.md` (case 37)
+- Downstream artifacts reviewed: `code-review-report.md` (CRR-001), `evidence/CRR-001-pinned-media-after-the-move.txt`, `implementation-handoff.md`
+- Relevant Solution Revision IDs: SR-006, SR-007 (autobyteus-204 is merged), SR-008 (answers CRR-001)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: revised package after ARCH-REV-001 (`Fail`)
-- Prior Review Round Reviewed: 1
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: branch `codex/autobyteus-978-application-memory` at `759628aa90`; source equal to the base `0101ce414a`, which is still the head of the target branch. No test was run in this review; all evidence is from reading the code and from an import graph.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: the code review failed with a `Design Impact` (CR-001); SR-008 changes the migration
+- Prior Review Round Reviewed: 2
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: branch `codex/autobyteus-978-application-memory` at `3477e9e52e`, which holds the built change and autobyteus-204. No test was run in this review; the evidence is from reading the code that writes and reads the files of a run folder. Verdicts on parts SR-008 does not touch are carried from `ARCH-REV-002`.
+
+**What the earlier rounds missed.** Rounds 1 and 2 accepted "attachments are relative to the run folder" without tracing it. It was wrong, and the module's document already said so (`docs/modules/agent_memory.md:138`). In this round every file of a run folder was followed to its writer.
 
 ## Routing Classification Review
 
@@ -35,7 +38,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. `TF` is t
 - Every prospective blocking `Design Impact` finding is traceable: no blocking finding
 - Remaining material ambiguity: none
 - Use cases missing from the design: none. UC-013 (round 1, AR-002) is in the requirements and walked
-- Statements about existing code, opened at their lines: hold
+- Statements about existing code, opened at their lines: hold. The false one, "attachments are relative to the run folder", is gone
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Trigger And Current-State Evidence | Spines; Target Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,9 +46,9 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. `TF` is t
 | UC-002, UC-013 | Changed; passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | - |
 | UC-004, UC-005 | Changed | Pass | Pass | Pass | Confirmed | - |
-| UC-006 | Passing through | Pass | Pass | Pass | Confirmed | - |
+| UC-006 | Passing through | Pass, with one limit to complete (AR-010) | Pass | Pass | Confirmed | - |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-008 to UC-011 | Passing through | Pass | Pass | Pass | Confirmed | - |
+| UC-008 to UC-011 | Passing through | Pass; UC-009 needs one sentence (AR-011) | Pass | Pass | Confirmed | - |
 | UC-012 | Changed | Pass | Pass | Pass | Confirmed | - |
 
 ## Supplemental Artifact Coherence Verdict
@@ -71,28 +74,52 @@ The structures in `data-contract.md` were compared with the types in the code (`
 | Record / Message | Fields Have Meaning, Writer, Reader? | Identities And Lifecycle Explicit? | Flows Walked, With Examples? | Checked Against Existing Data? | Layers Above Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | Memory home and run folder | Pass | Pass | Pass | Pass | Pass | Pass |
+| Path fields of a moved run (`data-contract.md` 9.1) | Pass | Pass | Pass | Pass | Pass | Pass: agrees with the design's table; see Stored Paths below |
 | `run_metadata.json.memoryDir` | Pass | Pass | Pass | Pass | Pass | Pass — deviation recorded, reason holds (D-3) |
 | Team run tree, work journal | Pass | Pass | Pass | Pass | Pass | Pass |
 | Semantic, global semantic, episodic | Pass | Pass | Pass | Pass | Pass | Pass |
 | Search index | Pass: `record` described as a derived copy | Pass | Pass | Pass | Pass | Pass |
 | Record A | Pass | Pass | Pass | Pass | Pass | Pass |
 
-D-3 in detail: `AgentRunMetadataStore` is the one reader and writer, so replacing the stored value on read and on write reaches every caller, including those that pass it on as `storedMemoryDir`. The frozen readers that refuse a file without the field are real. Keeping the field is right.
+D-3 in detail: `AgentRunMetadataStore` is the one reader and writer, so replacing the stored value on read and on write reaches every caller. That makes the argument `storedMemoryDir` a second source for the same fact; it goes (CR-002). The frozen readers that refuse a file without the field are real. Keeping the field is right.
 
 ## Persisted-Data Transition Verdict
 
 | Stored Subject | Approved Decision | Evidence Sufficient? | Choice Proportionate? | Migration Safety Complete? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Application run folders | Migration Required | Pass | Pass: one read and one rename | Pass | Pass | A repeated old migration is harmless (D-8) |
+| Application run folders | Migration Required | Pass | Pass: one read and one rename | Pass | Pass | - |
+| Paths inside the moved files (step 7) | Migration Required | Pass | Pass: only files that hold an old path are written | Pass | Pass | AR-011 (Low) |
 | Semantic and episodic folders | Migration Required | Pass | Pass | Pass | Pass | Proof only for a shortened name |
 | Search index, embeddings, catalogs | Rebuild | Pass | Pass | N/A | Pass | - |
 | Record A | One added row for a removed application | Pass | Pass | Pass | Pass | Harmless to `application-platform-state-store.ts:25` |
 
-One migration that waits for all earlier run-folder migrations, with one capability, is the right shape. Every prerequisite is `requiredOnStartup`, so none can hold it back only because it is never scheduled.
+One migration that waits for the earlier run-folder migrations, with one capability, is the right shape. After autobyteus-204 only two of those are left; both are `requiredOnStartup` and `STARTUP_ONLY`, so D-8 and FU-002 have ended with the migrations they were about.
 
-D-8 in detail: I listed every registered migration that Settings can run again, inherited policies included. The run-folder ones are the 14 in the design's table; the follow-up classes (`agent-org-units-follow-ups.ts`, `delegated-runs-preserved-items-v1.ts`) inherit `STARTUP_ONLY`. Of the 14, only three write a history list: the two that D-8 corrects, and `20260814_team_run_execution_tree_v1` (FU-002). The correction follows the guideline: same ID, no ledger change, no difference on a data folder without application homes. The helper in `frozen/` is allowed by `app-data-migration-boundaries.test.ts`.
+### Stored Paths: is one missing?
 
-FU-002 is rightly outside this ticket: the list is emptied at the base, for the platform's teams too, and this change makes it no worse.
+I listed every file name the code writes into a run folder and followed each to its writer.
+
+| File | What the writer stores | Table of the design |
+| --- | --- | --- |
+| `working_context_snapshot.json` | Only `image_urls`, `audio_urls`, `video_urls` name files (`working-context-snapshot-serializer.ts`, `Message.toDict`); provenance holds ranges, not paths | Complete |
+| `raw_traces_*.jsonl`, `raw_traces_archive/` | `media`, `file_attachments[].uri` (`raw-trace-item.ts`, `raw-trace-attachments.ts`); all else is what was said | Complete |
+| `communication_messages_*`, `team_communication_messages_*` | `referenceFiles`; `counterpart` is an address and a node ID (`message-log.ts`, `encodeLine`) | Complete |
+| `file_changes.json` | `entries[].path`; the entry ID is built from it at each read | Complete |
+| `published_artifacts.json` | `path` in `summaries` and `revisions`; the content is opened by `snapshotRelativePath` | Kept, right: the ID holds the path |
+| `run_metadata.json`, the team tree, the history lists | `memoryDir` (not read), `workspaceRootPath` | Right. A workspace is not a memory folder; the node refuses to run in an agent's knowledge folder |
+| `agy-project/` | `manifest.json`: the workspace, relative skill paths, a hash of the agent text; `mcp_config.json` is written at each start; `agent.md` names the knowledge folders | Kept; see AR-010 |
+| Manifests, `seen_*.json`, `conversation_account.json`, `stopped_turn_failure.json`, `compaction_lineage.jsonl` | No path into the memory folder | Right |
+
+Outside the run folder: the stores of `restart-resume`, `application-orchestration`, `remote-collaboration`, `projects` and `file-shares` keep no run folder path of their own; a Task holds only what someone attached to it (an accepted limit of the design). The search index and the catalogs are rebuilt.
+
+**Result: no stored path is missing.**
+
+### The rule that finds moved folders
+
+- *Run folders.* A run made in an application's home was never in `memory/`, so no text can name its supposed old folder. The rule is harmless there.
+- *Definition folders.* Step 7 runs after step 6. An owned definition that moved is no longer in the platform's home; one that could not move still is, and its paths stay as they are until the next attempt. A shared platform agent has its folder in both homes, so its platform paths stay. All right.
+- *Stopped in between.* Step 7 looks at the application homes and remembers nothing, so the next attempt finishes it. In the meantime pinned pictures are kept, because cleaning up compares the last two path parts (`working-context-snapshot-store.ts`, `pinnedFileNameOf`).
+- *Other readers of the changed files.* The archive manifests hold no size or hash of the trace files. A changed trace file gets a new size, so the search index reads it again. Memory Sync does the same: AR-011.
 
 ## Spine Inventory Verdict
 
@@ -121,6 +148,7 @@ D-5 in detail: the scope is needed in all three queries the design names (`textC
 | Need / Concern | Existing Area Checked? | Decision Sound? | New Piece Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Application to folder | Pass | Pass | N/A | Pass | Record A reused |
+| Correct the paths of moved files | Pass | Pass | Pass | Pass | No current code rewrites them. The snapshot store's match by the last two parts keeps files, it does not open them; the rejection holds |
 | Owner of a definition ID | Pass | Pass | Pass | Pass | `agent-definition-service.ts:79` has only the yes or no |
 | Hold back until migrated | Pass | Pass | Pass | Pass | Capability readiness extended |
 | Scope of a search | Pass | Pass | N/A | Pass | - |
@@ -140,7 +168,9 @@ D-5 in detail: the scope is needed in all three queries the design names (`textC
 
 Module graph of the current code: TypeScript parser, type-only imports included, 2,531 files of `autobyteus-server-ts/src` at `0101ce414a`. 62 module pairs already import each other. 79 modules, `agent-memory`, `memory-sync`, `application-storage` and `application-bundles` among them, already reach each other through third modules. The change adds no new pair. (Graph carried from `ARCH-REV-001`; the base did not change.)
 
-The planned graph is explicit: `Pass`, with one import not named (AR-008, Low).
+SR-008 adds no module edge: `stored-run-paths.ts` lies in the migration's folder and only the migration calls it. The built change was measured again after the merge of autobyteus-204 (`implementation-handoff.md`, IMP-09, IMP-10): 61 pairs before and after, none new. That is now the number to compare with.
+
+The planned graph is explicit: `Pass`.
 
 | Common Dependency Break | Adds Or Extends It? | Evidence | Ownership Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -151,7 +181,7 @@ The planned graph is explicit: `Pass`, with one import not named (AR-008, Low).
 | A hidden dependency | The rule and the Memory Sync folders are bound for the process | Bound after `applyCapabilityReadiness` and before the server is built, in both hosts (`server-runtime.ts:195`, `start-standalone-application-host.ts:158`); reading them unbound throws; the bound functions call no user of theirs | Same pattern as `bindProcessFileShares` | Pass — deviation recorded, reason holds |
 | An unused or a missing edge | No | - | - | Pass |
 
-Claims about imports ("Module Edge" column, "`agent-memory` imports `memory-sync`; not the other way", "no new pair"): `Pass`. 62 mutual pairs is the number to compare with when done.
+Claims about imports ("Module Edge" column, "`agent-memory` imports `memory-sync`; not the other way", "no new pair"): `Pass`.
 
 ## Interface Boundary Verdict
 
@@ -198,6 +228,7 @@ Each domain word keeps one meaning: `Pass`
 | --- | --- | --- | --- | --- | --- |
 | `memory-homes.ts`, `memory-home-rule.ts`, `definition-folder-name.ts`, `application-of-definition.ts` | Pass | Pass | Pass | Pass | - |
 | `application-memory-composition.ts`, `memory-sync-folders.ts` | Pass | Pass | N/A | Pass | - |
+| `stored-run-paths.ts` (step 7) | Pass | Pass | N/A | Pass | One subject; the migration calls it once |
 | Modified files in the mapping | Pass | Pass | N/A | Pass | `server-runtime.ts` (289 lines) and the standalone start (438) have room |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -212,13 +243,14 @@ Each domain word keeps one meaning: `Pass`
 | Item | Named? | Replacement Clear? | Scope Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Root getters, stored `memoryDir` as a source, `FOLDER_OF_KIND`, composer inputs | Pass | Pass | Pass | Pass | Remaining callers of the getters are all in the mapping |
+| `storedMemoryDir` of `getStandaloneLocation` (CR-002) | Pass | Pass | Pass | Pass | Four callers pass it: `collaboration-composition.ts:388`, `failed-turn-continuation-composition.ts:31`, `run-failure-facts.ts:26`, `application-conversation-runs.ts:59`. All are in the mapping |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Area | Dual Path Exists? | Clean Cut Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | Capability off | No | Pass | Pass | The same code with the platform's home |
-| Old paths, links, fallback reads | No | Pass | Pass | Rejection log |
+| Old paths, links, fallback reads | No | Pass | Pass | Rejection log. Correcting the fields once is right: a reader that also tries the old place would stay for ever |
 
 ## Change / Refactor Safety Verdict
 
@@ -234,16 +266,21 @@ Each domain word keeps one meaning: `Pass`
 
 ## Design Walk Verdict
 
-`Pass`. I walked these again with the code:
+`Pass`. Walked again with the code in this round:
 
 | Walk | Result |
 | --- | --- |
-| UC-006, attachment on the page and for the agent | Pass: the home of the file is the root; a link out of it is still refused |
-| UC-013, a file from another node | Pass: any home is accepted; a folder outside every home still throws |
-| UC-007, an old migration run again | Pass: D-8 |
-| UC-007, shortened folder name; and the next attempt after an interruption | Pass: equal name only; run records of every home are read |
-| Startup order in both hosts | Pass: the first use of the rule is after the binding |
-| Capability off | Pass: the rule answers before it asks record A |
+| UC-006, a native conversation with a picture goes on after the update | Pass: step 7 gives the snapshot the new path → restore → the request reads the file. The bytes are the same, so signed reasoning is not affected |
+| The same, history from v1.5.14 (picture in `context_files/`) | Pass: any path that goes on from the old run folder is corrected, not only `working_context_media/` |
+| UC-006, open an attached, a changed, a published file | Pass |
+| UC-013, open a file another node sent before the move | Pass |
+| UC-006, a Team member's files | Pass: they lie under the Team's run folder |
+| UC-007, stopped after the renames; a write error in one run | Pass: finished by the next start, capability off until then |
+| UC-006, go on on Claude, Codex, ACP | Pass: the instructions are composed again at each start and name the new folders |
+| UC-006, go on on Grok Build and Antigravity | Pass with a limit: the conversation keeps the instructions it began with (AR-010) |
+| UC-009, a sync scan after the move | Pass; the corrected files are uploaded once more (AR-011) |
+
+The other walks are carried from `ARCH-REV-002`.
 
 ## Material Premise Validation
 
@@ -280,6 +317,25 @@ Each domain word keeps one meaning: `Pass`
 - Reachability: `Reachable`. A second way, an attempt that ended after the runs had moved, is the design's own interrupted case (Design Walk) and is not needed for the finding
 - Response: resolved in SR-005 (step 5, F-11, F-12)
 
+### `MP-CR-001` (from the code review): a run folder holds absolute paths into itself
+
+- Related approved requirement: REQ-005, REQ-007; UC-006, UC-007, UC-013
+- Initiating basis kind: `Operational`, then `User`
+- Trigger: the first start after the update; then the user goes on in a conversation with a picture
+- Reachability: `Reachable`; confirmed at `memory-manager-working-context-controller.ts:67-127` and `working-context-snapshot-store.ts`, `pinMedia`
+- Response: resolved in SR-008 (D-9, step 7)
+
+### `MP-004`: an old conversation on Grok Build or Antigravity is still told the old knowledge folder
+
+- Related approved requirement: REQ-003; UC-006
+- Initiating basis kind: `User`
+- Trigger: the user goes on in a conversation of an application's agent that began before the update, on one of these two runtimes
+- Support evidence: `docs/custom-application-development.md:611` ("take instructions only when a conversation begins"); `agy-agent-run-backend-factory.ts`, `restoreBackend` ("Restore retains the immutable main-agent text"); the text names the folder (`carpenter-prompt-sections.ts`)
+- Forward path: resume → old instructions → the agent opens or writes its knowledge at `<data>/memory/semantic/<name>` → the folder is made again there; the migration has succeeded and does not run again
+- Consequence: what that conversation learns from then on lies in the platform's folder. The application's new runs do not read it, and the platform's search finds it. Nothing old is lost
+- Reachability: `Reachable`, for such old conversations only
+- Response: an accepted limit of the design (Risks). It is a known rule of both runtimes, not made by this ticket. Its description is incomplete: AR-010
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
@@ -288,45 +344,54 @@ None.
 
 `Pass`
 
-All seven findings of round 1 are resolved; I checked each in the documents and against the code (`architecture-review-revision-record.md`, ARCH-REV-002). Two `Low` findings remain. Implementation can fix both in passing.
+SR-008 answers the code review's finding. No stored path is missing from the table, and the rule that finds moved folders from disk holds in every case I could construct from normal use. Three `Low` findings remain; all three are about what the documents say. Implementation can fix them in passing.
 
 ## Findings
 
-Both: type `Design Impact`, scope status `Within Approved Scope`, changes approved behavior: `No`, not blocking.
+All: type `Design Impact`, scope status `Within Approved Scope`, changes approved behavior: `No`, not blocking.
 
-### AR-008: one import of the composition is not named
+### AR-010: the limit for old conversations names one runtime of two, and not what follows from it
 
-- Severity and category: `Low`, category 6 (Dependency Graph)
-- Protects: REQ-001; UC-001 to UC-003
-- Problem: `folderOfApplication(applicationId)` calls `ApplicationFolderStore.allocate(applicationId, localApplicationId)`. The local ID comes from the application ID with `parseCanonicalApplicationId` (`application-bundles/utils/application-bundle-identity.ts:48`). The Dependency Rules list only `application-of-definition.ts` for the composition. The module edge is listed, so the graph does not change.
-- Required update: name the import; an application ID that cannot be parsed is an error, not the platform's home.
+- Severity and category: `Low`, category 1 (Use Cases And Behavior Basis)
+- Protects: REQ-003; UC-006
+- Premise: `MP-004`
+- Problem: Risks says that an old Antigravity run "still names the old folder". The same holds for Grok Build. Neither place says what follows: knowledge such a conversation writes from then on lands in the platform's folder, where the application's new runs do not read it. The requirements' list of accepted things does not have it, so the user would not learn of it.
+- Required update: in Risks name both runtimes and the consequence; add one line under "Accepted" in the requirements; add it to the release notes line (start a new conversation to use the new folder). No code change is asked: rewriting the instructions of a running conversation is a different change, and Grok Build would not take it.
+- Recipient: Solution Designer or implementation, in passing
+
+### AR-011: step 7 makes Memory Sync upload the corrected files once more
+
+- Severity and category: `Low`, category 2 (Data Contract And Persisted Data)
+- Protects: UC-009, AC-010
+- Problem: the requirements say "with no second upload of moved runs". A file counts as unchanged when its size and time are equal (`memory-file-change-planner.ts`). Step 7 keeps the time, but a corrected file is longer, so it is uploaded once more. That is right: the copy gets the corrected file, and its place there is the same. Only the documents still promise otherwise, and a test written from them would fail.
+- Required update: say in step 7 (and in UC-009) that only files with a corrected path are uploaded again, once; let the sync test expect exactly that.
 - Recipient: implementation, in passing
 
-### AR-009: small leftovers of the revision
+### AR-009: small leftovers of the revisions (still open)
 
 - Severity and category: `Low`, category 11 (Design Walk)
 - Protects: AC-011 (the fixtures)
-- Problem: the guideline checklist, point 3, says "F-1 to F-10; each has a fixture", while Guidance says F-1 to F-12, which is right. The spine inventory's DS-001 does not list UC-013, though the use case table does. "Refactor needed now: the three responses" has four triggers above it. In the investigation notes an empty line cuts the Source Log table in two.
-- Required update: correct the four places when the documents are touched next.
+- Problem: the places of round 2 were corrected, but SR-008 made one of them wrong again: checklist, point 3, says "F-1 to F-12; each has a fixture"; it is F-1 to F-18. The file mapping, step 4 of the sequence and the tests in Guidance still list D-8 work that SR-007 ended. The document says that SR-007 is right where they differ, so nothing wrong would be built.
+- Required update: correct them when the documents are touched next.
 - Recipient: implementation or Solution Designer, in passing
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | - |
-| 2 | `Data Contract And Persisted Data` | 10 | - |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-010 |
+| 2 | `Data Contract And Persisted Data` | 9.5 | AR-011 |
 | 3 | `Data-Flow Spines` | 10 | - |
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
-| 6 | `Dependency Graph` | 9.5 | AR-008 |
+| 6 | `Dependency Graph` | 10 | - |
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
 | 11 | `Design Walk` | 9.5 | AR-009 |
 
-Overall: 9.9 / 10. Pass bar: 9.5 in every category.
+Overall: 9.9 / 10. Pass bar: 9.5 in every category. Categories 3 to 5, 7 and 8 are carried from `ARCH-REV-002`; 6, 9 and 10 were looked at again for SR-008.
 
 ## Classification
 
@@ -338,16 +403,17 @@ Implementation Engineer; the Solution Designer is informed.
 
 ## Residual Risks
 
-- Task autobyteus-982 (FU-002) and this ticket touch the same rule. Whichever is merged second must make sure that a retry of `20260814_team_run_execution_tree_v1` also keeps the rows of team runs in an application's home.
+- Delivery must take `personal` at `097c173c09` or newer before the merge.
+- For the implementation of step 7: on Windows a path inside JSON has doubled backslashes. The check "does this file name the old folder at all" must see both forms, or a file is skipped without a word.
 - When all runs of an agent with a very long ID were deleted, its semantic folder stays in the platform's home with a warning. Stated in the design; AC-011 allows it.
-- After an attempt that failed in between, a new application run can start with an empty semantic folder in the platform's home until the next successful start, which joins both. Stated in the design.
-- `homeOfDefinition` uses the same function as a new run, so showing an application's agent on the Agents page can add the application's row in record A. Harmless: the row is what the application's first start would write.
-- An Antigravity run started before the move keeps the old folder in its prompt (accepted in the design).
+- After an attempt that failed in between, a new application run can start with an empty semantic folder in the platform's home until the next successful start, which joins both. If both folders hold a document of the same name, the older one is renamed `-2`, and an old "changed file" entry then opens the newer one. Not worth more machinery.
+- An old path in the text of a conversation, and a platform run's message that names a file in an application run's folder, stay as they are (accepted, in the requirements and the design).
+- `homeOfDefinition` can add the application's row in record A when the Agents page shows its agent. Harmless.
 - The move of a real installation is not verified by anyone before the release; the design says so.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.9 / 10; category 6: 9.5 (AR-008); category 11: 9.5 (AR-009)
-- Notes: round 2; findings AR-001 to AR-007 resolved
+- Score: overall 9.9 / 10; category 1: 9.5 (AR-010); category 2: 9.5 (AR-011); category 11: 9.5 (AR-009)
+- Notes: round 3; CR-001 is answered by the design, CR-002 is in its Removal Plan; AR-008 is resolved

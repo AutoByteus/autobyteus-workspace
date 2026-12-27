@@ -138,6 +138,12 @@ that ordinary evolution is absorbed by the reader.
 - Inspect predecessor skips, warnings and retained data, not just the happy-path
   schema.
 - Leave unsupported source data intact and give it a truthful disposition.
+- **Moving stored folders:** files often store absolute paths into the folders
+  they lie in. A migration that moves them lists every such field with its
+  writer and reader, and corrects each one or says why it is kept. What was said
+  is not rewritten. Test that no unlisted value still names an old folder, over
+  files the real writers wrote
+  ([paths a run stores about itself](../modules/agent_memory.md#paths-a-run-stores-about-itself)).
 - **Supported upgrade range:** every released source shape from the minimum
   upgrade-from version on stays supported. `RELEASE.md`, "Oldest Version That
   Updates Directly", declares that version. Only raising it allows migrations

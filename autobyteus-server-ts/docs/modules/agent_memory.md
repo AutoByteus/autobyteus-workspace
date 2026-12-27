@@ -71,10 +71,11 @@ every home.
 - **Capability:** until the startup migration `20261227_application_memory_folders` has succeeded, the capability
   `application_memory` is off and the rule answers "platform" for every new run.
 - **The migration** moves what was stored before: run folders of `memory/agents` and `memory/agent_teams` that their
-  record gives to an application, then those applications' folders under `semantic/` and `episodic/`. Renames only: no
-  file changes and nothing is overwritten. A run without a readable record, a target that already exists and a
-  shortened definition folder name that no run record explains stay where they are, with a warning. An older version
-  of AutoByteus does not see moved application runs.
+  record gives to an application, then those applications' folders under `semantic/` and `episodic/`. Folders are
+  renamed and nothing is overwritten; then the [paths the moved runs store about themselves](#paths-a-run-stores-about-itself)
+  are corrected. A run without a readable record, a target that already exists and a shortened definition folder name
+  that no run record explains stay where they are, with a warning. An older version of AutoByteus does not see moved
+  application runs.
 - **Binding:** each host gives its process the rule after it applies the capabilities and before it serves
   (`bindApplicationMemory`; Studio also `giveMemorySyncItsFolders`,
   `compositions/application-memory-composition.ts`). Reading an unbound rule throws.
@@ -117,10 +118,10 @@ use the resolved `memoryDir` or `AgentMemoryLocationService`.
 team memory directories. Do not reintroduce a separate standalone
 `AgentRunMemoryLayout`, a versioned layout field, a compatibility alias, or
 ad-hoc string/path assembly for `memory/agents/<runId>`. Callers that need a
-concrete storage path should use `AgentMemoryLayout`, the resolved `memoryDir`,
-or `AgentMemoryLocationService`, depending on whether they are composing a
-standalone path, consuming already-persisted run metadata, or resolving
-team/member/task-agent topology.
+concrete storage path use `AgentMemoryLayout` to compose a run's folder,
+`AgentMemoryLocationService` to resolve a Team, Org or task-agent member's, or
+the `memoryDir` a metadata read returns, which is the folder the record was read
+from.
 
 Canonical active memory file names are imported from `autobyteus-ts/memory/store/memory-file-names` and low-level direct-directory IO is delegated through `RunMemoryFileStore`.
 
@@ -135,7 +136,7 @@ Common files/directories:
 - `episodic.jsonl` and `semantic.jsonl` — historical compacted output rows; current direct compaction does not append them, and the server no longer reads them (the memory view and the Memory page dropped them). They are retired: nothing writes or reads them (autobyteus-491 removed the library code), and existing files stay on disk, unread. These retired rows are unrelated to the [episodic catalog](agent_episodic_catalog.md).
 - `compaction_lineage.jsonl` — historical append-only lineage, not current continuation authority and not a normal compaction/restore dependency.
 - `working_context_snapshot.json` — native continuation state: versionless `{agent_id, messages}` with finalized messages and provenance. The normal reader ignores obsolete root version/extras but requires current shapes, identity and repairable tool facts. Codex/Claude recording does not write it. The memory view does not show it; it still counts as memory for listing a run.
-- `working_context_media/` — the native history's pinned media (autobyteus-102): a copy of each local image, audio or video file a message of the snapshot refers to, taken when the message entered the history and named `<sha256 of the bytes><lowercase extension>`. The message's `image_urls`, `audio_urls` and `video_urls` name the copy by absolute path, so a file the agent later overwrites at its original path (a screenshot saved to the same path every time) cannot change what an earlier message sends. Every snapshot write removes the files no media string of the written history names (a rollback or a compaction commit that drops a message releases its media); a file is matched by its last two path segments, so a moved run folder keeps its media. It is not memory content: the memory view does not show it, Memory Sync never exports it, and it goes with the run's folder. Histories written before pinning keep their original paths and are not pinned on load. A migration that moves run folders must rewrite media strings that name the run's own media folder, or those images are left out of each request. See [Agent Memory Design § 6](../../../autobyteus-ts/docs/agent_memory_design.md).
+- `working_context_media/` — the native history's pinned media (autobyteus-102): a copy of each local image, audio or video file a message of the snapshot refers to, taken when the message entered the history and named `<sha256 of the bytes><lowercase extension>`. The message's `image_urls`, `audio_urls` and `video_urls` name the copy by absolute path, so a file the agent later overwrites at its original path (a screenshot saved to the same path every time) cannot change what an earlier message sends. Every snapshot write removes the files no media string of the written history names (a rollback or a compaction commit that drops a message releases its media); a file is matched by its last two path segments, so a moved run folder keeps its media. It is not memory content: the memory view does not show it, Memory Sync never exports it, and it goes with the run's folder. Histories written before pinning keep their original paths and are not pinned on load. A migration that moves run folders must correct these strings with the other [paths a run stores about itself](#paths-a-run-stores-about-itself), or the images are left out of each request. See [Agent Memory Design § 6](../../../autobyteus-ts/docs/agent_memory_design.md).
 - `seen_skill_versions.json` — the skill file versions this run was last given, used by [Skill Update Notices](./skill_update_notices.md) on every runtime. It is additive and disposable: missing or invalid means "nothing seen", and the root-package validators tolerate it.
 - `work_journal/` — the [Work Journal](./agent_work_journal.md): readable Markdown rendered from the raw traces (one file per raw-trace file plus `work_journal_manifest.json`). Derived and disposable: it is rebuilt from the raw traces when missing.
 
@@ -150,6 +151,26 @@ A manifest segment's `runtime_kind` holds a `RuntimeKind` value, read with `runt
 Runtime steady state reads and writes only `raw_traces_active.jsonl`; the older `raw_traces.jsonl` name is not a compatibility alias.
 
 The old monolithic `raw_traces_archive.jsonl` file is no longer an active read/write target. Historical monolithic archive files are intentionally not read by the approved no-compatibility policy.
+
+### Paths a run stores about itself
+
+A run folder is found by its run ID, but some of its files name files by absolute path. A migration that moves run
+folders corrects these fields (`20261227_application_memory_folders`, `stored-run-paths.ts`):
+
+| File | Fields | What they name |
+| --- | --- | --- |
+| `working_context_snapshot.json` | `messages[].image_urls`, `audio_urls`, `video_urls` | Pinned media; in a history written before pinning, the original file |
+| `raw_traces_active.jsonl`, `raw_traces_<index>.jsonl`, `raw_traces_archive/*.jsonl` | `media.images`, `audio`, `video`, `file_attachments[].uri` | Files the user attached |
+| `communication_messages_*.jsonl`, `team_communication_messages_*.jsonl` | `referenceFiles` | Files sent with a message, `received_files/` among them |
+| `file_changes.json` | `entries[].path` | Files the agent changed outside its workspace, its knowledge documents among them |
+
+What was said stays as it was, paths included: message text, tool calls and results, reasoning, prefaces, knowledge
+documents and closed work journals. A model provider binds its kept reasoning to that text, and an agent can cite it.
+`published_artifacts.json` keeps `path`, which is part of the artifact's ID. `run_metadata.json.memoryDir` is not read.
+Files a person or another node gave (`context_files/`, `received_files/`, `published_artifacts/`,
+`working_context_media/`) are never opened.
+
+A new field that stores a path into a run folder belongs in this table.
 
 ## Semantic Memory
 

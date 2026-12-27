@@ -197,6 +197,7 @@ Decisions:
 
   - *A moved folder* is found on disk, not remembered: a run folder `<home>/<family>/<id>` in an application's home was `memory/<family>/<id>`; a definition folder in an application's home that the platform's home does not have was `memory/semantic/<name>`. A value matches when it is that old folder or goes on with a separator after it (`\` counts as `/`). Everything else, also a path under an unmoved folder, is kept. A file of one moved run may name another moved run; both are corrected.
   - *Writing:* a file without the old memory folder's text is not opened for writing. JSON lines are read and written line by line, unchanged lines byte for byte; an unfinished last line stays. A temporary file beside it, synced, with the original's mode and modification time (the Memory page shows that time as the last activity), then a rename over it. A temporary file an earlier attempt left is removed first.
+  - *Memory Sync:* a corrected file keeps its time and is longer, so it is uploaded once more, to the same place in the copy; no other moved file is (UC-009).
   - *Stopped or failed in between:* the attempt did not succeed, so the capability is off and the next start runs step 7 again over all application homes. Until then such a run opens without its pictures; none is lost, because the snapshot store keeps a pinned file by its last two path parts.
   - *Limit:* an old message can still name an old path in its text. An agent that opens such a path finds nothing there; the file is in the new folder, and the user can open or attach it again from the conversation. The runtimes' own session files hold the same words and are not ours to change.
   - *From outside:* a platform run's message, or a Task, that names a file in an application run's folder keeps the old path. Such files are normally in a workspace; the case needs an agent the user started from the application's team to send a file of its own run folder to a platform agent. Finding them would mean reading the conversations of every run on the node. The file stays; the link says "not available".
@@ -242,7 +243,7 @@ Both branches change 18 files. When merging:
 
 1. *Need:* yes, see the rationale; a tolerant reader would mix the memories for good.
 2. *Availability:* nothing is held back but the new place. With all history unreadable the node starts, and applications run.
-3. *Source and target:* shape inventory in the notes, F-1 to F-12; each has a fixture. The target is admitted by the readiness index, as before.
+3. *Source and target:* shape inventory in the notes, F-1 to F-18; each has a fixture. The target is admitted by the readiness index, as before.
 4. *Disposition:* moved, already moved (read for its definition IDs, and its stored paths corrected when an old one is left), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
 5. *Commit and retry:* each rename is atomic, each corrected file is replaced in one step. No marker, hash or journal: what is left to do is read from disk.
 6. *Late and repeated predecessors:* prerequisites for the first run, D-8 for a run by hand. *Current-only boundary:* current code never asks whether a run "should" have moved; it finds it where it is.
@@ -442,7 +443,7 @@ Every new or changed edge, with its user. "Module edge" says whether the two fol
 | `compositions/application-memory-composition.ts` | `agent-memory/{store/agent-memory-layout,services/memory-home-rule}`, `application-storage/stores/*`, `application-bundles/utils/application-of-definition.ts`, `memory-sync/source/memory-sync-folders.ts` | DS-001, DS-004, DS-005 | Composition root | Allowed |
 | `server-runtime.ts`, `start-standalone-application-host.ts` | `application-memory-composition.ts` | DS-005 | Composition root | Allowed |
 | `app-data-migrations/app-data-migration-registry.ts` | `agent-memory/store/memory-homes.ts` | The live `MemoryHomesInvalidation` | The registry is the wiring file; the migration sees only the port | Allowed |
-| The two index migrations, the new migration, `application-short-folders` | `app-data-migrations/frozen/application-folders/*` | D-8, DS-005 | Inside | Allowed |
+| The new migration, `application-short-folders` | `app-data-migrations/frozen/application-folders/*` | DS-005 | Inside | Allowed |
 | `memory-sync` | `agent-memory` | - | None today | Forbidden: `agent-memory/services/memory-explorer-source-service.ts` imports `memory-sync`, so this would close a cycle. The composition gives the folders |
 | `agent-memory` | `application-storage`, `application-bundles` | - | None today | Forbidden: both reach `agent-memory` through `application-packages` → `services`. The composition gives the two functions |
 | `application-storage`, `application-bundles` | `agent-memory` | - | None direct | Forbidden |
@@ -541,8 +542,7 @@ With this the change adds no pair of modules that import each other. The check w
 | `app-data-migrations/migrations/application-memory-folders/{application-memory-folders-migration,memory-owner,application-memory-folders-predecessors}.ts` | Add | The migration |
 | `app-data-migrations/migrations/application-memory-folders/stored-run-paths.ts` | Add | Step 7: the moved folders from disk, the listed files and fields, the rewriting. The migration only calls it |
 | `agent-memory/services/agent-memory-location-service.ts`, `compositions/{collaboration-composition,failed-turn-continuation-composition,run-failure-facts}.ts`, `agent-execution/runtime/application-conversation-runs.ts` | Modify | No stored folder argument (CR-002) |
-| `app-data-migrations/frozen/application-folders/` | Add (partly moved from `application-short-folders/`) | Record A access, naming rule, ID parsers; `run-folder-in-application-home.ts` (D-8) |
-| `app-data-migrations/migrations/run-history-index-v2/run-history-index-v2-migration.ts`, `migrations/team-run-history-index-v2/existing-team-row-repair.ts` | Modify | D-8 |
+| `app-data-migrations/frozen/application-folders/` | Add (partly moved from `application-short-folders/`) | Record A access, naming rule, ID parsers |
 | `app-data-migrations/domain/memory-homes-invalidation.ts` | Add | The port |
 | `app-data-migrations/app-data-migration-registry.ts` | Modify | Appended entry and its port |
 | `autobyteus-web/localization/messages/{en,zh-CN}/memory.ts` | Modify | `memory.global.subtitle` |
@@ -610,7 +610,7 @@ With this the change adds no pair of modules that import each other. The check w
    In the same step the two containment checks: attachments and received files.
 2. Capability, rule, its composition and the test setup; creators; semantic memory and prompt by home.
 3. Search, tool, catalogs; sync with its folders, phone.
-4. Frozen move, the two index migrations (D-8), migration, registry, startup.
+4. Frozen move, migration, registry, startup.
 5. Texts and docs.
 
 One pull request; no temporary seam remains.
@@ -626,7 +626,7 @@ One pull request; no temporary seam remains.
 - A stored path field we did not list: that file would not open after the move. Checked by a test that fails for any string value outside the "Kept" rows that still names a moved run's old folder, over run folders written by the real recorders (Guidance).
 - A missed place that joins a run path itself: the run would not be found there. Checked by the search for `"agents"`, `"agent_teams"`, `"agent_orgs"` as memory folder names outside `MemoryHome`, Memory Sync's file kinds and the migrations, which must be empty when done (checked at the base: the scanner, `top-level-run-rule.ts`, `memory-file-store.ts` and the layout are the only ones).
 - A missed check that a path lies in the platform's folder: the run would be refused there. Checked by a second search outside the migrations: `getMemoryRootDirPath`, and `path.relative(`, `startsWith(`, `inside(`, `isInside`, `resolveUnderRoot` with the memory folder. At the base it finds `context-file-read-service.ts:41`, `context-file-local-path-resolver.ts:146`, `received-files.ts:170`, `memory-search.ts:119`, `semantic-memory-search.ts:72`, `run-folder-discovery.ts:150,234`, all changed here, and `memory-sync/shared/memory-sync-manifest.ts:8` (imported memory, not affected).
-- An Antigravity run keeps the prompt of its creation: an application's old Antigravity run, resumed after the move, still names the old folder. One old conversation; new runs are right. Accepted.
+- An Antigravity or Grok Build run keeps the instructions of its creation: an application's old run on either, resumed after the move, still names the old knowledge folder. What it writes there from then on lies in the platform's folder, where the application's new runs do not read it (the platform's search finds it). Nothing old is lost, and new runs are right. Accepted.
 
 ## Design Walk (Mandatory)
 
@@ -673,10 +673,9 @@ One pull request; no temporary seam remains.
   - Attachments: of a moved and of a new application run, opened by the page and handed to the agent; a link out of the home still refused.
   - Received files: a user-started run of an application's agent gets a file from a peer; a folder outside every home still refused.
   - An unbound rule and unbound Memory Sync folders throw.
-  - D-8: for every `ANYTIME` `run-folders` entry, run it again after the move: no file in an application's home changes; for the two index migrations all rows, the platform's and the applications', are still there.
   - Migration: F-1 to F-12; a second run changes nothing; a waiting prerequisite; a failed rename and the next attempt, with a recreated semantic folder; bytes of every moved file unchanged except the fields of "Stored paths"; every earlier migration classified.
   - Migration, stored paths (F-13 to F-18), each for an Agent run and a Team member: a picture in the history reaches the request that is sent, with the real snapshot store and sanitizer; the same for a history of v1.5.14, which names `context_files/`; an attached, a received and a changed file open; message text, tool results, reasoning and `published_artifacts.json` are byte-identical; modification times stay; a user's file named `raw_traces_active.jsonl` in `context_files/` is untouched; a stop between rename and step 7, and a write error, are finished by the next attempt; a second run changes nothing. No string outside the "Kept" rows names a moved run's old folder.
   - Real start on made-up released data: moved runs open, resume and are deleted (AC-008, AC-011).
   - Sync scan before and after; phone access to `memory`, and `db`, `logs`, `runtime` still closed.
 - Never run the migration on real data or a copy of it. Fixtures are made up; no real IDs, paths or names.
-- Release notes, for whoever releases: an application's memory now lies in its own folder; an older version does not see moved application runs.
+- Release notes, for whoever releases: an application's memory now lies in its own folder; an older version does not see moved application runs. A conversation on Antigravity or Grok Build that began before the update goes on writing knowledge to the old folder; start a new conversation to use the application's.

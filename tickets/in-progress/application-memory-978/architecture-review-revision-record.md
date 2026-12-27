@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative. This record is the histor
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: first complete package | SR-002, SR-003, SR-004 | N/A | Fail | 9.0; 7 (categories 1, 2, 11) | AR-001 to AR-007 |
 | ARCH-REV-002 | Round 2: SR-005 after ARCH-REV-001 | SR-005 | Fail | Pass | 9.9; 9.5 (categories 6, 11) | AR-001 to AR-007 resolved; AR-008, AR-009 new (Low) |
+| ARCH-REV-003 | Round 3: SR-008 after the code review failed (CRR-001) | SR-006, SR-007, SR-008 | Pass | Pass | 9.9; 9.5 (categories 1, 2, 11) | AR-008 resolved; AR-009 open; AR-010, AR-011 new (Low) |
 
 ## Revision Entries
 
@@ -58,3 +59,28 @@ None
 - Score change and the findings behind it: 1: 7 to 10 (AR-002); 2: 7 to 10 (AR-003, AR-004, AR-007); 6: 8 to 9.5 (AR-005, AR-006 resolved, AR-008 new); 11: 7 to 9.5 (AR-001 resolved, AR-009 new); the others unchanged at 10
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: order of this ticket and Task autobyteus-982; a real installation's move is not verified. No test was run.
+
+### ARCH-REV-003 — the move also corrects the paths a run stores about itself
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3; revised package at `3477e9e52e`
+- Triggering role, report path, and finding IDs: code reviewer, `code-review-report.md` (CRR-001), CR-001 and CR-002, through the Solution Designer
+- Relevant solution revision IDs: SR-006, SR-007, SR-008
+- Prior authoritative decision: Pass. It was wrong for runs with media: rounds 1 and 2 accepted "attachments are relative to the run folder" without tracing it
+- Current authoritative decision: Pass
+- What changed in the review result: D-9 and step 7 reviewed. Every file of a run folder was followed to its writer: no stored path is missing from the design's table. The rule that finds moved folders from disk holds, also after an interrupted attempt
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-008 | Open, Low | Resolved in the code | The built change | `compositions/application-memory-composition.ts:3,18-19`: the import is there, and an ID that cannot be parsed is an error |
+| AR-009 | Open, Low | Open: corrected, then stale again | SR-008 | Checklist, point 3: "F-1 to F-12", now F-18; leftovers of D-8 |
+| CR-001 (code review) | Open, High | Answered by the design; to be built | SR-008, D-9, step 7 | Report, Stored Paths and Design Walk |
+| CR-002 (code review) | Open | In the Removal Plan; to be built | SR-008 | Four callers found, all in the file mapping |
+
+- New or remaining finding IDs: AR-009, AR-010, AR-011 (all Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the findings behind it: 1: 10 to 9.5 (AR-010); 2: 10 to 9.5 (AR-011); 6: 9.5 to 10 (AR-008 resolved); 11: 9.5 (AR-009); the others 10
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: no test was run in this review; a real installation's move is not verified. Delivery takes `personal` at `097c173c09` or newer first.

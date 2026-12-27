@@ -3,20 +3,27 @@ import { existsSync, readFileSync, readdirSync, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { once } from "node:events";
+import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildTeamLocalAgentDefinitionId } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
+import { parseCanonicalApplicationOwnedTeamId } from "../../../src/application-bundles/utils/application-bundle-identity.js";
 import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import { buildConfigurationProbePackage } from "../../fixtures/application-configuration/build-package.mjs";
 import type { Rec } from "../helpers/collaboration-root-harness.js";
 import { createRoot, killBuiltStudios, managerOf, restoreRoot, startBuiltStudio, until, type BuiltStudio, type Root } from "../helpers/built-studio-roots.js";
+import { ContextFileProcessFixture, PNG, startLmStudioStandIn } from "../helpers/context-file-process-fixture.js";
 import { builtFileSetting } from "../helpers/released-build-gate.js";
 
 // The first start of this build on data a RELEASED build wrote (autobyteus-978 REQ-007, AC-001, AC-008, AC-009, AC-011).
-// The released build's `dist/app.js` (on its own made-up data root; only the external AGY CLI is scripted) imports two
-// packages. The first application starts its own agent, its own team and a shared agent of the node; the user starts the
+// The released build's `dist/app.js` (on its own made-up data root; only the external AGY CLI and an LM Studio stand-in
+// are scripted) imports two packages. The first application starts its own agent, its own team and a shared agent of the node; the user starts the
 // application's own agent, that shared agent and a team of his own. The second application starts its team and is then
-// removed. The released node stops; THIS build's `dist/app.js` starts on the data root:
+// removed. The user also starts the first application's agent and team on the NATIVE runtime and attaches a picture to
+// each. The released node stops; THIS build's `dist/app.js` starts on the data root:
 //   - every application run, and the application agents' semantic folders, move into the application's `memory/`, their
-//     files unchanged; platform memory stays;
+//     files unchanged but for the paths a run stores about itself; platform memory stays;
+//   - a moved native run, resumed, sends the model the picture of its history, and its attached file opens (CR-001);
 //   - the moved runs are listed, opened, resumed and deleted; a new application run is written to the application's memory
 //     only, and its prompt names the application's semantic folders;
 //   - a second start changes nothing.
@@ -31,12 +38,18 @@ const MIGRATION_ID = "20261227_application_memory_folders";
 const AGY = path.resolve("tests/fixtures/agy-failure-cli.mjs");
 const PROBE = "configuration-probe";
 const REMOVED = "removed-probe";
-const env = () => ({ ANTIGRAVITY_CLI_COMMAND: AGY, RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
-  OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9" });
+const env = (lmStudio: string) => ({ ANTIGRAVITY_CLI_COMMAND: AGY, RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+  OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: lmStudio });
 
 type Family = "agents" | "agent_teams";
 type Run = Readonly<{ family: Family; runId: string }>;
 type Binding = Run & Readonly<{ bindingId: string }>;
+/** A native run of the application's, as the user drives it; `member` is the Team member he writes to. */
+type Native = Readonly<{ folder: string; socket: string; member: string | null; attached: string }>;
+
+/** The pictures of an OpenAI chat request body, as bytes. */
+const picturesIn = (request: Rec): Buffer[] => (request.messages as Rec[]).flatMap((message) => Array.isArray(message.content) ? message.content as Rec[] : [])
+  .filter((part) => part.type === "image_url").map((part) => Buffer.from(String((part.image_url as Rec).url).split(",")[1]!, "base64"));
 
 const entriesOf = (dir: string): Dirent[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true, recursive: true }) : []);
 /** Every file below `dir` by its path there, with its hash. */
@@ -64,6 +77,10 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
   const staying = new Map<string, Record<string, string>>();
   let soloSemantic = "";
   let sharedSemantic = "";
+  let lmStudio: { server: Server; origin: string };
+  const modelRequests: Rec[] = [];
+  const native: Native[] = [];
+  const nativeFiles = new Map<string, Record<string, string>>();
 
   const memory = (...parts: string[]) => path.join(root, "memory", ...parts);
   const applicationMemory = (folder: string, ...parts: string[]) => path.join(root, "applications", folder, "memory", ...parts);
@@ -101,6 +118,55 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
       return db.prepare("SELECT status, attempts, summary, error_message FROM app_data_migration_records WHERE migration_id = ?").get(MIGRATION_ID) as Rec | undefined;
     } finally { db.close(); }
   };
+  /** The user's message to a native run, with its attachments; returns the request the model got for it. */
+  const tell = async (run: Omit<Native, "folder" | "attached">, content: string, attachments: Parameters<ContextFileProcessFixture["send"]>[3] = []) => {
+    const files = new ContextFileProcessFixture();
+    files.origin = server!.url;
+    await files.send(run.socket, run.member, content, attachments);
+    const request = modelRequests.find((body) => JSON.stringify(body).includes(content));
+    expect(request, `the model was asked: ${content}`).toBeDefined();
+    return request!;
+  };
+  /** A native run's first message with a picture attached, as the composer sends it. */
+  const attachPicture = async (run: Omit<Native, "folder" | "attached">, draft: Rec, final: Rec) => {
+    const files = new ContextFileProcessFixture();
+    files.origin = server!.url;
+    const attached = await files.finalize(draft, final, [await files.upload(draft, "image.png", PNG, "image/png")]);
+    expect(picturesIn(await tell(run, `Look at this picture (${run.socket}).`, attached))).toEqual([PNG]);
+    return attached[0]!.locator;
+  };
+  /** The native runtime on the application's own Agent and Team, each started by the user and sent a picture. */
+  const startNativeRuns = async (workspace: string) => {
+    await server!.gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+    const catalogs = (await server!.gql(`{providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`)).providerModelCatalogSnapshots as Rec[];
+    const model = catalogs.flatMap((catalog) => catalog.llmModels as Rec[]).map((entry) => String(entry.modelIdentifier))
+      .find((identifier) => identifier.startsWith("attachment-fixture:"));
+    expect(model).toBeDefined();
+    const config = { workspaceRootPath: workspace, llmModelIdentifier: model, llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus" };
+
+    const agent = (await server!.gql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
+      { input: { agentDefinitionId: definitions.solo, ...config } })).createAgentRun as Rec;
+    expect(agent.success, String(agent.message)).toBe(true);
+    const agentRun = { socket: `/ws/agent/${agent.runId}`, member: null };
+    native.push({ ...agentRun, folder: path.join("agents", String(agent.runId)),
+      attached: await attachPicture(agentRun, { kind: "agent_draft", draftRunId: "draft-agent" }, { kind: "agent_final", runId: agent.runId }) });
+
+    // The application's own team; both packages have one named "Probe Team".
+    const teamDefinitionId = ((await server!.gql("{agentTeamDefinitions{id}}")).agentTeamDefinitions as Rec[])
+      .map((definition) => String(definition.id)).find((id) => parseCanonicalApplicationOwnedTeamId(id)?.localApplicationId === PROBE)!;
+    expect(teamDefinitionId).toBeDefined();
+    const team = (await server!.gql(`mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}`, {
+      input: { teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...config }],
+        memberConfigs: [{ memberAddress: "/probe", agentDefinitionId: buildTeamLocalAgentDefinitionId(teamDefinitionId, "probe"), ...config }] },
+    })).createAgentTeamRun as Rec;
+    expect(team.success, String(team.message)).toBe(true);
+    const tree = (await server!.gql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}`, { id: team.teamRunId })).getTeamRunResumeConfig.executionTree as Rec;
+    const member = String(((tree.root_team as Rec).members as Rec[])[0]!.agent_run_id);
+    const teamMember = { socket: `/ws/agent-team/${team.teamRunId}`, member };
+    native.push({ ...teamMember, folder: path.join("agent_teams", String(team.teamRunId), member),
+      attached: await attachPicture(teamMember, { kind: "team_member_draft", teamDraftId: "draft-team", memberAddress: "/probe" },
+        { kind: "team_member_final", teamRunId: team.teamRunId, agentRunId: member }) });
+  };
   /** The semantic folders an Antigravity run's agent file names. */
   const promptOf = (runDir: string): string => filesNamed(runDir, "agent.md").map((file) => readFileSync(file, "utf8")).join("\n");
   const semanticFolderNamedIn = (runDir: string): string => {
@@ -121,7 +187,8 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
     const probePackage = buildConfigurationProbePackage({ destination: path.join(workRoot, "package-probe"), agent: true });
     const removedPackage = buildConfigurationProbePackage({ destination: path.join(workRoot, "package-removed"), applicationId: REMOVED });
 
-    server = await startBuiltStudio(root, env(), BASE_APP);
+    lmStudio = await startLmStudioStandIn(modelRequests);
+    server = await startBuiltStudio(root, env(lmStudio.origin), BASE_APP);
     for (const pkg of [probePackage, removedPackage]) {
       await server.gql(`mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}`,
         { input: { sourceKind: "LOCAL_PATH", source: pkg.packageRoot } });
@@ -153,6 +220,7 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
       { family: "agents", runId: userRuns.shared.rootId }, { family: "agent_teams", runId: userRuns.team.rootId }];
     for (const run of all) await answered(memory(runKey(run)));
     channels.forEach((channel) => channel.close());
+    await startNativeRuns(workspace);
 
     soloSemantic = semanticFolderNamedIn(memory("agents", bindings.agent.runId));
     sharedSemantic = semanticFolderNamedIn(memory("agents", userRuns.shared.rootId));
@@ -166,6 +234,9 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
     await server.stop();
     server = null;
 
+    // latin1 maps every byte to one character, so the comparison is byte for byte, the picture files included.
+    for (const run of native) nativeFiles.set(run.folder, Object.fromEntries(entriesOf(memory(run.folder)).filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name)).map((file) => [path.relative(memory(run.folder), file), readFileSync(file, "latin1")])));
     const snapshot = (into: Map<string, Record<string, string>>, folder: string) => into.set(folder, filesUnder(memory(folder)));
     for (const run of [bindings.agent, bindings.team, bindings.shared]) snapshot(movingToProbe, runKey(run));
     snapshot(movingToProbe, path.join("agents", userRuns.appAgent.rootId));
@@ -177,6 +248,7 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
   afterAll(async () => {
     await server?.stop().catch(() => undefined);
     killBuiltStudios();
+    if (lmStudio) { const closed = once(lmStudio.server, "close"); lmStudio.server.close(); lmStudio.server.closeAllConnections(); await closed; }
     if (workRoot && process.env.APPLICATION_MEMORY_UPGRADE_KEEP !== "1") await fs.rm(workRoot, { recursive: true, force: true });
   }, 60_000);
 
@@ -186,7 +258,7 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
   });
 
   it("moves each application's runs and its agents' knowledge into the application's memory, files unchanged, and leaves platform memory", async () => {
-    server = await startBuiltStudio(root, env());
+    server = await startBuiltStudio(root, env(lmStudio.origin));
     const record = ledger();
     console.log(`application memory migration: ${JSON.stringify(record)}`);
     expect(record?.status, JSON.stringify(record)).toMatch(/^SUCCEEDED/);
@@ -204,6 +276,32 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
     expect(existsSync(applicationMemory(PROBE, sharedSemantic)), "a shared agent's platform knowledge is not copied").toBe(false);
   }, 600_000);
 
+  it("changes in a moved native run only the paths it stores about itself", () => {
+    for (const run of native) {
+      const before = nativeFiles.get(run.folder)!;
+      const corrected: string[] = [];
+      expect(existsSync(memory(run.folder))).toBe(false);
+      for (const [file, content] of Object.entries(before)) {
+        const after = readFileSync(applicationMemory(PROBE, run.folder, file), "latin1");
+        if (after !== content) corrected.push(file);
+        // Taken back to the old folder the file is the old file, byte for byte.
+        expect(after.replaceAll(applicationMemory(PROBE, run.folder), memory(run.folder)), file).toBe(content);
+      }
+      console.log(`corrected in ${run.folder}: ${corrected.join(", ")}`);
+      expect(corrected).toEqual(expect.arrayContaining(["raw_traces_active.jsonl", "working_context_snapshot.json"]));
+    }
+  });
+
+  it("sends a resumed native run's picture to the model again, and opens its attached file (CR-001, AC-008)", async () => {
+    await server!.gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+    for (const run of native) {
+      expect(picturesIn(await tell(run, `What did the picture show? (${run.socket})`)), run.folder).toEqual([PNG]);
+      const opened = await fetch(`${server!.url}${run.attached}`);
+      expect(opened.status, run.attached).toBe(200);
+      expect(Buffer.from(await opened.arrayBuffer())).toEqual(PNG);
+    }
+  }, 600_000);
+
   it("lists, browses and opens the moved runs as before (AC-008)", async () => {
     const gql = server!.gql;
     await gql(`mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_APPLICATION_RUNS", value:"true")}`);
@@ -214,7 +312,8 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
     // The Memory page counts an agent's runs from both memories: a shared agent's own and the application's.
     const agents = (await gql(`{listAgentsWithMemory(pageSize:100){entries{agentDefinitionId runCount}}}`)).listAgentsWithMemory.entries as Rec[];
     expect(agents.find((agent) => agent.agentDefinitionId === definitions.shared)?.runCount).toBe(2);
-    expect(agents.find((agent) => agent.agentDefinitionId === definitions.solo)?.runCount).toBe(2);
+    // The application's own agent: started by the application, by the user, and by the user on the native runtime.
+    expect(agents.find((agent) => agent.agentDefinitionId === definitions.solo)?.runCount).toBe(3);
     for (const runId of [bindings.agent.runId, bindings.shared.runId, userRuns.appAgent.rootId]) {
       const view = (await gql(`query($id:String!){getAgentRunMemoryView(runId:$id, includeRawTraces:true){rawTraces{traceType}}}`, { id: runId })).getAgentRunMemoryView;
       expect((view.rawTraces as Rec[]).map((trace) => trace.traceType), runId).toContain("assistant");
@@ -281,7 +380,7 @@ describe.skipIf(!BASE_APP || !THIS_APP)("application memory a released build wro
     server = null;
     const folders = () => [PROBE, REMOVED].map((folder) => Object.keys(filesUnder(applicationMemory(folder))).filter((file) => /^(agents|agent_teams|semantic)/.test(file)));
     const before = { record: ledger(), folders: folders() };
-    server = await startBuiltStudio(root, env());
+    server = await startBuiltStudio(root, env(lmStudio.origin));
     expect({ record: ledger(), folders: folders() }).toEqual(before);
   }, 600_000);
 });

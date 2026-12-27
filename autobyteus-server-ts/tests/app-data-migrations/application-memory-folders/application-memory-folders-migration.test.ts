@@ -310,7 +310,7 @@ describe("running again", () => {
 
     expect(first.status).toBe("FAILED");
     expect(first.summary).toMatchObject({ migratedCount: 1, failedCount: 2 });
-    expect(first.errorMessage).toContain("2 memory folder(s) could not be moved");
+    expect(first.errorMessage).toContain("2 memory folder(s) or file(s) could not be moved or corrected");
     expect(isThere(memory("semantic", researcher, "sources.md"))).toBe(true);
     expect(changed).toHaveBeenCalledWith(memoryDir);
     failing.mockRestore();

@@ -23,7 +23,7 @@ export const createRunFailureFacts = (memoryDir: string, liveApplicationOwned: (
       const stored = await metadata.readMetadata(agentRunId);
       if (!stored) return null;
       return Object.freeze({
-        memoryDir: locations.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir,
+        memoryDir: locations.getStandaloneLocation({ agentRunId }).memoryDir,
         agentDefinitionId: stored.agentDefinitionId,
         applicationOwned: liveApplicationOwned(agentRunId) ?? Boolean(stored.applicationExecutionContext),
         workspaceRootPath: stored.workspaceRootPath || null,

@@ -9,27 +9,18 @@ import type {
 import type { MemoryHomesInvalidation } from "../../domain/memory-homes-invalidation.js";
 import { ApplicationFolderRecords, applicationsRootOf } from "../../frozen/application-folders/application-folder-records.js";
 import { freeFolderName, preferredFolderName } from "../../frozen/application-folders/application-folder-naming.js";
-import { definitionFolderOwners, readRunRecord, type RunFamily } from "./memory-owner.js";
+import { definitionFolderOwners, readRunRecord } from "./memory-owner.js";
+import { folderNamesIn, isFolder, isThere, RUN_FAMILIES } from "./memory-folders.js";
+import { correctStoredRunPaths, type CorrectedRun } from "./stored-run-paths.js";
 import { APPLICATION_MEMORY_FOLDERS_PREREQUISITES } from "./application-memory-folders-predecessors.js";
 
 export const APPLICATION_MEMORY_FOLDERS_MIGRATION_ID = "20261227_application_memory_folders";
 
-const RUN_FAMILIES: readonly RunFamily[] = ["agents", "agent_teams"];
 type DefinitionMemory = "semantic" | "episodic";
 const DEFINITION_MEMORIES: readonly DefinitionMemory[] = ["semantic", "episodic"];
 const EPISODIC_CATALOG_FILE_NAME = "catalog.md";
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
-
-/** Whether anything is at the path, a link that leads nowhere included. */
-const isThere = (target: string): boolean => fs.lstatSync(target, { throwIfNoEntry: false }) !== undefined;
-const isFolder = (target: string): boolean => fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory() === true;
-
-/** The names of a folder's direct folders, sorted; none when the folder is not there. */
-const folderNamesIn = (folder: string): string[] => {
-  if (!isFolder(folder)) return [];
-  return fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-};
 
 const rename = (source: string, target: string): void => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -57,20 +48,24 @@ const moveIntoFolder = (source: string, target: string): void => {
 
 /**
  * `20261227_application_memory_folders` (autobyteus-978): the memory of an application's agents moves out of the
- * node's memory folder into the application's, `applications/<folder>/memory/`, with the same structure. Only renames:
- * no file changes, nothing is overwritten, and it looks only at what is still in `memory/`, so it is safe to run again.
+ * node's memory folder into the application's, `applications/<folder>/memory/`, with the same structure. Folders are
+ * renamed, nothing is overwritten, and in the files only the paths a run stores about itself change.
  * - Each run folder of `memory/agents` and `memory/agent_teams` that its own record gives to an application moves. A
  *   folder without a record stays; an unreadable record leaves its folder, with a warning. `agent_orgs/` is untouched.
  * - Then each agent folder of `semantic/` and `episodic/` that is an application's moves. The definitions of every run
  *   record, in `memory/` and in the application folders, explain a shortened name; an unexplained one stays.
  * - The application's folder is record A's; an application without a row gets one.
- * A folder that cannot be renamed fails the attempt, the others still move; the next start retries. Holds back
- * `application_memory` until it has succeeded.
+ * - Then, in every run of every application's memory, the stored paths that name a moved folder by its old place are
+ *   corrected (`stored-run-paths.ts`).
+ * A folder that cannot be renamed, or a file that cannot be written, fails the attempt, the others continue; the next
+ * start retries: the renames take what is still in `memory/`, the correction reads the application folders again. Holds
+ * back `application_memory` until it has succeeded.
  */
 export class ApplicationMemoryFoldersMigration implements AppDataMigrationDefinition {
   readonly id = APPLICATION_MEMORY_FOLDERS_MIGRATION_ID;
   readonly displayName = "Application memory folders";
-  readonly description = "Moves the memory of each application's agents (runs and knowledge) into the application's own folder.";
+  readonly description = "Moves the memory of each application's agents (runs and knowledge) into the application's own folder, "
+    + "and corrects the file paths those runs store.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
   readonly holdsBackCapabilities: readonly AppDataCapability[] = ["application_memory"];
@@ -99,6 +94,7 @@ export class ApplicationMemoryFoldersMigration implements AppDataMigrationDefini
     try {
       this.moveRuns(homeOf, details);
       this.moveDefinitionFolders(homeOf, details);
+      this.reportCorrections(correctStoredRunPaths(this.memoryDir, this.applicationMemoryDirs()), details);
     } finally {
       (records as ApplicationFolderRecords | null)?.close();
       this.memoryHomes.memoryHomesChanged(this.memoryDir);
@@ -118,7 +114,7 @@ export class ApplicationMemoryFoldersMigration implements AppDataMigrationDefini
         failedCount: failed,
         details,
       },
-      errorMessage: failed > 0 ? `${failed} memory folder(s) could not be moved; the next start retries them.` : null,
+      errorMessage: failed > 0 ? `${failed} memory folder(s) or file(s) could not be moved or corrected; the next start retries them.` : null,
     };
   }
 
@@ -194,12 +190,30 @@ export class ApplicationMemoryFoldersMigration implements AppDataMigrationDefini
     });
   }
 
+  /** What the correction of stored paths left, could not write, or corrected in a run that an earlier attempt moved. */
+  private reportCorrections(runs: readonly CorrectedRun[], details: AppDataMigrationItemDetail[]): void {
+    const movedNow = new Set(details.filter((detail) => detail.status === "MIGRATED").map((detail) => detail.filePath));
+    for (const run of runs) {
+      for (const warning of run.warnings) details.push(this.stays(warning.path, warning.reason));
+      if (run.failure) {
+        details.push({ itemId: this.itemOf(run.failure.path), filePath: run.failure.path, status: "FAILED",
+          message: `its stored paths could not be corrected: ${run.failure.reason}` });
+      } else if (run.correctedFiles > 0 && !movedNow.has(run.runFolder)) {
+        details.push({ itemId: this.itemOf(run.runFolder), filePath: run.runFolder, status: "MIGRATED",
+          message: `stored paths corrected in ${run.correctedFiles} file(s)` });
+      }
+    }
+  }
+
+  private applicationMemoryDirs(): string[] {
+    const applicationsRoot = applicationsRootOf(this.appDataDir);
+    return folderNamesIn(applicationsRoot).map((name) => path.join(applicationsRoot, name, "memory"));
+  }
+
   /** The definitions every run record names, in the memory folder and in every application's memory folder. */
   private definitionIdsOfRuns(): Set<string> {
-    const applicationsRoot = applicationsRootOf(this.appDataDir);
-    const memoryFolders = [this.memoryDir, ...folderNamesIn(applicationsRoot).map((name) => path.join(applicationsRoot, name, "memory"))];
     const ids = new Set<string>();
-    for (const memoryFolder of memoryFolders) {
+    for (const memoryFolder of [this.memoryDir, ...this.applicationMemoryDirs()]) {
       for (const family of RUN_FAMILIES) {
         for (const runId of folderNamesIn(path.join(memoryFolder, family))) {
           const record = readRunRecord(path.join(memoryFolder, family, runId), family);
