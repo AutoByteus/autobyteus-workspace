@@ -60,7 +60,7 @@ UC-001 to UC-004 on this node, for the four runtimes that can have several accou
 
 ### Prerequisites
 
-None. Merging waits for the v1.5.21 tag (Task comment).
+None. The merge hold ended with the v1.5.21 tag (`d6fab8c979`, 2026-12-27).
 
 ### Review Authority
 

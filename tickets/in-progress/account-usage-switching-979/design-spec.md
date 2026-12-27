@@ -329,4 +329,4 @@ After a restart of the server nothing of this is pending: the asking agent is lo
 - Prove AC-004 on a built server through the real Agent Tools MCP path, with an agent on the switched runtime.
 - The one-minute limit is a named constant next to the existing `ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS` idea; tests use a controlled clock.
 - Real accounts: reading only. Never switch, sign in or sign out the user's accounts.
-- Nothing merges into `personal` before the v1.5.21 tag; ask `/project_task_manager`.
+- The merge hold is lifted: v1.5.21 is tagged (`d6fab8c979`, 2026-12-27).

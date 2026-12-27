@@ -7,7 +7,7 @@
 - Workspace root: `/Users/normy/autobyteus_org/autobyteus-worktrees/account-usage-switching-979`
 - Repository mode: `Git`; branch `codex/account-usage-switching-979`
 - Resolved base: `origin/personal` at `0101ce414a`; finalization target `origin/personal`
-- Bootstrap blocker: none. Merging waits for the v1.5.21 tag (ask `/project_task_manager`)
+- Bootstrap blocker: none. The merge hold ended with the v1.5.21 tag (`d6fab8c979`, 2026-12-27)
 - Current solution revision ID: `SR-002`
 - Authorities read, 2026-12-27: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`
 - Architecture reading gate, 2026-12-27: `references/design-principles.md`, `DESIGN.md`, `docs/design-cases.md` Cases 80 and 86, `TESTING.md` (outline)
