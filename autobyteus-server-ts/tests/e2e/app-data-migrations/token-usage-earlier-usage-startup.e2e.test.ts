@@ -6,8 +6,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import WebSocket from "ws";
 import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import { TeamRunHistoryIndexStore } from "../../../src/run-history/store/team-run-history-index-store.js";
 import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../fixtures/application-configuration/build-package.mjs";
+import { testAgentNode, testExecutionTree, writeCurrentTeamRunPackage } from "../../fixtures/current-team-run-fixtures.js";
 import { FIRST_USE, insertInto, insertReleasedRecord, RUNTIME_MODELS_SQL_MIGRATION } from "../../fixtures/released-token-usage-records.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { onlyRuntimeModel, tokenUsageQueries } from "../helpers/token-usage-graphql.js";
@@ -15,6 +18,7 @@ import { onlyRuntimeModel, tokenUsageQueries } from "../helpers/token-usage-grap
 // autobyteus-687 M-1 through the real startup order of the BUILT server: the database step, the coverage record that the
 // Studio start writes, then the app-data migration (design spec, shapes 12 to 14). Every database is made as the release
 // before made it: its own `prisma migrate deploy`, and the app-data ledger of that release. Made-up records; no model.
+// Shape 12 also holds one Team run in today's shape: while the history waits, a client opening it is told why.
 // Prerequisite: pnpm -C autobyteus-server-ts build (a stale dist is not proof).
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts --no-watch
@@ -63,6 +67,39 @@ const rowsAndDays = ({ file }: Database) => withDatabase(file, (database) => ({
   days: database.prepare("SELECT run_id, day FROM token_usage_run_days ORDER BY day").all(),
 }));
 
+/** A Team run stored by today's writers, with its row in the run list. */
+const storeTeamRun = async ({ root }: Database, teamRunId: string) => {
+  const memoryDir = path.join(root, "memory");
+  const tree = testExecutionTree({ rootTeamRunId: teamRunId, coordinatorAddress: "/worker",
+    children: [testAgentNode("/worker", { agentRunId: `${teamRunId}-worker` })] });
+  await writeCurrentTeamRunPackage(path.join(memoryDir, "agent_teams", teamRunId), tree);
+  await new TeamRunHistoryIndexStore(memoryDir).writeIndex([{ teamRunId, teamDefinitionId: tree.rootTeam.teamDefinitionId,
+    teamDefinitionName: tree.rootTeam.teamDefinitionName, workspaceRootPath: "/workspace", summary: "Stored work",
+    createdAt: tree.createdAt, archivedAt: null, terminatedAt: null }]);
+};
+
+type Frame = { type: string; payload?: { code?: string; message?: string } };
+/** What a client opening the Team run gets: the frames up to its snapshot, or up to the close with the close code. */
+const openTeamRun = async (origin: string, teamRunId: string): Promise<{ frames: Frame[]; closeCode: number | null }> => {
+  const socket = new WebSocket(`${origin.replace(/^http/, "ws")}/ws/agent-team/${teamRunId}`);
+  const frames: Frame[] = [];
+  try {
+    const closeCode = await new Promise<number | null>((resolve, reject) => {
+      const limit = setTimeout(() => reject(new Error(`No snapshot and no close: ${JSON.stringify(frames)}`)), 30_000);
+      const settle = (code: number | null) => { clearTimeout(limit); resolve(code); };
+      socket.on("message", (data) => {
+        frames.push(JSON.parse(String(data)) as Frame);
+        if (frames.at(-1)!.type === "TEAM_EXECUTION_VIEW_SNAPSHOT") settle(null);
+      });
+      socket.on("close", settle);
+      socket.on("error", (error) => { clearTimeout(limit); reject(error); });
+    });
+    return { frames, closeCode };
+  } finally {
+    socket.terminate();
+  }
+};
+
 const stop = async (child: ChildProcess) => {
   children.delete(child);
   if (child.exitCode !== null || child.signalCode !== null) return;
@@ -96,7 +133,7 @@ const studio = async ({ root }: Database) => {
   };
   const migration = async () => (await execute<{ getAppDataMigrations: { migrationId: string; status: string; attempts: number }[] }>(
     "{getAppDataMigrations{migrationId status attempts}}")).getAppDataMigrations.find(({ migrationId }) => migrationId === EARLIER_USAGE);
-  return { stop: () => stop(child), migration, ...tokenUsageQueries(execute) };
+  return { origin, stop: () => stop(child), migration, ...tokenUsageQueries(execute) };
 };
 
 describe("earlier token usage at the actual startup (autobyteus-687 M-1)", () => {
@@ -138,10 +175,17 @@ describe("earlier token usage at the actual startup (autobyteus-687 M-1)", () =>
       insertReleasedRecord(database, "run");
       database.exec(`CREATE TRIGGER fail BEFORE UPDATE ON "token_usage_analytics_coverage" BEGIN SELECT RAISE(ABORT, 'disk is full'); END`);
     });
+    await storeTeamRun(install, "team-run-held-back");
     const failed = await studio(install);
     expect(await failed.migration()).toMatchObject({ status: "FAILED", attempts: 1 });
     // The app opened; only the history waits.
     await expect(failed.runsInPeriod("2026-10-01", "2026-10-31")).rejects.toThrow("TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED");
+    // An existing run waits too: restored before its earlier usage has a row, it would lose that usage.
+    const refused = await openTeamRun(failed.origin, "team-run-held-back");
+    expect(refused.closeCode).toBe(4004);
+    expect(refused.frames).toEqual([{ type: "ERROR", payload: expect.objectContaining({
+      code: "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED", message: expect.stringContaining("Settings → Migrations"),
+    }) }]);
     await failed.stop();
     const [firstStart] = coverage(install);
     expect(firstStart).toMatchObject({ billing_recorded_from: null });
@@ -152,6 +196,10 @@ describe("earlier token usage at the actual startup (autobyteus-687 M-1)", () =>
     expect(await retried.migration()).toMatchObject({ status: "SUCCEEDED", attempts: 2 });
     expect(coverage(install)).toEqual([{ coverage_start: firstStart!.coverage_start, billing_recorded_from: firstStart!.coverage_start }]);
     expect((await retried.runsInPeriod("2026-10-01", "2026-10-31")).rows).toMatchObject([{ runId: "run", figures: { otherCost: 1.01 } }]);
+    const opened = await openTeamRun(retried.origin, "team-run-held-back");
+    expect(opened.frames.map((frame) => frame.type)).toEqual(expect.arrayContaining(["CONNECTED", "TEAM_EXECUTION_VIEW_SNAPSHOT"]));
+    expect(opened.frames.filter((frame) => frame.type === "ERROR")).toEqual([]);
+    expect(opened.closeCode).toBeNull();
     await retried.stop();
   }, 240_000);
 
