@@ -7,8 +7,11 @@
 // Round 2: API-43 (a message while a switch waits for a command), API-44 (a team: one member's command ends while the other
 // still works), API-49 (an unspoken conversation moved to another runtime), and no chat line in API-30 and API-33.
 // Invented content only. No launch or override settings are printed to logs beyond runtime and model names.
+//   Grok Build (--grok; API-52 to API-55): the real CLI with the real provider. A throwaway GROK_HOME holds a link to the
+//   user's sign-in file and `auto_update = false`; a pass-through recorder in front of the CLI shows which model and effort
+//   the server set for each turn.
 // Run (server built first): env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> --real-home=<home>
-//   [--cases=API-30,…] [--codex-standin]
+//   [--cases=API-30,…] [--codex-standin] [--grok] [--keep-data]
 import { startCodexStandin } from './codex-standin.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -159,9 +162,36 @@ const main = async () => {
   fs.renameSync(path.join(dist, 'entry.mjs'), path.join(dist, 'probe-entry-98.mjs'));
   fs.writeFileSync(path.join(dist, 'entry.mjs'), WRAPPER);
 
+  const grok = process.argv.includes('--grok');
+  const grokHome = path.join(folder, 'grok-home');
+  const grokLog = path.join(folder, 'grok-wire.jsonl');
+  const grokRecorder = path.join(folder, 'grok-recorder.cjs');
+  if (grok) {
+    fs.mkdirSync(grokHome, { mode: 0o700 });
+    fs.symlinkSync(path.join(realHome, '.grok', 'auth.json'), path.join(grokHome, 'auth.json'));
+    fs.writeFileSync(path.join(grokHome, 'config.toml'), '[cli]\nauto_update = false\n');
+    const grokCli = which('grok');
+    evidence.versions.grok = execFileSync(grokCli, ['--version'], { env: { ...process.env, GROK_HOME: grokHome } }).toString().trim();
+    // Passes both directions through unchanged and keeps what the server sends and what Grok answers to it.
+    fs.writeFileSync(grokRecorder, [`#!${process.execPath}`,
+      "const { spawn } = require('node:child_process');",
+      "const fs = require('node:fs');",
+      `const child = spawn(${JSON.stringify(grokCli)}, process.argv.slice(2), { stdio: ['pipe', 'pipe', 'inherit'] });`,
+      "const tap = (source, sink, dir, keep) => { let rest = ''; source.setEncoding('utf8');",
+      `  source.on('data', chunk => { sink.write(chunk); rest += chunk; const lines = rest.split('\\n'); rest = lines.pop(); for (const line of lines) if (keep(line)) fs.appendFileSync(${JSON.stringify(grokLog)}, JSON.stringify({ at: Date.now(), pid: process.pid, dir, line }) + '\\n'); });`,
+      "  source.on('end', () => sink.end()); };",
+      "child.stdin.on('error', () => {});",
+      "tap(process.stdin, child.stdin, 'in', () => true);",
+      "tap(child.stdout, process.stdout, 'out', line => line.includes('\"result\"') || line.includes('\"error\"'));",
+      "for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => child.kill(signal));",
+      "child.on('close', code => process.stdout.write('', () => process.exit(code ?? 1)));",
+      ''].join('\n'), { mode: 0o755 });
+  }
+
   const runtimeRoot = path.join(testRuntimeRoot, `ab98l-${Date.now()}`);
   ownRuntimeRoot = runtimeRoot; // only this one is removed at the end: another run of this script may be going
-  const environment = { HOME: home, OLLAMA_HOSTS: 'http://127.0.0.1:9', AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true',
+  const environment = { ...(grok ? { GROK_HOME: grokHome, GROK_BUILD_COMMAND: grokRecorder } : {}),
+    HOME: home, OLLAMA_HOSTS: 'http://127.0.0.1:9', AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true',
     CODEX_HOME: codexHome, CODEX_APP_SERVER_COMMAND: codexCli,
     CLAUDE_CONFIG_DIR: claudeConfig, ANTHROPIC_BASE_URL: claudeOrigin, ANTHROPIC_AUTH_TOKEN: 'ab98-placeholder-pass', CLAUDE_CODE_EXECUTABLE_PATH: claudeCli,
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_AUTOUPDATER: '1', DISABLE_ERROR_REPORTING: '1',
@@ -568,6 +598,156 @@ const main = async () => {
     note('API-37', 'atRest', { atRestSave, second });
     check('API-37', 'a Save at rest switches the spoken conversation; answered on it', atRestSave.switches?.switched >= 1 && atRestSave.switches.notSwitched.length === 0 && second.entries.some(e => e.kind === 'AGENT_TEXT' && /AGAIN/.test(e.text)) && argv().at(-1)?.includes(agyModel), { atRestSave, second });
   });
+
+  // --- Grok Build with a real model (--grok). ---
+  if (grok) {
+    const found = await models('grok_build');
+    note('setup', 'grokModels', found);
+    const catalog = (await gql('{ providerModelCatalogSnapshots(runtimeKind: "grok_build") { llmModels { modelIdentifier configSchema } } }')).providerModelCatalogSnapshots.flatMap(s => s.llmModels);
+    const grokA = pick(found, 'grok-4.7', 'grok-4');
+    const grokB = pick(found.filter(m => m !== grokA), 'grok-4.6', 'grok-4.5');
+    const offersLow = JSON.stringify(catalog.find(m => m.modelIdentifier === grokB)?.configSchema ?? null).includes('"low"');
+    const g1 = { runtimeKind: 'grok_build', llmModelIdentifier: grokA, llmConfig: null };
+    const g2 = { runtimeKind: 'grok_build', llmModelIdentifier: grokB, llmConfig: offersLow ? { reasoning_effort: 'low' } : null };
+    note('setup', 'grokChosen', { a: grokA, b: grokB, effortOfB: g2.llmConfig?.reasoning_effort ?? 'default' });
+    const wire = () => (fs.existsSync(grokLog) ? fs.readFileSync(grokLog, 'utf8') : '').split('\n').filter(Boolean).map(l => JSON.parse(l))
+      .map(entry => { try { return { ...entry, message: JSON.parse(entry.line) }; } catch { return { ...entry, message: null }; } });
+    /** What the server told Grok before the prompt that holds `marker`: the model and effort set on that session in that process. */
+    const grokTurn = marker => {
+      const set = new Map();
+      for (const entry of wire()) {
+        const { message, pid, dir } = entry;
+        if (dir !== 'in' || !message?.method) continue;
+        const session = message.params?.sessionId;
+        if (message.method === 'session/set_config_option') set.set(`${pid}:${session}`, { ...set.get(`${pid}:${session}`), [message.params.configId]: message.params.value });
+        if (message.method !== 'session/prompt') continue;
+        const text = (message.params.prompt ?? []).map(part => part.text ?? '').join('\n');
+        if (!new RegExp(`(^|\\n)${marker}\\b`).test(text)) continue;
+        const chosen = set.get(`${pid}:${session}`) ?? {};
+        return { session: String(session).slice(-12), model: chosen.model ?? null, effort: chosen.reasoning_effort ?? null, handOver: HAND_OVER.test(text) };
+      }
+      return null;
+    };
+    const words = turn => turn.entries.filter(e => e.kind === 'AGENT_TEXT').map(e => e.text).join(' ');
+    const answered = (bindingId, marker, member = null) => until(`the answer to ${marker}`, () => read(bindingId, member),
+      p => !p.working && after(p, marker).some(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE'), 300_000, 700);
+    const processRunning = marker => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
+
+    await step('API-52', async () => {
+      note('API-52', 'savedFirst', await agentSave(g1));
+      const quiet = await launchAgent('api52u');
+      await sleep(3000);
+      const quietSave = await agentSave(g2);
+      const first = await tell(quiet.bindingId, 'Q70', 'Reply with exactly: READY', null, 300_000);
+      const ran = grokTurn('Q70');
+      note('API-52', 'unspoken', { quietSave, first, ran, notices: await notices(quiet.bindingId), lost: await lostLines(quiet.bindingId) });
+      check('API-52', 'unspoken: the first message is answered by Grok on the saved model, no hand-over, no line (AC-008, AC-016)',
+        quietSave.status === 200 && quietSave.switches.notSwitched.length === 0 && /READY/.test(words(first)) && ran?.model === grokB && ran.handOver === false
+          && (await notices(quiet.bindingId)).length === 0 && (await lostLines(quiet.bindingId)).length === 0, { quietSave, first, ran });
+
+      await agentSave(g1);
+      const run = await launchAgent('api52s', 'Q71', 'The secret word is JUNIPER. Reply with exactly: NOTED');
+      await answered(run.bindingId, 'Q71');
+      const before = grokTurn('Q71');
+      const saved = await agentSave(g2);
+      const second = await tell(run.bindingId, 'Q72', 'What is the secret word? Reply with only the word.', null, 300_000);
+      const ran2 = grokTurn('Q72');
+      note('API-52', 'spoken', { before, saved, second, ran: ran2, notices: await notices(run.bindingId) });
+      check('API-52', 'spoken: a Save at rest switches; the same Grok session answers on the saved model and setting and still knows the word (AC-001)',
+        before?.model === grokA && saved.switches?.switched >= 1 && saved.switches.waiting === 0 && saved.switches.notSwitched.length === 0
+          && /JUNIPER/i.test(words(second)) && ran2?.model === grokB && (!offersLow || ran2.effort === 'low') && ran2.session === before.session, { before, saved, second, ran2 });
+      const back = await agentSave(g1);
+      await restart();
+      const third = await tell(run.bindingId, 'Q73', 'Say the secret word again, only the word.', null, 300_000);
+      const ran3 = grokTurn('Q73');
+      note('API-52', 'afterRestart', { back, third, ran: ran3, lost: await lostLines(run.bindingId) });
+      check('API-52', 'saved, restarted, then written: answered on the saved model in the same session with the word, no lost-session line',
+        back.status === 200 && /JUNIPER/i.test(words(third)) && ran3?.model === grokA && ran3.session === before.session && (await lostLines(run.bindingId)).length === 0, { back, third, ran3 });
+    });
+
+    await step('API-53', async () => {
+      note('API-53', 'savedFirst', await teamSave(g1));
+      const team = await q('launchProbeRun', { launchRequestId: `api53-${Date.now()}`, text: 'Q74 Reply with exactly: LEAD' });
+      const id = team.bindingId;
+      await answered(id, 'Q74', '/probe');
+      await tell(id, 'Q75', 'The colour of the day is AMBER. Reply with exactly: NOTED', '/helper', 300_000);
+      const marker = `ab98gk${Date.now() % 100000}`;
+      await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q76 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 75; echo ${marker}'. Then reply with exactly FINISHED.` });
+      await until('the command to be running', async () => processRunning(marker), Boolean, 240_000, 500);
+      const saved = await teamSave(g2);
+      await sleep(3000);
+      const atSave = { commandRunning: processRunning(marker), lead: await modelOf(id, '/probe'), helper: await modelOf(id, '/helper') };
+      const helper = await tell(id, 'Q77', 'What is the colour of the day? Reply with only the colour.', '/helper', 300_000);
+      const meanwhile = { helper, ran: grokTurn('Q77'), leadStillWorking: (await read(id, '/probe')).working };
+      const lead = await answered(id, 'Q76', '/probe');
+      const leadAnswer = after(lead, 'Q76').filter(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE').map(e => String(e.text ?? e.message).slice(0, 200));
+      await until('the lead to be switched, with nothing sent', () => modelOf(id, '/probe'), m => m.model === grokB, 120_000, 700);
+      const next = await tell(id, 'Q78', 'Reply with exactly: DONE', '/probe', 300_000);
+      note('API-53', 'team', { saved, atSave, meanwhile, leadAnswer, q76: grokTurn('Q76'), next, q78: grokTurn('Q78') });
+      check('API-53', 'a Save while one member works: the resting member switches at Save and answers on the new model; the working one is left (AC-003)',
+        saved.switches?.waiting >= 1 && saved.switches.switched >= 1 && saved.switches.notSwitched.length === 0 && atSave.commandRunning && atSave.lead.model === grokA
+          && atSave.helper.model === grokB && /AMBER/i.test(words(helper)) && meanwhile.ran?.model === grokB, { saved, atSave, meanwhile });
+      check('API-53', 'the working member finishes on the old model, switches by itself and answers the next message on the saved one (REQ-003)',
+        leadAnswer.some(t => /FINISHED/.test(t)) && grokTurn('Q76')?.model === grokA && grokTurn('Q78')?.model === grokB && /DONE/.test(words(next)), { leadAnswer, q76: grokTurn('Q76'), q78: grokTurn('Q78'), next });
+    });
+
+    await step('API-54', async () => {
+      note('API-54', 'savedFirst', await agentSave(codex1));
+      const run = await launchAgent('api54', 'Q79', 'The secret word is BASALT. Reply with exactly: NOTED');
+      await answered(run.bindingId, 'Q79');
+      const toGrok = await agentSave(g1);
+      const inGrok = await tell(run.bindingId, 'Q80', 'What is the secret word? Read the journals named in your hand-over if you need to. Reply with only the word.', null, 300_000);
+      const ran = grokTurn('Q80');
+      note('API-54', 'codexToGrok', { toGrok, inGrok, ran });
+      check('API-54', 'Codex to Grok: the real model answers on the saved model from the hand-over (AC-005)',
+        toGrok.switches?.notSwitched.length === 0 && ran?.model === grokA && ran.handOver === true && /BASALT/i.test(words(inGrok)), { toGrok, inGrok, ran });
+      const toClaude = await agentSave(claude1);
+      const inClaude = await tell(run.bindingId, 'Q81', 'next', null, 120_000);
+      note('API-54', 'grokToClaude', { toClaude, inClaude, handOver: claudeAsked('Q81')[0]?.handOver });
+      check('API-54', 'Grok to Claude: answered there with the hand-over',
+        toClaude.switches?.notSwitched.length === 0 && claudeAsked('Q81')[0]?.handOver === true && /answer to Q81/.test(words(inClaude)), { toClaude, inClaude });
+      const again = await agentSave(g2);
+      const inGrok2 = await tell(run.bindingId, 'Q82', 'What was the secret word? Read the journals named in your hand-over if you need to. Reply with only the word.', null, 300_000);
+      const ran2 = grokTurn('Q82');
+      note('API-54', 'backToGrok', { again, inGrok2, ran: ran2 });
+      check('API-54', 'back to Grok: answered on the saved model with the hand-over and the word',
+        again.switches?.notSwitched.length === 0 && ran2?.model === grokB && ran2.handOver === true && /BASALT/i.test(words(inGrok2)), { again, inGrok2, ran2 });
+    });
+
+    await step('API-55', async () => {
+      note('API-55', 'savedFirst', await agentSave(g1));
+      const run = await launchAgent('api55', 'Q83', 'Reply with exactly: HELLO');
+      await answered(run.bindingId, 'Q83');
+      const marker = `ab98gb${Date.now() % 100000}`;
+      await q('sayProbe', { bindingId: run.bindingId, text: `Q84 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 90; echo ${marker}'. Then reply with exactly STARTED and end your turn.` });
+      await until('the command to be running', async () => processRunning(marker), Boolean, 240_000, 500);
+      const startedAt = Date.now();
+      const seconds = () => Math.round((Date.now() - startedAt) / 1000);
+      let goneAt = null;
+      const watch = setInterval(() => { if (goneAt === null && !processRunning(marker)) goneAt = seconds(); }, 500);
+      const seen = {};
+      try {
+        await until('the turn to be over', () => read(run.bindingId), p => !p.working && after(p, 'Q84').some(e => e.kind === 'AGENT_TEXT'), 75_000, 500);
+        seen.turnOverAt = seconds();
+        await sleep(5000);
+        seen.runningBeforeSave = processRunning(marker);
+        seen.saveAt = seconds();
+        seen.save = await agentSave(g2);
+        await sleep(5000);
+        seen.runningAfterSave = processRunning(marker);
+        seen.modelAfterSave = (await modelOf(run.bindingId)).model;
+        await until('the switch, with nothing sent', () => modelOf(run.bindingId), m => m.model === grokB, 240_000, 700);
+        seen.switchedAt = seconds();
+      } finally { clearInterval(watch); }
+      seen.commandEndedAt = goneAt;
+      const next = await tell(run.bindingId, 'Q85', 'Reply with exactly: DONE', null, 300_000);
+      note('API-55', 'background', { ...seen, next, ran: grokTurn('Q85') });
+      // REQ-003 asks to wait "as far as its runtime can say so"; DEC-016 names Grok Build as one that cannot. Either outcome
+      // for the command is recorded; what must hold is that the switch follows and the conversation answers on the saved model.
+      check('API-55', 'the switch follows without anything sent and the next message is answered on the saved model (REQ-003, DEC-016)',
+        seen.runningBeforeSave === true && seen.save.switches?.notSwitched.length === 0 && grokTurn('Q85')?.model === grokB && /DONE/.test(words(next)), { seen, next });
+    });
+  }
 
   const told = (await q('told', {})).told;
   const families = told.reduce((m, e) => ({ ...m, [e.family]: (m[e.family] ?? 0) + 1 }), {});

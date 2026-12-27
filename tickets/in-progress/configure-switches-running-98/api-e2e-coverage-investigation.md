@@ -195,6 +195,10 @@ Server paths are under `autobyteus-server-ts/tests/`.
 
 No test of a tracked file asserts autobyteus-86's replaced sentence (text search over the repository outside `tickets/`).
 
+> **Paused 2026-12-27:** the user changed `REQ-003` / `DEC-001` (a Save stops a working agent and switches it at once). The
+> cases about a waiting switch below belong to the old behaviour. Plan the next round from the revised requirements and design;
+> the report's top section lists what is still usable.
+
 ## Planned Cases
 
 | Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
@@ -274,6 +278,10 @@ covers it. My two probes that need my judgement are run by me on the final build
 | API-39 | persisted data | as round 1 | data of the base build | `Temporary Probe` | `upgrade.mjs` against `802029f87b` | the base and the store changed |
 | API-12 | build inputs | `No user sequence` | fresh checkout | `Lifecycle` | the release job's install and build commands | manifests changed |
 | API-40, 41 | gates; log limit | `No user sequence` | repository | `Existing suite` | as round 1 | final commit |
+| API-52 | AC-001, AC-003, AC-008, AC-016; REQ-001, REQ-011 | `UC-001, as written` | real Grok Build program and model, built node, Configure's route, one agent | `Temporary Probe` | `live-host.mjs --grok`: an unspoken conversation, a spoken one (secret word), then a restart between Save and message | the user allowed Grok on 2026-12-27; no real model had yet answered a switched conversation except Antigravity's |
+| API-53 | AC-003; REQ-003 | `UC-003, as written` | the same, a Team | `Temporary Probe` | one member works (a foreground command), the other is at rest; Save another model | a real working turn across a Save |
+| API-54 | REQ-007, REQ-011; AC-005 | `Passed` | real Grok as the target and the source of a runtime change; Codex and Claude with their scripted models | `Temporary Probe` | Codex to Grok to Claude to Grok, asking the secret word | whether a real model takes the hand-over |
+| API-55 | AC-003; REQ-003, DEC-016 | `Passed` | a background command on Grok | `Temporary Probe` | Save while it runs; record whether the switch waits and whether the command lives on | DEC-016 says Grok cannot be asked; observe what a user gets |
 
 ### Reality Checks
 
@@ -292,6 +300,13 @@ covers it. My two probes that need my judgement are run by me on the final build
 | API-43 | user asks a Codex agent for a long command in the background, saves another model while it runs, then writes in the chat before it ends | a user who goes on talking while a build runs | one: the Save falls while the command runs | a 90 s command; builds take as long or longer | `Passed` | |
 | API-44 | a team application: member A has a command in the background and member B is working; the user saves another model for A; A's command ends while B still works | a user of a team whose agents work side by side | one: B is still working when A's command ends | A's command 90 s, B's turn longer; real turns run minutes | `Passed` | |
 | API-50 | the application opened a chat and nothing was written; AutoByteus is restarted; the user saves another model or runtime, then writes | a user who comes back after an update or the next day | one: the restart before the first message; for `S9`, an application that ends a conversation nobody wrote in (its own call) before the Save | none held; the restart is a real stop and start of the node, the end is the application's `stop` call | `Passed` | |
+| API-54 | a conversation spoken on Codex is moved to Grok in Configure and asked about what was said; later to Claude, then back | a user trying another runtime and returning | none: ordinary order | Codex's and Claude's model answers are scripted; Grok's are real; nothing is held | `Passed` | |
+| API-55 | the user asks a Grok agent for a long command in the background, then changes the model in Configure while it runs | a user running builds or a server with a Grok agent | one: the Save falls while the command runs, which is UC-003 | a 90 s command; builds take as long or longer | `Passed` | |
+
+Round 2 addition (the user's word, 2026-12-27: fix what is easy to fix): `autobyteus-web/tests/e2e/app-config/application-configuration-probe.mjs`
+is `Needs Update` (its start script raised a page error in the sandboxed application frame; it needed an Antigravity
+account it did not name, `FU-006`). Both are fixed in the probe; no assertion changes. It is test code outside the
+ticket's feature, committed on its own so that the test-code review can weigh it.
 
 ## Durable Coverage To Add
 
