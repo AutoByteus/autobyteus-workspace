@@ -1,6 +1,6 @@
 # Code Review Revision Record
 
-The latest `code-review-report.md` is authoritative for the current result.
+The latest `code-review-report.md` (source) and `api-e2e-test-review-report.md` (tests) are authoritative for their current results.
 
 ## Revision Index
 
@@ -8,6 +8,7 @@ The latest `code-review-report.md` is authoritative for the current result.
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail (Local Fix) | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail (CRR-001) | Pass | CR-001, CR-002, CR-003, CR-004 (all resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Test-code review / API-REV-001 | Pass (CRR-002) | Pass | None |
 
 ## Revision Entries
 
@@ -65,3 +66,28 @@ None
 - Material score or classification changes: category 10 from `8` to `10`, category 11 from `9.5` to `10`
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: AC-003 and the other checks left to API/E2E
+
+### CRR-003: the new upgrade test from v1.5.14 passes review
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: proportional test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, E2E-01, E2E-02
+- Relevant solution revision IDs: SR-002, SR-005, SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002, source)
+- Current authoritative result: Pass (tests)
+- What changed in the review result and why: one test file was added; it proves AC-003 and AC-006 with data a released server wrote. The source result is unchanged.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none; follow-up FU-007
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as in the execution report: no in-place update of the packaged desktop app, no data of long real use
