@@ -8,6 +8,7 @@
 | SR-002 | Requirements | Design walk | N/A | Approved | Approved | REQ-004, AC-005, AC-012 | Wording made exact |
 | SR-003 | Design | First complete design | N/A | N/A | Ready | All | Design spec, investigation notes, prototype |
 | SR-004 | Design | The user, 2026-12-27: show in the data contract where each thing is stored and its structure | N/A | Ready | Ready | None | `data-contract.md` |
+| SR-005 | Requirements, Design | ARCH-REV-001 (`Fail`, Design Impact) | AR-001 to AR-007 | Ready | Ready | UC-013 (added, preserved), REQ-005; D-7, D-8 | All seven resolved |
 
 ## Revision Entries
 
@@ -42,3 +43,22 @@
 - Changed: new `data-contract.md`; the design spec's Data Contract section links to it. No decision changed.
 - Intended behavior changed: `No`
 - Downstream: the architecture reviewer gets the addition
+
+### SR-005: architecture review, round 1
+
+- Classification: `Design Impact` (all seven findings checked in the code and accepted)
+- Trigger: `design-review-report.md`, ARCH-REV-001
+- Intended behavior changed: `No`. The requirements said that no application run can delegate to a shared agent. That holds only for runs an application started; the user-started one is now UC-013, preserved as today.
+
+| Finding | Resolution | Where |
+| --- | --- | --- |
+| AR-001 | The attachment check uses the home of the file | Mapping, Interfaces, Design Walk, tests |
+| AR-002 | Requirements corrected; received files accept a folder in any home | UC-013, Mapping, Design Walk, tests |
+| AR-003 | The two index migrations keep rows of runs in an application's home; every migration that can be run again is classified. One more writer was found, broken on the base for all teams: FU-002, sent (Task autobyteus-982) | D-7, D-8, "Earlier migrations run again" |
+| AR-004 | Proof only; run records in every home are read; fixtures F-11 and F-12 | Migration Plan step 5 |
+| AR-005 | The scanner is given its folders by the composition | Dependency Rules, Interfaces |
+| AR-006 | All edges listed. The rule is given two functions and is bound by each host before its server is built; unbound it throws. `agent-memory` gets no edge to `application-storage` or `application-bundles` | Structural triggers, Ownership Map, Dependency Rules |
+| AR-007 | `record` described, as a derived copy | `data-contract.md` 6 and 8 |
+
+- Task size and risk: unchanged, `Large`, `High`
+- Next action: architecture review, round 2

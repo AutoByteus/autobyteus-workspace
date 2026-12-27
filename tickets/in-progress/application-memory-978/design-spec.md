@@ -4,8 +4,8 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004`
-- Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the direction, user informed (result message of this round)
+- Current solution revision ID: `SR-005` (answers ARCH-REV-001, AR-001 to AR-007)
+- Approved requirements baseline: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, user informed (result message of this round)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -17,12 +17,12 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 `<data>/memory/` holds all memory of the node in one structure: `agents/`, `agent_teams/`, `agent_orgs/` (run folders with their journals), `semantic/`, `semantic-global/`, `episodic/`. `AgentMemoryLayout` composes every path, almost always from a run ID. An application's own folder is `applications/<folder>/`, recorded in record A (`ApplicationFolderStore`), but its runs and its agents' memory are in the node's folder. Every run is told the node's global memory, and `search_memory` searches everything.
 
-What helps: callers ask for a run's path by its ID, so an application's run can lie elsewhere without the callers knowing. What does not: about eleven places read the run root folders themselves, and one record stores its own absolute path.
+What helps: callers ask for a run's path by its ID, so an application's run can lie elsewhere without the callers knowing. What does not: about eleven places read the run root folders themselves, two places accept a file or folder only when it lies inside `<data>/memory` (attachments, files received from another node), and one record stores its own absolute path.
 
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Large`
-- Size rationale: about 40 source files in 10 areas (memory layout, run creation, prompt, search, catalogs, run history, sync, phone access, startup, migrations), one small Web text, docs.
+- Size rationale: about 45 source files in 12 areas (memory layout, run creation, prompt, search, catalogs, run history, attachments, received files, sync, phone access, startup, migrations), one small Web text, docs.
 - Architectural risk: `High`
 - Risk rationale: it moves users' stored runs (a one-way migration), and it changes where every run is looked up.
 - Escalation trigger: a run path that is composed without a run ID; a stored absolute run path other than `run_metadata.json.memoryDir`; a migration that needs to read a run's conversation.
@@ -34,7 +34,8 @@ What helps: callers ask for a run's path by its ID, so an application's run can 
 | Prototype and its probe | `prototype/memory-homes-prototype.patch`; Investigation, Probe Findings | Moved runs are admitted, found, read, listed and deleted when the layout looks up the run's home | D-1, D-2 | None |
 | Scoped text search | Same | A scope applied after the candidate limit loses the application's match | D-5 | None |
 | `memoryDir` from the run's own folder | Same; 1,082 nearby tests pass | Moving a run needs no rewrite | D-3 | None |
-| Late index rebuild | `app-data-migrations/migrations/team-run-history-index-v2/existing-team-row-repair.ts:82` | Drops rows of runs outside `memory/` | D-7 | None |
+| Late or repeated index rebuild | `app-data-migrations/migrations/team-run-history-index-v2/existing-team-row-repair.ts:82`, `run-history-index-v2/run-history-index-v2-migration.ts:308`; `app-data-migration-runner.ts:180` | Drops rows of runs outside `memory/`; Settings can run both again after a warning | D-7, D-8 | None |
+| Checks against the memory folder | Investigation, Source Log | Attachments and received files are refused outside `<data>/memory` | D-1's `ofPath` in both | None |
 | Data disk | `config/app-config.ts:310` | Same disk: rename | D-7 | None |
 
 ## Intended Change
@@ -49,17 +50,20 @@ Decisions:
 - **D-4 One rule for a new run:** the application that started it; else the application that owns its definition; else the platform. `MemoryHomeRule` owns it.
 - **D-5 Search is scoped inside the query,** before the candidate limits.
 - **D-6 The folder name of a definition stays as it is** (encoded ID or its short form), so the move is a rename.
-- **D-7 One migration, one capability.** `application_memory` is held back until the migration has succeeded. Until then the rule answers "platform" for everything and the node works exactly as before the update. This keeps every earlier migration of run folders correct: none of them can meet a new run in an application's home, so none needs a follow-up.
+- **D-7 One migration, one capability.** `application_memory` is held back until the migration has succeeded. Until then the rule answers "platform" for everything and the node works exactly as before the update. So the first run of every earlier migration of run folders ends before any run is in an application's home.
+- **D-8 An earlier migration that is run again by hand stays harmless.** Settings can run a migration again when it finished with warnings. Two of them write the run history lists again from the folders under `memory/`; both keep the row of a run that is in an application's home (a same-ID correction, the guideline's section 7). The others look only at folders under `memory/` and do not see a moved run.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-005, UC-007, UC-012; the areas in the file mapping.
+- In scope: UC-001 to UC-005, UC-007, UC-012, and what keeps UC-006, UC-009, UC-010 and UC-013 as they are; the areas in the file mapping.
 - Derived consumers of the changed structure (Principle 14):
 
 | Consumer | Decision |
 | --- | --- |
 | Run history, readiness, resume, delete, projections, artifacts, file changes, journals | Follow through the layout (by run ID) |
 | Places that list run roots | Read every home (`runRootDirPaths`) |
+| Attachments of a run (`context-files`) | The file must lie in the home its path is in, instead of in `<data>/memory` |
+| Files from another node (`remote-collaboration/inbound/received-files.ts`) | Same, for the agent's folder |
 | Text and meaning index | One index; application run keys start with `applications/<folder>/`; scoped at query time |
 | Semantic search | One meaning collection per home |
 | Episodic catalogs | One set of files per home; the Memory page's reads are the union |
@@ -68,7 +72,7 @@ Decisions:
 | Run history index files (`run_history_index.json`, …), Memory Sync state, imports | Stay in the platform's folder: they are the node's lists, not an agent's memory |
 
 - Deliberately left alone: the definition folder names; the run history index; Orgs started by applications; sandbox access; Remove.
-- Follow-ups: FU-001
+- Follow-ups: FU-001; FU-002 (sent, Task autobyteus-982): a retry of `20260814_team_run_execution_tree_v1` empties the whole team history list, today and without this change
 
 ## Terminology
 
@@ -89,6 +93,7 @@ Decisions:
 | UC-009 | Passing through | Scanner walks `memory/agents`, `memory/agent_teams` | Walks those of every home | DS-004 |
 | UC-010 | Passing through | `isContent` | Adds the third segment `memory` | DS-004 |
 | UC-011 | Passing through | As UC-001 | The rule answers the platform; same paths, same text | DS-001, DS-002 |
+| UC-013 | Passing through | Agents page → run without a binding → delegation → the peer's reply → `ReceivedFiles.planFor` → the run's folder under `memory/` | Same; `planFor` accepts a folder in any home. The shared agent's own run is placed by the rule: the platform | DS-001, DS-004 |
 | UC-012 | Changed | The standalone host uses the same creators, startup and stores on its own data folder | As UC-001 and UC-007 there | DS-001, DS-005 |
 
 ## Relevant Supplemental Task Artifacts
@@ -106,6 +111,7 @@ Decisions:
   - *One fact in two places:* `run_metadata.json.memoryDir` repeats where the file is. Response: the folder is the fact (D-3).
   - *A boundary that callers bypass:* the layout's root getters let callers join run paths themselves (`run-folder-discovery.ts:283`, `agent-run-history-identity.ts:48`, `run-own-agents-reader.ts:239`, `top-level-run-rule.ts:21`, `memory-file-store.ts:43`). Response: the getters go; a listing getter and the by-ID getters remain.
   - *Two jobs in one class:* `AgentMemoryLayout` composes run paths and semantic and episodic paths. The second group depends on a home, not on a run. Response: it moves to `MemoryHome`.
+  - *A needed owner found by a process lookup:* `MemoryHomeRule`. Its users are created in several places: the run supervisor, `AgentRunService`'s own default, and the GraphQL readers of `getAgentSemanticMemory()`. Principle 13's three conditions hold. (1) *Order:* each host binds it right after it applies the capabilities, before it builds its server, its run services and any listener (`server-runtime.ts:195`, `start-standalone-application-host.ts:158`). (2) *Missing:* `memoryHomeRule()` throws "The memory home rule is not bound"; no fallback to the platform. (3) *No hidden cycle:* the rule calls two functions it was given and calls no user of it. `bindProcessFileShares` is the same pattern. The same holds for `bindMemorySyncFolders` below.
 - Deliberate deviation: D-3 keeps writing a field that current code does not read. Reason: released migrations that are still waiting on some node read it. The type's comment says so.
 - Root cause classification: `Missing Invariant` (nothing says which owner a memory belongs to)
 - Refactor needed now: `Yes`, the three responses above
@@ -128,12 +134,14 @@ Decisions:
 | UC-004, UC-005 | Scope from the asking run's folder | Index by key prefix; the home's semantic folders | - | Yes |
 | UC-006 | Lists and opens | Every home | - | Yes |
 | UC-006, restart | Where is run X? | Folder listing of the homes | - | Yes, no stored fact needed |
+| UC-006, attachment | Page or agent asks for a file of a run | The run's folder, `ofPath` | - | Yes |
+| UC-007, an old migration again | History rows without a folder under `memory/` | Folders of the application homes | The list, with those rows | Yes |
 | UC-007 | See the migration | Run records, folder names, record A | Renames; record A | Yes |
 | UC-008 | Added again | Record A finds the same folder | - | Yes |
 | UC-009 | Scan | `<home>/agents/<id>/…` gives `agents/<id>/…` | - | Yes: same kind and relative path as before the move |
 
 - Checks run: prototype on made-up data; names and counts on a real installation (Investigation, Persisted Data).
-- Changes the validation caused: `memoryDir` is no longer read (found by the moved run whose record named the old folder); the capability (found by walking a late index rebuild).
+- Changes the validation caused: `memoryDir` is no longer read (found by the moved run whose record named the old folder); the capability (found by walking a late index rebuild); D-8, and proof instead of a guess for a shortened name (architecture review).
 
 ## Persisted Data / State Transition Decision
 
@@ -147,7 +155,7 @@ Decisions:
 - ID: `20261227_application_memory_folders`, appended last. If a later entry is released first, use a date not before it.
 - Owner: `app-data-migrations/migrations/application-memory-folders/`
 - `requiredOnStartup: true`, `STARTUP_ONLY`, `holdsBackCapabilities: ["application_memory"]`
-- Prerequisites: `20261204_application_short_folders`, and every earlier migration that reads or writes run folders. They are the `run-folders` class of a predecessors file that classifies every earlier migration (`run-folders` or `none`), as `message-sender-marks-predecessors.ts` does. A test fails when an earlier ID is missing there.
+- Prerequisites: `20261204_application_short_folders`, and every earlier migration that reads or writes run folders. They are the `run-folders` class of a predecessors file that classifies every earlier migration (`run-folders` or `none`), as `message-sender-marks-predecessors.ts` does. A test fails when an earlier ID is missing there. For each `run-folders` entry that Settings can run again (`ANYTIME`) the file also says what a second run does after the move; see "Earlier migrations run again".
 - Completion: the ledger record. Safe to run again at any point: it looks only at what is still in the platform's home.
 - Backup: none; a rename changes no file. Rollback to an older version is not possible for moved runs (they stay on disk, the older version does not see them); the release notes say so.
 - Two versions on one data folder at once: not supported today, unchanged.
@@ -158,24 +166,38 @@ Decisions:
 | 2 | Each folder in `memory/agent_teams`: `team_run_execution_tree.json` | Application = `applicationBinding.applicationId`, else the owner in `rootTeam.teamDefinitionId`, else platform | Same | Same |
 | 3 | The application's folder | Record A's name; without a row, a row is added by the released naming rule | - | A database error fails the attempt |
 | 4 | The run folder | Renamed to `applications/<folder>/memory/<family>/<id>` | The target exists, the source is gone | Target already there: stays, warning. Rename error: the item is `FAILED`, the others continue |
-| 5 | Each folder in `memory/semantic` and `memory/episodic`, after the runs | Owner: from the decoded name; a shortened name: the definition ID of a record from steps 1 and 2 (Team members included) whose folder name is equal; else the one application in record A whose definition IDs can start like the name | Exactly one owner | Starts like an application's definition but no single owner: stays, warning. Not an application's: stays, not counted |
+| 5 | Each folder in `memory/semantic` and `memory/episodic`, after the runs | Owner: from the decoded full name. A shortened name: only from a known definition ID whose folder name is equal. Known are the definition IDs in the run records (Team members included) under `memory/` **and** in every application's home | The name computed from the ID equals the folder's | A shortened name that begins like an application's definition and equals none: stays, warning. Not an application's: stays, not counted |
 | 6 | The definition folder | Renamed to `<home>/{semantic,episodic}/<same name>` | As step 4 | See below |
 
+- No guess for a shortened name: it keeps only the start of the ID, and two local applications in neighbouring folders can start alike. Limit: when all runs of such an agent were deleted, its folder stays in the platform's home with a warning, readable there. The application homes are read too because an attempt that failed in between may already have moved the runs that prove the owner.
 - Step 6, target already there (only after an attempt that failed in between): semantic files move in one by one; a file whose name is taken moves beside it as `<name>-2.<ext>` (the first free number). The old `episodic` folder is removed when it holds only `catalog.md`: the start pass writes it again from the runs.
 - Orgs: `memory/agent_orgs` is not touched. An Org's unit run moves by the same rule as any Agent or Team run; the Org finds it by ID.
-- Status: `FAILED` with any failed item (the next start retries, the capability stays off, the node and applications work as before); `SUCCEEDED_WITH_WARNINGS` with any that stayed; else `SUCCEEDED`.
-- After it: the port `memoryHomesChanged(memoryDir)` clears the process's lookup, beside `liveRunHistoryCatalogs`.
+- Status: `FAILED` with any failed item (the next start retries and the capability stays off: runs already moved open as usual, new runs go to the platform's home; an application whose semantic folder had moved already starts with an empty one there until the next successful start, which joins both); `SUCCEEDED_WITH_WARNINGS` with any that stayed; else `SUCCEEDED`.
+- After it: the port `MemoryHomesInvalidation.memoryHomesChanged(memoryDir)` (`app-data-migrations/domain/memory-homes-invalidation.ts`) clears the process's lookup. The registry, which already wires `liveRunHistoryCatalogs`, gives the migration the live one.
 - Sealed code: record A's access (`application-folder-records.ts`), the naming rule and the ID parsers that this and `20261204` need move to `app-data-migrations/frozen/application-folders/`, without a change in behavior. The definition folder name rule is copied there.
+
+**Earlier migrations run again (D-8).** A migration can be run again from Settings when its policy is `ANYTIME` and its status is not `SUCCEEDED`. After the move, for the `run-folders` entries this means:
+
+| Migrations | Second run after the move | Change |
+| --- | --- | --- |
+| `20260521_run_history_index_v2` | Would drop every row without a folder in `memory/agents` | Keeps the row, unchanged, when `runFolderInApplicationHome("agents", runId)` finds the run |
+| `20260521_team_run_history_index_v2` | Would drop every row without a folder in `memory/agent_teams` | Same for `agent_teams`; the rest of its rules then apply to that folder |
+| `20260814_team_run_execution_tree_v1` | Empties the list, for the platform's teams too, on the base as well | None here: FU-002, Task autobyteus-982, whose text names the application homes |
+| `20260517_team_run_metadata_member_tree`, `20260617_raw_trace_rotation_layout`, `20260623_remove_self_evolution_run_metadata`, `20260701_team_communication_projection_addresses`, `20260706_remove_global_skill_discovery_mode`, `20260707_raw_trace_active_file_name`, `20260731_remove_external_runtime_working_context_snapshots`, `20260731_migrate_native_working_context_snapshots_v5`, `20260823_repair_team_agent_memory_layout`, `20260824_team_run_execution_tree_v2`, `20261019_remove_work_trace_exports` | List folders under `memory/` and convert those; a moved run is not seen, and was converted before it moved | None |
+| All other `run-folders` entries | `STARTUP_ONLY`: not run again after success, also with warnings | None |
+
+- `runFolderInApplicationHome(memoryDir, family, runId)` lives in `app-data-migrations/frozen/application-folders/`: it looks for `applications/*/memory/<family>/<runId>` beside the memory folder. On a data folder without application homes both migrations do exactly what they do now.
+- The correction changes no ledger record: a migration that succeeded is not run again because of it.
 
 **Checklist of the guideline, section 2:**
 
 1. *Need:* yes, see the rationale; a tolerant reader would mix the memories for good.
 2. *Availability:* nothing is held back but the new place. With all history unreadable the node starts, and applications run.
 3. *Source and target:* shape inventory in the notes, F-1 to F-10; each has a fixture. The target is admitted by the readiness index, as before.
-4. *Disposition:* moved, already moved (not seen again), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
+4. *Disposition:* moved, already moved (read only for its definition IDs), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
 5. *Commit and retry:* the rename is atomic. No marker, hash or journal.
-6. *Current-only boundary:* current code never asks whether a run "should" have moved; it finds it where it is.
-7. *Cost:* one JSON read per Agent and Team run folder, no conversation file is opened, no copy. Later starts: one listing of the application homes.
+6. *Late and repeated predecessors:* prerequisites for the first run, D-8 for a run by hand. *Current-only boundary:* current code never asks whether a run "should" have moved; it finds it where it is.
+7. *Cost:* one JSON read per Agent and Team run folder in every home, no conversation file is opened, no copy. Later starts: one listing of the application homes.
 8. *References:* delegation links, Task entries, history rows and an Org's units name runs by ID. Attachments are relative to the run folder.
 9. *Evidence:* the tests in Guidance; not verified by us: a real installation's move.
 10. *Lessons:* rename instead of copy (`team-agent-memory-layout`), appended last (CR-461-048), every predecessor classified (CR-461-074), no lockout (API-REV-002). Independent review: architecture and code review.
@@ -187,19 +209,20 @@ Decisions:
 | DS-001 | Primary End-to-End | UC-001 to UC-003, UC-011, UC-012 | A start of an agent or team | The run folder in its home | `AgentRunProvisioningService`, `AgentTeamRunManager` | Where a run lives |
 | DS-002 | Primary End-to-End | Same | The backend prepares the run | The prompt names the home's folders | Each runtime's bootstrapper | What a run is told |
 | DS-003 | Primary End-to-End | UC-004, UC-005 | `search_memory` | Results of one home | `MemorySearch` | What a run can find |
-| DS-004 | Primary End-to-End | UC-006, UC-009, UC-010 | A page, a sync scan, a phone | All homes together | `MemoryHomes` | What the owner sees |
+| DS-004 | Primary End-to-End | UC-006, UC-009, UC-010, UC-013 | A page, a sync scan, a phone, a file for a run | All homes together, or the file in its run | `MemoryHomes` | What the owner sees |
 | DS-005 | Primary End-to-End | UC-007, UC-012 | Startup | Capability on | The migration runner | Existing memory |
 | DS-006 | Return-Event, at DS-001's end | UC-001 | A journal changes | The home's catalog | `EpisodicCatalog` | The run's episode |
 
 ## Primary Execution Spine(s)
 
 ```text
-DS-001  start(definition, binding?) → creator → MemoryHomeRule.placeNewRun(kind, runId, {applicationId, definitionId})
+DS-001  start(definition, binding?) → creator → MemoryHomeRule.placeNewRun(homes, {kind, runId, applicationId, definitionId})
           → layout.get…DirPath(runId) → run record written
 DS-002  bootstrapper → AgentSemanticMemory.prepareForRun({agentDefinitionId, memoryDir}) → composer → prompt
 DS-003  tool → MemorySearch.search…(query, {asker}) → home of the asker's folder → scoped candidates → results
 DS-004  page / sync / phone → listing in every home → by-ID paths
-DS-005  runPending → migration → capabilityReadiness → configureApplicationMemoryCapability
+        attachment / received file → the run's folder → MemoryHomes.ofPath(folder) → contained in that home? → file
+DS-005  runPending → migration → capabilityReadiness → configureApplicationMemoryCapability → bindApplicationMemory (the host) → server built
 ```
 
 ## Return Or Event Spine(s)
@@ -217,7 +240,7 @@ None.
 | DS-001 | The creator has the run ID. It has the run placed, then uses the path as today | Run, home, application | The creators | Record A |
 | DS-002 | The home comes from the run's own folder, so a Team member and a resumed run need nothing extra | Run, home, semantic folders | Bootstrappers | Logging a folder that cannot be made |
 | DS-003 | The asker's folder gives the home. Text: the scope is in the SQL. Meaning: a filter before the cut. Semantic: only the home's folders, in the home's collection | Query, home, index | `MemorySearch` | Secret masking, coverage |
-| DS-004 | Listings loop over the homes; everything after that is by run ID | Homes, runs | `MemoryHomes` | - |
+| DS-004 | Listings loop over the homes; everything after that is by run ID. A check "is this inside the memory?" asks for the home of the path and checks inside it | Homes, runs | `MemoryHomes` | - |
 | DS-005 | As in the Migration Plan | Runs, definition folders, record A | Runner, migration | Ledger |
 | DS-006 | The catalog keeps its entries per home | Episode, home | `EpisodicCatalog` | Debounce |
 
@@ -244,10 +267,25 @@ MemoryHomeRule (agent-memory/services/memory-home-rule.ts; planned)
 - Decides: the home of a new run, and of a definition: application that started it, owner of the definition, platform;
   the platform for all while application_memory is off
 - Holds or writes: application → folder, in memory (a name never changes); places the run in MemoryHomes
-- Creates: a row in record A when the application has none, through ApplicationFolderStore.allocate
+- Is given: folderOfApplication(applicationId) and applicationOfDefinition(definitionId), two functions, by the host's composition
+- Creates: nothing itself; folderOfApplication is record A's allocate, which adds a row when the application has none
 - Starts, Publishes to: none
 - Used by: both creators (DS-001), AgentSemanticMemory.folderOf (UC-006)
-- Does not own: folder names (record A); definition IDs' grammar (application-bundles, agent-team-definition)
+- Does not own: folder names (record A); definition IDs' grammar (application-bundles, agent-team-definition). It imports neither
+
+bindApplicationMemory (compositions/application-memory-composition.ts; planned)
+- Decides: nothing
+- Creates: one ApplicationFolderStore over the host's data folder and one MemoryHomeRule; binds the rule for the process
+- Holds, Starts, Publishes to: none (the store keeps no state: each call reads the database, as the other instances do)
+- Used by: server-runtime.ts, start-standalone-application-host.ts
+- Does not own: when the capability is on (startup)
+
+LocalMemoryExportScanner (memory-sync/source/local-memory-export-scanner.ts; existing, modified)
+- Decides: Now: which folders and which files are sent. After: which files, in the folders it is given
+- Is given: MemorySyncFolders, a function that answers {kind, rootDir}[] at each scan
+- Holds, Creates, Starts, Publishes to: none
+- Used by: MemorySyncService
+- Does not own: After: where memory lies
 
 AgentMemoryLayout (agent-memory/store/agent-memory-layout.ts; existing, modified)
 - Decides: Now: all paths in the memory folder. After: a run's paths by its ID, in the home MemoryHomes answers
@@ -287,6 +325,7 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 
 | Concern | Spine | Serves | Responsibility | Risk On The Main Line |
 | --- | --- | --- | --- | --- |
+| `application-memory-composition.ts` | DS-005, DS-001 | The hosts | Builds and binds the rule and gives Memory Sync its folders | The rule would import record A, whose module reaches `agent-memory` again |
 | `application-memory-capability.ts` | DS-001, DS-005 | `MemoryHomeRule` | Off until startup applies the runner's answer | A migration ID in run code |
 | Owner of a definition ID | DS-001 | `MemoryHomeRule` | `applicationIdOfDefinition(id)` | ID grammar in memory code |
 
@@ -298,6 +337,7 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | Where is a run | `getStandaloneRunDirPath`, `getTeamDirPath` | `agent-memory`, `run-history` | `AgentMemoryLayout` | Extend | - |
 | Which application owns a definition | `parseCanonicalApplicationOwned`, `ownerApplicationId` | `application-bundles`, `agent-definition`, `agent-team-definition` | Parsers only; `agent-definition-service.ts:79` combines them for a yes or no | Create New, in `application-bundles/utils/`; line 79 uses it | The combination exists only as a boolean |
 | Hold back until migrated | `holdsBackCapabilities` | `app-data-migrations`, `startup` | Capability readiness | Extend | - |
+| Bind a process owner | `bindProcess` | `file-shares`, `compositions` | `bindProcessFileShares`: bound by the host, throws when missing, a test setup file binds one for tests | Same pattern | - |
 | Scope of a search | `scope`, `textCandidates` | `memory-search`, `embeddings` | None | Extend both queries | - |
 
 ## Main Domain Subject Naming Check
@@ -315,13 +355,14 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | 1 | Which home | `MemoryHomes`, `MemoryHomeRule` | Separate owners | One finds what exists, the other decides for a new run. A change of the rule touches only the second; a change of the place only the first | - |
 | 1 | Semantic and episodic paths | Layout, `MemoryHome` | One owner | They depend on a home, not a run | Leave the layout |
 | 1 | Definition folder name | Layout, catalog store, frozen copy | One owner in current code: `definition-folder-name.ts` | The frozen copy is sealed migration code | Extract |
+| 1 | "Is this inside the memory?" | `context-files`, `received-files.ts` | One owner for the root: `MemoryHomes.ofPath`; the checks themselves stay | One checks a file without links, the other builds a target path | Both ask for the home |
 | 1 | An application's folder | Record A, `MemoryHomes` | Separate owners | Record A gives the name; the home adds `memory` | - |
 | 2 | Run roots' names (`agents`, …) | `MemoryHome`, `top-level-run-rule.ts`, `memory-file-store.ts`, scanner, `run-folder-discovery.ts` | One owner | Same three names | They use `MemoryHome` |
 | 3 | - | - | - | Nothing new | - |
 
 ## Ownership Boundaries
 
-`AgentMemoryLayout` is the entry for a run's paths and `AgentSemanticMemory` for semantic folders. `MemoryHomes` is used directly only by code that lists homes or needs a home itself (listed in Dependency Rules).
+`AgentMemoryLayout` is the entry for a run's paths and `AgentSemanticMemory` for semantic folders. `MemoryHomes` is used directly only by code that lists homes, needs a home itself or checks that a path is in one (listed in Dependency Rules).
 
 ## Boundary Encapsulation Map
 
@@ -333,17 +374,35 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 
 ## Dependency Rules
 
-| From | To | Used By | |
-| --- | --- | --- | --- |
-| `agent-memory/store/agent-memory-layout.ts` | `memory-homes.ts` | All | Allowed |
-| `agent-memory/services/memory-home-rule.ts` | `application-storage/stores/*`, `application-bundles/utils/*` | DS-001 | Allowed (`application-storage` imports nothing of `agent-memory`) |
-| The two creators | `memory-home-rule.ts` | DS-001 | Allowed |
-| `run-folder-discovery`, readiness validator, `run-own-agents-reader`, `memory-file-store`, sync scanner, `removeEmptyNeverStartedRuns` | `layout.runRootDirPaths(kind)` | DS-004 | Allowed |
-| `memory-search`, `agent-episodic-catalog` | `MemoryHomes` | DS-003, DS-006 | Allowed |
-| `application-storage` | `agent-memory` | - | Forbidden (cycle) |
-| `agent-memory/store/*` | `application-storage` | - | Forbidden (the store finds; the rule decides) |
-| Current code | A migration ID | - | Forbidden (capability only) |
-| Migration | Current code outside `domain/` and its frozen copies | - | Forbidden |
+Every new or changed edge, with its user. "Module edge" says whether the two folders already depend on each other in this direction at the base.
+
+| From | To | Used By | Module Edge | |
+| --- | --- | --- | --- | --- |
+| `agent-memory/store/agent-memory-layout.ts` | `memory-homes.ts` | All | Inside | Allowed |
+| `agent-memory/store/memory-homes.ts` | `definition-folder-name.ts` | `MemoryHome`'s definition folders | Inside | Allowed |
+| `agent-memory/services/memory-home-rule.ts` | `memory-homes.ts`, `agent-memory/application-memory-capability.ts` | DS-001 | Inside | Allowed |
+| `agent-memory/services/agent-semantic-memory.ts` | `memory-homes.ts` (DS-002), `memory-home-rule.ts` (UC-006, the owner's folder) | DS-002, UC-006 | Inside | Allowed |
+| `agent-run-provisioning-service.ts`, `agent-team-run-manager.ts` | `memory-home-rule.ts` | DS-001 | Exists | Allowed |
+| `run-folder-discovery`, readiness validator, `run-own-agents-reader`, `memory-file-store`, `removeEmptyNeverStartedRuns`, the run history services | `layout.runRootDirPaths(kind)` | DS-004 | Exists | Allowed |
+| `memory-search`, `agent-episodic-catalog` | `memory-homes.ts` | DS-003, DS-006 | Exists | Allowed |
+| `context-files/store/context-file-layout.ts` | `memory-homes.ts` | DS-004, attachments | Exists | Allowed |
+| `remote-collaboration/inbound/received-files.ts` | `memory-homes.ts` | DS-004, UC-013 | Exists (`peer-started-run-launches.ts`) | Allowed |
+| `application-bundles/utils/application-of-definition.ts` | `agent-team-definition/utils/team-local-definition-id.ts` | `applicationIdOfDefinition` | Exists | Allowed |
+| `agent-definition/services/agent-definition-service.ts` | `application-of-definition.ts` | Line 79 | Exists | Allowed |
+| `startup/app-data-capability-readiness.ts` | `agent-memory/application-memory-capability.ts` | DS-005 | New; a leaf file, imports nothing | Allowed |
+| `compositions/application-memory-composition.ts` | `agent-memory/{store/agent-memory-layout,services/memory-home-rule}`, `application-storage/stores/*`, `application-bundles/utils/application-of-definition.ts`, `memory-sync/source/memory-sync-folders.ts` | DS-001, DS-004, DS-005 | Composition root | Allowed |
+| `server-runtime.ts`, `start-standalone-application-host.ts` | `application-memory-composition.ts` | DS-005 | Composition root | Allowed |
+| `app-data-migrations/app-data-migration-registry.ts` | `agent-memory/store/memory-homes.ts` | The live `MemoryHomesInvalidation` | The registry is the wiring file; the migration sees only the port | Allowed |
+| The two index migrations, the new migration, `application-short-folders` | `app-data-migrations/frozen/application-folders/*` | D-8, DS-005 | Inside | Allowed |
+| `memory-sync` | `agent-memory` | - | None today | Forbidden: `agent-memory/services/memory-explorer-source-service.ts` imports `memory-sync`, so this would close a cycle. The composition gives the folders |
+| `agent-memory` | `application-storage`, `application-bundles` | - | None today | Forbidden: both reach `agent-memory` through `application-packages` → `services`. The composition gives the two functions |
+| `application-storage`, `application-bundles` | `agent-memory` | - | None direct | Forbidden |
+| Current code | A migration ID | - | - | Forbidden (capability only) |
+| A migration | Current code outside `domain/` and frozen copies | - | - | Forbidden |
+
+The repository's boundary tests were read against this table: `application-framework-boundaries.test.ts` (compositions may import the application stores, as `build-studio-server.ts` does; the run machinery imports no composition), `app-data-migration-boundaries.test.ts` (`frozen/`, `domain/`) and `application-database-opens.test.ts` need no change.
+
+With this the change adds no pair of modules that import each other. The check when done: the import graph of `src/`, type-only imports included, has the same mutual pairs as at the base (62 by the reviewer's count).
 
 ## Interface Boundary Mapping
 
@@ -355,9 +414,14 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | `MemoryHomes.ofPath(path)` | Path | Its home or null; path text only, no disk | Absolute path |
 | `MemoryHomes.runKeyOf(dir)`, `.dirOfRunKey(key)` | Run folder | The search key and back; null outside the homes | Path; key |
 | `memoryHomesOf(memoryDir)`, `memoryHomesChanged(memoryDir)` | Process instance | One lookup per data folder; clear it | Memory folder |
+| `ContextFileLayout.memoryHomeDirOf(filePath)` | Attachment | The folder of the home the file's path is in, or null; replaces `getMemoryRootDirPath()`. Null: the file is unavailable, as for a path outside the memory today | Absolute path |
+| `MemorySyncFolders = () => readonly {kind, rootDir}[]`; `bindMemorySyncFolders(folders)`, `memorySyncFolders()` | Memory Sync | Asked at each scan, because homes appear while the node runs; reading it unbound throws | Kind `agents` or `agent_teams` |
+| `new LocalMemoryExportScanner(folders)` | Scanner | `folders` is required | - |
 | `AgentMemoryLayout.runRootDirPaths(kind)` | Listings | The root folder of each home | Root kind |
-| `MemoryHomeRule.placeNewRun(kind, runId, {applicationId, definitionId})` | New run | Decide and place | `applicationId: string \| null` |
-| `MemoryHomeRule.homeOfDefinition(definitionId)` | Definition | Home of its owner | Definition ID |
+| `new MemoryHomeRule({folderOfApplication, applicationOfDefinition})` | The rule | Both are required | - |
+| `bindMemoryHomeRule(rule)`, `memoryHomeRule()` | Process instance | Set by the host; reading it unbound throws | - |
+| `MemoryHomeRule.placeNewRun(homes, {kind, runId, applicationId, definitionId})` | New run | Decide and place in the caller's homes (`memoryHomesOf(memoryDir)`), so the rule knows no folder | `applicationId: string \| null` |
+| `MemoryHomeRule.homeOfDefinition(homes, definitionId)` | Definition | Home of its owner | Definition ID |
 | `AgentSemanticMemory.prepareForRun({agentDefinitionId, memoryDir})` | Run | `{agentFolder, globalFolder, sharedIn: "node" \| "application"}`. `memoryDir` null or outside every home: logged as `SEMANTIC_MEMORY_PREPARE_FAILED`, both folders null | Definition ID and the run's folder |
 | `AgentSemanticMemory.agentFolders(home)`, `.globalFolder(home?)` | Home | Default: the platform | Home |
 | `composeSharedCarpenterPrompt({…, semanticMemory})` | Prompt | One object in place of two paths | `RunSemanticMemoryFolders` |
@@ -375,7 +439,7 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 
 ## Subsystem / Capability-Area Allocation
 
-`agent-memory` owns homes and the rule. `application-storage`, `application-bundles` stay unaware of memory. `memory-search`, `agent-episodic-catalog`, `run-history`, `memory-sync`, `node-files` are changed only where they list or scope. `app-data-migrations` owns the move.
+`agent-memory` owns homes and the rule. `context-files` and `remote-collaboration` keep their checks and ask for the home. `application-storage`, `application-bundles` stay unaware of memory. `memory-search`, `agent-episodic-catalog`, `run-history`, `memory-sync`, `node-files` are changed only where they list or scope. `app-data-migrations` owns the move.
 
 ## Reusable Owned Structures Check
 
@@ -398,7 +462,12 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | `agent-memory/store/memory-homes.ts` | Add | `MemoryHome`, `MemoryHomes`, process lookup |
 | `agent-memory/store/definition-folder-name.ts` | Add | The rule and its reverse, moved from the layout |
 | `agent-memory/store/agent-memory-layout.ts` | Modify | Run paths through the home; `runRootDirPaths`; loses the root getters and the semantic and episodic methods |
-| `agent-memory/services/memory-home-rule.ts` | Add | `MemoryHomeRule`, process instance |
+| `agent-memory/services/memory-home-rule.ts` | Add | `MemoryHomeRule`, `bindMemoryHomeRule`, `memoryHomeRule` |
+| `compositions/application-memory-composition.ts` | Add | `bindApplicationMemory(appConfig)`; `giveMemorySyncItsFolders(appConfig)`, called by the Studio only (the standalone host runs no Memory Sync) |
+| `server-runtime.ts`, `standalone-application-host/start-standalone-application-host.ts` | Modify | Call it after `applyCapabilityReadiness` |
+| `tests/setup/platform-memory-homes.ts` | Add | As `no-file-shares.ts`: a rule whose applications have no folder (asking for one throws), so tests of platform runs stay as they are; tests of application runs bind their own |
+| `context-files/store/context-file-layout.ts`, `context-files/services/{context-file-read-service,context-file-local-path-resolver}.ts` | Modify | The containment check uses the home of the file; the link protection in `context-file-path-validation.ts` is unchanged |
+| `remote-collaboration/inbound/received-files.ts` | Modify | `planFor`: the agent's folder must lie in a home, else it throws as today |
 | `agent-memory/application-memory-capability.ts` | Add | As `application-storage-capability.ts`, without an error: off means the platform |
 | `application-bundles/utils/application-of-definition.ts` | Add | `applicationIdOfDefinition(definitionId)`: bundled agent, bundled team, and an agent local to a bundled team |
 | `agent-definition/services/agent-definition-service.ts` | Modify | Line 79 uses it |
@@ -416,16 +485,19 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | `embeddings/embedding-index.ts` | Modify | `keep` |
 | `agent-tools/memory/{memory-tool-contract,memory-tool-manifest,memory-native-tools}.ts`, `agent-tools/mcp/providers/memory-tools-mcp-adapter-provider.ts` | Modify | The asker's folder; the description below |
 | `agent-episodic-catalog/{services/episodic-catalog,store/episodic-catalog-store,rendering/catalog-markdown-renderer}.ts` | Modify | Per home; an application's `index.md` is titled "# Episodic catalogs of this application" |
-| `memory-sync/source/local-memory-export-scanner.ts` | Modify | Roots of every home |
+| `memory-sync/source/memory-sync-folders.ts` | Add | `MemorySyncFolders` and its process binding |
+| `memory-sync/source/{local-memory-export-scanner,memory-sync-service}.ts` | Modify | The scanner takes its folders; `getMemorySyncService()` gives it the bound ones |
 | `node-files/phone-file-access.ts` | Modify | `applications/<folder>/memory` |
 | `startup/app-data-capability-readiness.ts`, `app-data-migrations/domain/app-data-migration-types.ts` | Modify | `application_memory` |
 | `app-data-migrations/migrations/application-memory-folders/{application-memory-folders-migration,memory-owner,application-memory-folders-predecessors}.ts` | Add | The migration |
-| `app-data-migrations/frozen/application-folders/` | Add (moved from `application-short-folders/`) | Record A access, naming rule, ID parsers |
+| `app-data-migrations/frozen/application-folders/` | Add (partly moved from `application-short-folders/`) | Record A access, naming rule, ID parsers; `run-folder-in-application-home.ts` (D-8) |
+| `app-data-migrations/migrations/run-history-index-v2/run-history-index-v2-migration.ts`, `migrations/team-run-history-index-v2/existing-team-row-repair.ts` | Modify | D-8 |
+| `app-data-migrations/domain/memory-homes-invalidation.ts` | Add | The port |
 | `app-data-migrations/app-data-migration-registry.ts` | Modify | Appended entry and its port |
 | `autobyteus-web/localization/messages/{en,zh-CN}/memory.ts` | Modify | `memory.global.subtitle` |
 | `GLOSSARY.md`; `autobyteus-server-ts/docs/modules/{agent_memory,agent_episodic_catalog,memory_search,application_storage,applications,prompt_engineering}.md`; `docs/design/data_migration_guideline.md` | Modify | Homes; in the guideline one sentence: a migration of run folders covers every home |
 
-`agent-team-run-manager.ts` (495 lines) and `process-run-supervisor.ts` (505) are at the size limit: the first gets one import and one call; the second is not touched (the rule is a process instance, as `getAgentSemanticMemory()`).
+`agent-team-run-manager.ts` (495 lines) and `process-run-supervisor.ts` (505) are at the size limit: the first gets one import and one call; the second needs no change, because the creators take the rule from the process binding by default (the reasons for the binding are in Structural triggers). `build-studio-server.ts` (502) is not touched either: both hosts bind before they build their server.
 
 ## Legacy Removal Policy (Mandatory)
 
@@ -440,6 +512,8 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | Semantic and episodic methods and constants of the layout | Belong to a home | `MemoryHome` |
 | `normalizeMemoryDir` in the metadata store | The stored path is not a source | The run's folder |
 | `memoryDirOf(…, storedMemoryDir)` in `agent-run-status-projection-service.ts:54` | Same | The run's folder |
+| `ContextFileLayout.getMemoryRootDirPath` | One memory root no longer covers all runs | `memoryHomeDirOf` |
+| `AppConfigLike` in the scanner | It takes folders, not the configuration | `MemorySyncFolders` |
 | `FOLDER_OF_KIND` in `top-level-run-rule.ts` | Second copy of the names | `MemoryHome` |
 | `semanticMemoryPath`, `globalSemanticMemoryPath` composer inputs | Two fields of one fact | `semanticMemory` |
 
@@ -450,15 +524,18 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 | Look in the platform's home for an application's older semantic memory | No migration needed | Rejected | The migration |
 | Links from the old folders | Old paths in old texts | Rejected | None; an old text may name an old path |
 | Store the home of a run in its record or the index | Quick lookup | Rejected | The folder says it (D-2) |
-| Follow-up migrations after each run-folder migration | Late predecessors | Rejected | Prerequisites and the capability |
+| Follow-up migrations after each run-folder migration | Late predecessors | Rejected | Prerequisites and the capability; D-8 for a run by hand |
+| The runner refuses to run a migration again once one that requires it has succeeded | One rule for all repeated runs | Rejected | D-8. It would take Retry away for warnings that a retry really repairs, for example a file that could not be read at the time |
+| Give an unexplained shortened folder to the application whose IDs begin alike | Fewer folders left behind | Rejected | Proof only; a wrong owner would mix two applications' memory |
 | Copy the platform's global memory into applications | They could read it until now | Rejected | Starts empty: "self-scoped" |
 
 ## Concrete Examples / Shape Guidance
 
 | Topic | Good | Avoid |
 | --- | --- | --- |
-| Create a run | `rule.placeNewRun("agent", runId, {applicationId, definitionId}); const dir = layout.getStandaloneRunDirPath(runId);` | A creator that joins `applications/<folder>/memory/agents` |
+| Create a run | `rule.placeNewRun(homes, {kind: "agent", runId, applicationId, definitionId}); const dir = layout.getStandaloneRunDirPath(runId);` | A creator that joins `applications/<folder>/memory/agents` |
 | Scope | `… MATCH ? AND substr(f.run_key, 1, ?) = ? ORDER BY bm25 LIMIT ?` | `textCandidates(…).filter(inHome)` |
+| Inside the memory? | `const home = homes.ofPath(folder); if (!home) throw …; inside(home.dir, …)` | `path.relative(memoryDir, folder)` with the platform's folder |
 | List | `for (const root of layout.runRootDirPaths("agent_team"))` | `path.join(memoryDir, "agent_teams")` |
 
 **Tool description of `search_memory`** (three changes, the rest stays):
@@ -475,9 +552,10 @@ AgentRunMetadataStore (run-history/store/agent-run-metadata-store.ts; existing, 
 ## Change / Refactor Sequence
 
 1. `definition-folder-name.ts`, `MemoryHome`, `MemoryHomes`; the layout through them; listings; `memoryDir`. No application home exists yet: every existing test passes unchanged except those of removed methods.
-2. Capability, rule, creators; semantic memory and prompt by home.
-3. Search, tool, catalogs; sync, phone.
-4. Frozen move, migration, registry, startup.
+   In the same step the two containment checks: attachments and received files.
+2. Capability, rule, its composition and the test setup; creators; semantic memory and prompt by home.
+3. Search, tool, catalogs; sync with its folders, phone.
+4. Frozen move, the two index migrations (D-8), migration, registry, startup.
 5. Texts and docs.
 
 One pull request; no temporary seam remains.
@@ -491,6 +569,7 @@ One pull request; no temporary seam remains.
 ## Risks
 
 - A missed place that joins a run path itself: the run would not be found there. Checked by the search for `"agents"`, `"agent_teams"`, `"agent_orgs"` as memory folder names outside `MemoryHome`, Memory Sync's file kinds and the migrations, which must be empty when done (checked at the base: the scanner, `top-level-run-rule.ts`, `memory-file-store.ts` and the layout are the only ones).
+- A missed check that a path lies in the platform's folder: the run would be refused there. Checked by a second search outside the migrations: `getMemoryRootDirPath`, and `path.relative(`, `startsWith(`, `inside(`, `isInside`, `resolveUnderRoot` with the memory folder. At the base it finds `context-file-read-service.ts:41`, `context-file-local-path-resolver.ts:146`, `received-files.ts:170`, `memory-search.ts:119`, `semantic-memory-search.ts:72`, `run-folder-discovery.ts:150,234`, all changed here, and `memory-sync/shared/memory-sync-manifest.ts:8` (imported memory, not affected).
 - An Antigravity run keeps the prompt of its creation: an application's old Antigravity run, resumed after the move, still names the old folder. One old conversation; new runs are right. Accepted.
 
 ## Design Walk (Mandatory)
@@ -506,14 +585,21 @@ One pull request; no temporary seam remains.
 | UC-006, delete | Pass | Prototype |
 | UC-006, a run the index knows only by its folder | Fixed | `runFolderMemoryDir` refused a key outside `memory/`; now `dirOfRunKey` |
 | UC-006, restart | Pass | Homes read from disk |
+| UC-006, attachments: page, and the agent at a new message | Fixed | The file had to lie in `<data>/memory`, so an application run's was "not found" and silently left out for the agent. Now in its home (AR-001) |
+| UC-013, a file from another node | Fixed | Not walked before, because the requirements said such a run cannot delegate; `planFor` would have thrown. Now any home (AR-002) |
 | UC-007 | Pass | Migration Plan |
 | UC-007, attempt interrupted or failed | Fixed | A recreated folder in the platform's home could block the next attempt; step 6 merges without losing a file |
+| UC-007, attempt ended between runs and definition folders | Fixed | The records that prove a shortened name's owner had moved and were not read; now every home is read (AR-004) |
+| UC-007, two local applications that start alike, one removed | Fixed | The guess gave one the other's memory; now proof only (AR-004) |
+| UC-007, an old migration run again from Settings | Fixed | It would drop the rows of application runs; D-8 (AR-003). One such migration empties the list on the base already: FU-002 |
 | UC-007, late old migration | Fixed | It would drop rows of runs in an application's home; capability added |
 | UC-008 | Pass | Record A keeps the name |
 | UC-009, UC-010 | Pass | Same relative paths; one more open folder |
 | UC-011 | Pass | Rule answers the platform; same text |
 | UC-012 | Pass | The standalone host runs the same startup, creators and stores on its data folder |
-| Dependencies | Pass | No cycle; every edge used by a step |
+| Startup order, both hosts | Pass | Migrations → capability → rule bound → server built → never-started runs removed → listen → Memory Sync's worker (a background task after listen) |
+| Capability off | Pass | The rule answers before it asks record A, so a held-back `application_storage` does not matter |
+| Dependencies | Fixed | Memory Sync and agent memory would have imported each other, and the rule would have reached back through `application-storage`; both now get functions from the composition (AR-005, AR-006) |
 
 ## Guidance For Implementation
 
@@ -523,7 +609,11 @@ One pull request; no temporary seam remains.
   - Prompt: each of the five backends for an application run; the platform's prompt byte-identical (AC-003, AC-004).
   - Search, text and meaning: AC-005 to AC-007, both directions, two applications, `wordsNotFound`.
   - Catalogs in two homes, an agent with runs in both; the Memory page's union.
-  - Migration: F-1 to F-10; a second run changes nothing; a waiting prerequisite; a failed rename and the next attempt, with a recreated semantic folder; bytes of every moved file unchanged; every earlier migration classified.
+  - Attachments: of a moved and of a new application run, opened by the page and handed to the agent; a link out of the home still refused.
+  - Received files: a user-started run of an application's agent gets a file from a peer; a folder outside every home still refused.
+  - An unbound rule and unbound Memory Sync folders throw.
+  - D-8: for every `ANYTIME` `run-folders` entry, run it again after the move: no file in an application's home changes; for the two index migrations all rows, the platform's and the applications', are still there.
+  - Migration: F-1 to F-12; a second run changes nothing; a waiting prerequisite; a failed rename and the next attempt, with a recreated semantic folder; bytes of every moved file unchanged; every earlier migration classified.
   - Real start on made-up released data: moved runs open, resume and are deleted (AC-008, AC-011).
   - Sync scan before and after; phone access to `memory`, and `db`, `logs`, `runtime` still closed.
 - Never run the migration on real data or a copy of it. Fixtures are made up; no real IDs, paths or names.

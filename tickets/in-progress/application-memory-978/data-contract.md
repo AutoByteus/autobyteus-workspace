@@ -1,6 +1,6 @@
 # Data Contract: memory of the platform and of applications
 
-Solution revision: `SR-004`. This document says what is stored, where, and in which shape. All names and IDs are made up.
+Solution revision: `SR-005`. This document says what is stored, where, and in which shape. All names and IDs are made up.
 
 **What changes is the place, not the files.** The files inside a run folder, the knowledge documents and the catalogs keep the structure they have today. Rows marked **New** or **Changed** are the difference.
 
@@ -186,7 +186,7 @@ One index for all homes, rebuilt from the journals when needed. No table changes
 
 | Table | Columns | Change |
 | --- | --- | --- |
-| `runs` | `run_key` (key), `record`, `raw_fingerprint` | **Changed value** of `run_key` for application runs |
+| `runs` | `run_key` (key), `record`, `raw_fingerprint` | **Changed value** of `run_key` for application runs, and of the two copies in `record` |
 | `files` | `file_id`, `run_key`, `journal_file`, `content_sha256`, `card_text`, `card_parts` | Same |
 | `chunks`, `chunk_text` | Line ranges and the text index | - |
 
@@ -195,6 +195,23 @@ One index for all homes, rebuilt from the journals when needed. No table changes
 | Platform agent's | `agents/writer_9c0d` |
 | Application agent's | `applications/lead-radar/agents/lead_researcher_1a2b` |
 | Application team's member | `applications/lead-radar/agent_teams/lead_team_3c4d/lead_finder_5e6f` |
+
+`record` is JSON, one description of the run for the result list:
+
+```json
+{
+  "runKey": "applications/lead-radar/agents/lead_researcher_1a2b",
+  "runId": "lead_researcher_1a2b",
+  "memoryDir": "/data/applications/lead-radar/memory/agents/lead_researcher_1a2b",
+  "agentName": "Lead Researcher",
+  "teamName": null, "memberName": null, "orgName": null,
+  "workspace": "/data/applications/lead-radar/workspace",
+  "runtimeKind": "claude_agent_sdk",
+  "subject": { "…": "as today: which run of which agent" }
+}
+```
+
+`runKey` and `memoryDir` are copies made when the run is indexed. The index is derived: after a move the next index pass finds the run under its new key, writes a new row, and removes the old one, whose folder is gone.
 
 The start of the key is the scope of an agent's search: an agent of Lead Radar searches only keys that begin with `applications/lead-radar/`; a platform agent only keys that do not begin with `applications/`. The Memory page searches all.
 
@@ -215,7 +232,7 @@ A name never changes, and removing an application keeps the row, so its memory i
 | Rule | How It Is Kept |
 | --- | --- |
 | A run is in exactly one home, for life | Decided once at its creation; only the migration moves a run |
-| The folder says which home; no field repeats it | `MemoryHomes` reads the folders |
+| The folder says which home. No stored record is asked: `memoryDir` in `run_metadata.json` is not read, and the search index's copies are derived | `MemoryHomes` reads the folders |
 | A new run's home: the application that started it, else the application that owns the agent or team, else the platform | `MemoryHomeRule` |
 | An application's agent is told its home's folders, a platform agent the platform's | From the run's folder |
 | No home and no memory document is ever deleted by the system | Remove keeps the application's folder |

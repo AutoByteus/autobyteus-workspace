@@ -6,7 +6,7 @@
 - Repository mode: `Git`; branch `codex/autobyteus-978-application-memory`
 - Base: `origin/personal` @ `0101ce414a648883b75ca2e39e924f0999c27837`; finalization target `personal`
 - Bootstrap: done (`pnpm install --frozen-lockfile`, `prepare:source`); no blocker
-- Current solution revision: `SR-003`
+- Current solution revision: `SR-005`
 - Authorities read: `references/requirements-engineering.md`, `references/design-principles.md`, `DESIGN.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` (2026-12-27)
 - Status: complete
 
@@ -41,6 +41,19 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. Line numb
 | `migrations/team-run-history-index-v2/existing-team-row-repair.ts:82` | An index rebuild that runs late drops the row of a Team run whose folder it does not find under `memory/`. New runs must not be in an application's home before such a migration has finished. |
 | `node-files/phone-file-access.ts:78` | `applications/<folder>/` is closed to a phone except `workspace/`. |
 
+| `context-files/services/context-file-path-validation.ts`, called in `context-file-read-service.ts:41` and `context-file-local-path-resolver.ts:146` | An attachment is served, or given to the agent, only when it lies in `<data>/memory`; otherwise "not found", or silently left out. |
+| `remote-collaboration/inbound/received-files.ts:170` | A file from another node is placed only when the agent's folder lies in `<data>/memory`; otherwise it throws. |
+| `standalone-agent-run-root/services/standalone-root-collaborators.ts:31`, `team-run-collaborators.ts:26`, `collaborator-candidate-policy.ts:114` | Only a run with an application binding is refused shared agents. A user-started run of an application's agent has none, so it can delegate, also to another node. |
+| `app-data-migrations/app-data-migration-runner.ts:180` | A migration without `STARTUP_ONLY` that did not end as `SUCCEEDED` (warnings included) can be run again from Settings. |
+| `migrations/run-history-index-v2/run-history-index-v2-migration.ts:308` | As the Team one: drops a row whose run has no folder in `memory/agents`. |
+| `migrations/team-run-execution-tree-v1/team-run-history-index-reconciler.ts:70` | Writes the Team list from the trees it accepts, which are only those in the format of August 2026. |
+| `application-packages/utils/application-package-root-summary.ts:43` | A local application's package ID holds its encoded path, so a shortened definition folder name can end inside the path. |
+| `memory-sync/source/memory-sync-service.ts:40`, `startup/background-runner.ts:18` | The scanner is a default of a process instance; the worker starts after the server listens. |
+| `agent-memory/services/memory-explorer-source-service.ts` | `agent-memory` imports `memory-sync`; not the other way. |
+| `file-shares/file-shares.ts:211`, `tests/setup/no-file-shares.ts` | The existing pattern for an owner the host binds for the process. |
+
+The first search for consumers looked for the folder names only and missed the checks against the memory folder; the second search is in the design's Risks.
+
 ## Corrections To The 973 Analysis
 
 973 advised leaving the work journals with the run history, because moving them is "large and riskier". That was wrong. It counted files that name the memory folder. Traced, almost all of them get a run's path by run ID from one class; about eleven places list folders. The cost is moderate, and the move is one folder rename per run.
@@ -57,6 +70,7 @@ In the requirements doc, UC-001 to UC-012, with their current behavior and evide
 | Same | A new run placed before its folder exists | Its path is the application's |
 | Same | 5,000 platform chunks above the 4,000 candidate limit, one application match | Without a scope in the query the application's match was lost; with it, found |
 | Same | `memoryDir` read from the run's own folder, not from the record | Correct after the move |
+| A throwaway test at the base commit, removed | `20260814_team_run_execution_tree_v1` run on one team run in today's format with one row | The list is `[]` afterwards, status `SUCCEEDED_WITH_WARNINGS`: FU-002 |
 | Nearby tests on the prototype | `tests/unit/{run-history,agent-execution/services,agent-memory,services}` | 136 files, 1,082 tests passed. Earlier, with `agent-episodic-catalog` and `memory-search`: 103 files, 713 tests passed |
 
 - Temporary diagnostics: the prototype; removed from the source, kept as the patch.
@@ -84,6 +98,8 @@ Read-only, names and counts only, on one real installation:
 | Semantic and episodic folder, full name | Yes | F-8 |
 | Semantic and episodic folder, shortened name `<prefix>#<hash>` | Code (ID over 255 bytes) | F-9 |
 | Shortened name no record explains | Code | F-10 |
+| Two local applications whose definition folder names begin alike, one removed and without a row, with a shortened folder | Code | F-11 |
+| An attempt that ended after the runs and before the definition folders, with a shortened folder | Code | F-12 |
 | Platform agent's semantic folder; `semantic-global` | Yes | F-6 |
 
 ## Open Unknowns

@@ -3,13 +3,13 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002` (wording of REQ-004, AC-005 and AC-012; no change of direction)
+- Current solution revision ID: `SR-005` (one rejected scenario stated wrongly, now corrected; one row added to Rejected Scenarios; no requirement changed)
 - Request / ticket: Project Task `autobyteus-978` (depends on `autobyteus-973`)
 - Requested by: the user, through `/project_task_manager`
 - Requirements owner: Solution Designer
 - Date: 2026-12-27
 - Approved by and reference: Solution Designer within the direction (user informed). Direction: the Task's user words of 2026-12-26 and 2026-12-27.
-- Exact approved requirements baseline: this document at SR-002
+- Exact approved requirements baseline: this document at SR-005 (requirements and acceptance criteria as at SR-002)
 - Behavior-defining supplements: None
 
 ## Problem And Desired Outcome
@@ -36,13 +36,14 @@ Terms: a **memory home** is one folder that holds memory in the one structure (r
 | UC-009 | System | Memory Sync copies run folders to another node | Application runs are synced like today | As today | Passing through | Application runs are synced from `agents/`, `agent_teams/` | Same as current, with no second upload of moved runs | Supported Normal Scenario |
 | UC-010 | User | A paired phone opens a memory file of an application's run | It opens | As today | Passing through | `memory/` is open to a phone; `applications/<folder>/` is closed but for `workspace/` | Same as current for memory files | Supported Normal Scenario |
 | UC-011 | User | An agent or team of the platform runs, delegates, resumes | As before | As today | Passing through | `<data>/memory/` | Same as current: same folders, same prompt | Supported Normal Scenario |
+| UC-013 | User | The user starts an application's agent or team from the Agents page (UC-002) and it works with a shared agent, on this node or a paired one, which may send files back | It works together as today | As today | Passing through | Such a run has no application binding, so the policy offers it every shared agent | Same as current. The shared agent's run is a new run with its own home, the platform's (REQ-002); the files arrive in the asking run's folder | Supported Normal Scenario |
 | UC-012 | Operational | An application runs in its standalone host | Same rule in that host's own data folder | As UC-001 | Changed | Same code, own data folder | As UC-001 | Supported Normal Scenario |
 
 ### Rejected Or Unclear Scenarios
 
 | Scenario | Validity | Why It Is Not A Use Case | Evidence |
 | --- | --- | --- | --- |
-| An application run delegates to a platform agent, or the reverse | Technically Possible but Unsupported | The collaborator policy refuses both | `collaborator-candidate-policy.ts` (`isApplicationBound`, `ownershipScope === "shared"`) |
+| A run **an application started** delegates to a platform agent; a platform run delegates to an application's agent | Technically Possible but Unsupported | The collaborator policy refuses both | `collaborator-candidate-policy.ts` (`isApplicationBound`, `ownershipScope === "shared"`) |
 | An application's agent reads platform memory files with its shell | Out of this ticket | Separation here is where memory lies and what is searched, not a lock; the sandbox is its own Task | autobyteus-641 |
 | Moving `<data>/memory` to another disk | Unsupported | The memory folder is always `<data>/memory` | `config/app-config.ts` `getMemoryDir` |
 
@@ -64,7 +65,7 @@ UC-001 to UC-005, UC-007, UC-012.
 
 ### Preserved Behavior Boundary
 
-UC-006, UC-008 to UC-011. No memory file is deleted. Files the system can rebuild (episodic catalogs, search index) are not memory of their own and may be rebuilt.
+UC-006, UC-008 to UC-011, UC-013. No memory file is deleted. Files the system can rebuild (episodic catalogs, search index) are not memory of their own and may be rebuilt.
 
 ### Prerequisites
 
@@ -84,7 +85,7 @@ None.
 | REQ-002 | A run belongs to one home: the application that started it; else the application that owns the agent or agent team; else the platform. It keeps that home for life. | UC-001 to UC-003, UC-011 | Must | One simple rule for "self-scoped" | Prototype | DEC-001 |
 | REQ-003 | A run is told the semantic and global semantic folders of its home, in words that are true there. Platform runs get exactly today's text. | UC-001 to UC-003, UC-011 | Must | An application's agents must not share the platform's global memory | N/A | User 2026-12-27; DEC-002 |
 | REQ-004 | `search_memory` searches the asking run's home only, both kinds of memory, and the words it reports as not found are judged on that home. The node keeps one search index, so the note on how far indexing has come counts the whole index. | UC-004, UC-005 | Must | "Stay apart" | Prototype | Task outcome |
-| REQ-005 | Everything the user can see and do with runs and memory today works for application runs in their new place. | UC-006, UC-008 | Must | Preserved | Prototype | Task constraint |
+| REQ-005 | Everything the user can see and do with runs and memory today works for application runs in their new place. | UC-006, UC-008, UC-013 | Must | Preserved | Prototype | Task constraint |
 | REQ-006 | Memory Sync and phone access treat application runs as before. | UC-009, UC-010 | Must | Preserved | N/A | Preserved |
 | REQ-007 | At the first start after the update, existing application memory moves into the application's folder: run folders and semantic folders, of installed and removed applications. Nothing is deleted or lost. What cannot be read or assigned stays in place with a warning, and never stops the node, an application or new work. | UC-007 | Must | The Task's constraint | Prototype on made-up data | Task constraint |
 | REQ-008 | The product's texts and documents that say "every agent on this node" about global memory or search are true after the change. | UC-004, UC-006 | Should | Accuracy | N/A | Principle 9 |
@@ -161,7 +162,7 @@ None open.
 | REQ-002 | UC-001 to UC-003, UC-011 | AC-001, AC-002 |
 | REQ-003 | UC-001 to UC-003, UC-011 | AC-003, AC-004 |
 | REQ-004 | UC-004, UC-005 | AC-005 to AC-007 |
-| REQ-005 | UC-006, UC-008 | AC-008 |
+| REQ-005 | UC-006, UC-008, UC-013 | AC-008 |
 | REQ-006 | UC-009, UC-010 | AC-010 |
 | REQ-007 | UC-007 | AC-011, AC-012 |
 | REQ-008 | UC-004, UC-006 | AC-013 |
