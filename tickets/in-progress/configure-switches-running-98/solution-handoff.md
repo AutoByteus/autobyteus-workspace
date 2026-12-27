@@ -32,6 +32,4 @@ In `autobyteus-98-configure-switches-running/tickets/in-progress/configure-switc
 
 Rule "Architecture Design Complete with task_size=Large or architectural_risk=High" → `/architecture_reviewer`
 
-## Before the first push (Delivery Engineer)
-
-This repository is public. Some ticket files, and earlier commits of this unpushed branch, hold the absolute path of this computer with its account name. Name the worktree by its folder and branch in the files, and bring the branch in without its earlier commits (one squashed commit), so that the path does not go public.
+SR-016, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 14).
