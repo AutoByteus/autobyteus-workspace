@@ -1,0 +1,15 @@
+/full 1.5.21 bridge custom providers: []
+/full 1.5.21 bridge projects: [{"projectId":"project_old","name":"Old"}]
+/full 1.5.21 bridge run list: []
+/full 1.5.21 bridge identity same: {"files":["node-identity.json","server-instance.json.backup-2026-12-27T06-27-11-133Z"],"same":true,"present":true}
+/full 1.5.21 bridge not succeeded: [["20260727_custom_provider_v1_secret_migration","SUCCEEDED_WITH_WARNINGS",null,"Scanned 1; migrated 1; skipped 0; failed 0."],["20260814_team_run_execution_tree_v1","SUCCEEDED_WITH_WARNINGS","1 TeamRun V1 migration warning item(s) were isolated; startup may continue.","Scanned 2; migrated 0; skipped 1; failed 1."],["20260901_agent_org_flat_team_families_v1","FAILED","1 flat-Team/AgentOrg runtime/history item(s) require correction and restart.","Scanned 0; migrated 0; skipped 0; failed 1."],["20261018_append_only_message_logs_v1","FAILED","Waiting for 20260901_agent_org_flat_team_families_v1, 20260926_team_context_file_execution_locators_v1; the next start continues.","Scanned 0; migrated 0; skipped 0; failed 0."]]
+all/all custom providers: []
+all/all projects: REFUSED Error: [{"message":"Projects data is being upgraded; restart the app to finish. Other features keep working.","locations":[{"line":1,"column":2}],"path":["projects"]}]
+all/all run list: REFUSED Error: [{"message":"Invalid team run history index format: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sd204-5jeZdm/memory/team_run_history_index.json","locations":[{"line":1,"column":2}],"path":["listWorkspaceRunHistory"]}]
+all/all identity same: {"files":["server-instance.json"],"same":false,"present":false}
+all/all not succeeded: []
+all/full 1.5.21 bridge custom providers: []
+all/full 1.5.21 bridge projects: [{"projectId":"project_old","name":"Old"}]
+all/full 1.5.21 bridge run list: []
+all/full 1.5.21 bridge identity same: {"files":["node-identity.json","server-instance.json.backup-2026-12-27T06-27-17-400Z"],"same":true,"present":true}
+all/full 1.5.21 bridge not succeeded: [["20260727_custom_provider_v1_secret_migration","SUCCEEDED_WITH_WARNINGS",null,"Scanned 1; migrated 1; skipped 0; failed 0."],["20260814_team_run_execution_tree_v1","SUCCEEDED_WITH_WARNINGS","1 TeamRun V1 migration warning item(s) were isolated; startup may continue.","Scanned 2; migrated 0; skipped 1; failed 1."],["20260901_agent_org_flat_team_families_v1","FAILED","1 flat-Team/AgentOrg runtime/history item(s) require correction and restart.","Scanned 0; migrated 0; skipped 0; failed 1."],["20261018_append_only_message_logs_v1","FAILED","Waiting for 20260901_agent_org_flat_team_families_v1, 20260926_team_context_file_execution_locators_v1; the next start continues.","Scanned 0; migrated 0; skipped 0; failed 0."]]

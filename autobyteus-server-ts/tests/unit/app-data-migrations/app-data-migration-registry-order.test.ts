@@ -8,7 +8,9 @@ import { AppDataMigrationRegistry } from "../../../src/app-data-migrations/app-d
  * would otherwise meet the new one in a shape no released build left it in.
  *
  * The released order is recorded by each release (`tests/release/record-released-migration-order.test.ts`, run by
- * `scripts/desktop-release.sh` before its release commit; autobyteus-500 G-1): nobody keeps a list by hand.
+ * `scripts/desktop-release.sh` before its release commit; autobyteus-500 G-1): nobody keeps a list by hand. The one
+ * exception is raising the oldest version that updates directly, which removes the retired ids (data migration
+ * guideline §4).
  */
 const RELEASED = JSON.parse(fs.readFileSync(new URL("../../../src/app-data-migrations/released-migration-order.json", import.meta.url), "utf8")) as string[];
 
@@ -30,7 +32,7 @@ describe("app-data migration registry order (CR-461-048)", () => {
   const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
 
   it("the released order is recorded (a release writes it) and is not empty", () => {
-    expect(RELEASED.length).toBeGreaterThanOrEqual(46); // v1.5.14-beta.1
+    expect(RELEASED.length).toBeGreaterThan(0);
     expect(new Set(RELEASED).size).toBe(RELEASED.length);
   });
 
@@ -60,9 +62,5 @@ describe("app-data migration registry order (CR-461-048)", () => {
     expect(orderProblems(released, [...released, "20200104_dated_earlier"])).toContain("a new entry is dated before the newest released one");
     expect(orderProblems(released, [...released, "20200107_b", "20200106_a"])).toContain("new entries are not in date order");
     expect(orderProblems(released, [...released, "20200106_a", "20200107_b"])).toEqual([]);
-  });
-
-  it("autobyteus-461's migration runs after the Skill Improvement removal, which deletes the improver's helper runs first", () => {
-    expect(ids.indexOf("20261111_delegated_runs_own_runs_v1")).toBeGreaterThan(ids.indexOf("20261020_remove_skill_improvement_data"));
   });
 });

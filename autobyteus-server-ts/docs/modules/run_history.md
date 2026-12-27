@@ -17,9 +17,8 @@ and AgentOrg roots.
 - Keep team index mutation behind `TeamRunHistoryCatalogService`; normal runtime, GraphQL, and lifecycle code must not rewrite `team_run_history_index.json` directly.
 - Keep normal AgentOrg index mutation behind
   `AgentOrgRunHistoryCatalogService`, whose shared catalog core owns the strict
-  first-non-empty summary policy. `AgentOrgRunHistorySummaryWriter` remains a
-  historical migration owner, not a current runtime query/write path.
-- Keep legacy/partial standalone and team index repair explicit and bounded to startup app-data migrations, plus the standalone manual migration script; normal history listing must not perform metadata-directory repair scans.
+  first-non-empty summary policy.
+- Normal history listing must not perform metadata-directory repair scans.
 - Expose resume configuration for stored runs:
   - agent: `agent-run-resume-config-service.ts`
   - team: `team-run-history-service.ts#getTeamRunResumeConfig(...)`
@@ -146,9 +145,7 @@ reads with the reason while the run is still listed and its view still opens
 A new Team or AgentOrg run is admitted by checking its own package
 (`RootRunPackageReadinessIndex.admitCurrent` → `RootRunPackageCurrentValidator.scanOne`);
 the history is not rescanned.
-Whole-history attachment-locator conversion and validation belongs to the
-one-time migration; exact file availability is checked when that file is
-requested.
+Exact file availability is checked when that file is requested.
 
 Readiness failure rejects the history operation; it is not converted into a
 successful empty result and cannot publish unvalidated index rows. After
@@ -545,23 +542,17 @@ task-scoped, inter-Agent, task/system, approval/interrupt, rejected, and failed
 inputs cannot replace it. Before any qualifying input, an empty summary remains
 valid and clients display `New - <AgentOrg name>`.
 
-The AgentOrg catalog serializes normal-runtime attempts and supplies a strict
-row snapshot to `AgentOrgRunHistorySummaryWriter`. A successful first write is
-atomically replaced and strictly reread before the catalog adopts it. The
+The AgentOrg catalog serializes normal-runtime attempts through its catalog
+core, which writes the rows with `AgentOrgRunHistoryIndexStore.writeIndex`. The
+write replaces the index file atomically, and the catalog adopts the new rows
+only after it succeeds. The
 shared `atomicWriteJsonFile` returns the original operation to its caller while
 storing a distinct handled settlement tail for per-path ordering and cleanup.
 Consequently, a caller can observe one deterministic write failure without an
 unhandled-rejection escape, later queued same-path writes remain ordered, and
 the failed write does not poison the process or queue.
 
-Startup migration `20260905_agent_org_history_first_message_summary_v1`
-preserves existing non-empty values and considers configured-member complete
-trace corpora only for empty rows. Root communication/task sidecars can
-disqualify internal provenance but never qualify it. The migration writes only
-one uniquely earliest qualifying external user trace; absent or ambiguous
-evidence retains the valid empty fallback with `SUCCEEDED_WITH_WARNINGS`, while
-required structure or selected-value persistence/reread failures are
-`FAILED`. Normal list/read paths never scan traces to repair summaries.
+Normal list and read paths never scan traces to repair summaries.
 
 Prepared-new run identities are explicit metadata facts, not inferred from a
 missing `platformAgentRunId` and not represented by a persisted
@@ -632,21 +623,6 @@ Standalone agent persisted files:
   [Standalone Agent Run Root](./standalone_agent_run_root.md).
 - deleting a run from history removes only its own folder: the runs it delegated
   to keep theirs and stay runs of their own.
-- startup migration `20261111_delegated_runs_own_runs_v1` (autobyteus-461) converted
-  the earlier shapes once: `taskAgent` became `delegatedFrom` (with `address` and
-  `launchSource` moved up), the standalone `collaboration_tree.json` and the trees'
-  `taskExecutions` lists were removed (peer links moved to their Task entries), a
-  delegated team was rebased to `/`, and a user-started run's log moved up out of
-  `collaboration/`. A Settings edit a user had saved on a delegated run
-  (`userLaunchSelection`; a team-level edit reaches each member that followed the
-  team) became that run's own launch as one unit: the edit's agent runtime when it
-  names one (else the runtime the run started with), its model and its model
-  settings. An edited run or member records the Settings source
-  (`{ origin: "settings", fallbacks: [] }`), the source a live Settings save
-  records, so it is not shown as inherited from the run; an unedited member keeps
-  its recorded source (autobyteus-508 corrected the first version of this
-  conversion, which dropped the runtime). A run it cannot convert is left intact
-  and reported.
 - runtime memory artifacts: all runtimes can have `memory/agents/<runId>/raw_traces_active.jsonl`; native AutoByteus runs additionally own `working_context_snapshot.json`, while new Codex/Claude recording does not create or update that snapshot
 - rotated raw-trace segments after native compaction or provider-boundary rotation: `memory/agents/<runId>/raw_traces_manifest.json` plus direct `memory/agents/<runId>/raw_traces_<zero-padded-index>.jsonl` files
 
@@ -666,7 +642,7 @@ Team persisted files:
   started by a delegation); every direct configured Agent carries a complete
   `launchConfiguration` (and its own `launchSource`). A delegated team run's tree
   is rooted at `/` and carries `delegatedFrom`. The tree has no `collaborators`
-  list (startup migration `20261015_collaborators_to_delegated_runs_v1`).
+  list.
 
   Per-agent launch records (see
   [Launch configuration of a delegated run](./agent_communication.md#launch-configuration-of-a-delegated-run)):
@@ -715,16 +691,14 @@ Message logs (append-only, since `append-only-message-logs`):
   (`src/run-history/store/message-log.ts`) is the only owner of these files.
 - A message is appended to `<base>_active.jsonl` as one line (exactly the seven message fields,
   compact JSON) and synced. When the active file has reached 4 MiB, it is renamed to the next sealed
-  file `<base>_<6-digit index>.jsonl`; appends and rotation never write a sealed file again (the one
-  exception: the released locator migration's one-time startup repair, DEC-008). A message larger
+  file `<base>_<6-digit index>.jsonl`; appends and rotation never write a sealed file again. A message larger
   than the limit is stored whole.
 - Reading takes the sealed files in index order, then the active file; a line counts only when its
   `\n` is present (an unfinished last line is an append that never returned success, and the next
   append cuts it off); any other invalid line fails the read; each message ID is kept once; the
   result is sorted by `createdAt`. A log file has no header or version: the folder names its run.
-- Startup migration `20261018_append_only_message_logs_v1` converted the earlier JSON logs
-  (`<base>.json`) and removed each after it read back equal. A JSON message log left in a team or
-  org package is retired residue: readiness does not admit that run.
+- A JSON message log (`<base>.json`) left in a team or org package is retired residue: readiness
+  does not admit that run.
 - older packages may still contain a released
   `agent_org_task_delegation_records.json`; it is neither required nor read
 - rooted member runtime artifacts below `memory/agent_orgs/<orgRunId>/...`,
@@ -786,94 +760,8 @@ Important identity/storage rules:
 - `TeamRunPackageCatalog` and `AgentOrgRunPackageCatalog` perform bounded family-
   specific admission and exclude predecessor, incomplete, malformed, or
   unsupported roots from runtime/history
-- `TeamRunMetadataMemberTreeMigration` and
-  `TeamRunHistoryIndexV2AppDataMigration` remain legacy migration boundaries;
-  current runtime code does not depend on schema-v3 Team metadata
-- `20260814_team_run_execution_tree_v1` owns predecessor interpretation and
-  promotion to a complete migration-owned V1 package
-- `20260823_repair_team_agent_memory_layout` uses that V1 intermediate to repair
-  unambiguous nested-member directory layout
-- `20260824_team_run_execution_tree_v2` is the required current-schema cutover:
-  it preserves the existing execution facts, adds `/` at the root, maps runtime
-  labels, and materializes every Team default from its unique direct coordinator
-  launch snapshot before current readers operate
-- `20260901_agent_org_flat_team_families_v1` is the required startup-only
-  fixed-depth family cutover. Current flat Team V2 packages remain native with
-  zero writes; supported former multi-Team packages become AgentOrg V1 packages
-  and index rows. Preflight, atomic replacement/rename, reread validation, and
-  deterministic restart Retry precede target-only admission. Two exact
-  root-local outcomes remain failed item details, contribute to `failedCount`,
-  and produce terminal `SUCCEEDED_WITH_WARNINGS` only when no fatal outcome is
-  present: a missing required legacy `team_run_execution_tree.json` before a
-  candidate plan exists (the source is unchanged), and a repository-typed
-  malformed/conflicting legacy token-attribution-data rejection (the root SQL
-  transaction rolls back and the affected Org remains locally guarded). The
-  shared runner skips that terminal warning on later startups. Root/family/tree
-  structural faults, SQL/query/update faults, changed preconditions, strict
-  reread or dependency failures, and every other sidecar, locator, writer,
-  commit, index, cleanup, postcondition or unknown failure remain `FAILED` and
-  retryable; global token discovery and any other fatal outcome dominate
-  warnings.
-- `20261015_collaborators_to_delegated_runs_v1` is the required startup-only
-  conversion of the removed collaborator concept (registered last). For every Agent-root
-  `collaboration_tree.json`, Team `team_run_execution_tree.json` and Org
-  `agent_org_run_execution_tree.json` that still holds a `collaborators` list it
-  (1) validates each entry with a migration-owned frozen schema
-  (`migrations/collaborators-to-delegated-runs-v1/released-collaborator-entry-v1.ts`),
-  (2) stamps `source` on stored copies that had none at a collaborator's (or collaborator
-  Team member's) address, at any depth, so they keep restoring, (3) appends each entry to the
-  root-level `taskExecutions` as an **unowned** delegated run in `addedAt` order (delegator =
-  `addedViaAgentRunId`, `startedAt` = `addedAt`, catalog `source` from the entry's snapshot,
-  `userLaunchSelection`/`userTeamLaunchSelection` carried over, a Team entry's members, handoffs,
-  defaults and stored copies mapped), removes `collaborators`, (4) validates the result with the
-  current reader and writes the one tree file atomically, then re-reads it with the current
-  store. Only that file changes: memory folders, messages, context files and token records stay
-  where they are, because a collaborator's memory already sits where a root-level copy's memory
-  sits in every family. Per-tree dispositions: `MIGRATED`, `SKIPPED_ALREADY_CURRENT` (no or an
-  empty `collaborators` list; re-runs change nothing), `PRESERVED_TREE_UNREADABLE_WARNING`
-  (missing or unparseable tree, left untouched), `FAILED_INVALID_COLLABORATOR` (an entry fails
-  the frozen schema, tree untouched), `FAILED_CONVERTED_TREE_INVALID` (the current reader rejects
-  the result, original kept) and `FAILED_OPERATION` (I/O). Any failure makes the migration
-  `FAILED` (startup continues and the conversion retries on the next start); warnings alone give
-  `SUCCEEDED_WITH_WARNINGS`. A converted collaborator Team that never started has no
-  conversation; waking it by run ID reports `TASK_EXECUTION_CONTEXT_UNAVAILABLE`.
-- required startup app-data migration
-  `20260706_remove_global_skill_discovery_mode` rewrites persisted
-  `skillAccessMode: "GLOBAL_DISCOVERY"` values in standalone run metadata and
-  recursive team metadata to `PRELOADED_ONLY`, creates per-file backups for changed files, and reports
-  migrated/skipped/failed item counts. That run-level field has
-  since been removed: current readers ignore a stored value, current writers do
-  not emit it, and an old record loses the key on its next ordinary save. Only
-  released migrations still read or write it, through frozen shapes under
-  `app-data-migrations/frozen/`.
-- required startup app-data migration
-  `20260731_remove_external_runtime_working_context_snapshots` discards only
-  exact current-metadata-classified Codex/Claude standalone and recursive
-  team-member snapshot copies. It preserves native, imported, unclassified,
-  invalid-metadata, and task-like locations plus every raw trace, archive,
-  metadata record, provider resume id, and artifact. Partial cleanup is
-  reported and retryable without blocking later startup migrations; retained
-  files can remain generically inspectable until retry.
-- manual fallback repair belongs to
-  `scripts/migrate-agent-run-history-index-v2.mjs`; see
-  `scripts/run-history-index-migration.md` before running cleanup against old
-  memory directories
-- Required startup app-data migration `20260623_remove_self_evolution_run_metadata`
-  removes obsolete `skillImprovementEffective` fields from standalone
-  `run_metadata.json` files and recursive team member metadata entries, creates
-  per-file backups for changed metadata, and reports migrated/skipped/failed item
-  counts.
-- Startup-only app-data migration `20261020_remove_skill_improvement_data` deletes
-  the removed Skill Improvement feature's data once: its records
-  (`memory/skill_improvement/`, `memory/self_evolution/`), the per-run session
-  folders, its helper runs (runs of the built-in improver, runs that stored the
-  former `launchPurpose: "server_helper"`, and runs the records name) with their
-  `run_history_index.json` rows, and the built-in improver's installed definition.
-  A helper run folder goes only after its row; a records folder goes only after
-  every run it names. A source that cannot be read is kept and reported; a failed
-  step retries on the next start; Memory Sync mirrors under `memory/imports/` are
-  not touched. Its three settings are retired by `retiredSettingNames`, which
-  deletes them from `.env` at config initialization.
+- the three settings of the removed Skill Improvement feature are retired by
+  `retiredSettingNames`, which deletes them from `.env` at config initialization
 - standalone runs persist an explicit `memoryDir` in agent metadata
 - new concrete agent runtime ids are allocated by `AgentRunIdentityAllocator` before backend creation and use `<agent_definition_name_slug>_<uuid-without-dashes>`; the slug is readability-only and the entire id is treated as opaque
 - standalone, team-member, and task-agent `AgentRun` ids use the same allocator-backed identity policy; new production paths do not derive ids from runtime kind, route key, team run id, or task id
@@ -1121,8 +1009,7 @@ The projection stores `teamRunId` once at the projection level and each message
 stores `senderAgentRunId` and `receiverAgentRunId`. Messages to configured
 Agents, task-Team Agents, and delegated task Agents remain attributable to
 their exact AgentRun (its placement is read from the execution tree) without
-paths, route keys, represented-Team fields, or instance wrappers. Old flat Team Communication files are converted by
-the app-data migration path before current runtime/API/store hydration. The
+paths, route keys, represented-Team fields, or instance wrappers. The
 member Artifacts tab must not hydrate those reference files as Sent/Received
 artifact rows.
 
@@ -1195,7 +1082,7 @@ missing Activity. Native compaction
 eligibility/pruning remains active-only; archive-only raw ids must not leak into
 active removal decisions.
 
-The prior `raw_traces_archive_manifest.json` plus `raw_traces_archive/` layout is migration/fallback input only. Startup app-data migration `20260617_raw_trace_rotation_layout` converts old complete entries to the direct rotated layout and decommissions old authoritative files after verification. The old monolithic `raw_traces_archive.jsonl` path is intentionally not a current read/write target and historical monolithic archive files are not read under the approved no-compatibility policy.
+The prior `raw_traces_archive_manifest.json` plus `raw_traces_archive/` layout is read only as a fallback when no new manifest exists. The old monolithic `raw_traces_archive.jsonl` path is intentionally not a current read/write target and historical monolithic archive files are not read under the approved no-compatibility policy.
 
 Rotated raw-trace segments are not compression or retention. There is still no
 total-storage retention policy or archive compression. Native WorkingContext
@@ -1217,8 +1104,7 @@ historical traces or replay a migration to backfill them.
 Org attachments resolve stored root plus exact AgentRun ownership and physical
 file membership, not the currently selected logical address. Root package
 readiness admits current structural authorities without scanning saved
-attachment references or historical traces. Only the existing initial family
-migration may transform and validate proven prior locators. Normal history,
+attachment references or historical traces. Normal history,
 projection and Open do not perform repairs, runtime activation or legacy route
 fallback; an exact attachment request resolves its current owner, safe stored
 filename/path, and file existence, returning a request-scoped error if the bytes
@@ -1294,10 +1180,9 @@ configured/task Agent and rooted memory location, then delegates to
 `AgentRunViewProjectionService` for the same local history read used by
 standalone runs. Codex and Claude do not merge provider-native display history.
 
-Predecessor metadata, exact Team V1 packages, and the formerly released fixed-
-depth multi-Team shape are migration inputs only. If required startup conversion
-cannot validate a complete current Team V2 or AgentOrg V1 package, that root is
-excluded and restore fails clearly instead of guessing identity or ownership.
+Predecessor metadata and earlier package shapes are not read. A root without a
+complete, valid current Team or AgentOrg package is excluded, and restore fails
+clearly instead of guessing identity or ownership.
 Termination updates catalog activity only after backend termination succeeds; a
 failed termination preserves the active local state.
 

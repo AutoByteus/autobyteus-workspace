@@ -64,7 +64,7 @@ const validateInvariants = (file: AgentOrgContainerFile): void => {
 
 /**
  * Reads an Org container file tolerantly (known fields required and validated, unknown keys ignored) and returns the exact
- * current shape; a released Org tree v1 (`rootOrg.members`, no `units`) is refused here (the conversion reads it).
+ * current shape; a released Org tree v1 (`rootOrg.members`, no `units`) is refused here.
  */
 export const validateAgentOrgContainerPayload = (value: unknown, expectedOrgRunId?: string): AgentOrgContainerFile => {
   const payload = objectRecord(value, "AgentOrg container");

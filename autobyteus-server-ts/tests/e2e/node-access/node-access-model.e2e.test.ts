@@ -24,11 +24,9 @@ import { readVaultAccessKey } from "autobyteus-ts/secrets/vault-access-key.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import { requestAccessCodeParts } from "../../../src/node-access/services/local-control-socket.js";
 import { NetworkAdmission } from "../../../src/node-access/services/network-admission.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
 import { testConnector, testNodeKey, testSigner, type TestNodeKey } from "../../helpers/peer-node-keys.js";
@@ -258,9 +256,6 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       { nodeId: PEER_BEFORE_MODEL.nodeId, name: "peer-legacy", address: "http://127.0.0.1:9", addedAt },
     ] }), { mode: 0o600 });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    // A fresh data folder has nothing to migrate: startup marks both ready (as the other route E2Es do).
-    configureNodeIdentityCapability(true);
-    configureMemorySyncCapability(true);
     closeKeyrings = await openFixtureKeyrings();
     started = await startStudioE2eRuntimeServer(THIS_COMPUTER);
     secrets.push(started.ownerCredential);

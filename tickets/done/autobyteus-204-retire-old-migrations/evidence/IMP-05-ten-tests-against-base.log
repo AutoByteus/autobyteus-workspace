@@ -1,0 +1,78 @@
+# check: IMP-05
+# command: (cd autobyteus-server-ts; git diff --stat and git diff d6fab8c979 HEAD -- the test folders of the ten remaining migrations)
+# commit: b7ab937230 against base d6fab8c979
+# environment: Darwin 25.6.0 arm64, git
+# date: 2026-12-27 08:57 CET
+
+## test files of the ten at HEAD
+tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts
+tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts
+tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts
+tests/app-data-migrations/message-sender-marks/fixtures/README.md
+tests/app-data-migrations/message-sender-marks/fixtures/external-conversation.jsonl
+tests/app-data-migrations/message-sender-marks/fixtures/external-task-packets.jsonl
+tests/app-data-migrations/message-sender-marks/fixtures/native-conversation.jsonl
+tests/app-data-migrations/message-sender-marks/fixtures/native-task-packets.jsonl
+tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
+tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts
+tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts
+tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts
+tests/unit/app-data-migrations/remove-old-model-routing-logs.test.ts
+
+## every change in them since the base
+ .../message-sender-marks-app-data-migration.test.ts         | 13 ++-----------
+ .../peer-private-network-provider-migration.test.ts         |  4 +---
+ 2 files changed, 3 insertions(+), 14 deletions(-)
+diff --git a/autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts b/autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+index 6191e03cd5..b5a3730ad2 100644
+--- a/autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
++++ b/autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+@@ -5,10 +5,8 @@ import path from "node:path";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import {
+   MESSAGE_SENDER_MARKS_MIGRATION_ID,
+-  MESSAGE_SENDER_MARKS_PREREQUISITES,
+   MessageSenderMarksMigration,
+ } from "../../../src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
+-import { MESSAGE_SENDER_MARKS_PREDECESSORS } from "../../../src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-predecessors.js";
+ import { AppDataMigrationRegistry } from "../../../src/app-data-migrations/app-data-migration-registry.js";
+ 
+ /**
+@@ -164,17 +162,10 @@ describe("20261130_message_sender_marks", () => {
+     expect(read(PLACES.orgMember)).toBe(CONTENT.orgMember);
+   });
+ 
+-  it("is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified", () => {
+-    const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
+-    // Released in v1.5.15-beta.5; later migrations are appended after it (guideline §4) and are not its predecessors.
+-    const at = ids.indexOf(MESSAGE_SENDER_MARKS_MIGRATION_ID);
+-    expect(at).toBeGreaterThan(0);
+-    const earlier = ids.slice(0, at);
+-    expect(Object.keys(MESSAGE_SENDER_MARKS_PREDECESSORS).sort()).toEqual([...earlier].sort());
+-    expect(Object.entries(MESSAGE_SENDER_MARKS_PREDECESSORS).filter(([, kind]) => kind === "reader").map(([id]) => id).sort())
+-      .toEqual([...MESSAGE_SENDER_MARKS_PREREQUISITES].sort());
++  it("is registered with no earlier migration to wait for and holds back nothing", () => {
+     const definition = new AppDataMigrationRegistry().getDefinition(MESSAGE_SENDER_MARKS_MIGRATION_ID)!;
+     expect(definition).toMatchObject({ requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
++    expect(definition.prerequisiteMigrationIds ?? []).toEqual([]);
+     expect(definition.holdsBackCapabilities ?? []).toEqual([]);
+   });
+ });
+diff --git a/autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts b/autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
+index a1bc586557..e58085d756 100644
+--- a/autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
++++ b/autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
+@@ -175,9 +175,7 @@ describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_pro
+       path.join("migrations", "sandboxes-to-computers", "frozen", "released-sandbox-data.ts"),
+       path.join("migrations", "sandboxes-to-computers", "sandboxes-to-computers-migration.ts"),
+     ]);
+-    expect(await naming(/["']extensions["']|extensions\//)).toEqual([
+-      "app-data-migration-registry.ts", // remove_external_messaging_data's retired extensions/messaging-gateway/, and comments
+-    ]);
++    expect(await naming(/["']extensions["']|extensions\//)).toEqual([]);
+     const peersToNodeKeys = await fs.readFile(path.join(root, "migrations", "peers-to-node-keys", "peers-to-node-keys-migration.ts"), "utf8");
+     expect(peersToNodeKeys).not.toMatch(/\bmachine\b/);
+   });
+exit 0

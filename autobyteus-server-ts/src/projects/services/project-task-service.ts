@@ -39,7 +39,7 @@ type TaskPersistence = Pick<ProjectStore, "layout" | "readProject" | "listTasks"
 type AssignedLink = Extract<NewTaskExecutionLinkInput, { role: "assigned" }>;
 type Dependencies = {
   store?: TaskPersistence;
-  /** Tasks with no Project (`<appData>/ad-hoc-tasks/`); outside the Projects store and its migration gate. */
+  /** Tasks with no Project (`<appData>/ad-hoc-tasks/`); outside the Projects store. */
   adHocTasks?: AdHocTaskStore;
   contextStore?: ProjectTaskContextStore;
   now?: () => Date;

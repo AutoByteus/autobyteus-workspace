@@ -61,8 +61,7 @@ const readIndex = async (indexPath) => {
   }
 };
 
-const migrationGuidance = (indexPath) =>
-  `cleanup requires a valid V2 run_history_index.json at '${indexPath}'. Run scripts/migrate-agent-run-history-index-v2.mjs --memory-dir <memory-dir> --apply before cleanup.`;
+const invalidIndex = (indexPath) => `cleanup requires a valid V2 run_history_index.json at '${indexPath}'.`;
 
 const nullableString = (value) => value === null || typeof value === "string";
 const allowedV2RowKeys = new Set([
@@ -78,23 +77,23 @@ const allowedV2RowKeys = new Set([
 
 const normalizeV2Row = (row, rowIndex, indexPath) => {
   if (!row || typeof row !== "object" || Array.isArray(row)) {
-    throw new Error(`${migrationGuidance(indexPath)} Invalid row at index ${rowIndex}.`);
+    throw new Error(`${invalidIndex(indexPath)} Invalid row at index ${rowIndex}.`);
   }
   if (Object.keys(row).some((key) => !allowedV2RowKeys.has(key))) {
-    throw new Error(`${migrationGuidance(indexPath)} Unexpected V2 field at row ${rowIndex}.`);
+    throw new Error(`${invalidIndex(indexPath)} Unexpected V2 field at row ${rowIndex}.`);
   }
   const runId = typeof row.runId === "string" ? row.runId.trim() : "";
   const safeTarget = resolveSafeRunDir(path.dirname(indexPath), runId);
   if (!safeTarget) {
-    throw new Error(`${migrationGuidance(indexPath)} Invalid runId at row ${rowIndex}.`);
+    throw new Error(`${invalidIndex(indexPath)} Invalid runId at row ${rowIndex}.`);
   }
   for (const fieldName of ["agentDefinitionId", "agentName", "workspaceRootPath", "summary", "createdAt"]) {
     if (typeof row[fieldName] !== "string") {
-      throw new Error(`${migrationGuidance(indexPath)} Missing V2 field '${fieldName}' at row ${rowIndex}.`);
+      throw new Error(`${invalidIndex(indexPath)} Missing V2 field '${fieldName}' at row ${rowIndex}.`);
     }
   }
   if (!nullableString(row.archivedAt ?? null) || !nullableString(row.terminatedAt ?? null)) {
-    throw new Error(`${migrationGuidance(indexPath)} Invalid V2 timestamp field at row ${rowIndex}.`);
+    throw new Error(`${invalidIndex(indexPath)} Invalid V2 timestamp field at row ${rowIndex}.`);
   }
   return {
     runId,
@@ -110,7 +109,7 @@ const normalizeV2Row = (row, rowIndex, indexPath) => {
 
 const validateV2Index = (payload, indexPath) => {
   if (!Array.isArray(payload)) {
-    throw new Error(migrationGuidance(indexPath));
+    throw new Error(invalidIndex(indexPath));
   }
   return payload.map((row, index) => normalizeV2Row(row, index, indexPath));
 };

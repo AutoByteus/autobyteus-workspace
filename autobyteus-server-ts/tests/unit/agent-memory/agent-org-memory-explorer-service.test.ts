@@ -4,17 +4,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentOrgMemoryExplorerService } from "../../../src/agent-memory/services/agent-org-memory-explorer-service.js";
 import { AgentOrgRootMemorySource } from "../../../src/agent-memory/services/agent-org-root-memory-source.js";
-import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
 import { AgentOrgExecutionTreeLocationService } from "../../../src/agent-org-execution/services/agent-org-execution-tree-location-service.js";
-import { assertAgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
-import type { AgentOrgRunExecutionTreeSnapshot } from "../../../src/agent-org-execution/domain/agent-org-run-execution-tree.js";
 import { writeStoredOrgContainer } from "../../helpers/stored-org-container.js";
 import { AgentOrgContainerStore } from "../../../src/run-history/store/agent-org-container-store.js";
-import { resetCollaborationRunHistoryCatalogState } from "../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 import { RootRunPackageReadinessIndex, resetRootRunPackageReadinessIndex } from "../../../src/run-history/services/root-run-package-readiness-index.js";
 import { AgentOrgRunHistoryIndexStore } from "../../../src/run-history/store/agent-org-run-history-index-store.js";
-import { validateAgentOrgRunExecutionTreePayload } from "../../../src/run-history/store/agent-org-run-execution-tree-schema.js";
-import { testAgentOrgExecutionTree, testOrgAgentNode, testOrgLaunchConfiguration, testOrgTeamNode } from "../../fixtures/current-agent-org-run-fixtures.js";
 
 /** No definitions on this node: cards and members come from the stored runs alone (autobyteus-554). */
 const noDefinitions = {
@@ -30,7 +24,6 @@ const touch = async (filePath: string, mtime: number) => {
 
 describe("AgentOrgMemoryExplorerService", () => {
   let memoryDir: string;
-  let layout: AgentMemoryLayout;
 
   /**
    * An Org container (org-teams-follow-definition): `/ceo` (an agent unit) and the Team unit `/engineering` with
@@ -49,13 +42,11 @@ describe("AgentOrgMemoryExplorerService", () => {
   const memberDir = (teamRunId: string, agentRunId: string, ...parts: string[]) => path.join(memoryDir, "agent_teams", teamRunId, agentRunId, ...parts);
 
   const resetState = () => {
-    resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
     resetRootRunPackageReadinessIndex(memoryDir);
   };
 
   beforeEach(async () => {
     memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "org-memory-explorer-"));
-    layout = new AgentMemoryLayout(memoryDir);
 
     // Org A, run 1: its direct agent and its mounted team's member.
     await writeOrg("org-a-1", "org-a");
@@ -152,7 +143,6 @@ describe("AgentOrgMemoryExplorerService", () => {
 
   it("falls back to the tree name and createdAt when the org has no history row", async () => {
     await fs.rm(path.join(memoryDir, "agent_org_run_history_index.json"));
-    resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
     const service = new AgentOrgMemoryExplorerService(memoryDir, { definitions: noDefinitions });
     expect((await service.listAgentOrgsWithMemory()).entries[0]).toMatchObject({ orgDefinitionName: "Tree Org Name" });
     expect((await service.listAgentOrgRunsWithMemory("org-a")).entries[0]).toMatchObject({

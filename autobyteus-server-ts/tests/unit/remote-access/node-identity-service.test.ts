@@ -1,10 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
-  configureNodeIdentityCapability,
-  NodeIdentityNotMigratedError,
   NodeIdentityService,
 } from "../../../src/remote-access/services/node-identity-service.js";
 
@@ -16,14 +14,12 @@ const makeTempDir = async (): Promise<string> => {
   return tempDir;
 };
 
-beforeEach(() => configureNodeIdentityCapability(true));
 afterEach(async () => {
-  configureNodeIdentityCapability(true);
   await Promise.all(tempDirs.splice(0).map((tempDir) => fs.rm(tempDir, { recursive: true, force: true })));
 });
 
 describe("NodeIdentityService", () => {
-  it("autobyteus-661 REQ-022: getCreatedAt gives the stored creation time, null without one or while held back", async () => {
+  it("autobyteus-661 REQ-022: getCreatedAt gives the stored creation time, null without one", async () => {
     const dir = await makeTempDir();
     const service = new NodeIdentityService({ getAppDataDir: () => dir });
     await expect(service.getCreatedAt()).resolves.toBeNull();
@@ -31,8 +27,6 @@ describe("NodeIdentityService", () => {
     const stored = JSON.parse(await fs.readFile(service.getFilePath(), "utf8")) as { createdAt: string };
     await expect(service.getCreatedAt()).resolves.toBe(stored.createdAt);
     await fs.writeFile(service.getFilePath(), JSON.stringify({ nodeId: `srv_${"a".repeat(32)}` }));
-    await expect(service.getCreatedAt()).resolves.toBeNull();
-    configureNodeIdentityCapability(false);
     await expect(service.getCreatedAt()).resolves.toBeNull();
   });
 
@@ -57,18 +51,5 @@ describe("NodeIdentityService", () => {
     await fs.writeFile(path.join(appDataDir, "remote-access", "node-identity.json"), JSON.stringify({ nodeId }));
 
     await expect(new NodeIdentityService({ getAppDataDir: () => appDataDir }).getNodeId()).resolves.toBe(nodeId);
-  });
-
-  it("while the identity is held back (REQ-913): throws NodeIdentityNotMigratedError and creates or writes nothing", async () => {
-    const appDataDir = await makeTempDir();
-    configureNodeIdentityCapability(false);
-
-    const service = new NodeIdentityService({ getAppDataDir: () => appDataDir });
-    await expect(service.getNodeId()).rejects.toBeInstanceOf(NodeIdentityNotMigratedError);
-    await expect(service.getNodeId()).rejects.toMatchObject({
-      code: "NODE_IDENTITY_NOT_MIGRATED",
-      message: "This node's identity is waiting for its data migration.",
-    });
-    await expect(fs.readdir(appDataDir)).resolves.toEqual([]);
   });
 });

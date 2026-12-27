@@ -62,7 +62,7 @@ def make_package(root: Path) -> Path:
     """A fixture server package folder with Prisma and app-data migration folders."""
     package = root / "server-package"
     for folder in ("prisma/migrations/20260203074245_init", "prisma/migrations/20260310153000_add_x",
-                   "dist/app-data-migrations/migrations/project-task-titles", "node_modules/.pnpm/a"):
+                   "dist/app-data-migrations/migrations/message-sender-marks", "node_modules/.pnpm/a"):
         (package / folder).mkdir(parents=True)
     (package / "prisma/migrations/migration_lock.toml").write_text('provider = "sqlite"\n', encoding="utf-8")
     (package / "dist/app.js").write_text("console.log('server')\n", encoding="utf-8")
@@ -93,7 +93,7 @@ class DescribeServerPackageTest(unittest.TestCase):
             "arch": ARCH,
             "nodeModuleVersion": ABI,
             "systemLevel": 3,
-            "dataMigrations": ["app-data/project-task-titles", "prisma/20260203074245_init", "prisma/20260310153000_add_x"],
+            "dataMigrations": ["app-data/message-sender-marks", "prisma/20260203074245_init", "prisma/20260310153000_add_x"],
         }, written)
         self.assertEqual(list(written), ["version", "arch", "nodeModuleVersion", "systemLevel", "dataMigrations"])
 

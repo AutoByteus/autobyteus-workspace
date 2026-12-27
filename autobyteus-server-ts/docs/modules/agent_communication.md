@@ -470,10 +470,7 @@ own (`DelegatedRunStarter`: an agent run, or a team run rooted at `/`), recorded
 its Task entry (`delegatedFrom`, `recipientAddress`); the new run's own file holds
 its launch and `launchSource` (below). Nothing is recorded in the delegating run
 (autobyteus-461). The user's `@` steers the focused agent to the same tool (see
-`@` below). Runs recorded by earlier releases as *collaborators* are converted at
-startup into ordinary, unowned delegated runs of the same root (migration
-`20261015_collaborators_to_delegated_runs_v1`; their memory never moves, see
-[Run History](./run_history.md)). The runtime has no collaborator concept.
+`@` below). The runtime has no collaborator concept.
 
 - **Own-team refusal (CM-1, DEC-008).** `resolveDelegationPlacement`
   (`catalog-delegation.ts`) first compares the address with the sender's own
@@ -695,8 +692,6 @@ Known limits:
   [`target_agent_run_id` rules](#target_agent_run_id-global-direct-route): a run a
   Task relates to the sender's run is reached through the cross-run path (woken
   when stopped); any other target only through the global live-only path.
-- A build older than autobyteus-461 cannot read the converted data (startup
-  migration `20261111_delegated_runs_own_runs_v1`). Downgrade is unsupported.
 - Own-team delegation: every root refuses it with
   `COLLABORATION_SELF_TARGET_REJECTED` (CM-1, DEC-008), including a standalone
   run's root; use `send_message_to` for a teammate. Its own address is refused with the
@@ -732,8 +727,7 @@ Team-run deliveries (`inter-agent-message-runtime-builders.ts`) and the direct
 with an address). The two root builders take the address from the delivery input,
 which each root fills with `reachingAddressOf(index, receiver, sender)`. Stored
 deliveries recorded while the header also carried `sender address: <address>` keep
-that text (and `sender name: …, sender id: …` before that); the web parser reads every form, and the chat label comes only from the run ID. The released header is frozen in the Org first-message
-summary migration, which matches historical traces. Memory recording
+that text (and `sender name: …, sender id: …` before that); the web parser reads every form, and the chat label comes only from the run ID. Memory recording
 (native AutoByteus and the external-runtime recorder) stores that sender as the
 user trace's `senderId`; replay projects such a trace as an
 `inter_agent_message` conversation item, and the web shows it as

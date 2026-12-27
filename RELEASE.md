@@ -183,6 +183,25 @@ The user decides at verification. There are three options:
 - **Stable** (`vX.Y.Z`). The tag becomes GitHub "Latest", with curated notes
   taken from the ticket's `release-notes.md`.
 
+## Oldest Version That Updates Directly
+
+**v1.5.14.** A later version carries none of the app-data migrations v1.5.14
+shipped. Data written by an older version is not converted, and parts of it are
+then missing from the app. Someone with older data opens AutoByteus once with
+v1.5.21, which runs every migration, and then updates.
+
+Every release's notes keep this line under `## What you need to do` while it is
+true:
+
+```markdown
+- **Updating from a version before 1.5.14?** Open AutoByteus once with 1.5.21, then update.
+```
+
+Raising this version is the user's decision. The ticket that raises it retires
+the migrations below it as the data migration guideline's section 4 says
+(`autobyteus-server-ts/docs/design/data_migration_guideline.md`, "Retiring a
+migration").
+
 ## Checks Before Tagging
 
 For both stable and beta, the release helper also checks [desktop signing
@@ -402,7 +421,9 @@ and fix the registry before tagging. The registry-order test reads the file:
 no new migration may run ahead of a released one (the data migration
 guideline's "Registry order and late predecessors",
 `autobyteus-server-ts/docs/design/data_migration_guideline.md`). Nobody edits
-the list by hand.
+the list by hand, with one exception: raising the
+[oldest version that updates directly](#oldest-version-that-updates-directly)
+removes the retired IDs from it.
 
 The release script refuses to run unless the worktree is clean, including
 untracked files, so delete the untracked `*/dist/` folders first. Run it on the
@@ -448,8 +469,9 @@ git push origin vX.Y.Z[-beta.N]
 2. Before tagging, list the release's tickets
    (`git log --merges --first-parent <previous-tag>..HEAD`, which leaves out
    the tickets' base-refresh merges) and collect their sections under one
-   `## What you need to do` heading in `/tmp/actions.md`. With none, the
-   generated notes stand alone.
+   `## What you need to do` heading in `/tmp/actions.md`, after the
+   [oldest version](#oldest-version-that-updates-directly) line. With no ticket
+   section, that line is the whole file.
 3. After all four workflows have succeeded and the assets are complete (see
    [Watching The Rollout](#watching-the-rollout)), put the section above the
    generated notes:

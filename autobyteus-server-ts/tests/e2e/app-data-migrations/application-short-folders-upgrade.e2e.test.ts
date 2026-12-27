@@ -29,8 +29,9 @@ import { buildConfigurationProbePackage } from "../../fixtures/application-confi
 //         (recorded under its old name, a warning names it), its references and saved launch folder stay, and it enters and
 //         runs where it is; the second app still moves. (A read-only `applications/` instead also refuses the folder this
 //         build makes for the never-started app, and the node does not start: not a state a user's data is in.)
-// Gated: APPLICATION_FOLDERS_UPGRADE_BASE_APP=<the base build's autobyteus-server-ts/dist/app.js> (built from its own
-// checkout), and a current build of this checkout (pnpm -C autobyteus-server-ts build). Run:
+// Gated: APPLICATION_FOLDERS_UPGRADE_BASE_APP=<the base build's autobyteus-server-ts/dist/app.js> (v1.5.15-beta.11, the
+// last release with the old folders, built from its tag in its own checkout), and a current build of this checkout
+// (pnpm -C autobyteus-server-ts build). Run:
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" APPLICATION_FOLDERS_UPGRADE_BASE_APP=<path> \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts --no-watch
 // Optional: APPLICATION_FOLDERS_UPGRADE_EVIDENCE_DIR=<dir> keeps a JSON receipt; APPLICATION_FOLDERS_UPGRADE_KEEP=1 keeps the data roots.
@@ -183,14 +184,16 @@ describeUpgrade("application folders a base build wrote, upgraded by this build 
   let pristine = "";
   let root = "";
   const base: Json = {};
+  /** The probe packages, at the same paths for both builds: an application's ID comes from its package's path. */
+  const writePackages = (releasedFormat?: "v1.5.15-beta.11") => ["a", "b", "never-started"].map((name) =>
+    buildConfigurationProbePackage({ destination: path.join(workRoot, `package-${name}`), releasedFormat }));
 
   beforeAll(async () => {
     const tmpRoot = path.resolve("tests/.tmp");
     await fs.mkdir(tmpRoot, { recursive: true });
     workRoot = realpathSync(mkdtempSync(path.join(tmpRoot, "app-folders-upgrade-")));
     pristine = path.join(workRoot, "pristine");
-    const packages = ["a", "b", "never-started"].map((name) =>
-      buildConfigurationProbePackage({ destination: path.join(workRoot, `package-${name}`) }));
+    const packages = writePackages("v1.5.15-beta.11");
 
     const node = new Node("base", pristine, BASE_APP);
     try {
@@ -269,9 +272,11 @@ describeUpgrade("application folders a base build wrote, upgraded by this build 
 
   /**
    * The base data root, in place: every path it stores names it, as the user's data names his own folder. UP-01 upgrades
-   * it; a byte copy taken before (`saved`) is put back at the same path for UP-02.
+   * it; a byte copy taken before (`saved`) is put back at the same path for UP-02. Before this build starts, the packages
+   * are written again in today's format, as by a user who updates the application (this build refuses the released one).
    */
   const dataRootFor = async (name: "up01" | "up02"): Promise<string> => {
+    writePackages();
     const saved = path.join(workRoot, "saved");
     if (name === "up01") {
       await fs.cp(pristine, saved, { recursive: true });

@@ -312,5 +312,3 @@ and every file stays internally consistent.
 - Adding a platform tool means adding its converter in `rendering/platform/` (the completeness test
   fails until then); a tool only one runtime has goes in that runtime's table.
 - Platform converters import no runtime translation and no tool module.
-- The startup migration `20261019_remove_work_trace_exports` deleted the retired
-  `work_traces/` export folders; current code does not know their layout.

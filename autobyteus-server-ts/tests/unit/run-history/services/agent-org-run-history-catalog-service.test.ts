@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetCollaborationRunHistoryCatalogState } from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 import { AgentOrgRunHistoryCatalogService } from "../../../../src/run-history/services/agent-org-run-history-catalog-service.js";
 import { AgentOrgContainerStore } from "../../../../src/run-history/store/agent-org-container-store.js";
 import type { AgentOrgContainerFile } from "../../../../src/agent-org-execution/domain/agent-org-container-file.js";
@@ -46,7 +45,6 @@ const harness = async (options: { active?: boolean; includeSibling?: boolean } =
       options.active ? { kind: "managed" as const } : { kind: "completed" as const, value: await operation() }),
   };
   const removePackage = vi.fn(async (dir: string) => fs.rm(dir, { recursive: true, force: true }));
-  resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
   const catalog = new AgentOrgRunHistoryCatalogService(memoryDir, manager as never, { indexStore: index as never, packageCatalog: packages as never, removePackage });
   const container = (orgRunId: string): Promise<AgentOrgContainerFile | null> =>
     new AgentOrgContainerStore().readIfContainer(path.join(memoryDir, "agent_orgs", orgRunId), orgRunId);

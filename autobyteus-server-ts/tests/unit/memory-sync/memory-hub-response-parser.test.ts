@@ -16,8 +16,8 @@ describe("parseMemoryHubJsonResponse", () => {
   });
 
   it("keeps the hub's own message for its other refusals, and returns an accepted answer", async () => {
-    await expect(parseMemoryHubJsonResponse(answer(503, { error: "MEMORY_SYNC_NOT_MIGRATED", code: "MEMORY_SYNC_NOT_MIGRATED", message: "Memory Sync is waiting for its data migration." })))
-      .rejects.toThrow("Memory Sync is waiting for its data migration.");
+    await expect(parseMemoryHubJsonResponse(answer(503, { error: "MemoryHubIngestionError", message: "Memory Hub is not enabled." })))
+      .rejects.toThrow("Memory Hub is not enabled.");
     await expect(parseMemoryHubJsonResponse(answer(200, { ok: true }))).resolves.toEqual({ ok: true });
   });
 });

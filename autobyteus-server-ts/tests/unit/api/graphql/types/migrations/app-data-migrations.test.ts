@@ -20,11 +20,11 @@ vi.mock("../../../../../../src/run-history/services/root-run-package-readiness-i
 }));
 
 import { AppDataMigrationResolver } from "../../../../../../src/api/graphql/types/app-data-migrations.js";
-import { getTokenUsageCapabilityState } from "../../../../../../src/token-usage/providers/token-usage-capability.js";
-import { CustomLlmProviderStore } from "../../../../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
+import { TokenUsageCapability } from "../../../../../../src/token-usage/providers/token-usage-capability.js";
+import { isApplicationStorageReady } from "../../../../../../src/application-storage/application-storage-capability.js";
 import { applyCapabilityReadiness } from "../../../../../../src/startup/app-data-capability-readiness.js";
 
-const TEAM_RUN_EXECUTION_TREE_V2_MIGRATION_ID = "20260824_team_run_execution_tree_v2";
+const PEERS_MIGRATION_ID = "20261201_peers_to_node_keys";
 const retried = (migrationId: string, status: "SUCCEEDED" | "SUCCEEDED_WITH_WARNINGS" | "FAILED") => ({
   migrationId,
   displayName: `Migration ${migrationId}`,
@@ -44,7 +44,7 @@ const retried = (migrationId: string, status: "SUCCEEDED" | "SUCCEEDED_WITH_WARN
 describe("AppDataMigrationResolver", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    runnerMock.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    runnerMock.capabilityReadiness.mockResolvedValue({ token_usage_history: true, application_storage: true });
   });
 
   it("publishes the runner-owned recovery action and derived retry capability through GraphQL", async () => {
@@ -85,11 +85,11 @@ describe("AppDataMigrationResolver", () => {
       .toBe("AppDataMigrationRecoveryAction");
   });
 
-  it("rebuilds compound current-package admission before a manual TeamRun migration Retry completes", async () => {
+  it("rebuilds compound current-package admission before a manual migration Retry completes", async () => {
     runnerMock.runMigration.mockResolvedValue({
-      migrationId: TEAM_RUN_EXECUTION_TREE_V2_MIGRATION_ID,
-      displayName: "Upgrade TeamRun execution trees to V2",
-      description: "Materializes Team defaults",
+      migrationId: PEERS_MIGRATION_ID,
+      displayName: "Store paired nodes by node key",
+      description: "Rewrites the stored peers",
       status: "SUCCEEDED",
       requiredOnStartup: true,
       recoveryAction: AppDataMigrationRecoveryAction.MANUAL_RETRY,
@@ -103,40 +103,40 @@ describe("AppDataMigrationResolver", () => {
     });
 
     await expect(new AppDataMigrationResolver().runAppDataMigration(
-      TEAM_RUN_EXECUTION_TREE_V2_MIGRATION_ID,
+      PEERS_MIGRATION_ID,
     )).resolves.toMatchObject({ success: true });
 
-    expect(runnerMock.runMigration).toHaveBeenCalledWith(TEAM_RUN_EXECUTION_TREE_V2_MIGRATION_ID);
+    expect(runnerMock.runMigration).toHaveBeenCalledWith(PEERS_MIGRATION_ID);
     expect(rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
     expect(runnerMock.runMigration.mock.invocationCallOrder[0])
       .toBeLessThan(rebuildTeamRunCatalog.mock.invocationCallOrder[0]!);
   });
 
   it("rebuilds admission and refreshes capabilities after a retry of any migration, so it takes effect without a restart (DS-003)", async () => {
-    applyCapabilityReadiness({ token_usage_history: false, custom_llm_providers: false, node_identity: true, memory_sync: true, application_storage: true });
-    runnerMock.runMigration.mockResolvedValue(retried("20260803_custom_provider_readable_identity", "SUCCEEDED_WITH_WARNINGS"));
+    applyCapabilityReadiness({ token_usage_history: false, application_storage: false });
+    runnerMock.runMigration.mockResolvedValue(retried("20261223_token_usage_earlier_usage_rows", "SUCCEEDED_WITH_WARNINGS"));
 
-    await expect(new AppDataMigrationResolver().runAppDataMigration("20260803_custom_provider_readable_identity"))
+    await expect(new AppDataMigrationResolver().runAppDataMigration("20261223_token_usage_earlier_usage_rows"))
       .resolves.toMatchObject({ success: true });
 
     expect(rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
     expect(runnerMock.capabilityReadiness).toHaveBeenCalledTimes(1);
     expect(rebuildTeamRunCatalog.mock.invocationCallOrder[0])
       .toBeLessThan(runnerMock.capabilityReadiness.mock.invocationCallOrder[0]!);
-    expect(getTokenUsageCapabilityState()).toEqual({ kind: "READY" });
-    await expect(new CustomLlmProviderStore("/tmp/app-data-migrations-resolver/no-such-data").listProviders()).resolves.toEqual([]);
+    expect(() => new TokenUsageCapability().assertHistoricalReadReady()).not.toThrow();
+    expect(isApplicationStorageReady()).toBe(true);
   });
 
   it("leaves admission and capabilities untouched after a failed retry", async () => {
-    applyCapabilityReadiness({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
-    runnerMock.runMigration.mockResolvedValue(retried("20260819_token_usage_run_records_v1", "FAILED"));
+    applyCapabilityReadiness({ token_usage_history: false, application_storage: true });
+    runnerMock.runMigration.mockResolvedValue(retried("20261223_token_usage_earlier_usage_rows", "FAILED"));
 
-    await expect(new AppDataMigrationResolver().runAppDataMigration("20260819_token_usage_run_records_v1"))
+    await expect(new AppDataMigrationResolver().runAppDataMigration("20261223_token_usage_earlier_usage_rows"))
       .resolves.toMatchObject({ success: false });
 
     expect(rebuildTeamRunCatalog).not.toHaveBeenCalled();
     expect(runnerMock.capabilityReadiness).not.toHaveBeenCalled();
-    expect(getTokenUsageCapabilityState()).toEqual({ kind: "HISTORY_MIGRATION_PENDING" });
-    applyCapabilityReadiness({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    expect(() => new TokenUsageCapability().assertHistoricalReadReady()).toThrow("TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED");
+    applyCapabilityReadiness({ token_usage_history: true, application_storage: true });
   });
 });

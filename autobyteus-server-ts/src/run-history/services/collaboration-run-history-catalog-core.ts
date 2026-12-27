@@ -16,21 +16,6 @@ const states = new Map<string, RowState<unknown>>();
 const stateKey = (memoryDir: string, family: CollaborationHistoryFamily): string =>
   `${path.resolve(memoryDir)}\0${family}`;
 
-export const resetCollaborationRunHistoryCatalogState = (
-  memoryDir: string,
-  family: CollaborationHistoryFamily,
-): void => {
-  const key = stateKey(memoryDir, family);
-  const existing = states.get(key);
-  if (existing) {
-    existing.initialized = false;
-    existing.initPromise = null;
-    existing.rows = new Map();
-  }
-  // Keep the shared queue object for existing service instances. A migration
-  // invalidates their view as well as the next instance's view.
-};
-
 export class CollaborationRunHistoryCatalogCore<Row extends { summary: string; createdAt: string }> {
   private readonly state: RowState<Row>;
 

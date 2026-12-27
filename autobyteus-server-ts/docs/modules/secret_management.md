@@ -63,8 +63,7 @@ Startup follows one ordered lifecycle:
 3. initialize `repository_prisma` for that exact URL without enabling WAL;
 4. open or verify the local database/key pair; `selectSecretVaultSource`
    can additionally fix a test sharing target for keyrings;
-5. run registered app-data migrations, including the bounded secretless V1
-   staging and final readable-identity reset described below;
+5. run registered app-data migrations;
 6. expose runtime APIs with value-free vault health.
 
 First initialization is interruption-safe and transactionally excludes
@@ -264,7 +263,7 @@ Saving an Anthropic key in Key Vault does not sign in Claude. The saved-key
 migration removes the old Claude mode without changing the saved keys.
 See [Agent Runtimes](agent_runtimes.md#runtime-authentication).
 
-## Legacy Sources, Custom-Provider Reset, And Explicit Import
+## Legacy Sources And Explicit Import
 
 Runtime startup never imports, copies, scrubs, deletes, or rewrites credentials
 from `.env`, `.env.test`, ambient aliases, or another checkout. Legacy
@@ -272,36 +271,8 @@ credential aliases are non-authoritative. Users reconfigure through Settings or
 explicitly run the importer, then decide whether to rotate and remove plaintext
 sources themselves.
 
-The only bounded startup custom-provider transition owns the canonical
-`<app-data-dir>/llm/custom-llm-providers.json` file and runs after Prisma and
-vault initialization, before normal provider consumers:
-
-- `CustomProviderV1AppDataMigration` strips supported inline V1 credential
-  values and atomically stages valid records as secretless V2 metadata. It does
-  not call vault status, resolve, save, batch-create, removal, or compensation;
-- the final readable-identity migration treats V2 names as transient mapping
-  input, attempts only the allowlisted structured selector prefixes, and
-  atomically publishes strict empty V3 after those attempts;
-- no legacy provider record, Base URL, or credential value is transferred to a
-  readable provider. Users recreate providers through **New Provider** with
-  name, Base URL, and a new key;
-- only after empty V3 is durable does cleanup attempt removal of each trusted
-  old UUID consumer. Removal never resolves a value, is independent of whether
-  a selector mapping could be derived, and failure produces a sanitized warning
-  plus a possible unreachable orphan rather than a fallback;
-- invalid, unsafe, non-derivable, or colliding legacy data still resets to
-  empty V3 without a mapping. Individual unsafe/unwritable selector targets
-  stay stale for manual reselection;
-- server startup requires the readable migration itself to finish as
-  `SUCCEEDED` or `SUCCEEDED_WITH_WARNINGS`. A missing, failed, or recent
-  `RUNNING` result blocks provider/runtime/bootstrap/listen until the ordinary
-  runner can retry;
-- no backup, quarantine copy, runtime V1/V2 reader, UUID alias, automatic
-  `.env` import, secret transfer, or alternate source is created.
-
-After that one-time boundary, normal runtime reads and writes only strict V3
-metadata and newly supplied readable-ID vault consumers. Migration status and
-logs remain value-free.
+The runtime reads and writes only strict V3 custom-provider metadata
+(`<app-data-dir>/llm/custom-llm-providers.json`) and readable-ID vault consumers.
 
 From the workspace root, preview an explicitly selected owner-private source
 against an explicitly identified SQLite application database:

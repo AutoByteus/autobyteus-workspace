@@ -22,7 +22,6 @@ import WebSocket from "ws";
 import { PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/phone-permissions.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { TerminalHandler } from "../../../src/services/terminal-streaming/index.js";
 import {
   startStudioE2eRuntimeServer,
@@ -141,7 +140,6 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
     startWarn.mockRestore();
     wsBase = new URL(started.mainUrl);
     wsBase.protocol = "ws:";
-    configureNodeIdentityCapability(true);
     phone = await pairPhone();
   }, 60_000);
 

@@ -1,0 +1,10 @@
+# check: IMP-19
+# command: (cd autobyteus-server-ts; node_modules/.bin/vitest run tests/unit/remote-collaboration tests/unit/memory-sync tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts tests/unit/agent-memory/team-memory-explorer-service.test.ts tests/unit/context-files/context-file-access-containment.test.ts tests/unit/run-history/services/collaboration-root-history-readiness.test.ts tests/unit/services/agent-streaming/teams/team-execution-view-projector.test.ts tests/e2e/memory-sync/memory-sync-api.e2e.test.ts tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts --no-watch)
+# commit: 05247db94d plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:45 CET, load 21.33 28.56 31.95
+# excerpt: of 668 lines, those matching /Test Files|^ +Tests |Duration|FAIL/ and the exit line
+ Test Files  56 passed (56)
+      Tests  418 passed (418)
+   Duration  37.61s (transform 5.70s, setup 2.52s, import 20.98s, tests 8.79s, environment 3ms)
+exit 0

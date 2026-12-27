@@ -1,0 +1,64 @@
+SD204 recent(before 1.5.13) started
+SD204 recent(before 1.5.13) retired agent definitions: 1
+SD204 recent(before 1.5.13) retired run list: ["project_task_manager_7c8d","marketing_team_5a00"]
+SD204 recent(before 1.5.13) retired open agent project_task_manager_7c8d: 0
+SD204 recent(before 1.5.13) retired open agent image_maker_33f0: 0
+SD204 recent(before 1.5.13) retired open team software_engineering_team_0218: REFUSED Error: [{"message":"rootTeam is missing required field(s): teamDefinitionName.","locations":[{"line":1,"column":20}],"path":["getTeamRunResumeConfig"]}]
+SD204 recent(before 1.5.13) retired open team product_team_e03d: REFUSED Error: [{"message":"rootTeam is missing required field(s): teamDefinitionName.","locations":[{"line":1,"column":20}],"path":["getTeamRunResumeConfig"]}]
+SD204 recent(before 1.5.13) retired open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 recent(before 1.5.13) retired open org: REFUSED Error: [{"message":"AgentOrg package is not admitted.","locations":[{"line":1,"column":20}],"path":["getAgentOrgRunConfig"]}]
+SD204 recent(before 1.5.13) retired projects: []
+SD204 recent(before 1.5.13) create project: {"createProject":{"projectId":"project_4598e94d-905d-4afe-b699-5df1288fd1fc"}}
+SD204 recent(before 1.5.13) gone ["restart-resume/busy-runs.json"] changed [] identity had 0
+SD204 recent(before 1.5.13) bridge not SUCCEEDED []
+SD204 recent(before 1.5.13) bridge agent definitions: 1
+SD204 recent(before 1.5.13) bridge run list: ["legacy_helper_0001","project_task_manager_7c8d","peer_started_writer_0002","marketing_team_5a00"]
+SD204 recent(before 1.5.13) bridge open agent project_task_manager_7c8d: 0
+SD204 recent(before 1.5.13) bridge open agent image_maker_33f0: 0
+SD204 recent(before 1.5.13) bridge open team software_engineering_team_0218: {"teamRunId":"software_engineering_team_0218"}
+SD204 recent(before 1.5.13) bridge open team product_team_e03d: {"teamRunId":"product_team_e03d"}
+SD204 recent(before 1.5.13) bridge open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 recent(before 1.5.13) bridge open org: {"orgRunId":"company_org_9d00"}
+SD204 recent(before 1.5.13) bridge projects: [{"projectId":"project_4598e94d-905d-4afe-b699-5df1288fd1fc"}]
+SD204 recent(before 1.5.13) retired-after-bridge agent definitions: 1
+SD204 recent(before 1.5.13) retired-after-bridge run list: ["legacy_helper_0001","project_task_manager_7c8d","peer_started_writer_0002","marketing_team_5a00"]
+SD204 recent(before 1.5.13) retired-after-bridge open agent project_task_manager_7c8d: 0
+SD204 recent(before 1.5.13) retired-after-bridge open agent image_maker_33f0: 0
+SD204 recent(before 1.5.13) retired-after-bridge open team software_engineering_team_0218: {"teamRunId":"software_engineering_team_0218"}
+SD204 recent(before 1.5.13) retired-after-bridge open team product_team_e03d: {"teamRunId":"product_team_e03d"}
+SD204 recent(before 1.5.13) retired-after-bridge open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 recent(before 1.5.13) retired-after-bridge open org: {"orgRunId":"company_org_9d00"}
+SD204 recent(before 1.5.13) retired-after-bridge projects: [{"projectId":"project_4598e94d-905d-4afe-b699-5df1288fd1fc"}]
+SD204 old(before 1.4.95) started
+SD204 old(before 1.4.95) retired agent definitions: 1
+SD204 old(before 1.4.95) retired run list: ["project_task_manager_7c8d","marketing_team_5a00"]
+SD204 old(before 1.4.95) retired open agent project_task_manager_7c8d: 0
+SD204 old(before 1.4.95) retired open agent image_maker_33f0: 0
+SD204 old(before 1.4.95) retired open team software_engineering_team_0218: REFUSED Error: [{"message":"rootTeam is missing required field(s): teamDefinitionName.","locations":[{"line":1,"column":20}],"path":["getTeamRunResumeConfig"]}]
+SD204 old(before 1.4.95) retired open team product_team_e03d: REFUSED Error: [{"message":"rootTeam is missing required field(s): teamDefinitionName.","locations":[{"line":1,"column":20}],"path":["getTeamRunResumeConfig"]}]
+SD204 old(before 1.4.95) retired open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 old(before 1.4.95) retired open org: REFUSED Error: [{"message":"AgentOrg package is not admitted.","locations":[{"line":1,"column":20}],"path":["getAgentOrgRunConfig"]}]
+SD204 old(before 1.4.95) retired projects: REFUSED Error: [{"message":"Projects data is being upgraded; restart the app to finish. Other features keep working.","locations":[{"line":1,"column":2}],"path":["projects"]}]
+SD204 old(before 1.4.95) create project: REFUSED Error: [{"message":"Projects data is being upgraded; restart the app to finish. Other features keep working.","locations":[{"line":1,"column":10}],"path":["createProject"],"extensions":{"code":"PROJECTS_MIGRATION_PENDING"}}]
+SD204 old(before 1.4.95) gone ["restart-resume/busy-runs.json"] changed [] identity had 0
+SD204 old(before 1.4.95) bridge not SUCCEEDED [{"migrationId":"20261017_task_agent_own_run_v1","status":"SUCCEEDED_WITH_WARNINGS"}]
+SD204 old(before 1.4.95) bridge agent definitions: 1
+SD204 old(before 1.4.95) bridge run list: ["legacy_helper_0001","project_task_manager_7c8d","peer_started_writer_0002","marketing_team_5a00"]
+SD204 old(before 1.4.95) bridge open agent project_task_manager_7c8d: 0
+SD204 old(before 1.4.95) bridge open agent image_maker_33f0: 0
+SD204 old(before 1.4.95) bridge open team software_engineering_team_0218: {"teamRunId":"software_engineering_team_0218"}
+SD204 old(before 1.4.95) bridge open team product_team_e03d: {"teamRunId":"product_team_e03d"}
+SD204 old(before 1.4.95) bridge open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 old(before 1.4.95) bridge open org: {"orgRunId":"company_org_9d00"}
+SD204 old(before 1.4.95) bridge projects: [{"projectId":"project_old"}]
+SD204 old(before 1.4.95) retired-after-bridge agent definitions: 1
+SD204 old(before 1.4.95) retired-after-bridge run list: ["legacy_helper_0001","project_task_manager_7c8d","peer_started_writer_0002","marketing_team_5a00"]
+SD204 old(before 1.4.95) retired-after-bridge open agent project_task_manager_7c8d: 0
+SD204 old(before 1.4.95) retired-after-bridge open agent image_maker_33f0: 0
+SD204 old(before 1.4.95) retired-after-bridge open team software_engineering_team_0218: {"teamRunId":"software_engineering_team_0218"}
+SD204 old(before 1.4.95) retired-after-bridge open team product_team_e03d: {"teamRunId":"product_team_e03d"}
+SD204 old(before 1.4.95) retired-after-bridge open team marketing_team_5a00: {"teamRunId":"marketing_team_5a00"}
+SD204 old(before 1.4.95) retired-after-bridge open org: {"orgRunId":"company_org_9d00"}
+SD204 old(before 1.4.95) retired-after-bridge projects: [{"projectId":"project_old"}]
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

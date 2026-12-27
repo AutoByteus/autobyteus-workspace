@@ -78,13 +78,11 @@ const removeIfEmpty = (dir: string) => fs.rmdir(dir).catch(() => undefined);
  * read tolerantly and written exactly, one file at a time. A Task is admitted only under a valid
  * `project.json`. Task keys are allocated here, from the Project's `taskKeys`, under the catalog lock.
  * Delete removes metadata and context but keeps every `agent_run_resources.json`.
- * While the released `projects.json` still exists, every operation rejects PROJECTS_MIGRATION_PENDING.
  */
 export class ProjectStore {
   constructor(readonly layout = new ProjectsLayout()) {}
 
   async listProjects(): Promise<Project[]> {
-    await this.assertMigrated();
     const projects = await Promise.all((await subdirectories(this.layout.root)).map(async (name) => {
       const projectId = this.layout.idOfFolder(name);
       return projectId ? this.readProjectFile(projectId) : null;
@@ -92,7 +90,6 @@ export class ProjectStore {
     return projects.filter((p): p is Project => p !== null);
   }
   async readProject(projectId: string): Promise<Project | null> {
-    await this.assertMigrated();
     return isSafeSegment(projectId) ? this.readProjectFile(projectId) : null;
   }
   async listTasks(projectId: string): Promise<ProjectTask[]> {
@@ -262,7 +259,6 @@ export class ProjectStore {
     return readTaskFile(await readJsonFile<unknown>(this.layout.taskFile(projectId, taskId), null).catch(() => null), projectId, taskId);
   }
   private async withProjectsCatalog<T>(operation: () => Promise<T>): Promise<T> {
-    await this.assertMigrated();
     await fs.mkdir(this.layout.root, { recursive: true });
     return this.withCommitLock(path.join(this.layout.root, ".projects-catalog"), operation);
   }
@@ -276,12 +272,6 @@ export class ProjectStore {
       console.warn("Projects data committed; lock finalization failed.", error);
       return result;
     }
-  }
-  /** Narrow upgrade gate: existence check only; the released file is never read by current code. */
-  private async assertMigrated(): Promise<void> {
-    try { await fs.access(this.layout.releasedProjectsFile()); }
-    catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return; throw e; }
-    throw new ProjectError("PROJECTS_MIGRATION_PENDING", "Projects data is being upgraded; restart the app to finish. Other features keep working.");
   }
 }
 
