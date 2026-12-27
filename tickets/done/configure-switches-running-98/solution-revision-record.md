@@ -188,7 +188,7 @@
 
 - Trigger: the user, after an explanation of what happens when the new model does not start, and of what `origin/personal` does: "let's use the same behavior as the origin personal branch. Because I don't want that if the new model cannot start, you switch to the old one." Then: "This is a standard behavior, okay? You should write in a certain document [...] that's what you defined. I never defined this, and that's the complexity you think you introduced."
 - Prior result: SR-015, passed (ARCH-REV-013), in implementation; the implementer was told at once, and asked six questions, answered in the design
-- Cause: rules of the designer's own for "busy", "does not start" and "refused", without looking first at what the platform does in each case (`docs/design-cases.md` case 89)
+- Cause: rules of the designer's own for "busy", "does not start" and "refused", without looking first at what the platform does in each case (`docs/design-cases.md` case 91)
 - The way back (DEC-011): removed. The saved launch stays, the run is down, the Save's answer names it (`notStarted`), the next message tries again
 - The stored switch and its retries (DEC-021): removed too. It came with the waiting and has nothing like it in the platform. With it go the table, three triggers, the rules for updated teams (AR-012) and DS-005
 - Requirements: UC-003, UC-006, REQ-002, REQ-004, REQ-006, REQ-009, AC-006, AC-016 changed; AC-023, DEC-021 added; UC-007, REQ-008, AC-007, AC-018, AC-019, DEC-018 withdrawn; DEC-011 now B, by the user
