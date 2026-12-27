@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative. This record holds the his
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / first review of the design | SR-002 to SR-004 | N/A | Fail (Design Impact) | 9.4; 7 (Design Walk) | AR-001 to AR-005 |
 | ARCH-REV-002 | 2 / answers to ARCH-REV-001, and the user's DEC-005 | SR-005 | Fail | Pass | 9.95; 9.5 (Removal And Legacy) | AR-001 to AR-006 |
+| ARCH-REV-003 | 3 / answer to the code review's CR-001 | SR-006, SR-007 | Pass | Pass | 9.95; 9.5 (Interface Boundaries) | AR-006, AR-007 |
 
 ## Revision Entries
 
@@ -56,3 +57,27 @@ None.
 - Score change and the findings behind it: 9.4 to 9.95; AR-001 to AR-005 resolved, AR-006 new
 - Recommended recipient: Implementation Engineer; the Solution Designer is informed
 - Remaining risks or uncertainty: real second accounts of Codex, Grok and Antigravity; the two new steps in the switch are designed, not run
+
+### ARCH-REV-003 — The asking agent is continued after any failed turn
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: 3, SR-007
+- Triggering role, report path, and finding IDs: code reviewer, `code-review-report.md`, CRR-001, CR-001; Solution Designer, `solution-handoff.md`
+- Relevant solution revision IDs: SR-006 (test scope, wording), SR-007
+- Prior authoritative decision: Pass
+- Current authoritative decision: Pass
+- What changed in the review result: the walk of UC-003 at the old limit is redone on each runtime. Round 2 had passed it although it held for Codex only. Category 10 is 10, category 7 is 9.5 for one wording finding.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001, AR-002, AR-004, AR-005 | Resolved | Resolved | SR-005 | Implemented; their parts of the design are unchanged |
+| AR-003 | Resolved | Resolved, on all four runtimes only now | SR-007, DEC-006, E-19 | The failure is recorded at once on every runtime; the finder no longer asks this one run for the kind |
+| AR-006 | Open, Low | Resolved | SR-006 | The words about other versions are gone from Data Model and Key Tradeoffs |
+
+- New or remaining finding IDs: AR-007 (Low, wording)
+- Material classification changes: none; Medium / High
+- Score change and the findings behind it: 9.95 as before; AR-006 resolved, AR-007 new
+- Recommended recipient: Implementation Engineer; the Solution Designer is informed
+- Remaining risks or uncertainty: the case on Claude, Grok and Antigravity is designed, not run

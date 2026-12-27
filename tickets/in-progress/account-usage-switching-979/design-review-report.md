@@ -4,19 +4,19 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. `T/` 
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `T/requirements-doc.md` (approved, SR-005)
+- Upstream Requirements Doc: `T/requirements-doc.md` (approved, SR-007)
 - Upstream Investigation Notes: `T/investigation-notes.md`
 - Upstream Solution Revision Record: `T/solution-revision-record.md`
 - Reviewed Design Spec: `T/design-spec.md`
 - Supplemental Task Artifacts Reviewed: `T/evidence/claude-two-accounts-2026-12-27.txt`; `T/follow-ups.md`; the terms evidence as cited
-- Relevant Solution Revision IDs: SR-002 to SR-004 (round 1), SR-005 (reviewed now)
+- Relevant Solution Revision IDs: SR-002 to SR-004 (round 1), SR-005 (round 2), SR-006 (scope of a test, wording), SR-007 (reviewed now)
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-005, which answers ARCH-REV-001 (AR-001 to AR-005) and adds the user's DEC-005: limits belong to their account
-- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: round 1 at 4732028962, round 2 at e8533edfec, base 0101ce414a; the source is the same in both. The cited code was opened; the module-cycle check was run on the planned imports in round 1. In round 2: every reader of the by-runtime report, both hosts' tool lists, the claims, and `DESIGN.md` rule 9. No other test was run. No real account was touched.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-007, which answers the code review's CR-001 (CRR-001)
+- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Pass)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: round 1 at 4732028962, round 2 at e8533edfec, base 0101ce414a; the source is the same in both. The cited code was opened; the module-cycle check was run on the planned imports in round 1. In round 2: every reader of the by-runtime report, both hosts' tool lists, the claims, and `DESIGN.md` rule 9. In round 3, at 40bd667e87 with SR-005 implemented (fda422b4b4): DS-004 in the code, the finder, who records a failure and its kind and when, what an interrupt records; only CR-001 and what it touches were reviewed. The code review's run on a stand-in Claude was read, not repeated. No other test was run. No real account was touched.
 
 ## Routing Classification Review
 
@@ -35,7 +35,7 @@ Server paths are under `autobyteus-server-ts/src/` unless written in full. `T/` 
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none; DEC-004 says who sees the accounts
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: E-02 to E-18 hold; E-14 and E-17 correct E-08
+- Statements about existing code, opened at their lines: E-02 to E-19 hold; E-14 and E-17 correct E-08, E-19 corrects what E-16 left out
 
 | UC ID | UC Status | Alignment With Intent | Trigger And Current-State Evidence | Spines And Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ The data model is clean. Before, the account's limits lay on the runtime; now ea
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-002 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-003 | Return/Event | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass |
-| DS-004 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass; `continueRuns` once more after the stop |
+| DS-004 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass; `continueRuns` once more after the stop, and the asking agent counts with any failed turn |
 | DS-005, DS-006 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
@@ -120,6 +120,7 @@ The data model is clean. Before, the account's limits lay on the runtime; now ea
 | Words of a refusal | web, tool | Separate | Pass | None |
 | An account's limits | `AccountReading`; two views | One owner | Pass | None |
 | Who may see the accounts | `canSwitchAccounts` | One owner | Pass | None |
+| Which stopped runs an account change continues | `LimitStoppedRuns.find` | One owner | Pass | The restart only says who asked |
 
 ## Dependency Graph Verdict
 
@@ -145,6 +146,7 @@ Claims about imports: `Pass`.
 | `readAccounts(kind?)` | Pass | Pass | Pass | Low | Pass |
 | `useAccount(kind, accountId, askedBy?)` | Pass | Pass | Pass | Low | Pass |
 | `restartOutdatedRuns(kind, askedBy?)` | Pass | Pass | Pass | Low | Pass |
+| `LimitStoppedRuns.find(kind, besides, askedBy?)` | Pass | Pass | Pass | Low | Pass; the Terminology section still says that only the restart uses `askedBy` (AR-007, Low) |
 
 Empty indirection check: `Pass`.
 
@@ -175,7 +177,7 @@ Derived consumers: `Pass`; the journal and the Model Router are named. Domain wo
 | Item | Named | Replacement Clear | Scope Explicit | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Helpers moved out of the service | Pass | Pass | Pass | Pass | No re-export |
-| The by-runtime format stays | Pass | N/A | Pass | Pass | It has live readers with their own question, so it is no compatibility path. One reason given for it is not valid here (AR-006, Low) |
+| The by-runtime format stays | Pass | N/A | Pass | Pass | It has live readers with their own question, so it is no compatibility path. AR-006 resolved |
 
 ## Change / Refactor Safety Verdict
 
@@ -193,10 +195,19 @@ Derived consumers: `Pass`; the journal and the Model Router are named. Domain wo
 
 `Pass`.
 
+Walked in round 3, the asking agent whose turn fails, on each runtime:
+
+- Codex: the failure has its kind at once -> stopped -> found -> continued.
+- Claude, Grok, Antigravity: the failure is on record at once, without a kind (`agent-turn-failures.ts`, `fail`) -> stopped, so the late reading of the limits is lost -> found all the same, because this one run needs no kind -> continued once by its claim.
+- Another error than a limit: one continue on the new account. A failure there is on the new account's conversation, which the finder does not take, so there is no loop.
+- He interrupts the turn himself: an interrupted turn is not a failed one (`turnEnded` in `agent-turn-failures.ts`; `interruptAbort` for Claude), so the agent is stopped and not continued. The wider rule does not go against his wish.
+- He stops the agent: no longer live, left alone.
+- An application's agent stays left out: the finder's other conditions are unchanged. Every other run still needs the usage limit, because the first search does not name an asking agent.
+
 Walked in round 2:
 
 - The first switch after a start, page not opened: the installed version is read first; the checks for a running change follow it, so two switches cannot both pass.
-- The asking agent hits the old limit: turn failed -> stopped -> the second search finds it, because it is no longer live -> continued once, by its claim. The other runs of the first search are live or claimed by then.
+- The asking agent hits the old limit: corrected in round 3. I had taken for granted that the failure's kind is on record at the stop; that is true for Codex only.
 - "Switch, then start the next task": the text tells the agent to do it in the same turn.
 - The Model Router, and an agent with the list tool alone: today's answer; no other account is read.
 - One account; no account (AutoByteus, API key, relay); a switch while the list is read: the reading keeps its own account's name.
@@ -232,7 +243,7 @@ From round 1, still valid. Walked and holding:
 - Forward path: that request is refused -> the turn fails, the status is `error` -> the wait of DS-004 ends -> `stopNotingWork` sees a run that is not busy, so there is no target -> stopped, not continued. The search for usage-limit runs ran before, when this run was still live, and `LimitStoppedRuns` skips live runs (`limit-stopped-runs.ts`, `findIn`); DS-004 excludes a second search
 - Lifecycle preconditions and consequence: he sees a failed turn and no answer, although the tool's text and the page's Switch both promise that the work goes on
 - Reachability: `Reachable`. One event, and the reason for the switch makes it likely
-- Review consequence: AR-003, resolved in SR-005
+- Review consequence: AR-003, resolved in SR-005 for Codex and in SR-007 for the other three runtimes
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -240,23 +251,24 @@ None.
 
 ## Review Decision
 
-- `Pass`. The user's rule, limits belong to their account, is carried through the server's model and not only into the tool's answer, with the smallest change outside. The five findings of round 1 are resolved. One Low finding, wording.
+- `Pass`. SR-007 asks only what is known at the stop: this agent's turn failed. It needs no wait and no new signal, and it changes one condition for one run. One Low finding, wording.
+- I had passed this gap in round 2: neither the design nor I had asked for each runtime who writes the failure's kind, and when.
 
 ## Findings
 
-### AR-006 — One reason for keeping the by-runtime format contradicts a project rule
+### AR-007 — The Terminology section is out of date
 
 - Type: wording
-- Severity and category: `Low`, category 10 (Removal And Legacy)
-- Protects: REQ-007; `DESIGN.md` rule 9
+- Severity and category: `Low`, category 7 (Interface Boundaries)
+- Protects: REQ-005
 - Scope status: `Within Approved Scope`
 - Changes approved behavior: `No`
-- The concrete problem: Data Model and Key Tradeoffs say that the format stays because apps and peers of other versions read it. Rule 9: there is no compatibility between different software versions, and nothing is designed for it. The decision itself holds for the other reasons: these readers ask what the node can run now, they need no accounts, and the page is out of scope.
-- Required update: remove the words about other versions at the next change of the design, and do not repeat them in the module documents
-- Why proportionate: two half sentences; nothing that is built changes
-- Recommended recipient: Implementation Engineer for the module documents, in passing; Solution Designer for the design
+- The concrete problem: "Only `RuntimeAccountRestart` uses it, as the parameter `askedBy`" is no longer true; `LimitStoppedRuns.find` has it too, and `useAccount` passes it on.
+- Required update: correct the sentence at the next change of the design
+- Why proportionate: one sentence; the interface table and the file mapping are right
+- Recommended recipient: Solution Designer, no revision of its own needed
 
-AR-001 to AR-005 are resolved (`architecture-review-revision-record.md`).
+AR-001 to AR-006 are resolved (`architecture-review-revision-record.md`).
 
 ## Review Scorecard
 
@@ -268,10 +280,10 @@ AR-001 to AR-005 are resolved (`architecture-review-revision-record.md`).
 | 4 | `Boundary Encapsulation` | 10 | |
 | 5 | `Ownership Overlap And Reuse` | 10 | |
 | 6 | `Dependency Graph` | 10 | |
-| 7 | `Interface Boundaries` | 10 | |
+| 7 | `Interface Boundaries` | 9.5 | AR-007 (Low) |
 | 8 | `Shared Structures` | 10 | |
 | 9 | `Owner-To-File Mapping` | 10 | |
-| 10 | `Removal And Legacy` | 9.5 | AR-006 (Low) |
+| 10 | `Removal And Legacy` | 10 | |
 | 11 | `Design Walk` | 10 | |
 
 Overall: 9.95 / 10. Pass bar: 9.5 in every category.
@@ -289,7 +301,8 @@ Implementation Engineer; the Solution Designer is informed
 None of these blocks.
 
 - Suggestion: `RuntimeReading.inUse` allows `signedOut: true`, but a runtime whose account in use is signed out has no models and is left out of the reading, as today. Give `inUse` the signed-in half of the type only.
-- Designed, not run: the installed version read by `useAccount`, the second search after the asking agent's stop, and the by-runtime view made from the new model. The existing tests of the service must pass unchanged; that proves the last one.
+- Designed, not run: SR-007 on Claude, Grok and Antigravity. AC-005 asks for the case on Codex and on Claude, with the error first and the limit read afterwards.
+- Another agent on Claude, Grok or Antigravity that hit the limit only seconds before the switch is stopped before its limit is known, and is not continued. The code review judged it as hardly reached (C-5); it is the same with the page's Switch today.
 - An asking agent that is stopped after one minute is told of the change, but not which of its delegated agents continue: they were woken earlier, in another call.
 - Real second accounts of Codex, Grok and Antigravity were never read this way; provider terms are read again before a release (QR-003).
 
@@ -297,5 +310,5 @@ None of these blocks.
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass` (MP-001 and MP-002 reachable, both answered)
-- Score: overall 9.95 / 10; category 10: 9.5 (AR-006, Low)
+- Score: overall 9.95 / 10; category 7: 9.5 (AR-007, Low)
 - Notes: Medium / High kept.
