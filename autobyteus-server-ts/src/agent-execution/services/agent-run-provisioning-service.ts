@@ -1,4 +1,3 @@
-import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AgentRunConfig } from "../domain/agent-run-config.js";
@@ -20,6 +19,8 @@ import {
   AgentRunHistoryCatalogService,
 } from "../../run-history/services/agent-run-history-catalog-service.js";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+import { memoryHomeRule } from "../../agent-memory/services/memory-home-rule.js";
+import { memoryHomesOf, type MemoryHomes } from "../../agent-memory/store/memory-homes.js";
 import { projectNewRunLlmConfig } from "../../llm-management/services/new-run-llm-config-projection.js";
 import { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
 import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
@@ -69,6 +70,7 @@ const holdsOnlyItsRecord = async (dir: string, top = true): Promise<boolean> => 
 
 export class AgentRunProvisioningService {
   private readonly memoryLayout: AgentMemoryLayout;
+  private readonly memoryHomes: MemoryHomes;
   private readonly agentRunManager: AgentRunManager;
   private readonly metadataService: AgentRunMetadataService;
   private readonly historyCatalogService: AgentRunHistoryCatalogService;
@@ -86,6 +88,7 @@ export class AgentRunProvisioningService {
     } = {},
   ) {
     this.memoryLayout = new AgentMemoryLayout(memoryDir);
+    this.memoryHomes = memoryHomesOf(memoryDir);
     this.agentRunManager = deps.agentRunManager ?? AgentRunManager.getInstance();
     this.metadataService =
       deps.metadataService ?? new AgentRunMetadataService(memoryDir);
@@ -168,20 +171,8 @@ export class AgentRunProvisioningService {
    */
   async removeEmptyNeverStartedRuns(): Promise<RemovedEmptyNeverStartedRun[]> {
     const removed: RemovedEmptyNeverStartedRun[] = [];
-    const rootDir = this.memoryLayout.getStandaloneRootDirPath();
-    let entries: Dirent[];
-    try {
-      entries = await fs.readdir(rootDir, { withFileTypes: true });
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
-        logger.warn(`Empty never-started run removal skipped: '${rootDir}' could not be read: ${String(error)}`);
-      }
-      return removed;
-    }
     const withoutRecord: string[] = [];
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const runId = entry.name;
+    for (const runId of await this.standaloneRunFolderNames()) {
       try {
         const record = await this.metadataService.readMetadataState(runId);
         if (record.kind === "missing") { withoutRecord.push(runId); continue; }
@@ -215,6 +206,22 @@ export class AgentRunProvisioningService {
       logger.info(`Empty never-started run removal skipped ${withoutRecord.length} folder(s) without a standalone run record`);
     }
     return removed;
+  }
+
+  /** The standalone run folders of every memory home; a run root that cannot be read is skipped, named. */
+  private async standaloneRunFolderNames(): Promise<string[]> {
+    const names: string[] = [];
+    for (const rootDir of this.memoryLayout.runRootDirPaths("agent")) {
+      try {
+        const entries = await fs.readdir(rootDir, { withFileTypes: true });
+        names.push(...entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
+          logger.warn(`Empty never-started run removal skipped: '${rootDir}' could not be read: ${String(error)}`);
+        }
+      }
+    }
+    return names;
   }
 
   async hasRunIdentity(runId: string): Promise<boolean> {
@@ -290,6 +297,8 @@ export class AgentRunProvisioningService {
     applicationBinding: CreateAgentRunInput["applicationBinding"];
   }): Promise<{ runId: string; config: AgentRunConfig }> {
     const runId = await this.agentRunIdentityAllocator.allocateForAgentDefinition(input.agentDefinitionId);
+    memoryHomeRule().placeNewRun(this.memoryHomes, { kind: "agent", runId,
+      applicationId: input.applicationBinding?.applicationId ?? null, definitionId: input.agentDefinitionId });
     const memoryDir = this.memoryLayout.getStandaloneRunDirPath(runId);
     return {
       runId,

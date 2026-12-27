@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
 import { callTool, segment, startCollaborationHarness, type CollaborationHarness, type Rec } from "../../helpers/collaboration-root-harness.js";
 import { RunFolderDiscovery } from "../../../../src/agent-memory/services/run-folder-discovery.js";
+import { memorySyncFoldersOf } from "../../../../src/compositions/application-memory-composition.js";
 import { LocalMemoryExportScanner } from "../../../../src/memory-sync/source/local-memory-export-scanner.js";
 
 /**
@@ -422,7 +423,7 @@ describe("Semantic memory for every agent at the real server boundary", () => {
         expect(isInside(path.resolve(run.memoryDir), semanticRoot), run.memoryDir).toBe(false);
         expect(isInside(path.resolve(run.memoryDir), globalFolder()), run.memoryDir).toBe(false);
       }
-      const scanned = await new LocalMemoryExportScanner({ getMemoryDir: () => memoryDir }).scan();
+      const scanned = await new LocalMemoryExportScanner(memorySyncFoldersOf(memoryDir)).scan();
       expect(scanned.files.length).toBeGreaterThan(0);
       const listed = scanned.files.map((file) => `${file.kind}/${file.relativePath}`);
       expect(listed.filter((entry) => entry.includes("semantic") || entry.includes("controls.md") || entry.includes("product.md"))).toEqual([]);

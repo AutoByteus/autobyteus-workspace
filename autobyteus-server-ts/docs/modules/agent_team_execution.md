@@ -872,8 +872,9 @@ summary at the next contact; an older peer refuses the request).
 - Instruction texts are not stored in the tree. A member's handle builds its
   context anew at each start (`buildMemberExecutionContext`), so a restored run,
   a member started again and a member stopped alone in an open team read the
-  agent's and the team's instructions as they are then (see
-  [Prompt Engineering](./prompt_engineering.md)).
+  agent's and the team's instructions as they are then; what the model of a
+  continued conversation is told depends on the runtime (see
+  [Prompt Engineering](./prompt_engineering.md#when-the-texts-are-read)).
 - Stored handoffs are the rules compiled from the Team definition, as the run
   last followed it. A run that follows its definition (see
   [Membership Follows The Definition](#membership-follows-the-definition)) is

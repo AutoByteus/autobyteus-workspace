@@ -77,15 +77,15 @@ export class RootRunPackageCurrentValidator {
     };
 
     const [teamEntries, orgEntries] = await Promise.all([
-      this.listFamilyEntries(this.layout.getTeamRootDirPath()),
-      this.listFamilyEntries(this.layout.getOrgRootDirPath()),
+      this.listFamilyEntries("agent_team"),
+      this.listFamilyEntries("agent_org"),
     ]);
     const teamById = new Map(teamEntries.map((entry) => [entry.name, entry]));
     const orgById = new Map(orgEntries.map((entry) => [entry.name, entry]));
     const allIds = [...new Set([...teamById.keys(), ...orgById.keys()])].sort();
 
     for (const rootRunId of allIds) await this.inspectCoordinatingRoot(candidate, rootRunId, teamById.get(rootRunId), orgById.get(rootRunId));
-    for (const entry of await this.listFamilyEntries(this.layout.getStandaloneRootDirPath())) await this.inspectStandalone(candidate, entry);
+    for (const entry of await this.listFamilyEntries("agent")) await this.inspectStandalone(candidate, entry);
     return candidate;
   }
 
@@ -96,13 +96,13 @@ export class RootRunPackageCurrentValidator {
   async scanOne(family: RootRunPackageFamily, rootRunId: string): Promise<CurrentPackageSnapshot> {
     const candidate: CurrentPackageSnapshot = { groups: [], diagnostics: [] };
     if (family === "agent") {
-      const entry = await this.familyEntry(this.layout.getStandaloneRootDirPath(), rootRunId);
+      const entry = await this.familyEntry(this.layout.getStandaloneRunDirPath(rootRunId), rootRunId);
       if (entry) await this.inspectStandalone(candidate, entry);
       return candidate;
     }
     const [team, org] = await Promise.all([
-      this.familyEntry(this.layout.getTeamRootDirPath(), rootRunId),
-      this.familyEntry(this.layout.getOrgRootDirPath(), rootRunId),
+      this.familyEntry(this.layout.getTeamDirPath({ rootTeamRunId: rootRunId, ancestorTeamRunIds: [] }), rootRunId),
+      this.familyEntry(this.layout.getOrgDirPath(rootRunId), rootRunId),
     ]);
     await this.inspectCoordinatingRoot(candidate, rootRunId, team ?? undefined, org ?? undefined);
     return candidate;
@@ -147,8 +147,7 @@ export class RootRunPackageCurrentValidator {
     candidate.groups.push({ key: packageKey("agent", id), family: "agent", id, directory: entry.packagePath });
   }
 
-  private async familyEntry(root: string, name: string): Promise<FamilyEntry | null> {
-    const packagePath = path.join(root, name);
+  private async familyEntry(packagePath: string, name: string): Promise<FamilyEntry | null> {
     const stat = await fs.stat(packagePath).catch((error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return null;
       throw error;
@@ -232,19 +231,20 @@ export class RootRunPackageCurrentValidator {
     }
   }
 
-  private async listFamilyEntries(root: string): Promise<readonly FamilyEntry[]> {
-    const entries = await fs.readdir(root, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return [];
-      throw error;
-    });
-    return Object.freeze(entries
-      .filter((entry) => !entry.name.startsWith("."))
-      .sort((left, right) => left.name.localeCompare(right.name))
-      .map((entry) => Object.freeze({
+  /** A family's run folders in every memory home, by name. */
+  private async listFamilyEntries(family: RootRunPackageFamily): Promise<readonly FamilyEntry[]> {
+    const listed = await Promise.all(this.layout.runRootDirPaths(family).map(async (root) => {
+      const entries = await fs.readdir(root, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return [];
+        throw error;
+      });
+      return entries.filter((entry) => !entry.name.startsWith(".")).map((entry) => Object.freeze({
         name: entry.name,
         packagePath: path.join(root, entry.name),
         isDirectory: entry.isDirectory(),
-      })));
+      }));
+    }));
+    return Object.freeze(listed.flat().sort((left, right) => left.name.localeCompare(right.name)));
   }
 
   private async validateManifest(

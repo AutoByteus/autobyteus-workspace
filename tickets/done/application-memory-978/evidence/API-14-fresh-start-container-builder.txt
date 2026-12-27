@@ -1,0 +1,31 @@
+Case: API-14 — the server image's builder stage from a fresh clone
+Command: git clone <worktree> && DOCKER_CONFIG=<empty, no credential store> DOCKER_HOST=<desktop socket> docker build --target builder -f autobyteus-server-ts/docker/Dockerfile.monorepo -t am978-builder:53f1f353 .
+Commit: 53f1f35398
+Environment: Docker Desktop 'default' builder, linux/arm64; public base images pulled without sign-in
+Date: 2026-12-27
+Case ID: API-14
+
+=== install, builds and image
+#9 DONE 36.8s
+#9 DONE 38.0s
+#9 DONE 38.0s
+#23 [builder 15/31] RUN pnpm install --frozen-lockfile
+#23 DONE 47.0s
+#32 [builder 24/31] RUN pnpm -C autobyteus-agent-presentation-contracts build
+#33 [builder 25/31] RUN pnpm -C autobyteus-collaboration-stream-contracts build
+#34 [builder 26/31] RUN pnpm -C autobyteus-team-stream-contracts build
+#35 [builder 27/31] RUN pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+#36 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#36 DONE 27.5s
+#37 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#37 DONE 38.7s
+#39 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-sdk-binary-packaging.mjs /out/server-package   && cp -r /app/autobyteus-web/dist-mobile/public /out/server-package/mobile-web   && node /app/scripts/server-package/describe-server-package.mjs package-j
+#39 DONE 15.3s
+#40 exporting manifest list sha256:fa2f65b3c5ac3072d8c8… done
+#40 naming to docker.io/library/am978-builder:53f1f353 done
+#40 DONE 71.5s
+
+=== note
+A first attempt used the normal Docker configuration and stopped making progress inside `docker-credential-desktop get`
+(it was stopped after about a minute). These public images need no sign-in, so the run above used an empty configuration.
+Not built: the runtime stage (it installs the agent CLIs) and linux/amd64.

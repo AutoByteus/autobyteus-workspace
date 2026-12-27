@@ -28,6 +28,33 @@ export const until = async (check: () => boolean | Promise<boolean>, label: stri
   throw new Error(`Timed out: ${label}`);
 };
 
+/**
+ * An LM Studio stand-in (no key needed): one model, `attachment-fixture`, that answers every chat with one line and
+ * keeps each request body in `requests`.
+ */
+export const startLmStudioStandIn = async (requests: any[]) => {
+  const server = http.createServer(async (req, res) => {
+    if (req.url === "/api/v1/models") {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ models: [{ key: "attachment-fixture", max_context_length: 32768,
+        loaded_instances: [{ config: { context_length: 32768 } }] }] })); return;
+    }
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
+    requests.push(JSON.parse(body));
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: "attachment-fixture" };
+    for (const choice of [
+      { index: 0, delta: { role: "assistant", content: "Attachment received." }, finish_reason: null },
+      { index: 0, delta: {}, finish_reason: "stop" },
+    ]) res.write(`data: ${JSON.stringify({ ...base, choices: [choice] })}\n\n`);
+    res.end("data: [DONE]\n\n");
+  });
+  server.listen(0, "127.0.0.1"); await once(server, "listening");
+  return { server, origin: `http://127.0.0.1:${(server.address() as { port: number }).port}` };
+};
+
 /** Real Studio child and filesystem; only the external inference service is emulated. */
 export class ContextFileProcessFixture {
   root = "";
@@ -40,26 +67,8 @@ export class ContextFileProcessFixture {
 
   async setup(options: { seed?: (root: string) => Promise<void> } = {}) {
     this.root = await fs.mkdtemp(path.join(os.tmpdir(), "context-file-process-e2e-"));
-    this.provider = http.createServer(async (req, res) => {
-      if (req.url === "/api/v1/models") {
-        res.setHeader("content-type", "application/json");
-        res.end(JSON.stringify({ models: [{ key: "attachment-fixture", max_context_length: 32768,
-          loaded_instances: [{ config: { context_length: 32768 } }] }] })); return;
-      }
-      let body = "";
-      for await (const chunk of req) body += chunk;
-      if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
-      this.requests.push(JSON.parse(body));
-      res.writeHead(200, { "content-type": "text/event-stream" });
-      const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: "attachment-fixture" };
-      for (const choice of [
-        { index: 0, delta: { role: "assistant", content: "Attachment received." }, finish_reason: null },
-        { index: 0, delta: {}, finish_reason: "stop" },
-      ]) res.write(`data: ${JSON.stringify({ ...base, choices: [choice] })}\n\n`);
-      res.end("data: [DONE]\n\n");
-    });
-    this.provider.listen(0, "127.0.0.1"); await once(this.provider, "listening");
-    this.providerOrigin = `http://127.0.0.1:${(this.provider.address() as { port: number }).port}`;
+    const provider = await startLmStudioStandIn(this.requests);
+    this.provider = provider.server; this.providerOrigin = provider.origin;
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=${CONTEXT_FILE_FIXTURE_APP_ENV}\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n`);
     await options.seed?.(this.root);
     await this.start();

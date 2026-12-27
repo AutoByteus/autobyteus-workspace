@@ -56,12 +56,14 @@ const SEMANTIC_GROUP = {
   ],
 };
 
-const native = async (args: Record<string, unknown>, runId: string) =>
-  JSON.parse(await new SearchMemoryTool().execute({ agentId: runId }, args) as string);
+const RUN_DIR = "/m/agents/asking_run";
+
+const native = async (args: Record<string, unknown>, runId: string, memoryDir: string | null = RUN_DIR) =>
+  JSON.parse(await new SearchMemoryTool().execute({ agentId: runId, config: { memoryDir } }, args) as string);
 
 const mcp = async (rawArguments: Record<string, unknown>) => {
   const [adapter] = new MemoryToolsMcpAdapterProvider().getAdapters();
-  const session = { owner: { runId: "mcp_owner_run" } } as never;
+  const session = { owner: { runId: "mcp_owner_run" }, executionContext: { memoryDir: "/m/agents/mcp_owner_run" } } as never;
   const { result } = await adapter!.execute({ session, rawArguments }) as { result: { structuredContent: unknown; isError?: boolean } };
   return result;
 };
@@ -99,9 +101,10 @@ describe("search_memory", () => {
 
     expect(output).toEqual({ semantic: SEMANTIC_GROUP, episodic: EPISODIC_GROUP });
     expect(Object.keys(output)).toEqual(["semantic", "episodic"]);
-    // Semantic memory is every agent's: nothing about who asks reaches the search.
-    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns");
-    expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: 3, askingRunId: "asking_run" });
+    // Both searches learn who asks and where its memory is, which decides what they may find (autobyteus-978).
+    const asker = { runId: "asking_run", memoryDir: RUN_DIR };
+    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns", { asker });
+    expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: 3, asker });
   });
 
   it("searches only the memory that memory_type names, and refuses any other value", async () => {
@@ -113,6 +116,12 @@ describe("search_memory", () => {
     expect(searchSemanticMemory).not.toHaveBeenCalled();
 
     await expect(native({ query: "ddns", memory_type: "everything" }, "asking_run")).rejects.toThrow("MEMORY_TOOL_ARGUMENT_INVALID");
+  });
+
+  it("searches nothing for a run without a memory folder (autobyteus-978)", async () => {
+    await expect(native({ query: "ddns" }, "asking_run", null)).rejects.toThrow("This run has no memory folder");
+    expect(searchSemanticMemory).not.toHaveBeenCalled();
+    expect(searchEpisodicMemory).not.toHaveBeenCalled();
   });
 
   it("keeps each group's note and coverage when it has nothing to show", async () => {
@@ -128,8 +137,9 @@ describe("search_memory", () => {
   it("over MCP leaves the session owner's run out of past work, and answers argument errors as tool errors", async () => {
     const ok = await mcp({ query: "ddns" });
     expect(ok.structuredContent).toEqual({ semantic: SEMANTIC_GROUP, episodic: EPISODIC_GROUP });
-    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns");
-    expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: null, askingRunId: "mcp_owner_run" });
+    const asker = { runId: "mcp_owner_run", memoryDir: "/m/agents/mcp_owner_run" };
+    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns", { asker });
+    expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: null, asker });
 
     for (const bad of [{ query: "" }, { query: "ddns", memory_type: "everything" }]) {
       const refused = await mcp(bad);
@@ -152,10 +162,12 @@ describe("search_memory", () => {
     expect(description).toMatch(/^Search memory before you start work like something done before/);
     expect(description).toMatch(/do you remember.*last time/);
     // Every agent's lessons, each with its owner, and a warning that another role's lesson may not apply (REQ-006).
-    expect(description).toContain("semantic: rules, preferences, lessons and facts, from the semantic memory documents of every agent on this node and the ones everyone shares.");
+    // Which memory is searched: the asking agent's own side of the application boundary (autobyteus-978).
+    expect(description).toContain("It searches the memory you share: an application's agent finds its own application's, every other agent finds this node's without the applications'.");
+    expect(description).toContain("semantic: rules, preferences, lessons and facts, from the semantic memory documents of every agent there and the ones everyone shares.");
     expect(description).toContain("Each result names its owner (the agent, with its team, or everyone)");
     expect(description).toContain("What another agent learned for its own role may not hold for yours.");
-    expect(description).toContain("episodic: the Work Journals of the agent runs on this node, best run first.");
+    expect(description).toContain("episodic: the Work Journals of the agent runs there, best run first.");
     expect(description).toContain("Before you start such work, open files from both groups");
     expect(description).toContain("Results are pointers, not facts: open the files at their lines");
     // R-12 and UD-022: one wording for a meaning match; which match to open first, without grades.
@@ -222,7 +234,7 @@ describe("search_memory over real documents and journals", () => {
     const release = write(path.join(semanticMemory.folderOf("release-engineer"), "notes.md"), "# Release notes\n\nEach release gets one article.\n");
 
     const output = await vi.waitFor(async () => {
-      const answer = await native({ query: "article" }, "asking_run");
+      const answer = await native({ query: "article" }, "asking_run", path.join(memoryDir, "agents", "asking_run"));
       expect(answer.semantic.coverage).toBeUndefined();
       expect(answer.episodic.coverage).toBeUndefined();
       return answer;

@@ -138,6 +138,12 @@ that ordinary evolution is absorbed by the reader.
 - Inspect predecessor skips, warnings and retained data, not just the happy-path
   schema.
 - Leave unsupported source data intact and give it a truthful disposition.
+- **Moving stored folders:** files often store absolute paths into the folders
+  they lie in. A migration that moves them lists every such field with its
+  writer and reader, and corrects each one or says why it is kept. What was said
+  is not rewritten. Test that no unlisted value still names an old folder, over
+  files the real writers wrote
+  ([paths a run stores about itself](../modules/agent_memory.md#paths-a-run-stores-about-itself)).
 - **Supported upgrade range:** every released source shape from the minimum
   upgrade-from version on stays supported. `RELEASE.md`, "Oldest Version That
   Updates Directly", declares that version. Only raising it allows migrations
@@ -321,6 +327,10 @@ These rules are hard rules. A design or review that breaks one fails.
     (`delegated-runs-own-runs-v1`, SR-078 and SR-079), at the v1.5.21 tag.
   - Until the runner orders and re-runs migrations by itself, this is each new
     migration's job.
+- **A migration of run folders covers every memory home** (autobyteus-978): the
+  node's `memory/` and every `applications/<folder>/memory/`. A run in an
+  application's home is not a deleted run: a migration that rebuilds a run
+  history index keeps its row.
 
 ## 5. Operating Assumptions and Reachability
 

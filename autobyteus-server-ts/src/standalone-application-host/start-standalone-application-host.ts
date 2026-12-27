@@ -52,6 +52,7 @@ import { assertTokenUsageCurrentSchema } from "../startup/token-usage-current-sc
 import { createContextFilePathEnvironment } from "../context-files/domain/context-file-path-environment.js";
 import { configureTokenUsageCapability } from "../token-usage/providers/token-usage-capability.js";
 import { applyCapabilityReadiness, markCapabilitiesPending } from "../startup/app-data-capability-readiness.js";
+import { bindApplicationMemory } from "../compositions/application-memory-composition.js";
 import { RootRunPackageReadinessIndex } from "../run-history/services/root-run-package-readiness-index.js";
 import {
   createHostDefinitionServices,
@@ -156,6 +157,7 @@ const initializeStandaloneProcessResources = async (
       }
     }
     applyCapabilityReadiness(await runner.capabilityReadiness());
+    bindApplicationMemory(appConfig);
     await new RootRunPackageReadinessIndex(appConfig.getMemoryDir()).rebuild();
     let closePromise: Promise<void> | null = null;
     return {

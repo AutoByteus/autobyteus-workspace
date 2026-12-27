@@ -1,0 +1,56 @@
+Case: API-13 — are the product texts and documents true about whose memory search and the global folder reach (AC-013), after the correction
+Command: git diff 935bf81a3f HEAD on the two corrected documents; git grep for the unscoped claims over tracked files outside tickets and tests
+Commit: 7cb5ac6dd1
+Environment: reading check, macOS
+Date: 2026-12-27T15:25:50Z
+Case ID: API-13
+
+=== changed lines of the two corrected documents
++++ b/autobyteus-server-ts/docs/design/collaboration_model.md
+-  semantic/<agentDefinitionId>/     # not a run: an agent's semantic memory, shared by all its runs
+-  semantic-global/                  # not a run: the node's global semantic memory, shared by every agent
++  semantic/<agentDefinitionId>/     # not a run: an agent's semantic memory, shared by all its runs here
++  semantic-global/                  # not a run: the node's global semantic memory, for the runs kept here
++Each application's memory has the same structure in its own folder,
++`<data>/applications/<folder>/memory/`: its runs are stored there, an agent's
++semantic memory there is shared by its runs in that application, and the
++`semantic-global/` there is the application's, shared by every agent of the
++application ([Memory homes](../modules/agent_memory.md#memory-homes-autobyteus-978)).
++
++++ b/autobyteus-server-ts/docs/modules/agent_tools.md
+-which searches every agent's semantic memory, the global one and the past
+-work of every run; see [Memory Search](./memory_search.md#entry-points)). Every run on every
++which searches the semantic memory and past work of the asking run's
++[memory home](./agent_memory.md#memory-homes-autobyteus-978): an application's
++agent finds its own application's memory, every other agent the node's without
++the applications'; see [Memory Search](./memory_search.md#entry-points)). Every run on every
+
+=== GLOSSARY.md around its match (the next sentences scope it)
+  read). Memory search keeps a memory run of it.
+- **Memory search:** searching memory with the tool `search_memory`, which
+  answers in two groups: semantic (the documents of every agent's semantic
+  memory and of the global one, each result naming its owner) and episodic
+  (episodic memory: past work of its runs, today through their Work Journals).
+  A run searches its own memory home: an application's agent finds its
+  application's, every other agent the node's without the applications'. The
+  Memory page's Search searches past work only, of every home. It points to
+  where to read; it does not answer from memory, and it does not search other
+  nodes.
+- **Memory index:** the derived index memory search reads: the text index and
+
+=== remaining matches
+GLOSSARY.md:388:  answers in two groups: semantic (the documents of every agent's semantic
+autobyteus-server-ts/docs/design/collaboration_model.md:179:`semantic-global/` there is the application's, shared by every agent of the
+autobyteus-server-ts/docs/modules/agent_memory.md:181:one **global semantic memory**, a folder shared by every agent of the home: facts that are true for everyone (what the
+autobyteus-server-ts/docs/modules/agent_memory.md:182:product is, the words it uses, the user's standing rules). The node's is shared by every agent on the node, in every
+autobyteus-server-ts/docs/modules/memory_search.md:24:tool answers an error and never searches everything. The Memory page searches every home.
+autobyteus-server-ts/docs/modules/prompt_engineering.md:86:The global semantic memory of this node is the folder `<global>`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+autobyteus-server-ts/docs/modules/prompt_engineering.md:98:The global semantic memory of this application is the folder `<global>`. It is shared by every agent of this application: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-sections.ts:52:    agents: "every agent on this node, in every Project and team",
+autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts:32: * folder shared by every agent of the home. The node's runs use the platform's home; an application's use its own.
+autobyteus-server-ts/src/agent-memory/store/memory-homes.ts:63:  /** Every agent's semantic memory folder in this home is a direct child of it. */
+autobyteus-server-ts/src/memory-search/memory-search.ts:78:   * What has been learned: the matching parts of every agent's semantic memory, and of the global one, in the asking
+autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:48: * The search of semantic memory (DS-002): the Markdown documents of every agent's semantic memory folder and of the
+autobyteus-web/docs/memory.md:80:  shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep
+autobyteus-web/localization/messages/en/memory.ts:131:  'memory.global.subtitle': 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.',
+docs/custom-application-development.md:937:- **Limits** are AutoByteus's: 4 computers and 4 screens at a time on a node, shared by every agent and application.

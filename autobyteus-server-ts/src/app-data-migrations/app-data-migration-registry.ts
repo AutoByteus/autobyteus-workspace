@@ -1,8 +1,10 @@
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { KEYRING_IDS } from "../secret-management/catalog/provider-credential-catalog.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
+import { memoryHomesChanged } from "../agent-memory/store/memory-homes.js";
 import type { AppDataMigrationDefinition } from "./domain/app-data-migration-types.js";
 import type { KeyringIndexWriter } from "./domain/keyring-index-writer.js";
+import type { MemoryHomesInvalidation } from "./domain/memory-homes-invalidation.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { ApplicationShortFoldersMigration } from "./migrations/application-short-folders/application-short-folders-migration.js";
@@ -13,6 +15,9 @@ import { RemoveDockerDesktopComputersMigration } from "./migrations/remove-docke
 import { RemoveOldModelRoutingLogsMigration } from "./migrations/remove-old-model-routing-logs/remove-old-model-routing-logs-migration.js";
 import { LabelSavedKeysMigration } from "./migrations/label-saved-keys/label-saved-keys-migration.js";
 import { TokenUsageEarlierUsageRowsMigration } from "./migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.js";
+import { ApplicationMemoryFoldersMigration } from "./migrations/application-memory-folders/application-memory-folders-migration.js";
+
+const liveMemoryHomes: MemoryHomesInvalidation = { memoryHomesChanged };
 
 /** The live vault's keyrings; ready only once startup opened the vault. */
 const liveKeyringIndexWriter = (): KeyringIndexWriter => {
@@ -74,6 +79,10 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // autobyteus-687 (M-1): each run record with usage gets the row that token usage is read from now. Every earlier
     // migration is classified in its class. Appended after every released migration.
     new TokenUsageEarlierUsageRowsMigration(),
+    // autobyteus-978: the memory of an application's agents moves into the application's folder; holds back
+    // `application_memory`. Appended last; every earlier migration is classified in its predecessors file, and those
+    // that read or write run folders are its prerequisites.
+    new ApplicationMemoryFoldersMigration(appDataDir, memoryDir, liveMemoryHomes),
   ];
 };
 

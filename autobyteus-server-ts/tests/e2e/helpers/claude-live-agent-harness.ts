@@ -85,8 +85,11 @@ const buildRunContext = (
       }),
       carpenterSystemPrompt: composeSharedCarpenterPrompt({
         // Only named in the prompt (autobyteus-554): test-owned paths under the run's workspace, never created here.
-        semanticMemoryPath: path.join(workspaceRoot, ".semantic-memory", "agent"),
-        globalSemanticMemoryPath: path.join(workspaceRoot, ".semantic-memory", "global"),
+        semanticMemory: {
+          agentFolder: path.join(workspaceRoot, ".semantic-memory", "agent"),
+          globalFolder: path.join(workspaceRoot, ".semantic-memory", "global"),
+          sharedIn: "node",
+        },
         agentDefinition: {
           name: "Claude Live E2E Agent",
           description: "Runs shell commands for the user",

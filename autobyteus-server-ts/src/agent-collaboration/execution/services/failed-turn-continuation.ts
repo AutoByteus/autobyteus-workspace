@@ -15,7 +15,7 @@ import type { RunRootRef } from "../../../model-routing/services/switch-proposal
  */
 export type AgentNoticeTarget = Readonly<{
   agentRunId: string;
-  /** Where the agent's raw traces, and so its failed turns, are kept: its stored folder, which holds before the agent is ready. */
+  /** Where the agent's raw traces, and so its failed turns, are kept: its run folder, which holds before the agent is ready. */
   memoryDir: string;
   /** Posts `notice` to the agent as an input shown as a notice. */
   postNotice(notice: AgentInputUserMessage): Promise<NoticePostOutcome>;

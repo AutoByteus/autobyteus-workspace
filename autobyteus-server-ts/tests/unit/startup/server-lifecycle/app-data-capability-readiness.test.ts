@@ -38,7 +38,7 @@ describe("app-data capability readiness", () => {
   beforeEach(() => markCapabilitiesPending());
   afterEach(() => {
     vi.restoreAllMocks();
-    applyCapabilityReadiness({ token_usage_history: true, application_storage: true });
+    applyCapabilityReadiness({ token_usage_history: true, application_storage: true, application_memory: true });
   });
 
   it("refuses token-usage history reads and existing-run restore with the unchanged codes while its migration is pending, and serves them once it has succeeded (AC-003)", async () => {

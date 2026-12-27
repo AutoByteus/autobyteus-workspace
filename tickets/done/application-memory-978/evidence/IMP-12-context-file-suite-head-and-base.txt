@@ -1,0 +1,54 @@
+Check: IMP-12
+Command: RUN_CONTEXT_FILE_PROCESS_E2E=1 pnpm exec vitest run tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts
+  under env -i with a temporary HOME (autobyteus-server-ts); scripted provider
+Commit: ticket tree = e24e4f7c5f plus the test-only edits (the suite itself is unchanged); base = v1.5.21,
+  release-only commits over the branch's base 0101ce414a
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+1. Unchanged suite, both trees: the same 4 of 6 cases fail, at the same lines.
+
+Ticket tree:
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts (6 tests | 4 failed) 116098ms
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:76:20
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:127:20
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:135:5
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:235:84
+
+Base:
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts (6 tests | 4 failed) 117149ms
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:76:20
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:127:20
+Error: Timed out: provider response
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:135:5
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:235:84
+
+2. Why the three send cases time out. A temporary copy of the fixture printed what the Team socket received:
+DIAGEVENTS [["CONNECTED",null,""],["TEAM_EXECUTION_VIEW_SNAPSHOT",null,""],["RUN_TREE_SNAPSHOT",null,""],["TEAM_RUN_LIFECYCLE",null,""],["AGENT_STATUS","initializing",""],["AGENT_STATUS","initializing",""],["MEMBER_INPUT_MESSAGE",null,""],["AGENT_STATUS","initializing",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","running",""],["AGENT_STATUS","idle",""],["AGENT_STATUS","initializing",""],["AGENT_STATUS","idle",""]]
+DIAGREQUESTS 1
+No ASSISTANT_COMPLETE and no segment frame arrives, although the provider got the request and the server log
+shows the runtime's completion. Since autobyteus-688 (809acffadb, in the base) a Team socket carries no member
+conversation frames, so the fixture waits for a frame that is no longer sent.
+
+3. What the change in this ticket does past that wait. Temporary copies (removed afterwards) in which the fixture
+also accepts "AGENT_STATUS running, then idle" as the answer; ticket tree only:
+ ❯ tests/e2e/runtime/context-files/zz-tmp-ctx-why.e2e.test.ts (6 tests | 1 failed) 28869ms
+     ✓ delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  5208ms
+     ✓ delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4303ms
+     ✓ rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments  2308ms
+     ✓ uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution  2462ms
+     ✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  7158ms
+     × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 7429ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ ❯ tests/e2e/runtime/context-files/zz-tmp-ctx-why.e2e.test.ts:235:84
+      Tests  1 failed | 5 passed (6)
+The remaining failure is the interrupted-corpus case at line 235, as on both trees in part 1. It tests migration
+20260926_team_context_file_execution_locators_v1; its cause was not determined here.

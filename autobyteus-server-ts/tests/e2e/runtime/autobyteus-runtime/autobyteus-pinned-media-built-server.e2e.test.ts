@@ -65,6 +65,7 @@ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability 
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+import { memorySyncFoldersOf } from "../../../../src/compositions/application-memory-composition.js";
 import { LocalMemoryExportScanner } from "../../../../src/memory-sync/source/local-memory-export-scanner.js";
 
 type Json = Record<string, any>;
@@ -366,7 +367,7 @@ describe.runIf(BUILT)("pinned media on the built server, OpenAI-compatible provi
     expect(strings.some((entry) => entry.endsWith(SCREEN)), "no string names the overwritten workspace file").toBe(false);
 
     // AC-007: the real sync scanner over the real folder lists the snapshot but nothing of the media folder.
-    const exported = (await new LocalMemoryExportScanner({ getMemoryDir: () => path.join(runtimeRoot, "memory") }).scan()).files.map((file) => `${file.kind}/${file.relativePath}`);
+    const exported = (await new LocalMemoryExportScanner(memorySyncFoldersOf(path.join(runtimeRoot, "memory"))).scan()).files.map((file) => `${file.kind}/${file.relativePath}`);
     receipts.PM102_E2E_001.syncExport = { files: exported.length, snapshotListed: exported.some((entry) => entry.includes("working_context_snapshot.json")), mediaListed: exported.some((entry) => entry.includes(PINNED_FOLDER)) };
     expect(exported.some((entry) => entry.includes("working_context_snapshot.json")), "the scanner sees the run's snapshot").toBe(true);
     expect(exported.filter((entry) => entry.includes(PINNED_FOLDER)), "no pinned media is exported").toEqual([]);

@@ -600,6 +600,11 @@ Memory root:
 - `memory/agent_teams/<teamRunId>/...`
 - `memory/agent_orgs/<orgRunId>/...`
 
+The three index files are the node's and name application runs too. A run's own
+folder is in its [memory home](./agent_memory.md#memory-homes-autobyteus-978):
+the node's `<data>/memory/`, or, for an application's run,
+`<data>/applications/<folder>/memory/`.
+
 Standalone agent persisted files:
 
 - V2 catalog index: `memory/run_history_index.json`, with rows containing only

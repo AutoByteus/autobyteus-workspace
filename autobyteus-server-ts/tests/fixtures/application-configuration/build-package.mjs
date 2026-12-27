@@ -56,12 +56,15 @@ export default {
       return { bindingId: binding.bindingId, teamRunId: binding.runtime.teamRunId };
     },
     // With \`agent: true\` only (autobyteus-732, SR-010): starts the package's single agent with the text as its first input.
+    // A \`definitionId\` starts that shared agent of the node instead, with the same launch (autobyteus-978).
     launchProbeAgentRun: async (input, context) => {
       const agent = await context.agentResources.requireRunnable("${CONFIGURATION_PROBE_AGENT_SLOT}");
       const leaf = agent.leaves[0];
       const binding = await context.agentExecution.startAgent({
         launchRequestId: input.launchRequestId,
-        executionResourceRef: agent.executionResourceRef,
+        executionResourceRef: input.definitionId
+          ? { source: "shared", kind: "AGENT", definitionId: input.definitionId }
+          : agent.executionResourceRef,
         launch: {
           kind: "AGENT",
           workspaceRootPath: leaf.workspaceRootPath,

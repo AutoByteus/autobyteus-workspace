@@ -1,0 +1,97 @@
+Check: IMP-10
+Command: git grep on the committed tree (the design's dependency rules and removed names), and the mutual module pairs of src/ counted with type-only imports
+Commit: b5128f9341 (later commits change no source file)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+
+## memory-sync imports nothing from agent-memory
+$ git grep -n -E from "[./]*/agent-memory/ HEAD -- autobyteus-server-ts/src/memory-sync
+(no match)
+
+## agent-memory imports nothing from application-storage or application-bundles
+$ git grep -n -E from "[./]*/application-(storage|bundles)/ HEAD -- autobyteus-server-ts/src/agent-memory
+(no match)
+
+## application-storage and application-bundles import nothing from agent-memory
+$ git grep -n -E from "[./]*/agent-memory/ HEAD -- autobyteus-server-ts/src/application-storage autobyteus-server-ts/src/application-bundles
+(no match)
+
+## no current code names the new migration ID
+$ git grep -n 20261227_application_memory_folders HEAD -- autobyteus-server-ts/src :(exclude)autobyteus-server-ts/src/app-data-migrations
+(no match)
+
+## the new migration imports only domain/, frozen/, its own files and libraries
+$ git grep -h -E ^(import|export) .* from |from "\.\./ HEAD -- autobyteus-server-ts/src/app-data-migrations/migrations/application-memory-folders
+import fs from "node:fs";
+import path from "node:path";
+} from "../../domain/app-data-migration-types.js";
+import type { MemoryHomesInvalidation } from "../../domain/memory-homes-invalidation.js";
+import { ApplicationFolderRecords, applicationsRootOf } from "../../frozen/application-folders/application-folder-records.js";
+import { freeFolderName, preferredFolderName } from "../../frozen/application-folders/application-folder-naming.js";
+import { definitionFolderOwners, readRunRecord, type RunFamily } from "./memory-owner.js";
+import { APPLICATION_MEMORY_FOLDERS_PREREQUISITES } from "./application-memory-folders-predecessors.js";
+import fs from "node:fs";
+import path from "node:path";
+} from "../../frozen/application-folders/released-definition-identity.js";
+import { releasedDefinitionFolderName } from "../../frozen/application-folders/released-definition-folder-name.js";
+
+## removed layout getters are gone from current code (released migrations keep them on the frozen layout class under app-data-migrations/frozen/)
+$ git grep -n -E getStandaloneRootDirPath|getTeamRootDirPath|getOrgRootDirPath|getSemanticRootDirPath|getGlobalSemanticMemoryDirPath|getEpisodicRootDirPath|getMemoryRootDirPath HEAD -- autobyteus-server-ts/src :(exclude)autobyteus-server-ts/src/app-data-migrations
+(no match)
+
+## run folders are not built from a memory root outside the layout
+$ git grep -n -E join\([^)]*[mM]emoryDir[^)]*["'](agents|agent_teams|agent_orgs|semantic|semantic-global|episodic)["'] HEAD -- autobyteus-server-ts/src :(exclude)autobyteus-server-ts/src/app-data-migrations
+(no match)
+
+## module pairs of src/, type-only imports included (base 0101ce414a, head b5128f9341)
+base 61 head 61
+new []
+gone []
+
+## After the merge of autobyteus-204 (commit d938e4bb8f; personal at 23ac2b2fac)
+
+
+## memory-sync imports nothing from agent-memory
+$ git grep -n -E from "[./]*/agent-memory/ HEAD -- autobyteus-server-ts/src/memory-sync
+(no match)
+
+## agent-memory imports nothing from application-storage or application-bundles
+$ git grep -n -E from "[./]*/application-(storage|bundles)/ HEAD -- autobyteus-server-ts/src/agent-memory
+(no match)
+
+## application-storage and application-bundles import nothing from agent-memory
+$ git grep -n -E from "[./]*/agent-memory/ HEAD -- autobyteus-server-ts/src/application-storage autobyteus-server-ts/src/application-bundles
+(no match)
+
+## no current code names the new migration ID
+$ git grep -n 20261227_application_memory_folders HEAD -- autobyteus-server-ts/src :(exclude)autobyteus-server-ts/src/app-data-migrations
+(no match)
+
+## the new migration imports only domain/, frozen/, its own files and libraries
+$ git grep -h -E ^(import|export) .* from |from "\.\./ HEAD -- autobyteus-server-ts/src/app-data-migrations/migrations/application-memory-folders
+import fs from "node:fs";
+import path from "node:path";
+} from "../../domain/app-data-migration-types.js";
+import type { MemoryHomesInvalidation } from "../../domain/memory-homes-invalidation.js";
+import { ApplicationFolderRecords, applicationsRootOf } from "../../frozen/application-folders/application-folder-records.js";
+import { freeFolderName, preferredFolderName } from "../../frozen/application-folders/application-folder-naming.js";
+import { definitionFolderOwners, readRunRecord, type RunFamily } from "./memory-owner.js";
+import { APPLICATION_MEMORY_FOLDERS_PREREQUISITES } from "./application-memory-folders-predecessors.js";
+import fs from "node:fs";
+import path from "node:path";
+} from "../../frozen/application-folders/released-definition-identity.js";
+import { releasedDefinitionFolderName } from "../../frozen/application-folders/released-definition-folder-name.js";
+
+## removed layout getters are gone from current code (released migrations keep them on the frozen layout class under app-data-migrations/frozen/)
+$ git grep -n -E getStandaloneRootDirPath|getTeamRootDirPath|getOrgRootDirPath|getSemanticRootDirPath|getGlobalSemanticMemoryDirPath|getEpisodicRootDirPath|getMemoryRootDirPath HEAD -- autobyteus-serv
+(no match)
+
+## run folders are not built from a memory root outside the layout
+$ git grep -n -E join\([^)]*[mM]emoryDir[^)]*["'](agents|agent_teams|agent_orgs|semantic|semantic-global|episodic)["'] HEAD -- autobyteus-server-ts/src :(exclude)autobyteus-server-ts/src/app-data-migr
+(no match)
+
+## Mutual module pairs, type-only imports included (base 23ac2b2fac against head)
+base 61 head 61
+new []
+gone []

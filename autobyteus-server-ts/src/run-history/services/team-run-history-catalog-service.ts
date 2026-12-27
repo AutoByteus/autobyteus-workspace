@@ -283,9 +283,7 @@ export class TeamRunHistoryCatalogService {
     const teamRunId = rawTeamRunId.trim();
     if (!teamRunId || (rejectDraft && teamRunId.startsWith("temp-"))) return null;
     try { safeRunId(teamRunId); } catch { return null; }
-    const root = path.resolve(this.layout.getTeamRootDirPath());
-    const teamDirPath = path.resolve(this.layout.getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] }));
-    return teamDirPath.startsWith(`${root}${path.sep}`) ? { teamRunId, teamDirPath } : null;
+    return { teamRunId, teamDirPath: this.layout.getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] }) };
   }
 }
 

@@ -1,14 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { appConfigProvider } from "../../config/app-config-provider.js";
-import { AgentMemoryLayout, definitionIdOfFolderName } from "../store/agent-memory-layout.js";
+import { definitionIdOfFolderName } from "../store/definition-folder-name.js";
+import { memoryHomesOf, type MemoryHome, type MemoryHomes } from "../store/memory-homes.js";
+import { memoryHomeRule } from "./memory-home-rule.js";
 
 /**
- * The two semantic memory folders a run is told about and may use: its agent's own, and the node's global one. A null
- * folder could not be prepared for this run and was logged (`SEMANTIC_MEMORY_PREPARE_FAILED`, DEC-015); the run starts
- * without it. Null never means "this agent has no semantic memory": every agent has one (N-14).
+ * The two semantic memory folders a run is told about and may use: its agent's own, and the global one of the run's
+ * memory home. A null folder could not be prepared for this run and was logged (`SEMANTIC_MEMORY_PREPARE_FAILED`,
+ * DEC-015); the run starts without it. Null never means "this agent has no semantic memory": every agent has one (N-14).
  */
-export type RunSemanticMemoryFolders = Readonly<{ agentFolder: string | null; globalFolder: string | null }>;
+export type RunSemanticMemoryFolders = Readonly<{
+  agentFolder: string | null;
+  globalFolder: string | null;
+  /** Who the folders are shared by: the node's memory, or one application's. */
+  sharedIn: "node" | "application";
+}>;
 
 /** The prepared folders of a run, for a runtime's access list (Claude's additional directories, Codex's writable roots). */
 export const preparedSemanticMemoryFolders = (folders: RunSemanticMemoryFolders): string[] =>
@@ -20,35 +27,39 @@ export type SemanticMemoryFolderState = Readonly<{ folderPath: string; exists: b
 const isNotFound = (error: unknown): boolean => (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
 
 /**
- * Semantic memory on this node (autobyteus-554): every agent definition has its own folder of reusable knowledge,
- * shared by every run of the definition (standalone, team member, delegated copy) in every Project, and the node has
- * one global folder shared by every agent. What the folders hold is the agents' own: the system creates them for a run
- * and never deletes or rewrites what is in them. This is the only composer of their paths.
+ * Semantic memory (autobyteus-554): every agent definition has its own folder of reusable knowledge, shared by every
+ * run of the definition (standalone, team member, delegated copy) in every Project, and each memory home has one global
+ * folder shared by every agent of the home. The node's runs use the platform's home; an application's use its own.
+ * What the folders hold is the agents' own: the system creates them for a run and never deletes or rewrites what is in
+ * them.
  */
 export class AgentSemanticMemory {
-  private layout: AgentMemoryLayout | null;
+  private homes: MemoryHomes | null;
 
   /** `memoryDir`: the server's memory folder; read from the app config on first use when absent. */
   constructor(options: { memoryDir?: string } = {}) {
-    this.layout = options.memoryDir ? new AgentMemoryLayout(options.memoryDir) : null;
-  }
-
-  /** The absolute semantic memory folder of an agent definition. Touches no files. */
-  folderOf(agentDefinitionId: string): string {
-    return this.layoutOf().getAgentSemanticMemoryDirPath(agentDefinitionId);
-  }
-
-  /** The node's absolute global semantic memory folder. Touches no files. */
-  globalFolder(): string {
-    return this.layoutOf().getGlobalSemanticMemoryDirPath();
+    this.homes = options.memoryDir ? memoryHomesOf(options.memoryDir) : null;
   }
 
   /**
-   * The agents' semantic memory folders that exist, sorted: the direct folders under `semantic/`, whoever made them.
-   * A link is not followed. Creates nothing.
+   * The absolute semantic memory folder of an agent definition outside any run: in its application's home when the
+   * definition belongs to one, else in the platform's. Creates no folder.
    */
-  async agentFolders(): Promise<string[]> {
-    const root = this.layoutOf().getSemanticRootDirPath();
+  folderOf(agentDefinitionId: string): string {
+    return memoryHomeRule().homeOfDefinition(this.memoryHomes(), agentDefinitionId).agentSemanticDir(agentDefinitionId);
+  }
+
+  /** A home's absolute global semantic memory folder; the platform's when none is given. Touches no files. */
+  globalFolder(home: MemoryHome = this.memoryHomes().platform): string {
+    return home.globalSemanticDir();
+  }
+
+  /**
+   * The agents' semantic memory folders that exist in a home (the platform's when none is given), sorted: the direct
+   * folders under its `semantic/`, whoever made them. A link is not followed. Creates nothing.
+   */
+  async agentFolders(home: MemoryHome = this.memoryHomes().platform): Promise<string[]> {
+    const root = home.semanticRootDir();
     try {
       const entries = await fs.readdir(root, { withFileTypes: true });
       return entries.filter((entry) => entry.isDirectory()).map((entry) => path.join(root, entry.name)).sort();
@@ -64,15 +75,21 @@ export class AgentSemanticMemory {
   }
 
   /**
-   * For a run being prepared: the agent's own and the global folder, each created when missing, independently. Memory
-   * is auxiliary to a run (DEC-015): a folder that cannot be prepared is logged and returned as null, and the run starts.
+   * For a run being prepared, in the home the run's memory folder is in: the agent's own and the global folder, each
+   * created when missing, independently. Memory is auxiliary to a run (DEC-015): a folder that cannot be prepared is
+   * logged and returned as null, and the run starts.
    */
-  async prepareForRun(agentDefinitionId: string): Promise<RunSemanticMemoryFolders> {
+  async prepareForRun(run: { agentDefinitionId: string; memoryDir: string | null }): Promise<RunSemanticMemoryFolders> {
+    const home = run.memoryDir ? this.memoryHomes().ofPath(run.memoryDir) : null;
+    const homeOfRun = (): MemoryHome => {
+      if (!home) throw new Error(`The run's memory folder is in no memory home: ${run.memoryDir}`);
+      return home;
+    };
     const [agentFolder, globalFolder] = await Promise.all([
-      prepared(agentDefinitionId, "agent", () => this.folderOf(agentDefinitionId)),
-      prepared(agentDefinitionId, "global", () => this.globalFolder()),
+      prepared(run.agentDefinitionId, "agent", () => homeOfRun().agentSemanticDir(run.agentDefinitionId)),
+      prepared(run.agentDefinitionId, "global", () => homeOfRun().globalSemanticDir()),
     ]);
-    return { agentFolder, globalFolder };
+    return { agentFolder, globalFolder, sharedIn: home?.applicationFolderName ? "application" : "node" };
   }
 
   /** An agent's folder for the Memory page: whether it exists and holds anything. Never creates it. */
@@ -80,13 +97,13 @@ export class AgentSemanticMemory {
     return stateOf(this.folderOf(agentDefinitionId));
   }
 
-  /** The global folder for the Memory page. Never creates it. */
+  /** The node's global folder for the Memory page. Never creates it. */
   async globalFolderState(): Promise<SemanticMemoryFolderState> {
     return stateOf(this.globalFolder());
   }
 
-  private layoutOf(): AgentMemoryLayout {
-    return (this.layout ??= new AgentMemoryLayout(appConfigProvider.config.getMemoryDir()));
+  private memoryHomes(): MemoryHomes {
+    return (this.homes ??= memoryHomesOf(appConfigProvider.config.getMemoryDir()));
   }
 }
 

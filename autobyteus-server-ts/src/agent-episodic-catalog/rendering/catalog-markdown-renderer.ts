@@ -59,7 +59,7 @@ const entryLines = (entry: CatalogEntry): string[] => [
     : [`- Journal: no journal yet (run folder \`${entry.memoryDir}\`)`]),
 ];
 
-/** `<memory>/episodic/<folder name>/catalog.md` (§2). */
+/** `<home>/episodic/<folder name>/catalog.md` (§2). */
 export const renderCatalog = (catalog: AgentCatalog): string => {
   const sorted = sortedEntries(catalog);
   const lines = [
@@ -72,8 +72,13 @@ export const renderCatalog = (catalog: AgentCatalog): string => {
   return `${lines.join("\n")}\n`;
 };
 
-/** `<memory>/episodic/index.md` (§3): every catalog, by agent name, then folder name. */
-export const renderIndex = (catalogs: readonly AgentCatalog[]): string => {
+const INDEX_TITLES = Object.freeze({
+  node: "# Episodic catalogs on this node",
+  application: "# Episodic catalogs of this application",
+});
+
+/** A home's `episodic/index.md` (§3): every catalog of the home, by agent name, then folder name. */
+export const renderIndex = (catalogs: readonly AgentCatalog[], of: keyof typeof INDEX_TITLES): string => {
   const rows = catalogs.map((catalog) => {
     const sorted = sortedEntries(catalog);
     const lastActivity = sorted.reduce<string | null>((newest, entry) =>
@@ -82,7 +87,7 @@ export const renderIndex = (catalogs: readonly AgentCatalog[]): string => {
     const activity = lastActivity ? `last activity ${lastActivity} UTC` : "no activity";
     return { name, folderName: catalog.folderName, line: `- ${name} · \`${catalog.folderName}/catalog.md\` · ${runCount(sorted.length)} · ${activity}` };
   }).sort((a, b) => compareText(a.name, b.name) || compareText(a.folderName, b.folderName));
-  const lines = ["# Episodic catalogs on this node", "", "One folder per agent; each holds catalog.md."];
+  const lines = [INDEX_TITLES[of], "", "One folder per agent; each holds catalog.md."];
   if (rows.length) lines.push("", ...rows.map((row) => row.line));
   return `${lines.join("\n")}\n`;
 };

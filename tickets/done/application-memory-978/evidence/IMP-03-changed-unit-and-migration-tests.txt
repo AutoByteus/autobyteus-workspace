@@ -1,0 +1,58 @@
+Check: IMP-03
+Command: pnpm exec vitest run <every unit and migration test file added or changed> --maxWorkers=2 (autobyteus-server-ts)
+Commit: e24e4f7c5f plus the test-only edits
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ Test Files  45 passed (45)
+      Tests  499 passed (499)
+   Start at  09:23:20
+   Duration  36.33s (transform 5.81s, setup 2.28s, import 21.75s, tests 7.89s, environment 2ms)
+exit 0
+
+Files:
+  tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts
+  tests/app-data-migrations/application-memory-folders/earlier-migrations-after-the-move.test.ts
+  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts
+  tests/architecture/others/application-database-opens.test.ts
+  tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-memory-homes.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts
+  tests/unit/agent-episodic-catalog/episodic-catalog.test.ts
+  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts
+  tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts
+  tests/unit/agent-execution/prompt/agent-runs/carpenter-prompt-composer.test.ts
+  tests/unit/agent-execution/prompt/collaboration/collaboration-prompt-sections.test.ts
+  tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts
+  tests/unit/agent-execution/turn-failures/status-carriers.test.ts
+  tests/unit/agent-memory/agent-memory-layout.test.ts
+  tests/unit/agent-memory/agent-semantic-memory.test.ts
+  tests/unit/agent-memory/definition-folder-names.test.ts
+  tests/unit/agent-memory/memory-home-rule.test.ts
+  tests/unit/agent-memory/memory-homes.test.ts
+  tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts
+  tests/unit/agent-tools/memory/search-memory-tool.test.ts
+  tests/unit/api/graphql/types/migrations/app-data-migrations.test.ts
+  tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+  tests/unit/compositions/failed-turn-continuation-composition.test.ts
+  tests/unit/compositions/run-failure-facts.test.ts
+  tests/unit/context-files/context-file-access-containment.test.ts
+  tests/unit/context-files/context-file-local-path-resolver.test.ts
+  tests/unit/memory-search/memory-owners.test.ts
+  tests/unit/memory-search/memory-search-application-scope.test.ts
+  tests/unit/memory-search/memory-search-evaluation.test.ts
+  tests/unit/memory-search/memory-search-store.test.ts
+  tests/unit/memory-search/memory-search.test.ts
+  tests/unit/memory-search/semantic-memory-search.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-application-homes.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-org-units.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-received-files.test.ts
+  tests/unit/memory-sync/local-memory-export-scanner-working-context-media.test.ts
+  tests/unit/node-access/phone-file-access.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts
+  tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts

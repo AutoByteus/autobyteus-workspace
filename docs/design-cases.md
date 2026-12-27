@@ -526,7 +526,7 @@ Principle 1 (trace through the real path), applied to **who can reach** a path, 
 - **Why it mattered:** a Large / High change (a stored field, cross-node marking, contract packages) for a case that cannot occur. The prototype passed because it tested only the reachable case, so it could not show that the design was unnecessary.
 - **Notice it by:** a design motivated by "another party could …". Before designing for that party, trace the admission check of every route it would use. A prototype proves a contract works, not that the case it guards exists.
 
-### Case 37: Moving A Stored Location's Owner Without Listing Every Reader (autobyteus-623 SR-004, found in autobyteus-707)
+### Case 37: Moving A Stored Location's Owner Without Listing Every Reader (autobyteus-623 SR-004, found in autobyteus-707; autobyteus-978, ARCH-REV-001 AR-001, AR-002, CRR-001 CR-001)
 
 Principle 11 (each fact has one owner; list the code that reads a changed structure and what derives from it), applied to a **location**: where a database file is.
 
@@ -537,7 +537,9 @@ Principle 11 (each fact has one owner; list the code that reads a changed struct
   - Both sat behind gates, so 623's validation never ran them.
 - **The fix (707):** one exported naming rule, `serverDatabasePath(dataDir, appEnv)`, which `AppConfig` and the tests share. The suites give their data folder the migrated test database. No production option.
 - **Why it mattered:** a correct product change left gated suites red or silently skipped for days. A bisect was needed to tell it from an environment problem.
-- **Notice it by:** a change of where something is stored. List every reader of that location, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
+- **Again in autobyteus-978 (AR-001, AR-002):** application runs move out of the one memory folder. The design searched for code that joins the folder's names (`"agents"`, `"agent_teams"`) and missed code that only checks "is this path inside the memory folder?": attachments would have been "not found", and silently left out of what the agent gets; files from another node would have been refused. The second was not walked, because the requirements said "the policy refuses it", which holds only for runs an application started, not for the same agent started by the user. Fix: both checks ask for the home of the path. Search for the root itself (`getMemoryRootDirPath`, `path.relative(root`, `startsWith(root`), not only for the names below it.
+- **And a third time in autobyteus-978 (CRR-001 CR-001), now inside the moved files:** the migration only renamed the run folders. The files in them name each other by absolute path: a conversation its pictures, a message its attached file. After the move the pictures were silently left out of every request. The design had written "attachments are relative to the run folder" without tracing it, and the module's document already said that a migration that moves run folders must rewrite those paths. Fix: a table of every path the moved files store, each rewritten or kept with a reason; the words of a conversation are never changed, because signed reasoning is bound to them.
+- **Notice it by:** a change of where something is stored. Before you call a move "a rename", read every writer of the moved files for the paths they store, and the module document's rules on those files; then walk "open it and go on" to the last consumer, not to "it opens". List every reader of that location, every check that a path lies inside it, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
 
 ### Case 38: A Release Gate That Checks Its Pins On The Witness Only (autobyteus-721, found in the beta.8 release autobyteus-719)
 
@@ -607,7 +609,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -620,6 +622,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
   - Three design reviews and three code reviews passed the import. The whole unit suite then failed on AFB-003 in API/E2E.
 - **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.
 - **Why it mattered:** the import broke a standing boundary rule, and the cleanup would have run in one of two places that handle the same event (gone applications).
+- **Again in autobyteus-978 (AR-005, AR-006):** the design let Memory Sync ask the memory layout for its folders and wrote "no cycle" after reading its own list of edges. `agent-memory` already imported `memory-sync`, so the two would have imported each other; and the new placing rule would have reached back to itself through `application-storage`. Fix: the composition gives each a small function. A claim about cycles is checked on the import graph of the code, not on the design's list.
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
 - **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
 
@@ -1079,3 +1082,22 @@ Principle 19 (walk every use case, on every kind).
 - **How it was found:** the code review ran the same case on a stand-in Claude, with a control that switched eight seconds later.
 - **The fix adopted:** the rule asks what is known at that moment and what matters: this agent's turn failed. No wait and no new signal.
 - **How to notice it:** when a step reads a classification, ask for each runtime who writes it and when. If one of them writes it later, either the step can do without it, or it needs the writer's signal.
+
+### Case 89: The Order Held For The First Run, And The Button Runs It Again (autobyteus-978, ARCH-REV-001 AR-003)
+
+Principle 19 (walk every use case); Principle 1 (list the entry forms).
+
+- **The design said:** a new data migration moves application runs into another folder. Every earlier migration that reads run folders is its prerequisite, so none of them can meet a moved run.
+- **What it missed:** prerequisites order the first run only. Settings lets the user run a migration again when it finished with warnings. Two old ones write the history list again from the folders they find, so the moved runs would have disappeared from it.
+- **How it was found:** the architecture review read the runner's rule for Retry. Checking the others, the designer found a third one that already empties the list today, with no move at all (Task autobyteus-982).
+- **The fix adopted:** the two old migrations also look in the new place before they drop a row. Every earlier migration that can be run again is listed with what its second run does. Before the merge, autobyteus-204 removed those migrations, and this repair went with them.
+- **How to notice it:** "cannot happen, because it runs before". Ask who can start it again: a Retry button, a restart after a failure, a support command. An old migration that writes a whole list from what it recognizes is the dangerous kind.
+
+### Case 90: Composed Again At Each Start Was Not Received At Each Start (autobyteus-978, CRR-003 CR-003)
+
+Principle 1 (walk each supported scenario to its end), applied to **what a model is told** when a conversation goes on.
+
+- **The design said:** a moved run is told its application's folders, because its instructions are composed again at each start. The walk "resume on each runtime" passed.
+- **What happens:** AutoByteus passes the new instructions, and Claude Code shows the model the ones it recorded at the conversation's first request, until it compacts. DeepSeek Harness shows both. Only a run of the real program against a scripted model showed it.
+- **The decision:** accepted and written down per runtime, for conversations begun before the update. Turning the recording off costs the prompt cache and the model's earlier thinking; telling a change in the conversation is the better way, and belongs to every change of an agent's instructions, not to one move.
+- **Notice it by:** "the prompt is composed at each start". Ask for each runtime what the model is sent on a resumed conversation, and read that request.

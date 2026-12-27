@@ -169,9 +169,15 @@ memory/
   agents/<agentRunId>/              # a standalone Agent run, or a delegated Agent run
   agent_teams/<teamRunId>/          # a Team run, or a delegated Team run; members inside
   agent_orgs/<orgRunId>/            # an Org container: its units (runs in agents/ and agent_teams/), no member folder, no log
-  semantic/<agentDefinitionId>/     # not a run: an agent's semantic memory, shared by all its runs
-  semantic-global/                  # not a run: the node's global semantic memory, shared by every agent
+  semantic/<agentDefinitionId>/     # not a run: an agent's semantic memory, shared by all its runs here
+  semantic-global/                  # not a run: the node's global semantic memory, for the runs kept here
 ```
+
+Each application's memory has the same structure in its own folder,
+`<data>/applications/<folder>/memory/`: its runs are stored there, an agent's
+semantic memory there is shared by its runs in that application, and the
+`semantic-global/` there is the application's, shared by every agent of the
+application ([Memory homes](../modules/agent_memory.md#memory-homes-autobyteus-978)).
 
 - A Team's members live inside that run's folder (they are parts of it). An
   Org's units are runs of their own, each at the standard place for its kind

@@ -77,8 +77,10 @@ shows the source error text.
 - **Agent Teams / Agent Orgs:** a card shows the name (the ID in its tooltip), an `N runs` pill and `N members · <latest change>`; this
   node's cards include the definitions with no runs yet.
 - **Global:** no title row and no description: the selected `Global` tab says where you are, its tooltip says "Knowledge
-  shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it." (the heading
-  "Global memory" stays for screen readers), and the node's global semantic memory folder (below) fills the page.
+  shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep
+  their own." (the heading "Global memory" stays for screen readers), and the node's global semantic memory folder
+  (below) fills the page. An application's agents have a global folder of their own, in the application's memory, which
+  this page does not show; their runs are listed with the other runs (the server's docs say where each memory is kept).
 
 The cards come from one request per kind (`fetchOwners`, every owner at once). For this node they come from the
 server's episodic catalog, so they appear after its start pass; for an imported source from that source's runs.
@@ -284,7 +286,10 @@ changed. The tab names the view, so the picker's and the field's labels are for 
 
 ## Storage Source
 
-Storage is server-owned and identity-opaque:
+Storage is server-owned and identity-opaque. Paths written `memory/…` are inside
+the run's memory home: the node's `<data>/memory/`, or, for an application's run,
+`<data>/applications/<folder>/memory/` (the server's Agent Memory doc, "Memory
+Homes"):
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`

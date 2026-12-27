@@ -68,7 +68,9 @@ const askingRunId = value("--asking-run");
 const questions = readEvaluationQuestions(questionsFile);
 // The independent census of words in no journal (AC-007), read from the journal files, not the index.
 const absentTerms = termsAbsentFromJournals(resolvedMemory, evaluationTerms(questions));
-const report = await evaluateMemorySearch(memory, questions, { askingRunId, absentTerms });
+// The asking run is one of the node's own, so it searches the node's memory.
+const asker = askingRunId ? { runId: askingRunId, memoryDir: resolvedMemory } : null;
+const report = await evaluateMemorySearch(memory, questions, { asker, absentTerms });
 const output = { model: model.id, askingRunId, status: status(), report };
 const out = value("--out");
 if (out) fs.writeFileSync(out, `${JSON.stringify(output, null, 2)}\n`);

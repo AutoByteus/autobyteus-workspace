@@ -44,7 +44,7 @@ const retried = (migrationId: string, status: "SUCCEEDED" | "SUCCEEDED_WITH_WARN
 describe("AppDataMigrationResolver", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    runnerMock.capabilityReadiness.mockResolvedValue({ token_usage_history: true, application_storage: true });
+    runnerMock.capabilityReadiness.mockResolvedValue({ token_usage_history: true, application_storage: true, application_memory: true });
   });
 
   it("publishes the runner-owned recovery action and derived retry capability through GraphQL", async () => {
@@ -113,7 +113,7 @@ describe("AppDataMigrationResolver", () => {
   });
 
   it("rebuilds admission and refreshes capabilities after a retry of any migration, so it takes effect without a restart (DS-003)", async () => {
-    applyCapabilityReadiness({ token_usage_history: false, application_storage: false });
+    applyCapabilityReadiness({ token_usage_history: false, application_storage: false, application_memory: true });
     runnerMock.runMigration.mockResolvedValue(retried("20261223_token_usage_earlier_usage_rows", "SUCCEEDED_WITH_WARNINGS"));
 
     await expect(new AppDataMigrationResolver().runAppDataMigration("20261223_token_usage_earlier_usage_rows"))
@@ -128,7 +128,7 @@ describe("AppDataMigrationResolver", () => {
   });
 
   it("leaves admission and capabilities untouched after a failed retry", async () => {
-    applyCapabilityReadiness({ token_usage_history: false, application_storage: true });
+    applyCapabilityReadiness({ token_usage_history: false, application_storage: true, application_memory: true });
     runnerMock.runMigration.mockResolvedValue(retried("20261223_token_usage_earlier_usage_rows", "FAILED"));
 
     await expect(new AppDataMigrationResolver().runAppDataMigration("20261223_token_usage_earlier_usage_rows"))
@@ -137,6 +137,6 @@ describe("AppDataMigrationResolver", () => {
     expect(rebuildTeamRunCatalog).not.toHaveBeenCalled();
     expect(runnerMock.capabilityReadiness).not.toHaveBeenCalled();
     expect(() => new TokenUsageCapability().assertHistoricalReadReady()).toThrow("TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED");
-    applyCapabilityReadiness({ token_usage_history: true, application_storage: true });
+    applyCapabilityReadiness({ token_usage_history: true, application_storage: true, application_memory: true });
   });
 });

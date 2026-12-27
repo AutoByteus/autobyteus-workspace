@@ -1,0 +1,16 @@
+Check: IMP-21
+Command: APPLICATION_FOLDERS_UPGRADE_BASE_APP=<dist/app.js built from a git archive of v1.5.15-beta.11> pnpm exec vitest run tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts --no-watch (autobyteus-server-ts), under env -i with a throwaway HOME
+Commit: 3477e9e52e plus the IR-003 working tree (as later committed), built
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ ✓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts (2 tests) 15178ms
+     ✓ UP-01 gives each app a short folder, keeps its files, settings and runs, rewrites every reference, and a second start changes nothing  7100ms
+     ✓ UP-02 a folder that cannot be renamed keeps its old name, with a warning, and the app enters and runs where it is; the other app still moves  4152ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+The suite does not assert this ticket's migration, so a second run kept its data root (APPLICATION_FOLDERS_UPGRADE_KEEP=1). UP-01's database:
+20261204_application_short_folders  SUCCEEDED_WITH_WARNINGS  Scanned 8; migrated 7; skipped 1; failed 0.
+20261227_application_memory_folders  SUCCEEDED  Scanned 4; migrated 4; skipped 0; failed 0.
+Team run folders left under memory/ after UP-01: 0

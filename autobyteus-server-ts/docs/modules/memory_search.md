@@ -4,16 +4,24 @@
 
 `src/memory-search` searches two memories for the tool `search_memory`:
 
-- **episodic memory:** past work in the memory of every run on this node, today through their
+- **episodic memory:** past work in the memory of its runs, today through their
   [Work Journals](./agent_work_journal.md). The user searches it too, on the Memory page (Search).
-- **semantic memory:** the documents of every agent's [semantic memory](./agent_memory.md#semantic-memory) on this
-  node and of the global one; each result names its `owner`. Only the tool searches it.
+- **semantic memory:** the documents of every agent's [semantic memory](./agent_memory.md#semantic-memory) and of
+  the global one; each result names its `owner`. Only the tool searches it.
 
 A result points to **where** to read (run, journal file, lines, day, snippet; or document, lines, heading, snippet);
 it is a pointer, not a fact, and the agent opens the lines with a file tool.
 
 It searches local memory only: never `memory/imports/` (Memory Sync imports) and never other nodes. The asking
 agent's own run is left out of its past-work results.
+
+**Scope** (autobyteus-978). A search by a run looks only in the
+[memory home](./agent_memory.md#memory-homes-autobyteus-978) the run's folder is in: an application's agent finds its
+own application's memory, every other agent the node's without the applications'. The scope is part of the query, before
+any candidate limit, so a match is never lost behind another home's: the text query filters on the run key, the meaning
+query filters its candidates before the cut, semantic memory reads only the home's folders, and `wordsNotFound` names
+the words absent from the scope. The tool passes the asking run's folder; without it, or with a folder in no home, the
+tool answers an error and never searches everything. The Memory page searches every home.
 
 Words are defined in [GLOSSARY.md § Memory](../../../GLOSSARY.md#memory): memory search, memory index, indexing
 pipeline, journal chunk, journal card, Words / Meaning, memory run.
@@ -45,8 +53,10 @@ owners from `AgentDefinitionService`, and reads meaning vectors only through `Em
 
 ```ts
 const memory = getMemorySearch();
-await memory.searchEpisodicMemory("DDNS updater", { limit: 10, askingRunId }); // {results, coverage, wordsNotFound, note}
-await memory.searchSemanticMemory("DDNS updater");                             // {results, coverage, note}
+const asker = { runId, memoryDir };                                            // the asking run and its folder
+await memory.searchEpisodicMemory("DDNS updater", { limit: 10, asker });       // {results, coverage, wordsNotFound, note}
+await memory.searchEpisodicMemory("DDNS updater");                             // every home (the Memory page)
+await memory.searchSemanticMemory("DDNS updater", { asker });                  // {results, coverage, note}
 memory.indexStatus();   // {state, steps, runCount, journalFileCount, updatedAt, textIndexHasContent, activeModelId, meaningIndexModelId, meaningNote}
 memory.startIndexing(); // Index now / Try again: a full pass that resumes; false while a pass runs
 memory.rebuild();       // drops the index, then a full pass; false while a pass runs
@@ -79,11 +89,11 @@ The points below describe past work (`searchEpisodicMemory`); semantic memory is
 
 One `MemoryIndexPipeline` builds and updates the memory index. Steps, in order:
 
-1. **Find runs** (`RunFolderDiscovery`, mapped to `MemoryRun`): every run folder with raw traces under `memory/` (not `work_journal/`,
-   not `imports/`), named from the records of its time: run-history catalog and metadata for agent runs (delegated
+1. **Find runs** (`RunFolderDiscovery`, mapped to `MemoryRun`): every run folder with raw traces in every memory
+   home (not `work_journal/`, not `imports/`), named from the records of its time: run-history catalog and metadata for agent runs (delegated
    or not), team and org execution trees for their members, else the folder's name. A delegated run is a run of its
    own in the standard folders (autobyteus-461), so no separate task-team source is read. A run's
-   `runKey` is its folder relative to the memory folder.
+   `runKey` is its folder's path in its home, behind `applications/<folder>/` for a run in an application's home.
 2. **Journals**: for each run whose raw-trace fingerprint changed (file names, sizes and times, including the old
    `raw_traces_archive/` layout) **and the journal renderer revision** (`WorkJournalService.rendererRevision`, so a new
    wording renders every journal once), `WorkJournalService.ensureCurrent`; a Rebuild passes `regenerate`, which
@@ -151,7 +161,7 @@ is deleted and recreated):
    the term's `unicode61` tokens in a row, case and diacritics folded, so `memory_search` is in "Memory search").
    A search term needs a letter or digit (`...` is no term). A meaning match that
    points at the same lines as one of the run's text matches is listed once, as the text match. Then each term
-   is checked once against the whole index (`hasChunk`) for `wordsNotFound`. No score threshold, baseline or
+   is checked once against the scope's part of the index (`hasChunk`) for `wordsNotFound`. No score threshold, baseline or
    calibration exists: meaning candidates count only by their `nearest` order.
 6. **Snippet:** 2–3 lines from the first line holding a query word; each line has its secrets masked, then is
    cut to 200 characters, so a cut never leaves part of a secret.
@@ -163,12 +173,12 @@ The facade adds `coverage`, holds `wordsNotFound` back while the Text step is in
 `SemanticMemorySearch` keeps no index file, pipeline or cache: each search reads every folder, so a document
 written a moment ago is found, by whichever agent wrote it. It needs no Index now.
 
-1. **Folders:** `AgentSemanticMemory.agentFolders()` (the direct folders under `memory/semantic/`, those of agents
-   that never ran here since or no longer exist included) and `globalFolder()`. Their `.md` files are read, in
+1. **Folders:** of the asking run's home: `AgentSemanticMemory.agentFolders(home)` (the direct folders under its
+   `semantic/`, those of agents that never ran here since or no longer exist included) and `globalFolder(home)`. Their `.md` files are read, in
    subfolders too; symbolic links are not followed, a linked agent folder neither. A missing folder is empty, and no
    folder is created; a file or folder that cannot be read is skipped with a warning
-   (`SEMANTIC_MEMORY_DOCUMENT_UNREADABLE`, `SEMANTIC_MEMORY_FOLDER_UNREADABLE`). Who asks does not matter: every
-   agent gets the same answer.
+   (`SEMANTIC_MEMORY_DOCUMENT_UNREADABLE`, `SEMANTIC_MEMORY_FOLDER_UNREADABLE`). Every agent of one home gets the
+   same answer.
 2. **Sections:** each document is cut at its Markdown headings (`src/utils/markdown-headings.ts`, not those in code
    fences) and, past 2,000 characters, by lines. A part with only a heading is left out.
 3. **What is searched:** the section's text with the document's file name in front (without `.md`, `-` and `_` as
@@ -176,8 +186,9 @@ written a moment ago is found, by whichever agent wrote it. It needs no Index no
 4. **Words:** an in-memory FTS5 index over the sections of all folders, with the query terms and tokenizer of past
    work, best first.
 5. **Meaning:** only when `activeModelOnDisk()` (a search never starts a download), one `EmbeddingIndex.search` over
-   all sections, in the collection `semantic-memory`; it embeds what changed and drops what is gone. An item is
-   `<document path inside the memory folder>#<SHA-256 of the searched text>`, so a section keeps its vector while its
+   all sections of the home, in the home's own collection (`semantic-memory` for the node's,
+   `semantic-memory/<folder>` for an application's); it embeds what changed and drops what is gone. An item is
+   `<document path inside the home>#<SHA-256 of the searched text>`, so a section keeps its vector while its
    document changes around it. The relevance rule applies over all folders together.
 6. **Order:** the two lists alternated (words first), one section per document, at most 5 documents. The order is by
    match alone: whose a document is does not rank it.
@@ -218,8 +229,7 @@ until the user rebuilds.
   result keeps only fields with a value, lines as `"812-860"`. Every agent run on every runtime has the tool: the
   shared tool exposure rule (`src/agent-execution/shared/runtime-agent-tool-exposure.ts`,
   `PLATFORM_GIVEN_TOOL_NAMES`) adds it whether or not the definition selects it, and a definition that selects it gets
-  it once. Past work covers every run on this node (the asking run left out) and semantic memory every agent's,
-  whichever agent asks.
+  it once. It searches the asking run's home (past work with the asking run left out).
 - **GraphQL** (`api/graphql/types/memory-search.ts`, past work only): `memorySearch(query, limit)`, `memoryIndexStatus`,
   `startMemoryIndexing`, `rebuildMemoryIndex`, and `runFolderWorkJournal(runKey, workJournal)` for a `RUN_FOLDER`
   run. Enum-like fields are upper case strings (`MEANING_INDEX`, `TEXT`, …).

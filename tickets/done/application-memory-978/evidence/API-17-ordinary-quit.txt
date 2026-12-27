@@ -1,0 +1,15 @@
+Case: API-17 — the first start after the update is quit while it moves application memory, reopened at once, and started again 15 minutes later
+Command: cd autobyteus-server-ts && APPLICATION_MEMORY_UPGRADE_BASE_APP=<v1.5.21 dist/app.js> PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/interrupted-move.e2e.test.ts (temporary probe; copy in evidence/probes/)
+Commit: 7cb5ac6dd1 (product source = reviewed 2a1320d736)
+Environment: macOS, Node v22.23.1, released build v1.5.21 (d6fab8c979), native runtime, made-up data, model scripted by a local stand-in (no key, no provider)
+Date: 2026-12-27T15:29:45.146Z
+Case ID: API-17
+
+released v1.5.21 wrote 40 runs of the application's agent in <data>/memory/agents, and 1 semantic folder(s); a made-up note was put into each
+quit 1 (SIGTERM; exit 0): stopped with 40 of 40 runs in the application's memory and 0 still in the platform's; migration record: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 41; migrated 41; skipped 0; failed 0."}
+quit 2 (SIGTERM; exit 0): stopped with 40 of 40 runs in the application's memory and 0 still in the platform's; migration record: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 41; migrated 41; skipped 0; failed 0."}
+quit 3 (SIGTERM; exit 0): stopped with 40 of 40 runs in the application's memory and 0 still in the platform's; migration record: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 41; migrated 41; skipped 0; failed 0."}
+quit 4 (SIGTERM; exit 0): stopped with 40 of 40 runs in the application's memory and 0 still in the platform's; migration record: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 41; migrated 41; skipped 0; failed 0."}
+quit 5 (SIGTERM; exit 0): stopped with 40 of 40 runs in the application's memory and 0 still in the platform's; migration record: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 41; migrated 41; skipped 0; failed 0."}
+
+Result of these five tries: the server ran the move to its end before it exited on SIGTERM (exit 0), so none left it partway. The rest of the case is in API-17-interrupted-move.txt, with SIGKILL.

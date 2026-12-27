@@ -1,0 +1,28 @@
+Check: IMP-07
+Command: autobyteus-web: nuxt prepare && node ./scripts/typecheck.mjs; guard:localization-boundary; audit:localization-literals; test:nuxt components/memory localization; then MemoryBrowse.spec.ts alone
+Commit: working tree later committed as b5128f9341
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+## typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 52.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+## guard:localization-boundary
+[guard:localization-boundary] Passed.
+
+## audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+
+## memory and localization specs
+ Test Files  1 failed | 32 passed (33)
+      Tests  1 failed | 139 passed (140)
+   Start at  07:56:45
+The one failure: MemoryBrowse.spec.ts asserted the old Global tooltip text; updated. Rerun:
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  07:57:43

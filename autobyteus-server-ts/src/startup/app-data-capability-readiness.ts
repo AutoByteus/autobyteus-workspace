@@ -1,6 +1,7 @@
 import type { AppDataCapabilityReadiness } from "../app-data-migrations/domain/app-data-migration-types.js";
 import { configureTokenUsageCapability } from "../token-usage/providers/token-usage-capability.js";
 import { configureApplicationStorageCapability } from "../application-storage/application-storage-capability.js";
+import { configureApplicationMemoryCapability } from "../agent-memory/application-memory-capability.js";
 
 /**
  * The one owner that applies app-data capability readiness to the features a pending migration holds back. Both startup
@@ -10,6 +11,7 @@ import { configureApplicationStorageCapability } from "../application-storage/ap
 export const markCapabilitiesPending = (): void => {
   configureTokenUsageCapability({ kind: "HISTORY_MIGRATION_PENDING" });
   configureApplicationStorageCapability(false);
+  configureApplicationMemoryCapability(false);
 };
 
 export const applyCapabilityReadiness = (readiness: AppDataCapabilityReadiness): void => {
@@ -17,4 +19,5 @@ export const applyCapabilityReadiness = (readiness: AppDataCapabilityReadiness):
     readiness.token_usage_history ? { kind: "READY" } : { kind: "HISTORY_MIGRATION_PENDING" },
   );
   configureApplicationStorageCapability(readiness.application_storage);
+  configureApplicationMemoryCapability(readiness.application_memory);
 };

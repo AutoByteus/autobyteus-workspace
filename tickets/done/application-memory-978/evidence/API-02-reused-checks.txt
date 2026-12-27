@@ -1,0 +1,37 @@
+Case: API-02 — implementation checks reused, and why they still hold at 53f1f35398
+Command: git diff --name-only <range> -- . ':!tickets'
+Commit: 53f1f35398
+Environment: macOS (Darwin 25.6.0), the ticket worktree
+Date: 2026-12-27
+Case ID: API-02
+
+=== changed outside tickets/ since the reviewed source 2a1320d736 (IMP-18 to IMP-22 ran on that source): nothing
+git diff --name-only 2a1320d736..HEAD -- . ':!tickets'
+(no files)
+
+=== changed between the merge d938e4bb8f (IMP-15) and 2a1320d736: the areas IMP-19, IMP-21 and IMP-22 reran
+autobyteus-server-ts/docs/design/data_migration_guideline.md
+autobyteus-server-ts/docs/modules/agent_memory.md
+autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts
+autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/application-memory-folders/application-memory-folders-migration.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/application-memory-folders/memory-folders.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/application-memory-folders/stored-run-paths.ts
+autobyteus-server-ts/src/compositions/collaboration-composition.ts
+autobyteus-server-ts/src/compositions/failed-turn-continuation-composition.ts
+autobyteus-server-ts/src/compositions/run-failure-facts.ts
+autobyteus-server-ts/tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts
+autobyteus-server-ts/tests/app-data-migrations/application-memory-folders/stored-run-paths.test.ts
+autobyteus-server-ts/tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts
+autobyteus-server-ts/tests/e2e/helpers/context-file-process-fixture.ts
+autobyteus-server-ts/tests/unit/memory-sync/local-memory-export-scanner-application-homes.test.ts
+docs/design-cases.md
+
+=== reused results (their evidence files are in this folder)
+IMP-15  34 files passed, 1 skipped; 229 tests (built server, upgrades from v1.5.14, v1.5.15-beta.11, v1.5.21)
+IMP-18  1281 unit files passed, 5 skipped; 11797 tests
+IMP-19  real start on v1.5.21 data with native runs and pictures, 9 of 9
+IMP-20  106 integration files passed, 21 skipped; 624 tests
+IMP-21  short-folders upgrade from v1.5.15-beta.11, 2 of 2
+IMP-22  13 built-server E2E files, 105 tests passed, 9 skipped
+IMP-06, IMP-07, IMP-11  server E2E groups, web checks, Memory page probe: their areas are not in the list above

@@ -162,6 +162,29 @@ describe("ReceivedFiles: accept and placement (RF-5, RF-7, RF-12)", () => {
   });
 });
 
+describe("ReceivedFiles: an agent whose folder is in an application's memory (autobyteus-978)", () => {
+  it("places a peer's file into it, as into an agent of the platform's memory", async () => {
+    const t = await setup();
+    const bytes = Buffer.from("for the application's agent");
+    await t.upload(bytes);
+    const agentFolder = path.join(t.data, "applications", "brief-studio", "memory", "agents", "researcher_1");
+    const plan = t.received.planFor({ agentFolder, senderAgentRunId: "pm", files: [{ sha256: sha(bytes), size: bytes.byteLength, name: "brief.txt" }] });
+
+    expect(plan.paths).toEqual([path.join(agentFolder, "received_files", "pm", "brief.txt")]);
+    expect(await plan.place()).toEqual({ ok: true });
+    expect(await fs.readFile(plan.paths[0]!, "utf8")).toBe("for the application's agent");
+  });
+
+  it("refuses a folder of an application that is in no memory home", async () => {
+    const t = await setup();
+    const file = [{ sha256: sha(Buffer.from("x")), size: 1, name: "x.txt" }];
+    for (const agentFolder of [path.join(t.data, "applications", "brief-studio", "db"), path.join(t.data, "applications", "brief-studio", "memory"),
+      path.join(t.data, "applications", "brief-studio", "runtime", "agent")]) {
+      expect(() => t.received.planFor({ agentFolder, senderAgentRunId: "pm", files: file }), agentFolder).toThrow(/is not inside/);
+    }
+  });
+});
+
 describe("ReceivedFiles: sweep (DS-004, RF-10)", () => {
   it("removes an entry no agent folder links to only after 24 h untouched; a linked one stays; old .partials go, recent ones stay", async () => {
     const t = await setup();
