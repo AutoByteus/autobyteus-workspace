@@ -8,5 +8,6 @@
   "20261211_remove_docker_desktop_computers",
   "20261216_remove_old_model_routing_logs",
   "20261220_label_saved_keys",
-  "20261223_token_usage_earlier_usage_rows"
+  "20261223_token_usage_earlier_usage_rows",
+  "20261227_application_memory_folders"
 ]
