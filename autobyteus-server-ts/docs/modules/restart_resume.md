@@ -213,8 +213,13 @@ when the stops ended, with how many runs could not be stopped; continuing goes o
 others are stopped and continued at once, and the call returns, so the agent gets its tool result. Its run is stopped
 when its turn has ended (read from its own events), at the latest after one minute (`ASKING_AGENT_TURN_LIMIT_MS`). A run
 that is by then no longer live, or no longer outdated (switched back), is left alone. It is continued with the notice when
-it was still working (the same turn, or a background task of its own), or when its turn failed. Otherwise it stays
-stopped, and its next message starts it on the account in use.
+it was still working (the same turn or a further one, or a background task of its own), or when its turn failed.
+Otherwise it stays stopped, and its next message starts it on the account in use.
+
+A message written while the asking agent still answers goes into the running turn on Claude Code and Codex. On a runtime
+that takes nothing into a running turn (Antigravity; Grok Build when its session does not accept it) it can start a turn
+of its own when the answer ends. The stop cuts that turn, and the continued agent finds the message in its work journal;
+the message stays visible in the chat.
 
 A failed turn is found by running the usage-limit search once more: the run is no longer live, and the search is told that
 this one asked, so any failed turn of this runtime counts for it, not only a usage limit. Which failure it was is not
