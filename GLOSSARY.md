@@ -860,8 +860,9 @@ The Shared File System extension (autobyteus-834,
   run after the account of its runtime changed, whether by a switch or by a
   new sign-in (sender `system.account_change`, shown as "Account change").
   It goes to a run that was working (in a turn, or with a background task
-  of its own running) or had stopped at the usage limit, never to an
-  application's run.
+  of its own running) or had stopped at the usage limit, and to an agent
+  that asked for the switch when its turn then failed for any reason;
+  never to an application's run.
 - **Identity (agent runtime):** the email and any distinguishing fields
   reported by the vendor. A different identity on the same line gets a
   new opaque identity id. It is not a credential.

@@ -48,7 +48,8 @@ const turnEndOf = (run: AgentRun): Promise<void> => new Promise((resolve) => {
  * background tasks. Once the stops ended, the runs that were working, and the runs that had stopped at the usage limit of
  * an account that is not in use, are continued in the background with the account change notice. An application's run is
  * not continued: its application does that. A run whose agent asked for the change goes last, so it gets its answer: it
- * is stopped when its turn has ended, or after `ASKING_AGENT_TURN_LIMIT_MS` (autobyteus-979).
+ * is stopped when its turn has ended, or after `ASKING_AGENT_TURN_LIMIT_MS`. It is continued when it was still working,
+ * or when that turn failed, whatever the runtime said about why (autobyteus-979).
  */
 export class RuntimeAccountRestart {
   constructor(private readonly dependencies: Readonly<{
@@ -82,7 +83,8 @@ export class RuntimeAccountRestart {
 
   /**
    * Never throws. The stop comes once the turn is over; the search for usage-limit runs then finds this run too when its
-   * turn failed at the old account's limit, which it could not while the run was live.
+   * turn failed, which it could not while the run was live. It names this run to the search, which then takes any failure:
+   * at the stop, only Codex has already said that a failure was the usage limit.
    */
   private async restartAfterItsTurn(run: AgentRun, kind: RuntimeKind, changedAt: string): Promise<void> {
     try {
@@ -91,7 +93,7 @@ export class RuntimeAccountRestart {
       if (!this.dependencies.liveRuns().includes(run) || !isOnOutdatedAccount(run)) return;
       const { target, stopped } = await this.stopNotingWork(run);
       if (!stopped) console.warn("RUNTIME_ACCOUNT_ASKING_AGENT_NOT_STOPPED", { runId: run.runId });
-      await this.continueRuns(kind, changedAt, stopped && target ? [target] : []);
+      await this.continueRuns(kind, changedAt, stopped && target ? [target] : [], run.runId);
     } catch (error) {
       console.warn(`Account change of ${kind}: the asking agent's run could not be restarted: ${String(error)}`);
     }
@@ -121,10 +123,15 @@ export class RuntimeAccountRestart {
     }
   }
 
-  /** Never throws. One summary line per change that had runs to continue: ids and reasons only, never an account. */
-  private async continueRuns(kind: RuntimeKind, changedAt: string, working: readonly AccountChangeTarget[]): Promise<void> {
+  /**
+   * Never throws. One summary line per change that had runs to continue: ids and reasons only, never an account.
+   * `askedBy`: the asking agent's run, only once it was stopped.
+   */
+  private async continueRuns(
+    kind: RuntimeKind, changedAt: string, working: readonly AccountChangeTarget[], askedBy?: string,
+  ): Promise<void> {
     try {
-      const limited = await this.dependencies.limitStopped.find(kind, new Set(working.map((target) => target.agentRunId)))
+      const limited = await this.dependencies.limitStopped.find(kind, new Set(working.map((target) => target.agentRunId)), askedBy)
         .catch((error: unknown) => {
           console.warn(`Account change of ${kind}: the usage-limit runs could not be found: ${String(error)}`);
           return [] as const;

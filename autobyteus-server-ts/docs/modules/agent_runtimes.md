@@ -148,7 +148,8 @@ between outdated.
   many could not be stopped.
 - **Continuing.** Runs that were working, and runs that had stopped at the
   usage limit of the account that was left, then continue by themselves with
-  the account change notice; idle ones are not woken. See
+  the account change notice, and so does an asking agent whose turn failed;
+  idle ones are not woken. See
   [After an account change](restart_resume.md#after-an-account-change).
 - **A run that could not be stopped** takes no input: a message is refused
   with an error. The user's Stop, or another Switch or Remove, ends it once

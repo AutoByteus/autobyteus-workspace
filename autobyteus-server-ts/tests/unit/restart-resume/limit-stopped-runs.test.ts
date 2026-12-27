@@ -57,7 +57,8 @@ const finderOf = (input: {
     failureFactsOf,
     accountInUse: () => IN_USE,
   });
-  const find = async (besides: string[] = []) => (await finder.find(CODEX as never, new Set(besides))).map((target) => target.agentRunId);
+  const find = async (besides: string[] = [], askedBy?: string) =>
+    (await finder.find(CODEX as never, new Set(besides), askedBy)).map((target) => target.agentRunId);
   return { finder, find, agentFoldersOf, failureFactsOf };
 };
 
@@ -137,6 +138,43 @@ describe("LimitStoppedRuns", () => {
     await expect(h.find()).resolves.toEqual(["limit"]);
     // The stored facts are read only for a run that is one by its two files.
     expect(h.failureFactsOf.mock.calls.map(([, id]) => id)).toEqual(["limit"]);
+  });
+
+  it("takes any failed turn of the run whose agent asked for the change; every other run still needs the usage limit (autobyteus-979)", async () => {
+    const h = finderOf({
+      present: [teamRoot("team")],
+      roots: { team: {
+        asking: folderOf("asking", {}, { errorKind: null }),
+        "other-reason": folderOf("other-reason", {}, { errorKind: null }),
+        limit: folderOf("limit"),
+      } },
+    });
+
+    await expect(h.find([], "asking")).resolves.toEqual(["asking", "limit"]);
+    await expect(h.find([], "limit")).resolves.toEqual(["limit"]);
+    await expect(h.find()).resolves.toEqual(["limit"]);
+  });
+
+  it("keeps every other condition for the asking agent's run: only what the failure was is not asked", async () => {
+    const failed = (agentRunId: string, conversation: Stored = {}) => folderOf(agentRunId, conversation, { errorKind: null });
+    const stopped = failed("stopped");
+    fs.writeFileSync(path.join(stopped, "stopped_turn_failure.json"), JSON.stringify({ turnId: "turn-1" }));
+    const h = finderOf({
+      present: [teamRoot("team")],
+      roots: { team: {
+        live: failed("live"), continued: failed("continued"), "of-an-application": failed("of-an-application"),
+        "on-the-account-in-use": failed("on-the-account-in-use", { accountId: "second", identityId: "new-person" }),
+        "other-runtime-failure": folderOf("other-runtime-failure", {}, { errorKind: null, runtimeKind: "claude_agent_sdk" }),
+        "did-not-fail": folderOf("did-not-fail", {}, null),
+        stopped, found: failed("found"),
+      } },
+      live: ["live"], applicationOwned: ["of-an-application"],
+    });
+
+    for (const asking of ["live", "continued", "of-an-application", "on-the-account-in-use", "other-runtime-failure", "did-not-fail", "stopped"]) {
+      await expect(h.find(["continued"], asking), asking).resolves.toEqual([]);
+    }
+    await expect(h.find(["continued"], "found")).resolves.toEqual(["found"]);
   });
 
   it("logs a root that cannot be read and goes on with the others", async () => {

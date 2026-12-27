@@ -2,17 +2,22 @@
  * autobyteus-498, autobyteus-959: after a change of account every live run of that runtime that is on an outdated one is
  * stopped through its owner, whatever it is doing. The answer counts the runs that could not be stopped and comes when the
  * stops ended; the runs that were working, and those that had stopped at the usage limit, are then continued with the
- * account change notice. Runs, roots, the finder and the waker are doubles; the accounts are real.
+ * account change notice. Runs, roots, the finder and the waker are doubles; the accounts are real. For the asking agent's
+ * failed turn (autobyteus-979) the finder and the claims are real too, over real trace files.
  */
 import fs from "node:fs";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { composeRuntimeAccountRestart } from "../../../src/compositions/runtime-account-restart-composition.js";
 import type { AccountChangeTarget } from "../../../src/restart-resume/account-change-notice.js";
+import { LimitStoppedRuns } from "../../../src/restart-resume/limit-stopped-runs.js";
+import { TurnFailureClaims } from "../../../src/agent-execution/turn-failures/turn-failure-claims.js";
 import { RuntimeAccountRestart } from "../../../src/restart-resume/runtime-account-restart.js";
 import type { RunWaker, WakeNotices, WakeOutcome } from "../../../src/restart-resume/run-waker.js";
 import type { RootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { ownRuntimeAccounts } from "../../helpers/runtime-account-fixtures.js";
+import { RunTraceFixture, type FailureFields } from "../../helpers/turn-failure-fakes.js";
 
 const CODEX = "codex_app_server";
 const GROK = "grok_build";
@@ -50,6 +55,21 @@ const run = (runId: string, input: Partial<Pick<Run, "runtimeKind" | "processAcc
   return value;
 };
 
+/** A run that is in a turn and tells its events as `AgentRun` does: a snapshot soon after subscribing, then each one. */
+const asking = (input: Parameters<typeof run>[1] = {}) => {
+  const value = run("asking", { status: "running", ...input });
+  const listeners = new Set<() => void>();
+  const subscribeToEvents = vi.fn((listener: () => void) => {
+    listeners.add(listener);
+    queueMicrotask(listener);
+    return () => { listeners.delete(listener); };
+  });
+  return Object.assign(value, {
+    subscribeToEvents, listeners,
+    /** The run reaches this status and says so. */
+    reach: (status: Status) => { value.status = status; for (const listener of [...listeners]) listener(); },
+  });
+};
 const teamRoot: RootExecutionIdentity = { rootSubjectKind: "agent_team", rootRunId: "team" };
 const memberPlace = { root: teamRoot, place: "member" as const };
 
@@ -62,7 +82,7 @@ const harness = (runs: Run[], options: {
 } = {}) => {
   const woken: Woken[] = [];
   const stop = vi.fn(async (_runId: string) => true);
-  const find = vi.fn(async (_kind: string, _besides: ReadonlySet<string>) => {
+  const find = vi.fn(async (_kind: string, _besides: ReadonlySet<string>, _askedBy?: string) => {
     if (options.limited instanceof Error) throw options.limited;
     return options.limited ?? [];
   });
@@ -203,7 +223,7 @@ describe("RuntimeAccountRestart: the continuing", () => {
     await h.restart.restartOutdatedRuns(CODEX);
     await settled();
 
-    expect(h.find).toHaveBeenCalledExactlyOnceWith(CODEX, new Set(["host", "member"]));
+    expect(h.find).toHaveBeenCalledExactlyOnceWith(CODEX, new Set(["host", "member"]), undefined);
     expect(h.woken).toHaveLength(1);
     expect(h.woken[0]!.label).toBe("Account change");
     expect(h.woken[0]!.targets.map((target) => [target.agentRunId, target.place])).toEqual([["host", "host"], ["member", "member"], ["at-limit", "member"]]);
@@ -272,21 +292,6 @@ describe("RuntimeAccountRestart: the continuing", () => {
 });
 
 describe("RuntimeAccountRestart: the agent that asked for the change", () => {
-  /** A run that is in a turn and tells its events as `AgentRun` does: a snapshot soon after subscribing, then each one. */
-  const asking = (input: Parameters<typeof run>[1] = {}) => {
-    const value = run("asking", { status: "running", ...input });
-    const listeners = new Set<() => void>();
-    const subscribeToEvents = vi.fn((listener: () => void) => {
-      listeners.add(listener);
-      queueMicrotask(listener);
-      return () => { listeners.delete(listener); };
-    });
-    return Object.assign(value, {
-      subscribeToEvents, listeners,
-      /** The run reaches this status and says so. */
-      reach: (status: Status) => { value.status = status; for (const listener of [...listeners]) listener(); },
-    });
-  };
   const pass = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
   const failedAtTheLimit: AccountChangeTarget = {
     root: teamRoot, agentRunId: "asking", place: "member", interruptedTurn: false, failure: null,
@@ -367,7 +372,8 @@ describe("RuntimeAccountRestart: the agent that asked for the change", () => {
     await pass();
 
     expect(h.stop.mock.calls).toEqual([["asking"]]);
-    expect(h.find).toHaveBeenCalledTimes(2);
+    // Only the search after its stop is told who asked.
+    expect(h.find.mock.calls.map(([, , askedBy]) => askedBy)).toEqual([undefined, "asking"]);
     expect(h.continued()).toEqual(["asking"]);
   });
 
@@ -415,6 +421,97 @@ describe("RuntimeAccountRestart: the agent that asked for the change", () => {
 
     expect(h.stop.mock.calls).toEqual([["other"]]);
     expect(asker.subscribeToEvents).not.toHaveBeenCalled();
+  });
+});
+
+describe("RuntimeAccountRestart: the asking agent's failed turn, with the real search and claims", () => {
+  /**
+   * A Team: the asking agent, live and in a turn, and another one that is stopped. Each has its conversation on Default
+   * and one turn, which failed with these fields, or did not fail (`null`, as an interrupted one).
+   */
+  const team = (turns: Record<"asking" | "other", FailureFields | null>) => {
+    const folders = new Map(Object.entries(turns).map(([id, failure]) => {
+      const folder = fs.mkdtempSync(path.join(own.root, `memory-${id}-`));
+      fs.writeFileSync(path.join(folder, "conversation_account.json"),
+        JSON.stringify({ runtimeKind: CODEX, conversationId: `c-${id}`, accountId: "default" }));
+      const trace = new RunTraceFixture("", folder).user("turn-1");
+      if (failure) trace.failure("turn-1", failure); else trace.assistant("turn-1");
+      return [id, folder] as const;
+    }));
+    const asker = asking();
+    const live: Run[] = [asker];
+    const posted: string[] = [];
+    const finder = new LimitStoppedRuns({
+      history: { present: async () => [teamRoot] },
+      liveRuns: { getActiveRun: (id: string) => (live.find((one) => one.runId === id) ?? null) as never },
+      agentFoldersOf: async () => folders,
+      failureFactsOf: async (_root, id) =>
+        ({ memoryDir: folders.get(id)!, agentDefinitionId: "writer", workspaceRootPath: null, applicationOwned: false }),
+      accountInUse: (kind) => own.accounts.environmentOf(kind),
+    });
+    const find = vi.spyOn(finder, "find");
+    const restart = new RuntimeAccountRestart({
+      liveRuns: () => live as never,
+      stop: async (id: string) => { live.splice(live.findIndex((one) => one.runId === id), 1); return true; },
+      roots: { placeOf: () => memberPlace },
+      running: { isOutsideCollaboration: () => false },
+      orgHolding: async () => null,
+      limitStopped: finder,
+      waker: { wake: (async (targets: readonly AccountChangeTarget[], notices: WakeNotices<AccountChangeTarget>) => {
+        for (const target of targets) {
+          const notice = await notices.claim(target);
+          if (notice) { posted.push(target.agentRunId); notice.settle(true); }
+        }
+        return [];
+      }) as unknown as RunWaker["wake"] },
+      claims: new TurnFailureClaims({ whenPersisted: async () => undefined, memoryDirOf: (id) => folders.get(id) ?? null }),
+    });
+    /** Every search started so far has ended, and what it found was posted. */
+    const quiet = async () => {
+      await Promise.all(find.mock.results.map((result) => result.value));
+      for (let turn = 0; turn < 3; turn += 1) await settled();
+    };
+    return { restart, asker, live, posted, folders, find, quiet };
+  };
+
+  it("continues it once after a failure that is no usage limit, and takes no failure of the new account up again", async () => {
+    const second = switched();
+    const h = team({ asking: { errorKind: null }, other: { errorKind: null } });
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+    h.asker.reach("error");
+    await vi.waitFor(() => expect(h.posted).toEqual(["asking"]));
+    await h.quiet();
+
+    // It went on, on the new account, and that turn failed as well.
+    const folder = h.folders.get("asking")!;
+    fs.writeFileSync(path.join(folder, "conversation_account.json"), JSON.stringify(
+      { runtimeKind: CODEX, conversationId: "c-new", accountId: second, identityId: own.accounts.environmentOf(CODEX as never).identityId }));
+    new RunTraceFixture("", folder).continueNotice("turn-2", "account_change").failure("turn-2", { errorKind: null });
+    own.accounts.use(CODEX, "default");
+    await h.restart.restartOutdatedRuns(CODEX);
+    await h.quiet();
+
+    expect(h.find).toHaveBeenCalledTimes(3);
+    expect(h.posted).toEqual(["asking"]);
+  });
+
+  it("does not continue an asking agent the person interrupted, or one he stopped", async () => {
+    switched();
+    const interrupted = team({ asking: null, other: null });
+    await interrupted.restart.restartOutdatedRuns(CODEX, "asking");
+    interrupted.asker.reach("idle");
+    await vi.waitFor(() => expect(interrupted.live).toEqual([]));
+    await vi.waitFor(() => expect(interrupted.find).toHaveBeenCalledTimes(2));
+    await interrupted.quiet();
+    expect(interrupted.posted).toEqual([]);
+
+    const stopped = team({ asking: { errorKind: null }, other: null });
+    await stopped.restart.restartOutdatedRuns(CODEX, "asking");
+    stopped.live.length = 0;
+    stopped.asker.reach("offline" as Status);
+    await stopped.quiet();
+    expect(stopped.find).toHaveBeenCalledOnce();
+    expect(stopped.posted).toEqual([]);
   });
 });
 
