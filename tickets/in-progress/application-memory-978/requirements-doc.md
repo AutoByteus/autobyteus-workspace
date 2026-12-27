@@ -3,13 +3,13 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-005` (one rejected scenario stated wrongly, now corrected; one row added to Rejected Scenarios; no requirement changed)
+- Current solution revision ID: `SR-009` (REQ-003, AC-003 and "Accepted": a conversation begun before the update; approved by the Solution Designer within the direction, user informed). Before it: `SR-005` (one rejected scenario stated wrongly, now corrected; one row added to Rejected Scenarios; no requirement changed)
 - Request / ticket: Project Task `autobyteus-978` (depends on `autobyteus-973`)
 - Requested by: the user, through `/project_task_manager`
 - Requirements owner: Solution Designer
 - Date: 2026-12-27
 - Approved by and reference: Solution Designer within the direction (user informed). Direction: the Task's user words of 2026-12-26 and 2026-12-27.
-- Exact approved requirements baseline: this document at SR-005 (requirements and acceptance criteria as at SR-002)
+- Exact approved requirements baseline: this document at SR-009
 - Behavior-defining supplements: None
 
 ## Problem And Desired Outcome
@@ -83,7 +83,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | Each application has its own memory home inside its application folder, with the platform's structure: run folders of agents and agent teams (Work Journals included), each agent's semantic memory, the application's global semantic memory, and episodic catalogs with their index. | UC-001, UC-012 | Must | The user's words | Prototype, design spec | User 2026-12-27 |
 | REQ-002 | A run belongs to one home: the application that started it; else the application that owns the agent or agent team; else the platform. It keeps that home for life. | UC-001 to UC-003, UC-011 | Must | One simple rule for "self-scoped" | Prototype | DEC-001 |
-| REQ-003 | A run is told the semantic and global semantic folders of its home, in words that are true there. Platform runs get exactly today's text. | UC-001 to UC-003, UC-011 | Must | An application's agents must not share the platform's global memory | N/A | User 2026-12-27; DEC-002 |
+| REQ-003 | A run is told the semantic and global semantic folders of its home, in words that are true there. A conversation begun before the update can keep its earlier instructions ("Accepted"). Platform runs get exactly today's text. | UC-001 to UC-003, UC-011 | Must | An application's agents must not share the platform's global memory | N/A | User 2026-12-27; DEC-002 |
 | REQ-004 | `search_memory` searches the asking run's home only, both kinds of memory, and the words it reports as not found are judged on that home. The node keeps one search index, so the note on how far indexing has come counts the whole index. | UC-004, UC-005 | Must | "Stay apart" | Prototype | Task outcome |
 | REQ-005 | Everything the user can see and do with runs and memory today works for application runs in their new place. | UC-006, UC-008, UC-013 | Must | Preserved | Prototype | Task constraint |
 | REQ-006 | Memory Sync and phone access treat application runs as before. | UC-009, UC-010 | Must | Preserved | N/A | Preserved |
@@ -96,7 +96,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, 002 | UC-001 | An application starts its bundled agent, and its bundled team | The run folder, with `work_journal/`, is under `applications/<folder>/memory/agents/` or `agent_teams/`; nothing of the run is under `<data>/memory/{agents,agent_teams,semantic,episodic}` | - | E2E through the application's start path |
 | AC-002 | REQ-002 | UC-002, UC-003 | A user starts an application's agent; an application starts a shared agent | Both are in the application's home | - | Integration |
-| AC-003 | REQ-003 | UC-001 | The composed prompt of an application run, on each runtime | It names the application's semantic and global semantic folders, in the text of DEC-002; both folders exist | A folder that cannot be created is left out; the run starts | Unit for every backend, one E2E |
+| AC-003 | REQ-003 | UC-001 | The composed prompt of an application run, on each runtime | It names the application's semantic and global semantic folders, in the text of DEC-002; both folders exist. For a run begun before the update, this is the prompt AutoByteus composes and passes when it resumes; what the runtime then shows the model is under "Accepted" | A folder that cannot be created is left out; the run starts | Unit for every backend, one E2E |
 | AC-004 | REQ-003 | UC-011 | The composed prompt of a platform run | Byte-identical to before | - | Unit |
 | AC-005 | REQ-004 | UC-004 | An application's agent searches for words that are in its own, in the platform's and in another application's memory | Only its own application's results, in both groups; `wordsNotFound` speaks of its application | No match: "No matches" | Integration with text and meaning index |
 | AC-006 | REQ-004 | UC-005 | A platform agent searches for words found only in an application's memory | No result; the words are listed as not found | - | Integration |
@@ -121,7 +121,16 @@ None beyond the project's rules. The move renames folders on one disk; it copies
 - Persisted data affected: `Yes`.
 - Must be preserved: every run folder, semantic document and journal; the pictures and files of a conversation still reach the model and still open.
 - Accepted: the text of an old conversation can name a file by its old place. The file is in the application's folder and opens from the conversation; the text itself is not changed.
-- Accepted: a conversation on Antigravity or Grok Build that began before the update keeps the instructions it began with. Knowledge it writes from then on lies in the platform's folder, where the application's new runs do not read it. A new conversation uses the application's folder.
+- Accepted (DEC-005): an application's conversation that began before the update can keep the instructions it began with, which name the platform's knowledge folders. Knowledge it writes from then on, for all agents too, lies in the platform's folders, where the application's new runs do not read it. A new conversation uses the application's folders.
+
+| Runtime | Until when |
+| --- | --- |
+| Claude Code | Until it compacts the conversation |
+| Antigravity, Grok Build | For the whole conversation |
+| DeepSeek Harness | It gets the old and then the current instructions, as before this change; they now name different folders |
+| Codex, AutoByteus's own runtime | Not affected: they get the current ones |
+
+- Accepted: what a shared agent (one that belongs to the platform) learned while it worked for an application before the update stays in its platform folder, mixed with the rest of what it knows; nothing says which part came from the application. For the application it starts with an empty folder (REQ-002, DEC-003).
 - May be rebuilt: episodic catalogs, search index, embeddings of moved items.
 - Going back to an older AutoByteus after the update: the moved application runs are still on disk, but that version does not look there. The release notes say so (guideline § 4).
 
@@ -144,6 +153,7 @@ None open.
 | DEC-001 | Do the run folders with their Work Journals move too? | 973 advised no: "large and riskier" | That estimate counted files that name the memory folder. Traced now: they get a run's path by run ID from one class; about ten places list folders | The user asks for the same structure in the application's folder, and the cost is moderate. Move everything | Solution Designer | Decided |
 | DEC-002 | Does an application have global memory, and what are its agents told? | The user left it open: "we can also plan global memory for application, that's fine, but it should exist in their own folder" | Leave it out, or give each application its own | Its own: the same structure for all, and agents of one application need a shared place. Text below | Solution Designer | Decided (user told) |
 | DEC-003 | A platform agent started by an application: which memory? | Its knowledge could be on either side | Platform, or the application | The application: it is self-scoped, and what it learns there would else reach the platform's agents | Solution Designer | Decided (user told) |
+| DEC-005 | A Claude Code conversation begun before the update is still told the platform's knowledge folders | It is the most used runtime, and the outcome is that the two stay apart | (1) Accept. (2) Turn Claude Code's recording of the instructions off. (3) Tell the agent the new folders in the conversation | Accept, as for Antigravity and Grok Build. It concerns only conversations begun before the update, nothing old is lost, and it ends with the next compaction or a new conversation. (2) is against Anthropic's advice for production: the changed request cannot use the prompt cache, and the model can lose its earlier thinking. (3) is the way Anthropic recommends, but it needs a new notice and a record of who was told; that is worth building once, for every change of an agent's instructions, which has the same gap today (FU-008), not for these few conversations | Solution Designer | Decided (user told) |
 | DEC-004 | What does the user's own search on the Memory page cover? | It could be cut the same way | Everything, or the platform only | Everything, as today: the separation is between agents, not from the owner | Solution Designer | Decided |
 
 **The text application runs get (DEC-002):**

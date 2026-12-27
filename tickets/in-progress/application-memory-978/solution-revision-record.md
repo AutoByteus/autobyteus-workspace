@@ -12,6 +12,7 @@
 | SR-006 | Design | autobyteus-204 removes migrations this design names (found while handling FU-003) | N/A | Ready | Ready | D-8, prerequisites | Steps for the ticket that merges second |
 | SR-007 | Design | autobyteus-204 merged into `personal` (`dc1bebabed`) | N/A | Ready | Ready | D-8 ended; prerequisites are two | The steps of SR-006 are in effect |
 | SR-008 | Design | CRR-001 (`Fail`, Design Impact) | CR-001; CR-002 (Removal Plan) | Ready | Ready | D-9 (new), Migration Plan step 7, F-13 to F-18 | The migration corrects the paths a moved run stores about itself |
+| SR-009 | Requirements, Design | CRR-003 (`Fail`, Design Impact), API-REV-001 | CR-003; CR-004 (file mapping) | Ready | Ready | REQ-003, AC-003, DEC-005 (new) | Accepted and stated per runtime; no code |
 
 ## Revision Entries
 
@@ -97,3 +98,17 @@
 - Also checked: resuming a moved run on each runtime, Antigravity with the real program (Investigation, Probe Findings).
 - Task size and risk: unchanged, `Large`, `High`
 - Next action: architecture review, round 3
+
+### SR-009: failure-origin review of API-REV-001
+
+- Classification: `Design Impact` (CR-003 is real: a user goes on in an old conversation after the update)
+- Trigger: `code-review-report.md`, CRR-003
+- Decision: DEC-005, accept as a limit. Checked for it: the SDK's own description of `snapshot` and Anthropic's page "Modifying system prompts" (read 2026-12-27): keep recording on in production; tell changes in the conversation.
+- Intended behavior changed: `Yes`, narrowed: REQ-003 and AC-003 now say what holds for a conversation begun before the update. The same limit was already accepted for two runtimes (AR-010). Approval: Solution Designer within the direction, user informed in this round's message.
+- DeepSeek Harness (API-08): same decision, same place.
+- Shared agents (observation of API-11): stated under "Accepted".
+- CR-004: Local Fix, two documents; added to the file mapping with the three documents CR-003 touches.
+- FU-008: my note on the better way added; not urgent, sent when the ticket leaves the team.
+- What was wrong: the walk stopped at what AutoByteus passes and did not ask what the runtime shows the model.
+- Task size and risk: unchanged, `Large`, `High`
+- Next action: architecture review of this delta, then the implementation round (documents, one test)

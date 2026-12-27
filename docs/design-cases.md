@@ -1072,3 +1072,12 @@ Principle 19 (walk every use case); Principle 1 (list the entry forms).
 - **How it was found:** the architecture review read the runner's rule for Retry. Checking the others, the designer found a third one that already empties the list today, with no move at all (Task autobyteus-982).
 - **The fix adopted:** the two old migrations also look in the new place before they drop a row. Every earlier migration that can be run again is listed with what its second run does. Before the merge, autobyteus-204 removed those migrations, and this repair went with them.
 - **How to notice it:** "cannot happen, because it runs before". Ask who can start it again: a Retry button, a restart after a failure, a support command. An old migration that writes a whole list from what it recognizes is the dangerous kind.
+
+### Case 88: Composed Again At Each Start Was Not Received At Each Start (autobyteus-978, CRR-003 CR-003)
+
+Principle 1 (walk each supported scenario to its end), applied to **what a model is told** when a conversation goes on.
+
+- **The design said:** a moved run is told its application's folders, because its instructions are composed again at each start. The walk "resume on each runtime" passed.
+- **What happens:** AutoByteus passes the new instructions, and Claude Code shows the model the ones it recorded at the conversation's first request, until it compacts. DeepSeek Harness shows both. Only a run of the real program against a scripted model showed it.
+- **The decision:** accepted and written down per runtime, for conversations begun before the update. Turning the recording off costs the prompt cache and the model's earlier thinking; telling a change in the conversation is the better way, and belongs to every change of an agent's instructions, not to one move.
+- **Notice it by:** "the prompt is composed at each start". Ask for each runtime what the model is sent on a resumed conversation, and read that request.
