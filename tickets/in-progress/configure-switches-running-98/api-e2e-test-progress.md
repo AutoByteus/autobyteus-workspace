@@ -69,3 +69,4 @@
 | 2026-12-27 07:17 | API-23, API-23b (with API-20 to 29, 42) | Started | | full browser-journey.mjs on the rebuilt server. |
 | 2026-12-27 07:24 | API-08, API-50 (S9) | Completed | Pass | unspoken-conversation.mjs again with S9a/S9b: 34 checks, 34 Pass, error null. Application-ended conversations switch at the Save and answer on the saved model with no hand-over or line. |
 | 2026-12-27 07:33 | API-51 | Started | | application-agent-conversation-switch.e2e.test.ts, whole file, with the new SV-09. |
+| 2026-12-27 07:41 | API-51 | Completed | Pass | whole switch file: 21 tests passed, SV-09 among them (417 s). |

@@ -1,0 +1,31 @@
+# API-51: SV-09 whole file, then SV-09 alone with the plain-start branch disabled in the built JavaScript.
+# commit 335c1534c6 + the SV-09 test; env -i, scratch HOME/TMPDIR, Node 22; 2026-12-27 07:44
+## whole file
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (21 tests) 356126ms
+       ✓ SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts  5956ms
+       ✓ SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing  478ms
+       ✓ SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again  5521ms
+       ✓ SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick  1365ms
+       ✓ SW-05: a switch while a turn runs is WORKING and changes nothing  8573ms
+       ✓ SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message  9249ms
+       ✓ SW-07: a new thinking level on the same model is a switch too, with no model change row  2469ms
+       ✓ SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace  7957ms
+       ✓ TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive  9750ms
+       ✓ TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace  3733ms
+       ✓ TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown  6249ms
+       ✓ PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn  11124ms
+       ✓ SV-01: a Save while the agent works waits, and switches it when its turn ends  14792ms
+       ✓ SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told  14539ms
+       ✓ SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again  8530ms
+       ✓ SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed  13988ms
+       ✓ SV-05: two Saves before any message: only the last model answers, with the hand-over  15300ms
+       ✓ SV-07: a Save for one Team member switches only that member, and a Reset switches both back (AC-002, 005, 011)  20193ms
+       ✓ SV-08: a member's command still running in the background holds its switch, while the other works, until it ends (AC-003)  49085ms
+       ✓ SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016)  20107ms
+       ✓ SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)  19540ms
+ Test Files  1 passed (1)
+   Duration  417.53s (transform 597ms, setup 564ms, import 205ms, tests 356.13s, environment 0ms)
+## SV-09 alone, branch disabled (expected to fail)
+       × SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016) 5080ms
+AssertionError: expected '## Agent Identity\n\n- Name: Probe So…' not to match /\[System: runtime hand-over\]/
+ Test Files  1 failed (1)

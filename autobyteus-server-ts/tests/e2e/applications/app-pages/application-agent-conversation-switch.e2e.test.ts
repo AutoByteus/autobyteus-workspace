@@ -30,6 +30,7 @@
  *   SV-07 a Save for one Team member switches only that member; a Save for the Team switches the other; a folder alone
  *         switches nothing; a working member finishes first while the other switches at once; Reset switches both back
  *   SV-08 a Team member's Codex command that still runs holds its switch while the other member works, until it ends
+ *   SV-09 a conversation nobody has spoken in takes another model or runtime with no hand-over and no chat line
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -779,6 +780,30 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(second.startsWith(request!.model)).toBe(true);
       expect(request!.all).toMatch(HAND_OVER);
     }, 600_000);
+
+    it("SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016)", async () => {
+      setCodex("ok");
+      const unspoken = async (label: string) => {
+        await configure("probeAgent", agentLaunch(first));
+        return await q("launchProbeAgentRun", { launchRequestId: `sv98-${label}-${randomBytes(4).toString("hex")}`, deferInput: true }) as { bindingId: string };
+      };
+      const notices = async (bindingId: string) => kinds((await read(bindingId, 2)).entries).filter((kind: string) => kind.startsWith("NOTICE"));
+
+      const sameRuntime = await unspoken("model");
+      expect((await configure("probeAgent", agentLaunch(second))).notSwitched).toEqual([]);
+      const next = await answer(sameRuntime.bindingId, "SV09 first message on the other model");
+      expect(second.startsWith(next.model)).toBe(true);
+      expect(next.all).not.toMatch(HAND_OVER);
+      expect(await notices(sameRuntime.bindingId)).toEqual([]);
+
+      const otherRuntime = await unspoken("runtime");
+      expect((await configure("probeAgent", { kind: "AGENT", ...toCodex })).notSwitched).toEqual([]);
+      await q("sendProbeInput", { bindingId: otherRuntime.bindingId, text: "SV09 first message on Codex" });
+      const turn = (await waitUntil("the message on Codex", () => codexTurns().find((entry) => String(entry.text).includes("SV09 first message on Codex")),
+        (found) => found !== undefined, 60_000))!;
+      expect(String(turn.text)).not.toMatch(HAND_OVER);
+      expect(await notices(otherRuntime.bindingId)).toEqual([]);
+    }, 300_000);
 
     it("SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)", async () => {
       setCodex("ok");
