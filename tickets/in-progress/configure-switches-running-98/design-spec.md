@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009` (answers CR-001 of the code review; builds on autobyteus-97's design)
-- Approved requirements baseline: `requirements-doc.md`, SR-009; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-014 by the Solution Designer within that direction
+- Current solution revision ID: `SR-010` (answers CR-004 to CR-006 of the code review, found by API/E2E; builds on autobyteus-97's design)
+- Approved requirements baseline: `requirements-doc.md`, SR-010; the user, 2026-12-26 (DEC-001 to DEC-003 and the pick saved in Configure); DEC-004 to DEC-017 by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -26,7 +26,7 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 - An application's bound agent run must stay live: when its `AgentRun` is inactive and no lane turn brings another, the observer reports `TERMINATED` (`agent-run-lifecycle-observer.ts`, `checkEnd`). An account change already replaces such a run inside one lane turn; observer and streams follow the run ID (`stopForAccountChange`).
 - A member's launch can be saved in a stopped Team without starting it, and in a live one when that member is quiet: `AgentTeamRunManager.updateSelections`, the Settings Save's owner.
 - Nothing tells the application platform that **one member** of a working Team came to rest: `observeTeamRunLifecycle` reports the Team's first start and last stop only.
-- The page's chat reads the model with the stored page: at load, at a turn's end, and when its connection closes. After a close it connects again only with the person's next message; after a turn's end it stays connected. Configure can be open beside the application (`ApplicationFullModeHost.vue`), so the chat is often open during a Save.
+- The page's chat reads the model with the stored page: at load, at a turn's end, and when its connection closes. After a close it connects again only with the person's next message; after a turn's end it stays connected. After a pick in a single agent's chat it closes the connection **itself** (`agent-chat.ts` `switchModel`), because the pick used to end the run. Configure can be open beside the application (`ApplicationFullModeHost.vue`), so the chat is often open during a Save.
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -34,7 +34,7 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 - Size rationale: about 15 server files in the application platform and the run lifecycles, 5 web files, one contract file, one sample page; inside existing owners.
 - Architectural risk: `High`
 - Risk rationale: a new stored record; live runs are stopped and replaced while other operations and turns arrive; a changed REST answer; the chat pick's effect on an application's binding changes.
-- Escalation trigger: any need to change an `@autobyteus/application-*` package, an existing stored shape, or to start an ended Team for a Save.
+- Escalation trigger: any need to change more of an `@autobyteus/application-*` package than DS-007 says, an existing stored shape, or to start an ended Team for a Save.
 
 ## Architecture Investigation Evidence
 
@@ -46,6 +46,9 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | `agent-execution/services/standalone-in-place-runtime-switch.ts` | Checks and commit for application runs; needs the run stopped. The checks do not compare the launches; `same_launch` is known only at the commit | Reused; the row is compared with `factsOf` before any stop | — |
 | `run-history/domain/runtime-selection-rule.ts` `applyRuntimeSelection`; `activateInFreshSession` | Another runtime (native: also a smaller model) commits `hand_over` with a pending switch; another model of the same runtime commits `same_session` with none. Saving the old launch with `same_session` undoes both: the old session goes on. A start that fails before the marker leaves no trace | The way back when the new runtime does not start | — |
 | `runtime-handover-notices/services/runtime-handover-notice-builder.ts` | The hand-over names the newest closed journal that holds work, not the last runtime's | Two switches without a message between keep the first agent's work | 959 changes this file: check at the merge |
+| `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts` `switchModel`, `continueTurn`; run: `evidence/API-20-29-browser-run-2.log` | After `SWITCHED` a single agent's chat disconnects, reads once and never connects by itself; a member's chat stays connected | DS-007 | — |
+| `agent-execution/domain/agent-background-task-count.ts`, `codex-thread.ts` `inspectBackgroundTasks`, `agent-run-termination.ts`; run: `evidence/API-31-32-live-codex-run-2.log`; the callers of `tryPrepareAgentRunTerminationIfQuiescent` | Codex counts 0 tasks but answers when asked (5 s limit). The quiet check is shared with idle shutdown, the Settings Save, picks and automatic switches | Asked for waiting switches only, DS-005 | A Codex that does not know the request: read, not run; covered by the minute |
+| `run-model-selection-service.ts` `continuationFor`; `activateOnce`; run: `evidence/API-08-unspoken-run-2.log` | On AutoByteus's own runtime an unknown or smaller context size makes a pending switch, which is activated before the question whether anybody spoke | The question moves to `activateOnce`, DS-002 | — |
 | `standalone-agent-run-lifecycle-service.ts` `restoreStarted`, `activatePrepared`, `renewLostSession`; `agent-collaboration/execution/backends/configured-agent-activation-planner.ts` `resolvePlan`; `agent-memory/services/agent-conversation-activity-inspector.ts`; run: `evidence/IMP-01-probe-before.json`, `IMP-01-probe-after-trial-fix.json` | A started run nobody has spoken in is always restored; that fails, or is a lost session. A team member asks first and starts plainly; the account case of a single agent too. The base has the fault without any switch (S0) | One rule in `restoreStarted`, for every standalone run | Claude and the other external runtimes: read, not run; the plain start is the one every new run takes |
 | `agent-team-execution/services/agent-team-run-manager.ts` `updateSelections`, `team-launch-save.ts` | One member, `mayStop: "idle"`: live and quiet → stopped, saved, used from its next message; live and working → `MEMBERS_RUNNING`, nothing changed; no live Team → stored | One operation for a team's member in every state | — |
 | `application-run-observer-service.ts` `attachBinding`, `handleAttached`; 97's `attached()` | Observing a run again stores ATTACHED and clears the error, with no `RUN_STARTED` and no `RUN_TERMINATED`; a reopen does the same | A failed agent is switched like any live one and is ATTACHED again | — |
@@ -63,15 +66,15 @@ Saving a launch for an application's agent or team, in Configure or by a pick in
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-009, UC-013. Areas: the application's launch configuration and orchestration, the standalone run lifecycle's owner operations and how it starts a run nobody has spoken in (**every** standalone run, not only applications'), the observed-lifecycle event, the application page's event stream and conversation read, Configure on computer and phone, one sample application's page.
+- In scope: UC-001 to UC-009, UC-013. Areas: the ready-made chat's connection after a pick (`@autobyteus/application-frontend-sdk`) and one comment in `@autobyteus/application-sdk-contracts`, released together as SDK 0.7.1; the application's launch configuration and orchestration, the standalone run lifecycle's owner operations and how it starts a run nobody has spoken in (**every** standalone run, not only applications'), the observed-lifecycle event, the application page's event stream and conversation read, Configure on computer and phone, one sample application's page.
 - Derived consumers: of a turn end without a turn (DS-006): the ready-made chat (nothing to change), `socratic-tutor-session.ts` (corrected). Of the PUT/DELETE answer: `useApplicationLaunchSetup.ts` only. Of `ObservedRunLifecycleEvent`: `application-run-observer-service.ts` only.
-- Deliberately left alone: the `@autobyteus/application-*` packages (no SDK release); `updateSelection` and its rule that Studio's Settings cannot switch an application's run (`canSwitchRuntime`); Model Routing's automatic switches; `switchMemberRuntime`, the pick's switch of a team member; folders; a run with a pending switch to another runtime that nobody has spoken in: it gets "Agent runtime changed …", which is true, and a take-over notice, as after a switch in the chat's header today.
-- Follow-ups: FU-001 (`follow-ups.md`)
+- Deliberately left alone: everything else of the `@autobyteus/application-*` packages; the shared quiet check `tryPrepareIfQuiescent` (DS-005, FU-007); `updateSelection` and its rule that Studio's Settings cannot switch an application's run (`canSwitchRuntime`); Model Routing's automatic switches; `switchMemberRuntime`, the pick's switch of a team member; folders.
+- Follow-ups: FU-001, FU-007 to FU-009 (`follow-ups.md`); FU-003 is done here
 
 ## Terminology
 
 - **Waiting switch:** the stored launch that one conversation shall switch to. It exists until the conversation runs on it, or a later Save or pick replaces it. Added to `GLOSSARY.md` beside *Conversation*.
-- **At rest** (an agent): its status is not `running` and no background task of it runs.
+- **At rest** (an agent): its status is not `running` and no background task of it runs. For the signal: as far as its runtime reports tasks by itself. For a waiting switch: also as far as the runtime answers when asked (Codex).
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -181,6 +184,7 @@ b-2        | /writer        | claude_...   | model-c              | {"reasoning_
 | DS-004 | Primary End-to-End | UC-009 | - | Pick in the chat | Configure and the other conversations | Host service, then `ApplicationLaunchSaveService` |
 | DS-005 | Primary End-to-End | UC-003, 006, 007 | - | At rest, next input, reopen, or start of AutoByteus | Waiting switches applied | Continuation service |
 | DS-006 | Return-Event | UC-001 to 003, 009, 012 | DS-001, DS-004, DS-005 after a conversation switched | Conversation switched | The open chat reads its page again and stays connected | `ApplicationAgentStreamSubscription` |
+| DS-007 | Bounded Local | UC-009, 012 | - | `SWITCHED` in the page's chat | The chat connected again | The ready-made chat (SDK) |
 
 **Area:** the owners in the Ownership Map.
 
@@ -216,18 +220,24 @@ The way back, when the start fails: before its commit the helper reads the launc
 
 A stopped conversation (TERMINATED) and a team member start with their next message, as after a pick or a Settings Save today. If the new runtime does not start then, the chat shows the reason; saving or picking another model puts it right (DEC-011).
 
-**DS-002, a run nobody has spoken in (UC-008, UC-013).** Such a run has nothing to resume: AutoByteus's own runtime keeps no snapshot before the first message and Codex no session, so a restore fails or counts as a lost session. `restoreStarted`, after its two checks (token usage, the model is offered), asks `AgentConversationActivityInspector`: `none` → `activatePrepared`, the plain start, which keeps `startedAt` and stores the new session's ID; `present` → the restore as today; `indeterminate` (damaged history) → also the restore as today, so an unreadable conversation is never taken for an empty one. It is the rule a team member's activation already follows for `none` and `present`. `renewLostSession` then never meets such a run, so its own question for the account case goes.
+**DS-002, a run nobody has spoken in (UC-008, UC-013).** Such a run has nothing to resume and nothing to hand over: AutoByteus's own runtime keeps no snapshot before the first message and Codex no session, so a restore fails or counts as a lost session, and a hand-over names a journal without work. So **every** way of starting it again is the plain start, also one with a pending switch: another runtime, or on AutoByteus's own runtime another model whose context size is smaller or not known (CR-006). `activateOnce` decides it in one place, before it chooses between `activateSwitched` and `restoreStarted`, for a run with a `startedAt`. `restoreStarted`'s two checks (token usage, the model is offered) stay before it when nothing is pending; a pending launch was checked when it was saved. It asks `AgentConversationActivityInspector`: `none` → `activatePrepared`, the plain start, which keeps `startedAt`, stores the new session's ID and clears a pending switch in the same commit, as a team member's does (`beginSwitch` without a conversation); no marker, no archive, no hand-over. A start that fails leaves the pending switch stored, so DS-002's way back is unchanged; `present` → the switch or the restore as today; `indeterminate` (damaged history) → also as today, so an unreadable conversation is never taken for an empty one. It is the rule a team member's activation already follows for `none` and `present`. `renewLostSession` then never meets such a run, so its own question for the account case goes.
 
 What counts as conversation: a message, an answer, and an input that gives the agent its work but is shown as a notice. There are two of those: a delegation's work packet, counted today, and Model Routing's request to its router (`MODEL_ROUTER_REQUEST_SENDER_ID`), which the inspector now counts too. Without it a router that had only used its tool would lose its session at the next start. Every other platform notice goes to an agent that has worked before, so none of them is counted (all senders in `system-task-notification-senders.ts` checked).
 
 **DS-004.** Only a `SWITCHED` pick is saved. `savePick` finds the slots whose `defaultExecutionResourceRef` equals the binding's; none: nothing more happens. It takes the slot's saved override, sets runtime, model and settings (for a team in `memberProfiles` for that member, everything else kept) and runs the same save, with one difference: **whether the models can be used now is not checked.** The switch has just accepted the picked model, and for a live agent started it. The other members' and the team's shared models are not what the person chose here; one of them may be down, and that is often why he picks (CR-001). What stays checked: the entry, its package defaults and the shape of the override. `upsertOverride` gets this as an explicit argument, so Configure's Save keeps its check and no caller skips it unnoticed. A member that is still on a model that is down stays so in Configure, which shows it as today. When Configure already shows that launch nothing is saved. The picked conversation is on it already, so its save writes no row for it; a `REFUSED` pick, a runtime that did not start included, is not saved. A failing save is logged; the pick itself stands.
 
 **DS-005.** Four triggers, one operation:
-1. *At rest:* the observer service tells `AGENT_AT_REST` as `onAgentAtRest(applicationId, bindingId)`. `ObservedRunLifecycle` gets `agentActivity(agentRunId, status, backgroundTasksRunning)`: an agent works while its status is `running` or a background task runs; it emits `AGENT_AT_REST` when an agent that worked no longer does. Both reporters call it with each status, and with the first snapshots, as the last step of handling that status. So a single agent's `FAILED` is stored before the attempt reads the binding, and a run that was stopped or started again without work gives no signal: a switch that fails after the stop can't start itself again and again. If an agent still counts as working although the binding does not, it is tried once more after 1 s (a dispatch that has not returned yet).
+1. *At rest:* the observer service tells `AGENT_AT_REST` as `onAgentAtRest(applicationId, bindingId)`. `ObservedRunLifecycle` gets `agentActivity(agentRunId, status, backgroundTasksRunning)`: an agent works while its status is `running` or a background task runs; it emits `AGENT_AT_REST` when an agent that worked no longer does. Both reporters call it with each status, and with the first snapshots, as the last step of handling that status. So a single agent's `FAILED` is stored before the attempt reads the binding, and a run that was stopped or started again without work gives no signal: a switch that fails after the stop can't start itself again and again. A conversation that still waits although its binding does no turn is asked again: see *Codex* below.
 2. *Before an input:* `sendRunInput`, in its one queue operation: authorize, `Continuation.beforeInput(applicationId, bindingId)` (for a caller already in the queue), post. The binding is open before and after it, so the message is always taken. If it could not switch, the message goes to the old model.
 3. *Before a reopen or a Continue:* `reopen` and `continueTurn` apply the rows first, read the binding again, then go on as today. A TERMINATED one is committed, then restored, so a conversation whose old runtime is gone can still be opened; ATTACHED and FAILED are switched live.
 4. *Start:* `resumeApplication` starts it for the application's rows after its bindings are observed, without waiting for it.
-A switch while another trigger runs is impossible: all pass the binding's queue. Attempts read the rows inside the queue and remove by `saved_at`. Before any stop an attempt compares the row with `conversationRuns.factsOf`, runtime, model and settings (no settings and empty settings are the same): equal → the row is removed, nothing else happens. The same reading gives the switch's `from`. The observer service does not wait for the attempt, so an attempt may observe the run again. Disposal clears the 1 s retry.
+A switch while another trigger runs is impossible: all pass the binding's queue. Attempts read the rows inside the queue and remove by `saved_at`. Before any stop an attempt compares the row with `conversationRuns.factsOf`, runtime, model and settings (no settings and empty settings are the same): equal → the row is removed, nothing else happens. The same reading gives the switch's `from`. The observer service does not wait for the attempt, so an attempt may observe the run again. Disposal clears the follow-up timers.
+
+*Codex, and every wait without a signal (CR-005).* Codex tells of no background command, so its run looks at rest while one runs. Two additions, both only for waiting switches:
+- **Ask before the switch.** For a conversation whose run is live, an attempt asks `conversationRuns.backgroundWorkOf(run)` → `running | none | unknown`, after the comparison with `factsOf` and before the switch, for an agent and a team member alike. It uses `AgentRun.inspectBackgroundTasks()` and answers from a `snapshot` view only: a task with status `running` → `running`; an answer without one → `none`; no answer (`unavailable`) → `unknown`, but `inactive` → `none`. A runtime that reports by itself, and one that can't be asked, answer `none` here: the quiet check of the stop counts the first, and the second is as today. `running` and `unknown` → the switch waits, nothing is stopped.
+- **Ask again.** After any attempt, whoever made it (Save, at rest, input, reopen, start), a conversation that waits while its binding does no turn is tried again after 2 s (the interval at which the busy-run recorder asks), one timer per binding, until nothing of it waits, the binding works again (its rest is the next trigger), or disposal. It replaces the single retry after 1 s and also covers a dispatch that has not returned yet. Only `waiting` is repeated; `refused` waits for the next input as before, so a runtime that does not start is not started over and over. If the answer has been `unknown` for a whole minute of these attempts, it counts as `none`.
+
+Why not in the shared quiet check: idle shutdown, the Settings Save, a pick and the automatic switch after a usage limit use it too. With Codex counted there, an automatic switch away from an exhausted Codex would not happen while a command runs. That is a decision of its own (FU-007).
 
 **DS-006.** After a conversation switched, its open pages are told with an event every released chat understands: a turn end. It reads the stored page, the new model and the "Agent runtime changed" row included, and stays connected, so it also shows turns it did not start. Nothing is closed, so no connection made after the switch can be hurt.
 - The subscription builds the event as its others, with its own sequence, but past the one-end-per-turn filter, which would drop it after a failed turn. It remembers whose turn is open on this stream (`TURN_STARTED` without an end; `ERROR` is an end) and tells nothing then: that turn's end does it.
@@ -240,6 +250,11 @@ A switch while another trigger runs is impossible: all pass the binding's queue.
 A chat opened after the failure is connected too: the conversation read answers `ended` only for a binding that takes no message until it is reopened (TERMINATING, TERMINATED, ORPHANED), no longer for FAILED. If the failed run's program is gone, the connection is refused as today and the chat stays as it is.
 
 A chat whose conversation had been stopped, or whose failed agent's program was gone when it was opened, has no connection; it shows the new model when it is opened again or with its next message (DEC-010).
+
+**DS-007.** *A pick in a single agent's chat (CR-004, DEC-015).* `Chat.switchModel → SWITCHED → disconnect → settle (reads the page) → the page says not ended → connect`. The rule in the chat: **a conversation that is not ended has a connection.** Both handlers, the pick and the Continue, end with it: no connection and `ended` false → `connect()`, whose catch-up reads the page again. Its failure shows nothing, as after a load.
+- The disconnect stays: on an AutoByteus from before this ticket a pick ends the run; the page then reads `ended`, and the chat waits for the next message as today. So one chat serves both, without asking for a version.
+- Not in `settle` itself: `onClose` calls it, and a refused connection would then connect again without end.
+- No contract changes: a fix release, 0.7.1. `switchModel`'s comment in the contracts is corrected in it (FU-003): on this AutoByteus the binding stays attached and the choice is saved in Configure; on an older one it is ended, so reopening and subscribing again stays right for both.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -368,6 +383,7 @@ All collaborators come by constructor from `create-application-orchestration-ser
 | `LaunchSaveService.savePick(applicationId, {bindingId, memberAddress}, launch)` | A pick into Configure | conversation | Yes / Yes |
 | `Continuation.applyWaitingSwitches(applicationId, bindingId)` → per member `switched \| already \| waiting \| refused(reason)` | Apply | binding | Yes / Yes |
 | `agentExecution.switchQuietRunInPlace(input)` → `{kind:"not_quiet"} \| refused \| already_switched \| {kind:"switched"}`, when the start is known | Agent run of an open binding | run ID in `InPlaceRuntimeSwitchInput` | Yes / Yes |
+| `conversationRuns.backgroundWorkOf(run)` → `running \| none \| unknown` | What a runtime says only when asked | `ApplicationConversationRun` | Yes / Yes |
 | `teamExecution.saveMemberLaunch(teamRunId, memberAddress, launch)` | One member | Team run + member | Yes / Yes |
 
 `updateSelections` results: `UPDATED` → switched; `UNCHANGED` → already; `MEMBERS_RUNNING`, `RUN_ACTIVE` → waiting; all others → refused with `message`.
@@ -382,12 +398,14 @@ All collaborators come by constructor from `create-application-orchestration-ser
 | `orch/stores/application-run-binding-store.ts` | Modify | `deleteBinding` removes the rows |
 | `application-platform/launch-configuration/application-launch-configuration-service.ts` | Modify | Launch before and after; answers view and reached bindings; the model check is an explicit argument of `upsertOverride`, off only for a pick |
 | `orch/services/application-run-binding-continuation-service.ts` | Modify | `applyWaitingSwitches`, `beforeInput`, `applyAllWaitingSwitches`, `onConversationSwitched`; live `switchAgent`; reopen and Continue apply first; a pick removes its row |
+| `agent-execution/runtime/application-conversation-runs.ts` | Modify | `backgroundWorkOf(run)` |
+| `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts` and its test; `autobyteus-application-sdk-contracts/src/index.ts` (comment) | Modify | DS-007 |
 | `orch/services/application-orchestration-host-service.ts` | Modify | Delegates save and reset; saves a `SWITCHED` pick; applies before input |
 | `orch/services/application-run-observer-service.ts` | Modify | `onAgentAtRest` |
 | `orch/services/application-orchestration-recovery-service.ts` | Modify | Starts the waiting switches |
 | `runtime-management/domain/observed-run-lifecycle{,-event}.ts`, `agent-execution/services/agent-run-lifecycle-observer.ts`, `agent-team-execution/services/team-run-lifecycle-observer.ts` | Modify, as autobyteus-97 leaves them | `AGENT_AT_REST`, also when a background task ends. `team-run-service.ts` is not touched |
 | `agent-execution/services/switch-quiet-run-as-owner.ts` | Add | The lane steps |
-| `agent-execution/services/standalone-agent-run-lifecycle-service.ts`, `agent-execution/runtime/application-run-access.ts` | Modify | The operation and its narrowed access (`updateSelections` for teams). `restoreStarted`: a run nobody has spoken in starts plainly; `renewLostSession` loses its question for the account case |
+| `agent-execution/services/standalone-agent-run-lifecycle-service.ts`, `agent-execution/runtime/application-run-access.ts` | Modify | The operation and its narrowed access (`updateSelections` for teams). `activateOnce`: a run nobody has spoken in starts plainly, with or without a pending switch, which `activatePrepared` then clears; `renewLostSession` loses its question for the account case |
 | `agent-memory/services/agent-conversation-activity-inspector.ts` | Modify | A runtime request to the Model Router counts as conversation; its comment names both inputs and the rule |
 | `application-platform/execution/application-execution-scope{,-contracts}.ts` | Modify | The two ports |
 | `application-agent-communication/services/application-agent-communication-{service,session}.ts`, `application-agent-streaming/services/application-agent-{stream-subscription,streaming-service}.ts` | Modify | `conversationChanged` |
@@ -412,7 +430,7 @@ Texts of REQ-006 (Chinese likewise, singular and plural): "{n} conversations swi
 | Item To Remove | Why | Replaced By |
 | --- | --- | --- |
 | Ending an ATTACHED or FAILED agent binding in `switchAgent`, and its tests' expectation of `RUN_TERMINATED` | One way to switch a live run | `switchQuietRunInPlace` |
-| `renewLostSession`'s question whether anything was said (account case only) | Asked earlier, for every reason | `restoreStarted` |
+| `renewLostSession`'s question whether anything was said (account case only) | Asked earlier, for every reason | `activateOnce` |
 | The meaning of autobyteus-86's sentence, and its tests' expectations | Untrue now | REQ-005 |
 | Comments and docs that say Configure never reaches existing conversations, or a pick never changes Configure | Untrue now | The new rule |
 
@@ -441,6 +459,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 4. With autobyteus-97 merged: `AGENT_AT_REST`; reopen, input, recovery; the FAILED cases.
 5. `savePick`; `conversationChanged`, the sample.
 6. Web, texts, glossary, docs.
+7. After API/E2E round 1: DS-002's one place for a run nobody has spoken in; DS-005's question and repetition; DS-007 with the version step left to the release (`RELEASE.md`).
 
 ## Key Tradeoffs
 
@@ -449,6 +468,9 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - A turn end without a turn stretches a public event. It is the only one that makes the released chat read again and stay connected. A page that listens itself and takes every turn end for its own answer's can be confused; of the known applications only the sample does so, and it is corrected. FU-001 replaces it with an event of its own.
 - A live agent's switch leaves nothing pending, so autobyteus-844's re-edit of a pending pick no longer applies to it: two switches that each start a new session give two rows without a message between, and one taken back does not return to the old session: the next message carries the hand-over. A change within the same session writes no row, as today (DEC-014, `evidence/IMP-02-pick-taken-back.md`). A stopped conversation and a team member keep the re-edit.
 - A stopped conversation's open chat shows the new model only with its next message or when it is opened again (FU-001).
+
+- A Codex command that never ends, such as a development server, holds a waiting switch until it is stopped, as a background task of Claude does. The messages go to the old model meanwhile, and Configure says that the conversation waits.
+- An application that is not rebuilt with SDK 0.7.1 keeps the gap after a pick in its chat (DEC-015).
 
 ## Risks
 
@@ -479,6 +501,10 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 | UC-001 application opened after the failure, then the Save | `Fixed` | The read called the live failed run ended, so the chat had no connection (AR-006) |
 | UC-006 old runtime gone, conversation ended | `Fixed` | Applied before the restore |
 | UC-007 | `Pass` | A run woken by the restart works first, then switches |
+| UC-009 pick in the chat, then the application gives work, or Configure saves another model | `Fixed` | The chat had closed its own connection (CR-004): it connects again. Released chat: stated exception. New chat on an older AutoByteus: the page reads ended, as today |
+| UC-003 Codex command outlives the turn: Save during it; it ends; AutoByteus restarts during it; a message during it | `Fixed` | The Save ended it (CR-005): asked, waits, asked again every 2 s. Restart: the run is not live, applied at the start. Message: old model, then at rest, asked again |
+| UC-003 Codex does not answer; the task list has a changed form | `Pass` | Waits a minute, then as today |
+| UC-008 another model of AutoByteus's own runtime; another runtime | `Fixed` | A pending switch went past the plain start (CR-006): decided before both |
 | UC-008, UC-013 | `Fixed` | The proof of step 2 failed (DI-01): the way back ended in a dead conversation (AutoByteus's own runtime), a model change in a lost-session line (Codex). A plain start; proved with the trial fix |
 | UC-013 damaged history; delegated run before its first answer; spoken, then switched, then nothing said | `Pass` | Restore as today; the work packet counts; the closed journal counts |
 | UC-013 the Model Router answered a request with its tool only, then a restart | `Fixed` | It read as empty and would have lost its session (AR-008): its request counts |
@@ -493,6 +519,9 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 ## Guidance For Implementation
 
 - Reproduction to start from: `tickets/done/app-agent-model-change-86/probes/configure-existing-conversation.mjs` (agent) and `api-e2e-team-conversation.mjs` (team): real node, web and Chrome, invented application, scripted runtimes, no account. Their "existing conversation keeps its model" must turn into "switches".
+- Fixtures: a scripted Codex app server that does not answer `thread/backgroundTerminals/list` makes every Codex switch wait a minute; let the scripted ones answer it, empty or with a running terminal. A test of a pending switch on an empty memory folder needs one `user` record.
+- `docs/design/codex_raw_event_mapping.md` says that the view does not change idle work policy: still true, name the waiting switch as its reader. `GLOSSARY.md`, *Busy run* and *Background task running*: "Codex always counts 0" stays true for the status.
+- SDK tests: the chat after a pick on a page that reads `ended: false` (connects) and `ended: true` (does not); after a Continue that is refused behind a switch. The compatibility table gets its row with the release.
 - Unit tests for the signal: turn ends; background task outlives the turn; failure, then rest, in this order (single agent); two members, one at rest; a stop and a start without work give no signal. A Save on a failed agent (its chat open: header and row without a reload) and on a team with a failed member: both answer on the new model, the binding ATTACHED again, the backend told no `RUN_TERMINATED`.
 - After a Save the open chat still shows a turn that the backend starts. A new runtime that does not start: Configure names it, the old one answers, a pick of it is not saved.
 - Unit tests of `standalone-agent-run-lifecycle-service.test.ts` that restore a run from an empty folder: give the fixture one `user` record; do not weaken the rule for them. New tests: `none` (own runtime, external runtime, another account) starts plainly, keeps `startedAt`, writes no marker; `indeterminate` is restored; a lost session with a conversation is renewed as before.

@@ -1,27 +1,27 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-009 (answers CR-001 of the code review, CRR-001); for architecture review round 7, on the difference to SR-008 with its wording correction (`462e126f58`)
+- Result: `Architecture Design Complete`, SR-010 (answers CR-004 to CR-006, code review CRR-003 on API-REV-001); for architecture review round 8, on the difference to SR-009 (`50308a159e`)
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26 (requirements, "Approved by and reference")
 - Task size `Medium`, architectural risk `High` (new stored record, live runs replaced while turns and inputs arrive, changed REST answer, changed effect of a pick on the binding)
-- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. The whole implementation is committed (`84639b0a2e`), with `origin/personal` and autobyteus-97 in it
+- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. Implementation, reviews and API/E2E round 1 are committed (`e7e55ee211`), with `origin/personal` and autobyteus-97 in it
 - Evidence state: the premise of step 2 was run by the Implementation Engineer (`evidence/IMP-01-unspoken-conversation.md`); the rest was read. SR-006 decides what that run showed: a single agent's conversation nobody has spoken in starts plainly, in `restoreStarted`, for every standalone run (DEC-013, DS-002). SR-007: the Model Router's request counts as conversation
 - Order: autobyteus-97 merges first; design step 4 starts on it (design, Change Sequence)
 - Open risks: design, Risks; above all autobyteus-97's final form and the unmerged autobyteus-959, to be checked before the merge
-- Follow-ups: FU-001, not urgent
+- Follow-ups: `follow-ups.md`; FU-004 is sent, the others are not urgent
 - Blockers: none
 
 ## Constraints
 
 - The repository is public: no private application's name, text or picture. Test-owned instances and invented data; the user's running AutoByteus is not touched; test data on the HDD.
 - Real provider keys only as `AGENTS.md` says; this ticket needs none (scripted runtimes).
-- After the merge an AutoByteus beta (`RELEASE.md`). No `@autobyteus/application-*` package changes, so no SDK release.
+- After the merge an AutoByteus beta (`RELEASE.md`). The SDK changes too: 0.7.1 after a beta that carries it (requirements, Delivery Conditions).
 - **Release hold** (Project Task Manager, 2026-12-26, until he lifts it): no beta or stable from `origin/personal` without asking `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) first. autobyteus-961 must be released together with the new Computer Engine. The merge hold of 2026-12-26 is over (v1.5.21-beta.16, `0398aec419`): this ticket may be merged, with the newest `origin/personal`, which now has autobyteus-961, taken in first.
 
 ## Expected next
 
-Architecture review of SR-009's difference; then the implementation of CR-001 to CR-003, code review again, API/E2E and delivery by the team's rules.
+Architecture review of SR-010's difference; then its implementation, code review again, API/E2E and delivery by the team's rules.
 
 ## Documents
 

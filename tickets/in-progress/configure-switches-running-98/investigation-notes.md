@@ -81,3 +81,12 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - `requireApplicationCurrentModelSelections` checks every leaf and every team scope. Of AutoByteus's own runtime it asks the server of a dynamic model (own server, OpenAI-compatible endpoint), so one that is off refuses the save: `evidence/code-review/CRR-001-pick-not-saved-result.txt`.
 - The switch checks the picked model itself before it answers `SWITCHED`: `standalone-in-place-runtime-switch.ts`, `team-member-runtime-switch.ts`. A follower's switch checks the changed member only: `planTeamLaunchSave`.
 - A new conversation needs a runnable configuration (`requireRunnableConfiguration`), every member's model included; unchanged.
+
+### After API/E2E round 1 (2026-12-27, `Read` at `e7e55ee211`; runs by the API/E2E Engineer)
+
+- `F-1`, `F-2`, `F-3` are reproduced on a real node (`api-e2e-execution-coverage-report.md`); in all three my design took existing code for something it is not. What the code does: `design-spec.md`, Architecture Investigation Evidence.
+- The chat's own disconnect came with autobyteus-844, when a pick ended the run. After `SWITCHED` nothing the server sends reaches it.
+- `tryPrepareAgentRunTerminationIfQuiescent` has five callers: the owner's idle shutdown, the live switch of this ticket, the Settings Save (`change-run-selection.ts`), a standalone root's automatic switch, and a team member's handle (Save, pick, automatic switch).
+- `inspectBackgroundTasks` on Codex: `running` rows are commands whose turn has ended; a command that is gone without a known end is `unknown`, which is no running work. The busy-run recorder already asks every 2 s and counts a missing answer as no evidence of rest.
+- autobyteus-348 decided for team members that a switch without a conversation is a plain start without a marker; for single agents nobody had decided it. No earlier requirement asks for a line in an empty chat.
+- SDK: 0.7.0 is the released version; its three `src` folders are unchanged since. A release needs an AutoByteus release that carries the change first (`RELEASE.md`).

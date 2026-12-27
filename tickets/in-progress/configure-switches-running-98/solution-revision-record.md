@@ -108,3 +108,18 @@
 - Intended behavior changed: `No`
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 7, on this difference; then implementation of CR-001 to CR-003
+
+## SR-010 (2026-12-27): answers to CRR-003 (API/E2E round 1)
+
+- Trigger: code review CRR-003 on API-REV-001, Fail: CR-004, CR-005, CR-006 (`Design Impact`, High), observation `O-1`
+- Prior result: SR-009, passed (ARCH-REV-007), implemented and reviewed
+- Reality check: a pick, then the application's own button; a Save while a Codex command runs; a Save on an empty chat: ordinary use. All reproduced
+- CR-004: the SDK's chat connects again after a pick (DS-007, DEC-015); SDK 0.7.1; exception for applications not rebuilt
+- CR-005: a waiting switch asks Codex first and asks again every 2 s (DS-005, DEC-016); the shared quiet check stays, FU-007
+- CR-006: a conversation nobody has spoken in is never handed over, whatever the switch (DS-002, DEC-017); design and REQ-011 agree again
+- O-1: accepted, FU-008
+- Requirements: REQ-003, REQ-007, REQ-011, AC-003, AC-004, AC-016 made precise; AC-017, DEC-015 to DEC-017 added; delivery condition: SDK release
+- Follow-ups: FU-003 done here; FU-007 to FU-009 added
+- Intended behavior changed: `No` against what the user approved; two limits named (applications not rebuilt, runtimes that can't be asked). The user informed
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 8, on this difference; implementation, source review, API/E2E (API-08, API-12, API-23, API-23b, API-32, API-37)
