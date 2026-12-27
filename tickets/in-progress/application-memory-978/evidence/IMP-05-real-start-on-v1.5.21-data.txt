@@ -18,3 +18,8 @@ application memory migration: {"status":"SUCCEEDED","attempts":1,"summary":"Scan
 
 ## Run again after the later test edits (commit e24e4f7c5f plus the test-only edits; same source)
  ✓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (7 tests) 24693ms
+
+## After the merge of autobyteus-204 (commit d938e4bb8f), v1.5.21 data
+
+application memory migration: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 8; migrated 8; skipped 0; failed 0.","error_message":null}
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (7 tests) 25360ms

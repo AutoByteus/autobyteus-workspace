@@ -9,3 +9,15 @@ Date: 2026-12-27
 [typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
 [typecheck] PASS
 exit 0
+
+## After the merge of autobyteus-204 (commit d938e4bb8f; personal at 23ac2b2fac)
+
+server: pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+
+web: pnpm -C autobyteus-web typecheck
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.5s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0
