@@ -197,3 +197,16 @@
 - Intended behavior changed: `Yes`; the way back by the user, the stored switch by the Solution Designer within "standard behavior", the user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk (live runs are stopped and replaced; a changed REST answer; no stored record any more)
 - Next action: architecture review round 14, on the difference to SR-015 (`71d54a54cb`)
+
+## SR-017 (2026-12-27): answers to ARCH-REV-014
+
+- Trigger: architecture review round 14, Fail on SR-016: AR-017 (High), AR-018 (Medium), AR-019, AR-020 (Low), `Design Impact`
+- Prior result: SR-016; the removal, `switchToSaved` and going without a stored switch hold
+- Reality check: an answer fails at a usage limit, the person picks another runtime, and that one does not start: ordinary use, and `origin/personal` handles it. A team member's refused message: any failed start
+- AR-017: accepted, the reviewer's way. The continuation service ends an agent's binding whose run the switch leaves down, with one field for both starts that can fail (`notStarted`, also after a failed commit). Reason `runtime_terminated`; `endedWhileWorking` is the result's `interrupted`
+- AR-018: accepted: the reason in `INPUT_REJECTED`'s message, at most 500 characters
+- AR-019: `runtime_switch.md` corrected; FU-013 would remove its exception for applications after an account change
+- AR-020: Key Tradeoffs, and told to the user
+- Requirements: unchanged; the user confirmed the direction and the usage limit's case the same day (DEC-011). Intended behavior changed: `No`
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 15, on the difference to SR-016 (`34f1d0601a`)

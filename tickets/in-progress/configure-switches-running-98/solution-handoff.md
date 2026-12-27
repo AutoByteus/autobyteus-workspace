@@ -1,6 +1,6 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-016 (the platform's standard switch and nothing beside it: no way back to the old runtime, no stored switch); for architecture review round 14, on the difference to SR-015 (`71d54a54cb`)
+- Result: `Architecture Design Complete`, SR-017 (answers ARCH-REV-014; SR-016: the platform's standard switch and nothing beside it, no way back to the old runtime, no stored switch); for architecture review round 15, on the difference to SR-016 (`34f1d0601a`)
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26; DEC-001 and DEC-011 anew 2026-12-27 (requirements, "Approved by and reference", his words)
@@ -22,7 +22,7 @@
 
 ## Expected next
 
-Architecture review of SR-016's difference. The implementation of SR-014 and SR-015 is under way and was told not to build the way back and to remove the stored switch; then source review, API/E2E (round 2 was stopped, `api-e2e-execution-coverage-report.md` says what still counts) and delivery by the team's rules. The present state of the branch is not to be merged.
+Architecture review of SR-017's difference. The implementation of SR-014 and SR-015 is under way and was told not to build the way back and to remove the stored switch; then source review, API/E2E (round 2 was stopped, `api-e2e-execution-coverage-report.md` says what still counts) and delivery by the team's rules. The present state of the branch is not to be merged.
 
 ## Documents
 
@@ -32,4 +32,6 @@ In `autobyteus-98-configure-switches-running/tickets/in-progress/configure-switc
 
 Rule "Architecture Design Complete with task_size=Large or architectural_risk=High" → `/architecture_reviewer`
 
-SR-016, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 14).
+SR-016, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 14): Fail, AR-017 to AR-020.
+
+SR-017, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 15).
