@@ -39,6 +39,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.6.0 | 5 | 7 | 7 | 1 | 1.5.20-beta.11 |
 | 0.6.1 | 5 | 7 | 7 | 1 | 1.5.21-beta.5 |
 | 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
+| 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -60,6 +61,11 @@ contract version change.
 `application.json`, and `applicationClient.requiredExtensions.list()` for its page. AutoByteus 1.5.21-beta.9 is the
 first that accepts the key; an earlier one refuses a package that declares it. No manifest or contract version
 change.
+
+**0.7.1:** A Team binding now also lists the members its definition removed (`formerMembers`), and
+`applicationMemberOfRun` finds the member behind a run, so that a file or computer from a removed member can still be
+placed. The chat panel connects again after the user picks a model, so it goes on showing the agent's work; an
+application gets that after a rebuild with this SDK and a reinstall. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
