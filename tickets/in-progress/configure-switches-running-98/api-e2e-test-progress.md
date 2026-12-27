@@ -98,3 +98,4 @@
 | 2026-12-27 08:50 | API-37 | Completed | Pass | real Antigravity model answered: 2 checks. |
 | 2026-12-27 08:51 | API-10 | Started | | server-lifecycle group: end-to-end startup and shutdown one file at a time, then its unit and integration folders. |
 | 2026-12-27 08:58 | API-10 | Checkpoint | | startup and shutdown: 3 passed, the two opt-in files run now with their switches; unit and integration folders 289 passed, 2 skipped. |
+| 2026-12-27 09:10 | API-10 | Completed | Pass | the two opt-in cases exceed their 45 s start limit here (FU-004); in copies with only time limits lengthened both pass, so 6 of 6 end-to-end cases passed across the runs; 289 unit and integration tests passed |
