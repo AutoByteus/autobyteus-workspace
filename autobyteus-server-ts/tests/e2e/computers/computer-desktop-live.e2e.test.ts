@@ -56,7 +56,6 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -111,7 +110,6 @@ const hoisted = await vi.hoisted(async () => {
 });
 
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 import { prepareLiveHome } from "../helpers/live-test-home.js";
@@ -242,9 +240,6 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
         for (const [name, value] of Object.entries(await testClaudeEnv(hoisted.home))) vi.stubEnv(name, value);
       } finally { removeAccess?.(); }
     }
-    // A real start applies the app-data capability readiness before composing the studio (server-runtime.ts); this
-    // in-process host does not run that step, so the node identity is made ready here, as the other in-process suites do.
-    configureNodeIdentityCapability(true);
     server = await startStudioE2eRuntimeServer();
     base = server.mainUrl.toString().replace(/\/$/, "");
     serverPort = Number(server.mainUrl.port);

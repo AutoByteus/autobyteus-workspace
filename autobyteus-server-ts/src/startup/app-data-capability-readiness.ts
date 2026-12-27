@@ -1,8 +1,5 @@
 import type { AppDataCapabilityReadiness } from "../app-data-migrations/domain/app-data-migration-types.js";
-import { configureCustomLlmProviderAvailability } from "../llm-management/llm-providers/stores/custom-llm-provider-availability.js";
 import { configureTokenUsageCapability } from "../token-usage/providers/token-usage-capability.js";
-import { configureNodeIdentityCapability } from "../remote-access/services/node-identity-service.js";
-import { configureMemorySyncCapability } from "../memory-sync/shared/memory-sync-capability.js";
 import { configureApplicationStorageCapability } from "../application-storage/application-storage-capability.js";
 
 /**
@@ -12,9 +9,6 @@ import { configureApplicationStorageCapability } from "../application-storage/ap
  */
 export const markCapabilitiesPending = (): void => {
   configureTokenUsageCapability({ kind: "HISTORY_MIGRATION_PENDING" });
-  configureCustomLlmProviderAvailability(false);
-  configureNodeIdentityCapability(false);
-  configureMemorySyncCapability(false);
   configureApplicationStorageCapability(false);
 };
 
@@ -22,8 +16,5 @@ export const applyCapabilityReadiness = (readiness: AppDataCapabilityReadiness):
   configureTokenUsageCapability(
     readiness.token_usage_history ? { kind: "READY" } : { kind: "HISTORY_MIGRATION_PENDING" },
   );
-  configureCustomLlmProviderAvailability(readiness.custom_llm_providers);
-  configureNodeIdentityCapability(readiness.node_identity);
-  configureMemorySyncCapability(readiness.memory_sync);
   configureApplicationStorageCapability(readiness.application_storage);
 };

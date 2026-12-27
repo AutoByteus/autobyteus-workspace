@@ -75,8 +75,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
   `token_usage_run_runtime_models` as one row per AgentRun and runtime model.
   A separate compact UTC daily projection serves observation-time analytics and
   advances atomically with changed run folds; it never backfills lifetime rows.
-  Released ledger tables and decoders are migration-only, not current runtime
-  accounting or analytics sources.
+  The released ledger table is not a runtime accounting or analytics source.
 - GraphQL resolvers in `src/api/graphql/types` are thin adapters over services.
 - Startup registration and background initialization run through `src/startup`.
 - Application bundles, orchestration, backend API gateway, engine lifecycle, and app storage now have separate authoritative owners instead of one mixed application subsystem.

@@ -15,7 +15,6 @@ import { normalizeMemorySyncFileKind, normalizeMemorySyncRelativePath, resolveKi
 import { digestMemorySyncOperations, validateMemorySyncBatchId } from "./memory-sync-batch-identity.js";
 import type { MemoryFileOperation, MemorySyncBatch, MemorySyncBatchCommitResult, MemorySyncManifest, MemorySyncSourceMetadata } from "../shared/memory-sync-types.js";
 import { normalizeMemorySyncSourceId } from "../shared/memory-sync-source-id.js";
-import { requireMemorySyncReady } from "../shared/memory-sync-capability.js";
 import type { MemoryImportStore } from "./memory-import-store.js";
 import {
   getMemoryHubStagedFileStore,
@@ -64,14 +63,11 @@ export class LocalFileMemoryImportStore implements MemoryImportStore {
     private readonly stagedFiles: MemoryHubStagedFileStore = getMemoryHubStagedFileStore(),
   ) {}
 
-  /** Every path into the imports goes through here, so nothing reads or writes them while Memory Sync is held back. */
   getImportsRootDir(): string {
-    requireMemorySyncReady();
     return path.join(this.config.getMemoryDir(), "imports");
   }
 
   getImportRootDir(memorySyncSourceId: string): string {
-    requireMemorySyncReady();
     return resolveMemorySyncImportRootDir(this.config.getMemoryDir(), memorySyncSourceId);
   }
 

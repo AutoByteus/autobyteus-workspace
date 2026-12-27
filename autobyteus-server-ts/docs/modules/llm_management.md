@@ -480,20 +480,6 @@ mode fallback.
   `deleteCustomProvider(providerId)`; built-ins remain non-deletable.
 - The public API does **not** expose a separate top-level
   `openaiCompatibleEndpoints` subject anymore.
-- **Held back while their migration is pending.** Until
-  `20260803_custom_provider_readable_identity` has succeeded, the provider file
-  may still be in a released shape. The migration declares the
-  `custom_llm_providers` capability, and `src/startup/app-data-capability-readiness.ts`
-  sets it from the migration runner's answer at startup and after a successful
-  Settings retry (state in `stores/custom-llm-provider-availability.ts`).
-  While it is pending, `CustomLlmProviderStore` is the single gate: every read
-  and write throws `CUSTOM_PROVIDERS_MIGRATION_PENDING`. The server still
-  starts. Model catalog listing shows built-in providers only; a run or model
-  resolution with a custom model is refused with the code; Settings create and
-  delete are refused with it; token-usage display lookups fall back to the raw
-  model id. Custom-provider source preparation is reached only through the
-  store, so it never runs while pending.
-
 ## Persistence
 
 Custom providers are stored in the app data directory under:
@@ -512,69 +498,14 @@ and currently contains:
   - `providerType`
   - `baseUrl`
 
-The current file version is `3` and is metadata-only. Every stored ID must equal
+The current file version is `3`, the only one the runtime reads, and is
+metadata-only. Every stored ID must equal
 the deterministic ID derived from its stored name, and canonical names and IDs
 must be unique. Credentials are stored in
 the encrypted vault inside the current application database under the custom
 provider's stable definition ID. See [Secret Management](./secret_management.md).
 
 Native Qwen stores its endpoint with its key, outside the custom-provider JSON file.
-
-### Readable-Identity Reset From Legacy V1/V2
-
-Normal runtime is strict V3 only. Startup reaches it through two ordered,
-required app-data migrations after the application database and vault are
-ready:
-
-1. The bounded V1 migration never transfers an inline credential. Valid V1 is
-   staged as secretless V2 metadata with a reconfiguration warning; invalid or
-   unsafe V1 is reset through the existing sanitized failure path.
-2. The final `20260803_custom_provider_readable_identity` migration uses valid
-   V2 names only to derive transient old-to-readable selector prefixes. It
-   attempts the exact allowlisted active/default/resumable selectors, then
-   atomically publishes `{version:3, providers:[]}` as the commit point.
-3. After empty V3 is durable, old UUID vault consumers are removed best effort
-   by identity. Their values are never resolved, copied, re-encrypted, aliased,
-   or used as runtime fallback.
-
-The readable migration first requires terminal success
-(`SUCCEEDED | SUCCEEDED_WITH_WARNINGS`) for the exact V1, global-skill-mode,
-team-member-tree, token provider-name snapshot, and self-evolution metadata
-migrations. This keeps the token snapshot and every current selector writer
-ahead of the reset. The readable migration is the final current required
-definition, and server startup proceeds only when its own result is terminal
-success/warnings.
-
-Selector rewriting is deliberately narrow. It changes only the exact old
-`openai-compatible:<providerId>:` prefix while preserving the model suffix
-byte-for-byte in:
-
-- agent/team default launch configuration;
-- application agent/team/default/member launch-profile rows;
-- agent/team resumable run metadata; and
-- skill-improvement sessions.
-
-Traces, free text, token identifiers, arbitrary JSON keys, and unrelated
-indexes are not rewritten. Each JSON target uses same-directory durable
-replacement and each application database uses one SQLite transaction.
-Malformed, read-only, unsafe, or concurrently changed individual targets are
-left stale with sanitized warnings; empty V3 still publishes. Provider-file
-publication failure is fatal.
-
-After reset there is intentionally a provider-absent interval: no legacy
-provider record, Base URL, migrated credential, custom catalog group, UUID
-alias, or reconnect state exists. The user recreates a provider through the
-ordinary form. The same canonical name derives the prefix already stored in
-migrated selectors; a different name or absent model suffix requires manual
-reselection. Missing selectors remain stored and visible as unavailable and
-must never silently fall back or clear.
-
-There is no journal, backup, receipt, special runner bypass, dual V2/V3 runtime
-reader, or immediate-crash recovery protocol. Interruption before empty V3
-leaves V2 authoritative; after the ordinary runner's recent-`RUNNING` window,
-idempotent retry converges. Interruption or cleanup failure after empty V3 can
-leave an unreachable old-secret orphan and returns warning success rather than
-re-enabling legacy identity.
 
 ## Custom Provider Lifecycle
 

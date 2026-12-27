@@ -5,7 +5,7 @@ import { getNodeNetworkService } from "../../remote-access/services/node-network
 import { getPairedDeviceService } from "../../remote-access/services/paired-device-service.js";
 import { getRemoteAccessPairingService } from "../../remote-access/services/remote-access-pairing-service.js";
 import { getRemoteAccessSettingsService } from "../../remote-access/services/remote-access-settings-service.js";
-import { getNodeIdentityService, NodeIdentityNotMigratedError } from "../../remote-access/services/node-identity-service.js";
+import { getNodeIdentityService } from "../../remote-access/services/node-identity-service.js";
 import { getPrivateNetworkCaller } from "../security/node-access-gate.js";
 
 const sendRemoteAccessError = (reply: { code: (statusCode: number) => { send: (payload: unknown) => unknown } }, error: unknown) => {
@@ -60,14 +60,7 @@ export async function registerRemoteAccessRoutes(app: FastifyInstance, options: 
 
   app.get("/remote-access/status", async (_request, reply) => {
     const settings = await getRemoteAccessSettingsService().getSettings();
-    let nodeId: string;
-    try {
-      nodeId = await getNodeIdentityService().getNodeId();
-    } catch (error) {
-      // autobyteus-290 N-910: the reason, so a probe says "waiting for its data migration", not "not AutoByteus".
-      if (error instanceof NodeIdentityNotMigratedError) return reply.code(503).send({ code: error.code, message: error.message });
-      throw error;
-    }
+    const nodeId = await getNodeIdentityService().getNodeId();
     return {
       phoneAccessEnabled: settings.phoneAccessEnabled,
       pairingAvailable: settings.phoneAccessEnabled,

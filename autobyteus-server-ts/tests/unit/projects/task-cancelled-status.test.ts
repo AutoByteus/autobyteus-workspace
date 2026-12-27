@@ -17,7 +17,6 @@ import {
 } from "../../../src/projects/domain/task-status.js";
 import { ProjectChangeMessageSchema } from "../../../src/projects/changes/project-change-messages.js";
 import { ProjectTaskStatus as GraphqlProjectTaskStatus } from "../../../src/api/graphql/types/project-tasks.js";
-import { readReleasedTaskFileV1 } from "../../../src/app-data-migrations/migrations/projects-per-folder-v1/released-project-folder-v1.js";
 import { createRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TaskExecutionReleaseRequest } from "../../../src/agent-collaboration/execution/task/task-execution-resource-port.js";
 import { taskRunResources } from "../../helpers/task-run-resources.js";
@@ -44,17 +43,13 @@ describe("Task status vocabulary (CANCELLED)", () => {
     expect(Object.values(GraphqlProjectTaskStatus)).toEqual([...PROJECT_TASK_STATUSES]);
   });
 
-  it("the current readers accept all four values and still reject unknown ones; the frozen migration reader stays 3-value", () => {
+  it("the current readers accept all four values and still reject unknown ones", () => {
     for (const status of PROJECT_TASK_STATUSES) {
       expect(readTaskFile({ taskId: "t", projectId: "p", taskKey: "p-1", title: "T", description: "d", status, createdAt: at, updatedAt: at }, "p", "t")?.status).toBe(status);
       expect(readAdHocTaskFile({ taskId: "a", description: "d", status, referenceFiles: [], createdAt: at, updatedAt: at }, "a")?.status).toBe(status);
     }
     expect(readTaskFile({ taskId: "t", projectId: "p", taskKey: "p-1", title: "T", description: "d", status: "ARCHIVED", createdAt: at, updatedAt: at }, "p", "t")).toBeNull();
     expect(readAdHocTaskFile({ taskId: "a", description: "d", status: "ARCHIVED", createdAt: at, updatedAt: at }, "a")).toBeNull();
-    const released = { taskId: "t", projectId: "p", description: "d", createdAt: at, updatedAt: at, contextFiles: [] };
-    expect(readReleasedTaskFileV1({ ...released, status: "DONE" }, "p", "t"))
-      .toEqual({ taskId: "t", description: "d", status: "DONE", createdAt: at, updatedAt: at, contextFiles: [] });
-    expect(readReleasedTaskFileV1({ ...released, status: "CANCELLED" }, "p", "t")).toBeNull();
   });
 
   it("the change feed accepts a CANCELLED Task upsert for both scopes", () => {

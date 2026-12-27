@@ -87,17 +87,6 @@ does not submit an ID. The credential is stored separately, and deleting the
 custom provider through the provider-entity lifecycle removes both its
 credential and metadata.
 
-An upgrade from legacy UUID providers deliberately resets provider records,
-Base URLs, and credentials after migrating only exact allowlisted selector
-prefixes. The user recreates each desired provider through the same custom
-provider form with name, Base URL, and a new key. Reusing the same canonical
-name regenerates the readable prefix embedded in migrated selectors; a changed
-name or missing model suffix requires manual reselection. During the
-provider-absent interval, saved selectors remain visible as unavailable and
-block launch/resume instead of silently clearing or falling back. In
-particular, application agent launch profiles retain the raw missing value and
-show unavailable guidance until the user selects an advertised model.
-
 See `autobyteus-server-ts/docs/modules/secret_management.md` for encrypted-vault,
 migration, runtime resolution, Claude authentication, and real-E2E operator
 contracts.
@@ -123,8 +112,7 @@ across all controls.
 
 There is no strategy or compactor-agent selector. The active-context token override has an explicit
 public numeric-setting exception; other credential-name checks stay in force.
-Old strategy settings are not imported. The retired built-in Memory Compactor's installed folder is deleted at
-startup (`20261118_remove_retired_built_in_agents`); its runs stay.
+Old strategy settings are not imported.
 The card retains full-width controls and stacked navigation on narrow screens.
 
 See [core memory design](../../autobyteus-ts/docs/agent_memory_design.md) for

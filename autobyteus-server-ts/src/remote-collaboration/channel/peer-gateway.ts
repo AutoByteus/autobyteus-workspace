@@ -1,5 +1,4 @@
 import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
-import { NodeIdentityNotMigratedError } from "../../remote-access/services/node-identity-service.js";
 import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
 import type { PeerNode } from "../domain/peer-node.js";
 import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
@@ -57,9 +56,7 @@ import {
 /** The answer of one inbound request: HTTP 200 with an accepted or refused answer, or 400 for a malformed body. */
 export type PeerGatewayResponse<TAnswer> =
   | Readonly<{ status: 200; answer: TAnswer }>
-  | Readonly<{ status: 400; answer: Readonly<{ accepted: false; nodeId: string; code: string; message: string }> }>
-  /** autobyteus-290: this node's identity is held back (`node_identity`), so it cannot name itself yet. */
-  | Readonly<{ status: 503; answer: Readonly<{ accepted: false; code: string; message: string }> }>;
+  | Readonly<{ status: 400; answer: Readonly<{ accepted: false; nodeId: string; code: string; message: string }> }>;
 
 /** What a delegation handler started (the gateway adds this node's ID): an Agent run, or a Team run with its members. */
 export type StartedRunAnswer =
@@ -138,7 +135,7 @@ export type DelegatedRunStatesHandler = Readonly<{
  * 3. `fromNodeId` must be the authenticated peer → `PEER_IDENTITY_MISMATCH`;
  * 4. `fromNodeId` must be a peer → `PEER_NOT_REGISTERED` (a node collaborates exactly with its peers, autobyteus-661 D-4);
  * 5. dispatch to the one handler of the request kind.
- * Every answer names this node (`nodeId`), except the 503 refusal while this node's identity is held back.
+ * Every answer names this node (`nodeId`).
  */
 export class PeerGateway {
   constructor(private readonly dependencies: Readonly<{
@@ -252,13 +249,7 @@ export class PeerGateway {
     parse: (value: unknown) => TRequest,
     handle: (request: TRequest, peer: PeerNode) => Promise<TAccepted | PeerHandlerRefusal>,
   ): Promise<PeerGatewayResponse<(TAccepted & { nodeId: string }) | (PeerHandlerRefusal & { nodeId: string })>> {
-    let nodeId: string;
-    try {
-      nodeId = await this.dependencies.ownNodeId();
-    } catch (error) {
-      if (!(error instanceof NodeIdentityNotMigratedError)) throw error;
-      return { status: 503, answer: { accepted: false, code: REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, message: error.message } };
-    }
+    const nodeId = await this.dependencies.ownNodeId();
     let request: TRequest;
     try { request = parse(body); }
     catch (error) {

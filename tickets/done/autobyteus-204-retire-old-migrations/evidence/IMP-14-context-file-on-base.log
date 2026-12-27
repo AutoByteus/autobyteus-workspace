@@ -1,0 +1,23 @@
+# check: IMP-14
+# command: (cd autobyteus-server-ts; RUN_CONTEXT_FILE_PROCESS_E2E=1 pnpm exec vitest run tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts) in a throwaway worktree of the base
+# commit: d6fab8c979 (base, no changes: 0 changed tracked files)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:06 CET, load 44.52 35.56 37.44
+# excerpt: of 182 lines, those matching /^ +(✓|×|↓) |Test Files|^ +Tests |^Error: / and the exit line
+ ✓ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart 6315ms
+ × tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart 32575ms
+ ✓ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments 3132ms
+ × tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution 32580ms
+ × tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 33047ms
+ × tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 8064ms
+Error: Timed out: provider response
+Error: Timed out: provider response
+Error: Timed out: provider response
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+exit 1
+
+# probe, same base worktree, only the team case (-t "delivers team image"), the fixture's timeout made to list the frames:
+Error: Timed out: provider response; frames: ["CONNECTED","TEAM_EXECUTION_VIEW_SNAPSHOT","RUN_TREE_SNAPSHOT","TEAM_RUN_LIFECYCLE","AGENT_STATUS" x2,"MEMBER_INPUT_MESSAGE","AGENT_STATUS" x14]; last status "idle", last_turn_failed false
+# cause: the Team view stream sends no member content (src/services/agent-streaming/team-agent-event-websocket-projector.ts:
+# "A member's <type> is not a Team view frame: its own stream sends it."); the test still waits for ASSISTANT_COMPLETE on it.

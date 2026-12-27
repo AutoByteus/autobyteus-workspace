@@ -37,7 +37,7 @@ try {
   const runner = getAppDataMigrationRunner();
   await runner.runPending();
   const readiness = await runner.capabilityReadiness();
-  assert(readiness.token_usage_history && readiness.custom_llm_providers, JSON.stringify(readiness));
+  assert(readiness.token_usage_history, JSON.stringify(readiness));
   applyCapabilityReadiness(readiness);
   await new RootRunPackageReadinessIndex(config.getMemoryDir()).rebuild();
 } catch (error) {

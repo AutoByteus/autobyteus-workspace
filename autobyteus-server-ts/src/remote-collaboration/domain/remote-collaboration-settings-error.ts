@@ -14,8 +14,6 @@ export type RemoteCollaborationSettingsErrorCode =
   | "PEER_ADDRESS_FIXED"
   /** autobyteus-426: the node at the address refuses the host name it was addressed by (its Host gate). */
   | "PEER_HOST_REFUSED"
-  /** autobyteus-290: this node's, or the asked node's, identity is waiting for its data migration. */
-  | "NODE_IDENTITY_NOT_MIGRATED"
   /** autobyteus-661 contract §3: the other node refused the pair request (its message says why). */
   | "PEER_PAIRING_REFUSED"
   /** autobyteus-661 CR-001: this node already holds that node with another key; Unpair it first. */

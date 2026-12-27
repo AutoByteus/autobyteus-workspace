@@ -213,9 +213,8 @@ Do not add separate one-off built-in-agent bootstrappers or scatter platform
 templates under feature-runtime folders. Native compaction now constructs an
 isolated tool-free LLM directly; it has no synchronized Memory Compactor agent,
 registry-selected algorithm or child Agent runtime. Removed selector/strategy
-setting values are inert for compaction and are not imported. The startup
-migration `20261118_remove_retired_built_in_agents` deletes the installed folders
-of the retired built-in Memory Compactor and Skill Self-Evolver; their runs stay. The optional current model/config tuple is server-owned,
+setting values are inert for compaction and are not imported. The optional
+current model/config tuple is server-owned,
 not an AgentDefinition selector. The Daily Assistant is not auto-featured;
 featured placement stays an operator choice in Settings.
 
@@ -223,9 +222,7 @@ The bootstrapper only writes registry-listed ids; it never deletes app-data
 agent folders. Retiring a built-in therefore means removing its registry row and
 template and, when its installed copy must disappear, adding a registered
 startup app-data migration that deletes that copy once. Do not add a
-retired-id list or cleanup loop to the bootstrapper. The built-in Project Task
-Manager (`autobyteus-project-task-manager`) was retired this way by migration
-`20261006_remove_built_in_project_task_manager` (see the server README).
+retired-id list or cleanup loop to the bootstrapper.
 
 ## Avatar
 

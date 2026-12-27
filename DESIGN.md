@@ -58,7 +58,7 @@ how to apply them; they do not replace user-approved product requirements.
    shapes living side by side, which current code forbids, and it goes stale when
    the shape changes. Old shapes live only inside migrations: name a frozen copy
    after the migration that owns it or the period it comes from (for example
-   `released-trees-before-task-agent-own-run.ts`), not after an invented shape
+   `released-node-identity-file.ts`), not after an invented shape
    number. Product or external names that contain a number (a model name, an
    external API version) are not schema versions.
 10. **Stored names stay in sync with the code.** Code and stored data use the

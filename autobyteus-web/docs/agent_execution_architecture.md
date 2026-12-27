@@ -2542,16 +2542,6 @@ Team final owners are `{ kind: 'team_member_final', teamRunId, agentRunId }`, wh
 Drafts retain their separate temporary scope and member address. Send captures the
 selected AgentRun before awaits; hydration focus changes cannot retarget it.
 
-The existing startup-only `20260926_team_context_file_execution_locators_v1`
-migration retains the same ID. Eligible pending/failed attempts transform each
-source once and use the existing atomic writer only for changed files. Terminal
-SUCCEEDED/SUCCEEDED_WITH_WARNINGS installations stay skipped; no new migration or
-forced replay is introduced. Unavailable references preserve their source and
-warn; real IO/commit failures remain FAILED. Attachment blobs and unrelated data
-remain unchanged. The old hash/journal/backup machinery is removed; any already
-created originals/manifests remain inert and untouched, never restored over newer
-writes.
-
 Studio and standalone retain structural current-package admission but no longer
 scan all historical attachment references at startup or unrelated run creation.
 There is no dependency closure or background audit. Exact execution ownership and
@@ -2559,9 +2549,3 @@ physical containment are enforced when the requested attachment is accessed;
 a missing attachment fails that operation, not the otherwise valid conversation
 or unrelated new work. Structurally invalid roots remain preserved and excluded.
 Runtime provides no old-format address fallback.
-
-Upgrade matching web/Electron and server together. Stop writers and use the normal
-operator snapshot procedure when an eligible migration will run; do not reset the
-live ledger to test it. The converter's temporary atomic-write file is not a backup.
-
-Operational procedure: [Team attachment cutover and recovery](../../autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md#exact-team-attachment-cutover-and-operations). Migration success on disposable test data is not installed-data rollout evidence.

@@ -408,14 +408,6 @@ export class AppConfig {
     });
   }
 
-  getAdditionalApplicationPackageRoots(): string[] {
-    return listExistingAbsoluteDirectoryPaths({
-      rawValue: this.get("AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS", ""),
-      label: "Application package root",
-      onWarn: logger.warn,
-    });
-  }
-
   loadEnvironment(): boolean {
     console.info("loadEnvironment() is deprecated. Use initialize() instead.");
     try {

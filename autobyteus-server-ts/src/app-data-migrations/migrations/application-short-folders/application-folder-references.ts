@@ -16,9 +16,8 @@ const BUSY_TIMEOUT_MS = 5000;
 const REFERENCE_KEY = "workspaceRootPath";
 
 /**
- * The run records and history indexes that hold a `workspaceRootPath`, in every shape a released version or an earlier
- * migration wrote (the retired `team_run_metadata.json` included): every source an earlier migration builds a run
- * record's workspace from is rewritten here too, so one finishing late copies new paths only (see the predecessors file).
+ * The run records and history indexes that hold a `workspaceRootPath`, in every shape a released version wrote (the
+ * retired `team_run_metadata.json` included).
  */
 export const REFERENCE_FILE_NAMES: ReadonlySet<string> = new Set([
   "run_metadata.json",

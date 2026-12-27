@@ -77,12 +77,9 @@ launch defaults do not bypass required fields or scoped Agent admission.
 Startup no longer converts, relocates or cleans authored Team/Org definitions,
 including server-owned definition files. Maintainers own any needed conversion;
 invalid nested Teams remain unavailable and no Org definition is synthesized.
-Existing authoring-migration ledger rows are left inert, not reset, replayed or
-reversed. Ordinary explicit authoring saves/transaction recovery are separate.
-Software-owned execution/history migration retains its stable ID, prerequisites,
-sidecars and history transfer. Stored Org continuation uses persisted enclosing
-scope, while individual Agent restore still requires its appropriate Agent
-definition. See the [runtime migration boundary](../../autobyteus-server-ts/docs/modules/agent_orgs.md#migration-and-external-publication).
+Ordinary explicit authoring saves and transaction recovery are separate. Stored
+Org continuation uses persisted enclosing scope, while individual Agent restore
+still requires its appropriate Agent definition.
 
 AgentOrg has no coordinator field, initial recipient, or implicit first member.
 

@@ -1,0 +1,8 @@
+225a226,232
+>         if (process.env.SD204_RETIRE) {
+>             const small = process.env.SD204_RETIRE === "keep" ? ["20260727_custom_provider_v1_secret_migration","20260803_custom_provider_readable_identity","20261005_projects_per_folder_v1","20261017_project_task_keys_v1","20261025_project_task_titles","20261024_node_identity_file_name","20261024_memory_sync_source_id_names"] : [];
+>             const cut = this.definitions.findIndex((d) => d.id === "20261130_message_sender_marks");
+>             const kept = this.definitions.filter((d, i) => i >= cut || small.includes(d.id));
+>             const ids = new Set(kept.map((d) => d.id));
+>             this.definitions = kept.map((d) => new Proxy(d, { get: (t, k) => { if (k === "prerequisiteMigrationIds") return (t.prerequisiteMigrationIds ?? []).filter((i) => ids.has(i)); const v = t[k]; return typeof v === "function" ? v.bind(t) : v; } }));
+>         }

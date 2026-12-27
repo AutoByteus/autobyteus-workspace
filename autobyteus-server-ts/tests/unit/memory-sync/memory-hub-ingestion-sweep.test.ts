@@ -5,7 +5,6 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryHubIngestionService } from "../../../src/memory-sync/hub/memory-hub-ingestion-service.js";
 import { MemoryHubStagedFileStore } from "../../../src/memory-sync/hub/memory-hub-staged-file-store.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import type { LocalFileMemoryImportStore } from "../../../src/memory-sync/hub/local-file-memory-import-store.js";
 import type { MemoryHubCredentialService } from "../../../src/memory-sync/hub/memory-hub-credential-service.js";
 import type { MemorySyncConfigService } from "../../../src/memory-sync/source/memory-sync-config-service.js";
@@ -23,7 +22,6 @@ const makeService = (stagedFiles: MemoryHubStagedFileStore) => new MemoryHubInge
 
 describe("MemoryHubIngestionService staging sweep cadence", () => {
   beforeEach(() => {
-    configureMemorySyncCapability(true);
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-15T12:00:00.000Z"));
   });

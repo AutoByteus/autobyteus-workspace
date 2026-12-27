@@ -1,0 +1,53 @@
+{
+ "firstStart": {
+  "ledger": [
+   "20261130_message_sender_marks SUCCEEDED 1",
+   "20261201_peers_to_node_keys SUCCEEDED 1",
+   "20261204_application_short_folders SUCCEEDED 1",
+   "20261206_extension_private_network_tailscale_id SUCCEEDED 1",
+   "20261206_peer_private_network_provider SUCCEEDED 1",
+   "20261207_sandboxes_to_computers SUCCEEDED 1",
+   "20261211_remove_docker_desktop_computers SUCCEEDED 1",
+   "20261216_remove_old_model_routing_logs SUCCEEDED 1",
+   "20261220_label_saved_keys SUCCEEDED 1",
+   "20261223_token_usage_earlier_usage_rows SUCCEEDED 1"
+  ],
+  "logLines": [
+   "Running Prisma migrations...",
+   "28 migrations found in prisma/migrations"
+  ]
+ },
+ "firstRun": {
+  "working": false,
+  "ended": false,
+  "entries": [
+   "USER_MESSAGE: hello",
+   "AGENT_TEXT: REPLY:hello"
+  ]
+ },
+ "secondStart": {
+  "ledgerUnchanged": true,
+  "logLines": [
+   "Running Prisma migrations...",
+   "28 migrations found in prisma/migrations",
+   "No pending migrations to apply.",
+   "Database migrations completed successfully."
+  ]
+ },
+ "firstRunAfterRestart": {
+  "working": false,
+  "ended": false,
+  "entries": [
+   "USER_MESSAGE: hello",
+   "AGENT_TEXT: REPLY:hello"
+  ]
+ },
+ "secondRun": {
+  "working": false,
+  "ended": false,
+  "entries": [
+   "USER_MESSAGE: hello",
+   "AGENT_TEXT: REPLY:hello"
+  ]
+ }
+}

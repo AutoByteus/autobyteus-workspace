@@ -24,7 +24,7 @@ describe("environment assignment lines", () => {
     expect(addThenRemove(content)).toBe(content);
   });
 
-  it("removes a file's last line without an ending together with the ending before it (as SIR-002's retired keys)", () => {
+  it("removes a file's last line without an ending together with the ending before it", () => {
     const before = "APP_ENV=development\nHOST=http://127.0.0.1:1\nENABLE_REMOTE_COLLABORATION=false";
     const withKeys = "APP_ENV=development\nRETIRED_A=true\nHOST=http://127.0.0.1:1\nRETIRED_B=x\nENABLE_REMOTE_COLLABORATION=false\nRETIRED_C=false";
     const removed = ["RETIRED_A", "RETIRED_B", "RETIRED_C"].reduce(removeEnvironmentAssignment, withKeys);

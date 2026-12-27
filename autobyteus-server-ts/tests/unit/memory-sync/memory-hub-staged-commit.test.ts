@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LocalFileMemoryImportStore } from "../../../src/memory-sync/hub/local-file-memory-import-store.js";
 import { MemoryHubStagedFileStore } from "../../../src/memory-sync/hub/memory-hub-staged-file-store.js";
 import { digestMemorySyncOperations } from "../../../src/memory-sync/hub/memory-sync-batch-identity.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import type { MemoryFileOperation, MemorySyncBatch } from "../../../src/memory-sync/shared/memory-sync-types.js";
 
 const sha256 = (content: string): string => createHash("sha256").update(content).digest("hex");
@@ -29,7 +28,6 @@ describe("LocalFileMemoryImportStore with staged operations", () => {
   const imported = (relativePath: string) => path.join(memoryDir, "imports", "src", "agents", relativePath);
 
   beforeEach(async () => {
-    configureMemorySyncCapability(true);
     memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "memory-staged-commit-"));
     const config = { getMemoryDir: () => memoryDir };
     staged = new MemoryHubStagedFileStore(config);

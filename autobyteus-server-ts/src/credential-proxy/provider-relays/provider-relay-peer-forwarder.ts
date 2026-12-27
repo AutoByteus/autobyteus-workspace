@@ -95,9 +95,7 @@ export class ProviderRelayPeerForwarder {
       body,
     });
     if (outcome.kind === "notSent") {
-      return refused(providerRelayRefusal("RELAY_PEER_UNAVAILABLE", outcome.reason === "identityPending"
-        ? "This node's identity is waiting for its data migration, so it cannot reach its relay node yet."
-        : `The relay node (${this.deps.relayNodeId}) is not a paired peer of this node.`));
+      return refused(providerRelayRefusal("RELAY_PEER_UNAVAILABLE", `The relay node (${this.deps.relayNodeId}) is not a paired peer of this node.`));
     }
     if (outcome.kind === "unreachable") {
       return refused(providerRelayRefusal("RELAY_PEER_UNREACHABLE", `The relay node could not be reached (${outcome.detail}).`));
@@ -118,9 +116,6 @@ export class ProviderRelayPeerForwarder {
     }
     if (outcome.status === 403 && gate.code) {
       return refused(providerRelayRefusal("RELAY_PEER_REFUSED", `The relay node refused the call (${gate.code}): ${gate.message ?? "no reason given"}`));
-    }
-    if (outcome.status === 503 && gate.code === "NODE_IDENTITY_NOT_MIGRATED") {
-      return refused(providerRelayRefusal("RELAY_PEER_UNAVAILABLE", "The relay node's identity is waiting for its data migration."));
     }
     return refused(providerRelayRefusal("RELAY_PEER_FAILED", `The relay node failed before relaying the call (HTTP ${outcome.status}).`));
   }

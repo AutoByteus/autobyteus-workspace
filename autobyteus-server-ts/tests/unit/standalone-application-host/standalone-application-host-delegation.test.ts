@@ -65,7 +65,7 @@ const mocks = vi.hoisted(() => {
   return {
     dirs, appConfig, mcpHost, childRoot, workPackets, agentRunService, processRunSupervisor, hostDefinitionServices, app,
     runPending: vi.fn(async () => []),
-    capabilityReadiness: vi.fn(async () => ({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true })),
+    capabilityReadiness: vi.fn(async () => ({ token_usage_history: true, application_storage: true })),
   };
 });
 

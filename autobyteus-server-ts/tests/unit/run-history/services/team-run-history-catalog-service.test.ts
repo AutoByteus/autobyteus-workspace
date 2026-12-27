@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentMemoryLayout } from "../../../../src/agent-memory/store/agent-memory-layout.js";
-import { resetTeamRunHistoryCatalogState, TeamRunHistoryCatalogService } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
+import { TeamRunHistoryCatalogService } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
 import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
 import { TeamRunPackageCatalog } from "../../../../src/run-history/services/team-run-package-catalog.js";
@@ -39,14 +39,12 @@ describe("TeamRunHistoryCatalogService current V2 tree", () => {
   beforeEach(async () => {
     memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-history-catalog-current-"));
     layout = new AgentMemoryLayout(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
     managed = false;
     manager.hasManagedTeamRun.mockClear();
     manager.withInactiveHistoryMutation.mockClear();
   });
 
   afterEach(async () => {
-    resetTeamRunHistoryCatalogState(memoryDir);
     await fs.rm(memoryDir, { recursive: true, force: true });
   });
 

@@ -158,5 +158,4 @@ agent_teams/<teamRunId>/team_communication_messages_*.jsonl
 Both projections store metadata only. Current filesystem bytes are read on demand
 when the user opens a preview. Team Communication metadata is message-owned and
 address-first; it is not scoped to the receiver run id and it should not be
-mirrored into member Artifacts rows. Old flat Team Communication projection files
-are rewritten by app-data migration before current runtime/API/store reads.
+mirrored into member Artifacts rows.
