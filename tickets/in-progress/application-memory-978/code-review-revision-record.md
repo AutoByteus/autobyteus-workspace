@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2; IR-003 | Fail (CRR-001) | Pass | CR-001, CR-002 |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3; API-REV-001 | Pass (CRR-002) | Fail, Design Impact | CR-003, CR-004 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4; IR-004 | Fail (CRR-003) | Pass | CR-003, CR-004 |
+| CRR-005 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 1; API-REV-002 | Pass (CRR-004) | Pass | None |
 
 ## Revision Entries
 
@@ -120,3 +121,30 @@ None
 - Material score or classification changes: category 1 and category 10 have no open finding; both 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: what a runtime shows the model can change with its version
+
+### CRR-005 — `The upgrade suites prove what they claim`
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the five test files of `935bf81a3f`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; API-03 to API-06, API-10
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Pass (CRR-004, source review); no earlier test review
+- Current authoritative result: Pass
+- What changed in the review result and why: first review of the durable tests, which waited for a passing API/E2E round.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 to CR-004 | Resolved | Resolved | API-REV-002 | API-07, API-13, API-15, API-16 |
+
+- New or remaining finding IDs: None. One note without required action: three unused names in the files suite
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the two upgrade suites run only when a built released app is given
