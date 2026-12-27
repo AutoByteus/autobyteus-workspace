@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Approved requirements baseline: SR-002, approved by the user on 2026-12-27 ([requirements-doc.md](requirements-doc.md))
 - Behavior-defining supplements: `N/A`
 - User approval of the design: `Not required`
@@ -30,8 +30,10 @@
 | `server-runtime.ts` 156 to 200 | No listener before readiness | Removing a gate opens no early window |
 | `validateDefinitions` in the registry | An unregistered prerequisite is refused | References must be cleaned in the same change |
 | Probes 1 to 5 | Older data starts, no old file changed | Context only |
+| `evidence/held-back-connect-probe.log.txt` | With current-shape data and `token_usage_history` held back, the Team connect answers the code, its text and close 4004; after the retry it opens. The run list offers the Team both times | What replaces the removed restore test (AR-001) |
+| The ten tests that import the two history resets, run with the reset doing nothing | 50 of 51 cases pass; one reuses a fixed folder | Both resets go (AR-002) |
 
-Remaining uncertainty: the v1.5.21 tag may add migrations; the set to remove does not change.
+The v1.5.21 tag (`d6fab8c979`) records the same 82 IDs: the 72 to remove, then the ten that stay.
 
 ## Intended Change
 
@@ -202,13 +204,14 @@ Server paths are relative to `autobyteus-server-ts/`.
 | `src/memory-sync/source/{memory-sync-config-service,local-file-memory-sync-state-store,memory-sync-worker}.ts`; `src/memory-sync/hub/{memory-hub-staged-file-store,local-file-memory-import-store,local-file-memory-hub-credential-store,memory-hub-credential-service}.ts`; `src/startup/memory-hub-staging-sweep-loader.ts`; `src/agent-memory/services/memory-explorer-source-service.ts`; `src/api/rest/memory-sync.ts` | Modify | The Memory Sync waiting checks |
 | `src/node-access/domain/node-access-refusal.ts` | Modify | `HeldBackRefusalCode`, `heldBackRefusal`, and 503 when nothing else uses it |
 | `src/projects/stores/{project-store,projects-layout}.ts`, `src/projects/domain/project-errors.ts` | Modify | `assertMigrated`, `releasedProjectsFile`, the code |
-| `src/run-history/services/agent-run-history-catalog-state.ts` | Modify | `resetAgentRunHistoryCatalogState`, unused once the registry stops calling it |
+| `src/run-history/services/{agent-run-history-catalog-state,collaboration-run-history-catalog-core,team-run-history-catalog-service}.ts` | Modify | Remove `resetAgentRunHistoryCatalogState`, `resetCollaborationRunHistoryCatalogState` and `resetTeamRunHistoryCatalogState`: they existed so that a migration could invalidate a loaded history. Only tests would still call the last two (`DESIGN.md` rule 11) |
+| `src/token-usage/providers/token-usage-capability.ts` | Modify | Class comment only. The hold stays; its reason is now `20261223_token_usage_earlier_usage_rows`, which adds a row only for a run that has none, so a run restored first would lose its earlier usage |
 | `scripts/migrate-agent-run-history-index-v2.mjs`, `scripts/run-history-index-migration.md` and its test | Remove | A manual tool for the same old shape |
 | `scripts/cleanup-codex-e2e-run-history.mjs` (65) and its test, `README.md` (694) | Modify | The script only names the removed tool in an error message; the message says the index is not valid and stops there |
-| `autobyteus-web/utils/{nodeIdentityProbe,nodeConnectionErrorText}.ts`, `localization/messages/{en,zh-CN}/nodesPage.ts` and their specs | Modify | `identity_pending` and its text |
+| `autobyteus-web/utils/{nodeIdentityProbe,nodeConnectionErrorText}.ts`, `localization/messages/{en,zh-CN}/nodesPage.ts` and their specs, `electron/nodeAccess/__tests__/nodeConnectService.spec.ts` | Modify | `identity_pending`, its code and its text |
 | `src/startup/*`, `src/server-runtime.ts`, `src/standalone-application-host/*` | Keep | They call the runner and readiness as now |
 
-After these, repeat a search for unused exports in the touched files until nothing is left: a removal can make the next thing unused.
+After these, repeat a search for unused exports in the touched files until nothing is left: a removal can make the next thing unused. Search `src` and `tests` separately: an export that only tests import is unused too (rule 11).
 
 ### Tests
 
@@ -218,6 +221,11 @@ After these, repeat a search for unused exports in the touched files until nothi
 | `tests/e2e/app-data-migrations/` files of removed migrations, `tests/e2e/projects/migrations`, `tests/e2e/secret-management/migrations`, the two token usage backfill startup files, `tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts`, `memory-sync-held-back-graphql.e2e.test.ts`, `node-identity-hold-back.test.ts`, `memory-sync-hold-back.test.ts`, `delegated-run-metadata-across-migrations.test.ts` | Remove |
 | Helpers and fixtures only those use (`migration-start-harness.ts`, `append-only-message-log-startup.ts`, `org-family-migration-fixtures.ts`, `before-461-tree-fixtures.ts`, `team-context-file-migration/`, `projects-released-array*`, most of `tests/fixtures/app-data-migrations`) | Remove when no test imports them |
 | Tests of current behavior with one part about a removed migration: `org-container-package` (OC-11, OC-14), `projects-graphql` (API-009), `token-usage-ledger-provider-semantics`, `prisma-import-lifecycle`, `task-key-and-dependency-rules`, `task-cancelled-status`, `org-delegated-run-messaging`, `context-file-access-containment`, `removed-skill-access-mode-history-graphql`, `server-runtime-app-data-migration-gate`, `app-data-migrations.test.ts` (GraphQL), `app-data-capability-readiness`, `app-data-migration-runner` | Keep; remove only that part. Where a removed ID is just an example, use a kept one. Where OC-14 also proves that typed paths are served today, keep that proof on current-shape data |
+| `tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts`, shape 12 | **Extend: it takes over the restore refusal** from `team-run-v1-production-upgrade.e2e.test.ts`. The install also holds one current-shape Team run (`writeCurrentTeamRunPackage` and its history index row). While the migration has failed, a connect to `/ws/agent-team/<id>` gets `ERROR` with `TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED` and the "Settings → Migrations" text, then closes with 4004; after the retry the same connect gets `CONNECTED` and the Team snapshot |
+| `autobyteus-web/tests/e2e/teams/blocked-team-root-reason-probe.mjs` | Remove. Its input came only from the removed test. Its backend half is now in shape 12. Its page half asserts that the run list leaves the Team out; that was true only because the Team was in an old shape. A current Team is listed, so the check would fail on correct behavior |
+| The ten tests that import `resetTeamRunHistoryCatalogState` or `resetCollaborationRunHistoryCatalogState` (`tests/unit/run-history/services/` 5, `tests/unit/agent-memory/` 2, `org-unit-runtime-switch.test.ts`, `tests/e2e/memory/memory/` 2) | Remove the calls. Nine need nothing else: each uses its own new folder. `collaboration-run-history-catalog-core.test.ts` uses two fixed paths; give each case its own |
+| `tests/setup/prisma-env.ts` and the kept tests that call `configureNodeIdentity…`, `configureMemorySync…` or `configureCustomLlmProviderAvailability` (about 20) | Remove the calls and imports. In `node-identity-service`, `node-key-peer-verifier`, `peer-pairing`, `memory-hub-response-parser`, `project-store-per-folder`, `project-service`, `ad-hoc-tasks` and `ad-hoc-task-delegation`, also the cases about the removed codes |
+| `autobyteus-server-ts/typecheck-baseline.json` | Shrink with `pnpm typecheck:update-baseline`; it may only lose entries |
 | `app-data-migration-registry-order.test.ts` | The count check becomes "not empty"; the case about 461 goes; the rule cases stay |
 | `faithful-upgrade-ledger.ts` | Also writes rows for IDs the release recorded that this build no longer has, so an upgraded install is modelled faithfully |
 | Web probes `delegated-launch-defaults-probe.mjs`, `node-vocabulary-probe.mjs`, `skill-improvement-removal-cases.mjs` | Remove the parts about removed migrations, or the file when nothing else is left |
@@ -227,9 +235,11 @@ After these, repeat a search for unused exports in the touched files until nothi
 
 | Document | Change |
 |---|---|
-| `RELEASE.md` | New short section "Oldest version that updates directly": v1.5.14; older data is opened once with v1.5.21 first; every release's notes keep this line while it is true |
+| `RELEASE.md` | New short section "Oldest version that updates directly": v1.5.14; older data is opened once with v1.5.21 first; every release's notes keep this line while it is true. "Cutting The Release" says nobody edits the order file by hand: add the one exception, raising the minimum, which removes the retired IDs as the guideline's section 4 says |
+| `tests/release/record-released-migration-order.test.ts` header | The same exception |
 | `data_migration_guideline.md` | Section 4: the declared minimum, and the retiring steps: remove the list the minimum's tag recorded, clean prerequisites and predecessors files, remove capabilities nothing holds back with their gates, shorten the order file; no start-fresh path. Section 10: lessons stay, paths of removed code point to the v1.5.21 tag |
-| Module and design documents that describe removed migrations or waiting states (found by searching for the 72 IDs, `NODE_IDENTITY_NOT_MIGRATED`, `MEMORY_SYNC_NOT_MIGRATED`, `CUSTOM_PROVIDERS_MIGRATION_PENDING` and `PROJECTS_MIGRATION_PENDING`) | Remove the statement. Do not keep a history of removed migrations |
+| Documents that describe removed migrations or waiting states: server `README.md`, `docs/design/startup_initialization_and_lazy_services.md`, `docs/features/{memory_sync,remote_access}.md`, `docs/modules/{agent_memory,agent_orgs,agent_team_execution,projects,run_history,token_usage}.md`, and what the search in step 5 adds | Remove the statement. Do not keep a history of removed migrations |
+| `docs/design-cases.md` | The lessons stay; a path of removed code points to the v1.5.21 tag, as in the guideline's section 10 |
 | Release notes | "Updating from a version before 1.5.14? Open AutoByteus once with 1.5.21, then update." |
 
 ## Legacy Removal Policy
@@ -242,6 +252,8 @@ No compatibility wrapper, dual path or fallback is kept.
 |---|---|---|
 | 72 migrations, 39 folders | Below the declared minimum | v1.5.21, for older data |
 | Frozen shapes, ports, tests, fixtures, helpers of the 72 | Only they used them | Nothing |
+| The three history resets | Only a migration needed them | Nothing |
+| `blocked-team-root-reason-probe.mjs` | No input left; its page check holds only for an old shape | Shape 12 |
 | Three capabilities and the Projects check, with codes and texts | Dead: nothing can set them pending | Direct reads |
 | The history index script | Same old shape | Nothing |
 
@@ -263,13 +275,13 @@ No compatibility wrapper, dual path or fallback is kept.
 
 ## Change Sequence
 
-1. Migration area: registry, folders, order file, prerequisites, ports, frozen layer. Type check, order and boundary tests.
-2. The four gates on the server, then the web message.
+1. Migration area: registry, folders, order file, prerequisites, ports, frozen layer, the three history resets. Type check, order and boundary tests.
+2. The four gates on the server with the three `AppDataCapability` values, then the web message.
 3. Tests, helpers, fixtures.
 4. Documents and release notes.
-5. Search for the 72 IDs, removed names and unused exports.
+5. Search for the 72 IDs, the 39 folder names, the four removed codes, the names of removed files and exports, and unused exports.
 
-One commit per step keeps the review readable; deleted files need no line review. The merge waits for the v1.5.21 tag (the PM says when). Then merge the base, keep any migration released since, and remove the same 72 from the order file the release recorded.
+One commit per step keeps the review readable; deleted files need no line review. The v1.5.21 tag is out and is merged into this branch, so nothing holds the merge back.
 
 ## Key Tradeoffs
 
@@ -279,6 +291,7 @@ One commit per step keeps the review readable; deleted files need no line review
 ## Risks
 
 - A current reader may rely on a migration that ran in every start on fresh data. AC-002 checks a new install.
+- A removed test file may hold the only proof of behavior that stays. The case names of all removed end-to-end files, and the bodies of those that touch current behavior, were read for this: only the restore refusal was such a case. If implementation finds another, it moves the check to a kept test. Restart of a run whose Task is closed (`run-waker.test.ts`), the standing of a run whose delegating run was deleted (`delegated-run-listing-and-guard.test.ts`) and Project path extras (`project-store-per-folder.test.ts`) keep unit tests.
 - An install at v1.5.14 or later whose removed migration had FAILED keeps that part unconverted. v1.5.21 still offers the retry.
 - IDs, names and texts in documents are many; the search in step 5 decides, not a list by hand.
 
@@ -295,10 +308,12 @@ One commit per step keeps the review readable; deleted files need no line review
 | Overlap check | Pass | - |
 | Every dependency used by a spine step | Pass | Registry's four live lookups removed |
 | Change inventory against the search results | Fixed | Added the order file, the test ledger helper and the server package test |
+| UC-002: `20261223` fails, an existing run is opened, then the retry | Fixed | Shape 12 takes over the proof; the web probe goes (AR-001) |
+| Exports that only tests would import after the removal | Fixed | Two more history resets go (AR-002) |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: `None`.
-- Unit and architecture tests and the type checks prove steps 1 to 3; API/E2E proves AC-002, AC-003, AC-005, AC-006 and, once v1.5.21 is released, AC-007.
+- Unit and architecture tests and the type checks prove steps 1 to 3; API/E2E proves AC-002, AC-003, AC-005, AC-006 and AC-007.
 - AC-003 and AC-007 use a test folder that the released server wrote (built from its tag in its own worktree), with a scripted model. Never the user's data.
 - Never press Retry on the user's AutoByteus or nodes.

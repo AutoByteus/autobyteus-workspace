@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Task reopened 2026-12-27 | N/A | Ready for Approval | UC-001..005, REQ-001..007 | First baseline; DEC-001, DEC-002 asked of the user |
 | SR-002 | Requirements | The user's answer, 2026-12-27 | Ready for Approval | Approved | DEC-001, DEC-002, DEC-003; UC-003, UC-004; REQ-003 to REQ-006 | v1.5.14, hard cut |
 | SR-003 | Design | Architecture investigation | N/A | Ready | All REQ | Design complete; Large / High |
+| SR-004 | Design | Architecture review round 1 (ARCH-REV-001) | Ready | Ready | REQ-001, REQ-002, REQ-003, REQ-005 | AR-001 to AR-003 resolved; Large / High unchanged |
 
 ## SR-001 — first requirements baseline
 
@@ -29,3 +30,15 @@
 - Result: `design-spec.md`; task size Large, architectural risk High.
 - Follow-up recorded: FU-001.
 - Next: independent architecture review.
+
+## SR-004 — architecture review round 1
+
+- Classification: Design Impact. Intended behavior changed: No; the approval of SR-002 stands.
+- Trigger: `design-review-report.md`, ARCH-REV-001 (Fail), findings AR-001, AR-002, AR-003. All three pass the reality check.
+- AR-001: shape 12 of `token-usage-earlier-usage-startup.e2e.test.ts` takes over the restore refusal; `blocked-team-root-reason-probe.mjs` is removed. A prototype showed that both hold.
+- AR-002: `resetCollaborationRunHistoryCatalogState` and `resetTeamRunHistoryCatalogState` are removed with their test calls.
+- AR-003: the missing files are in the tables, and the search in step 5 is wider.
+- Reviewer's suggestion taken: the capability values go in step 2, with the gates.
+- Also changed: v1.5.21 is tagged with the same 82 migrations, so ASM-001 is confirmed, the merge hold is lifted, and the branch holds the tag. AC-007 can run now.
+- Sections changed in `design-spec.md`: Investigation Evidence, Target File Mapping, Tests, Documents, Removal Plan, Change Sequence, Risks, Design Walk, Guidance.
+- Next: architecture review round 2.

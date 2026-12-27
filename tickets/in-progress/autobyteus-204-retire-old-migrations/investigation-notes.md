@@ -5,7 +5,7 @@
 - Package identifier: autobyteus-204-retire-old-migrations
 - Request: Project Task autobyteus-204, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations`, `codex/autobyteus-204-retire-old-migrations`
-- Base: `origin/personal` @ `0101ce414a648883b75ca2e39e924f0999c27837`; finalization target `origin/personal`, not before the v1.5.21 tag
+- Base: `origin/personal` @ `0101ce414a648883b75ca2e39e924f0999c27837`; finalization target `origin/personal`, merged up to `d6fab8c979` (the v1.5.21 tag) on 2026-12-27; the PM lifted the merge hold that day
 - Current solution revision: SR-003
 - Authorities read (requirements gate, 2026-12-27): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`; `data_migration_guideline.md`, `TESTING.md`, `RELEASE.md`
 - Earlier records (history, outdated counts): `/Users/normy/autobyteus_org/autobyteus-delivery-records/retire-old-migrations-cancelled-20261024/`
@@ -31,7 +31,7 @@
 | **v1.5.14 (Nov 24)** | 39 / 10 | 17,101 | 14,973 | 13,816 |
 | v1.5.15 (Dec 7) | 44 / 5 | 18,640 | 15,191 | 14,994 |
 | v1.5.16 (Dec 13) | 46 / 3 | 19,272 | 15,269 | 15,422 |
-| v1.5.21 (being released) | 49 / 0 | 19,663 | 16,050 | 15,722 |
+| v1.5.21 | 49 / 0 | 19,663 | 16,050 | 15,722 |
 
 v1.5.14 with the seven small non-conversation migrations kept (`custom-provider-v1`, `custom-provider-readable-id`, `projects-per-folder-v1`, `project-task-keys-v1`, `project-task-titles`, `node-identity-file-name`, `memory-sync-source-id-names`): 32 folders gone / 17 kept; 14,739 migration, 14,364 frozen and about 12,390 test lines gone. The seven cost about 4,400 lines and import no other migration folder.
 
@@ -82,10 +82,22 @@ Paths are relative to `autobyteus-server-ts/` unless they start with a package n
 - **Ledger rows of removed migrations** stay in `app_data_migration_records`. The desktop already holds two such rows (removed earlier) without effect.
 - **Test helper:** `tests/e2e/app-data-migrations/helpers/faithful-upgrade-ledger.ts` makes a released ledger from the registered migrations, so it no longer writes the 72 rows a real v1.5.14 install has.
 
+## Follow-up on architecture review round 1 (2026-12-27)
+
+- **v1.5.21 tag:** `released-migration-order.json` at `d6fab8c979` equals the base's 82 IDs. The four commits after the old base change only release documents and version numbers.
+- **AR-001, reality check:** a pending `token_usage_history` is this ticket's own UC-002 failure outcome, and `20261223` still causes it. Confirmed.
+  - Temporary test (built server, made-up data, removed again): shape 12 with one current-shape Team run. Held back: `ERROR` with `TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED` and its text, close 4004. After the retry: `CONNECTED`, snapshot. `listWorkspaceRunHistory` offers the Team both times (`evidence/held-back-connect-probe.log.txt`).
+  - So the page half of `blocked-team-root-reason-probe.mjs` held only because its Team was in an unconverted old shape.
+  - There is no restore mutation any more; the connect is where the reason arrives.
+- **AR-001, same mistake elsewhere:** read the case names of every other removed end-to-end file, and the bodies of those that touch current behavior. Cases that also state current behavior have other tests: `run-waker.test.ts` 123, `delegated-run-listing-and-guard.test.ts` 16, `project-store-per-folder.test.ts` 36, runner retry cases in `app-data-migration-runner.test.ts` 143 and 170. No other probe reads a folder that a removed test writes.
+- **AR-002:** made `resetCollaborationRunHistoryCatalogState` return at once and ran its ten test files: 50 of 51 cases pass. The one that fails, "retries strict read failures without overwriting the index", shares a fixed path with an earlier case. The source change was undone.
+- **AR-003:** searched for the gate names and codes in all tests and for the 39 folder names in all documents; the results are in the design's tables.
+
 ## Supplements
 | Artifact | Purpose | Status |
 |---|---|---|
 | `evidence/old-data-without-migrations-probe.ts.txt`, `.log.txt` | Probes 1 to 3 | Evidence |
 | `evidence/very-old-data-probe.ts.txt`, `very-old-data-probe-control.log.txt` | Probes 4 and 5 | Evidence |
 | `evidence/retired-ids-v1.5.14.json` | The 72 IDs to remove, as the tag recorded them | Evidence, used by REQ-001 |
+| `evidence/held-back-connect-probe.log.txt` | What a held-back install answers for a current Team | Evidence for AR-001 |
 | `evidence/registry-switch.diff.txt` | How the old migrations were switched off | Evidence |

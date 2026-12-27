@@ -39,7 +39,7 @@
 - Out of scope: the 10 migrations after v1.5.14, except their references to removed ones; Prisma schema migrations and tables; client-side migrations (desktop, browser, phones); the migration runner's behavior; changes to v1.5.21; a release.
 - Non-goals: any help inside the app for data older than v1.5.14.
 - Preserved: UC-001, UC-002.
-- Prerequisites: None. The merge waits for the v1.5.21 tag.
+- Prerequisites: None. The v1.5.21 tag, which the merge waited for, is out (2026-12-27).
 - Review authority: a blocking finding cites a requirement, criterion or use case here. A finding that asks for support of data older than v1.5.14 contradicts the user's decision and is rejected.
 
 ## Requirements
@@ -63,7 +63,7 @@
 | AC-004 | REQ-002 | UC-002 | The existing upgrade tests of the 10 remaining migrations | Pass with their assertions unchanged, except those about removed migrations | Test run |
 | AC-005 | REQ-003 | UC-001, UC-002 | Node identity, Memory Sync, custom providers, Projects, on the server, between peers and in the web app | Work as before from the first request; the four waiting states and their texts are gone | Unit and E2E; search |
 | AC-006 | REQ-004 | UC-003 | A ledger holding `20260814_team_run_execution_tree_v1` with warnings and another removed one as FAILED | Neither is listed; a retry request is refused as unknown; the Team history is unchanged | E2E through GraphQL |
-| AC-007 | REQ-005 | UC-004 | Test data in the shape before v1.5.13, opened with the released v1.5.21, then with this version | The old runs, Teams and Org are listed and open | E2E, once v1.5.21 is released |
+| AC-007 | REQ-005 | UC-004 | Test data in the shape before v1.5.13, opened with the released v1.5.21, then with this version | The old runs, Teams and Org are listed and open | E2E, with v1.5.21 built from its tag |
 | AC-008 | REQ-005 | UC-004 | Documents and release notes | State the minimum and the v1.5.21 step | Review |
 
 UI: no new screen. One node connection message (`identity_pending`) is removed. Product design: N/A.
@@ -77,7 +77,7 @@ UI: no new screen. One node connection message (`identity_pending`) is removed. 
 
 | ID | Assumption | Validation | Status |
 |---|---|---|---|
-| ASM-001 | v1.5.21 ships every migration | Its registry at the tag; the PM says it does | Open until the tag |
+| ASM-001 | v1.5.21 ships every migration | Its order file at the tag `d6fab8c979` holds the same 82 IDs as the base | Confirmed 2026-12-27 |
 
 ## Decisions
 
