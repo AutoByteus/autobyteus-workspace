@@ -4,8 +4,8 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004
-- Approved requirements: `requirements-doc.md` at SR-002; the user, 2026-12-27
+- Current solution revision ID: SR-005
+- Approved requirements: `requirements-doc.md` at SR-005; the user, 2026-12-27, details by the Solution Designer
 - User approval of the design: `Not required` (his rule: a passed architecture review is his design approval)
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
@@ -20,23 +20,23 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Medium`: about 12 source files within existing owners, no UI, no stored data
+- Task size: `Medium`: about 14 source files within existing owners, no UI, no stored data
 - Architectural risk: `High`: a tool contract grows and a new one is added (now with an account's email), and the order of stopping live runs changes for one caller
 - Escalation trigger: a second real caller for "stop last", or a need to store anything
 
 ## Architecture Investigation Evidence
 
-`investigation-notes.md` E-01 to E-12. Design decisions: E-03, E-08 → where accounts are added; E-09, E-10 → the asking agent is stopped last; E-11 → how the tool knows its caller.
+`investigation-notes.md` E-01 to E-18. Design decisions: E-13 → a switch reads the installed version itself when nothing has; E-14, E-15 → who gets the accounts; E-16 → one search for usage-limit runs after each stop; E-03, E-08 → where accounts are added; E-09, E-10 → the asking agent is stopped last; E-11 → how the tool knows its caller.
 
 ## Intended Change
 
-`list_available_agent_runtimes` adds every account of a runtime with its limits. A new tool `switch_agent_runtime_account` calls the page's own switch. The agent that asked is stopped last.
+For an agent that can switch, `list_available_agent_runtimes` groups each runtime's limits by account, for every account. A new tool `switch_agent_runtime_account` calls the page's own switch. The agent that asked is stopped last.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-004. Areas: `available-agent-runtimes/`, `agent-tools/agent-runtimes/`, `agent-tools/mcp/providers/`, `restart-resume/runtime-account-restart.ts`, `runtime-management/agent-runtimes/` (one optional argument), docs, glossary
-- Derived consumers: none of the report's other readers sees the accounts (Data Contract)
-- Deliberately left alone: the page and phone, GraphQL, the peer answer, Model Routing, `accounts.json`, the notice's text
+- In scope: UC-001 to UC-004. Areas: `available-agent-runtimes/`, `agent-tools/agent-runtimes/`, `agent-tools/mcp/providers/`, the AutoByteus tool resolver (one argument), `restart-resume/runtime-account-restart.ts`, `runtime-management/agent-runtimes/`, the work journal's tool lines, docs, glossary
+- Derived consumers: the work journal reads both answers; the Model Router, the page, Model Routing's service and peers keep today's report (Data Contract)
+- Deliberately left alone: the page and phone, GraphQL, the peer answer, Model Routing and its Model Router agent, the shared report type, `accounts.json`, the notice's text
 - Follow-ups: FU-001 (the Project Task Manager's definition and skill)
 
 ## Terminology
@@ -48,12 +48,12 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 | UC ID | Status | Current Path (Evidence) | Target Path | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001 | New | The tool returns `read()` or `readOne()` (E-08) | The same report, then the other accounts' limits added | DS-001 |
+| UC-001 | New | The tool returns `read()` or `readOne()` (E-08) | The same reading, viewed by account, and the other accounts' readings | DS-001 |
 | UC-002 | New | None (E-05) | Tool → `useAccount` → restart | DS-002, DS-003 |
 | UC-003 | New | The page's switch stops all together (E-09) | As UC-002; the asking agent last | DS-002, DS-003, DS-004 |
 | UC-004 | New | Refusal codes (E-07) | The same refusals, as words | DS-002 |
 | UC-005 | Passing through | `useAccount(kind, id)` from GraphQL | Unchanged: no `askedBy` | DS-005 |
-| UC-006 | Passing through | `read`, `readWithSignIn`, `readWithSettings`, `readRuntime`, `listAvailableAgentRuntimes` for a peer | Unchanged | DS-006 |
+| UC-006 | Passing through | `read`, `readWithSignIn`, `readWithSettings`, `readRuntime`, `listAvailableAgentRuntimes` for a peer; the tool called by an agent without the switch tool, such as the Model Router (E-14) | Unchanged | DS-006 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -65,7 +65,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Feature`
-- Current design issue found: `No`
+- Current design issue found: `Yes`
 - Structural triggers:
   - Data contract: fires; below.
   - Several kinds or forms: the tool's forms (with and without `runtime`, with `node`) and four runtimes; walked below.
@@ -73,26 +73,61 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
   - Hidden dependency: the tool reaches the status service through its process binding, as GraphQL and the list tool do. Tools are created by registries, startup binds the service before any agent starts, and a server without it answers "not available on this server". Kept.
   - Responsibility overload: the service file has 443 lines. Response: the step helpers move out before the new code comes in.
 - Deliberate deviations: none
-- Root cause classification: `No Design Issue Found`
-- Refactor needed now: `Yes`, small: move the read-step helpers (below)
+- Root cause classification: `Shared Structure Looseness`: a limit stands on the runtime's entry although it is the account's. Harmless while only one account was ever read; wrong with several
+- Refactor needed now: `Yes`: the service reads into a model where the account owns its limits, and the read-step helpers move out (sequence step 1)
 - Residual risk: Risks
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
 Nothing stored changes. Two tool answers change; their contract is documented in `docs/modules/agent_tools.md`.
 
-**1. `list_available_agent_runtimes`, this node only (no `node` argument).** Added to a runtime's entry only when the runtime has more than one account, uses its own sign-in (`usesLocalAccounts`) and is not set to an API key (`usesApiKey`):
+### Data Model
+
+The model follows the owners. Each fact stands with the thing it is about, once:
+
+| Fact | Belongs To | Why |
+| --- | --- | --- |
+| Name, what it can run now (`models`, with their blocks) | The runtime | It runs on one account at a time; a block is derived from the limits of that account |
+| Sign-in, limits, their note | The account | Another account has others; they stay with it through a switch |
+| Email, organization | The account | As the vendor reports them |
+| Which account is in use | The runtime | One per runtime; changed only by a switch |
+| Limits where no account exists (API key, relay, a runtime without accounts); an AutoByteus provider's balance | The runtime or the provider | Nobody else to own them |
+
+In the server today a limit is written onto the runtime's entry the moment it is read, and its account is known only from the side (`accountIdentityId`). From this ticket on the service reads into this model, in `runtime-reading.ts`:
+
+```ts
+/** What was read for one account, or for a runtime that has none (`accountId` null). */
+type AccountReading = { accountId: string | null; identityId?: string } & (
+  | { signedOut: true }
+  | { signedOut: false; signIn?: "not checked"; limits: …; limitsNote?: string });
+type RuntimeReading = { runtime: …; name: string; models: …; inUse: AccountReading };
+```
+
+`limits` keeps what the vendor's reader gave, so that a model's block is derived from the account's limits and from nothing else.
+
+Two views are made from the one reading. Neither is made from the other:
+
+- **By runtime** (`AvailableAgentRuntimesReport`, unchanged): what this node can run now. It shows the limits of the account in use on the entry. The page and conversation cards, also in apps of another version connected to this node, Model Routing and peers read this format, so it stays.
+- **By account** (`AccountsReport`, new): the answer below, for an agent that can switch.
+
+**1. `list_available_agent_runtimes`, for an agent that also has `switch_agent_runtime_account`, on this node (no `node` argument).** Every other call answers as today.
+
+A runtime that runs on an account (`usesLocalAccounts`, not `usesApiKey`) has `signIn`, `limits` and `limitsNote` only inside its accounts, not on the entry. `accountIdentityId`, a second ID of the same account, is left out. An entry without an account (AutoByteus, an API key, a relay, a runtime without accounts) keeps today's shape.
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `accountInUse` | The account in use: the entry's `limits` and `models` are its own | `withAccounts` | The agent |
-| `otherAccounts[]` | Every other account, in the page's order | `withAccounts` | The agent |
-| `accountId` (in both) | The account's stable ID | `RuntimeAccounts.list` | The agent; `switch_agent_runtime_account` |
-| `email`, `organization` (in both) | As the vendor reports them; left out when unknown | `RuntimeAccounts.list` | The agent, to match the user's words |
-| `otherAccounts[].limits`, `limitsNote` | As the entry's fields of the same names | The strategy's `readUsageLimits` | The agent |
-| `otherAccounts[].signIn` | `"signed out"` (then no `limits`), or `"not checked"` as in the entry | The sign-in reader | The agent |
+| `accountInUse` | The account the runtime uses now; the entry's `models`, with their blocks, are what it can run | `readAccounts` | The agent; its work journal |
+| `otherAccounts[]` | Every other account, in the page's order; left out when there is none | `readAccounts` | The same |
+| In each account: `accountId` | Its stable ID | `RuntimeAccounts.list` | The agent, for `switch_agent_runtime_account` |
+| In each account: `email`, `organization` | As the vendor reports them; left out when unknown | `RuntimeAccounts.list` | The agent, to match the user's words |
+| In each account: `limits`, `limitsNote` | Today's values, for this account | The account's `AccountReading` | The agent |
+| In each account: `signIn` | `"signed out"` (then no `limits`) or `"not checked"` | The same | The agent |
 
-These fields are a type of their own, `AccountsReport`, that only the tool's read returns. `AvailableAgentRuntimesReport`, which the page, Model Routing and peers get, keeps its fields. So no email can reach them by a forgotten filter.
+Both use one type, `AccountUsage`. `AccountsReport` is returned only by `readAccounts`, and the by-runtime type has no field for a name, so no email can reach its readers by a forgotten filter.
+
+**Who gets the accounts (DEC-004).** An agent whose tools include the switch tool. The host knows it at the call: `session.enabledTools` over MCP, `requestedToolNames` when the AutoByteus resolver binds the tool. The Model Router has no switch tool and gets today's answer without a rule of its own.
+
+**The work journal** prints the list's answer, emails included, as part of that agent's conversation (QR-002). The switch gets the line `Switch agent runtime account: <runtime> to <email, or the account ID>` with its outcome.
 
 **2. `switch_agent_runtime_account`.** Input: `runtime` (a runtime ID), `account_id` (an `accountId` from the list), both required. Answer: `runtime`, `accountInUse` (`accountId`, `email`, `organization`), `agentsFailedToStop` (a number; the asking agent isn't counted). A refusal is an error text.
 
@@ -102,9 +137,9 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 
 ```json
 {"runtime": "claude_agent_sdk", "name": "Claude",
- "limits": [{"name": "Weekly", "remainingPercent": 60, "resetsAt": "2027-01-02T16:00:00.000Z"}],
  "models": ["…as today…"],
- "accountInUse": {"accountId": "65ef…", "email": "a@example.com"},
+ "accountInUse": {"accountId": "65ef…", "email": "a@example.com",
+   "limits": [{"name": "Weekly", "remainingPercent": 60, "resetsAt": "2027-01-02T16:00:00.000Z"}]},
  "otherAccounts": [
    {"accountId": "default", "email": "b@example.com",
     "limits": [{"name": "Weekly", "remainingPercent": 100, "resetsAt": "2027-01-03T00:00:00.000Z"}]},
@@ -115,21 +150,25 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 
 **Example, UC-004:** `This account is signed out. The user can sign in again in Settings → Agent Runtimes. Nothing was changed.`
 
-**The tools' texts.** Added to the list tool's description: "When a runtime on this node has several accounts, accountInUse is the one it uses now, whose limits and models the entry shows, and otherAccounts lists the others with their own limits." The switch tool's description: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. Take runtime and account_id from list_available_agent_runtimes. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. agentsFailedToStop counts agents that could not be stopped and still use the previous account. If you run on this runtime yourself, finish your answer after this call: you restart on the new account when your turn ends, at the latest after one minute."
+**The tools' texts.** The list tool's description stays. The switch tool's description, which only the agents that see the accounts get: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. With this tool, list_available_agent_runtimes shows each runtime's accounts on this node: accountInUse, the one it uses now, and otherAccounts, each with its own limits. Take account_id from otherAccounts. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. agentsFailedToStop counts agents that could not be stopped and still use the previous account. If you run on this runtime yourself, you stay on the previous account until your turn ends. Do everything you still have to do in this turn: when it ends you are stopped, and only the next message starts you again, on the new account. If your turn takes longer than one minute, you are stopped and then continue by yourself on the new account."
+
+An error that is no refusal answers: "The switch failed. Call list_available_agent_runtimes to see which account is in use."
 
 ### Data Contract Validation
 
 | UC ID | Flow Step | Reads | Writes | Served By The Contract? |
 | --- | --- | --- | --- | --- |
-| UC-001 | "What is left on both?" | `accountInUse`, `limits`, `otherAccounts[]` | nothing | Yes |
+| UC-001 | "What is left on both?" | `limits` of `accountInUse` and of each of `otherAccounts` | nothing | Yes |
+| UC-001 | One account, or a runtime without accounts | `accountInUse` alone; the entry's own `limits` | nothing | Yes |
 | UC-001 | The other account is signed out, or its limits can't be read | `signIn`; `limits: "unknown: …"` | nothing | Yes |
 | UC-002 | "Switch to B" | `email` → `accountId` | the account in use | Yes |
 | UC-003 | The agent reports the result | `accountInUse`, `agentsFailedToStop` | nothing | Yes |
 | UC-004 | Refused | the text | nothing | Yes |
-| UC-006 | A peer or the page reads the report | the old type | nothing | Yes: no new field |
+| UC-002 | The agent, or another one, reads later what happened | the journal's lines | nothing | Yes |
+| UC-006 | A peer, the page or the Model Router reads the report | the old type | nothing | Yes: no new field |
 
 - Checks: both real Claude accounts read at the same time, without a switch (`evidence/claude-two-accounts-2026-12-27.txt`).
-- Contract changes the validation caused: `otherAccounts` is separate from the entry's own fields, so `models` and `blocked` keep their one meaning, the account in use. Other accounts carry no models: their limits' names say what they cover.
+- Contract changes the validation caused: limits stand in the account that owns them, in the server's model too, not only in the tool's answer (the user). An `AccountReading` carries the ID of the account it was read for, so a switch during a read can't put one account's limits under another's name. `models` stay on the entry: they are what the runtime can run now. Other accounts carry no models: their limits' names say what they cover.
 
 ## Persisted Data / State Transition Decision
 
@@ -148,19 +187,19 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 
 ## Primary Execution Spine(s)
 
-- DS-001: `Agent → list tool contract → AvailableAgentRuntimesService (report) → withAccounts: per other account sign-in → limits (vendor program) → tool answer`
+- DS-001: `Agent → list tool contract → AvailableAgentRuntimesService.readAccounts → the node's reading, then per other account sign-in → limits (vendor program) → by-account view → tool answer`
 - DS-002: `Agent → switch tool contract → AgentRuntimeStatusService.useAccount → RuntimeAccounts.use → RuntimeAccountRestart (stop the others) → tool answer`
 
 ## Bounded Local / Internal Spines
 
-DS-004: `wait for the asking agent's turn to end, at most 60 s → is this same run still live and outdated? → stop it, noting its work → working: continue it with the notice; idle: leave it stopped`
+DS-004: `wait for the asking agent's turn to end, at most 60 s → is this same run still live and outdated? → stop it, noting its work → still working, or its turn failed at the usage limit: continue it with the notice; otherwise leave it stopped`
 
 ## Spine Narratives (Mandatory)
 
-- **DS-001.** The tool gets the report as today. Without `node`, it then calls `withAccounts(report)`. For each runtime entry with several accounts, the other accounts are read in parallel: sign-in (6 s cap), then limits (8 s cap), both with that account's environment. The names are taken from `RuntimeAccounts.list` after the readings, because a reading can record a new identity. A failed account becomes text in its own row. The steps come after the report, so the shared read, the page and launches stay as fast as today. Two agents asking together each read the other accounts; no sharing is needed for a read of about half a second.
-- **DS-002.** The tool checks its two arguments and calls `useAccount(kind, accountId, askedBy)` with its caller's run ID. `useAccount` is unchanged except that it passes `askedBy` on. `restartOutdatedRuns(kind, askedBy)` stops all outdated runs but that one and answers when those stops ended. A refusal happens before the choice is written, as today, and the tool turns its code into words.
+- **DS-001.** An agent that can switch, without `node`: the contract calls `readAccounts(runtime?)`. It takes the node's reading, the same shared one that `read()` uses, or the focused one when `runtime` is given. Then the other accounts of each runtime that runs on an account are read in parallel: sign-in (6 s cap), then limits (8 s cap), both with that account's environment. For Codex the program is held over both steps, as the service does today, so that it starts once. The names come from `RuntimeAccounts.list` after the readings, because a reading can record a new identity; each reading finds its name by its `accountId`. A failed account becomes text in its own place. The other accounts come after the shared read, so the page and launches stay as fast as today. Two agents asking together each read the other accounts; no sharing is needed for a read of about half a second. Every other caller gets the by-runtime view as today.
+- **DS-002.** The tool checks its two arguments and calls `useAccount(kind, accountId, askedBy)` with its caller's run ID. `useAccount` changes in two ways. When nothing has checked the runtime since the start, also while the first check still runs, it reads the installed version first, by the same private step as `startSignIn`; otherwise the row's "not installed" would refuse a good switch. And it passes `askedBy` on. `restartOutdatedRuns(kind, askedBy)` stops all outdated runs but that one and answers when those stops ended. A refusal happens before the choice is written, as today, and the tool turns its code into words.
 - **DS-003.** As today, with the runs that were stopped and the usage-limit runs. It starts right after their stops and doesn't wait for the asking agent.
-- **DS-004.** Started without being awaited, only when the asking agent is among the outdated runs. The turn's end is read from the run's own events: `subscribeToEvents` delivers a snapshot at once and then every event; the wait ends at the first one where the status is neither `initializing` nor `running`. A message that arrives meanwhile goes to the live run as usual, or waits for the stop and starts the run on the new account (E-10). After the wait, a run that is no longer live, or no longer outdated because the account was switched back, is left alone. The stop is the existing `stopNotingWork`; a run that was still working is continued alone, without a second search for usage-limit runs. A stop that fails is logged like the others.
+- **DS-004.** Started without being awaited, only when the asking agent is among the outdated runs. The turn's end is read from the run's own events: `subscribeToEvents` delivers a snapshot at once and then every event; the wait ends at the first one where the status is neither `initializing` nor `running`. A message that arrives meanwhile goes to the live run as usual, or waits for the stop and starts the run on the new account (E-10). After the wait, a run that is no longer live, or no longer outdated because the account was switched back, is left alone. The stop is the existing `stopNotingWork`; then the existing `continueRuns` runs once more, with this run when it was still working. Its search for usage-limit runs finds the asking agent when its turn failed at the old account's limit, which it could not before, because it skips live runs. `TurnFailureClaims` keeps every failure to one continue, so the second search does no harm. A stop that fails is logged like the others.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -170,10 +209,11 @@ Tool contracts, `AvailableAgentRuntimesService`, `AgentRuntimeStatusService`, `R
 
 | Owner | Decides | Holds or writes | Creates | Starts | Publishes to | Used by | Does not own |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AvailableAgentRuntimesService` (modified) | Now: steps, caps, what a report shows. After: also `withAccounts(report)`: which runtimes list accounts, and each other account's row | Now: the shared read. After: same | none | vendor reads | the tool | DS-001, DS-006 | Which account is used |
-| `runtime-account-read.ts` (new) | The two steps for one account: sign-in with its identity recorded, and limits | none | none | the vendor reads its caller asks for | its caller | DS-001, DS-006 | Rows, caps |
+| `AvailableAgentRuntimesService` (modified) | Now: steps, caps, what a report shows. After: also `readAccounts(runtime?)`: which runtimes run on an account, and which accounts are read | Now: the shared read of finished entries. After: the shared `RuntimeReading`s | none | vendor reads | the tool | DS-001, DS-006 | Which account is used |
+| `runtime-reading.ts` (new) | The reading's types and its two views; pure | none | none | none | the service | DS-001, DS-006 | Reading |
+| `runtime-account-read.ts` (new) | One account's `AccountReading`, in two steps: sign-in with its identity recorded, then limits. The runtime's own read asks for its models beside the second step, as today | none | none | the vendor reads its caller asks for | its caller | DS-001, DS-006 | Rows, caps |
 | Switch tool contract (new) | Argument checks, the words of each refusal, the answer's shape | none | none | none | the agent | DS-002 | Checking or changing the account |
-| `AgentRuntimeStatusService.useAccount` (modified) | Now and after: whether a switch is allowed, and its order | the row's `changingAccount` | none | none | its caller | DS-002, DS-005 | Stopping runs |
+| `AgentRuntimeStatusService.useAccount` (modified) | Now and after: whether a switch is allowed, and its order. After: it learns by itself whether an unchecked runtime is installed | the row's `changingAccount` | none | none | its caller | DS-002, DS-005 | Stopping runs |
 | `RuntimeAccountRestart` (modified) | Now: whom to stop and continue. After: also that the asking agent is stopped last, when its turn ended or after 60 s | none | none | After: one timer per switch by an agent on the switched runtime; cleared when the turn ends, never keeps the process alive | the waker | DS-003, DS-004, DS-005 | The account choice |
 
 ## Thin Entry Facades / Public Wrappers
@@ -201,11 +241,14 @@ Read-step helpers (time caps, failure words) serve the service.
 
 | Item | Owners | Verdict | Reason Or Change |
 | --- | --- | --- | --- |
-| Sign-in and limits steps of one account | `readInstalledRuntime`, `withAccounts` | One owner | `runtime-account-read.ts`; both call it |
+| Sign-in and limits steps of one account | the runtime in use, the other accounts | One owner | `runtime-account-read.ts` |
+| An account's limits | by-runtime entry, by-account answer | One owner | `AccountReading`; both views are made from it |
 | Is a switch allowed | page mutation, tool | One owner | `useAccount`; the tool only words the refusal |
 | Words of a refusal | web localization, tool | Separate | The page's words are localized by code in the web client; the tool's are English for a model |
 | When a run is stopped for an account | `RuntimeAccountRestart` | One owner | The tool passes who asked, not when to stop |
 | Account names | page, tool | One owner | `RuntimeAccounts.list` |
+| Who may see the accounts | both hosts of the list tool | One owner | The contract file's `canSwitchAccounts(toolNames)`; each host passes its agent's tool names |
+| Is an unchecked runtime installed | `startSignIn`, `useAccount` | One owner | One private step of `AgentRuntimeStatusService` |
 
 One pass; nothing unresolved.
 
@@ -223,13 +266,13 @@ Tools depend on `AvailableAgentRuntimesService` and `AgentRuntimeStatusService` 
 | `available-agent-runtimes/*` | `runtime-management/*` | DS-001 | exists |
 | `restart-resume/runtime-account-restart.ts` | `agent-execution/domain/agent-run.ts` | DS-004 | exists |
 
-Forbidden: `runtime-management` or `restart-resume` importing a tool; a peer or GraphQL path calling `withAccounts`. No cycle is added; prove it with `pnpm check:module-cycles`.
+Forbidden: `runtime-management` or `restart-resume` importing a tool; a peer or GraphQL path calling `readAccounts`. No cycle is added; prove it with `pnpm check:module-cycles`.
 
 ## Interface Boundary Mapping / Check
 
 | Interface | Subject | Identity |
 | --- | --- | --- |
-| `AvailableAgentRuntimesService.withAccounts(report): Promise<AccountsReport>` | A report's runtimes | runtime kind |
+| `AvailableAgentRuntimesService.readAccounts(kind?): Promise<AccountsReport reading>` | This node's runtimes, by account; signed-out runtimes as `readOne` tells them | runtime kind |
 | `AgentRuntimeStatusService.useAccount(kind, accountId, askedBy?)` | One switch | runtime kind + account ID; the asking run's ID |
 | `RuntimeAccountRestart.restartOutdatedRuns(kind, askedBy?)` | Outdated runs of a runtime | as above |
 
@@ -237,23 +280,26 @@ Forbidden: `runtime-management` or `restart-resume` importing a tool; a peer or 
 
 ## Reusable Owned Structures Check / Shared Structure Tightness Check
 
-`AccountName = {accountId, email?, organization?}` is shared by `accountInUse`, `otherAccounts` and the switch's answer. An other account's row is a union: signed out without limits, or read with limits.
+`AccountName = {accountId, email?, organization?}` is the switch's `accountInUse`. `AccountUsage` is `AccountName` with a union: signed out without limits, or limits as read. `accountInUse` and `otherAccounts` of the list both use it.
 
 ## Final File Responsibility Mapping / Target Subsystem, Folder And File Mapping
 
 | File | Change | Responsibility |
 | --- | --- | --- |
 | `available-agent-runtimes/runtime-read-steps.ts` | Add (moved) | `runStep`, `StepOutcome`, `failureText`, `unreadableText`, `toLimitViews` and their private helpers, unchanged, out of the service |
-| `available-agent-runtimes/runtime-account-read.ts` | Add | `readSignIn` and `readLimits` for one account |
-| `available-agent-runtimes/available-agent-runtimes-service.ts` | Modify | Uses both; gains `withAccounts`; stays under 500 lines |
-| `available-agent-runtimes/available-agent-runtimes-report.ts` | Modify | `AccountName`, `OtherAccountEntry`, `AccountsReport` |
-| `agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts` | Modify | Description; `listAvailableAgentRuntimesFor` adds accounts when `node` is absent. `listAvailableAgentRuntimes`, which peers use, stays |
+| `available-agent-runtimes/runtime-reading.ts` | Add | `AccountReading`, `RuntimeReading`, the two views |
+| `available-agent-runtimes/runtime-account-read.ts` | Add | Reads one `AccountReading` |
+| `available-agent-runtimes/available-agent-runtimes-service.ts` | Modify | Reads into `RuntimeReading`; `read`, `readOne`, `readRuntime`, `readWithSettings` return the by-runtime view as today; gains `readAccounts`; stays under 500 lines |
+| `available-agent-runtimes/available-agent-runtimes-report.ts` | Modify | `AccountName`, `AccountUsage`, `AccountsReport` |
+| `agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts` | Modify | `canSwitchAccounts(toolNames)`; `listAvailableAgentRuntimesFor` calls `readAccounts` for such an agent when `node` is absent. The description stays. `listAvailableAgentRuntimes`, which peers use, stays |
+| `agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts`, `agent-tools/mcp/providers/list-available-agent-runtimes-mcp-adapter-provider.ts`, `agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts` | Modify | Pass the agent's tool names |
+| `agent-work-journal/rendering/platform/discovery-tool-converters.ts` | Modify | The switch tool's journal line |
 | `agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts` | Add | Name, description, schema, checks, answer, refusal words (a record over every `AccountRefusal`) |
 | `agent-tools/agent-runtimes/switch-agent-runtime-account-tool.ts` | Add | AutoByteus tool; no caller ID, such an agent has no account |
 | `agent-tools/agent-runtimes/register-agent-runtimes-tools.ts` | Modify | Registers it |
 | `agent-tools/mcp/providers/switch-agent-runtime-account-mcp-adapter-provider.ts` | Add | MCP adapter; passes `session.sender.senderRunId` |
 | `agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts` | Modify | Adds it |
-| `runtime-management/agent-runtimes/agent-runtime-status-service.ts`, `runtime-status-row.ts` (dependency type) | Modify | `askedBy` passed on; `accountInUse` returned; a `find…` beside `get…` for a server without the service |
+| `runtime-management/agent-runtimes/agent-runtime-status-service.ts`, `runtime-status-row.ts` (dependency type) | Modify | The installed version read when nothing checked yet; `askedBy` passed on; `accountInUse` returned; a `find…` beside `get…` for a server without the service |
 | `restart-resume/runtime-account-restart.ts` | Modify | Asking agent last |
 | `compositions/build-studio-server.ts` | Modify | Passes `askedBy` |
 | `docs/modules/agent_runtimes.md`, `agent_tools.md`, `agent_tools_mcp_server.md`, `restart_resume.md` (in `autobyteus-server-ts/`), `GLOSSARY.md` | Modify | The two tools; an account changes on the user's word, by him or by an agent he asked; the asking agent goes last |
@@ -276,7 +322,7 @@ async restartOutdatedRuns(kind, askedBy?) {
   const asking = outdated.find((run) => run.runId === askedBy);
   const stops = await Promise.all(outdated.filter((run) => run !== asking).map((run) => this.stopNotingWork(run)));
   void this.continueRuns(…);                        // as today
-  if (asking) void this.restartAfterItsTurn(asking, …); // never awaited, never throws
+  if (asking) void this.restartAfterItsTurn(asking, …); // never awaited, never throws; ends in continueRuns too
   return { notStopped };
 }
 ```
@@ -285,15 +331,17 @@ Bad shape: the tool waiting, setting a timer or choosing which run to spare. The
 
 ## Change / Refactor Sequence
 
-1. Move the read-step helpers; extract the two account steps. Existing tests pass unchanged.
-2. `withAccounts`, the report type, the list tool.
+1. Move the read-step helpers; read into `RuntimeReading` and make the by-runtime view from it. Every existing test passes unchanged: the outside format is the same.
+2. `readAccounts`, the by-account view, the list tool.
 3. `askedBy` through the switch; the asking agent last.
-4. The switch tool on both hosts, registration, docs.
+4. The switch tool on both hosts, registration, its journal line, docs.
 
 ## Key Tradeoffs
 
 - **The asking agent finishes instead of being cut off:** one timer and one wait more. Without it, the tool's result can be lost and the user's manager is interrupted while answering him.
 - **Accounts after the report, not inside it:** the tool takes about a second longer; every other reader stays as it is.
+- **Accounts only for an agent that can switch:** an agent with the list tool alone does not see them. Nobody else can act on them, and the rule needs no list of exceptions.
+- **The by-runtime format stays outside:** connected apps and peers of other versions read limits on the entry. It is a view of the clean model, not a second model.
 - **Agreement by the tool's text, not by code:** as for the other tools that act for the user.
 
 ## Risks
@@ -305,14 +353,19 @@ Bad shape: the tool waiting, setting a timer or choosing which run to spare. The
 
 | UC ID / Kind | Walk | Result |
 | --- | --- | --- |
-| UC-001, no `runtime` | `read()` → entries → other accounts in parallel → names → answer | Holds |
-| UC-001, with `runtime` | `readOne()` → report → same step | Holds; text answers (unknown, signed out) pass unchanged |
+| UC-001, no `runtime` | Shared reading → other accounts in parallel → names → by-account view | Holds |
+| UC-001, one account | Limits in `accountInUse`, no `otherAccounts` | Holds |
+| UC-001, agent without the switch tool; the Model Router | The by-runtime view, as today | Holds (UC-006; corrected by AR-002) |
+| UC-001, with `runtime` | Focused reading → same steps | Holds; text answers (unknown, signed out) pass unchanged |
 | UC-001, `node` given | The peer's report; no accounts | Holds (UC-006) |
 | UC-001, API key or relay in use | `usesApiKey`, `usesLocalAccounts` → no accounts | Holds |
+| UC-002, first switch after a start, page never opened | `useAccount` reads the installed version, then as usual | Holds (corrected by AR-001) |
 | UC-002, asking agent on another runtime | Not among the outdated runs → all stopped together, as the page | Holds |
 | UC-002, asking agent on the AutoByteus runtime | No account; same | Holds |
 | UC-003, idle at turn end | Stopped, not continued; its next message starts it on the new account | Holds |
 | UC-003, longer than 60 s, or own background task running | Stopped, continued with the notice | Holds |
+| UC-003, its last request hits the old account's limit | Turn failed → stopped → the second search finds it → continued | Holds (corrected by AR-003) |
+| UC-003, "switch, then start the next task" | The text tells it to do that in the same turn; longer than a minute, it continues by itself | Holds (corrected by AR-005) |
 | UC-003, member of a Team or an Org's agent | `stop` and `placeOf` go through its root, as for every run | Holds |
 | UC-003, switched back within the minute | No longer outdated → left alone | Holds |
 | UC-003, its agents that it delegated on the same runtime | Among the others: stopped at once and continued | Holds |
@@ -326,7 +379,7 @@ After a restart of the server nothing of this is pending: the asking agent is lo
 ## Guidance For Implementation
 
 - Use invented addresses (`@example.com`) in tests and docs.
-- Prove AC-004 on a built server through the real Agent Tools MCP path, with an agent on the switched runtime.
+- Prove AC-004 on a built server through the real Agent Tools MCP path, with an agent on the switched runtime, and do not open the Agent Runtimes page before the switch.
 - The one-minute limit is a named constant next to the existing `ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS` idea; tests use a controlled clock.
 - Real accounts: reading only. Never switch, sign in or sign out the user's accounts.
 - The merge hold is lifted: v1.5.21 is tagged (`d6fab8c979`, 2026-12-27).

@@ -36,6 +36,12 @@
 | E-11 | A tool call over Agent Tools MCP knows its caller's run: `session.sender`, `senderRunId`. AutoByteus-runtime agents have no account | Read | `agent-tool-mcp-adapter.ts`; `agent-tool-mcp-session.ts`; `outdated-account.ts:5` |
 | E-12 | The Project Task Manager's definition lists its tools; it is in the agents repository | Read | `autobyteus-agents/agents/project-task-manager/agent-config.json` |
 | E-06 | autobyteus-498 REQ-005 says AutoByteus never switches or suggests an account by itself; REQ-007 says the usage-limit card offers none | Read | `tickets/done/runtime-accounts-498/requirements-doc.md`, D-2, D-7 |
+| E-13 | `useAccount` refuses a runtime that nobody has checked since the start: a row starts as not installed, and only the page's check or the update pass (one to two minutes after a start, never with Update checks off) changes that. `startSignIn` reads the version first | Read, architecture review AR-001 | `agent-runtime-status-service.ts` `useAccount`, `startSignIn`; `update-check-scheduler.ts:4` |
+| E-14 | The built-in Model Router calls the list tool, once in full and once per runtime it chooses, for each request. Corrects E-08's list | Read, AR-002 | `model-routing/services/runtime-request-text.ts:45-46`; `built-in-agents/templates/model-router/agent-config.json` |
+| E-15 | A call knows its agent's other tools on both hosts: `session.enabledTools` (Agent Tools MCP), `runtimeToolExposure.requestedToolNames` (AutoByteus) | Read | `agent-tool-mcp-session.ts`; `autobyteus-agent-tool-resolver.ts:49` |
+| E-16 | A stopped run whose last turn failed at the usage limit is found by `LimitStoppedRuns.find`, which skips live runs; `TurnFailureClaims` allows one continue per failure, so searching twice is safe | Read, AR-003 | `limit-stopped-runs.ts`; `turn-failure-claims.ts` |
+| E-17 | The work journal prints the list tool's answer, is searched by this node's agents, and needs a line for each platform tool. No remote-collaboration code reads journals | Read and searched, AR-004 | `discovery-tool-converters.ts`; `platform-completeness.test.ts` |
+| E-18 | Who reads limits on the by-runtime entry: the page and conversation cards (`availableAgentRuntimes` is passed on as JSON), peers (as JSON), and one server function. Reading writes them there directly | Searched and read | `available-agent-runtimes-service.ts` `readInstalledRuntime`; `api/graphql/types/available-agent-runtimes.ts`; `available-agent-runtimes-answer.ts`; `runtime-choice-check.ts:27`; `autobyteus-web/components/settings/model-routing/` |
 
 ## Unknowns
 

@@ -1059,3 +1059,13 @@ Principle 19 (walk every use case); Principle 10 (one owner per fact).
 - **How it was found:** the implementer followed such a member's last step into a sample application.
 - **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
 - **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.
+
+### Case 87: A Tool's Answer Grew, And The Built-In Agent That Calls It Was Not A Reader (autobyteus-979, AR-002, AR-004)
+
+Principle 19 (walk every use case); the data contract's readers.
+
+- **The design said:** nobody but the asking agent sees the new account fields, because the report's other readers get another type.
+- **What it missed:** the readers were searched in code. The built-in Model Router calls the same tool because its skill's text tells it to, and the work journal prints every tool's answer. Each automatic launch would have read all accounts and got their emails.
+- **How it was found:** the architecture review searched the tool's name in texts and templates too.
+- **The fix adopted:** only an agent that also has the switch tool gets the accounts; the journal is named as a reader and has its line.
+- **How to notice it:** when a tool's answer changes, search its name in skills, prompts and built-in agents, not only the function in code. Every platform tool's answer is also read by the work journal.
