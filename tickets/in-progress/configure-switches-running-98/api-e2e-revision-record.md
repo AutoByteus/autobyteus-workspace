@@ -83,3 +83,27 @@ None.
 - New or remaining failure IDs: none
 - Recommended owner: Implementation Engineer (merge of `origin/personal`), by the Solution Designer's decision
 - Remaining risks, blocked evidence, or untested scope: no real Codex or Claude model; no macOS, Windows or Linux ARM build; the story `§5.1` beyond `S19`; DeepSeek Harness
+
+### API-REV-004 — Rerun after the merge of `origin/personal`
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` (CRR-007 passed), validation round 4
+- Triggering finding or case IDs: `N/A`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: IR-007, CRR-007
+- Why this baseline or coverage/execution revision was recorded: rerun where the merge of autobyteus-979, -978 and -204 meets this ticket
+- Coverage decisions or durable test paths changed: none durable. `live-host.mjs` `API-59` now reads the journals each hand-over names; `upgrade.mjs` starts from a build of the released version and checks the folder move
+- Cases added, changed, removed, or rechecked: `API-59` and `API-39` rerun; `IMP-58` to `IMP-62` reused
+- Commands, environment, fixture, or broader-validation delta: merged server build; real Codex and Claude Code programs with scripted models; data made by the release `v1.5.22-beta.1`
+
+#### Prior Failure Resolution
+
+| Prior ID | Resolution | Evidence |
+| --- | --- | --- |
+| none open | — | — |
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md` (Round 4 plan), `api-e2e-execution-coverage-report.md`, `api-e2e-test-progress.md`
+- Prior result and confidence (`N/A` for `API-REV-001`): `Pass`, 94%
+- Current result and confidence: `Pass`, 94%
+- New or remaining failure IDs: none
+- Recommended owner: Code Reviewer (proportional test-code review)
+- Remaining risks, blocked evidence, or untested scope: no real Codex or Claude model; the released version built from source, not installed; no macOS, Windows or Linux ARM build; the story `§5.1` beyond `S19` (`FU-019`)
+

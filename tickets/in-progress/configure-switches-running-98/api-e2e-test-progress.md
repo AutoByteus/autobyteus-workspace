@@ -189,3 +189,9 @@
 | 2026-12-27 17:27 | API-64 | Started | | story 5.1 with the S19 field listed as known; if interrupted: git checkout -- the story file |
 | 2026-12-27 17:46 | API-64 | Completed | Not Tested | S19 send refused with the base build's error; later steps not reached; FU-019 |
 | 2026-12-27 17:46 | API-62 | Completed | Fail | 37 of 38; story 5.1 fails at S19, as on the base build (API-63): out of scope, FU-019 |
+| 2026-12-27 19:00 | API-59 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 19:03 | API-59 | Completed: Fail (probe fault) | | 6 of 7 passed; the new journal check cut the path at "/." (the data folder is under tests/.tmp). Parser fixed in live-host.mjs and upgrade.mjs, checked on the built notice; rerun |
+| 2026-12-27 19:03 | API-59 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 19:07 | API-39 | Started | | upgrade from release v1.5.22-beta.1 on one data folder, run alone |
+| 2026-12-27 19:10 | API-59 | Completed: Pass | | rerun: 7 of 7 (evidence/R4-API-59-live-codex-claude.json); started after the parser fix |
+| 2026-12-27 19:10 | API-39 | Completed: Pass | | from release v1.5.22-beta.1: 11 of 11 (evidence/R4-API-39-upgrade.json) |

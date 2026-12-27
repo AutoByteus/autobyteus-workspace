@@ -1,12 +1,17 @@
 #!/usr/bin/env node
-// TICKET PROBE (autobyteus-98, API/E2E: API-39): conversations made by the build before this change, switched by this
-// build. One data folder: the base build (see base-dist.mjs) makes a spoken conversation, a failed one, an unspoken one
-// and a Team's; the node is stopped, this build is started on the same data, and Configure is saved. Scripted runtimes
-// only: the Codex usage-limit fake and a stand-in OpenAI-compatible endpoint. Invented content; `dist` is restored on
-// every exit. --base-restart-control instead restarts the base build on its data, records what it reads, and ends.
-// Run alone (it changes `dist`):
-//   env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> --backup=<folder>
-import { execFileSync } from 'node:child_process';
+// TICKET PROBE (autobyteus-98, API/E2E: API-39): conversations made by the released build before this change, switched by
+// this build. One data folder: the release build (--base-root=<a built checkout of the release tag>) makes a spoken
+// conversation, a failed one, an unspoken one and a Team's; its node is stopped, this build is started on the same data
+// (which moves an application's memory into the application's folder, autobyteus-978), and Configure is saved. Scripted
+// runtimes only: the Codex usage-limit fake and a stand-in OpenAI-compatible endpoint. Invented content. The release
+// checkout's test helper must take AB98_TEST_RUNTIME_ROOT as its test runtime root, so both nodes use one data folder.
+// --base-restart-control instead restarts the release build on its data, records what it reads, and ends.
+// To make <release copy> (an empty folder outside the repository):
+//   git archive <tag> -- . ':(exclude)tickets' | tar -x -C <release copy>
+//   in it: pnpm install --frozen-lockfile --filter 'autobyteus-server-ts...', then in autobyteus-server-ts prebuild, build
+//   in its test-support/live-e2e/test-runtime-bootstrap.mjs: testRuntimeRoot = process.env.AB98_TEST_RUNTIME_ROOT ?? <as it was>
+//   printf '"<commit of the tag>"' > release-commit.json
+//   env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> --base-root=<folder>
 import fs from 'node:fs';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -24,7 +29,10 @@ const { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } =
   await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
 const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const outputDir = path.resolve(arg('output-dir'));
-const backup = path.resolve(arg('backup'));
+const baseRoot = path.resolve(arg('base-root'));
+process.env.AB98_TEST_RUNTIME_ROOT = testRuntimeRoot;
+const release = await import(pathToFileURL(path.join(baseRoot, 'test-support/live-e2e/test-runtime-bootstrap.mjs')).href);
+if (release.testRuntimeRoot !== testRuntimeRoot) throw new Error('the release checkout does not take AB98_TEST_RUNTIME_ROOT');
 fs.mkdirSync(outputDir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const evidence = { startedAt: new Date().toISOString(), commit: arg('commit', ''), steps: {}, checks: [], error: null };
@@ -46,7 +54,28 @@ const until = async (label, read, accept = Boolean, ms = 120_000) => {
   }
 };
 const HAND_OVER = /\[System: runtime hand-over\]/;
-const baseDist = mode => note(`dist ${mode}`, execFileSync(process.execPath, [path.join(here, 'base-dist.mjs'), mode, backup]).toString().trim());
+/** The journal folder and the file to read that a hand-over names. */
+const namedJournals = text => {
+  const found = /The journals are in (.+?)\/(?:\. |:\n|:$)/.exec(text)?.[1];
+  return found ? { folder: found, read: /most recent work is in (\S+?)\.(?:\s|$)/.exec(text)?.[1] ?? null } : null;
+};
+const list = dir => fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
+/** The run folders under the platform's memory and under the applications' own memory. */
+const runFolders = () => ({
+  platform: ['agents', 'agent_teams'].flatMap(kind => list(path.join(runtimeRoot, 'memory', kind)).map(name => `${kind}/${name}`)),
+  application: list(path.join(runtimeRoot, 'applications')).flatMap(app => ['agents', 'agent_teams'].flatMap(kind => list(path.join(runtimeRoot, 'applications', app, 'memory', kind)).map(name => `${kind}/${name}`))),
+});
+const journalsNamed = (text, firstMessage) => {
+  const named = namedJournals(text);
+  if (!named || !fs.existsSync(named.folder)) return { folderExists: false };
+  const files = fs.readdirSync(named.folder, { withFileTypes: true }).filter(f => f.isFile()).map(f => f.name).sort();
+  const relative = path.relative(runtimeRoot, named.folder).replaceAll('\\', '/');
+  return {
+    folder: relative, folderExists: true, inApplicationFolder: /^applications\/[^/]+\/memory\/(agents|agent_teams)\/.+\/work_journal$/.test(relative),
+    files, read: named.read, readExists: named.read === null || files.includes(named.read),
+    holdsFirstMessage: files.some(name => fs.readFileSync(path.join(named.folder, name), 'utf8').includes(firstMessage)),
+  };
+};
 
 const model = { requests: [] };
 const textOf = content => typeof content === 'string' ? content : Array.isArray(content) ? content.map(p => p?.text ?? '').join('\n') : JSON.stringify(content ?? '');
@@ -80,7 +109,6 @@ export default { ...base,
 
 let server = null;
 let runtimeRoot = '';
-let applied = false;
 const main = async () => {
   folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ab98u-')));
   const [home, packageRoot, state] = ['home', 'package', 'codex'].map(name => path.join(folder, name));
@@ -101,7 +129,7 @@ const main = async () => {
   const environment = { HOME: home, OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: `http://127.0.0.1:${modelServer.address().port}`,
     CODEX_APP_SERVER_COMMAND: path.join(serverDir, 'tests/fixtures/codex-usage-limit-app-server.mjs'), CODEX_FAKE_STATE: codexState, CODEX_FAKE_LOG: codexLog,
     CODEX_FAKE_MODEL: 'gpt-e2e', CODEX_FAKE_RESET_AT: new Date(Date.now() + 3 * 3_600_000).toISOString() };
-  const startNode = async () => { server = await startBuiltTestServer({ runtimeRoot, port: await reserveLoopbackPort(), timeoutMs: 420_000, environment }); };
+  const startNode = async (start = startBuiltTestServer) => { server = await start({ runtimeRoot, port: await reserveLoopbackPort(), timeoutMs: 420_000, environment }); };
   const gql = async (query, variables = {}) => {
     const reply = await fetch(`${server.serverUrl}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
     const body = await reply.json();
@@ -135,10 +163,9 @@ const main = async () => {
       model: String(page.model?.llmModelIdentifier ?? '').split(':')[0], notices: page.entries.filter(e => e.kind === 'NOTICE').length }];
   })));
 
-  // --- The build before this change. ---
-  baseDist('apply');
-  applied = true;
-  await startNode();
+  // --- The released build before this change. ---
+  note('release build', { commit: JSON.parse(fs.readFileSync(path.join(baseRoot, 'release-commit.json'), 'utf8')), hasMoveMigration: fs.existsSync(path.join(baseRoot, 'autobyteus-server-ts/dist/app-data-migrations/migrations/application-memory-folders')) });
+  await startNode(release.startBuiltTestServer);
   await gql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: built.packageRoot } });
   const applicationId = (await gql('{ listApplications { id localApplicationId } }')).listApplications.find(a => a.localApplicationId === CONFIGURATION_PROBE_APPLICATION_ID).id;
   base = `/applications/${encodeURIComponent(applicationId)}`;
@@ -162,21 +189,26 @@ const main = async () => {
   note('base: a Save', baseSave);
   note('base: conversations after that Save', await view(conversations));
   note('base: tables', tables().filter(name => name.startsWith('__autobyteus')));
+  /** What each conversation shows was said, and by whom. */
+  const said = async () => Object.fromEntries(await Promise.all(conversations.map(async ([label, bindingId, member]) =>
+    [label, ((await read(bindingId, member)).entries ?? []).filter(e => e.kind === 'USER_MESSAGE' || e.kind === 'AGENT_TEXT').map(e => `${e.kind}: ${e.text}`)])));
+  const saidBefore = await said();
+  note('base: what the conversations show', saidBefore);
   check('the base build answers a Save without switching anything (control)', baseSave.agent.status === 200 && !baseSave.agent.switches
     && Object.values(evidence.steps['base: conversations after that Save']).every(c => c.model !== 'switch-second'), evidence.steps['base: conversations after that Save']);
   // Control, on its own (--base-restart-control): what the base build shows after a restart on its own data. It ends the
   // run there, because that restart itself changes the data (the base build orphans the unspoken conversation).
   if (process.argv.includes('--base-restart-control')) {
     await server.stop().catch(() => server.child.kill('SIGKILL'));
-    await startNode();
+    await startNode(release.startBuiltTestServer);
     await ready();
     await sleep(8000);
     note('base: conversations after its own restart', await view(conversations));
     return;
   }
   await server.stop().catch(() => server.child.kill('SIGKILL'));
-  baseDist('restore');
-  applied = false;
+  const foldersBefore = runFolders();
+  note('base: run folders', foldersBefore);
 
   // --- This build, on the same data. ---
   await startNode();
@@ -185,6 +217,13 @@ const main = async () => {
   await sleep(8000);
   const atStart = await view(conversations);
   note('new: at start', atStart);
+  const foldersAfter = runFolders(), saidAfter = await said();
+  note('new: run folders', foldersAfter);
+  note('new: what the conversations show', saidAfter);
+  check('the first start of this build moves every run of the application into its own folder (978)',
+    foldersBefore.platform.length >= 4 && foldersBefore.application.length === 0 && foldersAfter.platform.length === 0 && JSON.stringify([...foldersAfter.application].sort()) === JSON.stringify([...foldersBefore.platform].sort()), { foldersBefore, foldersAfter });
+  check('every conversation still shows what was said before the update', saidBefore.spoken.some(t => t.includes('Q2 spoken')) && saidBefore.team.some(t => t.includes('Q3 team')) && saidBefore.failed.some(t => t.includes('Q1 fails'))
+    && Object.entries(saidBefore).every(([label, lines]) => lines.every(line => saidAfter[label].includes(line))), { saidBefore, saidAfter });
   // DEC-006: existing runs are used as they are. The failed binding reads ATTACHED after a restart on the base build
   // too (--base-restart-control), so its status is not asserted here.
   check('at start every conversation reads, on its old model, with no switch nobody asked for', Object.values(atStart).every(c => !c.readError && c.notices === 0 && c.model !== 'switch-second'), atStart);
@@ -209,16 +248,22 @@ const main = async () => {
   const sentAtRest = model.requests.slice(requestsBeforeSave);
   note('new: requests to the model caused by the Save', sentAtRest.map(r => ({ model: r.model, lastUser: r.lastUser.slice(0, 200) })));
   check('nothing is sent to an agent at rest: no request carries the platform notice (REQ-001)', sentAtRest.every(r => !r.all.includes('[Platform notice')), { requests: sentAtRest.length });
-  const answers = {};
+  const answers = {}, handOvers = {};
+  const firstMessage = { failed: 'Q1 fails at the provider', spoken: 'Q2 spoken', team: 'Q3 team' };
   for (const [label, bindingId, member] of conversations) {
     const marker = `AFTER-${label}`;
     const sent = await q('sayProbe', { bindingId, memberAddress: member, text: marker });
     const request = await until(`the request for ${marker}`, () => model.requests.find(r => r.lastUser.includes(marker)), Boolean, 90_000);
     await atRest(bindingId, member);
     answers[label] = { error: sent.error, model: request.model.split(':')[0], handOver: HAND_OVER.test(request.all) };
+    const handOver = request.messages.find(m => HAND_OVER.test(m.text));
+    if (handOver) handOvers[label] = journalsNamed(handOver.text, firstMessage[label] ?? '');
     note(`request for ${marker}`, { messages: request.messages.length, handOverMessages: request.messages.map((m, at) => ({ at, role: m.role, text: m.text.replaceAll(runtimeRoot, '<test-data>') })).filter(m => HAND_OVER.test(m.text)).map(m => ({ ...m, chars: m.text.length, text: m.text.slice(0, 900) })) });
   }
   note('new: answers', answers);
+  note('new: journals the hand-overs name', handOvers);
+  check('the failed Codex conversation, moved to another runtime, is handed over, and every hand-over names a journal folder in the application\'s folder that holds what was first said (AC-001; 978 AC-001)',
+    Boolean(handOvers.failed) && Object.values(handOvers).every(h => h.folderExists && h.inApplicationFolder && h.readExists && h.holdsFirstMessage), handOvers);
   check('each answers on the new model', Object.values(answers).every(a => !a.error && a.model === 'switch-third'), answers);
   // REQ-011. A spoken conversation may hand over on a model change: AutoByteus's rule for unverified capacity, as on base.
   check('the conversation nobody has spoken in gets no hand-over (AC-016 b, REQ-011)', answers.unspoken.handOver === false, answers.unspoken);
@@ -233,7 +278,6 @@ try { await main(); }
 catch (error) { evidence.error = String(error.stack ?? error).slice(0, 2500); console.error(error); if (server) console.log(server.output().slice(-3000)); }
 finally {
   if (server && server.child.exitCode === null) await server.stop().catch(() => server.child.kill('SIGKILL'));
-  if (applied) { try { baseDist('restore'); } catch (error) { console.error(`DIST NOT RESTORED: ${error.message}`); evidence.error = `dist not restored: ${error.message}`; } }
   modelServer.closeAllConnections(); modelServer.close();
   save();
   if (runtimeRoot && /\/ab98u-\d+$/.test(runtimeRoot)) await removeOwnedTestRuntime(runtimeRoot).catch(() => undefined);

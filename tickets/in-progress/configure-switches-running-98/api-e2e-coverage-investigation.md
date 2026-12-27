@@ -357,6 +357,27 @@ that runs my own probes is rewritten where round 2 expected a waiting switch. `A
 | API-65 | AC-010 (its unwanted outcome: autobyteus-86's sentence remains anywhere) | `No user sequence` | tracked product files of the head | `Temporary Probe` | search every tracked file outside `tickets/` for the old sentence in both languages; the search is first shown to find it in the base build | no rendered check can show that a sentence is nowhere |
 | API-66 | UC-001; AC-010, REQ-005 | `UC-001, as written` | built node, production phone bundle, a paired phone | `Durable Coverage` | `test:e2e:mobile-shell` cases `MSP-86-1` as committed (shows whether it fails), then `MSP-789-1,MSP-789-2,MSP-86-1` with the current sentences | the committed test must state the approved sentence |
 
+### Round 4 plan (after the merge of the base; head `f2453ef263`, product `edfc3dd529`, fixture `435890c5bf`)
+
+Merge rerun plan (after the team's `reusing-test-results.md`):
+merged `origin/personal` `2aeb7975b7` (autobyteus-979, -978, -204) by `c9536fad06`; validated before it by me on
+`0352a63aeb` (`API-REV-003`). The two sides meet in the account switch (`runtime-account-restart.ts` uses `runWorkOf`)
+and in the run folder (978 keeps an application's run memory in the application's own folder, which this ticket's
+hand-over and failed-turn reading read). (1) Whole-tree checks: `IMP-58`, and my gates on the final head. (2) Files
+resolved by hand: `IMP-59`, `IMP-60`. (3) This ticket's tests whose code or data the base changed: conversation files
+`IMP-61`, `IMP-62`; `API-59` and `API-39` below. (4) The base's tests of code this ticket changed: `IMP-59`, `IMP-60`.
+Everything else stands: the base changed no source of the chat, Configure or phone screens (of `autobyteus-web` only
+memory, node-connection and migration files), and the hand-over and journal reading are the same for every runtime, so
+the Antigravity and Grok Build results are not repeated.
+
+Results: (1) `IMP-58` reused, `Pass`; (2) `IMP-59`, `IMP-60` reused, `Pass`; (3) `IMP-61`, `IMP-62` reused, `Pass`; `API-59` 7 of 7, `API-39` 11 of 11; (4) `IMP-59`, `IMP-60`, as above.
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| IMP-58 to IMP-62 | all | `No user sequence` | gates, server unit, integration and end-to-end files, web probe | `Reused` | implementation's merge round on `435890c5bf` | nothing they run changed since |
+| API-59 (round 4) | UC-003; AC-003, AC-020; 978 AC-001 | `UC-003, as written` | real Codex and Claude programs, scripted models, merged build | `Journey` | `live.sh r4-api59 API-59`; added: at each runtime change the hand-over names a journal folder inside the application's folder, the file it says to read is there and holds the previous agent's last turn, and the first message is in those journals | the reviewer's one untested point: a Save on a working agent, the run now in its new folder |
+| API-39 (round 4) | persisted data; UC-001, UC-002; AC-001, AC-008, AC-016 | `Passed` | data made by the newest release `v1.5.22-beta.1`, then this build | `Temporary Probe` | `upgrade.mjs --base-root=<a build of the release tag>`; added: the first start moves the runs into the application's folder, earlier messages still show, the hand-over names a journal there that holds the first question | 978 moves these conversations before a Save reads them; round 3's run started from a build without that move |
+
 ### Reality Checks
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
@@ -384,6 +405,7 @@ that runs my own probes is rewritten where round 2 expected a waiting switch. `A
 | API-44 (round 3) | a team application: member A has a command in the background, member B is working; the user saves another model for A | a user of a team whose members work side by side | none | A's command 90 s, B's turn longer | `Passed` | |
 | API-58 | the person has two applications installed; agents of both are working, and a team of the first; he saves another model for one agent of the first | a person who uses more than one application | none: agents work side by side | turns held some tens of seconds; real turns run minutes | `Passed` | |
 | API-36 (round 3) | a runtime's login has expired or was never made; the user picks it in Configure | a user choosing another runtime without noticing it is signed out | one: signed out | a `CODEX_HOME` without a login file | `Passed` | |
+| API-39 (round 4) | a user of the newest release has conversations in an application; he installs the next release, which moves the application's memory at its first start; he then changes the model or runtime in Configure and goes on writing | every user who updates and then changes a model | none: ordinary order | the old build is made from the release tag; model answers are scripted; nothing is held | `Passed` | |
 
 Round 2 addition (the user's word, 2026-12-27: fix what is easy to fix): `autobyteus-web/tests/e2e/app-config/application-configuration-probe.mjs`
 is `Needs Update` (its start script raised a page error in the sandboxed application frame; it needed an Antigravity

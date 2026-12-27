@@ -59,6 +59,11 @@ const until = async (label, read, accept = Boolean, ms = 120_000, every = 300) =
   }
 };
 const HAND_OVER = /\[System: runtime hand-over\]/;
+/** The journal folder and the file to read that a hand-over names. */
+const namedJournals = text => {
+  const folder = /The journals are in (.+?)\/(?:\. |:\n|:$)/.exec(text)?.[1];
+  return folder ? { folder, read: /most recent work is in (\S+?)\.(?:\s|$)/.exec(text)?.[1] ?? null } : null;
+};
 const GO_ON = 'You were stopped because your agent runtime or model was being changed';
 const CUT = 'Your previous turn did not finish', TASKS = 'If you started any background tasks, they were stopped';
 const LOST = /no longer available|could not be resumed|lost session/i;
@@ -88,7 +93,7 @@ const claudeServer = createServer(async (req, res) => {
   const lastText = texts.at(-1) ?? '';
   const background = /BG(\d+)#(Q\d+)/.exec(lastText) ?? /FG(\d+)#(Q\d+)/.exec(lastText);
   const foreground = Boolean(background && lastText.includes(`FG${background[1]}#`));
-  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), handOverNow: HAND_OVER.test(lastText), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), goOn: lastText.includes(GO_ON), cut: lastText.includes(CUT), tasks: lastText.includes(TASKS), lastText: lastText.slice(-400) });
+  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), handOverNow: HAND_OVER.test(lastText), journals: namedJournals(lastText), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), goOn: lastText.includes(GO_ON), cut: lastText.includes(CUT), tasks: lastText.includes(TASKS), lastText: lastText.slice(-400) });
   const call = bash && background && toolResults.length === 0;
   const block = call ? { type: 'tool_use', id: `toolu_${claude.requests.length}_${Date.now()}`, name: 'Bash', input: {} } : { type: 'text', text: '' };
   const input = call ? { command: `sleep ${background[1]} && echo ${foreground ? 'FG' : 'BG'}-DONE-${background[2]}`, description: 'Invented long task', ...(foreground ? { timeout: 600000 } : { run_in_background: true }) } : null;
@@ -304,7 +309,7 @@ const main = async () => {
         const text = (line.payload.content ?? []).map(c => c.text ?? '').join('\n');
         if (!text.includes(GO_ON)) return;
         const context = lines.slice(0, at + 1).reverse().find(l => l.type === 'turn_context') ?? lines.slice(at).find(l => l.type === 'turn_context');
-        found.push({ session: file.slice(-41, -6), at: line.timestamp, model: context?.payload?.model, handOver: HAND_OVER.test(text), cut: text.includes(CUT), tasks: text.includes(TASKS) });
+        found.push({ session: file.slice(-41, -6), at: line.timestamp, model: context?.payload?.model, handOver: HAND_OVER.test(text), cut: text.includes(CUT), tasks: text.includes(TASKS), journals: namedJournals(text) });
       });
     }
     return found.sort((a, b) => String(a.at).localeCompare(String(b.at)));
@@ -540,7 +545,7 @@ const main = async () => {
     await atWork(run.bindingId, fg('Q102', 150, marker), marker);
     const b = await saveWhileAtWork(marker, () => agentSave(claude1));
     b.chat = await goneOn(run.bindingId, 'Q102', null, /stand-in answer/);
-    b.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut, tasks: r.tasks })); b.model = await modelOf(run.bindingId); b.ends = (await ends()) - ends0;
+    b.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOverNow, cut: r.cut, tasks: r.tasks, journals: r.journals })); b.model = await modelOf(run.bindingId); b.ends = (await ends()) - ends0;
     note('API-59', 'codexToClaude', b);
     check('API-59', 'Codex to Claude while at work: stopped, goes on by itself on Claude with the hand-over (AC-003)', b.commandGoneAfter !== null && b.told.length >= 1 && b.told[0].cut && b.told[0].handOver && b.model.model === claude1.llmModelIdentifier && b.saved.switches?.notSwitched.length === 0 && b.ends === 0, b);
 
@@ -562,6 +567,27 @@ const main = async () => {
     d.told = codexTold().slice(told0); d.ends = (await ends()) - ends0;
     note('API-59', 'claudeToCodex', d);
     check('API-59', 'Claude to Codex while at work: stopped, goes on by itself on Codex with the hand-over (AC-003)', d.commandGoneAfter !== null && d.told.length === 1 && d.told[0].cut && d.told[0].handOver && d.told[0].model === codex1.llmModelIdentifier && d.ends === 0, d);
+
+    // The run is an application's: its journals are in the application's own folder (autobyteus-978), and the
+    // hand-over must name them there. `lastTurn` is the previous agent's last turn, `QUARTZ` the first message.
+    const journalsNamed = (told, lastTurn) => {
+      const named = told?.journals;
+      if (!named || !fs.existsSync(named.folder)) return { named: named ?? null, folderExists: false };
+      const files = fs.readdirSync(named.folder, { withFileTypes: true }).filter(f => f.isFile()).map(f => f.name).sort();
+      const text = name => fs.readFileSync(path.join(named.folder, name), 'utf8');
+      const toRead = files.includes(named.read) ? text(named.read) : '';
+      const platform = path.join(runtimeRoot, 'memory', 'agents');
+      return {
+        folder: path.relative(runtimeRoot, named.folder), folderExists: true, files, read: named.read, readLines: toRead.split('\n').filter(Boolean).length,
+        inApplicationFolder: /^applications\/[^/]+\/memory\/agents\/[^/]+\/work_journal$/.test(path.relative(runtimeRoot, named.folder).replaceAll('\\', '/')),
+        readHoldsLastTurn: toRead.includes(lastTurn), journalsHoldFirstMessage: files.some(name => text(name).includes('QUARTZ')),
+        runsInPlatformFolder: fs.existsSync(platform) ? fs.readdirSync(platform).length : 0,
+      };
+    };
+    const proof = { codexToClaude: journalsNamed(b.told[0], 'Q102'), claudeToCodex: journalsNamed(d.told[0], 'Q104') };
+    note('API-59', 'journals', proof);
+    check('API-59', 'each hand-over names a journal folder inside the application\'s own folder; the file it says to read is there and holds the previous agent\'s last turn, and the first message is in those journals (AC-003; 978 AC-001)',
+      Object.values(proof).every(p => p.folderExists && p.inApplicationFolder && p.readHoldsLastTurn && p.journalsHoldFirstMessage && p.runsInPlatformFolder === 0), proof);
 
     // (e) A Team: the lead works, the helper rests (Codex, another model).
     await teamSave(codex1);
