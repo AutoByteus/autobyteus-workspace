@@ -1,0 +1,13 @@
+Check: API-42: one Team member's chat in the web app: Save for the Team, pick in the chat, Save the member again, application work
+Command: env -i PATH HOME=<scratch> TMPDIR=<hdd> node probes/api-e2e/browser-journey.mjs --output-dir=<new> --cases=API-42
+Commit: c825dd44bc
+Environment: Ubuntu 26.04, Node 22, built node, nuxt dev, Google Chrome 151; scripted Antigravity CLI and LM Studio stand-in
+Date: 2026-12-27 03:39
+Note: home directory written as ~; lines over 900 characters are cut
+
+--- API-42 02:38:57
+PASS API-42 a Save for the Team: the member's open chat header names B without a reload, and its next message is answered by B (AC-001, AC-002, REQ-007)
+PASS API-42 "Agent runtime changed" shows for the member with its next message (REQ-007)
+PASS API-42 a pick in the member's chat is saved in Configure for that member (AC-012)
+PASS API-42 after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)
+checks: 4 passed, 0 failed

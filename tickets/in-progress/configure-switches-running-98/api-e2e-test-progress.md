@@ -8,9 +8,9 @@
 | 2026-12-27 00:04 | plan | Completed | | Investigation written and committed next; no case has run yet. Next: reused results, then the server build and API-09. |
 | 2026-12-27 00:05 | API-14 | Started | | SV-07 alone first (-t), then the whole switch file; build 30f745dc2f |
 | 2026-12-27 00:09 | API-14 | Checkpoint | | SV-07 alone passed; now the whole switch file in batch A |
-| 2026-12-27 00:09 | API-09 | Started | | batch A: one vitest run, 2 file workers, log /home/ryan-ai/hdd_drive/t98-api/logs/batch-a.log |
-| 2026-12-27 00:09 | API-09b | Started | | batch A: one vitest run, 2 file workers, log /home/ryan-ai/hdd_drive/t98-api/logs/batch-a.log |
-| 2026-12-27 00:09 | API-10 | Started | | batch A: one vitest run, 2 file workers, log /home/ryan-ai/hdd_drive/t98-api/logs/batch-a.log |
+| 2026-12-27 00:09 | API-09 | Started | | batch A: one vitest run, 2 file workers, log ~/hdd_drive/t98-api/logs/batch-a.log |
+| 2026-12-27 00:09 | API-09b | Started | | batch A: one vitest run, 2 file workers, log ~/hdd_drive/t98-api/logs/batch-a.log |
+| 2026-12-27 00:09 | API-10 | Started | | batch A: one vitest run, 2 file workers, log ~/hdd_drive/t98-api/logs/batch-a.log |
 | 2026-12-27 00:33 | API-09 | Completed | Pass | batch A: the five Configure-saving files and the conversation file passed (CONV-03 passed) |
 | 2026-12-27 00:33 | API-09b | Completed | Pass | batch A: CONV-C01 passed on the real Codex program |
 | 2026-12-27 00:33 | API-10 | Checkpoint | | batch A: EIS 2 passed; 4 start-up timeouts with two files at a time; rerunning alone in batch B |
@@ -49,3 +49,14 @@
 | 2026-12-27 03:06 | API-35b | Completed | Pass | answered in all three; a lost-session line appears only for Codex after switch plus restart (observation O-1) |
 | 2026-12-27 03:06 | API-37 | Started | | real Antigravity CLI with the host sign-in, alone |
 | 2026-12-27 03:11 | API-37 | Completed | Not Tested | the CLI refused both turns: individual quota reached, resets in about 4 h; switch, launch on the new model and no lost-session line were seen |
+| 2026-12-27 03:11 | API-39 | Started | | conversations made on the base build, switched by this one; alone (changes dist) |
+| 2026-12-27 03:16 | API-39 | Checkpoint | | run 1: 5 PASS, 2 FAIL of my assertions; rerun captures the hand-over text and restarts the base build as control |
+| 2026-12-27 03:28 | API-08 | Started | | rerun on the code head: the reuse of IMP-01 did not hold for AutoByteus |
+| 2026-12-27 03:35 | API-39 | Completed | Pass | runs 1 to 4; base data is read and switched by this build; my hand-over assertion was wrong for spoken conversations and right for the unspoken one (see API-08) |
+| 2026-12-27 03:35 | API-08 | Completed | Fail | S3: the unspoken AutoByteus conversation gets a hand-over after a model-only Save (AC-016 b); 16 of 17 pass |
+| 2026-12-27 03:35 | API-42 | Started | | team member's chat in the web app; first drive of the new case |
+| 2026-12-27 03:39 | API-42 | Completed | Pass | 4 of 4; the member's chat keeps its connection through a pick, so F-1 is a single agent's chat only |
+| 2026-12-27 03:39 | API-11 | Started | | unmodified web configuration probe |
+| 2026-12-27 03:46 | API-11 | Checkpoint | | run 1 timed out waiting for Enter; rerun of a copy that records the entry reason |
+| 2026-12-27 03:51 | API-11 | Checkpoint | | cause: signed-out agy offers no model for the fixture's Team; rerun unmodified with the scripted Antigravity CLI |
+| 2026-12-27 03:53 | API-11 | Completed | Pass | 7 of 7, unmodified, with the scripted agy; run 1 failed for a signed-out real agy (FU-006) |

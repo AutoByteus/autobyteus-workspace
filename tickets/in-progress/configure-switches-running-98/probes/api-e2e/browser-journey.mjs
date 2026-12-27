@@ -66,19 +66,26 @@ import { startApplication } from "@autobyteus/application-frontend-sdk";
 import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
 startApplication({ rootElement: document.getElementById("app"), onBootstrapped: async ({ rootElement, applicationClient }) => {
   rootElement.innerHTML = '<h1 style="font:600 20px system-ui;padding:24px">Garden notes</h1>';
-  const { bindingId } = await applicationClient.backend.query("theConversation", {});
-  mountAgentChat({ client: applicationClient, agentName: "Helper", conversation: { address: { bindingId, memberAddress: null } } });
+  const { bindingId, memberAddress } = await applicationClient.backend.query("theConversation", {});
+  mountAgentChat({ client: applicationClient, agentName: "Helper", conversation: { address: { bindingId, memberAddress: memberAddress ?? null } } });
   document.body.dataset.ready = "1";
 } });`;
 // The fixture backend, plus: the page's one conversation, what the backend was told about runs, and an idle wait.
 const ENTRY = `
 import base from "./one-conversation-base.mjs";
 const told = [];
+let shows = "agent";
 const tell = (family) => async (envelope) => { told.push({ family, bindingId: envelope.event.binding?.bindingId ?? null }); };
 export default { ...base,
   eventHandlers: { runStarted: tell("RUN_STARTED"), runFailed: tell("RUN_FAILED"), runTerminated: tell("RUN_TERMINATED"), runOrphaned: tell("RUN_ORPHANED") },
   queries: { ...base.queries,
+    showTheTeam: async () => { shows = "team"; return { shows }; },
+    sayProbe: async (input, context) => { await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: input.memberAddress }, input: { text: input.text } }); return { sent: true }; },
     theConversation: async (_input, context) => {
+      if (shows === "team") {
+        const [team] = (await context.agentExecution.list()).filter((b) => b.launchRequestId.startsWith("team-") && b.status !== "ORPHANED");
+        return { bindingId: team.bindingId, memberAddress: "/probe" };
+      }
       const [own] = (await context.agentExecution.list()).filter((b) => b.launchRequestId.startsWith("only-") && b.status !== "ORPHANED");
       if (own) return { bindingId: own.bindingId };
       return base.queries.launchProbeAgentRun({ launchRequestId: "only-" + Date.now(), deferInput: true }, context);
@@ -603,6 +610,77 @@ try {
     await check('API-20', 'Chinese: REQ-005 sentence (AC-010)', r.sentence.length === 1 && r.sentence[0] === '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。', r.sentence);
     await check('API-20', 'Chinese: message of a real Save (AC-010)', r.message === `已保存。${r.conversations} 个对话已切换。`, { message: r.message, conversations: r.conversations });
     await zh.context().close(); currentPage = page;
+  });
+
+  // API-42: one member's chat of the application's Team. The Team is put on A over the API and started by the
+  // application (setup); every change after that is made in Configure or in the chat.
+  await step('API-42', async r => {
+    const member = '/probe';
+    const teamRoute = `/applications/${encoded}/execution-resource-configurations`;
+    const put = await restRaw('PUT', `${teamRoute}/probeTeam`, { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: 'antigravity_cli', llmModelIdentifier: A, llmConfig: null }, memberProfiles: [] } });
+    r.setup = put.status;
+    const T = (await q('launchProbeRun', { launchRequestId: `team-${Date.now()}`, text: 'Q30 ECHO_INPUT' })).bindingId;
+    await q('showTheTeam', {});
+    const memberModel = async () => (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(T)}?version=2&member=${encodeURIComponent(member)}`)).body.model?.llmModelIdentifier;
+    const named = id => id === B ? 'B' : id === A ? 'A' : id === C ? 'C' : id;
+    const teamSaved = async () => {
+      const o = (await restRaw('GET', teamRoute)).body.slots.find(entry => entry.slot.slotKey === 'probeTeam')?.savedOverride?.launchOverride;
+      return o ? { team: named(o.defaults?.llmModelIdentifier), members: (o.memberProfiles ?? []).map(m => ({ member: m.memberRouteKey ?? m.memberName ?? m.memberAddress, model: named(m.llmModelIdentifier) })) } : null;
+    };
+    await enter();
+    await headerIs('A'); await idle();
+    await waitFor('the first turn of the member', async () => (await count('Q30 ECHO_INPUT')) >= 2, 90000);
+    r.start = { header: await header(), server: named(await memberModel()), saved: await teamSaved() };
+    const teamSlot = () => page.locator('[data-testid="application-launch-setup-slot"]').filter({ has: page.locator('[data-testid="application-team-run-settings"]') });
+    const teamMessage = () => page.locator('[data-testid="application-launch-setup-message-probeTeam"]');
+    const chooseIn = async (within, key) => {
+      await within.locator('[data-test="chat-model-trigger"]').filter({ visible: true }).first().click();
+      await page.locator('[data-test="chat-model-menu"]').first().waitFor(); await sleep(400);
+      await page.locator(`[data-test="chat-runtime-${runtimeOf[key]}"]`).first().click({ timeout: 30000 });
+      await page.locator(`[data-test="chat-model-option-${modelId[key]}"]`).first().click({ timeout: 30000 }); await sleep(800);
+    };
+    const saveTeam = async () => {
+      const before = (await teamMessage().count()) ? await teamMessage().innerText() : '';
+      await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').click();
+      await waitFor('the Team Save message', async () => { const now = await teamMessage().innerText(); return now && (now !== before || !(await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').isVisible())); }, 90000);
+      await sleep(500);
+      return (await teamMessage().innerText()).replace(/\s+/g, ' ').trim();
+    };
+    // (a) Save another model for the Team, the member's chat open.
+    await openConfigure();
+    await chooseIn(teamSlot().locator('[data-testid="application-team-run-settings"]'), 'B');
+    const savedMessage = await saveTeam();
+    await closeConfigure();
+    const followed = await headerIs('B').then(() => true, () => false);
+    r.savedForTeam = { message: savedMessage, openChatFollowed: followed, header: await header(), server: named(await memberModel()), openSockets: openSockets() };
+    await page.screenshot({ path: path.join(outputDir, 'API-42-member-chat-after-team-save.png') });
+    await sayB('Q31');
+    r.savedForTeam.notices = await notices();
+    await check('API-42', "a Save for the Team: the member's open chat header names B without a reload, and its next message is answered by B (AC-001, AC-002, REQ-007)",
+      followed && r.savedForTeam.server === 'B' && askedB('Q31').length === 1 && /1 conversation switched/.test(savedMessage), r.savedForTeam);
+    await check('API-42', '"Agent runtime changed" shows for the member with its next message (REQ-007)', r.savedForTeam.notices >= 1, r.savedForTeam);
+    // (b) Pick in the member's chat.
+    await pick();
+    await sleep(3000);
+    r.picked = { header: await header(), server: named(await memberModel()), saved: await teamSaved(), openSockets: openSockets() };
+    await check('API-42', "a pick in the member's chat is saved in Configure for that member (AC-012)",
+      r.picked.server === 'C' && r.picked.saved?.team === 'B' && r.picked.saved.members.length === 1 && r.picked.saved.members[0].model === 'C', r.picked);
+    // (c) Save again: the member back to B, in the member's row of Configure.
+    await openConfigure();
+    await teamSlot().locator('[data-test="run-member-toggle"]').first().click();
+    await teamSlot().locator('[data-test="run-member-detail"]').first().waitFor();
+    await page.screenshot({ path: path.join(outputDir, 'API-42-member-row-after-pick.png') });
+    await chooseIn(teamSlot().locator('[data-test="run-member-detail"]').first(), 'B');
+    const againMessage = await saveTeam();
+    await closeConfigure();
+    const followedAgain = await headerIs('B').then(() => true, () => false);
+    const marker = 'Answer from runtime B to Q32.';
+    await q('sayProbe', { bindingId: T, memberAddress: member, text: 'Q32 work from the application' });
+    await waitFor('the application work in the member chat', async () => (await count(marker)) >= 1, 45000).catch(() => undefined);
+    r.savedAgain = { message: againMessage, openChatFollowed: followedAgain, header: await header(), server: named(await memberModel()), applicationWorkShown: (await count(marker)) >= 1, openSockets: openSockets() };
+    await page.screenshot({ path: path.join(outputDir, 'API-42-member-chat-after-second-save.png') });
+    await check('API-42', "after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)",
+      followedAgain && r.savedAgain.server === 'B' && r.savedAgain.applicationWorkShown, r.savedAgain);
   });
 
   if (process.argv.includes('--keep')) {

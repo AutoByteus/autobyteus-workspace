@@ -1,0 +1,31 @@
+Check: API-39 upgrade, run 1 (two assertions of mine read FAIL; cause in run 2)
+Command: env -i PATH HOME=<scratch> TMPDIR=<hdd> node probes/api-e2e/upgrade.mjs --output-dir=<new> --backup=<dist backup> ; then base-dist.mjs verify
+Commit: c825dd44bc
+Environment: Ubuntu 26.04, Node 22; base 9f784903c0 build of 25 modified files, then the build of the code head, one data folder; scripted Codex and a stand-in OpenAI-compatible model
+Date: 2026-12-27 03:16
+Note: home directory written as ~; lines over 900 characters are cut
+
+(node:3518871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+dist apply: "dist now holds the 9f784903c0 versions of 25 files"
+base save A: {"agent":{"status":200,"switches":null,"error":null},"team":{"status":200,"switches":null,"error":null}}
+base: a Save: {"agent":{"status":200,"switches":null,"error":null},"team":{"status":200,"switches":null,"error":null}}
+base: conversations after that Save: {"failed":{"binding":"FAILED","ended":true,"working":false,"runtime":"codex_app_server","model":"gpt-e2e","notices":0},"spoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"unspoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"team":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0}}
+base: tables: ["__autobyteus_app_migrations","__autobyteus_execution_event_dispatch_cursor","__autobyteus_execution_event_journal","__autobyteus_publication_dispatch_cursor","__autobyteus_publication_journal","__autobyteus_resource_configurations","__autobyteus_run_binding_members","__autobyteus_run_bindings","__autobyteus_session_index","__autobyteus_session_projection","__autobyteus_storage_meta"]
+PASS the base build answers a Save without switching anything (control)
+dist restore: "dist restored: 25 files, checksums equal"
+new: at start: {"failed":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"codex_app_server","model":"gpt-e2e","notices":0},"spoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"unspoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"team":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0}}
+FAIL the stored conversations read with the normal reader and nothing switches by itself :: {"failed":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"codex_app_server","model":"gpt-e2e","notices":0},"spoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"unspoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0},"team":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-first","notices":0}}
+PASS the failed conversation no longer reads as ended
+new: the stored value saved again: {"agent":{"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null}}
+PASS saving the value already stored changes nothing, so it switches nothing (REQ-001: a Save that changes)
+new: Save of another model: {"agent":{"status":200,"switches":{"switched":3,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null}}
+new: after Save: {"failed":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-third","notices":1},"spoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-third","notices":1},"unspoken":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-third","notices":1},"team":{"binding":"ATTACHED","ended":false,"working":false,"runtime":"autobyteus","model":"switch-third","notices":0}}
+new: tables: ["__autobyteus_app_migrations","__autobyteus_conversation_switches","__autobyteus_execution_event_dispatch_cursor","__autobyteus_execution_event_journal","__autobyteus_publication_dispatch_cursor","__autobyteus_publication_journal","__autobyteus_resource_configurations","__autobyteus_run_binding_members","__autobyteus_run_bindings","__autobyteus_session_index","__autobyteus_session_projection","__autobyteus_storage_meta"]
+PASS a Save switches every conversation made by the old build
+new: answers: {"failed":{"error":null,"model":"switch-third","handOver":true},"spoken":{"error":null,"model":"switch-third","handOver":true},"unspoken":{"error":null,"model":"switch-third","handOver":true},"team":{"error":null,"model":"switch-third","handOver":true}}
+FAIL each answers on the new model; only the runtime change carries a hand-over :: {"failed":{"error":null,"model":"switch-third","handOver":true},"spoken":{"error":null,"model":"switch-third","handOver":true},"unspoken":{"error":null,"model":"switch-third","handOver":true},"team":{"error":null,"model":"switch-third","handOver":true}}
+new: told: []
+PASS this build tells the application of no run end
+new: log lines of interest: ["Datasource \"db\": SQLite database \"test.db\" at \"file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/ab98u-1798337516313/db/test.db\"","(node:3520068) ExperimentalWarning: SQLite is an experimental feature and might change at any time","prisma:info Starting a sqlite pool with 9 connections."]
+checks: 5 passed, 2 failed

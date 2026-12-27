@@ -188,7 +188,7 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-05 | UC-009 | `No user sequence` | Configure, import and usage-limit E2E | `Reused` | IMP-30 | code head |
 | API-06 | REQ-003, 011 | `No user sequence` | run-restoring, restart, runtime-switch, turn-failure E2E | `Reused` | IMP-11, IMP-16, IMP-25 | files they exercise unchanged since, or rerun per the plans |
 | API-07 | AC-010, 014 | `No user sequence` | web suite, web typecheck, specs, sample app | `Reused` | IMP-08, IMP-23, IMP-26 | no web, contract or sample source changed since |
-| API-08 | AC-016 (a, b, c) | `No user sequence` | switch at Save of bound runs, scripted | `Reused` | IMP-01 | restore code unchanged since `637a28b237` |
+| API-08 | AC-016 (a, b, c); REQ-011 | `UC-008, as written` | built server of the reviewed head, Configure's route, unspoken conversations on AutoByteus and Codex | `Temporary Probe` | rerun `probes/implementation-switch-at-save.mjs` unchanged; read each scenario's recorded `handOver`, rows and markers, not only its PASS lines | was `Reused` IMP-01: wrong, IMP-01 ran on an older tree, its `S3` asserts no "no hand-over" for AutoByteus and recorded one; API-39 saw the same |
 | API-09 | REQ-006; AC-015 | `No user sequence` | five Configure-saving E2E files and the conversation E2E | `Existing Test` | `vitest run` of the six files on a fresh build | not run since the last fix; CONV-03 watch |
 | API-09b | AC-015 | `UC-001, as written` | real Codex program, provider refuses a synthetic key | `Existing Test` | `RUN_CODEX_E2E=1 vitest run …codex-failure…` | never run with the new expectation |
 | API-10 | REQ-008 | `No user sequence` | server start and stop | `Existing Test` | `vitest run tests/e2e/startup tests/e2e/shutdown` | platform stop changed |
@@ -221,6 +221,7 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-39 | persisted data | `Passed` | base build's data on this build | `Temporary Probe` | make conversations on base, restart on this build, Save, send | upgrade, run once |
 | API-40 | all | `No user sequence` | repository gates on the final commit | `Existing Test` | catalog, hygiene, licensing, secret gate, typecheck of changed tests | before handoff |
 | API-41 | ticket limit: no run or override settings in logs | `No user sequence` | the built node's log in the browser and live runs, and the log calls the ticket adds | `Existing Test` | search the node logs for the settings a Save carries; read the log lines the ticket adds | the reviewer's limit; no other case covers it |
+| API-42 | UC-002, UC-009; REQ-007, AC-001, AC-002, AC-012 (what a team member's open chat shows) | `Passed` | web app, Chrome, built node, one member's chat of the Team | `Journey` | `browser-journey.mjs --cases=API-42`: with the member's chat open, Save another model for the Team; then pick in that chat; then Save again, and give the member work from the application | added after the run of API-23: every browser case mounts a single agent's chat, AC-002 asks for the proof of AC-001 (real node, web app, Chrome), and how far F-1 reaches was only read |
 
 - Test progress log needed: `Yes`
 
@@ -237,6 +238,7 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-35b | a conversation that has been spoken in is switched in Configure; before writing again, the user restarts AutoByteus (or it updates); he writes. Once without the restart, as control | every update restarts AutoByteus (UC-007's own reason) | one: the restart falls between the Save and the next message: 1 | nothing held | `Passed` | |
 | API-36 | a runtime's login has expired or was never made; the user picks it in Configure | a user choosing another runtime without noticing it is signed out | one: signed out: 1 | a `CODEX_HOME` without a login file, which is what signed out is | `Passed` | |
 | API-39 | user has application conversations, updates AutoByteus, changes the model in Configure | every user who updates | 0 | the old build is made from the same checkout by building the base files | `Passed` | |
+| API-42 | an application's page shows a Team member's chat; the user saves another model for the Team in Configure; later picks another in that chat, leaves it open, saves again and uses the application | a user of an application with a Team, changing its model | none: ordinary order | the member's work is given by the backend query, as a button of the page does; nothing is held | `Passed` | |
 
 ## Durable Coverage To Add
 
