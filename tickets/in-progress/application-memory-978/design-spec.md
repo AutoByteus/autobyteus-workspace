@@ -200,7 +200,14 @@ Decisions:
 | AC-012 (an earlier migration failed or waits) | Holds, tested with one of the two that remain |
 | Test data | Shapes v1.5.14 or later wrote; the real start on v1.5.21 data stays |
 
-Safe for supported data: a migration that is not registered can neither run late nor be run again, so it cannot meet a moved run. Data older than v1.5.14 is no longer supported by autobyteus-204, by the user's decision there. The second ticket to merge does the steps on its own branch and runs the migration tests, the boundary tests and one real start again.
+Safe for supported data: a migration that is not registered can neither run late nor be run again, so it cannot meet a moved run. Data older than v1.5.14 is no longer supported by autobyteus-204, by the user's decision there. Order (2026-12-27, agreed with autobyteus-204's designer through the Project Task Manager): autobyteus-204 merges first. This ticket then takes `personal` into its branch, does the steps there, and runs the migration tests, the boundary tests and one real start again.
+
+Both branches change 18 files. When merging:
+
+- A file this ticket changed and autobyteus-204 deleted (the two index migrations) stays deleted.
+- `AppDataCapability` ends with three values: `token_usage_history`, `application_storage`, `application_memory`.
+- autobyteus-204 removes the reset functions in the run history catalog services; this ticket's change in `team-run-history-catalog-service.ts` is kept without them.
+- `application-short-folders-upgrade.e2e.test.ts`: both changes stay, the repair of autobyteus-204 (FU-003) and `memoryFoldersUnder` of this ticket.
 
 **Checklist of the guideline, section 2:**
 
