@@ -86,6 +86,19 @@ Team-member selection and runtime dispatch keep public logical identity and priv
 
 Application Team binding members and execution producers omit the redundant application-role `runtimeKind`; their enclosing `AGENT_RUN` / `TEAM_RUN` subject supplies that role. The persisted physical Team-member row retains its private non-null storage constant. Provider and launch runtime kinds remain unchanged.
 
+**A binding's members are its run's current ones** (autobyteus-87). An application's Team run follows its Team
+definition ([Agent Team Execution](./agent_team_execution.md#membership-follows-the-definition)). The run reports its
+members to the binding's observer when it is attached and after each change; the observer, the binding's one writer
+while the run is open, stores them and replaces the binding's lookups. The members that left are kept apart in
+`formerMembers`, each with its run ID and the address it had (absent means none, so an older record is read as before):
+their runs stay the application's for ownership, published artifacts, memory and deletion (`bindingRunIds`), but they
+are not in `members`, and input to one is refused like any address the team does not have. Addresses are unique only
+within `members`; no run is in both lists. The public binding carries both lists, because an application has to tell
+whose a file or a computer is, also when its member left while it was still working: `applicationMemberOfRun(binding,
+agentRunId)` in the SDK contracts is the one lookup, used by the computer event relay, Brief Studio and Socratic Math
+Teacher. A page connected to the whole team hears a member that joined after it connected: a producer is named from the
+event's own member.
+
 `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })` provide application-owned read access to the shared published-artifact store after validating that the requested run still belongs to the calling application. These reads are for application/runtime consumers such as Brief Studio and Socratic reconciliation; the current web Artifacts tab is not a consumer of this API.
 
 ### Continuing a binding: reopen and idle shutdown (autobyteus-789)
@@ -123,8 +136,18 @@ ATTACHED, the terminal transition service writes TERMINATED.
   and deliver a continuation notice. A second client cannot continue the same failure again. No message is
   replayed, and a committed model change survives a failed continuation.
 - **Interrupt** (`interruptRun`, the page's Stop): the authorized ATTACHED or FAILED binding's run is interrupted through
-  the run's own `interrupt` (team: the root's member command `kind: "interrupt"`, each member for a team address without
-  a member). The run stays open.
+  the run's own `interrupt` (team: the root's member command `kind: "interrupt"`). A team address without a member
+  interrupts every member at work as the Team run knows them (`interruptTeam`): the current ones, and those removed or
+  replaced while working that are finishing their turn (autobyteus-87). The run stays open.
+- **After a replacement** (`takeUpOpenConversationsAgain`, autobyteus-87): reentry asks for the returned application's
+  open conversations to be taken up on the version now in place, in two passes, each binding in its queue. First, each
+  ATTACHED or FAILED binding whose owner can prepare a quiet end has its observer detached and its run ended. Then each
+  one that was ended is read again, restored and observed again, so its agents start on the new texts and its members
+  follow the new definition; one stopped in between stays stopped. All are ended before the first is restored because
+  a live run holds the workspace's [skill folders](./skills.md) of the old version, and a new run with a skill of the same
+  name in another folder could not start. A run that is not loaded or not quiet is left as it is, with no event to the
+  app. A restore that fails ends the binding as idle does (TERMINATED, `idle_shutdown`), so a later `reopen` can try
+  again. An application that was running was stopped before the replacement and has no open binding.
 
 ## Resource Configuration And Availability
 
@@ -243,11 +266,12 @@ publication capability or application-local definition state.
 - `QUARANTINED` means the bundle currently has diagnostics, or the application is persisted-only after package removal/temporary disappearance, and backend/orchestration entrypoints reject with availability detail, and
 - `REENTERING` means one repaired application is being resumed without restarting unrelated applications, while backend/context-capability admission remains blocked behind retryable availability detail.
 
-`POST /rest/applications/:applicationId/backend/reload` triggers app-scoped reload-and-reenter; a package reload reenters the package's applications the same way. A successful reentry (`ApplicationReentryService.recoverParticipants`), in the same order as startup:
+`POST /rest/applications/:applicationId/backend/reload` triggers app-scoped reload-and-reenter; a package reload reenters the package's applications the same way (a package replaced or reloaded first stops those that run, see [Applications](./applications.md#package-source-presentation)). A successful reentry (`ApplicationReentryService.recoverParticipants`), in the same order as startup:
 
 - marks the application `REENTERING` immediately,
 - stops any pre-existing application worker before the repaired bundle returns to service; a stop always leaves the worker `stopped`, including a worker that had crashed (`failed`), so a reentry also resets a crashed worker,
 - reruns binding recovery for that one application,
+- then takes its open conversations up again on the version in place (above),
 - then restores `ACTIVE` with the worker still `stopped`,
 - then resumes pending-event dispatch (dispatch runs only for an `ACTIVE` application), and opens its application tools.
 
@@ -345,7 +369,11 @@ The agent tool gateway uses a separate check on the same service:
 to a live binding, `ATTACHED` or `FAILED` (a `FAILED` run can work again, see
 [Run failure and recovery](#run-failure-and-recovery)). A `TERMINATING`,
 `TERMINATED` or `ORPHANED` binding and a team member that is not live are
-refused. The gateway's reader type, `ApplicationAgentToolProducerReader`,
+refused. Which run may act at a member's address is the Team run's answer, not
+the binding's `members`: a member removed or replaced while working keeps the
+application's tools until its turn ends
+([Leaving](./agent_team_execution.md#membership-follows-the-definition), autobyteus-87).
+The gateway's reader type, `ApplicationAgentToolProducerReader`,
 lives beside the route identity in `application-agent-tools/domain/application-agent-tool-route.ts`.
 
 ## Event Ingress, Dispatch, And Published Artifacts

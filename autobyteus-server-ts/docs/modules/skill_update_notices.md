@@ -54,7 +54,7 @@ Out of scope:
   - A **new** run records its skills' current files as seen. Tracking runs in the background, so a new run's first input never waits for it.
   - A **restored** run (including after an app restart) keeps the record from its memory folder, because its conversation still holds what it read then. Its first input waits for that check, so it carries any change made while the run was stopped: updated files, skills no longer available, and skills it now has but was never told about (announced as now available, DEC-002).
   - A missing or unreadable record is re-created from current files, with no retroactive notice.
-- **Not tracked:** Application runs. They run in the process `AgentRunManager`, but with the Application execution profile, whose only platform notice is the runtime handover notice (autobyteus-80). This is follow-up C-06.
+- **Not tracked:** Application runs. They run in the process `AgentRunManager`, but with the Application execution profile, whose platform notices are only the runtime handover notice (autobyteus-80) and the team change notice (autobyteus-87). This is follow-up C-06.
 
 ## Definition Changes
 

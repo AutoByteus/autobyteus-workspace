@@ -351,7 +351,7 @@ export const buildStudioServer = async (input: {
       vaultSharing,
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
+      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [platformNotices.teamChangeNotices, runEvents.detector],
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
       extensions: nodeExtensions, runLookupStore: applicationRunLookup,
     });

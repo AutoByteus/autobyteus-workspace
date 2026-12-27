@@ -70,10 +70,12 @@ const failureToTell = (member: MemberFailures, event: TeamAgentEvent): { errorMe
 
 /**
  * Reports a live team run's lifecycle from its members' events (the team's counterpart of `observeRunLifecycle`). The run
- * works while any leaf member works; a member's failure is told and the report goes on. It ends with the root's run.
+ * works while any leaf member works; a member's failure is told and the report goes on. It ends with the root's run. Its
+ * members are told before the start and after every membership change (autobyteus-87); a removed member that still works
+ * counts as working until its own status says otherwise.
  */
 export const observeRootTeamRunLifecycle = (
-  root: Pick<RootTeamRun, "teamRunId" | "getLeafAgentStatusSnapshots" | "subscribeToEvents">,
+  root: Pick<RootTeamRun, "teamRunId" | "getExecutionTreeSnapshot" | "getLeafAgentStatusSnapshots" | "subscribeToEvents">,
   subscribeToRootLifecycle: (listener: TeamRunLifecycleListener) => TeamRunLifecycleUnsubscribe,
   listener: (event: ObservedRunLifecycleEvent) => void,
 ): (() => void) => {
@@ -88,6 +90,14 @@ export const observeRootTeamRunLifecycle = (
     return member;
   };
 
+  const tellMembers = (): void => {
+    const { members, formerMembers = [] } = root.getExecutionTreeSnapshot().rootTeam;
+    const observed = (member: { address: string; agentRunId: string }) =>
+      ({ memberAddress: member.address, agentRunId: member.agentRunId });
+    lifecycle.members(members.map(observed), formerMembers.map(observed));
+  };
+  // The members first: a binding is told ATTACHED with them already stored.
+  tellMembers();
   lifecycle.attached();
   for (const snapshot of root.getLeafAgentStatusSnapshots()) {
     lifecycle.agentStatus(snapshot.execution.agentRunId, snapshot.details.status);
@@ -96,6 +106,7 @@ export const observeRootTeamRunLifecycle = (
     if (!snapshot.isActive) lifecycle.terminated();
   });
   const offEvents = root.subscribeToEvents((event) => {
+    if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) tellMembers();
     if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;
     const { agentRunId } = event.execution;
     if (event.payload.eventType === "AGENT_STATUS") lifecycle.agentStatus(agentRunId, event.payload.details.status);

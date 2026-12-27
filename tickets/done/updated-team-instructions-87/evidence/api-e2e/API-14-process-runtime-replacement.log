@@ -1,0 +1,11 @@
+Check: API-14
+Command: node probes/api11-org-and-api14-process.mjs <worktree> <worktree> --case=agy
+Commit: server built at f8d55c93eb
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022; scripted AGY CLI (tests/fixtures/agy-failure-cli.mjs) with its process log
+Date: 2026-12-27 00:33
+
+API14 PASS while the turn is held, its agent process runs | {"launched":1,"alive":1}
+API14 PASS after the replacement no agent process of the old version is left | {"launched":1,"alive":0}
+API14 reopen {"status":"ATTACHED"}
+API14 PASS after Enter the conversation goes on with a new process | {"sent":{"sent":true},"launched":2}
+API14 failures 0

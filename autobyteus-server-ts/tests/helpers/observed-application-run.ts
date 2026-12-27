@@ -51,6 +51,11 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
   };
   const rootRun = {
     teamRunId: "team",
+    // The reporter tells these members before its start (autobyteus-87): the two a team's bound run stores.
+    getExecutionTreeSnapshot: () => ({ rootTeam: {
+      members: [{ ...AGENT, agentRunId: options.agentRun?.runId ?? AGENT.agentRunId }, OTHER]
+        .map((member) => ({ address: member.memberAddress, agentRunId: member.agentRunId })),
+    } }),
     getLeafAgentStatusSnapshots: () => options.otherMemberStatus
       ? [{ execution: executionOf(OTHER), details: { status: options.otherMemberStatus } }] : [],
     subscribeToEvents(listener: typeof onTeam) { onTeam = listener; return vi.fn(); },
@@ -120,10 +125,14 @@ export const createObservedRunSources = (options: { otherMemberStatus?: string; 
   return { agents, teams, agentOf, endRootRun: () => onRoot({ isActive: false } as never) };
 };
 
-/** The phases the reporter of `subject` tells, a failure with its text. */
+/**
+ * The phases the reporter of `subject` tells, a failure with its text. A team's `MEMBERS` is no state of the run and is
+ * left out (autobyteus-87; `team-run-follows-definition` and `application-run-observer-members` cover it).
+ */
 export const observePhases = async (sources: ReturnType<typeof createObservedRunSources>, subject: ObservedSubject) => {
   const phases: string[] = [];
   const see = (event: { phase: string; errorMessage?: string | null }) => {
+    if (event.phase === "MEMBERS") return;
     phases.push(event.phase === "FAILED" ? `FAILED(${event.errorMessage})` : event.phase);
   };
   if (subject === "agent") await sources.agents.observeAgentRunLifecycle(AGENT.agentRunId, see);

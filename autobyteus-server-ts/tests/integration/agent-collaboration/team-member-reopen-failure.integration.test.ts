@@ -113,7 +113,7 @@ const createMember = (address: string, behavior: Behavior, publishAgentEvent: (.
       runtimeKind: RuntimeKind.CODEX_APP_SERVER, workspaceRootPath: null, platformAgentRunId: null,
     },
     activationMode: "fresh",
-    memberExecutionContext,
+    buildMemberExecutionContext: async () => memberExecutionContext,
     callbacks: { publishAgentEvent, commitPlatformBindingChange: vi.fn() },
     agentRunManager: testActivationManager({
       newPreparation: preparation, platformPreparation: preparation, restorePreparation: preparation,

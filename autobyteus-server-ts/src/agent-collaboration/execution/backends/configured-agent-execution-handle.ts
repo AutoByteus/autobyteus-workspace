@@ -74,7 +74,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     memoryPlacement: AgentRunMemoryPlacement;
     execution: ConfiguredAgentExecutionSpec;
     activationMode: ConfiguredAgentActivationMode;
-    memberExecutionContext: MemberExecutionContext;
+    buildMemberExecutionContext(): Promise<MemberExecutionContext>; // what this member is told, read anew at each start
     applicationExecutionContext?: ApplicationExecutionContext | null;
     /** The root Team run whose Project its members are told (DS-005); absent for task agents and Org members. */
     projectRunRoot?: RunProjectRoot | null;
@@ -91,9 +91,6 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     this.physicalScope = createRootExecutionPhysicalScope(options.physicalScope);
     if (!sameRootExecutionIdentity(this.identity.root, this.physicalScope.root)) {
       throw new Error("Agent identity and physical scope must belong to the same root.");
-    }
-    if (!sameCollaborationMemberExecutionIdentity(this.identity, options.memberExecutionContext.identity)) {
-      throw new Error("Agent identity and member context must identify the same execution.");
     }
     if (!options.callbacks || typeof options.callbacks.publishAgentEvent !== "function"
       || typeof options.callbacks.commitPlatformBindingChange !== "function") {
@@ -470,6 +467,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
         );
       }
     }
+    const memberExecutionContext = await this.options.buildMemberExecutionContext();
+    if (!sameCollaborationMemberExecutionIdentity(this.identity, memberExecutionContext.identity)) {
+      throw new Error("Agent identity and member context must identify the same execution.");
+    }
     return new AgentRunConfig({
       agentDefinitionId: execution.agentDefinitionId,
       llmModelIdentifier: execution.llmModelIdentifier,
@@ -478,7 +479,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       memoryDir: this.memoryDir(),
       llmConfig: execution.llmConfig as Record<string, unknown> | null,
       runtimeKind: execution.runtimeKind,
-      memberExecutionContext: this.options.memberExecutionContext,
+      memberExecutionContext,
       applicationExecutionContext: this.options.applicationExecutionContext ?? null,
       project: this.options.projectRunRoot ? await readRunProjectContext(this.options.projectRunRoot) : null,
     });

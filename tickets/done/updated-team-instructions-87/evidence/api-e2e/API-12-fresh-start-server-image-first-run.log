@@ -1,0 +1,224 @@
+Check: API-12 (first run of the image build: stopped on a network timeout while installing a third-party agent runtime)
+Command: docker buildx build --builder abt87-builder (throwaway docker-container builder) -f autobyteus-server-ts/docker/Dockerfile.monorepo --build-arg BASE_IMAGE_DIGEST=<the default of docker/system-level.json> --build-arg CLI_INSTALL_CACHE_BUSTER=abt87-api12 --platform linux/amd64 --provenance=false --sbom=false --output type=cacheonly .
+Commit: a92157442e (shallow clone, fetch depth 1 as the job's checkout; before the build: check_licensing.py and check-system-level.mjs exit 0, 'System level 4: the system part is unchanged')
+Environment: Linux 7.0.0-48-generic, x86_64, Docker 29.8.1, buildx 0.37.1
+Date: 2026-12-27 04:01 (file written)
+Excerpt: step headers, step results and the failing step's output; long lines cut at 400 characters.
+
+#1 [internal] booting buildkit
+#1 DONE 35.4s
+#2 [internal] load build definition from Dockerfile.monorepo
+#2 DONE 0.1s
+#3 DONE 1.4s
+#4 DONE 4.5s
+#5 [internal] load metadata for docker.io/library/node:22-bookworm
+#6 [internal] load metadata for docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#6 DONE 1.0s
+#5 [internal] load metadata for docker.io/library/node:22-bookworm
+#5 DONE 1.1s
+#7 [internal] load .dockerignore
+#7 DONE 0.0s
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 DONE 0.5s
+#9 [internal] load build context
+#9 DONE 4.2s
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 DONE 211.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 DONE 213.0s
+#8 [builder  1/31] FROM docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+#8 DONE 213.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#11 [builder  2/31] WORKDIR /app
+#11 DONE 3.4s
+#12 [builder  3/31] RUN corepack enable
+#12 DONE 0.2s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#13 [builder  4/31] COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+#13 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#14 [builder  5/31] COPY autobyteus-ts/package.json autobyteus-ts/tsconfig.build.json autobyteus-ts/tsconfig.json ./autobyteus-ts/
+#14 DONE 0.1s
+#15 [builder  6/31] COPY autobyteus-ts/scripts ./autobyteus-ts/scripts
+#15 DONE 0.1s
+#16 [builder  7/31] COPY autobyteus-application-sdk-contracts/package.json autobyteus-application-sdk-contracts/tsconfig.build.json autobyteus-application-sdk-contracts/tsconfig.json ./autobyteus-application-sdk-contracts/
+#16 DONE 0.1s
+#17 [builder  8/31] COPY autobyteus-application-backend-sdk/package.json autobyteus-application-backend-sdk/tsconfig.build.json autobyteus-application-backend-sdk/tsconfig.json ./autobyteus-application-backend-sdk/
+#17 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#18 [builder  9/31] COPY autobyteus-application-frontend-sdk/package.json ./autobyteus-application-frontend-sdk/
+#18 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#19 [builder 10/31] COPY autobyteus-agent-presentation-contracts/package.json autobyteus-agent-presentation-contracts/tsconfig.build.json autobyteus-agent-presentation-contracts/tsconfig.json ./autobyteus-agent-presentation-contracts/
+#19 DONE 0.1s
+#20 [builder 11/31] COPY autobyteus-collaboration-stream-contracts/package.json autobyteus-collaboration-stream-contracts/tsconfig.build.json autobyteus-collaboration-stream-contracts/tsconfig.json ./autobyteus-collaboration-stream-contracts/
+#20 DONE 0.1s
+#21 [builder 12/31] COPY autobyteus-team-stream-contracts/package.json autobyteus-team-stream-contracts/tsconfig.build.json autobyteus-team-stream-contracts/tsconfig.json ./autobyteus-team-stream-contracts/
+#21 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#22 [builder 13/31] COPY autobyteus-server-ts/package.json autobyteus-server-ts/tsconfig.json ./autobyteus-server-ts/
+#22 DONE 0.1s
+#23 [builder 14/31] COPY autobyteus-web/package.json ./autobyteus-web/
+#23 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#24 [builder 15/31] RUN pnpm install --frozen-lockfile
+#24 DONE 158.0s
+#25 [builder 16/31] COPY autobyteus-ts ./autobyteus-ts
+#25 DONE 1.4s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#26 [builder 17/31] COPY autobyteus-application-sdk-contracts ./autobyteus-application-sdk-contracts
+#26 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#27 [builder 18/31] COPY autobyteus-application-backend-sdk ./autobyteus-application-backend-sdk
+#27 DONE 0.1s
+#28 [builder 19/31] COPY autobyteus-agent-presentation-contracts ./autobyteus-agent-presentation-contracts
+#28 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#29 [builder 20/31] COPY autobyteus-collaboration-stream-contracts ./autobyteus-collaboration-stream-contracts
+#29 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#30 [builder 21/31] COPY autobyteus-team-stream-contracts ./autobyteus-team-stream-contracts
+#30 DONE 0.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#31 [builder 22/31] COPY autobyteus-server-ts ./autobyteus-server-ts
+#31 DONE 1.5s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#32 [builder 23/31] COPY autobyteus-web ./autobyteus-web
+#32 DONE 1.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#33 [builder 24/31] RUN pnpm -C autobyteus-agent-presentation-contracts build
+#33 DONE 3.0s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#34 [builder 25/31] RUN pnpm -C autobyteus-collaboration-stream-contracts build
+#34 DONE 2.3s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#35 [builder 26/31] RUN pnpm -C autobyteus-team-stream-contracts build
+#35 DONE 2.4s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#36 [builder 27/31] RUN pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#36 [builder 27/31] RUN pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+#36 DONE 15.3s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#37 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#37 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#37 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#37 DONE 44.0s
+#38 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#38 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#38 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#38 DONE 60.2s
+#39 [builder 30/31] COPY scripts/server-package ./scripts/server-package
+#39 DONE 0.1s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 538.4s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 538.6s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 542.5s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 542.6s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 542.7s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 542.9s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 543.0s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 543.1s
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 543.2s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#10 [runtime  1/17] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+#10 DONE 543.2s
+#41 [runtime  2/17] RUN apt-get update   && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates   && rm -rf /var/lib/apt/lists/*
+#41 DONE 21.7s
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#42 [runtime  3/17] RUN echo "CLI install cache buster: abt87-api12"   && npm install -g   "@openai/codex@latest"   "@anthropic-ai/claude-code@latest"   && cli_scratch="$(mktemp -d)"   && mkdir -p "${cli_scratch}/home" "${cli_scratch}/agy-bin"   && curl -fsSL --compressed https://antigravity.google/cli/install.sh -o "${cli_scratch}/agy-install.sh"   && test "$(head -c 2 "${cli_scratch}/agy-install …
+#40 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-s …
+#40 DONE 77.5s
+#42 [runtime  3/17] RUN echo "CLI install cache buster: abt87-api12"   && npm install -g   "@openai/codex@latest"   "@anthropic-ai/claude-code@latest"   && cli_scratch="$(mktemp -d)"   && mkdir -p "${cli_scratch}/home" "${cli_scratch}/agy-bin"   && curl -fsSL --compressed https://antigravity.google/cli/install.sh -o "${cli_scratch}/agy-install.sh"   && test "$(head -c 2 "${cli_scratch}/agy-install …
+#43 [server-package 1/1] COPY --from=builder /out/server-package /
+#43 DONE 3.2s
+#42 [runtime  3/17] RUN echo "CLI install cache buster: abt87-api12"   && npm install -g   "@openai/codex@latest"   "@anthropic-ai/claude-code@latest"   && cli_scratch="$(mktemp -d)"   && mkdir -p "${cli_scratch}/home" "${cli_scratch}/agy-bin"   && curl -fsSL --compressed https://antigravity.google/cli/install.sh -o "${cli_scratch}/agy-install.sh"   && test "$(head -c 2 "${cli_scratch}/agy-install …
+#42 DONE 182.1s
+#44 [runtime  4/17] RUN set -eu   && case "$(dpkg --print-architecture)" in        amd64) node_platform=linux-x64; node_sha256=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;;        arm64) node_platform=linux-arm64; node_sha256=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;;        *) echo "No private Node for $(dpkg --print-architecture)" >&2; exit 1 ;;     …
+#44 15.36 /tmp/tmp.iDPG3Tv8as/node.tar.gz: OK
+#44 164.9 npm error code ETIMEDOUT
+#44 164.9 npm error syscall read
+#44 164.9 npm error errno -110
+#44 164.9 npm error network read ETIMEDOUT
+#44 164.9 npm error network This is a problem related to network connectivity.
+#44 164.9 npm error network In most cases you are behind a proxy or have bad network settings.
+#44 164.9 npm error network
+#44 164.9 npm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'
+#44 164.9 npm error A complete log of this run can be found in: /tmp/tmp.iDPG3Tv8as/npm-cache/_logs/2026-12-27T02_49_51_011Z-debug-0.log
+#44 ERROR: process "/bin/sh -c set -eu   && case \"$(dpkg --print-architecture)\" in        amd64) node_platform=linux-x64; node_sha256=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;;        arm64) node_platform=linux-arm64; node_sha256=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;;        *) echo \"No private Node for $(dpkg --print-architecture)\" >&2; ex …

@@ -1,0 +1,839 @@
+Check: API-12 (earlier attempts that stopped on my setup, kept as they ran)
+Command: the same script before its two TMPDIR changes
+Commit: a92157442e (fresh clone; no build output)
+Environment: Linux 7.0.0-48-generic, x86_64; env -i with a new HOME, TMPDIR and RUNNER_TEMP; Node 22.23.2, pnpm 10.28.2
+Date: 2026-12-27 03:35 (file written)
+
+===== Attempt 1 inside the runner: TMPDIR was my long scratch path, so a Go unit could not bind its Unix socket =====
+commit a92157442e77ddd5c9b6de781303daf711044c13 | tree changes: 0 | build output present: 0
+
+### STEP: versions
+v22.23.2
+10.28.2
+go version go1.27.4 linux/amd64
+### EXIT 0
+
+### STEP: Resolve Release Metadata job checks
+Repository artifact hygiene check passed.
+Tracked files scanned: 133563
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 10496
+### EXIT 0
+
+### STEP: Install workspace dependencies
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1688
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1688, reused 0, downloaded 25, added 25
+Progress: resolved 1688, reused 0, downloaded 48, added 50
+Progress: resolved 1688, reused 0, downloaded 94, added 96
+Progress: resolved 1688, reused 0, downloaded 125, added 126
+Progress: resolved 1688, reused 0, downloaded 151, added 152
+ WARN  Tarball download average speed 1 KiB/s (size 7 KiB) is below 50 KiB/s: https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz (GET)
+ WARN  Tarball download average speed 1 KiB/s (size 7 KiB) is below 50 KiB/s: https://registry.npmjs.org/@jridgewell/source-map/-/source-map-0.3.11.tgz (GET)
+Progress: resolved 1688, reused 0, downloaded 216, added 217
+Progress: resolved 1688, reused 0, downloaded 256, added 258
+Progress: resolved 1688, reused 0, downloaded 288, added 290
+Progress: resolved 1688, reused 0, downloaded 331, added 332
+Progress: resolved 1688, reused 0, downloaded 340, added 342
+Progress: resolved 1688, reused 0, downloaded 389, added 391
+Progress: resolved 1688, reused 0, downloaded 416, added 418
+Progress: resolved 1688, reused 0, downloaded 438, added 440
+Progress: resolved 1688, reused 0, downloaded 453, added 455
+Progress: resolved 1688, reused 0, downloaded 465, added 467
+Progress: resolved 1688, reused 0, downloaded 471, added 473
+Progress: resolved 1688, reused 0, downloaded 486, added 488
+Progress: resolved 1688, reused 0, downloaded 526, added 528
+Progress: resolved 1688, reused 0, downloaded 601, added 603
+Progress: resolved 1688, reused 0, downloaded 623, added 624
+Progress: resolved 1688, reused 0, downloaded 650, added 652
+Progress: resolved 1688, reused 0, downloaded 659, added 661
+Progress: resolved 1688, reused 0, downloaded 689, added 691
+Progress: resolved 1688, reused 0, downloaded 707, added 709
+Progress: resolved 1688, reused 0, downloaded 727, added 729
+Progress: resolved 1688, reused 0, downloaded 753, added 755
+Progress: resolved 1688, reused 0, downloaded 786, added 788
+Progress: resolved 1688, reused 0, downloaded 815, added 817
+Progress: resolved 1688, reused 0, downloaded 843, added 845
+Progress: resolved 1688, reused 0, downloaded 885, added 887
+Progress: resolved 1688, reused 0, downloaded 904, added 906
+Progress: resolved 1688, reused 0, downloaded 933, added 935
+Progress: resolved 1688, reused 0, downloaded 953, added 955
+Progress: resolved 1688, reused 0, downloaded 974, added 976
+Progress: resolved 1688, reused 0, downloaded 992, added 994
+Progress: resolved 1688, reused 0, downloaded 1011, added 1013
+Progress: resolved 1688, reused 0, downloaded 1026, added 1028
+ WARN  Tarball download average speed 13 KiB/s (size 228 KiB) is below 50 KiB/s: https://registry.npmjs.org/d3/-/d3-7.9.0.tgz (GET)
+ WARN  GET https://registry.npmjs.org/@graphql-codegen/core/-/core-4.0.2.tgz error (ECONNRESET). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1688, reused 0, downloaded 1079, added 1080
+Progress: resolved 1688, reused 0, downloaded 1126, added 1127
+Progress: resolved 1688, reused 0, downloaded 1174, added 1174
+Progress: resolved 1688, reused 0, downloaded 1222, added 1224
+Progress: resolved 1688, reused 0, downloaded 1255, added 1259
+Progress: resolved 1688, reused 0, downloaded 1276, added 1280
+Progress: resolved 1688, reused 0, downloaded 1305, added 1309
+Progress: resolved 1688, reused 0, downloaded 1330, added 1334
+Progress: resolved 1688, reused 0, downloaded 1344, added 1348
+Progress: resolved 1688, reused 0, downloaded 1378, added 1382
+Progress: resolved 1688, reused 0, downloaded 1398, added 1402
+Progress: resolved 1688, reused 0, downloaded 1417, added 1421
+Progress: resolved 1688, reused 0, downloaded 1447, added 1451
+ WARN  GET https://registry.npmjs.org/@types/node/-/node-24.13.2.tgz error (ECONNRESET). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1688, reused 0, downloaded 1469, added 1473
+Progress: resolved 1688, reused 0, downloaded 1489, added 1493
+Progress: resolved 1688, reused 0, downloaded 1512, added 1516
+Progress: resolved 1688, reused 0, downloaded 1534, added 1538
+Progress: resolved 1688, reused 0, downloaded 1554, added 1558
+Progress: resolved 1688, reused 0, downloaded 1569, added 1573
+Progress: resolved 1688, reused 0, downloaded 1585, added 1589
+Progress: resolved 1688, reused 0, downloaded 1597, added 1601
+Progress: resolved 1688, reused 0, downloaded 1632, added 1635
+Progress: resolved 1688, reused 0, downloaded 1672, added 1676
+Progress: resolved 1688, reused 0, downloaded 1673, added 1677
+Progress: resolved 1688, reused 0, downloaded 1675, added 1679
+ WARN  Tarball download average speed 17 KiB/s (size 35 KiB) is below 50 KiB/s: https://registry.npmjs.org/@electron/rebuild/-/rebuild-4.0.4.tgz (GET)
+Progress: resolved 1688, reused 0, downloaded 1677, added 1681
+Progress: resolved 1688, reused 0, downloaded 1678, added 1682
+Progress: resolved 1688, reused 0, downloaded 1679, added 1682
+Progress: resolved 1688, reused 0, downloaded 1681, added 1685
+Progress: resolved 1688, reused 0, downloaded 1682, added 1685
+Progress: resolved 1688, reused 0, downloaded 1682, added 1686
+Progress: resolved 1688, reused 0, downloaded 1683, added 1686
+Progress: resolved 1688, reused 0, downloaded 1683, added 1687
+Progress: resolved 1688, reused 0, downloaded 1684, added 1687
+Progress: resolved 1688, reused 0, downloaded 1684, added 1688, done
+.../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+.../node-pty@1.1.0/node_modules/node-pty install: > Checking prebuilds...
+.../node-pty@1.1.0/node_modules/node-pty install: > Rebuilding because directory /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/linux-x64 does not exist
+.../node_modules/protobufjs postinstall$ node scripts/postinstall
+.../node_modules/@parcel/watcher install: Done
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info it worked if it ends with ok
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info using node-gyp@11.5.0
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info using node@22.23.2 | linux | x64
+.../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+.../node_modules/protobufjs postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info find Python using Python version 3.10.12 found at "/usr/bin/python3"
+.../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+.../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty install: gyp http GET https://nodejs.org/download/release/v22.23.2/node-v22.23.2-headers.tar.gz
+.../node-pty@1.1.0/node_modules/node-pty install: gyp http 200 https://nodejs.org/download/release/v22.23.2/node-v22.23.2-headers.tar.gz
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/vue-demi postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install$ node install/check
+.../sharp@0.33.5/node_modules/sharp install: Done
+.../node-pty@1.1.0/node_modules/node-pty install: gyp http GET https://nodejs.org/download/release/v22.23.2/SHASUMS256.txt
+.../node-pty@1.1.0/node_modules/node-pty install: gyp http 200 https://nodejs.org/download/release/v22.23.2/SHASUMS256.txt
+.../node_modules/@prisma/engines postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn /usr/bin/python3
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args [
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp/gyp/gyp_main.py',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'binding.gyp',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-f',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'make',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/config.gypi',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp/addon.gypi',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-home/.cache/node-gyp/22.23.2/include/node/common.gypi',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dlibrary=shared_library',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dvisibility=default',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_root_dir=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-home/.cache/node-gyp/22.23.2',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_gyp_dir=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_lib_file=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-home/.cache/node-gyp/22.23.2/<(target_arch)/node.lib',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dmodule_root_dir=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_engine=v8',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--depth=.',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--no-parallel',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--generator-output',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'build',
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Goutput_dir=.'
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args ]
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn make
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+.../node-pty@1.1.0/node_modules/node-pty install: make: Entering directory '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build'
+.../node-pty@1.1.0/node_modules/node-pty install:   TOUCH Release/obj.target/../../../node-addon-api@7.1.1/node_modules/node-addon-api/node_addon_api_except.stamp
+.../node-pty@1.1.0/node_modules/node-pty install:   CXX(target) Release/obj.target/pty/src/unix/pty.o
+.../node-pty@1.1.0/node_modules/node-pty install:   SOLINK_MODULE(target) Release/obj.target/pty.node
+.../node-pty@1.1.0/node_modules/node-pty install:   COPY Release/pty.node
+.../node-pty@1.1.0/node_modules/node-pty install: make: Leaving directory '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build'
+.../node-pty@1.1.0/node_modules/node-pty install: gyp info ok
+.../node-pty@1.1.0/node_modules/node-pty install: Done
+.../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+.../node-pty@1.1.0/node_modules/node-pty postinstall: > Cleaning release folder...
+.../node-pty@1.1.0/node_modules/node-pty postinstall: > Moving conpty.dll...
+.../node-pty@1.1.0/node_modules/node-pty postinstall:   SKIPPED (not Windows)
+.../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+.../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+.../prisma@5.22.0/node_modules/prisma preinstall: Done
+.../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+.../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+.../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+.../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+.../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+.../node_modules/@prisma/client postinstall: Done
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 2m 24.9s using pnpm v10.28.2
+### EXIT 0
+
+### STEP: Prepare desktop public trust or disposable build-only identity
+### EXIT 0
+
+### STEP: Check native and signed-record units
+TAP version 13
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 11.50824
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 2 - missing secret refuses
+  ---
+  duration_ms: 1.113281
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 3 - branch policy refuses
+  ---
+  duration_ms: 1.003468
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 4 - extra policy refuses
+  ---
+  duration_ms: 0.906864
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 5 - review gate refuses
+  ---
+  duration_ms: 0.744554
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 6 - setup claim refuses
+  ---
+  duration_ms: 0.590277
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 7 - public-only input refuses
+  ---
+  duration_ms: 0.964656
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 8 - secret updated at job start refuses
+  ---
+  duration_ms: 1.017909
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 9 - later creation refuses
+  ---
+  duration_ms: 1.22837
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 10 - recreated env refuses
+  ---
+  duration_ms: 1.332463
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 11 - anchor overwritten refuses
+  ---
+  duration_ms: 0.965634
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 12 - job failed refuses
+  ---
+  duration_ms: 0.791963
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 13 - wrong attempt refuses
+  ---
+  duration_ms: 0.649459
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 14 - wrong repo refuses
+  ---
+  duration_ms: 0.784766
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 15 - manual run refuses
+  ---
+  duration_ms: 0.69816
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 16 - unbound tag refuses
+  ---
+  duration_ms: 0.804899
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 17 - different signer code refuses
+  ---
+  duration_ms: 0.763247
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 18 - label only refuses
+  ---
+  duration_ms: 0.749997
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 19 - missing arch refuses
+  ---
+  duration_ms: 0.997403
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 20 - wrong version refuses
+  ---
+  duration_ms: 1.728909
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 21 - superseded asset refuses
+  ---
+  duration_ms: 0.888065
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 22 - wrong public key refuses
+  ---
+  duration_ms: 1.406276
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 23 - invalid arm64 signature refuses
+  ---
+  duration_ms: 1.463107
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 24 - metadata not record refuses
+  ---
+  duration_ms: 0.830796
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 25 - permission failure refuses
+  ---
+  duration_ms: 0.752429
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 26 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 1.016047
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 2.532263
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 1.618761
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.269573
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.302465
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.228535
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 79.323382
+  type: 'test'
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 33 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 1.616146
+  type: 'test'
+  ...
+# Subtest: ordered first setup, sole backup, no accidental replacement
+ok 34 - ordered first setup, sole backup, no accidental replacement
+  ---
+  duration_ms: 130.475732
+  type: 'test'
+  ...
+# Subtest: interruption after material write 1 cannot regenerate
+ok 35 - interruption after material write 1 cannot regenerate
+  ---
+  duration_ms: 1.528575
+  type: 'test'
+  ...
+# Subtest: interruption after material write 2 cannot regenerate
+ok 36 - interruption after material write 2 cannot regenerate
+  ---
+  duration_ms: 64.197649
+  type: 'test'
+  ...
+# Subtest: interruption after material write 3 cannot regenerate
+ok 37 - interruption after material write 3 cannot regenerate
+  ---
+  duration_ms: 181.354111
+  type: 'test'
+  ...
+# Subtest: interruption after material write 4 cannot regenerate
+ok 38 - interruption after material write 4 cannot regenerate
+  ---
+  duration_ms: 59.09982
+  type: 'test'
+  ...
+# Subtest: interruption after material write 5 cannot regenerate
+ok 39 - interruption after material write 5 cannot regenerate
+  ---
+  duration_ms: 83.68532
+  type: 'test'
+  ...
+# Subtest: interruption after material write 6 cannot regenerate
+ok 40 - interruption after material write 6 cannot regenerate
+  ---
+  duration_ms: 88.831773
+  type: 'test'
+  ...
+# Subtest: claimed or partial setup refuses before generation
+ok 41 - claimed or partial setup refuses before generation
+  ---
+  duration_ms: 1.542789
+  type: 'test'
+  ...
+# Subtest: stdin-only exact destination; child diagnostics not surfaced on failure
+ok 42 - stdin-only exact destination; child diagnostics not surfaced on failure
+  ---
+  duration_ms: 3.159206
+  type: 'test'
+  ...
+# Subtest: claim race is create-only; second operator cannot create file
+ok 43 - claim race is create-only; second operator cannot create file
+  ---
+  duration_ms: 1.812819
+  type: 'test'
+  ...
+# Subtest: explicit saved confirmation and exact backup identity required
+ok 44 - explicit saved confirmation and exact backup identity required
+  ---
+  duration_ms: 120.083076
+  type: 'test'
+  ...
+# Subtest: inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 45 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+  ---
+  duration_ms: 2.227432
+  type: 'test'
+  ...
+# Subtest: disposable rotation checks the prior witness and fingerprint; unused on production
+ok 46 - disposable rotation checks the prior witness and fingerprint; unused on production
+  ---
+  duration_ms: 207.665267
+  type: 'test'
+  ...
+# Subtest: unsafe directory or existing destination never overwritten
+ok 47 - unsafe directory or existing destination never overwritten
+  ---
+  duration_ms: 1.974197
+  type: 'test'
+  ...
+# Subtest: changed protection or lost claim refuses before upload and preserves custody
+ok 48 - changed protection or lost claim refuses before upload and preserves custody
+  ---
+  duration_ms: 74.193305
+  type: 'test'
+  ...
+# Subtest: CLI refuses tracing before it can acquire a claim or generate material
+ok 49 - CLI refuses tracing before it can acquire a claim or generate material
+  ---
+  duration_ms: 80.194776
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 50 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+  ---
+  duration_ms: 1.800846
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior signer executed but assets absent
+ok 51 - empty settings do not allow first provisioning: prior signer executed but assets absent
+  ---
+  duration_ms: 1.34927
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior ambiguous execution
+ok 52 - empty settings do not allow first provisioning: prior ambiguous execution
+  ---
+  duration_ms: 1.294519
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: active managed release
+ok 53 - empty settings do not allow first provisioning: active managed release
+  ---
+  duration_ms: 1.277764
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release metadata denied
+ok 54 - empty settings do not allow first provisioning: release metadata denied
+  ---
+  duration_ms: 1.423209
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: job metadata denied
+ok 55 - empty settings do not allow first provisioning: job metadata denied
+  ---
+  duration_ms: 2.585963
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release disappeared
+ok 56 - empty settings do not allow first provisioning: release disappeared
+  ---
+  duration_ms: 1.233473
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: previously observed run unavailable
+ok 57 - empty settings do not allow first provisioning: previously observed run unavailable
+  ---
+  duration_ms: 1.007641
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: unknown workflow code
+ok 58 - empty settings do not allow first provisioning: unknown workflow code
+  ---
+  duration_ms: 1.111068
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial release page
+ok 59 - empty settings do not allow first provisioning: partial release page
+  ---
+  duration_ms: 1.224463
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial asset listing
+ok 60 - empty settings do not allow first provisioning: partial asset listing
+  ---
+  duration_ms: 1.921589
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: attempt mismatch
+ok 61 - empty settings do not allow first provisioning: attempt mismatch
+  ---
+  duration_ms: 1.302487
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: missing signer
+ok 62 - empty settings do not allow first provisioning: missing signer
+  ---
+  duration_ms: 1.16822
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: earlier successful attempt later skipped
+ok 63 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+  ---
+  duration_ms: 1.364343
+  type: 'test'
+  ...
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 64 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+  ---
+  duration_ms: 47.238256
+  type: 'test'
+  ...
+# Subtest: scope conflict appearing during read-only history inspection still refuses before claim
+ok 65 - scope conflict appearing during read-only history inspection still refuses before claim
+  ---
+  duration_ms: 1.263276
+  type: 'test'
+  ...
+# Subtest: custody reserved during history inspection is preserved before any provisioning write
+ok 66 - custody reserved during history inspection is preserved before any provisioning write
+  ---
+  duration_ms: 1.979865
+  type: 'test'
+  ...
+# Subtest: production trust cannot use absent provisioning or a build-only key implicitly
+ok 67 - production trust cannot use absent provisioning or a build-only key implicitly
+  ---
+  duration_ms: 246.133397
+  type: 'test'
+  ...
+# Subtest: build-only trust is fresh, separate from supplied production public key
+ok 68 - build-only trust is fresh, separate from supplied production public key
+  ---
+  duration_ms: 52.082428
+  type: 'test'
+  ...
+# Subtest: signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 69 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+  ---
+  duration_ms: 586.817641
+  type: 'test'
+  ...
+# Subtest: canonical
+ok 70 - canonical
+  ---
+  duration_ms: 6.075447
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 71 - duplicate
+  ---
+  duration_ms: 0.535733
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 72 - unknown
+  ---
+  duration_ms: 0.207854
+  type: 'test'
+  ...
+# Subtest: missing
+ok 73 - missing
+  ---
+  duration_ms: 0.269833
+  type: 'test'
+  ...
+# Subtest: float
+ok 74 - float
+  ---
+  duration_ms: 0.220991
+  type: 'test'
+  ...
+# Subtest: channel
+ok 75 - channel
+  ---
+  duration_ms: 0.291972
+  type: 'test'
+  ...
+# Subtest: version
+ok 76 - version
+  ---
+  duration_ms: 0.245273
+  type: 'test'
+  ...
+# Subtest: writer
+ok 77 - writer
+  ---
+  duration_ms: 0.170878
+  type: 'test'
+  ...
+# Subtest: too-large
+ok 78 - too-large
+  ---
+  duration_ms: 0.480725
+  type: 'test'
+  ...
+# Subtest: no-newline
+ok 79 - no-newline
+  ---
+  duration_ms: 0.598015
+  type: 'test'
+  ...
+# Subtest: wrong-product
+ok 80 - wrong-product
+  ---
+  duration_ms: 0.398013
+  type: 'test'
+  ...
+# Subtest: wrong-signature
+ok 81 - wrong-signature
+  ---
+  duration_ms: 0.400268
+  type: 'test'
+  ...
+# Subtest: runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 82 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+  ---
+  duration_ms: 156.755648
+  type: 'test'
+  ...
+# Subtest: a container failure fails the check with the container message
+ok 83 - a container failure fails the check with the container message
+  ---
+  duration_ms: 110.773728
+  type: 'test'
+  ...
+# Subtest: a missing IMAGE argument or a missing docker fails loudly
+ok 84 - a missing IMAGE argument or a missing docker fails loudly
+  ---
+  duration_ms: 113.604372
+  type: 'test'
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1457.905849
+?   	autobyteus.local/desktop/linux-install/cmd/client	[no test files]
+?   	autobyteus.local/desktop/linux-install/cmd/launcher	[no test files]
+ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.005s
+--- FAIL: TestWriterSocketTransactions (0.00s)
+    main_test.go:143: listen unix /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/TestWriterSocketTransactions695819640/002/writer.sock: bind: invalid argument
+FAIL
+FAIL	autobyteus.local/desktop/linux-install/cmd/writer	0.007s
+ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.015s
+?   	autobyteus.local/desktop/linux-install/internal/buildinfo	[no test files]
+?   	autobyteus.local/desktop/linux-install/internal/imagefile	[no test files]
+?   	autobyteus.local/desktop/linux-install/internal/install	[no test files]
+ok  	autobyteus.local/desktop/linux-install/internal/launch	1.420s
+?   	autobyteus.local/desktop/linux-install/internal/protocol	[no test files]
+ok  	autobyteus.local/desktop/linux-install/internal/release	0.008s
+ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.007s
+ok  	autobyteus.local/desktop/linux-install/internal/store	0.387s
+FAIL
+### EXIT 1
+
+===== Host step, attempt 1: the packaged server's data folder was under that path on the spinning disk; migrations passed 120 s =====
+
+### STEP: Verify Linux x64 AppImage runs in a clean Ubuntu image
+Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+### EXIT 0
+
+### STEP: Verify Linux x64 packaged server startup
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK
+Config file path: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/.env
+Loading environment from: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/.env
+◇ injected env (2) from ../../../../../../desktop-tmp/autobyteus-packaged-server-LAi1iK/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:44189
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:44189
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server
+APP DATA DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK
+DB DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db
+LOGS DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/logs
+DOWNLOAD DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/download
+MEMORY DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db/production.db"
+
+SQLite database production.db created at file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Packaged server did not become healthy before timeout. Last error: TypeError: fetch failed
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK
+Config file path: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/.env
+Loading environment from: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/.env
+◇ injected env (2) from ../../../../../../desktop-tmp/autobyteus-packaged-server-LAi1iK/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:44189
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:44189
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server
+APP DATA DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK
+DB DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db
+LOGS DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/logs
+DOWNLOAD DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/download
+MEMORY DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db/production.db"
+
+SQLite database production.db created at file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf/desktop-tmp/autobyteus-packaged-server-LAi1iK/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+
+### EXIT 1

@@ -137,9 +137,6 @@ const buildHost = (
             subject: "TEAM_RUN",
             teamRunId,
             targetAgentRunId: selectedMember?.agentRunId ?? null,
-            producers: selectedMember
-              ? [{ agentRunId: selectedMember.agentRunId, displayName: selectedMember.displayName }]
-              : [],
           },
         };
       }),

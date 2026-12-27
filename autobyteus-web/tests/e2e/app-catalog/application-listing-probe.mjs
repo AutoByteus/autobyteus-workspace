@@ -12,7 +12,8 @@
 //   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
 //   P07 Remove… asks first (Cancel focused, Escape cancels), then the app leaves and its data folder stays (AC-004);
 //   P08 a file by its path (autobyteus-940): one field, no file button and no Browse…; the warning, Cancel, Install; the
-//       same app again → Replace; a refused file shows the reason and keeps the path;
+//       same app again → Replace; the Replace question of an app that runs says that replacing stops it (en, zh-CN) and
+//       replacing leaves it stopped (autobyteus-87); a refused file shows the reason and keeps the path;
 //   P09 a folder by its path: a missing path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed;
 //   P10 Settings: no Applications section, `?section=applications` opens the default section, Basics has
 //       Show application runs and it switches (AC-009);
@@ -514,9 +515,41 @@ try {
     await page.locator(t('application-file-replace')).waitFor({ timeout: timeoutMs });
     const replace = await text(t('application-file-replace'));
     assert(/Replace File Probe\?/.test(replace) && /Its data and settings are kept\./.test(replace), 'replace confirmation', replace);
+    assert(await page.locator(t('application-file-replace-stops')).count() === 0, 'nothing about a stop while it does not run', replace);
     await shot('P08-file-replace');
+
+    // autobyteus-87 (DEC-006): entered while the question is open, the app runs, and the question says replacing stops it.
+    const engine = `${backendUrl}/rest/applications/${encodeURIComponent((await appOf(FILED.id)).id)}/backend`;
+    const entered = await (await fetch(`${engine}/ensure-ready`, { method: 'POST', headers: ownerHeaders() })).json();
+    assert(entered.state === 'ready', 'File Probe runs', entered);
+    await page.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
+    const stops = await text(t('application-file-replace-stops'));
+    assert(stops === 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.', 'the stop sentence', stops);
+    await shot('P08-file-replace-running');
+    await page.setViewportSize({ width: 760, height: 900 });
+    await shot('P08-file-replace-running-narrow');
+    await page.setViewportSize({ width: 1280, height: 1000 });
+
+    const zhWindow = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
+    await attachToBrowserContext(zhWindow);
+    await zhWindow.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+    const zhAsk = await zhWindow.newPage();
+    watch(zhAsk, '(zh-CN replace)');
+    await openPage(zhAsk);
+    await zhAsk.locator(t('applications-install-your-own')).click();
+    await zhAsk.locator(t('application-path-input')).fill(fileV2.archive);
+    await zhAsk.locator(t('application-path-install')).click();
+    await zhAsk.locator(t('application-file-install')).click();
+    await zhAsk.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
+    const zhStops = await text(t('application-file-replace-stops'), zhAsk);
+    assert(zhStops === '它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。', 'the stop sentence in Chinese', zhStops);
+    await shot('P08-file-replace-running-zh-cn', zhAsk);
+    await zhWindow.close();
+
     await page.locator(t('application-file-replace-confirm')).click();
     await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
+    const afterReplace = await (await fetch(`${engine}/status`, { headers: ownerHeaders() })).json();
+    assert(afterReplace.state === 'stopped', 'replaced, it stays stopped', afterReplace);
     // UXJ-003 / TR-007: the card says "✓ Replaced". A wrong mark is recorded as a product finding and the probe goes on,
     // so the cases after it still run; the probe's result is Fail while a finding stands.
     const replacedMark = await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'), 20000).then(() => true).catch(() => false);
@@ -548,7 +581,7 @@ try {
       await page.locator(`${t('application-install-dialog')} header button`).click();
       await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
     }
-    return { label, warning, replace, replacedMark, refused, focusAtWarning, focusAfterRefusal, escClosed };
+    return { label, warning, replace, stops, zhStops, replacedMark, refused, focusAtWarning, focusAfterRefusal, escClosed };
   });
 
   await kase('P09', 'A folder by its path: a missing path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed', async () => {

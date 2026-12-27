@@ -50,6 +50,16 @@ Each section has one owner:
 | `File And Directory Practice` | Platform-owned fixed Carpenter text | Native AutoByteus only |
 | `Skills` | Ordinary configured skill resolver and provider-specific skill projection | Only when configured skills apply |
 
+### When The Texts Are Read
+
+An agent's instructions and its team's are read from the definition services each
+time the agent starts: a new run, a restore, and a later start of the same member
+(after a stop, an idle shutdown or a runtime that died). No run or handle keeps a
+copy, and an agent that is running keeps the texts it began with until its next
+start. So an edit, or a newer application package, reaches the agents without a
+restart of AutoByteus. Grok Build and Antigravity take instructions only when a
+conversation begins: a conversation continued there keeps the ones it began with.
+
 The shared logical order is Agent Identity, optional Team Instruction, the
 collaboration sections for the agent's role, the optional Project section and
 the Semantic Memory and Global Semantic Memory sections. The Project section reads: "You work in the

@@ -5,14 +5,27 @@
  * `WORKING` / `WAITING` (autobyteus-732): the run is (or is no longer) doing work: an agent whose status is `running`, a
  * team with a leaf member `running`. Sent on change, and `WORKING` right after `ATTACHED` when the run is already working.
  * `FAILED`: a failure, once each; the report goes on after it. `TERMINATED`: the last one.
+ *
+ * `MEMBERS` (autobyteus-87): a Team run's members now, as it follows its definition. Sent before the first `ATTACHED`,
+ * and after every membership change.
  */
-type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
+export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
 
-export type ObservedRunLifecycleEvent = {
+type ObservedRun = {
   /** Which kind of run this is: a standalone agent run or a team run. */
   runtimeSubject: "AGENT_RUN" | "TEAM_RUN";
   runId: string;
-  phase: ObservedRunLifecyclePhase;
   occurredAt: string;
-  errorMessage?: string | null;
 };
+
+export type ObservedTeamMember = Readonly<{ memberAddress: string; agentRunId: string }>;
+
+export type ObservedRunLifecycleEvent = ObservedRun & (
+  | { phase: ObservedRunLifecyclePhase; errorMessage?: string | null }
+  | {
+    phase: "MEMBERS";
+    members: readonly ObservedTeamMember[];
+    /** Members the definition removed, with the address each had. */
+    formerMembers: readonly ObservedTeamMember[];
+  }
+);

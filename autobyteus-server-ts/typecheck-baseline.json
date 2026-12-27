@@ -75,7 +75,7 @@
   "tests/integration/application-backend/application-context-capabilities.integration.test.ts": 6,
   "tests/integration/application-backend/application-engine-test-runtime.ts": 1,
   "tests/integration/application-backend/application-worker-completion-coupling.integration.test.ts": 1,
-  "tests/integration/application-backend/brief-studio-imported-package.integration.test.ts": 10,
+  "tests/integration/application-backend/brief-studio-imported-package.integration.test.ts": 9,
   "tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts": 1,
   "tests/integration/file-explorer/file-system-watcher.integration.test.ts": 7,
   "tests/integration/file-explorer/nested-folder-move-watcher.integration.test.ts": 1,

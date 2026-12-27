@@ -1,0 +1,12 @@
+Check: IMP-04
+Command: application-update-skill-folders.e2e.test.ts (running-off case) on the build before SR-006's two passes
+Commit: the ticket's tree before the two passes (not committed)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- e2e-skills-before-3.log
+Application conversation 'e92c121f-6fa6-4aff-8c61-e979a542a333' could not be brought back and is ended: Workspace skill path collision for Codex App Server skill 'alpha-notes': path '<home>/hdd_drive/autobyteus_org/autobyteus-worktre
+--- e2e-skills-before-3.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)

@@ -38,6 +38,10 @@ const STATE_OF: Readonly<Partial<Record<ApplicationEngineStatus["state"], Runnin
   stopping: "STOPPING",
 });
 
+/** How a running application is listed; `null` when it does not run (stopped, or failed). The one meaning of "running". */
+export const runningStateOf = (status: Pick<ApplicationEngineStatus, "state">): RunningApplicationState | null =>
+  STATE_OF[status.state] ?? null;
+
 /**
  * The node's running applications (DS-005): engine states (`stopped` and `failed` are not listed), each app's working
  * bindings and the user's stop marks, pushed whole to every connection when any of them changes. While application
@@ -63,7 +67,7 @@ export class RunningApplicationsFeed {
   current(): RunningApplicationsMessage {
     const applications = this.dependencies.isStorageReady()
       ? this.dependencies.controller.listStatuses().flatMap((status): RunningApplication[] => {
-        const state = STATE_OF[status.state];
+        const state = runningStateOf(status);
         return state ? [Object.freeze({
           applicationId: status.applicationId,
           state,

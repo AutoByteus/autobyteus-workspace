@@ -123,7 +123,7 @@ the runtime projection.
 
 `ApplicationAgentTargetAddress` is the public logical address `{ bindingId, memberAddress }`. A `null` `memberAddress` selects the bound Agent or Team root. A canonical rooted member address such as `/reviewer` or `/research/reviewer` selects that configured Team member. Physical Agent/Team run identifiers remain private runtime correlation data and are not accepted as public target selectors. Application Orchestration authorizes the binding and is the sole logical-to-physical translator.
 
-Team binding members and execution producers expose their logical/member identity and correlation fields without an application-role `runtimeKind`; the enclosing Agent/Team subject already supplies that role. Provider and launch `runtimeKind` contracts are unchanged.
+Team binding members and execution producers expose their logical/member identity and correlation fields without an application-role `runtimeKind`; the enclosing Agent/Team subject already supplies that role. Provider and launch `runtimeKind` contracts are unchanged. A Team binding's `members` are its current members; `formerMembers` (optional) are those the Team definition removed, whose runs stay the binding's and are not targets. `applicationMemberOfRun(binding, agentRunId)` finds a run's member in both.
 
 The provider-neutral `ApplicationAgentStreamEvent` stream starts a turn with `TURN_STARTED`. It can carry exact `TEXT_DELTA` events and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`). Tool events identify the invocation and tool, with arguments on start (null if oversized) and outcome and optional error on finish. Tool results are not streamed.
 

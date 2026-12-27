@@ -88,6 +88,40 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
     }
   });
 
+  it("keeps former members in the record and only current members in the member rows (autobyteus-87)", async () => {
+    const summaryOf = () => {
+      const db = new DatabaseSync(databasePath, { readOnly: true });
+      try {
+        const row = db.prepare(`SELECT summary_json FROM __autobyteus_run_bindings WHERE binding_id = ?`)
+          .get("binding-1") as { summary_json: string };
+        return {
+          runtime: (JSON.parse(row.summary_json) as { runtime: Record<string, unknown> }).runtime,
+          rows: db.prepare(`SELECT agent_run_id FROM __autobyteus_run_binding_members`).all(),
+        };
+      } finally { db.close(); }
+    };
+    const team = buildTeamBinding();
+    const former = (agentRunId: string, memberAddress: `/${string}` = "/gone") =>
+      ({ memberAddress, displayName: memberAddress.slice(1), agentRunId });
+    const withFormer = (...formerMembers: ReturnType<typeof former>[]) =>
+      ({ ...team, runtime: { ...team.runtime, formerMembers } });
+    // A record from before the field reads as it was, and an empty list is not written.
+    await store.persistBinding(withFormer());
+    expect(summaryOf().runtime).not.toHaveProperty("formerMembers");
+    await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(team);
+
+    // Former members' addresses need not be unique: the current member's, or one that left before.
+    const current = team.runtime.members[0]!.memberAddress;
+    const followed = withFormer(former("agent-run-removed", current), former("agent-run-removed-before", current));
+    await store.persistBinding(followed);
+    await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toEqual(followed);
+    expect(summaryOf().rows).toEqual([{ agent_run_id: "agent-run-1" }]);
+
+    await expect(store.persistBinding(withFormer(former("agent-run-1")))).rejects.toThrow("different Agent run IDs");
+    await expect(store.persistBinding({ ...team, runtime: { ...team.runtime, formerMembers: "agent-run-removed" as never } }))
+      .rejects.toThrow("formerMembers must be a list");
+  });
+
   it("writes only the current summary shape while retaining the private physical role constant", async () => {
     await store.persistBinding(buildTeamBinding());
 

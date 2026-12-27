@@ -1,8 +1,6 @@
 import { throwApplicationRunError } from "./application-run-errors.js";
 import { randomUUID } from "node:crypto";
 import {
-  parseApplicationAgentMemberAddress,
-  type ApplicationAgentMemberAddress,
   type ApplicationAgentRunLaunch,
   type ApplicationAgentTeamBindingMember,
   type ApplicationExecutionResourceRef,
@@ -13,7 +11,6 @@ import {
   type ApplicationTeamRunPreset,
   type ApplicationTeamScopeLaunchConfig,
 } from "@autobyteus/application-sdk-contracts";
-import { getAgentTeamAddressBasename } from "../../agent-collaboration/domain/agent-team-address.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type {
@@ -24,7 +21,7 @@ import type {
 import type {
   ApplicationCurrentModelSelectionPolicy,
 } from "../../application-platform/launch-configuration/application-current-model-selection-policy.js";
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingMember, bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import {
@@ -44,9 +41,6 @@ const required = (value: string, field: string): string => {
   if (!result) throw new Error(`${field} is required.`);
   return result;
 };
-const collectRunIds = (binding: ApplicationAgentBindingRecord): string[] => binding.runtime.subject === "AGENT_RUN"
-  ? [binding.runtime.agentRunId]
-  : [binding.runtime.teamRunId, ...binding.runtime.members.map((member) => member.agentRunId)];
 type BindingSeed = {
   applicationId: string;
   bindingId: string;
@@ -163,11 +157,7 @@ export class ApplicationRunBindingLaunchService {
           launch.memberConfigs,
           applicationBinding,
         );
-    const members: ApplicationAgentTeamBindingMember[] = teamRun.members.map((member) => ({
-      memberAddress: this.requireMemberAddress(member.memberAddress),
-      displayName: getAgentTeamAddressBasename(member.memberAddress) ?? member.memberAddress,
-      agentRunId: member.agentRunId,
-    }));
+    const members: ApplicationAgentTeamBindingMember[] = teamRun.members.map((member) => bindingMember(member));
     const now = new Date().toISOString();
     return this.persist({
       ...seed,
@@ -184,12 +174,6 @@ export class ApplicationRunBindingLaunchService {
       terminatedAt: null,
       lastErrorMessage: null,
     });
-  }
-
-  private requireMemberAddress(value: string): ApplicationAgentMemberAddress {
-    const memberAddress = parseApplicationAgentMemberAddress(value);
-    if (!memberAddress) throw new Error(`Application Team memberAddress '${value}' is invalid.`);
-    return memberAddress;
   }
 
   private async startPresetTeam(
@@ -283,7 +267,7 @@ export class ApplicationRunBindingLaunchService {
     this.lookups.replaceBindingLookups(
       binding.applicationId,
       binding.bindingId,
-      collectRunIds(binding),
+      bindingRunIds(binding),
     );
     return binding;
   }

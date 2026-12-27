@@ -141,6 +141,9 @@ is two installs, each with its own card or row.
   confirmation (`replace`), keeping its identity, data and configuration. The path is one on the node, so for a node on
   another machine or in a container the file has to be there; the install is a copy, so the original may be moved or
   deleted afterwards.
+- **Update, Reinstall and a replacing file install stop a running application first**, with its agents and teams; it
+  starts again when the user enters it (see [Applications](./applications.md#package-source-presentation)). The web's
+  Replace question for a file says so when the application runs.
 - **Remove** removes the application's secrets from the vault and keeps its data; a folder install's folder is never
   changed.
 - **Developer override:** `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY` (a PEM),

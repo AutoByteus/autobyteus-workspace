@@ -487,6 +487,9 @@ mark of a card this window just changed.
     possible, the info icon explains why (list unavailable, no longer listed or no new version); there is no button.
   - **Reinstall** for a file opens the install dialog at its path field; enter the path of the compatible file and
     confirm Replace. For a folder, repair or update its contents first; Reinstall reloads that folder.
+- **A running application is stopped before it is replaced** (autobyteus-87). Update, Reinstall, Reload and Replace
+  stop it as Stop does, with its agents and teams, and it starts again when the user enters it. Its conversations are
+  kept. See [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md#package-source-presentation).
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
   installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
   `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
@@ -500,7 +503,8 @@ mark of a card this window just changed.
   never changed) or an application's `.tar.gz` file. The node reads the path itself, so for a node on another machine or
   in a container the folder or file has to be there; the dialog has no file button and no Browse…. Before it installs a
   file the node asks, and the question takes the field's place: AutoByteus has not checked the file (Install or Cancel)
-  and, when the application is already installed from a file, **Replace**. `applicationPackagesStore` returns a question
+  and, when the application is already installed from a file, **Replace**. While that application runs, the Replace
+  question also says that replacing stops it and its agents and that it starts again when entered. `applicationPackagesStore` returns a question
   as the result of the import, not as an error. On success the dialog closes and the new card is marked; the node's
   reason for a refusal shows under the field, which keeps the path.
 - **Remove** always asks (`ApplicationRemoveDialog.vue`): the secrets saved for the application are removed, its data is

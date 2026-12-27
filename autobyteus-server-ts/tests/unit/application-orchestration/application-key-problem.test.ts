@@ -73,7 +73,7 @@ const observe = async (team: boolean) => {
     subscribeToEvents(listener: typeof onAgent) { onAgent = listener; return vi.fn(); },
   };
   const root = {
-    teamRunId: "team", getLeafAgentStatusSnapshots: () => [],
+    teamRunId: "team", getLeafAgentStatusSnapshots: () => [], getExecutionTreeSnapshot: () => ({ rootTeam: { members: [] } }),
     subscribeToEvents(listener: typeof onTeam) { onTeam = listener; return vi.fn(); },
   };
   const agents = new AgentRunService("/tmp/application-key-problem", {

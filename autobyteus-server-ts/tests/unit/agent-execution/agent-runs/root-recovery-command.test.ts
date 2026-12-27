@@ -27,7 +27,7 @@ async function ingress(kind:'agent_team'|'agent_org', f:Awaited<ReturnType<typeo
   commitPublication:()=>f.run,abort:async()=>({kind:'aborted'})}));
  const handle=new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,identity,physicalScope:createRootExecutionPhysicalScope({root,ancestorTeamRunIds:[]}),
   execution:{agentDefinitionId:'test',llmModelIdentifier:'parent',llmConfig:null,autoExecuteTools:false,runtimeKind:'autobyteus',workspaceRootPath:null,platformAgentRunId:null},
-  activationMode:'fresh',memberExecutionContext,callbacks:{publishAgentEvent:vi.fn(),commitPlatformBindingChange:vi.fn()},
+  activationMode:'fresh',buildMemberExecutionContext:async()=>memberExecutionContext,callbacks:{publishAgentEvent:vi.fn(),commitPlatformBindingChange:vi.fn()},
   agentRunManager:testActivationManager({newPreparation: prepareNewAgentRun,getActiveRun:()=>f.run}) as any,
   memoryLocator:{getMemoryDir:()=>'/unused/test-owned'} as any});
  await handle.getOrCreateAgentRun();

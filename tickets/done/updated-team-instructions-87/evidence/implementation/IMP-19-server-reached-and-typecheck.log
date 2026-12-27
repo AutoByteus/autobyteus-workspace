@@ -1,0 +1,16 @@
+Check: IMP-19
+Command: vitest run tests/unit/{application-orchestration,application-computers,application-agent-streaming,agent-team-execution,runtime-management,application-platform,application-backend-api-gateway,application-agent-communication} tests/integration/{application-orchestration,application-backend,application-computers,agent-team-execution} tests/architecture; pnpm typecheck:update-baseline
+Commit: the tree committed as 7c332d61bf
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- r3-server-reached.log
+ Test Files  204 passed (204)
+      Tests  1566 passed (1566)
+--- r3-typecheck-baseline.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.6s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 74.6s
+[typecheck] fewer errors than the baseline: tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (9, baseline 10)
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 760 in 261 files)
+[typecheck] baseline written: 759 errors in 261 files (was 760 in 261)

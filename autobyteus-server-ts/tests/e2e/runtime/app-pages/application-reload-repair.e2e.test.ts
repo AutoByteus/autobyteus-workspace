@@ -18,9 +18,10 @@
  *   signed out (available, its setup served), then sign-in and repair; RE-03b a definition error quarantines with its
  *   reason, and fixing it and repairing returns the application to ACTIVE; RE-04 the application's worker crashes (the
  *   real worker process is killed): a repair resets it to stopped and the application is usable again; RE-05 a run event
- *   recorded while the application is quarantined (a package reload with a definition error, then the drafting run's
- *   runtime process dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts the worker and the brief
- *   shows the event.
+ *   recorded while the application is quarantined (its worker has crashed, then a package reload with a definition error,
+ *   then the drafting run's runtime process dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts
+ *   the worker and the brief shows the event. The crash comes first because a reload stops a running application, and its
+ *   runs with it (autobyteus-87).
  *
  * Command (resolved temp HOME, TESTING.md):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -241,6 +242,10 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
     await until(readBrief, (value) => value?.latestRunId === runId && value?.latestBindingStatus === "ATTACHED", "the brief records the live run");
     // The drafting run's Codex runtime: the app-server process this server started for the run.
     const runtimePids = await until(async () => childPids("app-server").filter((pid) => !before.has(pid)), (pids) => pids.length === 1, "the run's runtime process");
+
+    // The application is off when its package changes, so its run stays alive: a running one would be stopped first.
+    process.kill(workerPids()[0]!, "SIGKILL");
+    await until(() => status(applicationId), (value) => value.state === "failed", "worker reported failed");
 
     try {
       // A package reload with a definition error quarantines the application with its reason.

@@ -227,6 +227,16 @@ export const createApplicationOrchestrationServices = (
   });
   const bindingOperationQueue = new ApplicationBindingOperationQueue();
   const switchOptions = new ConversationSwitchOptions(input.conversationSwitching);
+  const continuationService = new ApplicationRunBindingContinuationService({
+    queue: bindingOperationQueue,
+    bindingStore: input.bindingStore,
+    runObserverService,
+    terminalTransitionService,
+    agentExecution: input.agentExecution,
+    teamExecution: input.teamExecution,
+    conversationRuns: input.conversationRuns,
+    agentActivity: runningApplicationsFeed,
+  });
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
@@ -248,16 +258,7 @@ export const createApplicationOrchestrationServices = (
     conversationRuns: input.conversationRuns,
     switchOptions,
     queue: bindingOperationQueue,
-    continuation: new ApplicationRunBindingContinuationService({
-      queue: bindingOperationQueue,
-      bindingStore: input.bindingStore,
-      runObserverService,
-      terminalTransitionService,
-      agentExecution: input.agentExecution,
-      teamExecution: input.teamExecution,
-      conversationRuns: input.conversationRuns,
-      agentActivity: runningApplicationsFeed,
-    }),
+    continuation: continuationService,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -327,6 +328,7 @@ export const createApplicationOrchestrationServices = (
   const reentryService = new ApplicationReentryService({
     availabilityService,
     recoveryService,
+    continuationService,
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,

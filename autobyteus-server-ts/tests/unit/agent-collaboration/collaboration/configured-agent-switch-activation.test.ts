@@ -63,7 +63,7 @@ const build = (input: { target?: RuntimeKind; history?: "none" | "present" | "in
       agentDefinitionId: "agent-definition", llmModelIdentifier: "gpt-5", llmConfig: null, autoExecuteTools: false,
       runtimeKind: target, workspaceRootPath: null, platformAgentRunId: null, ...(pending ? { pendingRuntimeSwitch: pending } : {}),
     },
-    activationMode: "restore", memberExecutionContext,
+    activationMode: "restore", buildMemberExecutionContext: async () => memberExecutionContext,
     callbacks: { publishAgentEvent: vi.fn(), commitPlatformBindingChange },
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreFromPlatform, restorePreparation: prepareRestore,

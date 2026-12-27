@@ -1,0 +1,12 @@
+Check: API-06, API-07
+Command: vitest run tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts --no-watch (autobyteus-server-ts)
+Commit: f8d55c93eb + the new test file (dist built at f8d55c93eb)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022; one built server, stand-in model
+Date: 2026-12-27 00:00
+
+ ✓ tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts (2 tests) 91241ms
+     ✓ replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own  7035ms
+     ✓ removed while it works, it goes on until the page's Stop for the whole team, which reaches it  6026ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  130.85s (transform 253ms, setup 316ms, import 50ms, tests 91.24s, environment 0ms)

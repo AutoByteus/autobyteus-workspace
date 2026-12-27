@@ -35,7 +35,7 @@ describe("ObservedRunLifecycle", () => {
     lifecycle.agentFailed("a", "again");
 
     expect(phases()).toEqual(["WORKING", "WAITING", "FAILED", "ATTACHED", "WORKING", "WAITING", "FAILED"]);
-    expect(events.filter((event) => event.phase === "FAILED").map((event) => event.errorMessage)).toEqual(["stream closed", "again"]);
+    expect(events.flatMap((event) => event.phase === "FAILED" ? [event.errorMessage] : [])).toEqual(["stream closed", "again"]);
   });
 
   it("stays failed while nobody runs", () => {
