@@ -1,4 +1,4 @@
-# Solution Handoff: account-usage-switching-979 (autobyteus-979, SR-002)
+# Solution Handoff: account-usage-switching-979 (autobyteus-979, SR-003)
 
 - Result: `Architecture Design Complete`; task_size `Medium`, architectural_risk `High`
 - Request: the user wants his Project Task Manager to see every account's usage limits and to switch accounts when he asks; "basically just two tools"

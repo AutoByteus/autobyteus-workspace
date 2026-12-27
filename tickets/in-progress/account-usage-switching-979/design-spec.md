@@ -4,7 +4,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-003
 - Approved requirements: `requirements-doc.md` at SR-002; the user, 2026-12-27
 - User approval of the design: `Not required` (his rule: a passed architecture review is his design approval)
 - Design status: `Ready`
@@ -85,7 +85,7 @@ Nothing stored changes. Two tool answers change; their contract is documented in
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `account` | The account in use: the entry's `limits` and `models` are its own | `withAccounts` | The agent |
+| `accountInUse` | The account in use: the entry's `limits` and `models` are its own | `withAccounts` | The agent |
 | `otherAccounts[]` | Every other account, in the page's order | `withAccounts` | The agent |
 | `accountId` (in both) | The account's stable ID | `RuntimeAccounts.list` | The agent; `switch_agent_runtime_account` |
 | `email`, `organization` (in both) | As the vendor reports them; left out when unknown | `RuntimeAccounts.list` | The agent, to match the user's words |
@@ -102,7 +102,7 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 {"runtime": "claude_agent_sdk", "name": "Claude",
  "limits": [{"name": "Weekly", "remainingPercent": 60, "resetsAt": "2027-01-02T16:00:00.000Z"}],
  "models": ["…as today…"],
- "account": {"accountId": "65ef…", "email": "a@example.com"},
+ "accountInUse": {"accountId": "65ef…", "email": "a@example.com"},
  "otherAccounts": [
    {"accountId": "default", "email": "b@example.com",
     "limits": [{"name": "Weekly", "remainingPercent": 100, "resetsAt": "2027-01-03T00:00:00.000Z"}]},
@@ -113,13 +113,13 @@ These fields are a type of their own, `AccountsReport`, that only the tool's rea
 
 **Example, UC-004:** `This account is signed out. The user can sign in again in Settings → Agent Runtimes. Nothing was changed.`
 
-**The tools' texts.** Added to the list tool's description: "When a runtime on this node has several accounts, account is the one in use, whose limits and models the entry shows, and otherAccounts lists the others with their own limits." The switch tool's description: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. Take runtime and account_id from list_available_agent_runtimes. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. If you run on this runtime yourself, finish your answer after this call: you restart on the new account when your turn ends, at the latest after one minute."
+**The tools' texts.** Added to the list tool's description: "When a runtime on this node has several accounts, accountInUse is the one it uses now, whose limits and models the entry shows, and otherAccounts lists the others with their own limits." The switch tool's description: "Change which account an agent runtime on this node uses. Use it only when the user asked for this switch or agreed to it. Take runtime and account_id from list_available_agent_runtimes. The runtime's agents are stopped; those that were working, or had stopped at the usage limit, continue by themselves on the new account. If you run on this runtime yourself, finish your answer after this call: you restart on the new account when your turn ends, at the latest after one minute."
 
 ### Data Contract Validation
 
 | UC ID | Flow Step | Reads | Writes | Served By The Contract? |
 | --- | --- | --- | --- | --- |
-| UC-001 | "What is left on both?" | `account`, `limits`, `otherAccounts[]` | nothing | Yes |
+| UC-001 | "What is left on both?" | `accountInUse`, `limits`, `otherAccounts[]` | nothing | Yes |
 | UC-001 | The other account is signed out, or its limits can't be read | `signIn`; `limits: "unknown: …"` | nothing | Yes |
 | UC-002 | "Switch to B" | `email` → `accountId` | the account in use | Yes |
 | UC-003 | The agent reports the result | `accountInUse`, `agentsNotStopped` | nothing | Yes |
@@ -235,7 +235,7 @@ Forbidden: `runtime-management` or `restart-resume` importing a tool; a peer or 
 
 ## Reusable Owned Structures Check / Shared Structure Tightness Check
 
-`AccountName = {accountId, email?, organization?}` is shared by `account`, `otherAccounts` and the switch's answer. An other account's row is a union: signed out without limits, or read with limits.
+`AccountName = {accountId, email?, organization?}` is shared by `accountInUse`, `otherAccounts` and the switch's answer. An other account's row is a union: signed out without limits, or read with limits.
 
 ## Final File Responsibility Mapping / Target Subsystem, Folder And File Mapping
 
