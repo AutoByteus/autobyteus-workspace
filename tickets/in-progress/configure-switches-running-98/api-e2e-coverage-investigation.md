@@ -210,14 +210,17 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-30 | UC-008; AC-008, 016 (b) | `UC-008, as written` | real Codex, built node | `Journey` | open, send nothing, Save another model, send | only scripted runtimes ran |
 | API-31 | UC-001; AC-001, 003 | `UC-001, as written` | real Codex | `Journey` | spoken conversation at rest, Save, then send | same |
 | API-32 | UC-003; REQ-003 | `Passed` | real Codex | `Journey` | a background command runs; Save; wait | reviewer's first case |
+| API-32b | UC-003; REQ-003 | `No user sequence` | real Codex | `Journey` | control for API-32: the same background command and no Save; how long it runs after its turn ended | tells the Save apart from Codex's own handling of a command |
 | API-33 | UC-008; AC-016 (b) | `UC-008, as written` | real Claude program, scripted model | `Journey` | as API-30 | plain start was only read in the code |
 | API-34 | UC-003; REQ-003 | `Passed` | real Claude program | `Journey` | as API-32, then a Save at rest | reviewer's first case |
 | API-35 | UC-001, 002, 007; TESTING.md Rule 10 | `Passed` | real Codex and Claude on one node | `Journey` | agent and Team member Codex, Claude, Codex; restart between the return's Save and message | round trip |
+| API-35b | UC-007, UC-013; REQ-008, REQ-011 | `Passed` | real Codex and Claude on one node | `Journey` | spoken conversation: switch and write (control); switch, restart, write, in each direction; read the chat's notices | API-35 showed a lost-session line after switch and restart |
 | API-36 | UC-006; AC-006 | `Passed` | real CLI that is signed out | `Journey` | save that runtime; read the answer and message; sign in; save again | reviewer's hint |
 | API-37 | UC-001, 008 | `UC-008, as written` | real AGY, if signed in | `Journey` | as API-30 and API-31 | reviewer asked for AGY |
 | API-38 | UC-012; AC-009 | `UC-012, as written` | the application backend's recorded events | `Journey` | read what the backend was told in API-30 to 36 | released SDK equality is checked first |
 | API-39 | persisted data | `Passed` | base build's data on this build | `Temporary Probe` | make conversations on base, restart on this build, Save, send | upgrade, run once |
 | API-40 | all | `No user sequence` | repository gates on the final commit | `Existing Test` | catalog, hygiene, licensing, secret gate, typecheck of changed tests | before handoff |
+| API-41 | ticket limit: no run or override settings in logs | `No user sequence` | the built node's log in the browser and live runs, and the log calls the ticket adds | `Existing Test` | search the node logs for the settings a Save carries; read the log lines the ticket adds | the reviewer's limit; no other case covers it |
 
 - Test progress log needed: `Yes`
 
@@ -231,6 +234,7 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-32 | user asks the agent to run a long command in the background; while it runs, changes the model in Configure | ordinary use of Codex for builds and tests | one: the Save falls while the command runs, which is what UC-003 is about: 1 | a 40 to 60 s command; real builds take as long or longer | `Passed` | |
 | API-34 | the same on Claude | same | 1 | same; the model's decision to use a background command is scripted, the program and its task are real | `Passed` | |
 | API-35 | user moves a conversation to Claude in Configure, later back to Codex, quits AutoByteus, reopens it and writes | a user trying a runtime and returning | one: the quit falls between Save and message: 1 | nothing held | `Passed` | |
+| API-35b | a conversation that has been spoken in is switched in Configure; before writing again, the user restarts AutoByteus (or it updates); he writes. Once without the restart, as control | every update restarts AutoByteus (UC-007's own reason) | one: the restart falls between the Save and the next message: 1 | nothing held | `Passed` | |
 | API-36 | a runtime's login has expired or was never made; the user picks it in Configure | a user choosing another runtime without noticing it is signed out | one: signed out: 1 | a `CODEX_HOME` without a login file, which is what signed out is | `Passed` | |
 | API-39 | user has application conversations, updates AutoByteus, changes the model in Configure | every user who updates | 0 | the old build is made from the same checkout by building the base files | `Passed` | |
 

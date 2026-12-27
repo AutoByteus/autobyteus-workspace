@@ -33,3 +33,19 @@
 | 2026-12-27 02:26 | API-20, 21, 29, 28 | Checkpoint | | second journey: failed on my harness (30 s wait reading an absent message delayed the Save past the held turn; API-20 counted before the question was shown). Fixed; rerunning with API-23 |
 | 2026-12-27 02:34 | API-20, 21, 28, 29 | Completed | Pass | third journey run; API-23's open-chat check failed again, its other 4 passed |
 | 2026-12-27 02:34 | API-22, 24, 25, 27, 23c, 20-zh | Checkpoint | | report rows written from the second run |
+| 2026-12-27 02:34 | API-33, API-34 | Started | | live host, real Claude program with the local stand-in model; run alone |
+| 2026-12-27 02:39 | API-33, API-34 | Completed | Pass | 6 of 6 checks, real Claude program with the stand-in model |
+| 2026-12-27 02:39 | API-30, API-31, API-32 | Started | | live host, real Codex 0.180.0 and provider, gpt-6.1-terra; run alone |
+| 2026-12-27 02:43 | API-30 | Completed | Pass | real Codex: unspoken conversation answered on the new model, no lost session |
+| 2026-12-27 02:43 | API-31, API-32 | Checkpoint | | first run: API-31's one failure was my demand for a runtime-changed row on a same-runtime model change; API-32: the background command was gone after the Save, which answered 'switched' (to be told apart by the control API-32b) |
+| 2026-12-27 02:43 | API-31, API-32b, API-32 | Started | | live Codex again, alone |
+| 2026-12-27 02:51 | API-31 | Completed | Pass | real Codex: a setting and a model switch at Save, same session |
+| 2026-12-27 02:51 | API-32b | Completed | Pass | control: with no Save the background command runs its 90 s after its turn |
+| 2026-12-27 02:51 | API-32 | Completed | Fail | a Save 10 s after the turn answered 'switched' and the command was dead 3 s later (19 s of 90) |
+| 2026-12-27 02:51 | API-35, API-36 | Started | | live Codex and Claude (stand-in model) on one node, alone |
+| 2026-12-27 03:02 | API-35 | Completed | Pass | there and back with agent and two members, restart before the return's messages; turn records read from the run's Codex sessions (the script's matcher was wrong) |
+| 2026-12-27 03:02 | API-36 | Completed | Pass | signed-out Codex: the chat says why; answered after sign-in |
+| 2026-12-27 03:02 | API-35b | Started | | the lost-session line seen in API-35: with and without a restart |
+| 2026-12-27 03:06 | API-35b | Completed | Pass | answered in all three; a lost-session line appears only for Codex after switch plus restart (observation O-1) |
+| 2026-12-27 03:06 | API-37 | Started | | real Antigravity CLI with the host sign-in, alone |
+| 2026-12-27 03:11 | API-37 | Completed | Not Tested | the CLI refused both turns: individual quota reached, resets in about 4 h; switch, launch on the new model and no lost-session line were seen |
