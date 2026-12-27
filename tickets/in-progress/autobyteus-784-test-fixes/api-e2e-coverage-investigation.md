@@ -6,7 +6,7 @@
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
 - Design Spec (required on every route): `design-spec.md`
-- Supplemental Task Artifacts: `handoff.md`, `follow-ups.md` (FU-001 to FU-006 at the start; FU-007 to FU-010 added by this round), `evidence/`
+- Supplemental Task Artifacts: `handoff.md`, `follow-ups.md` (FU-001 to FU-006 at the start; FU-007 to FU-011 added by this round), `evidence/`
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-002, Pass)
 - Implementation Handoff: `implementation-handoff.md`
@@ -16,7 +16,7 @@
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A`
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: Code Reviewer's pass, CRR-001
 - Prior Investigation Reviewed: None

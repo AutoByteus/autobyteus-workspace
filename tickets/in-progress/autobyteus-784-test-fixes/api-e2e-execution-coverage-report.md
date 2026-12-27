@@ -3,7 +3,7 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `N/A` (round in progress)
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
 - Test progress log (when used): `api-e2e-test-progress.md`
 - Round and trigger: 1; Code Reviewer's pass, CRR-001
 - Prior round reviewed: None
@@ -17,7 +17,7 @@
 - Architectural risk: `High`
 - Input route: `Reviewed`
 - Successful-output route: `Code Review`
-- Proportional test-code review decision: filled at the end of the round
+- Proportional test-code review decision: `Required` by the route (`High` risk); API/E2E added, updated or removed no durable test
 
 ## Tested Builds And Environments
 
@@ -42,7 +42,7 @@
 | API-08 | UC-004; AC-003, AC-004 | Model menu in Chrome | Composer menus probe U01 to U05 twice; U03 again with 4 of 6 runtimes unavailable; timed straight pointer moves into a side menu, branch and base component (`api784-probe/pointer-only.patch.py.txt`, clone only) | ENV-3 | `Pass` | `API-08-composer-menus.log`, `API-08-side-menu-1024x520-four-unavailable.png` | `U01` to `U05 Pass` in both runs; `unavailable 4, list scrolls True` at four sizes; `branch vs base ... identical: yes (24 moves each)` | U06 not run (needs a Claude sign-in for tests). A move of 300 ms or more that crosses another row switches runtime, at base and branch alike: FU-008. Short side menu: FU-009 |
 | API-09 | UC-004, UC-005; AC-003, AC-005 | The probes' failing side | My own planted faults, one at a time, in the clone (`api784-probe/plant.py.txt`), each restored after its run | ENV-3 | `Pass` | `API-09-planted-faults.log` | `Requests nobody answered:`; the planted console text in four probes; `diagram-zoom: NOT CAUGHT`; `U03 Fail` for the side menu 20 px off; `1 failed \| 17 passed` without the hover cancel | Diagram zoom never failed on a console error (same at base): FU-010 |
 | API-10 (Reused) | UC-005; AC-004 to AC-008 | Probe runs and planted faults | Implementation's checks `IMP-08`, `IMP-10`, `IMP-13`, `IMP-14`, `IMP-15` | See the handoff's Checks Run | `Pass` | See the handoff's Checks Run | See the handoff's Checks Run | Still valid: `git diff 04824805e2..HEAD` has no file outside the ticket folder; the application-page probes are unchanged since `41f217d21e`, the phone probe since `31ddb8e398`. Judged from their logs: `IMP-14` `probes with two passing runs in a row: 21 of 21`; `IMP-10` 15/15 and two planted faults; `IMP-15` and `IMP-08` a fault per changed assertion. Limit on AC-007: the second extensions start (2.1.7) is a copy of 2.0.2 with only its version changed; the one real older release cannot be imported |
-| API-11 | — | Repository gates | `check_licensing.py`, `check_repository_artifact_hygiene.py`, `pnpm check:test-catalog`, `pnpm check:module-cycles --ticket` (clean clone), `scripts/check_secrets.sh origin/personal..HEAD`; typechecks reused (`IMP-16`) | ENV-1, ENV-3 | `GATES-PENDING` | `API-11-gates.log` | each `exit 0` | Source unchanged since `IMP-16` |
+| API-11 | — | Repository gates | `check_licensing.py`, `check_repository_artifact_hygiene.py`, `pnpm check:test-catalog`, `pnpm check:module-cycles --ticket` (clean clone), `scripts/check_secrets.sh origin/personal..HEAD`; typechecks reused (`IMP-16`) | ENV-1, ENV-3 | `Pass` | `API-11-gates.log` | each `exit 0` | Source unchanged since `IMP-16` |
 | API-12 | REQ-002 | Server unit and integration of the groups only I picked | The 15 files of those groups that import a changed module (part of API-02's last large run) | ENV-4 | `Pass` | `API-02-server-tests.log` | 12 `✓` and 3 `↓` lines under `tests/unit` and `tests/integration` | The 3 skipped are live-provider suites |
 
 ## Acceptance-Criteria Proof
@@ -132,11 +132,17 @@ None. BSV, the registry and run unit tests, the model-menu component specs and t
 | Server probe under `autobyteus-server-ts/tests/e2e/zz-api784/` | Yes | Removed; sources kept in `evidence/api784-probe/` | Done |
 | Five server source files checked out at the base for the base-source runs | Yes | Restored from `HEAD` | Done; `git status` clean for `src` |
 | Planted faults and the pointer-check patch in the clone | Yes | Restored with `git checkout` after each run | Done |
-| Scratch folder `/private/tmp/api784.co7aCH` (scripts, clone, temporary homes) and `/tmp/api784.scratch` | Yes | Delete at the end of the round | PENDING-CLEANUP |
-| Temporary folders `api784-*` under `$TMPDIR` | Yes | Delete at the end of the round | PENDING-CLEANUP |
-| Runtime programs, sleepers and servers started by the runs | Yes | End with their runs; checked at the end of the round | PENDING-CLEANUP |
+| Scratch folder `/private/tmp/api784.co7aCH` (scripts, clone, temporary homes) and `/tmp/api784.scratch` | Yes | Delete at the end of the round | Done (13 GB removed) |
+| Temporary folders `api784-*` under `$TMPDIR` | Yes | Delete at the end of the round | Done |
+| Runtime programs, sleepers and servers started by the runs | Yes | End with their runs; checked at the end of the round | Done; no process of this run is left |
+| Temporary folders the server test suites make under `$TMPDIR` | Yes (the stopped run may have left some) | Left: their names cannot be told from other agents' runs | Not deleted |
 | Server `dist` in the worktree, rebuilt at `HEAD` | Yes | Ignored build output, left in place | Done |
 
 ## Latest Authoritative Result
 
-Round in progress; no result yet.
+- Result: `Pass`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
+- Evidence decisions requested: `None`
+- Preliminary classification and recommended owner: —
+- Next recipient from `get_handoff_rules`: `/code_reviewer`
+- Notes: nothing was released or uploaded. The urgent follow-up FU-011 was sent to the Solution Designer on 2026-12-27; FU-007 to FU-010 are not urgent and are in `follow-ups.md`

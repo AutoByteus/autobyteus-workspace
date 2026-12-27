@@ -1,0 +1,14 @@
+#!/bin/bash
+# usage: e2e.sh <label> <vitest args...>   (server E2E under env -i with the scripted gates)
+S=$(cat /tmp/api784.scratch); W=<worktree>
+label=$1; shift
+cd $W/autobyteus-server-ts
+H="$(cd "$(mktemp -d "$S/home.XXXXXX")" && pwd -P)"
+gates=""; for g in AGY_FAILURE BACKGROUND_TASK_STATUS BUSY_STOP_NOW CODEX_PEER_BUDGET DEEPSEEK_HARNESS_SCRIPTED DEEPSEEK_HARNESS_STANDALONE GROK_SCRIPTED NATIVE_BACKGROUND_TASK NATIVE_BUSY_MESSAGE NATIVE_STANDALONE_SHUTDOWN NATIVE_APP_TOOL_SEARCH PEER_BACKGROUND_STATUS RESTART_REMINDER RUNNING_RUNS TURN_FAILURE_CONTINUE USAGE_LIMIT_PEER USAGE_LIMIT_SWITCH STORED_ROUTER ROUTING_WINDOW PLATFORM_NOTICE_IDENTITY CONTEXT_FILE_PROCESS; do gates="$gates RUN_${g}_E2E=1"; done
+env -i PATH="$S/shim:$S/bin-e2e:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$H" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 USER="$USER" $gates RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1 RUN_CLAUDE_RESTORE_LOOPBACK=1 \
+  ANTIGRAVITY_CLI_COMMAND="$W/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" \
+  pnpm exec vitest run "$@" --no-watch > "$S/e2e-$label.log" 2>&1
+status=$?
+rm -rf "$H"
+echo "exit $status  log $S/e2e-$label.log"
+sed $'s/\x1b\\[[0-9;]*m//g' "$S/e2e-$label.log" | grep -E '^ FAIL |Test Files  |Tests  |Duration  |Unhandled' | cut -c1-260 | head -60
