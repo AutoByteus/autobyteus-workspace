@@ -4,6 +4,7 @@ An agent can list every account's usage limits and switch accounts when the user
 
 - Size / risk / route: Medium / High / independent reviews (design review, source review, API/E2E, test-code review)
 - Delivery base: `origin/personal` at `23ac2b2fac`, merged into the ticket branch as `8569510320` (no conflicts)
+- Finalized: merged into `personal` on `origin` as `ac4d0a881c`; ticket worktree and branches removed
 - Release: none. The user has not asked for one; a release is available
 
 ## What changes for the user

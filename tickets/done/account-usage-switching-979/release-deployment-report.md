@@ -97,18 +97,19 @@ Stands: every other result recorded by implementation and API/E2E. The incoming 
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/account-usage-switching-979`: Pending
-- Archived ticket path: pending
+- Ticket moved to `tickets/done/account-usage-switching-979`: Yes
+- Archived ticket path: `tickets/done/account-usage-switching-979/`
 
 ## Repository Finalization
 
 - Bootstrap context source: `solution-handoff.md` (`personal`)
 - Ticket branch: `codex/account-usage-switching-979`
-- Ticket branch commit / push: pending
+- Ticket branch commit / push: `eaf3885753`, pushed. Before the push, on that commit: Secret Gate passed (27 commits), privacy check passed, `check:module-cycles`, licensing and hygiene passed
 - Finalization target: `origin` `personal`
-- Merge into target / push: pending
-- User's checkout: pending
-- Repository finalization status: pending
+- Target advanced after verification: No (`23ac2b2fac`)
+- Merge into target / push: `ac4d0a881c` (`--no-ff`, tree identical to the ticket branch, Secret Gate passed again on 28 commits), pushed to `personal`; no pipeline was triggered
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): updated by fast-forward from `23ac2b2fac` to `ac4d0a881c`; its 57 uncommitted entries unchanged. Updated again after this record commit
+- Repository finalization status: Completed
 
 ## Release / Publication / Deployment
 
@@ -119,7 +120,10 @@ Stands: every other result recorded by implementation and API/E2E. The incoming 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/account-usage-switching-979`
-- Result: pending
+- Worktree removed and pruned: Completed. It held only build output, generated types and test data beyond the tracked files
+- Local branches `codex/…` and `finalize/…`: deleted
+- Remote ticket branch: deleted, `ls-remote` shows none
+- Left in place: the other roles' test scratch in `/tmp` (`979-*`, `strip979.py`)
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -137,7 +141,9 @@ Revert the merge commit on `personal` if an account changes without the user's w
 ## Final Status
 
 - Verification complete: Yes
-- Repository finalization complete: No (pending)
+- Repository finalization complete: Yes
 - Release/deployment: Not required
-- Cleanup: pending
+- Cleanup: Completed
 - Unresolved blocker: None
+- Successful terminal package eligible for return: Yes
+- Terminal package sent to the Solution Designer: sent after this record commit
