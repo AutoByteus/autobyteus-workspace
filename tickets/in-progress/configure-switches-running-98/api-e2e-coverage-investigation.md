@@ -217,7 +217,8 @@ Server paths are under `autobyteus-server-ts/tests/`.
 | `e2e/applications/app-config/application-launch-settings.e2e.test.ts`, `runtime/runtime-management/application-account-switch`, `agent-runtimes-running-agents`, `app-data-migrations/application-short-folders-upgrade`, `app-pages/application-owner-actions-and-link-trust`, `app-pages/application-run-control` | other users of the Save and Reset routes | REQ-006 data contract | `Still Valid` | five of them last ran before the last fix | rerun those five (API-09) |
 | `autobyteus-web` Configure specs, `composables/__tests__/app-config/useApplicationLaunchSetup.spec.ts`, sample app test | sentence, messages | AC-010 | `Still Valid` | IMP-08, IMP-26 | reuse |
 | `autobyteus-web` `test:e2e:application-configuration` | Configure's page in a real browser | UC-001 | `Still Valid` | run only with a temporary block in IMP-14 | run unmodified (API-11) |
-| `autobyteus-web/tests/e2e/phone/mobile-applications-789-cases.mjs` (MSP-86-1) | the sentence on the phone | AC-010 | `Still Valid` | IMP-15 | reuse |
+| `autobyteus-web/tests/e2e/phone/mobile-applications-789-cases.mjs` (MSP-86-1) | the sentence on the phone | AC-010 | `Needs Update` (round 3) | its two sentence constants still say a working agent finishes first, withdrawn by SR-016; marked `Still Valid` earlier from a run made before SR-016 and not looked at again | set the constants to REQ-005's sentences; run the module (`API-66`) |
+| `test:e2e:application-required-extensions`, `test:e2e:application-setup-without-default-runtime`, phone `mobile-applications-781-cases.mjs` | other probes that save in Configure | UC-010; no changed text | `Still Valid` (read in round 3) | they assert neither the note nor the Save message, and hold no conversation a Save would switch | not run |
 | application frontend SDK tests and web app-page probes with `ended: true` | the chat of an ended conversation | UC-012 | `Still Valid` | their own fake pages; the SDK is unchanged | none |
 
 No test of a tracked file asserts autobyteus-86's replaced sentence (text search over the repository outside `tickets/`).
@@ -352,7 +353,9 @@ that runs my own probes is rewritten where round 2 expected a waiting switch. `A
 | API-12 | build inputs (a contract package changed) | `No user sequence` | fresh clone | `Temporary Probe` | the release jobs' install and build commands | guideline |
 | API-40, 41 | gates; no settings in logs | `No user sequence` | repository, node logs | `Existing Test` | gates incl. the secret gate; search every node log | |
 | API-63 | REQ-003 (API-62's failed story) | `No user sequence` | server build of the base `802029f87b` | `Temporary Probe` | control: the collaboration story §5.1 alone on the built server with the ticket's modified source files swapped back to the base (`base-dist.mjs apply`, restored afterwards) | tells whether S19's difference and the story's 15 minutes come from this ticket |
-| API-64 | REQ-003 (API-62's failed story) | `No user sequence` | built server of the ticket, both nodes' `AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS` raised for this run by a temporary change to the story's node environment | `Temporary Probe` | the story §5.1 alone with the idle limit raised; run last | shows whether the 10-minute idle limit is why S19 differs, and runs S20 to S27, which no run of this round has reached |
+| API-64 | REQ-003; steps S20 to S27 of API-62's story (delegate, stop, delete: the changed lifecycle paths) | `No user sequence` | built server of the ticket | `Temporary Probe` | the story §5.1 alone with its one S19 difference (node B's research team already ended) listed as known by a temporary entry, restored afterwards; run last. Replaces the idle-limit idea: the story already sets the limit to one hour (its lines 66 to 68), so idle shutdown is not the cause | reaches S20 to S27, which no run has reached |
+| API-65 | AC-010 (its unwanted outcome: autobyteus-86's sentence remains anywhere) | `No user sequence` | tracked product files of the head | `Temporary Probe` | search every tracked file outside `tickets/` for the old sentence in both languages; the search is first shown to find it in the base build | no rendered check can show that a sentence is nowhere |
+| API-66 | UC-001; AC-010, REQ-005 | `UC-001, as written` | built node, production phone bundle, a paired phone | `Durable Coverage` | `test:e2e:mobile-shell` cases `MSP-86-1` as committed (shows whether it fails), then `MSP-789-1,MSP-789-2,MSP-86-1` with the current sentences | the committed test must state the approved sentence |
 
 ### Reality Checks
 
@@ -418,11 +421,12 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
 | Claude answering from the real provider | no test vault on this host; `~/.claude` is off limits | negligible: the change is in how sessions start and switch, which the real program does in API-33 to 35 | `No` | none |
-| macOS and Windows builds | other operating systems | no file of theirs changed | `No` | release pipeline |
+| macOS, Windows and Linux ARM builds, production signing, publishing | other machines and release secrets | no file of theirs changed | `No` | release pipeline |
+| Codex answering from its real model (round 3) | the account is out of usage until 2027-01-02; no test vault | low: the program's stop, resume and session handling are real (`API-59`); no requirement depends on what the model answers | `No` | none |
+| Collaboration story `§5.1` beyond step `S19` (round 3) | it fails at `S19` on this host on both builds | steps `S19` to `S22` and `S25` to `S27` unrun | `No` | `FU-019` |
+| DeepSeek Harness (round 3) | not run | the same as `FU-016` is expected | `No` | `FU-016` |
 
 ## Ambiguities Or Reroute Triggers
-
-None.
 
 - Round 3, `AC-023` with Claude Code (seen in `API-36`): Claude Code's program starts with the agent's next message, so a Save says "switched" and the chat names a failed start then. Read as the platform's own start (`REQ-006`: "counts as switched when its new runtime has started"), not as a failure of this ticket; recorded as `FU-015` for the Solution Designer.
 - Round 3, `DEC-016` with Grok Build (seen in `API-55`): within one runtime there is no hand-over, so a Grok agent whose background command a Save ended is never told, although `DEC-016` says the hand-over tells it with the next message. No acceptance criterion covers it (`AC-021`: runtimes that report the command, and Codex); recorded as `FU-016` for the Solution Designer.
@@ -430,7 +434,7 @@ None.
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (SV-07 and MSP-98-1 added, SV-06 updated)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (rounds 1 and 2: `SV-07`, `SV-09` and `MSP-98-1` added, `SV-06` and the web configuration probe updated; round 3: `SV-12`, `SV-13` and the Codex fixture's ignored interrupt added, `MSP-86-1` corrected)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: API-12 runs last among the heavy runs.
+- Notes: round 3 is complete; `API-12` ran.

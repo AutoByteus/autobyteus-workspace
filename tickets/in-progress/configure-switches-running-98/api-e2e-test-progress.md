@@ -172,3 +172,20 @@
 | 2026-12-27 16:21 | API-26 | Started | | rerun with the probe node start limit at 300 s (FU-004) |
 | 2026-12-27 16:26 | API-10 | Completed | Pass | embedded IPC 2/2 as written; the four other cases exceed their start limits here (FU-004) and pass in copies with only time limits lengthened |
 | 2026-12-27 16:26 | API-26 | Completed | Pass | MSP-98-1 Pass with the probe node start limit at 300 s for this run (120 s exceeded at 16:13); probe restored |
+| 2026-12-27 16:27 | API-40 | Started | | gates and server typecheck |
+| 2026-12-27 16:29 | API-40 | Started | | gates and server typecheck |
+| 2026-12-27 16:31 | API-12 | Started | | fresh clones of the head, then the release jobs install and build commands, one job at a time |
+| 2026-12-27 16:39 | API-40 | Completed | Pass | gates and server typecheck all pass on c2ff0bef5d |
+| 2026-12-27 16:39 | API-41 | Completed | Pass | no added warning prints a setting; the only settings keys in logs are two older diagnostics naming the runtime kind |
+| 2026-12-27 16:42 | API-65 | Completed | Pass | old sentence: 6 lines on the base, 0 on the head |
+| 2026-12-27 16:43 | API-12 | Checkpoint | | SDK publish verify job: every step exit 0 |
+| 2026-12-27 16:43 | API-66 | Started | | before: cases MSP-86-1 |
+| 2026-12-27 16:51 | API-66 | Started | | after: cases MSP-789-1,MSP-789-2,MSP-86-1 |
+| 2026-12-27 16:57 | API-66 | Completed | Pass | committed MSP-86-1 failed on the withdrawn sentence; with REQ-005's sentences MSP-789-1, MSP-789-2 and MSP-86-1 pass |
+| 2026-12-27 16:57 | API-12 | Checkpoint | | desktop job, container phase started (images listed first in images-before-container.txt) |
+| 2026-12-27 17:08 | API-12 | Checkpoint | | desktop job: container phase and host phase every step exit 0 |
+| 2026-12-27 17:09 | API-12 | Checkpoint | | server image job started in a throwaway buildx builder |
+| 2026-12-27 17:27 | API-12 | Completed | Pass | SDK verify job, desktop Linux x64 job and server image job pass on a fresh clone; other operating systems and ARM not run |
+| 2026-12-27 17:27 | API-64 | Started | | story 5.1 with the S19 field listed as known; if interrupted: git checkout -- the story file |
+| 2026-12-27 17:46 | API-64 | Completed | Not Tested | S19 send refused with the base build's error; later steps not reached; FU-019 |
+| 2026-12-27 17:46 | API-62 | Completed | Fail | 37 of 38; story 5.1 fails at S19, as on the base build (API-63): out of scope, FU-019 |

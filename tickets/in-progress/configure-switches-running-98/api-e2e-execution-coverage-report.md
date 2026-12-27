@@ -8,7 +8,7 @@
 - Round and trigger: 3; source review CRR-006 passed (IR-006, SR-016, SR-017, ARCH-REV-015). The requirements changed: a Save stops a working agent, switches it and tells it to go on
 - Prior round reviewed: 1 (`API-REV-001`, `Fail`). Round 2 (`API-REV-002`) was stopped before its end when the requirements changed; it has no result
 - Base: `origin/personal` `802029f87b` is still the merge base. `origin/personal` has since moved (v1.5.22-beta.1); it is merged after this round (Solution Designer's decision), not before
-- Deviations from the investigation's plan, and why: `API-62` added during the round through its plan row (the end-to-end files of the test groups only my pick had)
+- Deviations from the investigation's plan, and why: cases added during the round, each through its plan row first: `API-62` (end-to-end files of the test groups only my pick had), `API-63` and `API-64` (its one failing story), `API-65` and `API-66` (the old sentence, and the phone test still holding a withdrawn one)
 - Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/evidence`. Round 3 files start with `R3-`; reused earlier cases keep their names
 
 ## Routing Classification
@@ -74,9 +74,9 @@ A `Reused` row leaves its environment and evidence to the implementation check i
 | API-37 | UC-003, UC-008; AC-003, AC-008, AC-016 | real Antigravity (`agy` 1.6.4) with real Gemini models | `node probes/api-e2e/live-host.mjs --codex-standin --cases=API-37`, run twice | ENV-13 | `Pass` | `evidence/R3-API-37-live-agy.json`, `R3-API-37-live-agy-first-run.json` | `API-37.atWork`: `commandEndedAfter` 8.7, `recorded` cut and tasks true, an answer after it | The Save answered after 16 s and 19 s (Codex and Claude 2 to 5 s): the model lookup and the new start are slower. Adds invented test conversations to the user's AGY history |
 | API-38 | UC-012; AC-009 | what the application's backend was told about runs | `node probes/api-e2e/browser-journey.mjs` (round 3) | ENV-12 | `Pass` | `evidence/R3-API-20-61-journey-result.json` | `Pass` checks "the backend was told of one start and no end (AC-009) after API-20" and "no run end told after the failures and switches (AC-009)" | this build's SDK; an application built with the released SDK is API-45 |
 | API-39 | UC-001; AC-001, AC-009, AC-016; REQ-001, REQ-011; persisted data | one data folder: conversations made by the base build `802029f87b`, then switched by this build | `probes/api-e2e/upgrade.mjs` against `802029f87b` | ENV-11 | `Pass` | `evidence/R3-API-39-upgrade.json`, `R3-API-39-upgrade.log` | `checks: 8 passed, 0 failed`: the base build switches nothing on a Save (control); this build switches the single agent's three and the team's one, sends nothing to an agent at rest, and each answers on the new model | the built server was put back afterwards (25 files, checksums equal) |
-| API-40 | all | repository gates on the committed state | `pnpm check:test-catalog`, `pnpm check:contract-dist`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check_secrets.sh`; `node scripts/typecheck.mjs` in the server package | this worktree at `6dc5088766`; typecheck at `c825dd44bc` | `Pass` | | catalog `3827 test files in 66 groups … OK`; contract `PASS`; `Licensing is consistent.`; hygiene passed; `secret gate: PASS`; typecheck `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` | The changed web test files are `.mjs`; web source is unchanged since the implementation's web typecheck (`IMP-23`, `IMP-26`) |
-| API-41 | ticket limit: no run or override settings in logs | the node logs of this round, and the log calls the ticket adds | a search written by the command into the evidence file | ENV-7, ENV-8, ENV-9 | `Pass` | `R2-API-41-logs-hold-no-settings.txt` | 19 node logs; 14 added log calls print ids and reason text | The only objects naming a settings key are three existing diagnostics that name the runtime kind; none is added by the diff. Run at `7823a81c02` |
-| API-12 | build inputs | release build from a fresh clone | not run | | `Not Tested` | | | Belongs to the code that will be delivered, which is being changed. Job scripts are prepared |
+| API-40 | all | repository gates on the committed state | `pnpm check:test-catalog`, `check:contract-dist`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check_secrets.sh`; `node scripts/typecheck.mjs` in the server package | ENV-11 (`c2ff0bef5d`) | `Pass` | `evidence/R3-API-40-gates.txt` | catalog `3833 test files in 66 groups … OK`; contract-dist `PASS`; `Licensing is consistent.`; hygiene passed; `secret gate: PASS` over 97 commits; typecheck `production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)` | The secret gate was blocked at the start of the round by my own probe value; one exact `.gitleaks.toml` entry (`59aaea7285`) |
+| API-41 | ticket limit: no run or override settings in logs (design spec, Logging) | the node logs of this round, and the log calls the ticket adds | a search written by the command into the evidence file, then its review in the same file | ENV-11, ENV-12, ENV-13 | `Pass` | `evidence/R3-API-41-logs-hold-no-settings.txt` | 15 added log calls print a run, binding or slot id and a reason text, none takes a settings object; 17 node logs, 10356 lines: the added warnings wrote 4 lines (binding and reason), none naming a model; the 76 objects with a settings key are `RUNTIME_ACCOUNT_CHANGED` and `RUNTIME_SESSION_LOST`, which name the runtime kind only and are not touched by the diff | A reason text is the runtime's or the platform's own error sentence; one that named a model would reach the warning. None did in these logs. Run at `c2ff0bef5d` |
+| API-12 | build inputs (the contract and application SDK packages changed) | a fresh clone, no build output: the release jobs' own steps in their order | SDK workflow `verify`; desktop workflow metadata checks and `Build Linux x64` (in a disposable `ubuntu:22.04` container, then its two host steps); the server image build in a throwaway builder | host, container and builder; see `evidence/R3-API-12-scripts.txt` | `Pass` | `evidence/R3-API-12-sdk-verify-job.log`, `R3-API-12-desktop-linux-x64-job.log`, `R3-API-12-server-image-job.log`, `R3-API-12-scripts.txt` | every step `### EXIT 0`; four packages dry-run published; 84 `node --test` and the Go units pass; the AppImage is signed with disposable trust, verified, loads in a clean `ubuntu:24.04` and its server starts; the image build ends `### EXIT 0` | Not tested: macOS ARM64 and x64, Windows, Linux ARM64, the Windows Linux archive, production signing and the publish steps need the release runners or secrets; no Android or iOS build input changed. Fresh clone of `c2ff0bef5d` |
 | API-45 | AC-017, AC-009, UC-012; REQ-007 | released SDK 0.7.0 in the real web app | `node probes/api-e2e/browser-journey.mjs --sdk=<released SDK> --cases=API-45` | built server, Nuxt dev web app, headless Chrome, scripted AGY and a stand-in model | `Pass` | `evidence/R3-API-45-released-sdk-result.json`, `R3-API-45-released-chat-goes-on.png`, `R3-API-45-released-chat-reloaded.png` | 7 checks, among them the two for a Save while the agent works | After reload the line "Stopped. What the agent found so far is kept." is not shown again: the ready-made chat draws it from the live event only, since before this ticket (`cf6643c5eb`), also for a person's own Stop |
 | API-46 | UC-012; AC-017 | this ticket's chat on the server from before the ticket | `Reused` round 2's run | ENV-7 | `Pass` | `evidence/R2-API-46-older-node.log`, `.json` | three `PASS API-46` lines | Neither the ready-made chat nor the base server changed since |
 | API-50 | UC-007, UC-013; AC-016, REQ-011 | an unspoken conversation reopened or restarted | `Reused` IMP-54 (16 of 16) |  | `Pass` |  |  |  |
@@ -93,62 +93,83 @@ A `Reused` row leaves its environment and evidence to the implementation check i
 | API-61 | UC-009; AC-022 | real web app and built node | `node probes/api-e2e/browser-journey.mjs` (all default cases) | ENV-12: built node, Nuxt dev web app, headless Chrome, scripted AGY and stand-in model | `Pass` | `evidence/R3-API-20-61-journey-result.json` | a pick in one chat: the other, working conversation of the same agent is stopped, switched and told |  |
 | API-58 | UC-002, UC-006; AC-020 | real web app, two installed applications | `browser-journey.mjs --cases=API-22,API-58` | ENV-12: built node, Nuxt dev web app, headless Chrome, scripted AGY and stand-in model | `Pass` | `evidence/R3-API-22-58-journey-result.json`, `R3-API-58-after.png` | one notice in all; the Team member and the other application's agent keep working | Its first run did not finish: the page was left on a member's chat by the case before |
 | API-59 | UC-003; AC-003, AC-020 | real Codex and Claude in a foreground command: one agent and a Team member; same and other runtime | `node probes/api-e2e/live-host.mjs --codex-standin --cases=API-43,API-59` | ENV-13: built node; real `codex-cli` 0.180.0 and Claude Code 2.1.358, each with a scripted model on this machine | `Pass` | `evidence/R3-API-43-59-live-codex-claude.json` | six entries under `steps.API-59`: `commandGoneAfter` 0, one notice each, `cut` true, hand-over only across runtimes | The Save answered in 2 to 5 s |
+| API-65 | AC-010 (the old sentence remains nowhere) | tracked product files | `git grep` for autobyteus-86's sentence in both languages, on the base and on the head, outside `tickets/` | ENV-11 (`c2ff0bef5d`) | `Pass` | `evidence/R3-API-65-old-sentence-gone.txt` | base matching lines: 6 (the search finds it); head matching lines: 0 | The same search showed the phone test of autobyteus-789 asserting a withdrawn sentence; see `API-66` |
+| API-66 | UC-001; AC-010, REQ-005 | built node, production phone bundle, a paired phone, both languages | `test:e2e:mobile-shell --cases=MSP-86-1` as committed, then `--cases=MSP-789-1,MSP-789-2,MSP-86-1` with the corrected constants (probe node start limit 300 s for each run, restored) | ENV-12 | `Pass` | `evidence/R3-API-66-mobile-shell-probe.json`, `R3-API-66-before-mobile-shell-probe.json`, `R3-API-66-phone-probe.log`, `R3-API-66-MSP-86-1-untouched.png`, `R3-API-66-MSP-86-1-chinese.png` | before: `MSP-86-1 Fail: … the sentence once above the first agent or team`; after: three `Pass` lines, `mobile-shell probe: Pass` | The failure before was the test being out of date: the screen shows the approved sentence. In the kept result file an application name in an old fixture's help text is replaced by "the application" |
+| API-62 | REQ-003 (a member's stop now has a time limit; delegation and streaming use it) | the collaboration and streaming end-to-end files a scripted program can run, on built and test servers | `vitest run` of the 8 files with `RUN_AGY_FAILURE_E2E=1`, then the story `§5.1` alone | ENV-11 | `Fail` | `evidence/R3-API-62-collaboration-first-run.txt`, `R3-API-62-story-alone.txt` | 37 of 38 tests pass; the story `§5.1` fails at step `S19`, both times (`research_team_77aa].terminatedAt: expected null`) | Out of scope: the story fails at the same step on the base build (`API-63`); `FU-019`. Its steps `S19` to `S22` and `S25` to `S27` have not run on this host |
+| API-63 | REQ-003 (control for `API-62`) | the same story on the built server with the ticket's changed source files swapped back to the base | `base-dist.mjs apply`, the story `§5.1` alone, `restore` | ENV-11 (base `802029f87b`) | `Fail` | `evidence/R3-API-63-story-on-base.txt` | `S19`: `RootTeamRun 'research_team_…' is not accepting materializing operations` | A control: this is the base build. `dist` restored, 25 of 25 files verified |
+| API-64 | REQ-003; the later steps of `API-62`'s story | the story on the built server of the ticket, its `S19` difference listed as known for the run | a temporary entry in the story's list of known differences, restored by the script | ENV-11 | `Not Tested` | `evidence/R3-API-64-story-s19-listed.txt` | this time the `S19` send itself was refused, with the base build's error, so no later step was reached | Whether that send gets in before the team ends varies between runs. Not tried a third time: the steps left use delegate, message, stop and delete, which other passing suites exercise, though not as this story's sequence |
 
 ## Acceptance-Criteria Proof
 
-Each criterion and the cases that prove it; the cases hold the evidence. Where a case uses the real Codex program, the model behind it was scripted (the account was out of usage).
+Each criterion and the cases that prove it; the cases hold the evidence. `AC-007`, `AC-018` and `AC-019` are withdrawn (SR-016). Which model ran where is in each case's environment: the real Codex program always had a scripted model (the account is out of usage until 2027-01-02).
 
 | Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result (`Proven`/`Not Proven`/`Only The User Can Check`/`Accepted Unverified Risk (DEC-*)`) | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | `API-20`, `API-23c`, `API-31`, `API-42` | `Proven` | |
-| AC-002 | Yes | `API-14` (`SV-07`), `API-42`, `API-44` | `Proven` | |
-| AC-003 | Yes | `API-21`, `API-28`, `API-29`, `API-34`, `API-32`, `API-43`, `API-44` | `Proven` | |
-| AC-004 | Yes | `API-23`, `API-42` | `Proven` | |
-| AC-005 | Yes | `API-24`, `API-14` | `Proven` | |
-| AC-006 | Yes | `API-22`, `API-36`, `API-08` (`S4`, `S5`) | `Proven` | |
-| AC-007 | Yes | `API-04` (`SV-04`: a waiting switch across a restart), `API-35`, `API-39` | `Proven` | |
-| AC-008 | Yes | `API-30`, `API-33`, `API-37`, `API-08` (`S1` to `S3`), `API-51` | `Proven` | |
-| AC-009 | Yes | `API-45` (released SDK), `API-38`, `API-39`, `API-47` | `Proven` | |
-| AC-010 | Yes | `API-20`, `API-20-zh`, `API-21`, `API-22`, `API-26`, `API-07`, `API-11` | `Proven` | |
-| AC-011 | Yes | `API-25`, `API-14` | `Proven` | |
-| AC-012 | Yes | `API-23`, `API-42`, `API-14` (`SV-06`) | `Proven` | |
-| AC-013 | Yes | `API-04` (`SW-02`, `SW-05`), `API-01` | `Proven` | |
-| AC-014 | Yes | `API-20`, `API-23b`, `API-42` | `Proven` | |
-| AC-015 | Yes | `API-27`, `API-09b`, `API-04` | `Proven` | |
-| AC-016 | Yes | `API-08`, `API-50`, `API-30`, `API-33`, `API-49`, `API-37`, `API-51` | `Proven` | |
-| AC-017 | Yes | `API-23b` (this SDK), `API-45` (released SDK), `API-46` (AutoByteus from before the ticket) | `Proven` | |
-| AC-018 | Yes | `API-47`, `API-09` (the across-update file) | `Proven` | |
-| AC-019 | Yes | `API-48`, `API-09` (the across-update file) | `Proven` | |
+| AC-001 | Yes | `API-20`, `API-42`, `API-31`, `API-35`, `API-39`, `API-52`, `API-04`, `API-26` | `Proven` |  |
+| AC-002 | Yes | `API-14` (`SV-07`), `API-42` | `Proven` |  |
+| AC-003 | Yes | `API-59` (real Codex and Claude Code at work, one agent and a Team member, same and other runtime), `API-53` (real Grok), `API-37` (real Antigravity), `API-21`, `API-29`, `API-43`, `API-04` (`SV-01`) | `Proven` |  |
+| AC-004 | Yes | `API-23` | `Proven` |  |
+| AC-005 | Yes | `API-24`, `API-14` (`SV-07`), `API-54` | `Proven` |  |
+| AC-006 | Yes | `API-57` (one conversation can't be stopped: the other is switched, the failure named, a pick in that chat switches it later); `API-01` (`application-run-binding-continuation-service.test.ts`: refused before the stop, nothing is stopped; not stored after the stop, the agent is told to go on as it was); `API-07` (the rendered message) | `Proven` | "Answers on its old model, also after a restart" was run for the conversation that could not be stopped (probe in `R3-API-57-refused-conversation.txt`); a refused one is not touched at all |
+| AC-008 | Yes | `API-20`, `API-30`, `API-37`, `API-51`, `API-52` | `Proven` |  |
+| AC-009 | Yes | `API-45` (the released SDK), `API-38`, `API-39` | `Proven` |  |
+| AC-010 | Yes | `API-20` and `API-20-zh` (Configure in the entered application), `API-26` and `API-66` (phone), `API-22`, `API-07`, `API-11`, `API-65` (the old sentence is in no tracked product file) | `Proven` | The sentence on the application page before Enter is asserted by the component spec only: the same component renders there (`ApplicationShell.vue`), and `API-11` rendered that page without reading the sentence |
+| AC-011 | Yes | `API-25`, `API-14` | `Proven` |  |
+| AC-012 | Yes | `API-23`, `API-42`, `API-04` (`SV-06`) | `Proven` |  |
+| AC-013 | Yes | `API-04` (`SW-02`, `SW-05`: a refused pick and a pick while the agent works change nothing and stop nothing); `API-01` (`application-orchestration-host-continuation-entries.test.ts`: the pick is saved, and so followed by the other conversations, only when the chat switched) | `Proven` |  |
+| AC-014 | Yes | `API-20`, `API-23b`, `API-42` | `Proven` |  |
+| AC-015 | Yes | `API-27`, `API-09`, `API-09b` (real Codex), `API-04` | `Proven` |  |
+| AC-016 | Yes | `API-08`, `API-50`, `API-30`, `API-33`, `API-35b`, `API-49`, `API-37`, `API-51`, `API-52` | `Proven` |  |
+| AC-017 | Yes | `API-23b` (this SDK), `API-45` (released SDK), `API-46` (AutoByteus from before the ticket) | `Proven` |  |
+| AC-020 | Yes | `API-59` (real Codex and Claude: the working member is stopped and goes on, the resting one is switched and gets no message), `API-04` (`SV-07`, the same on AutoByteus), `API-56` (`SV-12`: another member's turn runs on), `API-44`, `API-53`, `API-58` (another application's agent keeps working) | `Proven` | The test application's Team has two members, so the three roles of the criterion are proven in pairs, not in one Team of three |
+| AC-021 | Yes | `API-28`, `API-32`, `API-34`, `API-44`, `API-56` (`SV-08`) | `Proven` |  |
+| AC-022 | Yes | `API-61`; `API-01` (service tests) | `Proven` |  |
+| AC-023 | Yes | `API-22`, `API-36` (real Codex signed out, real Claude Code with a broken program), `API-09` | `Proven` | With Claude Code, Configure says "switched" and the chat names a failed start with the next message: its program starts then (`FU-015`, read as the platform's own start under `REQ-006`) |
 
 ## Validation Confidence Scorecard (Mandatory)
 
-Not scored: the round was stopped before its end and the behaviour it validated is changing. Round 1's scores are in
-`API-REV-001`.
+| Confidence Category | Post-Repository Score (`0-100%`/`N/A`) | Final Score (`0-100%`/`N/A`) | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 85% | 95% | all 20 current criteria, the criteria table | `AC-023` with Claude Code rests on a reading of `REQ-006` (`FU-015`); `AC-020`'s three roles are proven in pairs | a Team of three in the test application |
+| Changed-boundary execution directness | 85% | 95% | Configure's Save and a chat's pick entered as a user does, on a built node, a web app, a phone and four real runtime programs: `API-20` to `API-29`, `API-43`, `API-44`, `API-52`, `API-53`, `API-59`, `API-37` | DeepSeek Harness not run | — |
+| Cross-boundary integration realism and mock gap | 75% | 93% | real Grok and real Antigravity models read the notice and went on (`API-53`, `API-37`); the real Codex and Claude Code programs stopped, resumed and took the notice (`API-59`) | Codex and Claude turns were answered by scripted models, so no real Codex or Claude model read the notice | a Codex quota (returns 2027-01-02) and a test vault |
+| Environment, configuration, identity, and fixture fidelity | 80% | 94% | throwaway homes, invented application, released SDK 0.7.0 (`API-45`), data made by the base build (`API-39`), fresh-clone release build (`API-12`) | the upgrade starts from the base build, not a released installer; a slow shared host needed longer start limits in some runs (`FU-004`) | a released node with this application |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 93% | a stop that fails (`API-57`), a runtime that does not start (`API-22`, `API-36`), restart (`API-35b`, `API-57`), upgrade (`API-39`), lifecycle files (`API-10`), `API-62` to `API-64` | how often a real program never answers a stop is unknown; steps `S19` to `S22` and `S25` to `S27` of one collaboration story have not run (`FU-019`) | a story that does not depend on timing |
+| User-surface, browser, and desktop-shell confidence | 75% | 95% | web app in Chrome and the phone bundle from a paired phone, both languages: `API-20` to `API-29`, `API-26`, `API-58`, `API-61`, `API-66`; the packaged desktop app's server starts (`API-12`) | no desktop shell journey (no Electron file changed) | — |
+| Durable regression coverage quality and relevance | 93% | 93% | `SV-01` to `SV-13`, `MSP-98-1`, `MSP-86-1`, unit and integration suites | test changes of rounds 1 to 3 not yet code-reviewed; real programs are covered by probes, not by the suites; one collaboration story fails on this host on both builds (`FU-019`) | the test-code review |
+
+- Overall post-repository confidence: 83%
+- Overall final confidence: 94%
+- Calculation method: simple average of the seven categories (94.0% final)
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `No`. The gap to the clean target is the scripted Codex and Claude models and what follows from the host and the releases available here; no surface available in this environment closes it.
+- Confidence-limiting residual risks: no real Codex or Claude model read the notice; with Claude Code a failed start shows in the chat and not in Configure (`FU-015`); a Grok agent is not told that a background command ended on a same-runtime Save (`FU-016`); after a stop that fails, a message is refused until a Save, a pick or a restart (`FU-018`); the last steps of one collaboration story have not run on this host (`FU-019`)
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required`, and run
 - Execution mode: `Browser`, `Live API`, `CLI` (real runtimes), `Lifecycle`
-- Confidence gap or residual risk it addresses, and the expected gain: the open chat and Configure with real counts, the real programs' session handling and background tasks, and data made by the old build; the repository suites use scripted runtimes and socket assertions
-- Browser validation needed, and why or why not: needed; two of the three findings' surfaces are only reachable there or through the real programs
+- Confidence gap or residual risk it addresses, and the expected gain: the repository suites use scripted runtimes. Only real programs show whether an agent at work stops, resumes its own session and reads the notice; only a real web app shows Configure's answer and the open chat; only data made by the old build shows the upgrade
+- Browser validation needed, and why or why not: needed; `REQ-005`, `REQ-006` and the open chat are screens
 - If `Not Required`: the cases that already exercise the real changed boundary: `N/A`
-- If `Blocked`: the exact unavailable dependency or access, and what you tried: `N/A`; `API-37`'s quota only defers a case
+- If `Blocked`: the exact unavailable dependency or access, and what you tried: `N/A`. Real Codex's model is out of usage until 2027-01-02, so its program ran with a scripted model; real Grok and real Antigravity models ran
 
 ## Desktop Application Validation (When Applicable)
 
-- Approach executed, and any deviation from the investigation's plan: no desktop shell run. No Electron file changed; Configure, the application page and its chat are web pages, driven in Chrome against a built node (ENV-12) and, on the phone bundle, from a paired phone.
-- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: web-equivalent `API-20` to `API-29`, `API-42`, `API-45`, `API-46` (reused), `API-58`, `API-61`, `API-11`, `API-26`; node lifecycle `API-10`, `API-35`, `API-35b`, `API-39`, `API-50`, `API-57`. No shell-specific behavior is changed.
+- Approach executed, and any deviation from the investigation's plan: no desktop shell journey; the release build packaged the desktop app and started its server (`API-12`). No Electron file changed; Configure, the application page and its chat are web pages, driven in Chrome against a built node (ENV-12) and, on the phone bundle, from a paired phone.
+- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: web-equivalent `API-20` to `API-29`, `API-42`, `API-45`, `API-46` (reused), `API-58`, `API-61`, `API-11`, `API-26`, `API-66`; node lifecycle `API-10`, `API-35`, `API-35b`, `API-39`, `API-50`, `API-57`. No shell-specific behavior is changed.
 - Effect on any already-running desktop application: `None`. Every node, data folder and browser was this run's own.
 - Behavior not directly proven and its confidence consequence: none for the shell.
 
 ## Persisted-Data Transition Checks (When Applicable)
 
 - Approved persisted-data decision: `Directly Usable — No Migration` (design spec; the implementation handoff follows it)
-- Representative existing data used: made in one data folder by the base build of this round (`802029f87b`, autobyteus-87 included): a spoken conversation, a failed one, one nobody has spoken in, and a Team's, with their saved launch configurations
+- Representative existing data used: made in one data folder by the base build (`802029f87b`): a spoken conversation, a failed one, one nobody has spoken in, and a Team's, with their saved launch configurations
 - Approved transition followed without an unnecessary migration: `Yes`
-- Cases proving the direct-use, discard/rebuild, or migration outcome (completion and recovery only when `Migration Required`): `API-39` (7 of 7)
+- Cases proving the direct-use, discard/rebuild, or migration outcome (completion and recovery only when `Migration Required`): `API-39` (8 of 8)
 - Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
-- Residual untested persisted-data risk: data made by releases older than the base build was not used; the change adds one table and reads the existing rows with the current readers
+- Residual untested persisted-data risk: data made by releases older than the base build was not used; the existing rows are read by the current readers
 
 ## Compatibility / Legacy Scope Check
 
@@ -160,13 +181,14 @@ Not scored: the round was stopped before its end and the behaviour it validated 
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, or removed this round: `Yes`. None of rounds 1 to 3's test changes has had a test-code review yet
+- Repository-resident durable coverage added, updated, or removed this round: `Yes`. None of rounds 1 to 3's test changes has had a test-code review yet. `MSP-86-1` had been left asserting a sentence SR-016 withdrew: its earlier `Still Valid` rested on a run made before SR-016
 
 | Path / Test | Change (`Added`/`Updated`/`Removed`) | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
 | --- | --- | --- | --- |
 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (`SV-12`, `SV-13` this round; `SV-09`, `SV-07` added and `SV-06` corrected earlier) | `Added`, `Updated` | `API-56`, `API-57`, `API-51`, `API-14` | |
 | `autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs` (can ignore an interrupt; logs each one) | `Updated` | `API-56`, `API-57` | |
 | `autobyteus-web/tests/e2e/app-config/application-configuration-probe.mjs` (two fixes, at the user's request; round 2) | `Updated` | `API-11` | |
+| `autobyteus-web/tests/e2e/phone/mobile-applications-789-cases.mjs` (`MSP-86-1`: the two sentence constants; round 3) | `Updated` | `API-66` | |
 | `autobyteus-web/tests/e2e/phone/mobile-applications-98-cases.mjs` (`MSP-98-1`, round 1) | `Added` | `API-26` | |
 | `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` (runs `MSP-98-1`; round 1) | `Updated` | `API-26` | |
 
@@ -183,18 +205,21 @@ Not scored: the round was stopped before its end and the behaviour it validated 
 | Model behind AutoByteus's own runtime | a local OpenAI-compatible stand-in (end-to-end, browser, upgrade) | no account or local model needed; it records each request | answers are fixed text; what is asserted is which model was asked and with what |
 | Application | the configuration fixture package as an invented "Garden Notes" application | the ticket forbids private application names | its backend is small |
 | Published frontend SDK | the real package 0.7.0 from npm, bundled into that application (`API-45`) | — | the page is the test's own, not a released application |
-| A node from before the ticket | 29 base files of `802029f87b` in this worktree's `dist` (`API-46`) | no released node with this application on this host | the base build, not the released installer |
+| A node or build from before the ticket | the base files of `802029f87b` put into this worktree's `dist` for one run and restored (`API-39`, `API-63`; `API-46` reused) | no released node with this application on this host | the base build, not the released installer |
+| A Codex program that never answers an interrupt | the repository's fake Codex app server with a switch to ignore it (`API-57`) | the real program cannot be made to hang on demand | how often a real program does this is unknown; the design lists it as a risk |
+| Grok Build | not mocked: real program and real Grok models (`API-52` to `API-55`) | — | one host, one account |
+| Save counts on Configure's message in the implementer's rendered checks | injected counts (`IMP-56`, `IMP-57`, reused in `API-07`) | to show all three parts at once | the counts themselves are proven by `API-22`, `API-57` and the service tests |
 
 ## Preliminary Classification (On `Fail`)
 
-`N/A` — no case fails in this round.
+`N/A` — no case of this round is a failure of this ticket. `API-62`'s one failing story fails the same way on the base build (`API-63`).
 
-Round 1's three failures, rechecked first:
+Round 1's three failures:
 
 | Round 1 ID | What it was | Now | Cases |
 | --- | --- | --- | --- |
-| `F-1` | after a model picked in a chat, the open chat stopped following | fixed in this worktree's SDK; applications on the released SDK keep the gap, which REQ-007 and DEC-015 now state (`FU-009`) | `API-23`, `API-23b`, `API-45` |
-| `F-2` | a Save ended a Codex agent's background command | fixed: the switch waits, the command runs to its end, the switch follows | `API-32`, `API-43`, `API-44` |
+| `F-1` | after a model picked in a chat, the open chat stopped following | fixed in this worktree's SDK; applications on the released SDK keep the gap, which `REQ-007` and `DEC-015` state (`FU-009`) | `API-23`, `API-23b`, `API-45` |
+| `F-2` | a Save ended a Codex agent's background command without a word | by the revised requirements (SR-016) a Save stops the agent and ends the command; the agent now goes on by itself and is told to check its background tasks | `API-32`, `API-34`, `API-44` |
 | `F-3` | an unspoken conversation got a hand-over after a model change on AutoByteus's own runtime | fixed: no hand-over, no line | `API-08`, `API-50`, `API-51` |
 
 `O-1` of round 1 (an extra "session was no longer available" line after a switch to Codex and a restart) is follow-up `FU-008`.
@@ -204,19 +229,23 @@ Round 1's three failures, rechecked first:
 | Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
 | --- | --- | --- | --- |
 | Ticket probes in `probes/api-e2e/` (browser journey, live host, upgrade and base build swap, unspoken conversation, start-up timing, phone case driver, Codex record reader) | Yes | kept as the rerun scripts | committed |
-| The base build's 25 files put into the server `dist/` for `API-39` and the start-up comparison | Yes | restored after each run | `base-dist.mjs verify`: 25 of 25 equal the code head |
-| Node health limit of the phone probe raised to 300 s for one run (`FU-004`) | Yes | reverted before commit | the committed probe change is the case's import and call |
-| Throwaway `CODEX_HOME` folders with a link to the user's sign-in file | Yes | the run's log database shredded, the folder removed; the link's target untouched | done after each live run |
+| The base build's files put into the server `dist/` for `API-39` and `API-63` | Yes | restored after each run | `base-dist.mjs verify`: 25 of 25 equal the code head |
+| Temporary changes to the phone probe (start limit, `API-26`, `API-66`) and to the story test (`API-64`), and the restart clause tried in the switch end-to-end file (`API-57`) | Yes | reverted by the run's script | no diff left in those files; the restart clause is kept as `evidence/R3-API-57-restart-right-away-probe.patch` |
+| Throwaway `CODEX_HOME` (made-up key only) and `GROK_HOME` (a link to the user's Grok sign-in file, and Grok's own logs and history) | Yes | folders removed | the user's sign-in file unchanged; no sign-in file or link left. The Grok folder's logs were not searched for tokens before it was removed; a search of all remaining run output, scratch homes, temporary files and evidence finds no token shape |
 | Throwaway Claude config and the stand-in model provider | Yes | removed with the run folder | done |
-| Test nodes, web servers, Chrome, scripted programs | Yes | stopped by pid | no process left with a working directory in the worktree or the test folders |
-| Test folders `~/hdd_drive/t98-api` and `t98p` | Yes | removed after the evidence was checked | removed; no server test runtime folder of the probes left |
-| The user's Antigravity history: the invented conversation of `API-37` | No (the user's data) | left as it is | `agy` keeps it under the user's login |
+| Test nodes, web servers, Chrome, scripted programs | Yes | stopped by pid | no process left with a working directory in the worktree's test folders or the scratch folder |
+| Release build: two fresh clones, the runner image, the `buildx` builder and `moby/buildkit` image | Yes | images and builder removed by name; clones removed | Docker image list equals the one before; the user's containers untouched. The runner image build reused layers already in Docker's build cache; the cache was not pruned (that would remove others') |
+| Scratch homes and temporary files under `~/hdd_drive/t98r2` | Yes | removed after the evidence was checked | removed; the scripts and run outputs stay for a rerun |
+| The user's Antigravity history: the invented conversations of `API-37` | No (the user's data) | left as it is | `agy` keeps it under the user's login |
+| `/tmp/ab98*` files that are not this run's | No | left | not looked into or removed |
 
 ## Latest Authoritative Result
 
-- Result: none; round 2 stopped at the Solution Designer's request (see the top)
-- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): not assessed; the criteria are being revised
+The outcome; the reasons are in the sections above.
+
+- Result: `Pass`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): `None`
 - Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
-- Preliminary classification and recommended owner (on `Fail`): `N/A`, no failure
-- Next recipient from `get_handoff_rules` (`Blocked`: none): none. The ticket is with the Solution Designer
-- Notes: the node shutdown error seen once in round 1 (`Application platform lifecycle cleanup failed`) did not appear in the 63 log files of this round, and `CONV-03` did not fail. No model answer from Codex could be had (the account's quota; `R2-API-31-32-codex-usage-limit.log`), so Codex ran with a scripted model
+- Preliminary classification and recommended owner (on `Fail`): `N/A`
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/implementation_engineer`, by the Solution Designer's decision for this round: the worktree is free, it merges `origin/personal` (autobyteus-979), and the package then takes the normal route. The proportional test-code review is still due there
+- Notes: after that merge, rerun only where the two sides meet: `application-account-switch.e2e.test.ts`, the account-switch tests of autobyteus-979, and one Save on a working agent. The story `§5.1` of `API-62` fails at `S19` on this host on the base build too (`FU-019`), so its later steps have not run on either build.

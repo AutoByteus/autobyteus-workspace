@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md`, round 1 | SR-009, ARCH-REV-007, IR-003, CRR-002 | N/A | `Fail` / 73% |
 | API-REV-002 | Code Reviewer, round 2; stopped by the Solution Designer (the user changed `REQ-003` / `DEC-001`) | SR-013, ARCH-REV-011, IR-005, CRR-005 | `Fail` / 73% | stopped before its end; no result, no score |
+| API-REV-003 | Code Reviewer, round 3 (CRR-006) | SR-016, SR-017, ARCH-REV-015, IR-006, CRR-006 | stopped, no score | `Pass` / 94% |
 
 ## Revision Entries
 
@@ -58,3 +59,27 @@ None.
 - Recommended owner: Solution Designer (revising requirements and design)
 - Remaining risks, blocked evidence, or untested scope: everything about a working agent is to be validated afresh under the new behaviour; no fresh-start build; no Codex model answers until the account's quota returns
 
+### API-REV-003 — A Save stops a working agent, switches it and tells it to go on
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` (CRR-006 passed), validation round 3
+- Triggering finding or case IDs: `N/A`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-016, SR-017, ARCH-REV-015, IR-006, CRR-006
+- Why this baseline or coverage/execution revision was recorded: first completed result on the revised requirements
+- Coverage decisions or durable test paths changed: `SV-12` and `SV-13` added to `application-agent-conversation-switch.e2e.test.ts`; `codex-usage-limit-app-server.mjs` can ignore an interrupt; phone case `MSP-86-1` corrected to `REQ-005`'s sentence (`37e6c36c23`); one exact `.gitleaks.toml` entry for a probe's made-up key (`59aaea7285`)
+- Cases added, changed, removed, or rechecked: `API-56` to `API-66` added; `API-47`, `API-48` removed (`AC-018`, `AC-019` withdrawn); `API-12` run for the first time
+- Commands, environment, fixture, or broader-validation delta: real Codex (scripted model), Claude Code (stand-in), Antigravity and Grok programs; web app and phone; data of the base build; a fresh-clone release build
+
+#### Prior Failure Resolution
+
+| Prior ID | Resolution | Evidence |
+| --- | --- | --- |
+| `F-1` | fixed in this worktree's SDK; applications on the released SDK keep the stated gap (`FU-009`) | `API-23`, `API-23b`, `API-45` |
+| `F-2` | superseded by SR-016: a Save stops the agent, and the agent is told and goes on | `API-32`, `API-34`, `API-44` |
+| `F-3` | fixed | `API-08`, `API-50`, `API-51` |
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md`, `api-e2e-test-progress.md`, `follow-ups.md`
+- Prior result and confidence (`N/A` for `API-REV-001`): round 2 stopped, no score (round 1 `Fail`, 73%)
+- Current result and confidence: `Pass`, 94%
+- New or remaining failure IDs: none
+- Recommended owner: Implementation Engineer (merge of `origin/personal`), by the Solution Designer's decision
+- Remaining risks, blocked evidence, or untested scope: no real Codex or Claude model; no macOS, Windows or Linux ARM build; the story `§5.1` beyond `S19`; DeepSeek Harness
