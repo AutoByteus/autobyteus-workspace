@@ -342,3 +342,16 @@ regexes = [
 paths = [
   '''^tickets/(in-progress|done)/autobyteus-925-message-to-busy-agent/evidence/IMP-70-grok-model-calls\.log$''',
 ]
+
+# autobyteus-98: API/E2E's live probe (`probes/api-e2e/live-host.mjs`) writes a made-up key for its own scripted model
+# server on loopback into a throwaway Codex home. It is not a credential: typed for the probe, names itself as made up and
+# used nowhere else (checked by shape and context, code review CRR-006 and API/E2E, 2026-12-27). History only: that one
+# commit, that file and that exact value, only for the env-style rule.
+[[allowlists]]
+description = "Made-up stand-in key in the autobyteus-98 live probe (env-style rule only, history only)"
+targetRules = ["env-style-secret"]
+condition = "AND"
+commits = ["092a0d8f0e0a812188f5012f20287689300f0903"]
+paths = ['''^tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host\.mjs$''']
+regexTarget = "secret"
+regexes = ['''^sk-ab98-made-up-key-for-the-stand-in$''']
