@@ -881,13 +881,20 @@ const main = async () => {
       await until('the command to be running', async () => processRunning(marker), Boolean, 240_000, 500);
       await sleep(4000);
       const told0 = grokTold().length, ends0 = await ends(), started = Date.now();
+      const since = () => Math.round((Date.now() - started) / 100) / 10;
+      let commandEndedAfter = null, toldAfter = null; // watched while the Save is still pending
+      const watches = [
+        until('the command to end', async () => processRunning(marker), running => !running, 90_000, 100).then(() => { commandEndedAfter = since(); }, () => {}),
+        until('the notice to reach Grok', async () => grokTold().length, n => n > told0, 120_000, 300).then(() => { toldAfter = since(); }, () => {}),
+      ];
       const saved = await teamSave(g2);
       const saveSeconds = Math.round((Date.now() - started) / 1000);
+      await Promise.all(watches);
       const gone = await goneWithin(marker, 30_000);
       const chat = await goneOn(id, 'Q76', '/probe');
       const told = grokTold().slice(told0);
       const helper = await tell(id, 'Q77', 'What is the colour of the day? Reply with only the colour.', '/helper', 300_000);
-      const seen = { saved, saveSeconds, gone, told, chat, lead: await modelOf(id, '/probe'), helperModel: await modelOf(id, '/helper'), helper, q76: grokTurn('Q76'), q77: grokTurn('Q77'), ends: (await ends()) - ends0 };
+      const seen = { saved, saveSeconds, commandEndedAfter, toldAfter, gone, told, chat, lead: await modelOf(id, '/probe'), helperModel: await modelOf(id, '/helper'), helper, q76: grokTurn('Q76'), q77: grokTurn('Q77'), ends: (await ends()) - ends0 };
       note('API-53', 'team', seen);
       check('API-53', 'Grok Team: the working member is stopped, switched and goes on by itself on the saved model (AC-003)', gone !== null && told.length === 1 && told[0].cut && told[0].model === grokB && !told[0].handOver && told[0].session === seen.q76.session && chat.some(e => e.kind === 'AGENT_TEXT') && seen.lead.model === grokB && saved.switches?.switched >= 1 && saved.switches.notSwitched.length === 0 && saved.switches.notStarted.length === 0 && seen.ends === 0, seen);
       check('API-53', 'the resting member is switched without a message and answers on the saved model (AC-020)', seen.helperModel.model === grokB && seen.q77?.model === grokB && /AMBER/i.test(words(helper)) && told.length === 1, seen);

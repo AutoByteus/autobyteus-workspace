@@ -193,16 +193,22 @@ const main = async () => {
   note('new: the stored value saved again', resaved);
   const afterResave = await view(conversations);
   check('saving the value already stored changes nothing, so it switches nothing (REQ-001: a Save that changes)',
-    [resaved.agent, resaved.team].every(r => r.status === 200 && r.switches?.switched === 0 && r.switches?.waiting === 0 && r.switches?.notSwitched.length === 0)
+    [resaved.agent, resaved.team].every(r => r.status === 200 && r.switches?.switched === 0 && r.switches?.notStarted.length === 0 && r.switches?.notSwitched.length === 0)
     && Object.values(afterResave).every(c => c.model !== 'switch-second' && c.notices === 0), { resaved, afterResave });
+  const requestsBeforeSave = model.requests.length;
   const saved = { agent: await configure('probeAgent', { kind: 'AGENT', ...to(third) }), team: await configure('probeTeam', { kind: 'AGENT_TEAM', defaults: to(third), memberProfiles: [] }) };
   note('new: Save of another model', saved);
   await until('all on the third model', async () => Object.values(await view(conversations)).every(c => c.model === 'switch-third'), Boolean, 90_000);
   const afterSave = await view(conversations);
   note('new: after Save', afterSave);
   note('new: tables', tables().filter(name => name.startsWith('__autobyteus')));
-  check('a Save switches every conversation made by the old build', saved.agent.switches?.notSwitched.length === 0 && saved.team.switches?.notSwitched.length === 0
+  check('a Save switches every conversation made by the old build (the single agent\'s three, the team\'s one)', [saved.agent, saved.team].every(r => r.switches?.notStarted.length === 0 && r.switches?.notSwitched.length === 0)
+    && saved.agent.switches.switched === 3 && saved.team.switches.switched === 1
     && Object.values(afterSave).every(c => c.model === 'switch-third') && afterSave.failed.binding === 'ATTACHED', { saved, afterSave });
+  await sleep(5000);
+  const sentAtRest = model.requests.slice(requestsBeforeSave);
+  note('new: requests to the model caused by the Save', sentAtRest.map(r => ({ model: r.model, lastUser: r.lastUser.slice(0, 200) })));
+  check('nothing is sent to an agent at rest: no request carries the platform notice (REQ-001)', sentAtRest.every(r => !r.all.includes('[Platform notice')), { requests: sentAtRest.length });
   const answers = {};
   for (const [label, bindingId, member] of conversations) {
     const marker = `AFTER-${label}`;
