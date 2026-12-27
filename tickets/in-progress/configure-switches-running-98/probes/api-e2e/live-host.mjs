@@ -8,7 +8,8 @@
 // still works), API-49 (an unspoken conversation moved to another runtime), and no chat line in API-30 and API-33.
 // Invented content only. No launch or override settings are printed to logs beyond runtime and model names.
 // Run (server built first): env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> --real-home=<home>
-//   [--cases=API-30,…]
+//   [--cases=API-30,…] [--codex-standin]
+import { startCodexStandin } from './codex-standin.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
@@ -112,15 +113,23 @@ export default { ...base,
   } };`;
 
 let server;
+let standin = null;
+let ownRuntimeRoot = null;
 let application = null;
 const nodeOutput = []; // each node's output, written to the run folder (not evidence) for the log check
 const main = async () => {
   folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ab98l-')));
   const [home, codexHome, claudeConfig, workspace, packageRoot] = ['home', 'codex-home', 'claude-config', 'workspace', 'package'].map(name => path.join(folder, name));
   for (const dir of [home, codexHome, claudeConfig, workspace]) fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  fs.writeFileSync(path.join(codexHome, 'config.toml'), 'model = "gpt-6.1-terra"\ncheck_for_update_on_startup = false\n');
+  // `--codex-standin`: the real Codex program with a scripted model on this machine; signing in writes a made-up key, and
+  // the user's sign-in file is not linked.
+  standin = process.argv.includes('--codex-standin') ? await startCodexStandin() : null;
+  fs.writeFileSync(path.join(codexHome, 'config.toml'), ['model = "gpt-6.1-terra"', ...(standin ? ['model_provider = "standin"'] : []), 'check_for_update_on_startup = false',
+    ...(standin ? ['', '[model_providers.standin]', 'name = "standin"', `base_url = "${standin.url}"`, 'wire_api = "responses"', 'requires_openai_auth = true', 'request_max_retries = 0', '', '[analytics]', 'enabled = false'] : []), ''].join('\n'));
+  if (standin) evidence.codexProvider = 'a local stand-in (scripted model); the Codex program is the real one';
   const authLink = path.join(codexHome, 'auth.json');
-  const signIn = () => fs.symlinkSync(path.join(realHome, '.codex', 'auth.json'), authLink);
+  const signIn = () => standin ? fs.writeFileSync(authLink, JSON.stringify({ OPENAI_API_KEY: 'sk-ab98-made-up-key-for-the-stand-in' }), { mode: 0o600 })
+    : fs.symlinkSync(path.join(realHome, '.codex', 'auth.json'), authLink);
   signIn();
   const which = name => fs.realpathSync(execFileSync('/bin/sh', ['-c', `command -v ${name}`]).toString().trim());
   const [codexCli, claudeCli, agyCli] = [which('codex'), which('claude'), which('agy')];
@@ -151,6 +160,7 @@ const main = async () => {
   fs.writeFileSync(path.join(dist, 'entry.mjs'), WRAPPER);
 
   const runtimeRoot = path.join(testRuntimeRoot, `ab98l-${Date.now()}`);
+  ownRuntimeRoot = runtimeRoot; // only this one is removed at the end: another run of this script may be going
   const environment = { HOME: home, OLLAMA_HOSTS: 'http://127.0.0.1:9', AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true',
     CODEX_HOME: codexHome, CODEX_APP_SERVER_COMMAND: codexCli,
     CLAUDE_CONFIG_DIR: claudeConfig, ANTHROPIC_BASE_URL: claudeOrigin, ANTHROPIC_AUTH_TOKEN: 'ab98-placeholder-pass', CLAUDE_CODE_EXECUTABLE_PATH: claudeCli,
@@ -569,10 +579,11 @@ catch (error) { evidence.error = String(error.stack ?? error).slice(0, 2500); co
 finally {
   if (server && server.child.exitCode === null) await server.stop().catch(() => server.child.kill('SIGKILL'));
   claudeServer.closeAllConnections(); claudeServer.close();
+  if (standin) { evidence.standinRequests = standin.requests.map(({ at, ...request }) => request); await standin.close(); }
   if (server) nodeOutput.push(server.output());
   fs.writeFileSync(path.join(outputDir, 'node.log'), nodeOutput.join('\n--- next node ---\n'));
   save();
-  for (const entry of fs.readdirSync(testRuntimeRoot).filter(name => /^ab98l-\d+$/.test(name))) await removeOwnedTestRuntime(path.join(testRuntimeRoot, entry)).catch(() => undefined);
+  if (ownRuntimeRoot && /\/ab98l-\d+$/.test(ownRuntimeRoot)) await removeOwnedTestRuntime(ownRuntimeRoot).catch(() => undefined);
   if (folder && /\/ab98l-[A-Za-z0-9]{6}$/.test(folder) && !process.argv.includes('--keep-data')) fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   const failed = evidence.checks.filter(entry => entry.result === 'Fail');
   console.log(`checks: ${evidence.checks.length - failed.length} passed, ${failed.length} failed${failed.length ? `: ${failed.map(e => `${e.case} ${e.name}`).join('; ')}` : ''}${evidence.error ? '; SCRIPT ERROR' : ''}`);

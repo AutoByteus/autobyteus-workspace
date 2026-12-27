@@ -154,6 +154,12 @@ try {
     await fs.cp(path.join(teamRoot, 'agents', 'probe'), agentDir, { recursive: true });
     const definition = path.join(agentDir, 'agent.md');
     await fs.writeFile(definition, (await fs.readFile(definition, 'utf8')).replace(/^name: .*$/m, `name: ${agent} agent`));
+    // An agent that joins at an update gets a default of its own (model C), so that "on its own default", "on the Save"
+    // (A) and "on the conversation's first launch" (B) are three different models.
+    if (agent !== 'helper') {
+      const config = path.join(agentDir, 'agent-config.json');
+      await fs.writeFile(config, JSON.stringify({ ...JSON.parse(await fs.readFile(config, 'utf8')), defaultLaunchConfig: { runtimeKind: 'antigravity_cli', llmModelIdentifier: C } }, null, 2));
+    }
   }
   if (members.length) await fs.writeFile(path.join(teamRoot, 'team-config.json'), JSON.stringify(teamConfig, null, 2));
   const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
@@ -731,25 +737,30 @@ try {
     r.sdk = evidence.sdk;
     await fresh('A');
     await sayA('Q70');
-    r.socketsBeforePick = openSockets();
+    // The chat's connection is the newest one; earlier page loads leave entries that never report a close.
+    r.socketsBeforePick = evidence.sockets.length;
     await pick(); await idle(); await sleep(3000);
-    r.afterPick = { header: await header(), openSockets: openSockets(), run: (await stateOfX()).model, saved: (await saved())?.llmModelIdentifier };
+    r.afterPick = { header: await header(), chatConnectionClosed: Boolean(evidence.sockets[r.socketsBeforePick - 1].closed), newConnections: evidence.sockets.length - r.socketsBeforePick,
+      run: (await stateOfX()).model, saved: (await saved())?.llmModelIdentifier };
     await q('sendProbeInput', { bindingId: X, text: 'Q71 ECHO_INPUT' });
     r.shownWithoutAMessage = await shows('Q71 ECHO_INPUT', 20000);
     await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-after-pick.png') });
     await sayA('Q72');
-    r.afterNextMessage = { missedWorkShown: (await count('Q71 ECHO_INPUT')) >= 2, header: await header(), openSockets: openSockets() };
+    r.afterNextMessage = { missedWorkShown: (await count('Q71 ECHO_INPUT')) >= 2, header: await header(), newConnections: evidence.sockets.length - r.socketsBeforePick };
     r.saveAfter = await saveModel('B');
     r.followedSave = await headerIs('B').then(() => true, () => false);
     // The other way back to it: the chat opened again.
-    await fresh('A'); await pick(); await idle();
+    await fresh('A');
+    const second = evidence.sockets.length;
+    await pick(); await idle(); await sleep(3000);
+    r.secondPick = { chatConnectionClosed: Boolean(evidence.sockets[second - 1].closed), newConnections: evidence.sockets.length - second };
     await q('sendProbeInput', { bindingId: X, text: 'Q73 ECHO_INPUT' });
     r.shownBeforeReopen = await shows('Q73 ECHO_INPUT', 15000);
     await enter();
     r.reopened = { shown: await shows('Q73 ECHO_INPUT'), header: await header() };
     r.told = await told();
     await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-reopened.png') });
-    await check('API-45', 'control: the published 0.7.0 chat is under test, with no connection after a pick', !r.sdk.followsAfterPick && r.sdk.version === '0.7.0' && r.afterPick.openSockets === 0 && r.shownWithoutAMessage === false && r.shownBeforeReopen === false, r);
+    await check('API-45', 'control: the published 0.7.0 chat is under test, with no connection after a pick', !r.sdk.followsAfterPick && r.sdk.version === '0.7.0' && r.afterPick.chatConnectionClosed && r.afterPick.newConnections === 0 && r.shownWithoutAMessage === false && r.secondPick.chatConnectionClosed && r.secondPick.newConnections === 0 && r.shownBeforeReopen === false, r);
     await check('API-45', 'a pick works with the released SDK: the conversation runs on it and Configure saved it', r.afterPick.run === 'C' && r.afterPick.saved === C && HEADER.C.test(r.afterPick.header), r.afterPick);
     await check('API-45', 'from the next message the chat shows what it missed and follows a Save again (AC-017, REQ-007 exception)', r.afterNextMessage.missedWorkShown && HEADER.C.test(r.afterNextMessage.header) && r.followedSave, r);
     await check('API-45', 'opened again, the chat shows the work and the saved model (AC-017)', r.reopened.shown && HEADER.C.test(r.reopened.header), r.reopened);
@@ -869,8 +880,8 @@ try {
     r.helperChat = { header: await header(), notices: await notices() };
     await page.screenshot({ path: path.join(outputDir, 'API-47-new-member-chat.png') });
     await check('API-47', 'the team works on the old model while the Save waits', r.working.probe.working && r.working.helper.working && /1 conversation switches when its agent has finished\./.test(r.message) && r.afterSave.probe.model === 'B' && r.afterSave.helper.model === 'B', { message: r.message, working: r.working, afterSave: r.afterSave });
-    await check('API-47', 'after the update through the page, the unchanged member answers on the saved model (AC-018)', r.probe.model === 'A' && /ECHO_INPUT/.test(r.probe.reply), r.probe);
-    await check('API-47', 'the agent that replaced a member starts normally: not on that Save, with no switch row and no hand-over (AC-018)', r.helper.model === 'B' && r.helper.askedRuntimeB && r.helper.handOver === false && r.helper.notices.length === 0 && r.helperChat.notices === 0, { helper: r.helper, chat: r.helperChat });
+    await check('API-47', 'after the update through the page, the unchanged member answers on the saved model (AC-018)', r.probe.model === 'A' && r.probe.reply.startsWith('ECHO:'), r.probe);
+    await check('API-47', 'the agent that replaced a member starts as any member that joins, on its own default: not on that Save, with no switch row and no hand-over (AC-018)', r.helper.model === 'C' && !/runtime hand-over/.test(r.helper.reply) && r.helper.notices.length === 0 && r.helperChat.notices === 0, { helper: r.helper, chat: r.helperChat });
     await check('API-47', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
   });
 
@@ -896,7 +907,7 @@ try {
     r.helperChat = { header: await header() };
     await page.screenshot({ path: path.join(outputDir, 'API-48-new-member-chat.png') });
     await check('API-48', 'an ended conversation of the team: Configure says it switched (AC-019)', r.ended === true && r.message === 'Saved. 1 conversation switched.', { ended: r.ended, message: r.message, beforeSave: r.beforeSave });
-    await check('API-48', 'continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)', [r.probe, r.helper, r.checker].every(m => m.model === 'A' && /ECHO_INPUT/.test(m.reply) && !m.askedRuntimeB) && HEADER.A.test(r.helperChat.header), r);
+    await check('API-48', 'continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)', [r.probe, r.helper, r.checker].every(m => m.model === 'A' && m.reply.startsWith('ECHO:') && !m.askedRuntimeB) && HEADER.A.test(r.helperChat.header), r);
     await check('API-48', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
   });
 

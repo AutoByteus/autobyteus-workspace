@@ -1,0 +1,20 @@
+# API-30, 31, 32, 43, 44. commit 166ef48ef6, 2026-12-27 08:43. live-host.mjs --codex-standin: real codex-cli 0.180.0 with a scripted model on this machine; real Claude Code with a stand-in.
+[07:34:51] --- API-30
+[07:35:18] PASS API-30 a conversation nobody has spoken in: the first message is answered on the new model (AC-008, AC-016)
+[07:35:18] PASS API-30 no changed-model line in the chat (AC-016 b)
+[07:35:18] PASS API-30 no lost-session line and no hand-over (AC-016)
+[07:35:18] --- API-31
+[07:35:54] PASS API-31 another model setting switches at Save; the same conversation answers
+[07:36:05] PASS API-31 another model switches at Save; answered on it in the same session
+[07:36:05] --- API-32
+[07:38:05] PASS API-32 a Save while a background command runs waits and does not cut it off (REQ-003)
+[07:38:05] PASS API-32 the next message is answered on the saved model
+[07:38:05] PASS API-32 the switch follows by itself once the command has ended (AC-003)
+[07:38:05] --- API-43
+[07:40:16] PASS API-43 a message sent while the switch waits is answered on the old model and does not cut the command off
+[07:40:16] PASS API-43 then the command ends, the switch follows by itself and the next message is on the saved model
+[07:40:16] --- API-44
+[07:43:00] PASS API-44 a Save for a team whose members are busy waits; neither member's command is cut off (AC-003)
+[07:43:00] PASS API-44 one member's command ends and that member switches by itself while the other still works
+[07:43:00] PASS API-44 the other member finishes on the old model, then switches, and answers on the saved one
+checks: 13 passed, 0 failed

@@ -3,13 +3,13 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log (when used): `api-e2e-test-progress.md`
-- Round and trigger: 1; source review CRR-002 passed (IR-003, SR-009, ARCH-REV-007)
-- Prior round reviewed: `N/A` (first round)
-- Base merged since the prior round: `No` (`origin/personal` `9f784903c0` is the merge base)
-- Deviations from the investigation's plan, and why: added during the round, each through its plan row first: `API-23b`, `API-23c`, `API-32b`, `API-35b`, `API-41`, `API-42`; `API-08` rerun instead of reused; `API-12` moved to the next round
-- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/evidence`
+- Round and trigger: 2; source review CRR-005 passed (IR-005, SR-013, ARCH-REV-011), after round 1's `Fail` (`F-1`, `F-2`, `F-3`)
+- Prior round reviewed: 1 (`API-REV-001`, `Fail`)
+- Base merged since the prior round: `Yes` — `origin/personal` `802029f87b` (autobyteus-87: an application's Team follows its definition) is the merge base
+- Deviations from the investigation's plan, and why: added during the round, each through its plan row first: `S9` of `API-50` (a restarted node had already started the runs, so the stopped path was not reached), `API-51` (no built-server case covered a Save on an unspoken conversation)
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/evidence`. Round 2 files start with `R2-`; round 1's keep their names
 
 ## Routing Classification
 
@@ -21,15 +21,15 @@
 
 ## Tested Builds And Environments
 
-The product code under test is that of the reviewed code head `a81b33000e` in every environment: the later commits on the branch change only tickets and the three test files under Durable Coverage.
+The product code under test is that of code head `c48826b71c` (branch head `166b619beb`) in every environment. The later commits change only the ticket folder and one test file. The server was rebuilt from that head before the round.
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
 | --- | --- | --- | --- | --- |
-| ENV-1 | batch A `30f745dc2f` + `SV-07`; batch B `366098107f` + `SV-06`/`SV-07` | Ubuntu 26.04, Linux 7.0, Node 22 | built server of this worktree, under `vitest` | `env -i`, scratch `HOME` and `TMPDIR` on the hard drive; scripted and fake runtimes; `codex-cli` 0.180.0 with a synthetic invalid key for `CONV-C01`; a shared, loaded host (8 cores, load about 3.5 to 5) |
-| ENV-2 | as recorded in the case's `result.json` | as ENV-1 | built node from this worktree, `nuxt dev`, Google Chrome 151 | own data on the hard drive, invented application; scripted AGY CLI (runtime A) and a stand-in OpenAI-compatible model server (runtime B); English and Chinese |
-| ENV-3 | `faa06fb4a1` + `MSP-98-1` | as ENV-1 | built node, `build:mobile-web` (production phone bundle), Google Chrome 151 | a paired phone over this computer's network address, 390×844 and 360×780; scripted AGY with two models; for this run only the probe's node health limit was 300 s instead of 120 s (`FU-004`) |
-| ENV-4 | `92defaa047` (journey and records only since the code head) | as ENV-1 | built node; real `codex-cli` 0.180.0 with its real provider; real Claude Code 2.1.358 with a local stand-in for its model provider; real `agy` 1.6.4 | invented content; throwaway `CODEX_HOME` holding a link to the user's sign-in file, removed after each run with its log database shredded; throwaway Claude config and scratch `HOME`; models `gpt-6.1-terra` medium and `gpt-5.6-luna` low, `haiku` and `sonnet` |
-| ENV-5 | `c825dd44bc` | as ENV-1 | built server of this worktree; for API-39 also the base build `9f784903c0` of the 25 changed files | `env -i`, scratch `HOME`; scripted Codex app-server and a stand-in LM Studio; `dist` verified equal to the code head before and after |
+| ENV-6 | `335c1534c6` + `SV-09` | Ubuntu 26.04, Linux 7.0, Node 22 | built server of this worktree, under `vitest` | `env -i`, scratch `HOME` and `TMPDIR` on the hard drive; scripted and fake runtimes; a shared, loaded host (8 cores, load about 5 to 6) |
+| ENV-7 | `166b619beb` / `166ef48ef6` (same product code) | as ENV-6 | built node, `nuxt dev`, Google Chrome 151; `API-45` bundles the published SDK 0.7.0; `API-46` runs the base server | own data on the hard drive, invented application "Garden Notes"; scripted AGY CLI and a stand-in OpenAI-compatible model server; English and Chinese |
+| ENV-8 | `166ef48ef6` (same product code) | as ENV-6 | built node; real `codex-cli` 0.180.0 with a scripted model on this machine, signed in with a made-up key (`API-37` uses the real `agy` and its provider); real Claude Code 2.1.358 with a local stand-in for its provider | invented content; throwaway `CODEX_HOME`, Claude config and scratch `HOME`; models `gpt-6.1-terra` medium and `gpt-5.6-luna` low, `haiku` and `sonnet` |
+| ENV-9 | `166b619beb` | as ENV-6 | built server of this worktree; for `API-39` also the base build of the changed files | `env -i`, scratch `HOME`; scripted Codex app-server and a stand-in LM Studio |
+| ENV-10 | `166ef48ef6` (same product code) | as ENV-6 | built node, `build:mobile-web`, Google Chrome 151 | a paired phone over this computer's network address |
 
 ## Cases
 
@@ -37,71 +37,83 @@ A `Reused` row leaves its environment and evidence to the implementation check i
 
 | Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Boundary / Surface | Command Or Steps | Env | Result (`Pass`/`Fail`/`Blocked`/`Not Tested`/`Next Round`) | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-01 | all | server units, migrations, architecture | `Reused` IMP-18 | | `Pass` | | | Later source changes are covered by the recorded merge and fix rerun plans |
-| API-02 | all | server integration | `Reused` IMP-24 | | `Pass` | | | No integration test calls what changed later. Its first run's two failures were its own fakes, fixed and rerun |
-| API-03 | REQ-010 | application unit folders, architecture, typecheck, build, gates | `Reused` IMP-28 | | `Pass` | | | Ran on code head `a81b33000e` |
-| API-04 | AC-001, 003, 007, 012, 015 | switch E2E, 18 cases | `Reused` IMP-29 | | `Pass` | | | Code head. The one failure was the case's own helper, fixed, `SV-06` rerun alone |
-| API-05 | UC-009 | Configure, import and usage-limit E2E | `Reused` IMP-30 | | `Pass` | | | Code head |
-| API-06 | REQ-003, 011 | run restoring, restart, runtime switch, turn failure | `Reused` IMP-11, IMP-16, IMP-25 | | `Pass` | | | The files they exercise are unchanged since, or rerun per the plans. IMP-16's one failure is that test's own time limit, passed in a copy with longer limits |
-| API-07 | AC-010, 014 | web suite, web typecheck, specs, sample app | `Reused` IMP-08, IMP-23, IMP-26 | | `Pass` | | | No web, contract or sample source changed since. IMP-08's one failure is recorded red on base |
-| API-08 | UC-008, UC-013; AC-016 (a, b, c), REQ-011 | built server, Configure's route, conversations nobody has spoken in, AutoByteus and Codex | `probes/implementation-switch-at-save.mjs` unchanged (run 1), then my copy `probes/api-e2e/unspoken-conversation.mjs` (run 2) | ENV-5 | `Fail` | `API-08-unspoken-run-1-original-probe.log`, `.json`, `API-08-unspoken-run-2.log`, `.json` | `FAIL S3 the agent gets no hand-over (AC-016 b, REQ-011)`: `"answered": {"model": "switch-second", "handOver": true}`, `"shown": ["NOTICE:MODEL_CHANGED"]`; the other 16 checks of run 2 pass | See `F-3`. First recorded here as `Reused` IMP-01 `Pass`, which was wrong: IMP-01 ran on an older tree and its `S3` recorded a hand-over without asserting there is none. Run 1's two `FAIL` lines (`S4`, `S5`) are not defects: the probe lets the runtime start again before the message, so the retry of REQ-006 answers with the new model |
-| API-09 | REQ-006; AC-015 | built server: the five Configure-saving files and the conversation file | batch A: `vitest run` of 13 files, two at a time | ENV-1 | `Pass` | `API-09-09b-10-14-batch-a.log` | `✓` rows: launch-settings 6, owner-actions 5, run-control 6, running-agents 4, account-switch 14, conversation 8 (with `CONV-03`) | `application-short-folders-upgrade` (UP-01, UP-02) was skipped: it needs a build from before autobyteus-732, which this ticket does not reach. `CONV-03` passed |
-| API-09b | AC-015 | real Codex program; the provider refuses a synthetic key | batch A, `RUN_CODEX_E2E=1` | ENV-1 | `Pass` | `API-09-09b-10-14-batch-a.log` | `✓ … CONV-C01: a failed Codex turn reaches the application as one ERROR` | First run with the new expectation |
-| API-14 | UC-002, 005, 010; AC-002, 003, 005, 011 | built server, Configure's route, a Team of two | the whole switch end-to-end file (`SV-07` new, `SV-06` corrected) | ENV-1 | `Pass` | `API-10-14-batch-b.log` | `19` `✓` rows of `application-agent-conversation-switch`, with `SV-07` and `SV-06` | In batch A `SV-06` failed because my second Team member made `leaves[0]` another member (leaves are ordered by address); it now reads the leaf by address |
+| API-01 | all | server units, migrations, architecture | `Reused` IMP-37, IMP-44 |  | `Pass` |  |  | They ran on the merged tree; the one later code commit, `c48826b71c`, only removes unused code and IMP-44 covers it |
+| API-02 | all | server integration | `Reused` IMP-39 |  | `Pass` |  |  | The merge-rerun selection on the merged tree |
+| API-03 | REQ-010 | architecture, typecheck, gates | `Reused` IMP-44, and API-40 |  | `Pass` |  |  |  |
+| API-04 | AC-001, 003, 007, 012, 015 | switch E2E | the whole file, rerun by me in API-51 | ENV-6 | `Pass` | `R2-API-51-sv09.log` | `Tests  21 passed (21)` |  |
+| API-05 | UC-009 | Configure, import and usage-limit E2E | `Reused` IMP-41 |  | `Pass` |  |  | Its header, file list and totals were read |
+| API-06 | REQ-003, 011 | run restoring, restart, runtime switch, turn failure | `Reused` IMP-39, IMP-41 |  | `Pass` |  |  |  |
+| API-07 | AC-010, 014 | web specs, web typecheck, frontend SDK, sample app | `Reused` IMP-33, IMP-43 |  | `Pass` |  |  | No web, SDK or sample source changed since |
+| API-08 | UC-008, UC-013; AC-016 (a, b, c), REQ-011 | built server, Configure's route, conversations nobody has spoken in, AutoByteus and Codex | `probes/api-e2e/unspoken-conversation.mjs` (`S1` to `S6`, with `S1b`) | ENV-9 | `Pass` | `R2-API-08-50-unspoken.json`, `.log` | 34 of 34 checks `Pass`; `S3 no hand-over and no line in the chat`; `"answered": {"model": "switch-second", "handOver": false}`, `"shown": []` | Round 1 failed here (`F-3`) |
+| API-09 | REQ-006; AC-015 | built server: Configure-saving files and the conversation file | `Reused` IMP-41 |  | `Pass` |  |  | 20 files on a server build of `0c28ee9964` |
+| API-09b | AC-015 | real Codex program; the provider refuses a synthetic key | `Reused` IMP-41 (`RUN_CODEX_E2E=1`) |  | `Pass` |  |  |  |
+| API-14 | UC-002, 005, 010; AC-002, 003, 005, 011 | built server, Configure's route, a Team of two | `SV-07`, `SV-08` in API-51 | ENV-6 | `Pass` | `R2-API-51-sv09.log` | `Tests  21 passed (21)` |  |
 | API-10 | REQ-008 | server and standalone host start and stop: `tests/e2e/startup`, `tests/e2e/shutdown` | batch A (two files at a time), batch B (alone); the three failing cases unmodified on the base build; copies with only the start-up limits lengthened; start-up timed on both builds | ENV-1 | `Pass` | `API-09-09b-10-14-batch-a.log`, `API-10-14-batch-b.log`, `API-10-start-up-timing.log`, `API-10-base-build.log`, `API-10-longer-start-limits.log`, `API-10-*-result.json` | `Tests  4 passed (4)` with the lengthened limits; `3 failed` on the base build with the same errors; first start `healthMs` 85339 and 119510 (this) against 111931 and 118058 (base) | `embedded-ipc-shutdown` 2 passed as is. Three cases exceed their fixed start-up limits on this host, on the base build too: `FU-004`. Shutdown itself took at most 3.2 s against the 10 s bound, nothing survived |
 | API-11 | UC-001; AC-010 | the web configuration probe: setup page, entry gate and Configure in a browser against a built node | `pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=<new>`, unmodified, with the repository's scripted `agy` | ENV-2 | `Pass` | `API-11-web-probe.json`, `API-11-web-probe-signed-out-agy.log` | `"result": "Pass"` with 7 cases `Pass` | The first run failed: the probe brings no Antigravity program, and the real `agy` under a scratch `HOME` is signed out (`the model isn't offered`). Cause shown by a diagnostic copy, since removed. `FU-006` |
-| API-26 | UC-001, 010; AC-001, 005, 010 | a paired phone on the production phone bundle, a built node, a real conversation | `build:mobile-web`, then `test:e2e:mobile-shell --cases=MSP-98-1` | ENV-3 | `Pass` | `API-26-phone-probe.log`, `API-26-mobile-shell-probe.json`, `API-26-MSP-98-1-saved.png`, `-saved-360.png`, `-chinese.png` | `MSP-98-1 Pass`; `"text": "Saved. 1 conversation switched."`, `"colour": "green"`, `"sideways": 0`, `"afterFolder": "second-test-model"`; the Chinese screenshot shows `已保存。1 个对话已切换。` | The first attempt failed because my case's package had a page that never starts the frontend SDK (`API-26-first-attempt.log`); corrected. The phone's own row labels are English in Chinese, as on base: `FU-005` |
-| API-20 | UC-001, 012; AC-001, 008, 014 | web app, Chrome, built node, two scripted runtimes: Save with the chat open, then application work, then a message | `browser-journey.mjs` (run 3) | ENV-2 | `Pass` | `API-20-29-browser-run-3.log`, `.json`, `API-20-configure-after-save.png`, `API-20-header-after-save.png`, `API-20-backend-turn.png` | `PASS API-20 the open chat header names B without a reload (AC-001)`; `PASS API-20 work given by the application shows live in the open chat (AC-014)`; `"messageAfterAnswerMs": 210` | In run 2 the count was taken before the chat had read the application's own message from the stored turn (mine; fixed). The unspoken conversation of the plan's row is proven by API-30 and API-33 |
-| API-21 | UC-003; AC-003, 010 | the same: Save while the agent answers | run 3 | ENV-2 | `Pass` | `API-20-29-browser-run-3.*`, `API-21-configure-while-working.png` | `"message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished."`, `"savedSecondsIntoTheTurn": 9`, `"switchedSecondsAfterAnswer": 1` | Earlier failures were mine: reading an absent message waited 30 s and delayed the Save past the turn |
-| API-22 | UC-006; AC-006 | the same: one conversation's program cannot start | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.log`, `.json`, `API-22-configure-one-refused.png` (folder path covered) | amber `Saved. 3 conversations switched. 1 conversation could not switch: AGY_STARTUP_REFUSED: … It is tried again with its next message.`; the failed one still answers on B, later switches | |
-| API-23 | UC-004, 009; AC-001, 004, 012 | the same: pick in the chat, Configure, Save B, pick again | runs 2 and 3 | ENV-2 | `Fail` | `API-20-29-browser-run-2.*`, `-run-3.*`, `API-23-saved-B.png`, `API-23-open-chat-after-save-B.png` | `FAIL API-23 then Save B: the open chat header names B without a reload`; `"openChatFollowed":false`, header `Retiring test model Antigravity CLI`, Configure and `server` on `second-runtime-model` | Configure, both stored conversations and the node are right (the other 4 checks pass). See Preliminary Classification, `F-1` |
-| API-23b | UC-009, 012; REQ-007, AC-014 | the same: pick in the chat, then application work | run 2 | ENV-2 | `Fail` | `API-20-29-browser-run-2.*`, `API-23b-application-work-after-pick.png` | `"applicationWorkShown": false`, `"occurrences": 0`; after a reload `2`; in `sockets`, the chat's socket 12 closed at `01:11:59`, the pick, and no other opened before the reload | `F-1` |
-| API-23c | UC-001; REQ-007, AC-001, 014 | the same, both changes made in Configure (control) | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.*` | `PASS API-23c two changes made in Configure both reach the open chat, and application work shows live (control)` | Isolates the pick as the trigger |
-| API-24 | UC-010; AC-005 | the same: another folder only | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.*` | `PASS API-24 a folder alone switches nothing and restarts nothing (AC-005)` | |
-| API-25 | UC-005; AC-011 | the same: Reset to defaults | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.*` | `Defaults restored. 1 conversation switched.`, run on A | |
-| API-27 | UC-001; AC-015 | the same after a failed turn, chat open since before and opened after | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.*`, `API-27-opened-after.png` | both `PASS API-27` lines | |
-| API-28 | UC-003; REQ-003 | the same with a background task running | run 3 | ENV-2 | `Pass` | `API-20-29-browser-run-3.*`, `API-28-configure-background.png` | `"savedSecondsSinceSend": 14`, still on A at 22 s, `"switchedSecondsSinceSend": 42` for a 40 s task | |
-| API-29 | UC-003, 004 | the same: Save B, then Save back | run 3 | ENV-2 | `Pass` | `API-20-29-browser-run-3.*`, `API-29-saved-back.png` | first message counts one waiting, second none; notices 7 before and after; `"handOver": false` | |
-| API-20-zh | AC-010 | Configure in Chinese, a real Save | run 2 | ENV-2 | `Pass` | `API-20-29-browser-run-2.*`, `API-20-zh-configure.png` | both `PASS API-20 Chinese` lines | |
-| API-42 | UC-002, UC-009; REQ-007, AC-001, AC-002, AC-012, AC-014 | web app, Chrome: one Team member's chat | `browser-journey.mjs --cases=API-42` | ENV-2 | `Pass` | `API-42-team-member-chat.log`, `.json`, `API-42-member-chat-after-team-save.png`, `API-42-member-row-after-pick.png`, `API-42-member-chat-after-second-save.png` | four `PASS API-42` lines; `"openChatFollowed": true` both times, `"saved": {"team": "B", "members": [{"member": "/probe", "model": "C"}]}`, `"applicationWorkShown": true` | A member's chat keeps its connection through a pick |
-| API-30 | UC-008; AC-008, 016 | real Codex: conversation nobody has spoken in, Save another model, first message | `live-host.mjs --cases=API-30,API-31,API-32` | ENV-4 | `Pass` | `API-30-31-32-live-codex-run-1.log`, `.json` | both `PASS API-30` lines; the turn's Codex record names `gpt-5.6-luna`, `handOverInTurn` false | |
-| API-31 | UC-001; AC-001 | real Codex: spoken conversation at rest; a model setting, then a model | `--cases=API-31,API-32b,API-32` | ENV-4 | `Pass` | `API-31-32-live-codex-run-2.log`, `.json` | both `PASS API-31` lines; one session id, effort `low`, then model `gpt-5.6-luna` | In run 1 my assertion demanded an "Agent runtime changed" row for a model change on the same runtime; no requirement does (DEC-014) |
-| API-32b | UC-003; REQ-003 | real Codex: a background command, no Save (control) | the same run | ENV-4 | `Pass` | `API-31-32-live-codex-run-2.*` | `"ranSeconds": 90`, turn over at 6 s | Codex keeps the command after its turn |
-| API-32 | UC-003; REQ-003; AC-003 | real Codex: the same command, another model saved 10 s after the turn | the same run | ENV-4 | `Fail` | `API-31-32-live-codex-run-2.*`, `API-30-31-32-live-codex-run-1.*` | `"runningBeforeSave": true`, `"runningAfterSave": false`, `"ranSeconds": 19`, the Save answered `"switched": 3, "waiting": 0` | Seen in both runs (run 1: gone at the first look). See Preliminary Classification, `F-2` |
-| API-33 | UC-008; AC-016 (a, b) | real Claude program: unspoken conversation, Save another model; reopened after a restart | `--cases=API-33,API-34` | ENV-4 | `Pass` | `API-33-34-live-claude.log`, `.json` | three `PASS API-33` lines; `"handOver": false`, `"lost": []` | The model's answers are the stand-in's |
-| API-34 | UC-003; REQ-003 | real Claude program: Save while a background command runs, then at rest | the same run | ENV-4 | `Pass` | `API-33-34-live-claude.*` | `"waiting": 1`, switched at `"seconds": 60` for a 60 s command; at rest `"waiting": 0` | |
-| API-35 | UC-001, 002, 007; REQ-008; `TESTING.md` Rule 10 | real Codex and Claude: an agent and both members of a team, Codex → Claude → Codex, restart between the return's Save and message | `--cases=API-35,API-36`, then `codex-records.py` | ENV-4 | `Pass` | `API-35-36-live-both.log`, `.json`, `API-35-codex-turn-records.txt` | `PASS API-35 Codex to Claude…`; on return `TEAL` recalled, and the records show `gpt-6.1-terra` with `"handOverInTurn": true` for Q22, Q23, Q24 | The script's return check reads `FAIL` in the log only because its matcher missed a marker after an escaped newline (`"records": [null, null, null]`); the records were read from the same run's session files. The single agent's chat shows a lost-session line: API-35b |
-| API-36 | UC-006; AC-006 | real Codex signed out (the test's own sign-in link removed), then signed in again | the same run | ENV-4 | `Pass` | `API-35-36-live-both.*` | the failed turn says `Codex App Server isn't signed in on the node this agent runs on. Sign in …`; after sign-in `BACK` on `gpt-6.1-terra` | The Save answered `switched`: Codex accepts a start while signed out, so the turn says why, which AC-006 allows for this check |
-| API-35b | UC-007, UC-013; REQ-008, REQ-011 | real Codex and Claude: a spoken conversation switched, then written, with and without a restart between | `--cases=API-35b` | ENV-4 | `Pass` | `API-35b-switch-then-restart.log`, `.json` | both `PASS` lines; `lostSessionLines` empty without a restart and for Claude, one line for Codex after a restart | Observation `O-1` |
-| API-37 | UC-001, 008; AC-008, 016 | real Antigravity CLI: unspoken conversation, then a Save at rest | `--cases=API-37` | ENV-4 | `Next Round` | `API-37-live-agy.log`, `.json` | the Save answered `"switched": 1`, the turn launched with `--model gemini-4-carbon-low`, `"lost": []`; both turns end with `Individual quota reached … Resets in 4h7m45s.` | No answer from the live model: the host sign-in's quota was used up. Waits for the reset and the next round. The run added its invented conversation to the user's `agy` history |
-| API-38 | UC-012; AC-009 | what the application's backend was told about runs | read in the browser journey and in the live runs; `git diff --stat application-sdk-v0.7.0 HEAD` over the four SDK packages | ENV-2, ENV-4 | `Pass` | `API-20-29-browser-run-2.log`, `-run-3.log`, `API-38-sdk-equals-release.txt`, `API-3*.log` | `PASS API-38 the backend was told of one start and no end (AC-009) after API-20`; `toldSinceLastStart` holds only `RUN_STARTED`, and in API-37 two `RUN_FAILED` for its two refused turns; `diff --stat lines: 0` | The live script keeps events since the node's last restart only |
+| API-26 | UC-001, 010; AC-001, 005, 010 | a paired phone on the production phone bundle, a built node, a real conversation | `build:mobile-web`, then `test:e2e:mobile-shell --cases=MSP-98-1` (unmodified, 120 s node health limit) | ENV-10 | `Pass` | `R2-API-26-phone-probe.log`, `R2-API-26-mobile-shell-probe.json`, `R2-API-26-MSP-98-1-saved.png`, `-chinese.png` | `MSP-98-1 Pass`; `"text": "Saved. 1 conversation switched."`, `"colour": "green"`, `"sideways": 0` at 390 and 360 wide; Chinese `已保存。1 个对话已切换。` | `FU-005` (phone row labels) stands |
+| API-20 | UC-001, 012; AC-001, 008, 014 | web app, Chrome, built node, two scripted runtimes: Save with the chat open, then application work, then a message | `browser-journey.mjs` | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json`, `R2-API-23-saved-B.png` | `PASS API-20 the open chat header names B without a reload (AC-001)`; `checks: 34 passed, 0 failed` |  |
+| API-21 | UC-003; AC-003, 010 | the same: Save while the agent answers | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | three `PASS API-21` lines |  |
+| API-22 | UC-006; AC-006 | the same: one conversation's program cannot start | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | three `PASS API-22` lines |  |
+| API-23 | UC-004, 009; AC-001, 004, 012 | the same: pick in the chat, Configure, Save B, pick again | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json`, `R2-API-23-open-chat-after-save-B.png` | `PASS API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007)`; the picture shows header `second-runtime-model` and the "Agent runtime changed" row (cut to header and last rows) | Round 1 failed here (`F-1`) |
+| API-23b | UC-009, 012; REQ-007, AC-014 | the same: pick in the chat, then application work | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json`, `R2-API-23b-application-work-after-pick.png` | `PASS API-23b after a pick in the chat, work given by the application shows live in the open chat` | Round 1 failed here (`F-1`) |
+| API-23c | UC-001; REQ-007, AC-001, 014 | the same, both changes made in Configure (control) | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | `PASS API-23c` |  |
+| API-24 | UC-010; AC-005 | the same: another folder only | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | `PASS API-24` |  |
+| API-25 | UC-005; AC-011 | the same: Reset to defaults | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | `PASS API-25` |  |
+| API-27 | UC-001; AC-015 | the same after a failed turn, chat open since before and opened after | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | both `PASS API-27` lines |  |
+| API-28 | UC-003; REQ-003 | the same with a background task running | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | both `PASS API-28` lines |  |
+| API-29 | UC-003, 004 | the same: Save B, then Save back | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | `PASS API-29` |  |
+| API-20-zh | AC-010 | Configure in Chinese, a real Save | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | both `PASS API-20 Chinese` lines |  |
+| API-42 | UC-002, UC-009; REQ-007, AC-001, 002, 012, 014 | web app, Chrome: one Team member's chat | the same run | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | four `PASS API-42` lines |  |
+| API-30 | UC-008; AC-008, 016 | real Codex program: conversation nobody has spoken in, Save another model, first message | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-30-31-32-43-44-codex-standin.log`, `.json` | three `PASS API-30` lines |  |
+| API-31 | UC-001; AC-001 | real Codex program: spoken conversation at rest; a model setting, then a model | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-30-31-32-43-44-codex-standin.log`, `.json` | two `PASS API-31` lines; one session, effort `low`, then `gpt-5.6-luna`, and the secret word is still in the history sent |  |
+| API-32b | UC-003; REQ-003 | real Codex program: a background command, no Save (control) | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-32b-codex-standin.log`, `.json` | `"turnOverAt":2`, `"ranSeconds":90` |  |
+| API-32 | UC-003; REQ-003; AC-003 | real Codex program: the same command, another model saved 10 s after the turn | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-30-31-32-43-44-codex-standin.log`, `.json` | `"waiting": 1`, `"runningAfterSave": true`, `"ranSeconds": 90`, `"switchedSecondsAfterEnd": 0`; next message on `gpt-5.6-luna` | Round 1 failed here (`F-2`) |
+| API-33 | UC-008; AC-016 (a, b) | real Claude program: unspoken conversation, Save another model; reopened after a restart | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-33-36-49-standin.log`, `.json` | four `PASS API-33` lines |  |
+| API-34 | UC-003; REQ-003 | real Claude program: Save while a background command runs, then at rest | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-33-36-49-standin.log`, `.json` | three `PASS API-34` lines |  |
+| API-35 | UC-001, 002, 007; REQ-008; `TESTING.md` Rule 10 | real Codex and Claude programs: an agent and both members of a team, Codex → Claude → Codex, restart between the return's Save and message | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-33-36-49-standin.log`, `.json` | two `PASS API-35` lines; on return each request holds the hand-over |  |
+| API-36 | UC-006; AC-006 | real Codex program signed out (its key file removed), then signed in again | `live-host.mjs --codex-standin --cases=API-36` | ENV-8 | `Pass` | `R2-API-36-signed-out.log`, `.json` | the turn says `Codex App Server isn't signed in on the node this agent runs on. …`; after sign-in `BACK` on `gpt-6.1-terra` | The first run's `FAIL` was my stand-in answering a request without a key |
+| API-35b | UC-007, UC-013; REQ-008, REQ-011 | real Codex and Claude programs: a spoken conversation switched, then written, with and without a restart between | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-33-36-49-standin.log`, `.json` | both `PASS API-35b` lines | Observation `O-1` |
+| API-37 | UC-001, 008; AC-008, 016 | real Antigravity CLI and model: unspoken conversation, then a Save at rest | `live-host.mjs --codex-standin --cases=API-37` | ENV-8 | `Pass` | `R2-API-37-live-agy.log`, `.json` | two `PASS API-37` lines: `READY` on the newly saved model, then `AGAIN` after a Save at rest; launched with:       1 gemini-4-neon-low;      1 gemini-4-carbon-low;      1 gemini-4-neon-low; | The run adds its invented conversation to the user's `agy` history |
+| API-38 | UC-012; AC-009 | what the application's backend was told about runs | read in the browser journey and the live runs | ENV-7 | `Pass` | `R2-API-20-29-42-journey.log`, `.json` | `PASS API-38 the backend was told of one start and no end (AC-009) after API-20`; `no run end told after the failures and switches` | The released SDK no longer equals this worktree's; API-45 covers released applications |
 | API-39 | UC-001, UC-002, UC-012; persisted data `Directly Usable — No Migration`; AC-001 | the base build's data on the code head, one data folder, Configure's route | `probes/api-e2e/upgrade.mjs` (run 4); run 3 is the control that restarts the base build | ENV-5 | `Pass` | `API-39-upgrade-run-4.log`, `.json`, `API-39-upgrade-run-1.*`, `API-39-upgrade-run-3-base-restart-control.*` | `PASS at start every conversation reads, on its old model, with no switch nobody asked for`; `PASS a Save switches every conversation made by the old build`; all four answer on `switch-third` with no error | Run 4's one `FAIL` line is one assertion of mine that expected no hand-over after any model change: for spoken conversations the hand-over is AutoByteus's existing rule, for the unspoken one it is `F-3`; the script now asserts the two apart. Run 1's other `FAIL` (failed binding reads `ATTACHED`) is base behaviour, shown by run 3. Run 3 also shows that the base build, restarted, loses the unspoken conversation (`ORPHANED`); this build keeps it |
 | API-40 | all | repository gates on the committed state | `pnpm check:test-catalog`, `pnpm check:contract-dist`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check_secrets.sh`; `node scripts/typecheck.mjs` in the server package | this worktree at `6dc5088766`; typecheck at `c825dd44bc` | `Pass` | | catalog `3827 test files in 66 groups … OK`; contract `PASS`; `Licensing is consistent.`; hygiene passed; `secret gate: PASS`; typecheck `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` | The changed web test files are `.mjs`; web source is unchanged since the implementation's web typecheck (`IMP-23`, `IMP-26`) |
 | API-41 | ticket limit: no run or override settings in logs | the node logs of this round, and the log calls the ticket adds | a search written by the command into the evidence file | ENV-2, ENV-4, ENV-5 | `Pass` | `API-41-logs-hold-no-settings.txt` | the added calls print ids and reason text; the only objects naming a settings key are three existing diagnostics that name the runtime kind; `0 lines` of them added by the diff | Node logs themselves are not committed |
 | API-12 | build inputs | release build from a fresh clone | not run | | `Next Round` | | | Waits for the fix of `F-1` to `F-3`: the proof belongs to the code that will be delivered, and a fix may change the packages it builds |
+| API-45 | UC-012; AC-009, AC-017 | a page bundled with the published SDK 0.7.0 from npm, web app, Chrome | `browser-journey.mjs --sdk=<0.7.0> --cases=API-45` | ENV-7 | `Pass` | `R2-API-45-released-sdk.log`, `.json` | `checks: 5 passed, 0 failed`: no connection after a pick (the stated exception), the next message or a reopen shows the work and the saved model, no error, no run end | Two earlier runs failed only my control assertion (socket count; no pause after the second pick) |
+| API-46 | UC-012; AC-017 | this worktree's chat on the server from before the ticket (29 files of `802029f87b` in `dist`) | `base-dist.mjs apply`, `--cases=API-46`, `restore` | ENV-7 | `Pass` | `R2-API-46-older-node.log`, `.json` | three `PASS API-46` lines; `dist restored: 29 files, checksums equal` |  |
+| API-47 | UC-007; AC-018 | web app: a Team works, Save, the application is updated through its own Applications page, one agent replaced | `browser-journey.mjs --update --cases=API-47,API-48` | ENV-7 | `Pass` | `R2-API-47-48-update-through-page.log`, `.json`, `R2-API-47-configure-while-the-team-works.png`, `R2-API-47-replace-dialog.png` | four `PASS API-47` lines: the unchanged member on the saved model; the replacing agent on its own default (C), no row, no hand-over | Run 1 failed two assertions of mine |
+| API-48 | UC-002; AC-019 | the same for an ended Team conversation, one agent replaced and one added | the same run | ENV-7 | `Pass` | `R2-API-47-48-update-through-page.log`, `.json`, `R2-API-48-configure-save-for-the-ended-team.png` | `Saved. 1 conversation switched.`; unchanged, replaced and added member on the saved model A although the new agents' own default is C |  |
+| API-50 | UC-007, UC-013; AC-016, REQ-011 | built server: unspoken conversation after a restart, and one the application ended and reopens | `unspoken-conversation.mjs` `S7`, `S8`, `S9a`, `S9b` | ENV-9 | `Pass` | `R2-API-08-50-unspoken.json` | `S9a`, `S9b`: `stopped at the Save, which counts it as switched`, `no hand-over and no line in the chat` |  |
+| API-51 | UC-008; AC-008, AC-016 (b), REQ-011 | durable: built server, Configure's route, another model and another runtime | whole switch end-to-end file; then `-t "SV-09"` with the plain-start branch disabled in `dist` | ENV-6 | `Pass` | `R2-API-51-sv09.log` | `Tests  21 passed (21)`; with the branch disabled `1 failed`: the agent got `[System: runtime hand-over]` |  |
+| API-43 | UC-003; AC-003, REQ-003 | real Codex program: a message sent while the command runs and the switch waits | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-30-31-32-43-44-codex-standin.log`, `.json` | answered `MEANWHILE` on the old model with the command still running; `"ranSeconds": 120`, switched 1 s after |  |
+| API-44 | UC-002, 003; AC-002, 003 | real Codex program, a Team: one member has a background command, the other works in the foreground | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-30-31-32-43-44-codex-standin.log`, `.json` | three `PASS API-44` lines; the first member switched 1 s after its command, with `"bStillRunning": true` on the old model |  |
+| API-49 | UC-008; AC-016 (b) | real Codex and Claude programs: an unspoken conversation moved to the other runtime | `live-host.mjs --codex-standin` | ENV-8 | `Pass` | `R2-API-33-36-49-standin.log`, `.json` | four `PASS API-49` lines: answered; no hand-over, no changed-model line, no lost-session line |  |
 
 ## Acceptance-Criteria Proof
 
-Each criterion and the cases that prove it; the cases hold the evidence.
+Each criterion and the cases that prove it; the cases hold the evidence. Where a case uses the real Codex program, the model behind it was scripted (the account was out of usage).
 
 | Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result (`Proven`/`Not Proven`/`Only The User Can Check`/`Accepted Unverified Risk (DEC-*)`) | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
 | AC-001 | Yes | `API-20`, `API-23c`, `API-31`, `API-42` | `Proven` | |
-| AC-002 | Yes | `API-14` (`SV-07`), `API-42` | `Proven` | |
-| AC-003 | Yes | `API-21`, `API-28`, `API-34`, `API-29`; `API-32` fails | `Not Proven` (`F-2`) | |
-| AC-004 | Yes | `API-23` | `Not Proven` (`F-1`: the open chat stays on the picked model after Save B) | |
+| AC-002 | Yes | `API-14` (`SV-07`), `API-42`, `API-44` | `Proven` | |
+| AC-003 | Yes | `API-21`, `API-28`, `API-29`, `API-34`, `API-32`, `API-43`, `API-44` | `Proven` | |
+| AC-004 | Yes | `API-23`, `API-42` | `Proven` | |
 | AC-005 | Yes | `API-24`, `API-14` | `Proven` | |
 | AC-006 | Yes | `API-22`, `API-36`, `API-08` (`S4`, `S5`) | `Proven` | |
-| AC-007 | Yes | `API-14` and `API-04` (`SV-04`: a waiting switch across a restart), `API-35` | `Proven` | |
-| AC-008 | Yes | `API-30`, `API-33`, `API-08` (`S1` to `S3`) | `Proven` | |
-| AC-009 | Yes | `API-38`, `API-39` | `Proven` | |
+| AC-007 | Yes | `API-04` (`SV-04`: a waiting switch across a restart), `API-35`, `API-39` | `Proven` | |
+| AC-008 | Yes | `API-30`, `API-33`, `API-37`, `API-08` (`S1` to `S3`), `API-51` | `Proven` | |
+| AC-009 | Yes | `API-45` (released SDK), `API-38`, `API-39`, `API-47` | `Proven` | |
 | AC-010 | Yes | `API-20`, `API-20-zh`, `API-21`, `API-22`, `API-26`, `API-07`, `API-11` | `Proven` | |
 | AC-011 | Yes | `API-25`, `API-14` | `Proven` | |
 | AC-012 | Yes | `API-23`, `API-42`, `API-14` (`SV-06`) | `Proven` | |
-| AC-013 | Yes | `API-03` (the service tests the criterion asks for) | `Proven` | |
-| AC-014 | Yes | `API-20`, `API-42` | `Proven` | As written. After a pick in a single agent's chat it does not hold (`F-1`, `API-23b`) |
+| AC-013 | Yes | `API-04` (`SW-02`, `SW-05`), `API-01` | `Proven` | |
+| AC-014 | Yes | `API-20`, `API-23b`, `API-42` | `Proven` | |
 | AC-015 | Yes | `API-27`, `API-09b`, `API-04` | `Proven` | |
-| AC-016 | Yes | `API-08`, `API-33` | `Not Proven` (`F-3`: (b) on AutoByteus's own runtime; (a) and (c) pass) | |
+| AC-016 | Yes | `API-08`, `API-50`, `API-30`, `API-33`, `API-49`, `API-37`, `API-51` | `Proven` | |
+| AC-017 | Yes | `API-23b` (this SDK), `API-45` (released SDK), `API-46` (AutoByteus from before the ticket) | `Proven` | |
+| AC-018 | Yes | `API-47`, `API-09` (the across-update file) | `Proven` | |
+| AC-019 | Yes | `API-48`, `API-09` (the across-update file) | `Proven` | |
 
 ## Validation Confidence Scorecard (Mandatory)
 
@@ -136,8 +148,8 @@ The post-repository column was assessed at the end of the round from the reposit
 
 ## Desktop Application Validation (When Applicable)
 
-- Approach executed, and any deviation from the investigation's plan: no desktop shell run. No Electron file changed; Configure, the application page and its chat are web pages, driven in Chrome against a built node (ENV-2) and, on the phone bundle, from a paired phone (ENV-3).
-- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: web-equivalent `API-20` to `API-29`, `API-42`, `API-11`, `API-26`; node lifecycle `API-10`, `API-35`, `API-35b`, `API-39`. No shell-specific behavior is changed.
+- Approach executed, and any deviation from the investigation's plan: no desktop shell run. No Electron file changed; Configure, the application page and its chat are web pages, driven in Chrome against a built node (ENV-7) and, on the phone bundle, from a paired phone (ENV-10).
+- Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: web-equivalent `API-20` to `API-29`, `API-42`, `API-45` to `API-48`, `API-11`, `API-26`; node lifecycle `API-10`, `API-35`, `API-35b`, `API-39`, `API-50`. No shell-specific behavior is changed.
 - Effect on any already-running desktop application: `None`. Every node, data folder and browser was this run's own.
 - Behavior not directly proven and its confidence consequence: none for the shell.
 
@@ -160,68 +172,42 @@ The post-repository column was assessed at the end of the round from the reposit
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, or removed this round: `Yes`
+- Repository-resident durable coverage added, updated, or removed this round: `Yes` (with round 1's three changes, not yet reviewed)
 
 | Path / Test | Change (`Added`/`Updated`/`Removed`) | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
 | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (`SV-07` added; `SV-06` reads its Team member by address) | `Added`, `Updated` | `API-14` | |
-| `autobyteus-web/tests/e2e/phone/mobile-applications-98-cases.mjs` (`MSP-98-1`) | `Added` | `API-26` | |
-| `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` (runs `MSP-98-1`; its header comment) | `Updated` | `API-26` | |
+| `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (`SV-09` added this round; `SV-07` added and `SV-06` corrected in round 1) | `Added`, `Updated` | `API-51`, `API-14` | |
+| `autobyteus-web/tests/e2e/phone/mobile-applications-98-cases.mjs` (`MSP-98-1`, round 1) | `Added` | `API-26` | |
+| `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` (runs `MSP-98-1`; round 1) | `Updated` | `API-26` | |
 
-- Added or updated paths attached for proportional test-code review: `No` — the result is `Fail`; the message goes to failure-origin review, and the test-code review follows a passing round
+- Added or updated paths attached for proportional test-code review: `Yes`
 - Diff or repository evidence supplied for removed paths: `N/A`, nothing removed
 
 ## Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
-| Antigravity CLI | the repository's scripted CLI, in the browser, web probe and phone cases | turns have to be held, counted and failed on demand, without an account | the real program was tried in `API-37`, which gave no model answer (quota) |
-| Model behind AutoByteus's own runtime | a local OpenAI-compatible stand-in (browser, upgrade) | no account or local model needed; it records each request | answers are fixed text; what is asserted is which model was asked and with what |
-| Claude's model provider | a local stand-in behind the real Claude Code program | no test vault on this host; the user's Claude files are off limits | the answers and the decision to use a background command are scripted; session, resume and task handling are the program's own |
-| Codex usage limit | the repository's fake Codex app server, `API-39` | to make a failed conversation on demand | the real Codex is used in `API-30` to `API-36` |
-| Application | the configuration fixture package as an invented "Garden Notes" application | the ticket forbids private application names | its backend is small; it uses the released SDK packages (`API-38-sdk-equals-release.txt`) |
+| Codex's model provider | a local stand-in (`probes/api-e2e/codex-standin.mjs`) behind the real Codex program, signed in with a made-up key in a throwaway `CODEX_HOME` | the account signed in on this computer is out of usage until 2027-01-02 23:33 (`R2-API-31-32-codex-usage-limit.log`); no test vault on this host | the model's choice to run a command in the background and its answers are scripted; the program's sessions, resume, shell tool and background terminals are its own |
+| Claude's model provider | a local stand-in behind the real Claude Code program | no test vault on this host; the user's Claude files are off limits | the same as above |
+| Antigravity CLI | the repository's scripted CLI, in the browser, web probe and phone cases; the real `agy` in `API-37` | turns have to be held, counted and failed on demand, without an account | see `API-37` |
+| Model behind AutoByteus's own runtime | a local OpenAI-compatible stand-in (end-to-end, browser, upgrade) | no account or local model needed; it records each request | answers are fixed text; what is asserted is which model was asked and with what |
+| Application | the configuration fixture package as an invented "Garden Notes" application | the ticket forbids private application names | its backend is small |
+| Published frontend SDK | the real package 0.7.0 from npm, bundled into that application (`API-45`) | — | the page is the test's own, not a released application |
+| A node from before the ticket | 29 base files of `802029f87b` in this worktree's `dist` (`API-46`) | no released node with this application on this host | the base build, not the released installer |
 
 ## Preliminary Classification (On `Fail`)
 
-Three product failures. Each has a control that differs in one step. No case's result depends on a held or delayed step. What was scripted: the runtimes of each environment (below) and, in every browser case, a scripted program that writes a turn's result 700 ms late so that it does not end before the page has "input accepted". The Reality Checks stand (`API-23` follows `UC-004` and `API-08` `UC-008` as written; `API-23b` and `API-32` are `Passed` rows).
+`N/A` — no case fails in this round.
 
-### `F-1`: after a model picked in the chat, the open chat stops following the conversation
+Round 1's three failures, rechecked first:
 
-- Cases: `API-23` (check "then Save B: the open chat header names B without a reload"), `API-23b`. Criteria: REQ-007, and AC-004 as far as what the open chat shows. AC-001 and AC-014 as written have no pick in them and pass (`API-20`).
-- Sequence: an application's chat is open; the user picks another model at its top; then (a) saves another model in Configure, or (b) uses the application, which gives the same agent work.
-- Expected: the open chat names the saved model, shows the "Agent runtime changed" row and shows the application's work live.
-- Observed: (a) Configure says `Saved. 2 conversations switched.`, Configure, both stored conversations and the node's conversation read are on B, and the open chat still names C with no new row; (b) the work does not appear. Both appear after the next message the user types, or after a reload. Seen in three journey runs.
-- Control: `API-23c`, the same two changes both made in Configure, passes, application work included.
-- Cause (read, and matching the socket record): `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:94`, inside `switchModel`: `if (!conversation!.address.memberAddress) disconnect();`, then one `settle(true)`. Nothing connects again until `sendText`, `continueTurn` or a load. The server tells only open page sessions (`application-agent-communication-service.ts`, `conversationChanged`). `design-spec.md` DS-006 assumes the chat "stays connected", and rejects closing connections for exactly this effect (AR-004).
-- Reach: a single agent's chat. A team member's chat keeps its connection through a pick and follows the later Save (`API-42`). The line is in the released SDK, from autobyteus-844 (`971448af50`), unchanged by this ticket; on the base build a pick also ended the run. What is new is that the ticket keeps the binding attached and promises that the open chat follows. DEC-010 and `FU-001` except only a stopped conversation or one whose program died; this one is live.
-- Preliminary classification: `Design Impact`. Recommended owner: Solution Designer. Installed applications carry the released SDK, and a server cannot reconnect a chat that closed its own socket, so the choice between an SDK change and an accepted exception touches intended behavior.
+| Round 1 ID | What it was | Now | Cases |
+| --- | --- | --- | --- |
+| `F-1` | after a model picked in a chat, the open chat stopped following | fixed in this worktree's SDK; applications on the released SDK keep the gap, which REQ-007 and DEC-015 now state (`FU-009`) | `API-23`, `API-23b`, `API-45` |
+| `F-2` | a Save ended a Codex agent's background command | fixed: the switch waits, the command runs to its end, the switch follows | `API-32`, `API-43`, `API-44` |
+| `F-3` | an unspoken conversation got a hand-over after a model change on AutoByteus's own runtime | fixed: no hand-over, no line | `API-08`, `API-50`, `API-51` |
 
-### `F-2`: a Save ends a Codex agent's background command
-
-- Case: `API-32`. Criteria: REQ-003, UC-003 ("Nothing of the work is lost"), AC-003.
-- Sequence: a Codex agent is asked to start a long command in the background and ends its turn; while the command runs, the user saves another model in Configure.
-- Expected: the Save says the conversation switches when its agent has finished; the command runs to its end; then the conversation switches.
-- Observed: the Save answers `"switched": 3, "waiting": 0`; the command, running before the Save, is gone 3 s after it, 19 s into its 90 s. Seen in both runs that reached it.
-- Control: `API-32b`, the same without a Save: the command runs its full 90 s after the turn ended.
-- Cause (read): `autobyteus-server-ts/src/agent-execution/domain/agent-background-task-count.ts` counts running tasks only for an `event-stream` inspection; Codex's is `snapshot` (`backends/codex/backend/codex-agent-run-backend.ts:50`), with `backgroundTaskNotices` `unsupported`. So `tryPrepareIfQuiescent` takes the run as quiet and the switch stops it. `design-spec.md` defines at rest as "its status is not `running` and no background task of it runs".
-- Reach: Codex. A team member's switch goes through the same gate (read, not run; `API-42` used a scripted runtime with no background command). Claude waits correctly (`API-34`), and so does the scripted Antigravity background step (`API-28`). Idle shutdown uses the same count already; the Save is the new path that reaches it.
-- Preliminary classification: `Design Impact`. Recommended owner: Solution Designer. Waiting for a Codex command needs both a check that asks Codex for its terminals and a way to learn that the last one ended, which Codex does not announce to AutoByteus today.
-
-### `F-3`: a conversation nobody has spoken in gets a hand-over after a model change on AutoByteus's own runtime
-
-- Case: `API-08` (`S3`), seen also in `API-39`. Criteria: AC-016 (b), REQ-011 ("no hand-over"), UC-008.
-- Sequence: an application opens a conversation; the user writes nothing, saves another model of AutoByteus's runtime in Configure, then writes.
-- Expected: the new model answers; the agent gets no hand-over.
-- Observed: the new model answers; the first request carries `[System: runtime hand-over] Another agent worked on this run before you …`, naming journals with no work in them, and the empty chat shows a "Model changed from … to …" row.
-- Control: the same change on Codex (`S2`), and on the real Codex and Claude programs (`API-30`, `API-33`): no hand-over, no row.
-- Cause (read): `llm-management/services/run-model-selection-service.ts`, `continuationFor`, keeps the session on AutoByteus only when both models' context capacities are verified and the new one is not smaller. A started run nobody has spoken in still counts as having a session (`startedAt` is set), so a switch is recorded and its hand-over sent. LM Studio models are built without `resolved_model_metadata` (`autobyteus-ts/src/llm/lmstudio-provider.ts`), so by the code every change between them takes this path; with verified capacities, by the code, only a smaller model does (not run). Neither file is changed by this ticket; the promise is new (REQ-011, AC-016).
-- Design: `design-spec.md` leaves alone only a pending switch "to another runtime" that nobody has spoken in; the same-runtime one is not considered, and DEC-014 hands over on a smaller model.
-- Effect: the message is answered and nothing is lost; the agent is told to take over work that does not exist.
-- Preliminary classification: `Design Impact`. Recommended owner: Solution Designer (either a run nobody has spoken in changes model without a hand-over, or AC-016 (b) is narrowed).
-
-### `O-1` (observation, against no stated criterion): a lost-session line after a switch to Codex and a restart
-
-A conversation that has been spoken in is switched back to Codex in Configure, AutoByteus is restarted before the next message, and the chat gets the row `The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal.` The message is answered, with the hand-over; nothing is lost (`API-35`: `TEAL` recalled). Without the restart there is no row, and Claude shows none with a restart (`API-35b`). The row names a session that never held anything: the Save started it at once (new with this ticket, DEC-014) and Codex keeps no session until a message is sent. AC-016 and REQ-011 cover only a conversation nobody has spoken in, and `design-spec.md` accepts "spoken, then switched, then nothing said" as "restore as today". For the Solution Designer to decide together with `F-1` and `F-2`.
+`O-1` of round 1 (an extra "session was no longer available" line after a switch to Codex and a restart) is follow-up `FU-008`.
 
 ## Temporary Methods And Cleanup
 

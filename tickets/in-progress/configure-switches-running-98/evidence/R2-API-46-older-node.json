@@ -1,0 +1,135 @@
+{
+ "startedAt": "2026-12-27T06:57:02.371Z",
+ "commit": "166ef48ef6",
+ "steps": {
+  "API-46": {
+   "sdk": {
+    "bundledFrom": "the worktree source",
+    "version": "0.7.0",
+    "followsAfterPick": true
+   },
+   "before": {
+    "run": "A",
+    "ended": false,
+    "openSockets": 2
+   },
+   "afterPick": {
+    "header": "Retiring test model Antigravity CLI",
+    "run": "C",
+    "ended": true,
+    "openSockets": 1,
+    "saved": null,
+    "bindings": [
+     "TERMINATED"
+    ],
+    "told": [
+     "RUN_STARTED",
+     "RUN_TERMINATED"
+    ]
+   },
+   "afterNextMessage": {
+    "header": "Retiring test model Antigravity CLI",
+    "run": "C",
+    "openSockets": 2
+   },
+   "workShownAfterwards": true
+  }
+ },
+ "checks": [
+  {
+   "case": "API-46",
+   "name": "control: the node is the one from before this ticket (a pick ends the run and Configure is not changed)",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "run": "C",
+    "ended": true,
+    "openSockets": 1,
+    "saved": null,
+    "bindings": [
+     "TERMINATED"
+    ],
+    "told": [
+     "RUN_STARTED",
+     "RUN_TERMINATED"
+    ]
+   }
+  },
+  {
+   "case": "API-46",
+   "name": "the new chat works on it: the pick holds, the next message is answered and the chat follows again (AC-017)",
+   "result": "Pass",
+   "found": {
+    "sdk": {
+     "bundledFrom": "the worktree source",
+     "version": "0.7.0",
+     "followsAfterPick": true
+    },
+    "before": {
+     "run": "A",
+     "ended": false,
+     "openSockets": 2
+    },
+    "afterPick": {
+     "header": "Retiring test model Antigravity CLI",
+     "run": "C",
+     "ended": true,
+     "openSockets": 1,
+     "saved": null,
+     "bindings": [
+      "TERMINATED"
+     ],
+     "told": [
+      "RUN_STARTED",
+      "RUN_TERMINATED"
+     ]
+    },
+    "afterNextMessage": {
+     "header": "Retiring test model Antigravity CLI",
+     "run": "C",
+     "openSockets": 2
+    },
+    "workShownAfterwards": true
+   }
+  },
+  {
+   "case": "API-46",
+   "name": "no browser error (AC-017)",
+   "result": "Pass",
+   "found": []
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "sdk": {
+  "bundledFrom": "the worktree source",
+  "version": "0.7.0",
+  "followsAfterPick": true
+ },
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "06:59:29.836",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "06:59:34.363",
+   "closed": "06:59:37.257"
+  },
+  {
+   "socket": 3,
+   "opened": "06:59:43.158",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

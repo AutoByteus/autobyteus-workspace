@@ -1,0 +1,5 @@
+# API-37: live-host.mjs, the real agy 1.6.4 and its provider. commit 166ef48ef6, 2026-12-27 08:50.
+[07:50:24] PASS API-37 unspoken AGY conversation: answered on the new model, no lost session (AC-016)
+[07:50:47] PASS API-37 a Save at rest switches the spoken conversation; answered on it
+checks: 2 passed, 0 failed
+models on the agy command line, in order (count name):       1 gemini-4-neon-low;      1 gemini-4-carbon-low;      1 gemini-4-neon-low;

@@ -70,3 +70,31 @@
 | 2026-12-27 07:24 | API-08, API-50 (S9) | Completed | Pass | unspoken-conversation.mjs again with S9a/S9b: 34 checks, 34 Pass, error null. Application-ended conversations switch at the Save and answer on the saved model with no hand-over or line. |
 | 2026-12-27 07:33 | API-51 | Started | | application-agent-conversation-switch.e2e.test.ts, whole file, with the new SV-09. |
 | 2026-12-27 07:41 | API-51 | Completed | Pass | whole switch file: 21 tests passed, SV-09 among them (417 s). |
+| 2026-12-27 07:44 | API-45 | Started | | browser-journey.mjs with the released SDK 0.7.0 from npm. |
+| 2026-12-27 07:44 | API-40 | Started | | gates and server typecheck at 166ef48ef6. |
+| 2026-12-27 07:56 | API-45 | Completed | Pass | released SDK 0.7.0: 5 checks passed. Runs 1 and 2 failed my own control assertion only (run 1 wrong socket count, run 2 no pause after the second pick). |
+| 2026-12-27 07:57 | API-46 | Started | | this ticket chat on the base server: base versions swapped into dist, journey case API-46, then restored. |
+| 2026-12-27 07:59 | API-46 | Completed | Pass | 3 checks passed on the base server; dist restored, checksums equal. |
+| 2026-12-27 07:59 | API-47, API-48 | Started | | browser-journey.mjs --update: the application updated through its own page. |
+| 2026-12-27 08:06 | API-47, API-48 | Completed | Fail (my script) | run 1: three checks failed on my own assertions (reply cut at 120 characters; newcomer expected on the first launch although its copied agent has a default of its own). Fixed; rerun. |
+| 2026-12-27 08:06 | API-47, API-48 | Started | | rerun with the new agents on a default of their own (model C). |
+| 2026-12-27 08:11 | API-47, API-48 | Completed | Pass | 7 checks, none failed. |
+| 2026-12-27 08:11 | API-31, API-32b, API-32, API-43, API-44 | Started | | live-host.mjs on real Codex, alone. |
+| 2026-12-27 08:23 | API-31, API-32b, API-32, API-43, API-44 | Stopped | Not Tested (usage limit) | real Codex refuses every turn: usage limit of the host sign-in, reset Jan 2nd 2027 11:33 PM. Stopped after two timeouts; run folder cleared. |
+| 2026-12-27 08:25 | API-32b | Started | | live-host.mjs --codex-standin: real Codex program, scripted model, no account (smoke of the stand-in). |
+| 2026-12-27 08:28 | API-30, 31, 32, 43, 44 | Started | | live-host.mjs --codex-standin, group 1. |
+| 2026-12-27 08:28 | API-33, 34, 35, 35b, 36, 49 | Started | | live-host.mjs --codex-standin, group 2, beside group 1. |
+| 2026-12-27 08:31 | API-30 to API-36, API-43, API-44, API-49 | Interrupted | | the application restarted (update) at about 08:31 and stopped both groups; no result kept. Folders cleared; both groups start again. |
+| 2026-12-27 08:32 | API-30, 31, 32, 43, 44 | Started | | live-host.mjs --codex-standin, group 1 (again). |
+| 2026-12-27 08:32 | API-33, 34, 35, 35b, 36, 49 | Started | | live-host.mjs --codex-standin, group 2 (again), beside group 1. |
+| 2026-12-27 08:32 | API-26 | Started | | build:mobile-web, then the phone probe case MSP-98-1. |
+| 2026-12-27 08:41 | API-36 | Started | | again, with a stand-in that refuses requests without a key; the first run answered a signed-out Codex (my stand-in). |
+| 2026-12-27 08:43 | API-30, 31, 32, 43, 44 | Completed | Pass | real Codex program, scripted model: 13 checks, none failed. |
+| 2026-12-27 08:43 | API-33, 34, 35, 35b, 49 | Completed | Pass | 15 checks, none failed; API-36 reruns (stand-in fault). |
+| 2026-12-27 08:43 | API-32b | Completed | Pass | control: the command ran its 90 s with no Save. |
+| 2026-12-27 08:43 | API-36 | Completed | Pass | 2 checks: signed out, the chat says Codex is not signed in; signed in, it answers. |
+| 2026-12-27 08:48 | API-26 | Completed | Pass | MSP-98-1 Pass on the phone bundle, probe unmodified. |
+| 2026-12-27 08:48 | API-37 | Started | | live-host.mjs on the real agy, alone. |
+| 2026-12-27 08:50 | API-37 | Completed | Pass | real Antigravity model answered: 2 checks. |
+| 2026-12-27 08:51 | API-10 | Started | | server-lifecycle group: end-to-end startup and shutdown one file at a time, then its unit and integration folders. |
+| 2026-12-27 08:58 | API-10 | Checkpoint | | startup and shutdown: 3 passed, the two opt-in files run now with their switches; unit and integration folders 289 passed, 2 skipped. |

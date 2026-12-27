@@ -24,8 +24,12 @@
        ✓ SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016)  20107ms
        ✓ SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)  19540ms
  Test Files  1 passed (1)
+      Tests  21 passed (21)
    Duration  417.53s (transform 597ms, setup 564ms, import 205ms, tests 356.13s, environment 0ms)
 ## SV-09 alone, branch disabled (expected to fail)
        × SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016) 5080ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 AssertionError: expected '## Agent Identity\n\n- Name: Probe So…' not to match /\[System: runtime hand-over\]/
  Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Duration  154.44s (transform 686ms, setup 604ms, import 242ms, tests 105.17s, environment 0ms)
