@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-009, `Approved`)
+- Upstream Requirements Doc: `tickets/in-progress/configure-switches-running-98/requirements-doc.md` (SR-013, `Approved`)
 - Upstream Investigation Notes: `investigation-notes.md` (same folder)
 - Upstream Solution Revision Record: `solution-revision-record.md` (same folder)
 - Reviewed Design Spec: `design-spec.md` (same folder)
-- Supplemental Task Artifacts Reviewed: `evidence/IMP-01-unspoken-conversation.md`, its two probe results, `evidence/IMP-01-trial-fix.patch`, `evidence/IMP-02-pick-taken-back.md`, `code-review-report.md` (CRR-001) and `evidence/code-review/CRR-001-pick-not-saved-result.txt`; DI-01 in `implementation-revision-record.md`
-- Relevant Solution Revision IDs: `SR-009` (difference to `SR-008`, with its wording correction `462e126f58`)
+- Supplemental Task Artifacts Reviewed: `evidence/IMP-01-unspoken-conversation.md`, its two probe results, `evidence/IMP-01-trial-fix.patch`, `evidence/IMP-02-pick-taken-back.md`, `code-review-report.md` (CRR-003), `evidence/code-review/CRR-001-pick-not-saved-result.txt`, `evidence/API-31-32-live-codex-run-2.log`; DI-01 in `implementation-revision-record.md`
+- Relevant Solution Revision IDs: `SR-013` (difference to `SR-012`)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-007`
-- Current Review Round: 7
-- Trigger: SR-009, the Solution Designer's answer to CR-001 of the code review (CRR-001, Fail)
-- Prior Review Round Reviewed: 6 (`ARCH-REV-006`, Pass on SR-008)
-- Latest Authoritative Round: 7
-- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `50308a159e`; design base `a7fef927d4`. The implementation is committed; it was read only where SR-008 and SR-009 speak of it, which is no code review. Two built classes were run on invented records in round 4; the Code Reviewer's probe shows CR-001; everything else was read. Sections not touched by SR-006 to SR-009 are carried from ARCH-REV-003.
+- Current Architecture Review Revision ID: `ARCH-REV-011`
+- Current Review Round: 11
+- Trigger: SR-013, the Solution Designer's answer to AR-012 (ARCH-REV-010, Fail)
+- Prior Review Round Reviewed: 10 (`ARCH-REV-010`, Fail on SR-012)
+- Latest Authoritative Round: 11
+- Current-State Evidence Basis: branch `codex/autobyteus-98-configure-switches-running` at `c12ee2b503`, and `origin/personal` at `802029f87b` for autobyteus-87, which is not in the branch yet; design base `a7fef927d4`. The implementation of SR-009 is committed; it was read only where SR-008 to SR-010 speak of it, which is no code review. SR-010 and SR-011 are being implemented; nothing of SR-012 and SR-013 is built. Two built classes were run on invented records in round 4; the Code Reviewer's probe shows CR-001; in round 8 the installed Codex (0.180.0) was asked for the background commands of a thread nobody has spoken in; everything else was read. Sections not touched by SR-006 to SR-013 are carried from ARCH-REV-003.
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.
 
@@ -31,16 +31,17 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: one runtime and model per agent or team member, changed in Configure or in a chat, and all its conversations follow. Working agents finish first. A conversation that cannot switch goes on with its old model.
 - Relevant existing behavior and evidence confirmed: Save, Reset, pick, reopen, idle shutdown, input, observer, stream, page session, released SDK chat, team selection save, account change: read in the code.
-- Scope guardrail confirmed: yes. Folders, delegated runs, other products' runs and the SDK are outside.
+- Scope guardrail confirmed: yes. Folders, delegated runs and other products' runs are outside. The SDK is inside only as DS-007 says.
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
-- Remaining material ambiguity: `None`. The requirement changes of SR-004 to SR-009 stay inside the user's direction; the Solution Designer tells the user of DEC-010 to DEC-014. DEC-014 replaces a detail of autobyteus-844; it follows from what the user asked for here (stop, switch, start when he saves). UC-013 reaches past applications, but UC-008 needs the rule, and one rule for one fact is right.
+- Remaining material ambiguity: `None`. The requirement changes of SR-004 to SR-013 stay inside the user's direction; the Solution Designer tells the user of DEC-010 to DEC-018. DEC-014 replaces a detail of autobyteus-844; it follows from what the user asked for here (stop, switch, start when he saves). UC-013 reaches past applications, but UC-008 needs the rule, and one rule for one fact is right.
 - Use cases missing from the design: none. The Model Router's own run, missing in SR-006, is covered. A run that works on after a failed turn, missing in SR-002, is covered by autobyteus-97's report going on after `FAILED`.
 - Statements about existing code the design relies on: opened at their places, and true. New in this round: "every other platform notice goes to an agent that has worked before". Checked for each sender: skill and tool-list notices are posted only while the run's status is `running`, else they wait for its next input; usage-limit, continue, restart, delegation and background-task notices follow the agent's own work; the runtimes' own notices follow a turn; team changes reach team members only. Checked in this round: both kinds of commit (`continuationFor`, `applyRuntimeSelection`), every failure in and after `persistAndPublish`, and the readers of `ended` in the packages, samples and server (only the released chat's `load`; the server's own `working` is computed from it).
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 to UC-009 | New, Changed | Pass | Pass | Pass | Confirmed | — (UC-008: proved with the trial fix, 16 of 16) |
+| UC-001, UC-002, UC-004 to UC-009 | New, Changed | Pass | Pass | Pass | Confirmed | — |
+| UC-003 | New | Pass | Pass: API-32 | Pass | Confirmed | — |
 | UC-013 | Changed | Pass | Pass: reproduced by the probe, S0, S2, S4 | Pass | Confirmed | — |
 | UC-010 to UC-012 | Passing through, Preserved | Pass | Pass | Pass | Confirmed | — |
 
@@ -60,6 +61,52 @@ Checked for SR-009, in the code:
 - `Reset` already writes an override's removal and its waiting switches without this check.
 - A pick cannot make an application less ready: it only replaces one launch by one that has just been accepted.
 
+Checked for SR-010, in the code. The three questions of the handoff:
+
+1. *Reach of the plain start with a pending switch.* `pendingRuntimeSwitch` on a standalone run comes from the Settings Save, the Model Router's launch change, a pick, the automatic switch and this ticket's switch. Every one of these runs is started by `activateOnce`, so one place serves all. What each holds:
+   - Nobody spoke: Studio's or an application's run after a Save, the router never asked: `none`, plain start on the saved launch. Nothing is lost.
+   - Work came as a notice (delegated run, the router after a request): counted, `present`, the switch as today.
+   - Automatic switch: follows a failed turn, so an input is recorded: `present`.
+   - An earlier attempt had written the marker and then failed: the work is in the closed segment, which is read: `present`; the attempt is completed as today.
+   - `activatePrepared` keeps the pending field in its target today; the design says it is cleared in the same commit. `persistAndPublish` already passes `clearPendingRuntimeSwitch`, and a commit that did not land leaves the record with the pending switch, so the way back finds the launch it committed.
+   - The two checks: the switch path does not ask today either whether the model is offered. The token-usage check it drops protects the older usage of a run; a run nobody has spoken in has none, and `assertCurrentSchemaReady` stays.
+2. *Can the repetition go on for something else than work?* It never stops or starts anything by itself: `refused` is not repeated, `getBinding` without a result ends it, and the platform's shutdown answers `refused`. Other sources of `waiting`:
+   - `already_switched`: only when the record changes between two reads in one attempt; the next attempt reads anew.
+   - `TERMINATING`, and a Team "starting or stopping": pass; the attempt after them commits the switch. One read every 2 s if such a state stays.
+   - A turn held for the person's retry: until he acts. One quiet check and one model check every 2 s. Accepted.
+   - A Codex command without an end: stated in the design.
+   - So it can last, but not do harm. SR-010 did not run it where it is needed (AR-010); SR-011 does.
+3. *A team member's live run:* reached. `ConfiguredAgentExecutionHandle` starts members through the same `AgentRunManager`, and the busy-run recorder and the background-task query already ask them by their run ID. `createApplicationRunAccess` holds the manager and builds `createApplicationConversationRuns`; the design names both since SR-011.
+
+Also checked: a Codex command of a turn is marked as background at that turn's end, before `AGENT_AT_REST` is told, so the first question after a turn finds it. A Codex thread nobody has spoken in answers an empty list at once (3 ms, run in round 8), so UC-008 does not wait a minute. Members of a team reach each other through the Team root, not through the application's input.
+
+Checked for SR-011, in the code: which waits get no signal, now that the reason decides.
+
+- Its own background command (`running`, `unknown`): asked again, whatever others do. Codex is the only runtime with this answer.
+- Its own turn: the turn's end is told.
+- Messages queued behind that turn: the next turn starts by itself and its end is told.
+- A dispatch that has not returned at the turn's end: every runtime answers a dispatch when the turn has started or the message is taken, not when it ends. So this needs an answer that ends before its message is acknowledged. While the binding does no turn it is tried again; while another member works it waits for the next rest. Two coincidences at once, and only a delay: no finding.
+
+Checked for SR-012, in the code of autobyteus-87 (`802029f87b`):
+
+- An address does not name one agent for good, and a member that returns with the same agent gets its old run (`planTeamMembershipChange`): true. A row that names the run can't reach another agent through the binding's members.
+- The start trigger: `resumeApplication` has the two callers the design names; the reentry already holds the continuation service. After `takeUpOpenConversationsAgain`, not waited for: right. If the return fails after that, a switch has been made for nothing worse than a stopped application.
+- An attempt between the two passes (a repetition for a Codex command): the binding still reads open, its run is ended, so the run is started before the others are ended. If that start fails, the row stays and the second pass brings the conversation back. Harmless, as the notes say.
+- A repeated `ATTACHED` keeps the members: `handleMembers` stores them on the stored binding, `handleAttached` reads it again. True.
+- **SR-012's sentence "A save's leaf is still found by address: it is the application's present agent there" is not true for an ended conversation.** Its binding's members and its stored Team are the ones from before the update. They follow the definition only when the Team is restored (`AgentTeamRunManager` restore → `followStored`; `MEMBERS` at the observer's attach); the live pass (`TeamDefinitionChangeListener`) covers live runs only, and `takeUpOpenConversationsAgain` only open bindings. See MP-9, AR-012; corrected by SR-013.
+- FU-010's "the next Save or pick for that member puts it right" was therefore true only for a conversation opened since the update. SR-013 makes it exact.
+
+The two limits the handoff asks to judge:
+- *A live team changes its members in the milliseconds before the binding is told:* accepted. It takes an edit at that instant, and the consequence is a model that the next Save corrects.
+- *A joining member starts on its agent's default, not on Configure's:* accepted for a Save made **before** it joined (87's rule, FU-010). Not for a Save made after the update: that Save is for this member (AR-012, answered by SR-013).
+
+Checked for SR-013, in the code of autobyteus-87:
+
+- The agent of a row and the agent of a member are the same kind of ID: Configure's leaf (`ApplicationLaunchResourceBaselineBuilder`) and the Team's definition (`FlatTeamDefinitionResolver`) both get it from `resolveScopedAgentMemberRef`. So a row is never taken for another agent's by its form.
+- After a restore the new members are stored before the reopen goes on: `MEMBERS` is told before the first `ATTACHED`, in the observer's one order, and `bringBack` waits for `ATTACHED`. The second attempt sees them.
+- A pick on another member of an ended Team opens it without trying the rows. Nothing is lost: each later input, reopen or Continue tries them first, and a member gets work from another one only after one of these.
+- `joins` is not repeated by the timer: only `waiting` is.
+
 ## Supplemental Artifact Coherence Verdict
 
 `None`
@@ -77,7 +124,7 @@ Checked for SR-009, in the code:
 
 | Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked Through It, With An Example Per Case? | Checked Against Existing Data And Real Dependencies It Relies On? | The Layers Above Follow It Without Mappings, Recomputed Facts Or Second Copies? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ConversationSwitch` | Pass | Pass: compared with `factsOf` before any stop | Pass | Pass | Pass | Pass |
+| `ConversationSwitch` | Pass | Pass: place and agent name it, also before the agent has joined; compared with `factsOf` before any stop | Pass | Pass | Pass | Pass |
 | `ApplicationConversationSwitches` | Pass | Pass | Pass | N/A | Pass | Pass |
 | `TURN_COMPLETED` without a turn | Pass: one more occasion, written into the documents | Pass | Pass | Pass: contract, validator, chat model, sample | Pass | Pass |
 | `ObservedRunLifecycleEvent` `AGENT_AT_REST` | Pass | Pass | Pass | Pass: 97's design; the statuses of agents and members carry the count of background tasks | Pass | Pass |
@@ -93,11 +140,12 @@ Checked for SR-009, in the code:
 | Spine ID | Scope | Spine Is Readable? | Narrative Is Clear? | Facade Vs Governing Owner Is Clear? | Main Domain Subject Naming Is Clear? | One Owner Per Node, In Call Order? | Off-Spine Concerns Stay Off Main Line? | Secondary Spine Attached At A Named Node? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Bounded Local | Pass | Pass | Pass | Pass | Pass: the way back serves both kinds of commit; the question comes after the two checks and before any start | Pass | Pass | Pass |
+| DS-002 | Bounded Local | Pass | Pass | Pass | Pass | Pass: the way back serves both kinds of commit; the question whether anybody spoke comes before both the switch and the restore | Pass | Pass | Pass |
 | DS-003 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-004 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-005 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-005 | Primary | Pass | Pass: the reason of the wait decides whether it is asked again | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-006 | Return-Event | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-007 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -117,6 +165,7 @@ Checked for SR-009, in the code:
 | Team member's save | Pass | Pass | N/A | Pass | Works live and stopped; `UNCHANGED` is found before any stop; `canSwitchRuntime` is not on this path |
 | A switch that waits | Pass | Pass | Pass | Pass | `pendingRuntimeSwitch` cannot say it: it is the launch of a stopped run |
 | "Has anyone spoken?" | Pass | Pass: the inspector that team members and the account case already use | N/A | Pass | Extended by the router's request; its other readers never see the router's run |
+| What a runtime says only when asked | Pass | Pass: the run's own question; `inspectBackgroundWork` answers `unknown` for runtimes that report by themselves, where `none` is needed | Pass | Pass | — |
 | At rest | Pass | Pass | N/A | Pass | Extends 97's `ObservedRunLifecycle`; the reason not to use `delegatedRunStatusOf` holds (`initializing` counts as running there) |
 
 ## Ownership Overlap Verdict
@@ -132,7 +181,7 @@ Checked for SR-009, in the code:
 
 ## Dependency Graph Verdict
 
-Module graph of the current code, type-only imports included: TypeScript parser over `autobyteus-server-ts/src` at `a7fef927d4`: 86 modules, 61 pairs that import each other, one cyclic group of 80. `application-orchestration ↔ application-platform` is one of the pairs. The new edges between modules all exist today (`application-platform → application-orchestration`, `agent-execution → agent-team-execution`, both reporters → `runtime-management`). None adds a pair or a cycle. SR-006 adds no edge: the lifecycle service imports the inspector today.
+Module graph of the current code, type-only imports included: TypeScript parser over `autobyteus-server-ts/src` at `a7fef927d4`: 86 modules, 61 pairs that import each other, one cyclic group of 80. `application-orchestration ↔ application-platform` is one of the pairs. The new edges between modules all exist today (`application-platform → application-orchestration`, `agent-execution → agent-team-execution`, both reporters → `runtime-management`). None adds a pair or a cycle. SR-006 adds no edge: the lifecycle service imports the inspector today. SR-010 adds none between modules: `backgroundWorkOf` stays inside `agent-execution`.
 
 The planned graph is explicit: `Pass`. `ObservedRunLifecycle` stays free of execution code, as 97 demands: `agentActivity` takes plain values.
 
@@ -156,6 +205,7 @@ Each claim in the design about imports: `Pass`. No application SDK depends on `@
 | `applyWaitingSwitches` | Pass | Pass | Pass | Low | Pass |
 | `switchQuietRunInPlace` | Pass | Pass | Pass | Low | Pass |
 | `saveMemberLaunch` | Pass | Pass | Pass | Low | Pass |
+| `conversationRuns.backgroundWorkOf` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`. `saveMemberLaunch` maps the Team's results; `conversationChanged` on the stream handle is the session's only way to its subscription.
 
@@ -202,7 +252,8 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 
 | Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `renewLostSession`'s question for the account case | Pass | Pass: `restoreStarted` asks first, for every reason | Pass | Pass | `ConversationOnAnotherAccountError` comes only from a started restore, so the order holds |
+| `renewLostSession`'s question for the account case | Pass | Pass: `activateOnce` asks first, for every reason and also with a pending switch | Pass | Pass | `ConversationOnAnotherAccountError` comes only from a started restore, so the order holds |
+| The single retry after 1 s | Pass | Pass: the repetition | Pass | Pass | — |
 | The pick's end of an ATTACHED or FAILED binding; 86's sentence; comments and docs | Pass | Pass | Pass | Pass | — |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -210,12 +261,13 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 | Area | Compatibility Wrapper / Dual-Path / Legacy Retention Exists? | Clean-Cut Removal Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | Pick path, page event | No | Pass | Pass | — |
+| The SDK's chat keeps its disconnect after a pick | No: one path, it follows what the page says | N/A | Pass | A published SDK must work on an older AutoByteus; no version is asked |
 
 ## Change / Refactor Safety Verdict
 
 | Area | Sequence Is Realistic? | Temporary Seams Are Explicit? | Cleanup / Removal Is Explicit? | Verdict |
 | --- | --- | --- | --- | --- |
-| Six steps, the riskiest premise tried in step 2, which found DI-01; step 4 waits for the merged 97, with the facts to check named | Pass | Pass | Pass | Pass |
+| Seven steps; step 7 is SR-010, its SDK version left to the release | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -225,9 +277,35 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 
 ## Design Walk Verdict
 
-`Pass`. Walked for SR-006 to SR-009:
+`Pass`. Walked for SR-013:
 
-- Which runs reach the question: every started standalone run without a pending switch: Studio's, applications', delegated copies, the Model Router's.
+- *An update replaced W by X and added Y, conversation ended, Save for the team:* rows for X and Y → another agent, or nobody, in an ended Team → kept, `joins`, counted as switched; the others are saved. Next message: reopen → `joins` → restored, members stored → rows tried again → X and Y on the saved model → answer. The same before a Continue. Works, AC-019.
+- *A second Save before he continues:* replaces the rows. *AutoByteus restarts in between:* the rows stay. Works.
+- *A row for W waits, then the update:* as SR-012. AC-018 holds.
+- *X can't be started or can't join, or the Team can't follow:* refused → kept and tried at the next input; not in an open Team → row removed, W keeps its model. Accepted.
+- *A removed member comes back:* the row waits for it and it gets its old run back; a normal switch. Works.
+- *A single agent:* its row is not checked for the agent; it can't change. Works.
+
+Walked for SR-012:
+
+- *Waiting row, the update replaces or removes the member:* Team open → the run is no current member → row removed, the new agent untouched. Team ended by the update → the row is saved on the old agent's stored launch and removed; at the next restore it becomes a former member. The unchanged member keeps its row and is switched. Works, AC-018.
+- *Update with the program off, open conversations:* ended, brought back, then switches. Works.
+- *Start of AutoByteus:* as before. Works.
+- *A pick on a member:* the row of its run goes; its save finds the slot's leaf by address. Works while the Team is open, and a pick opens it.
+- *An update replaced or added a member, conversation ended, then a Save for the team:* works since SR-013 (MP-9).
+
+Walked for SR-011: member A's Codex command ends while B works → asked within 2 s → `none` → `saveMemberLaunch` for A only → switched; B's next message is answered on the new model. A starts a turn of its own meanwhile → not quiet → its rest is told. A and B both wait, A for its command and B for its turn: both rows are tried, B answers not quiet, nothing is stopped. Codex silent for a minute while B works: counts as `none`, switched. The binding ends or is deleted: no live run, or no binding, so the timer ends. All work.
+
+Walked for SR-010:
+
+- *A Codex command outlives the turn, single agent:* Save → `running` → waits → every 2 s → ended → switched. A message meanwhile goes to the old model; its rest asks again. AutoByteus restarts: the run is not live, switched. Codex does not answer: a minute, then as today. The application ends the idle run: not live, committed. All work.
+- *The same in a team, nobody else working:* works. *Another member working:* works since SR-011 (MP-8).
+- *A pick in the open chat:* closed, read, not ended → connected; the catch-up reads what came between. A stopped conversation, a chat on an older AutoByteus: reads ended, waits. A refused connection: one more read, no loop. A member's chat keeps its connection. A Continue that is refused behind a switch: ends with the same rule. All work.
+- *Nobody has spoken, another model or runtime:* plain start, live and stopped; the new runtime does not start: the old launch is stored, plain start on it. All work.
+
+Walked for SR-006 to SR-009:
+
+- Which runs reach the question: every started standalone run, since SR-010 also with a pending switch: Studio's, applications', delegated copies, the Model Router's.
 - What each holds after its first input: a person's, an application's or another agent's message is a `user` record, written before the model answers. A delegation's work packet counts. So a stop, a crash or a failed turn after the input leaves `present`. AutoByteus's own runtime writes an `assistant` record for each answer of the model, also an empty one.
 - Archived records: complete segments are read; a pending segment's records are still in the active file. After a switch the closed journal counts.
 - Runs from older versions: `startedAt` (May 2026) is younger than the recorder of Codex and Claude (April 2026), and `activateOnce` refuses a started run without it. The active file's old name is migrated.
@@ -290,6 +368,30 @@ Each domain word keeps one meaning: `Pass` ("waiting" beside "pending" is explai
 - Reachability: `Reachable`
 - Review consequence: CR-001 of the code review, resolved in the design by SR-009. ARCH-REV-001 to ARCH-REV-006 passed "runs the same save" without asking what that save refuses
 
+### `MP-8` — a Codex member's command ends while another member works
+
+- Related approved requirement or established contract: REQ-003 ("In a team each member is switched when it has finished itself. A command it still runs in the background is work too"), AC-003
+- Relevant use case(s): UC-003
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger: he saves another model for one member while the team works
+- Support evidence: AC-003 names a team with one member working and Codex with a background command that outlives its turn; members hand work to each other and work at the same time
+- Forward path: member A (Codex) starts a command, ends its turn and hands over to B → Save → A `running`, waits → `isWorking(bindingId)` is true, because `ObservedRunLifecycle` counts every member → no timer → A's command ends; Codex sends nothing, so no `AGENT_AT_REST` → nothing until some member of the team ends a turn
+- Lifecycle preconditions and material consequence: B's turn is longer than A's command, the one coincidence. A has finished but stays on the old model until then. If B writes to A in that time, A answers with the old model: this message does not pass the application's `beforeInput`. A member on Claude, Antigravity or AutoByteus's own runtime is switched at once, because its end of a task is an event
+- Reachability: `Reachable` (read, not run)
+- Review consequence: AR-010, resolved by SR-011
+
+### `MP-9` — a Save after an update that replaced or added a member
+
+- Related approved requirement or established contract: REQ-002 with UC-002 ("in every existing conversation of that team"), REQ-006 (Configure says what happened), REQ-005's sentence ("the conversations you already have switch to it and continue")
+- Relevant use case(s): UC-002, UC-009 (the other conversations of a pick)
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger: he updates an application whose new version has another agent at `/writer`, opens Configure and saves another model for the team. Later he continues an older conversation
+- Support evidence: autobyteus-87 exists so that updated members reach existing conversations; an application's conversations are ended when idle, and by the update itself
+- Forward path: conversation ended, its binding and stored Team still have the old agent W at `/writer` → `waitingSwitches` finds the leaf of the new agent X by address and writes a row for W's run → `applyOne`: W is among the binding's members → `saveMemberLaunch("/writer")` → `saveStoppedTeamLaunches` writes the launch on W → `switched`, row removed → the next message restores the Team → `followStored`: W becomes a former member, X joins with its agent's default or the run's first launch → X answers on that, not on what he saved. A member the update **added** gets no row at all
+- Lifecycle preconditions and material consequence: the conversation was not opened between the update and the Save, the one coincidence, and the usual state of an older conversation. Configure counts it as switched, and nothing corrects it
+- Reachability: `Reachable` (read, not run)
+- Review consequence: AR-012, resolved by SR-013
+
 MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-revision-record.md`).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
@@ -298,11 +400,11 @@ MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-
 
 ## Review Decision
 
-`Pass`. CR-001 is resolved in the design. Leaving out the check is right: a check of the picked member would repeat the switch's own and could only refuse what has already happened. No finding is open.
+`Pass`. AR-012 is resolved. No finding is open. SR-010 to SR-013 are ready for implementation together.
 
 ## Findings
 
-`None`. AR-009 is resolved: DEC-014 and Key Tradeoffs name a row only for a switch that starts a new session.
+`None`. AR-012 (Medium) is resolved: the row names place and agent, waits for a member that has yet to join, and is applied after the restore, before a message or a Continue.
 
 ## Review Scorecard
 
@@ -320,7 +422,7 @@ MP-1, MP-3 and MP-4 of round 1 are answered by SR-004 (see `architecture-review-
 | 10 | `Removal And Legacy` | 10 | — |
 | 11 | `Design Walk` | 10 | — |
 
-- Pass bar: `9.5` in every applicable category: met. Categories 1, 3, 4, 7, 8 and 11 were checked again for SR-009; the others are carried from ARCH-REV-006.
+- Pass bar: `9.5` in every applicable category: met. Categories 1, 2, 3, 7 and 11 were checked again for SR-013; 5, 6 and 9 are carried from ARCH-REV-010, 4 and 10 from ARCH-REV-008, 8 from ARCH-REV-007.
 - Overall: `10/10`
 
 ## Classification
@@ -342,9 +444,19 @@ Implementation Engineer; the Solution Designer is informed
   - Claude and the other external runtimes: the plain start of an unspoken run is read, not run. It is the start every new run takes.
   - A session with only side notices (skill, tool list) and no answer is started new. Nothing a person or an agent said is lost.
   - 97 asserts "read as ended" for a failed run (its AC-006, test CONV-03). This ticket changes that answer afterwards; both test files are named in the design.
-  - After its own pick the released chat disconnects by itself and connects with the next message, as today.
+  - A live team that changes its members at the instant a switch is applied, or a Save is made (see *Checked for SR-012*).
+  - A member whose stored facts can't be read is not "another agent": the attempt is refused and the row stays, as today.
+  - The second attempt after a restore belongs to `reopen` and `continueTurn` only, not to the shared `bringBack`: `takeUpOpenConversationsAgain` uses that too, and its switches start after it.
+  - `applyWaitingSwitches` answers `waiting` with its reason; the Save counts both reasons as waiting.
+  - A dispatch that has not returned at its turn's end, while another member works: the switch waits for the next rest (see *Checked for SR-011*).
+  - `activatePrepared`: its target copies the stored record. Without removing the pending switch there, the comparison after the commit fails and the start is refused.
+  - `autobyteus-server-ts/docs/modules/run_history.md` (about line 243) and `GLOSSARY.md` (about line 966) speak of a run nobody has spoken in; add that it holds with a pending switch too.
+  - A pick in the chat still ends a Codex command that runs in the background (DEC-016, FU-007). The user should hear it when DEC-016 is reported to him.
+  - A command that Codex starts between the answer and the stop: a few milliseconds, and it needs a turn, which the quiet check sees.
+  - The question can take 5 s if Codex hangs; messages and picks of that conversation wait behind it.
   - 959 is not merged; the design's check at the merge stays necessary.
-- Apart from the two classes run in round 4 and the engineer's probe, statements about behavior come from reading.
+- Rounds 1 to 7 did not see CR-004, CR-005 and CR-006. CR-004's cause stood in this report as a residual risk; CR-005's in a comment of the quiet check; CR-006 was accepted with the design's own exception.
+- Apart from the two classes run in round 4, the question to Codex in round 8 and the engineer's probe, statements about behavior come from reading.
 
 ## Latest Authoritative Result
 

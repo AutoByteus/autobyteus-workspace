@@ -13,6 +13,10 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-005 | Round 5 / SR-007 | SR-007 | Fail | Pass | 10; 10 | AR-008 |
 | ARCH-REV-006 | Round 6 / SR-008 (DI-02) | SR-008 | Pass | Pass | 9.95; 9.5 (category 1) | AR-009 |
 | ARCH-REV-007 | Round 7 / SR-009 (CR-001) | SR-009 | Pass | Pass | 10; 10 | AR-009 |
+| ARCH-REV-008 | Round 8 / SR-010 (CR-004 to CR-006) | SR-010 | Pass | Fail | 9.6; 8 (categories 3, 11) | AR-010, AR-011 |
+| ARCH-REV-009 | Round 9 / SR-011 | SR-011 | Fail | Pass | 10; 10 | AR-010, AR-011 |
+| ARCH-REV-010 | Round 10 / SR-012 (autobyteus-87 merged) | SR-012 | Pass | Fail | 9.6; 8 (categories 2, 11) | AR-012 |
+| ARCH-REV-011 | Round 11 / SR-013 | SR-013 | Fail | Pass | 10; 10 | AR-012 |
 
 ## Revision Entries
 
@@ -174,3 +178,92 @@ The latest `design-review-report.md` is authoritative.
 - Score change and the resolved or new findings behind it: 9.95 to 10. Category 1: 9.5 to 10 (AR-009)
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: autobyteus-97 is not merged; that the other conversations follow while a model is down was read, not run
+
+### ARCH-REV-008 — SR-010: the chat connects again, Codex is asked, an empty chat is never handed over
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 8; SR-010 (`a31f948fdb`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-010; CR-004, CR-005, CR-006 of the Code Reviewer (CRR-003), reproduced by API/E2E
+- Relevant solution revision IDs: `SR-010`
+- Prior authoritative decision: `Pass` (ARCH-REV-007), which did not hold for these three
+- Current authoritative decision: `Fail` (`Design Impact`)
+- What changed in the review result: CR-004 (DS-007) and CR-006 (DS-002) are resolved in the design. CR-005 is resolved for a single agent; in a team the repetition stops while another member works, so a Codex member that has finished waits for somebody else's turn (AR-010). Rounds 1 to 7 had missed all three; CR-004's cause was written down here as a residual risk.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | | | | |
+
+- New or remaining finding IDs: AR-010 (`Medium`), AR-011 (`Low`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 10 to 9.6. Categories 3 and 11: 10 to 8 (AR-010); category 5: 10 to 9.5 (AR-011)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: nothing of SR-010 is built or run; AR-010 is read from the code, not run
+
+### ARCH-REV-009 — SR-011: a member's own background command is asked again while others work
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 9; SR-011 (`2e10b76185`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-011; AR-010, AR-011
+- Relevant solution revision IDs: `SR-011`, with `SR-010`
+- Prior authoritative decision: `Fail` (ARCH-REV-008)
+- Current authoritative decision: `Pass`
+- What changed in the review result: the reason of a wait decides whether it is asked again. ARCH-REV-008 had asked to keep the rule with the binding for a dispatch that has not returned, "because that turn's end is told"; that is not so for this one case, since the turn has ended by then. It needs two coincidences and only delays, so it stays a residual risk.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-010 | Open, Medium | Resolved | SR-011 | DS-005 *Ask again*; the walk's row for the team; tests; AC-003 |
+| AR-011 | Open, Low | Resolved | SR-011 | DS-005 *Ask before the switch*; reuse table; file mapping |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.6 to 10. Categories 3 and 11: 8 to 10 (AR-010); category 5: 9.5 to 10 (AR-011)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: nothing of SR-010 and SR-011 is built or run
+
+### ARCH-REV-010 — SR-012: the waiting switch after the merge of autobyteus-87
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 10; SR-012 (`63791705fb`, `2471159cfd`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-012; the merge checks of autobyteus-87
+- Relevant solution revision IDs: `SR-012`
+- Prior authoritative decision: `Pass` (ARCH-REV-009)
+- Current authoritative decision: `Fail` (`Design Impact`)
+- What changed in the review result: the three merge checks are answered rightly for a switch that waits when the update comes. A Save made after the update is stored on the agent that is about to leave, in every conversation not opened since (AR-012). Both named limits are judged: the instant of a live change is accepted; the joining member's default model is accepted only for a Save made before it joined.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | | | | |
+
+- New or remaining finding IDs: AR-012 (`Medium`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 10 to 9.6. Categories 2 and 11: 10 to 8 (AR-012)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: AR-012 is read from the merged code, not run; the merge itself is not made yet
+
+### ARCH-REV-011 — SR-013: a Save after an update waits for the member that has yet to join
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 11; SR-013 (`c12ee2b503`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-013; AR-012
+- Relevant solution revision IDs: `SR-013`, with `SR-010` to `SR-012`
+- Prior authoritative decision: `Fail` (ARCH-REV-010)
+- Current authoritative decision: `Pass`
+- What changed in the review result: the row names place and agent. The designer added the attempt after the restore, before a Continue, which my preferred way had left out.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-012 | Open, Medium | Resolved | SR-013 | Data Contract; DS-005 *Whose switch it is*; the walk's row; AC-019, DEC-018 |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.6 to 10. Categories 2 and 11: 8 to 10 (AR-012)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: read against the merged code, not run; the merge of autobyteus-87 into the branch is not made yet
