@@ -9,7 +9,7 @@
 - Design status: `Ready`
 - Investigation notes: `tickets/in-progress/configure-switches-running-98/investigation-notes.md`
 - Authorities read, 2026-12-26: `references/design-principles.md`; `DESIGN.md`; `docs/design-cases.md` cases 42, 53, 58; `autobyteus-server-ts/docs/design/data_migration_guideline.md` sections 1 to 4
-- Project documents created or changed here: `autobyteus-server-ts/docs/design/runtime_switch.md` (new, asked for by the user), its link in `DESIGN.md` and in `docs/design/README.md`; `docs/design-cases.md` case 87
+- Project documents created or changed here: `autobyteus-server-ts/docs/design/runtime_switch.md` (new, asked for by the user), its link in `DESIGN.md` and in `docs/design/README.md`; `docs/design-cases.md` case 89
 - Conflicts with project principles: `None`
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.

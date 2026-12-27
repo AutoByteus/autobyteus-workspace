@@ -119,3 +119,9 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - `agent-run-lifecycle-observer.ts` `checkEnd` reports a run that is down once no lane turn is open; until then the binding reads ATTACHED, and a message goes through `resolveInputReadyAgentRun`, which starts the run or fails with the reason.
 - After ARCH-REV-014 (`Read`): the line above holds for a message that `sendRunInput` gets, not for a chat without a connection: it goes `reopen` (answers a FAILED binding as it is) → `connect` (refused without a live run). `checkEnd` returns while the run counts as failed. `origin/personal`'s pick ends the binding before the commit (`endAsIdle`). The terminal transition writes once: a second end finds TERMINATED and tells nothing.
 - `deliverInput` (`application-agent-communication-session.ts`) drops the error of a refused message; the released frame parser takes any text in `error.message`.
+
+### `origin/personal` at v1.5.22-beta.1 (2026-12-27, `Read`; trial merge with `git merge-tree`, nothing run)
+
+- New: autobyteus-979 (an agent switches the account on the user's word) and autobyteus-204 (old migrations removed). Neither changes this design; no migration of this ticket exists any more.
+- 979 stops the asking agent last, after its turn or 60 s, and continues it also after a failed turn. Its stop goes through `stopNotingWork`, where this branch uses `runWorkOf`: both stay, `BACKGROUND_WORK_BUDGET_MS` goes from this file.
+- Conflicts: `GLOSSARY.md`, `runtime-account-restart.ts`, `application-account-switch.e2e.test.ts`, `docs/design-cases.md`. 979 took design cases 87 and 88; this ticket's is 89 now.

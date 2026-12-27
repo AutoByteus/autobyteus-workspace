@@ -1060,7 +1060,7 @@ Principle 19 (walk every use case); Principle 10 (one owner per fact).
 - **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
 - **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.
 
-### Case 87: A Switch With Its Own Rules Beside The Platform's (autobyteus-98, SR-014 and SR-016)
+### Case 89: A Switch With Its Own Rules Beside The Platform's (autobyteus-98, SR-014 and SR-016)
 
 `DESIGN.md`: start simple; Principle 7 (search for an existing owner first).
 

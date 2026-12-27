@@ -30,7 +30,7 @@ runtime switch*. How it is stored and carried out:
 | A pick in an application's chat | The person presses Stop first; the pick is refused until then | At once for a single agent, with the next message for a team member |
 | Save in an application's Configure | The Save stops it (Configure says so beforehand) | At once for a live single agent, and for a team member that was at work; else with the next message. One that was at work goes on by itself |
 | An agent changes a run it delegated, with `stop_if_running` | The change stops it, and says which work was cut off | With the next message, which the delegating agent sends |
-| A switched or renewed account of a runtime | The platform stops it | At once for an agent that was at work, which goes on by itself; else with the next message. An application's agents: see below |
+| A switched or renewed account of a runtime | The platform stops it; the agent that asked for the change is stopped last, after its turn | At once for an agent that was at work, which goes on by itself; else with the next message. An application's agents: see below |
 | "Switch and continue" after a failed answer | It is not at work | At once |
 
 An agent that a Save in Configure or an account change stopped at its work goes
