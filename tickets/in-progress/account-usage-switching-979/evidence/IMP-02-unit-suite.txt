@@ -1,0 +1,45 @@
+# check: IMP-02
+# command: (cd autobyteus-server-ts; npx vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --maxWorkers=4)
+# commit: c72ae1ee65; while it ran, the new end-to-end helper was added untracked, which is its one failure (tracked-imports). Committed in 16495e111c; rerun in IMP-03
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR (temporary HOME), COREPACK_HOME
+# date: 2026-12-27
+
+==== excerpt of /tmp/979-unit.log
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (28 tests) 2132ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (49 tests) 3192ms
+ ✓ tests/unit/agent-tools/agent-runtimes/switch-agent-runtime-account-tool.test.ts (22 tests) 166ms
+ ✓ tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts (15 tests) 12ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (7 tests) 33ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (22 tests) 9ms
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts (1 test | 1 skipped)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts (2 tests | 2 skipped)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts (2 tests | 2 skipped)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts (1 test | 1 skipped)
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-accounts.test.ts (37 tests) 126ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (34 tests) 94ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (13 tests) 34ms
+ ✓ tests/unit/restart-resume/runtime-account-restart.test.ts (22 tests) 118ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts (17 tests) 13ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-accounts.test.ts (11 tests) 649ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts (5 tests) 170ms
+ ↓ tests/agent-work-journal/perf/work-journal-open-file-cost.perf.test.ts (2 tests | 2 skipped)
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 25ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (8 tests) 5147ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts (4 tests) 860ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts (18 tests) 4ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (4 tests) 4ms
+     × finds no tracked code importing an untracked file in this repository 2928ms
+ ✓ tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 76ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts (3 tests) 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/available-agent-runtimes-answer.test.ts (2 tests) 3ms
+ ✓ tests/unit/compositions/runtime-limit-reading.test.ts (1 test) 2ms
+ ✓ tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts (4 tests) 2ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-dependencies.test.ts (1 test) 18ms
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
++ Tracked code importing files that are not tracked: 1
++  - autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts -> ../../helpers/runtime-accounts-built-node.js
+ Test Files  1 failed | 1350 passed | 5 skipped (1356)
+      Tests  1 failed | 12435 passed | 9 skipped (12445)
+   Duration  1036.93s (transform 24.33s, setup 57.97s, import 408.69s, tests 451.22s, environment 70ms)

@@ -1,0 +1,77 @@
+# check: IMP-04
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/runtime/runtime-management --no-watch --no-file-parallelism), after pnpm build; then, after pnpm test:integration:prepare, the two files that failed: application-account-switch and agent-runtimes-running-agents
+# commit: c72ae1ee65 with the test changes later committed as 16495e111c (the files were not changed in between)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR (temporary HOME), COREPACK_HOME
+# date: 2026-12-27
+# read with: agent-runtimes-running-agents failed for its missing prerequisite and passed 4/4 after it was built (second excerpt);
+# application-account-switch is red on the base too (IMP-06) and is fixed in ba051d7d96 (IMP-07).
+
+==== excerpt of /tmp/979-e2e-folder.log
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (24 tests) 265251ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 116394ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 27614ms
+ ↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 40241ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13383ms
+   × continues on Default after the added account hits a limit; subsequent events still arrive 11831ms
+   × stop waits for the replacement that a Switch is still starting 282ms
+   × subscribe waits for the replacement that a Switch is still starting 279ms
+   × send waits for the replacement that a Switch is still starting 281ms
+   × a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 276ms
+   × Switch stops a working agent; its next message is handed over (Team: false) 282ms
+   × Switch stops a working agent; its next message is handed over (Team: true) 280ms
+   × a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 279ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (6 tests) 48710ms
+979-EVIDENCE list by account {"checkedAt":"2026-12-27T07:47:34.124Z","agentRuntimes":[{"runtime":"codex_app_server","name":"Codex App Server","models":[{"settings":[{"name":"reasoning_effort","type":"string","values":["m
+979-EVIDENCE switch {"runtime":"codex_app_server","accountInUse":{"accountId":"01c9d78d-b3a1-4983-9534-e3c1dcd3b042","email":"codex-added@example.invalid"},"agentsFailedToStop":0}
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts (3 tests) 30403ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 24257ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 1131ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 1581ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts (4 tests) 7362ms
+ ✓ tests/e2e/runtime/runtime-management/claude-sign-in-with-inherited-api-key.e2e.test.ts (1 test) 671ms
+ FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (<worktree>/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ Test Files  2 failed | 12 passed | 2 skipped (16)
+      Tests  8 failed | 91 passed | 22 skipped (121)
+   Duration  694.14s (transform 8.16s, setup 801ms, import 40.62s, tests 651.02s, environment 1ms)
+
+==== excerpt of /tmp/979-e2e-two.log
+   × continues on Default after the added account hits a limit; subsequent events still arrive 11874ms
+   × stop waits for the replacement that a Switch is still starting 286ms
+   × subscribe waits for the replacement that a Switch is still starting 283ms
+   × send waits for the replacement that a Switch is still starting 281ms
+   × a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 283ms
+   × Switch stops a working agent; its next message is handed over (Team: false) 284ms
+   × Switch stops a working agent; its next message is handed over (Team: true) 282ms
+   × a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 282ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11505ms
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ FAIL  tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 12 passed (20)
+   Duration  110.10s (transform 8.09s, setup 232ms, import 12.94s, tests 96.34s, environment 0ms)

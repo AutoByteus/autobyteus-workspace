@@ -1,0 +1,9 @@
+==== excerpt of /tmp/979-checks/IMP-01-typecheck.log
+# check: IMP-01
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cOWkZbGaB7 COREPACK_HOME=<home>/.cache/node/corepack node ./scripts/typecheck.mjs)
+# commit: ba051d7d96
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:15 CET, load 22.63 31.29 35.17
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+exit 0
