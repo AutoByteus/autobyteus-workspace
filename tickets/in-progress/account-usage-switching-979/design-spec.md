@@ -4,7 +4,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-008
+- Current solution revision ID: SR-009
 - Approved requirements: `requirements-doc.md` at SR-005; the user, 2026-12-27, details by the Solution Designer
 - User approval of the design: `Not required` (his rule: a passed architecture review is his design approval)
 - Design status: `Ready`
@@ -26,7 +26,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Architecture Investigation Evidence
 
-`investigation-notes.md` E-01 to E-19. Design decisions: E-13 → a switch reads the installed version itself when nothing has; E-14, E-15 → who gets the accounts; E-16 → one search for usage-limit runs after each stop; E-03, E-08 → where accounts are added; E-09, E-10 → the asking agent is stopped last; E-11 → how the tool knows its caller.
+`investigation-notes.md` E-01 to E-19. Design decisions: E-13 → a switch reads the installed version itself when nothing has; E-14, E-15 → who gets the accounts; E-16, E-19 → one search after each stop, in which the asking agent counts with any failed turn; E-03, E-08 → where accounts are added; E-09, E-10 → the asking agent is stopped last; E-11 → how the tool knows its caller.
 
 ## Intended Change
 
@@ -41,7 +41,7 @@ For an agent that can switch, `list_available_agent_runtimes` groups each runtim
 
 ## Terminology
 
-- **Asking agent:** the agent whose tool call made this switch. `askedBy`, its run ID, goes from the tool through `useAccount` to `RuntimeAccountRestart`, the only one that acts on it.
+- **Asking agent:** the agent whose tool call made this switch. `askedBy`, its run ID, goes from the tool through `useAccount` to `RuntimeAccountRestart`, which acts on it and names it to `LimitStoppedRuns.find`.
 - *Account*, *account in use*, *outdated*: as in `GLOSSARY.md`.
 
 ## Use Cases And Production Paths (Mandatory)
@@ -192,14 +192,14 @@ An error that is no refusal answers: "The switch failed. Call list_available_age
 
 ## Bounded Local / Internal Spines
 
-DS-004: `wait for the asking agent's turn to end, at most 60 s → is this same run still live and outdated? → stop it, noting its work → still working, or a background task of its own runs: continue it with the notice; otherwise leave it stopped`
+DS-004: `wait for the asking agent's turn to end, at most 60 s → is this same run still live and outdated? → stop it, noting its work → still working, or its turn failed: continue it with the notice; otherwise leave it stopped`
 
 ## Spine Narratives (Mandatory)
 
 - **DS-001.** An agent that can switch, without `node`: the contract calls `readAccounts(runtime?)`. It takes the node's reading, the same shared one that `read()` uses, or the focused one when `runtime` is given. Then the other accounts of each runtime that runs on an account are read in parallel: sign-in (6 s cap), then limits (8 s cap), both with that account's environment. For Codex the program is held over both steps, as the service does today, so that it starts once. The names come from `RuntimeAccounts.list` after the readings, because a reading can record a new identity; each reading finds its name by its `accountId`. A failed account becomes text in its own place. The other accounts come after the shared read, so the page and launches stay as fast as today. Two agents asking together each read the other accounts; no sharing is needed for a read of about half a second. Every other caller gets the by-runtime view as today.
 - **DS-002.** The tool checks its two arguments and calls `useAccount(kind, accountId, askedBy)` with its caller's run ID. `useAccount` changes in two ways. When nothing has checked the runtime since the start, also while the first check still runs, it reads the installed version first, by the same private step as `startSignIn`; otherwise the row's "not installed" would refuse a good switch. And it passes `askedBy` on. `restartOutdatedRuns(kind, askedBy)` stops all outdated runs but that one and answers when those stops ended. A refusal happens before the choice is written, as today, and the tool turns its code into words.
 - **DS-003.** As today, with the runs that were stopped and the usage-limit runs. It starts right after their stops and doesn't wait for the asking agent.
-- **DS-004.** Started without being awaited, only when the asking agent is among the outdated runs. The turn's end is read from the run's own events: `subscribeToEvents` delivers a snapshot at once and then every event; the wait ends at the first one where the status is neither `initializing` nor `running`. A message that arrives meanwhile goes to the live run as usual, or waits for the stop and starts the run on the new account (E-10). After the wait, a run that is no longer live, or no longer outdated because the account was switched back, is left alone. The stop is the existing `stopNotingWork`; then the existing `continueRuns` runs once more, with this run when it was still working. `continueRuns` stays one piece, its search for usage-limit runs included. An asking agent whose own turn failed is no case of this design (DEC-006); that the search finds it on Codex, which names a limit at once (E-19), is a side effect, not a promise. `TurnFailureClaims` keeps every failure to one continue, so the second search does no harm. A stop that fails is logged like the others.
+- **DS-004.** Started without being awaited, only when the asking agent is among the outdated runs. The turn's end is read from the run's own events: `subscribeToEvents` delivers a snapshot at once and then every event; the wait ends at the first one where the status is neither `initializing` nor `running`. A message that arrives meanwhile goes to the live run as usual, or waits for the stop and starts the run on the new account (E-10). After the wait, a run that is no longer live, or no longer outdated because the account was switched back, is left alone. The stop is the existing `stopNotingWork`; then the existing `continueRuns` runs once more, with this run when it was still working. It passes the asking agent on to `LimitStoppedRuns.find`, which now finds it, because it is no longer live, by its open failure of whatever kind. The kind can't be asked here: Codex names a usage limit in the error, but Claude, Grok and Antigravity only say "error", and `LateUsageLimitClassification` finds the limit up to 18 s later, for a live run only (E-19). It isn't needed either: this agent's turn didn't finish, whatever the reason, and it now has another account to finish on (DEC-006). Every other run still needs the usage limit. `TurnFailureClaims` keeps every failure to one continue, so the second search does no harm. A stop that fails is logged like the others.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -243,6 +243,7 @@ Read-step helpers (time caps, failure words) serve the service.
 | --- | --- | --- | --- |
 | Sign-in and limits steps of one account | the runtime in use, the other accounts | One owner | `runtime-account-read.ts` |
 | An account's limits | by-runtime entry, by-account answer | One owner | `AccountReading`; both views are made from it |
+| Which stopped runs an account change continues | the restart, the search | One owner | `LimitStoppedRuns.find`; the restart says who asked |
 | Is a switch allowed | page mutation, tool | One owner | `useAccount`; the tool only words the refusal |
 | Words of a refusal | web localization, tool | Separate | The page's words are localized by code in the web client; the tool's are English for a model |
 | When a run is stopped for an account | `RuntimeAccountRestart` | One owner | The tool passes who asked, not when to stop |
@@ -300,7 +301,8 @@ Forbidden: `runtime-management` or `restart-resume` importing a tool; a peer or 
 | `agent-tools/mcp/providers/switch-agent-runtime-account-mcp-adapter-provider.ts` | Add | MCP adapter; passes `session.sender.senderRunId` |
 | `agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts` | Modify | Adds it |
 | `runtime-management/agent-runtimes/agent-runtime-status-service.ts`, `runtime-status-row.ts` (dependency type) | Modify | The installed version read when nothing checked yet; `askedBy` passed on; `accountInUse` returned; a `find…` beside `get…` for a server without the service |
-| `restart-resume/runtime-account-restart.ts` | Modify | Asking agent last |
+| `restart-resume/runtime-account-restart.ts` | Modify | Asking agent last; its run ID goes to the search after its stop |
+| `restart-resume/limit-stopped-runs.ts` | Modify | `find(kind, besides, askedBy?)`: the run `askedBy` counts with any open failure; all its other conditions stay |
 | `compositions/build-studio-server.ts` | Modify | Passes `askedBy` |
 | `docs/modules/agent_runtimes.md`, `agent_tools.md`, `agent_tools_mcp_server.md`, `restart_resume.md` (in `autobyteus-server-ts/`), `GLOSSARY.md` | Modify | The two tools; an account changes on the user's word, by him or by an agent he asked; the asking agent goes last |
 | `api/graphql/types/agent-runtimes.ts`, `remote-collaboration/**`, `model-routing/**` | Keep | |
@@ -364,6 +366,8 @@ Bad shape: the tool waiting, setting a timer or choosing which run to spare. The
 | UC-002, asking agent on the AutoByteus runtime | No account; same | Holds |
 | UC-003, idle at turn end | Stopped, not continued; its next message starts it on the new account | Holds |
 | UC-003, longer than 60 s, or own background task running | Stopped, continued with the notice | Holds |
+| UC-003, its last request hits the old account's limit | Turn failed → stopped → the second search finds it by its open failure, whether or not the runtime named the limit → continued, on all four runtimes | Holds (corrected by AR-003 and CR-001) |
+| UC-003, its turn fails for another reason | The same: one continue on the new account; a failure there stays an error | Holds (DEC-006) |
 | UC-003, the user stops the agent while it finishes | No longer live → left alone | Holds |
 | UC-003, "switch, then start the next task" | The text tells it to do that in the same turn; longer than a minute, it continues by itself | Holds (corrected by AR-005) |
 | UC-003, member of a Team or an Org's agent | `stop` and `placeOf` go through its root, as for every run | Holds |
@@ -379,6 +383,7 @@ After a restart of the server nothing of this is pending: the asking agent is lo
 ## Guidance For Implementation
 
 - Use invented addresses (`@example.com`) in tests and docs.
+- Prove AC-005's limit case on a built server on Codex and on Claude: the error without a kind first, the limits read showing the limit.
 - Prove AC-004 on a built server through the real Agent Tools MCP path, with an agent on the switched runtime, and do not open the Agent Runtimes page before the switch.
 - The one-minute limit is a named constant next to the existing `ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS` idea; tests use a controlled clock.
 - Real accounts: reading only. Never switch, sign in or sign out the user's accounts.
