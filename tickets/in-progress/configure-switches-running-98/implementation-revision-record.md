@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | IR-001 | `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A (raises DI-01) | `Initial Baseline` | SR-005, ARCH-REV-003 | In progress: steps 1–3, 5, 6, DI-01 and DI-02 done; step 4 waits for autobyteus-97 |
 | IR-002 | `/solution_designer`, message: autobyteus-97 is merged into `origin/personal` | N/A | `Continuation` | IR-001, SR-008, ARCH-REV-006 | Complete: step 4 done, base merged; ready for code review |
 | IR-003 | `/architecture_reviewer`, message: ARCH-REV-007 Pass on SR-009; code review CRR-001 | CR-001, CR-002, CR-003 | `Local Fix` with a revised design (CR-001) | IR-002, CRR-001, SR-009, ARCH-REV-007 | Complete: ready for code review |
+| IR-004 | `/architecture_reviewer`, messages: ARCH-REV-009 Pass on SR-011, ARCH-REV-011 Pass on SR-013; code review CRR-003 on API-REV-001 | CR-004, CR-005, CR-006 (AR-010 to AR-012 answered in the design) | Implementation of the revised design | IR-003, CRR-003, API-REV-001, SR-011, SR-013, ARCH-REV-009, ARCH-REV-011 | Complete: ready for code review |
 
 ## Revision Entries
 
@@ -82,3 +83,24 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Found on the way, unchanged by this ticket: a running AutoByteus keeps the model list it has read from a model server, so Configure's check refuses a server that was switched off only after AutoByteus restarts without it.
 - Next recipient or routing: `/code_reviewer` (Medium, High).
 - Remaining limitations or risks: live Codex, Claude and AGY runtimes were not run.
+
+### IR-004 — A chat follows a pick, a background command holds a switch, a waiting switch names its agent
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-009 (Pass on SR-011, answering `code-review-report.md`, CRR-003) and ARCH-REV-011 (Pass on SR-013, which includes SR-012: autobyteus-87 is merged).
+- Triggering finding IDs: CR-004, CR-005, CR-006 (all High, found by API/E2E round 1, API-REV-001).
+- Classification: implementation of the revised design (CR-004 to CR-006 were `Design Impact`).
+- Prior authoritative result: IR-003 complete; code review CRR-002 `Pass`; API/E2E API-REV-001 `Fail`; CRR-003 `Fail` (`Design Impact`).
+- Current authoritative result: complete. Commits: `ccff8ce607` (CR-004 to CR-006), `fa1f62646c` (merge of `origin/personal` `802029f87b`, autobyteus-87), `0c28ee9964` (the row's agent, `joins`, the start trigger), `54c90eb137` (one expectation of 87's).
+- Related solution revision IDs: SR-010, SR-011, SR-012, SR-013. Architecture review: ARCH-REV-009, ARCH-REV-011. Code review: CRR-003. API/E2E: API-REV-001. Delivery: N/A.
+- Why recorded: rework after review, and the base moved under the design.
+- Behavior or requirement IDs affected: UC-002, UC-003, UC-007, UC-008, UC-009; REQ-002, REQ-003, REQ-006, REQ-007, REQ-008, REQ-011; AC-016 to AC-019.
+- Implementation delta:
+  - **CR-004** (DS-007): the SDK's ready-made chat connects again after a pick, and after a Continue, when the conversation it reads is not ended. `switchModel`'s comment in the contracts is corrected. The version step is the release's.
+  - **CR-005** (DS-005): a waiting switch asks a live run for its background work before it stops anything (`conversationRuns.backgroundWorkOf`), and is tried again every 2 s where no rest would come (`application-waiting-switch-follow-up.ts`, replacing the single retry after 1 s). An answer that stays `unknown` for a minute counts as none.
+  - **CR-006** (DS-002): a run nobody has spoken in starts plainly also with a switch pending (`activateStarted`), and the pending switch is cleared.
+  - **SR-012 / SR-013:** the row has `agent_definition_id`; a Save writes one per changed leaf; an open Team drops the switch of an agent that left; an ended one keeps it (`joins`, counted as switched) and applies it after the reopen or before the Continue; the start trigger moved to `resumeStartupApplication` and, after `takeUpOpenConversationsAgain`, to reentry.
+  - **Merge of 87:** resolved as the design's Guidance says. One break without a textual conflict, fixed in the merge commit: 87 removed a team stream target's `producers`, which `conversationChanged` read.
+  - **Split:** the waiting switches moved to `application-waiting-switches.ts`; the continuation service was at 498 non-empty lines after the merge and is at 404.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-31 to IMP-43.
+- Next recipient or routing: `/code_reviewer` (Medium, High).
+- Remaining limitations or risks: live Codex, Claude and AGY runtimes were not run; `origin/personal` has since moved by a version bump and ticket records (`0101ce414a`), not merged.

@@ -1,0 +1,234 @@
+{
+ "startedAt": "2026-12-27T04:26:58.906Z",
+ "cases": {
+  "S0 reopen without a switch: nobody has spoken, AutoByteus": {
+   "reopened": {
+    "status": "ATTACHED"
+   }
+  },
+  "S1 nobody has spoken, another runtime": {
+   "switches": {
+    "switched": 1,
+    "waiting": 0,
+    "notSwitched": []
+   },
+   "after": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "switch-first:lmstudio@127.0.0.1:41853",
+    "pending": false,
+    "markers": [],
+    "shown": []
+   },
+   "answered": {
+    "model": "switch-first",
+    "handOver": false
+   }
+  },
+  "S2 nobody has spoken, another model of Codex": {
+   "switches": {
+    "switched": 1,
+    "waiting": 0,
+    "notSwitched": []
+   },
+   "after": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "codex_app_server",
+    "llmModelIdentifier": "gpt-e2e-b",
+    "pending": false,
+    "markers": [],
+    "shown": []
+   },
+   "answered": {
+    "model": "gpt-e2e-b",
+    "handOver": false
+   }
+  },
+  "S3 nobody has spoken, another model of AutoByteus": {
+   "switches": {
+    "switched": 1,
+    "waiting": 0,
+    "notSwitched": []
+   },
+   "after": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "switch-second:lmstudio@127.0.0.1:41853",
+    "pending": false,
+    "markers": [],
+    "shown": []
+   },
+   "answered": {
+    "model": "switch-second",
+    "handOver": false
+   }
+  },
+  "S4 nobody has spoken, another runtime that does not start": {
+   "switches": {
+    "switched": 0,
+    "waiting": 0,
+    "notSwitched": [
+     {
+      "count": 1,
+      "reason": "Codex app server RPC error -32603: stand-in: this model does not start"
+     }
+    ]
+   },
+   "after": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "switch-first:lmstudio@127.0.0.1:41853",
+    "pending": false,
+    "markers": [],
+    "shown": []
+   },
+   "answered": {
+    "model": "switch-first",
+    "handOver": false
+   }
+  },
+  "S5 nobody has spoken, another model of Codex that does not start": {
+   "switches": {
+    "switched": 0,
+    "waiting": 0,
+    "notSwitched": [
+     {
+      "count": 1,
+      "reason": "Codex app server RPC error -32603: stand-in: this model does not start"
+     }
+    ]
+   },
+   "after": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "codex_app_server",
+    "llmModelIdentifier": "gpt-e2e",
+    "pending": false,
+    "markers": [],
+    "shown": []
+   },
+   "answered": {
+    "model": "gpt-e2e",
+    "handOver": false
+   }
+  },
+  "S6 spoken and at rest, another model and then another runtime": {
+   "model": {
+    "switched": 1,
+    "waiting": 0,
+    "notSwitched": []
+   },
+   "afterModel": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "codex_app_server",
+    "llmModelIdentifier": "gpt-e2e-b",
+    "pending": false,
+    "markers": [],
+    "shown": [
+     "USER_MESSAGE",
+     "AGENT_TEXT"
+    ]
+   },
+   "runtime": {
+    "switched": 1,
+    "waiting": 0,
+    "notSwitched": []
+   },
+   "afterRuntime": {
+    "ended": false,
+    "live": true,
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "switch-second:lmstudio@127.0.0.1:41853",
+    "pending": false,
+    "markers": [
+     "Agent runtime changed from Codex App Server (gpt-e2e-b) to AutoByteus (switch-second:lmstudio@127.0.0.1:41853)."
+    ],
+    "shown": [
+     "USER_MESSAGE",
+     "AGENT_TEXT",
+     "NOTICE:MODEL_CHANGED"
+    ]
+   },
+   "answered": {
+    "model": "switch-second",
+    "handOver": true
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "S0 an unspoken AutoByteus run reopens",
+   "result": "Pass"
+  },
+  {
+   "name": "S1 switched, live, no end, nothing sent",
+   "result": "Pass"
+  },
+  {
+   "name": "S1 the first message is answered by the saved model",
+   "result": "Pass"
+  },
+  {
+   "name": "S2 switched, live, no end",
+   "result": "Pass"
+  },
+  {
+   "name": "S2 the empty chat gets no notice and the run no marker",
+   "result": "Pass"
+  },
+  {
+   "name": "S2 the first message is answered by the saved model, with no hand-over",
+   "result": "Pass"
+  },
+  {
+   "name": "S3 switched, live, no end",
+   "result": "Pass"
+  },
+  {
+   "name": "S3 the first message is answered by the saved model",
+   "result": "Pass"
+  },
+  {
+   "name": "S3 the agent gets no hand-over (AC-016 b, REQ-011)",
+   "result": "Pass"
+  },
+  {
+   "name": "S4 not switched, with the reason",
+   "result": "Pass"
+  },
+  {
+   "name": "S4 live on the old launch, which is stored",
+   "result": "Pass"
+  },
+  {
+   "name": "S4 the old model answers",
+   "result": "Pass"
+  },
+  {
+   "name": "S5 not switched, with the reason",
+   "result": "Pass"
+  },
+  {
+   "name": "S5 live on the old launch, which is stored",
+   "result": "Pass"
+  },
+  {
+   "name": "S5 the old model answers",
+   "result": "Pass"
+  },
+  {
+   "name": "S6 both saves switch and keep the chat live",
+   "result": "Pass"
+  },
+  {
+   "name": "S6 the next message is answered by the last saved model, with the hand-over",
+   "result": "Pass"
+  }
+ ],
+ "error": null
+}
