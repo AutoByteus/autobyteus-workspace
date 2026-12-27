@@ -4,7 +4,7 @@ Paths below are under `autobyteus-server-ts/src/` unless they start with `docs/`
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Approved requirements: `requirements-doc.md` at SR-005; the user, 2026-12-27, details by the Solution Designer
 - User approval of the design: `Not required` (his rule: a passed architecture review is his design approval)
 - Design status: `Ready`
@@ -34,7 +34,7 @@ For an agent that can switch, `list_available_agent_runtimes` groups each runtim
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-004. Areas: `available-agent-runtimes/`, `agent-tools/agent-runtimes/`, `agent-tools/mcp/providers/`, the AutoByteus tool resolver (one argument), `restart-resume/runtime-account-restart.ts`, `runtime-management/agent-runtimes/`, the work journal's tool lines, docs, glossary
+- In scope: UC-001 to UC-004. Areas: `available-agent-runtimes/`, `agent-tools/agent-runtimes/`, `agent-tools/mcp/providers/`, the AutoByteus tool resolver (one argument), `restart-resume/runtime-account-restart.ts`, `runtime-management/agent-runtimes/`, the work journal's tool lines, docs, glossary; and the outdated test of FU-002 (test code only, requirements' In Scope)
 - Derived consumers: the work journal reads both answers; the Model Router, the page, Model Routing's service and peers keep today's report (Data Contract)
 - Deliberately left alone: the page and phone, GraphQL, the peer answer, Model Routing and its Model Router agent, the shared report type, `accounts.json`, the notice's text
 - Follow-ups: FU-001 (the Project Task Manager's definition and skill)
@@ -107,7 +107,7 @@ type RuntimeReading = { runtime: …; name: string; models: …; inUse: AccountR
 
 Two views are made from the one reading. Neither is made from the other:
 
-- **By runtime** (`AvailableAgentRuntimesReport`, unchanged): what this node can run now. It shows the limits of the account in use on the entry. The page and conversation cards, also in apps of another version connected to this node, Model Routing and peers read this format, so it stays.
+- **By runtime** (`AvailableAgentRuntimesReport`, unchanged): what this node can run now. It shows the limits of the account in use on the entry. The page, the conversation cards, Model Routing and peers ask exactly this, so it stays.
 - **By account** (`AccountsReport`, new): the answer below, for an agent that can switch.
 
 **1. `list_available_agent_runtimes`, for an agent that also has `switch_agent_runtime_account`, on this node (no `node` argument).** Every other call answers as today.
@@ -341,7 +341,7 @@ Bad shape: the tool waiting, setting a timer or choosing which run to spare. The
 - **The asking agent finishes instead of being cut off:** one timer and one wait more. Without it, the tool's result can be lost and the user's manager is interrupted while answering him.
 - **Accounts after the report, not inside it:** the tool takes about a second longer; every other reader stays as it is.
 - **Accounts only for an agent that can switch:** an agent with the list tool alone does not see them. Nobody else can act on them, and the rule needs no list of exceptions.
-- **The by-runtime format stays outside:** connected apps and peers of other versions read limits on the entry. It is a view of the clean model, not a second model.
+- **The by-runtime format stays:** its readers ask what can run now, not which account has what. It is a view of the clean model, not a second model.
 - **Agreement by the tool's text, not by code:** as for the other tools that act for the user.
 
 ## Risks

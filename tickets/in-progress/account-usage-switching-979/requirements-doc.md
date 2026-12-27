@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: **Approved**
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: `account-usage-switching-979`; Project Task `autobyteus-979`
 - Requested by: `/project_task_manager` for the user
 - Requirements owner: Solution Designer; 2026-12-27
@@ -42,6 +42,8 @@
 ### In Scope
 
 UC-001 to UC-004 on this node, for the four runtimes that can have several accounts.
+
+Also, at the Project Task Manager's request (2026-12-27, FU-002): the outdated test `application-account-switch.e2e.test.ts`. Its two expectations after `continueTurn` follow autobyteus-97's rule (`ATTACHED`), and each case removes its added account also when it fails. Test code only, in a commit of its own; the delivery report mentions it.
 
 ### Out Of Scope
 
