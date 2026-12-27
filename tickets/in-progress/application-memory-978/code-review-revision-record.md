@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1; IR-002 | N/A | Fail, Design Impact | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2; IR-003 | Fail (CRR-001) | Pass | CR-001, CR-002 |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3; API-REV-001 | Pass (CRR-002) | Fail, Design Impact | CR-003, CR-004 |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4; IR-004 | Fail (CRR-003) | Pass | CR-003, CR-004 |
 
 ## Revision Entries
 
@@ -90,3 +91,32 @@ None
 - Material score or classification changes: not scored in this round
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the effect of `snapshot: false` on the prompt cache and on signed thinking is not measured; a real model writing to the old folder was not observed
+
+### CRR-004 — `The limit is accepted and the documents say what each runtime does`
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`, `54dbb1589f..dd5a9c8e0a`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-003, CR-004
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: DEC-005 accepts that a conversation begun before the update can keep the platform's folders, and the documents say it per runtime. No product source changed since CRR-002.
+- Supported product scenario / material-premise basis changes: MP-CR-002 is answered; REQ-003 and AC-003 say what holds for a conversation begun before the update.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001, CR-002 | Resolved | Resolved | - | No source changed |
+| CR-003 | Open, High | Resolved | SR-009 (DEC-005), ARCH-REV-004, IR-004 | The limit is in the requirements, the design's Risks and release note text, and three documents, which name each runtime; two more link to the table. The table agrees with API-07 and API-08. IMP-24 shows that a moved Claude run resumes its own session with the application's folders, and fails without the migration |
+| CR-004 | Open, Low | Resolved | IR-004 | `agent_tools.md` and `collaboration_model.md` name the scope; a search of all tracked documents and source texts found no third place |
+
+- New or remaining finding IDs: None. FU-008 stays a follow-up
+- Material score or classification changes: category 1 and category 10 have no open finding; both 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: what a runtime shows the model can change with its version
