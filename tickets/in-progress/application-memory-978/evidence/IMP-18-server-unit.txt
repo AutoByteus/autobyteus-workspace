@@ -1,0 +1,34 @@
+Check: IMP-18
+Command: pnpm test:unit --maxWorkers=2 --no-watch (autobyteus-server-ts; vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal, without *.integration.test.ts)
+Commit: 3477e9e52e plus the IR-003 working tree (source and unit tests as later committed; the e2e suite and fixture edits are not part of this run)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, caffeinate -i
+Date: 2026-12-27
+
+exit 0
+ Test Files  1281 passed | 5 skipped (1286)
+      Tests  11797 passed | 9 skipped (11806)
+   Duration  955.93s (transform 20.17s, setup 54.83s, import 362.29s, tests 427.73s, environment 67ms)
+[exited with code 0]
+
+## The new and changed migration and sync tests alone
+Command: pnpm exec vitest run tests/app-data-migrations/application-memory-folders tests/unit/memory-sync/local-memory-export-scanner-application-homes.test.ts
+Result (13:34): 3 files passed, 32 tests passed (stored-run-paths 16, migration 15, sync 1)
+
+## The new tests with step 7 switched off (the call removed from the migration, then restored)
+Command: pnpm exec vitest run tests/app-data-migrations/application-memory-folders/stored-run-paths.test.ts
+     × sends the pictures of the history of 'an Agent run' to the model (F-13) 386ms
+     × sends the pictures of the history of 'a Team member' to the model (F-13) 387ms
+     × sends the pictures of a history of 'an Agent run' written before pinning, which names context_files/ (F-14) 407ms
+     × sends the pictures of a history of 'a Team member' written before pinning, which names context_files/ (F-14) 441ms
+     × opens the attached files of 'an Agent run', from the active, sealed and older traces (F-15) 454ms
+     × opens the attached files of 'a Team member', from the active, sealed and older traces (F-15) 441ms
+     × opens the received and the changed files of 'an Agent run' (F-16, F-17) 445ms
+     × opens the received and the changed files of 'a Team member' (F-16, F-17) 473ms
+     × changes nothing but those paths: what was said, published files, the user's files and every time stay 489ms
+     × leaves no stored path of a moved run naming its old folder, outside what is kept 457ms
+     × corrects runs that were renamed before the attempt stopped 446ms
+     × fails on a file it cannot write, corrects the other runs, and finishes it at the next start 469ms
+     × leaves a part that is not JSON and names the old folder, with a warning, and an unfinished last line 432ms
+ Test Files  1 failed (1)
+      Tests  13 failed | 3 passed (16)
+The three that pass expect nothing from the migration step: the second run and the two checks of the pure function (Windows form).

@@ -2,47 +2,48 @@
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: independent architecture review was selected (Large, High) and passed (ARCH-REV-002); the reviewer's rule sent the package here.
+- Upstream review applicability and handoff-rule result: independent architecture review was selected (Large, High) and passed (ARCH-REV-002); the reviewer's rule sent the package here. After code review CRR-001, the revised design (SR-008) passed again (ARCH-REV-003) and the reviewer's rule sent it here.
 - Requirements doc: `requirements-doc.md`
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-005; SR-006 and SR-007 arrived during implementation)
+- Solution revision record: `solution-revision-record.md` (SR-005; SR-006 and SR-007 arrived during implementation; SR-008 answers CRR-001)
 - Design spec (required on every route): `design-spec.md`
 - Supplemental task artifacts: `data-contract.md`; `follow-ups.md`; `prototype/memory-homes-prototype.patch` (evidence only, not used as code)
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `N/A`
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md`, `code-review-revision-record.md` (CRR-001)
 
 ## Current Implementation Summary
 
 Each application keeps its agents' memory in `applications/<folder>/memory/`, a memory home with the structure of the node's `<data>/memory/`.
 
 - **One lookup** (`agent-memory/store/memory-homes.ts`): the platform home and each application's, resolved by path, by run key (`applications/<folder>/agents/<id>`), or listed. Run layout, discovery, history catalogs, metadata, containment checks, search, catalogs and sync go through it.
-- **A run's `memoryDir` is the folder its record is in.** The stored value is not read.
+- **A run's `memoryDir` is the folder its record is in.** The stored value is not read, and `getStandaloneLocation` no longer takes it (CR-002).
 - **Placement** (`agent-memory/services/memory-home-rule.ts`, bound at start by `compositions/application-memory-composition.ts`): a new run goes to the application that started it, else the owner of its definition, else the platform. With `application_memory` not ready, the platform.
 - **Prompts:** all five backends get both semantic folders from `AgentSemanticMemory`, with the DEC-002 words for an application run. The platform's text is unchanged.
 - **Search** is scoped to the asking run's home inside the query, before the candidate limits. `search_memory` refuses a run without a memory folder.
 - **Episodic catalogs** per home. **Memory Sync** scans the folders the composition gives it. **Phone access** opens `applications/<folder>/memory` and `workspace`. **Context files and received files** are contained by home.
 - **Migration** `20261227_application_memory_folders` moves existing application memory by renaming folders and holds back `application_memory`. It waits for the two registered migrations that write run folders.
+- **Stored paths** (step 7, D-9, IR-003): in every moved run the migration corrects the path fields that name a moved folder by its old place (pictures in the history, attached, received and changed files), so they still reach the model and open (CR-001). Words are not changed. An attempt stopped after the renames is finished by the next one.
 - **autobyteus-204 is merged in** (SR-007): it retired the 72 migrations `v1.5.14` shipped, so D-8 and the longer prerequisite list are gone.
 - **Texts:** the Global tab tooltip says applications keep their own; GLOSSARY and module documents updated.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (IR-001 the baseline, IR-002 the SR-007 steps)
-- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007` (all implemented)
-- Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
+- Current implementation revision ID: `IR-003` (IR-001 the baseline, IR-002 the SR-007 steps, IR-003 the SR-008 steps)
+- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007`, `SR-008` (all implemented)
+- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: AR-008, AR-009 (Low, fixed here)
+- Triggering finding IDs: CR-001, CR-002 (code review); AR-009, AR-010, AR-011 (Low, architecture review round 3); earlier rounds AR-008, AR-009
 
 ## Routing Classification (Mandatory)
 
 - Task size (`Small`/`Medium`/`Large`): `Large`
 - Architecture risk (`Low`/`High`): `High`
-- Design classification section / evidence reference: `design-spec.md`; carried by SR-005 and ARCH-REV-002
+- Design classification section / evidence reference: `design-spec.md`; carried by SR-005, ARCH-REV-002 and ARCH-REV-003
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale for confirmation or change: the change moves persisted user data and touches every reader of run memory (72 source files).
+- Evidence and rationale for confirmation or change: the change moves persisted user data, now also rewrites path fields in it, and touches every reader of run memory.
 - Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
 - New design impact or escalation trigger: `None`
@@ -54,8 +55,8 @@ Each application keeps its agents' memory in `applications/<folder>/memory/`, a 
 | UC-001, UC-002, UC-003 | An application's runs, the user's runs of its agents, and shared agents it starts, are in its home | `memory-home-rule.ts`, `agent-run-provisioning-service.ts`, `agent-team-run-manager.ts`, `application-memory-composition.ts` | Done; IMP-05 |
 | UC-004, UC-005 | `search_memory` finds only the asking run's home | `agent-tools/memory/*`, `memory-search/memory-search.ts`, `store/memory-search-store.ts`, `semantic/semantic-memory-search.ts`, `embeddings/embedding-index.ts` | Done; unit only (no live embedding model) |
 | UC-006, UC-008 | Browse, search, history, open, resume, delete; a removed application's memory stays | `run-folder-discovery.ts`, history catalog and metadata stores, `memory-explorer` services | Done; IMP-05 covers browse, history, open, resume, delete and a removed application |
-| UC-007 | Existing application memory moves at the first start | `app-data-migrations/migrations/application-memory-folders/`, `frozen/application-folders/` | Done; IMP-05 on data written by the released v1.5.21 build |
-| UC-009 | Memory Sync sends application runs as before | `memory-sync/source/memory-sync-folders.ts`, scanner, service | Done; same kind and relative path before and after the move |
+| UC-007 | Existing application memory moves at the first start, and what its conversations name still reaches the model and opens | `app-data-migrations/migrations/application-memory-folders/` (`stored-run-paths.ts` for step 7), `frozen/application-folders/` | Done; IMP-05 and IMP-19 on data written by the released v1.5.21 build |
+| UC-009 | Memory Sync sends application runs as before | `memory-sync/source/memory-sync-folders.ts`, scanner, service | Done; same kind and relative path before and after the move; only the files with a corrected path upload once more |
 | UC-010 | A phone opens an application run's file; `db`, logs, runtime stay closed | `node-files/phone-file-access.ts` | Done |
 | UC-011 | Platform runs as before | prompt sections, layout | Platform prompt text unchanged |
 | UC-012 | Standalone host | `standalone-application-host/start-standalone-application-host.ts` | Same composition, its own data folder |
@@ -69,7 +70,7 @@ All under `autobyteus-server-ts/src/`:
 
 - `agent-memory/{application-memory-capability.ts, services/memory-home-rule.ts, store/memory-homes.ts, store/definition-folder-name.ts}`
 - `compositions/application-memory-composition.ts`, `application-bundles/utils/application-of-definition.ts`
-- `app-data-migrations/{migrations/application-memory-folders/, frozen/application-folders/, domain/memory-homes-invalidation.ts}`
+- `app-data-migrations/{migrations/application-memory-folders/, frozen/application-folders/, domain/memory-homes-invalidation.ts}`; in the migration folder, `stored-run-paths.ts` (step 7) and `memory-folders.ts` (the folder helpers it shares with the move)
 - `memory-search/`, `agent-episodic-catalog/`, `memory-sync/source/`, `agent-execution/backends/*`
 
 ## Important Assumptions
@@ -79,12 +80,15 @@ All under `autobyteus-server-ts/src/`:
 
 ## Known Risks
 
-- An Antigravity run keeps the prompt of its creation, so an application's old Antigravity run still names the old folder (accepted in the design).
+- An Antigravity or Grok Build conversation keeps the prompt of its creation, so an application's old one still names the old knowledge folder, and what it writes from then on lies in the platform's folder, where the application's new runs do not read it (accepted; AR-010). A new conversation is not affected.
+- **Release note, also:** for an application's old Antigravity or Grok Build conversations, start a new conversation.
+- **A platform run's message or Task that names a file in an application run's folder keeps the old path** (design, "From outside"): the file stays, the link says it is not available.
 - A shortened semantic or episodic folder that no run record explains stays in platform memory, with a warning.
 - A folder that cannot be renamed fails the attempt: `application_memory` stays off and new application runs join platform memory until a later start succeeds (AC-012).
 - **Data older than `v1.5.14` is no longer supported** (autobyteus-204's decision by the user); this migration waits only for `20261130_message_sender_marks` and `20261204_application_short_folders`.
-- **Release note, for whoever releases:** an application's memory now lies in its own folder; an older version does not see the moved application runs.
-- **Module cycle check** (`pnpm check:module-cycles --ticket`, base `23ac2b2fac` after the merge): no new mutual pair. Its three review findings record new one-way edges into the large cyclic groups, and that `application-bundles/utils` now belongs to them at depths 2 and 3 (`application-of-definition.ts` → `team-local-definition-id.ts`). Disposition: these are the placements and imports of the design's dependency table, among them the registry's and the capability readiness's imports of `agent-memory` (the live port for the migration, and the new capability), plus `parseCanonicalApplicationId` in the composition (AR-008). The findings were the same before the merge. Counting type-only imports, `src/` has the same mutual module pairs at base and head (61 by my count; the review counted 62).
+- **Release note, for whoever releases:** an application's memory now lies in its own folder; an older version does not see the moved application runs. A corrected file is uploaded once more by Memory Sync.
+- **Not run on Windows:** step 7's handling of doubled backslashes is checked by two tests of the pure function only.
+- **Module cycle check** (`pnpm check:module-cycles --ticket`, base `23ac2b2fac` after the merge): no new mutual pair. Its three review findings record new one-way edges into the large cyclic groups, and that `application-bundles/utils` now belongs to them at depths 2 and 3 (`application-of-definition.ts` → `team-local-definition-id.ts`). Disposition: these are the placements and imports of the design's dependency table, among them the registry's and the capability readiness's imports of `agent-memory` (the live port for the migration, and the new capability), plus `parseCanonicalApplicationId` in the composition (AR-008). The findings were the same before the merge and are the same at `2a1320d736` (IR-003). Counting type-only imports, at `d938e4bb8f` `src/` has the same mutual module pairs at base and head (61 by my count; the review counted 62).
 - **For delivery: author identity on this branch.** The document commits that are not mine (`53fe495df7`, `35e80d16db`, `759628aa90`, `e24e4f7c5f`, `8bc183885f`, `6698fa6b8e`, `e8e06d3bb3`, `8c2eba0524`) carry this computer's default git identity, which holds a computer and account name. The repository is public and the base history uses `@localhost` authors; consider rewriting the authors before merging.
 - **`application-account-switch` has one failing case**, the same on the base; the seven cases after it fail only because of it (FU-004; an outdated expectation, fixed in autobyteus-979, which reached `personal` after this branch's merge). Neither this ticket nor autobyteus-204 changes the suite.
 - **DCM-729 fails now and then** when its whole file runs, the same on the base (FU-006, IMP-13; recorded on autobyteus-827).
@@ -97,7 +101,7 @@ All under `autobyteus-server-ts/src/`:
 - Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now`
 - Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
 - If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
-- Evidence / notes: the invariant is now held by one lookup and one rule; the memory-root path building and prefix checks outside them are gone (IMP-10).
+- Evidence / notes: the invariant is now held by one lookup and one rule; the memory-root path building and prefix checks outside them are gone (IMP-10). SR-008 adds that a move of stored folders also carries the paths stored inside them; the rule is now in the data migration guideline.
 
 ## Legacy / Compatibility Removal Check
 
@@ -116,16 +120,17 @@ All under `autobyteus-server-ts/src/`:
 - Approved decision (`Not Affected`/`Directly Usable — No Migration`/`Discard or Rebuild`/`Migration Required`): `Migration Required`
 - Design-spec decision reference: `design-spec.md`, Persisted Data / State Transition Decision; `data-contract.md`
 - Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback: `Yes`
+- Step 7 opens only the files the design's table "Stored paths" names, never opens the folders of files a person or another node gave, writes a file only when one of its listed fields names a moved folder, and replaces it in one step keeping its mode and modification time.
 - Direct-use evidence or discard/rebuild result, when applicable: `N/A`
-- Migration implementation and focused checks, only when `Migration Required`: `20261227_application_memory_folders`; IMP-02/03/14 (F-1 to F-12, second run, waiting prerequisite, failed rename and retry, bytes unchanged, both prerequisites `STARTUP_ONLY`), and real starts on made-up data written by released builds: `v1.5.21` (IMP-05), `v1.5.15-beta.11` (IMP-08, both folder migrations) and `v1.5.14`, the oldest supported version (IMP-15). No real data or copy of it was used.
+- Migration implementation and focused checks, only when `Migration Required`: `20261227_application_memory_folders`; IMP-02/03/14 (F-1 to F-12, second run, waiting prerequisite, failed rename and retry, bytes unchanged, both prerequisites `STARTUP_ONLY`), and real starts on made-up data written by released builds: `v1.5.21` (IMP-05), `v1.5.15-beta.11` (IMP-08, both folder migrations) and `v1.5.14`, the oldest supported version (IMP-15). IR-003 adds F-13 to F-18 and a second run (IMP-18), and step 7 on released data: `v1.5.21` with native runs (IMP-19) and `v1.5.15-beta.11` (IMP-21). No real data or copy of it was used.
 - Deviation from the reviewed transition decision: `None`
 
 ## Environment Or Dependency Notes
 
 - macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2. No new dependency.
-- The released builds used by IMP-05, IMP-08, IMP-15 and the base comparisons were built from `git archive` exports of the tags in a temporary folder.
-- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204. It has since moved to `097c173c09` (2026-12-27 12:41 +0100: autobyteus-979 and `1.5.22-beta.1`), **not merged**: a trial merge conflicts only in `docs/design-cases.md`; apart from it, only `GLOSSARY.md` is changed by both sides; the base added no data migration and no use of a name this branch removed or changed.
-- The application restarted twice during the round; a check it cut was run again.
+- The released builds used by IMP-05, IMP-08, IMP-15, IMP-19, IMP-21 and the base comparisons were built from `git archive` exports of the tags in a temporary folder.
+- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204. Fetched again in IR-003 it is at `6711554fb0` (2026-12-27 13:50 +0100: autobyteus-979, `1.5.22-beta.1` and its records), **not merged**: a trial merge of `2a1320d736` conflicts only in `docs/design-cases.md`, and the base adds no data migration. Delivery takes `personal` before the merge (at `097c173c09` or newer).
+- The application restarted during the rounds (twice in IR-002, once in IR-003); each check it cut was run again.
 
 ## Test Impact Plan
 
@@ -216,6 +221,58 @@ were found by running the application E2E files.
 
 - Selected to run: IMP-01 to IMP-16 below.
 
+### IR-003 plan (code review CRR-001, SR-008)
+
+Written before changing code (2026-12-27, at `3477e9e52e`). Change: migration step 7 rewrites the path fields a moved
+run stores about itself; `storedMemoryDir` leaves `getStandaloneLocation` and its four callers.
+
+| Group | Reason | Kind |
+| --- | --- | --- |
+| `migrations` | Step 7; the migration tests and the real-start suites | 6, 9 |
+| `memory` | Step 7 rewrites what the memory writers wrote; the location service changes | 6 |
+| `memory-sync` | A corrected file is longer and is uploaded once more (AR-011) | 6 |
+| `context-files`, `user-files`, `collaboration` | The files the stored paths open: attached, changed, received; collaboration composition | 3, 6 |
+| `autobyteus-runtime`, `restart-resume` | A resumed moved native run's request keeps its picture (CR-001) | 6 |
+| `agent-runs`, `server-lifecycle`, `app-runtime` | The other callers of the location lookup; migrations run at start | 9 |
+| `run-history`, `projects`, `remote-collaboration`, `phone` | Named by kinds 6 and 9 | 6, 9 |
+| `others` | Always | — |
+
+Unaffected: the other groups. No web, `autobyteus-ts`, contract or prompt source changes in this round.
+
+What runs: the whole server unit run (with `tests/app-data-migrations` and `tests/architecture`) and integration run,
+which cover every group above; and the E2E files that reach the changed code: the upgrade suites whose data has
+application runs, the built-server picture and context-file suites, Memory Sync, and the suites that reach the location
+lookup's callers. Other E2E files of these groups start on fresh data, where step 7 has no run to read, and stand from
+IR-002.
+
+To prove, from the words "the pictures and files of a conversation still reach the model and still open"
+(requirements, Data Continuity) and CR-001, each for an Agent run and a Team member:
+
+| # | Proof | In process | On released data |
+| --- | --- | --- | --- |
+| P1 | A picture in the history is in the request that is sent | Add (F-13) | Add: resume after the update |
+| P2 | The same for a v1.5.14 history that names `context_files/` | Add (F-14) | — |
+| P3 | An attached file opens | Add (F-15) | Add |
+| P4 | A received file opens | Add (F-16) | — |
+| P5 | A changed file opens | Add (F-17) | — |
+| P6 | A stop between rename and step 7, and a write error, are finished by the next attempt | Add (F-18) | — |
+| P7 | A second run changes nothing | Add | Kept |
+| P8 | Kept content byte for byte, modification times, a user's file with a run file's name; no old-folder string outside the "Kept" rows | Add | Update "files unchanged" |
+| P9 | A file written on Windows (doubled backslashes) is not skipped | Add (pure check; no Windows here) | — |
+| P10 | Exactly the corrected files upload once more | Update the sync test | — |
+
+As done: every "Add" and "Update" above is built and passed. The in-process cases are in `stored-run-paths.test.ts`
+(F-18 is its cases of a stopped and of a failed attempt), P10 in the sync test, the released-data column in the
+real-start suite (IMP-19). P2, P4, P5, P6, P9 and P10 are shown in process only.
+
+| Test Path (changed in IR-003) | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| New `app-data-migrations/application-memory-folders/stored-run-paths.test.ts` | `migrations` | Add | AC-008, AC-011, AC-012 | F-13 to F-18, second run, kept content, Windows form; files written by the real recorders |
+| `app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts` | `migrations` | Needs Update | AC-012 | The failure message now names files too |
+| `unit/memory-sync/local-memory-export-scanner-application-homes.test.ts` | `memory-sync` | Needs Update | AC-010 | Exactly the corrected files upload once more |
+| `e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts` | `migrations` | Needs Update, Add | AC-008, AC-011 | A native Agent run and a native Team member with a picture, resumed after the update |
+| `e2e/helpers/context-file-process-fixture.ts` | test infrastructure | Needs Update | - | Exports its LM Studio stand-in; its three importers ran (IMP-19, IMP-22) |
+
 ## Checks Run
 
 Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; server E2E under `env -i` with a temporary `HOME`. Evidence files are in `evidence/`. "Tree" means the working tree that was then committed; what changed after a run is said in its evidence header. `b5128f9341` is the implementation commit; `2fd3fea0e8` adds test-only changes on top of it; `d938e4bb8f` merges `personal` (autobyteus-204).
@@ -238,13 +295,21 @@ Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; s
 | IMP-14 | Unit, migration and boundary tests after the merge: this ticket's, the conflict-resolved ones, and autobyteus-204's that import a file of this ticket | `d938e4bb8f` | where the two changes meet | AC-001 to AC-008, AC-010 to AC-012 | Pass: 96 files passed, 1 skipped; 854 tests passed, 1 skipped | `IMP-14-merged-unit-migration-boundary.txt` | `96 passed \| 1 skipped (97)` |
 | IMP-15 | E2E after the merge: this ticket's files and the ones autobyteus-204 changed, with old builds of `v1.5.14`, `v1.5.15-beta.11` and `v1.5.21` | `d938e4bb8f` | built server, upgrades from three releases, scripted runtimes | AC-001, 002, 008 to 011 | Pass: 34 files passed, 1 skipped (live computers); 229 tests passed, 15 skipped | `IMP-15-merged-e2e-ticket-and-incoming.txt` | `34 passed \| 1 skipped (35)`; `20261227_application_memory_folders SUCCEEDED` |
 | IMP-16 | The busy-message suite and a vault-using suite in one run, on this branch and on the base; the rows in the shared test database after it | `d938e4bb8f`; base `v1.5.21` | test isolation of the shared test database | — | Fails the same on both; the failing files pass without that suite (FU-007) | `IMP-16-shared-test-database-vault-row.txt` | `SECRET_VAULT_LOCKED` in both runs |
+| IMP-17 | `node ./scripts/typecheck.mjs`, `pnpm build` (server) | tree of `2a1320d736` | server source and tests | All | Pass | `IMP-17-server-typecheck-and-build.txt` | `production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)` |
+| IMP-18 | `pnpm test:unit --maxWorkers=2`; the new and changed migration and sync tests alone; the new tests with step 7 switched off | tree of `2a1320d736` | server unit, migration, architecture tests | AC-001 to AC-013 | Pass: 1281 files passed, 5 skipped; 11797 tests passed, 9 skipped. Alone: 32 of 32. Step 7 off: 13 of 16 new tests fail | `IMP-18-server-unit.txt` | `1281 passed \| 5 skipped`; `13 failed \| 3 passed` |
+| IMP-19 | `application-memory-folders-startup.e2e.test.ts` with a built `v1.5.21`; again with step 7 switched off in the built file | tree of `2a1320d736` | released data with a native Agent run and Team member that hold a picture: move, correction, resume, attached file | AC-001, 003, 008, 009, 011; CR-001 | Pass: 9 of 9. Step 7 off: the two native cases fail (no picture is sent) | `IMP-19-real-start-on-v1.5.21-data-with-native-runs.txt` | `Scanned 10; migrated 10; skipped 0; failed 0.`; `corrected in agents/probe_solo_` |
+| IMP-20 | `pnpm test:integration:prepare`, `pnpm test:integration --maxWorkers=2` | tree of `2a1320d736` | server integration tests | AC-001, AC-002 | Pass: 106 files passed, 21 skipped; 624 tests passed, 72 skipped | `IMP-20-server-integration.txt` | `624 passed \| 72 skipped` |
+| IMP-21 | `application-short-folders-upgrade.e2e.test.ts` with a built `v1.5.15-beta.11`, twice, the second time keeping its data | tree of `2a1320d736` | both folder migrations on older data | AC-011 | Pass: 2 of 2; this migration `SUCCEEDED`, 4 of 4 moved | `IMP-21-short-folders-upgrade.txt` | `Scanned 4; migrated 4; skipped 0; failed 0.` |
+| IMP-22 | 13 built-server E2E files: context files, pinned media, Memory Sync, application conversations, turn failure and account switch | tree of `2a1320d736` | the files stored paths open; the callers of the location lookup (CR-002) | AC-008, AC-010 | Pass: 105 tests passed, 9 skipped (live providers and long timing cases) | `IMP-22-built-server-e2e.txt` | `62 passed \| 7 skipped` |
+| IMP-23 | `git grep` for the removed argument and the old wording; `pnpm check:test-catalog`; `pnpm check:module-cycles --ticket` | `2a1320d736` | sources, docs, test catalog, folder cycles | Dependency Rules | Pass: catalog OK (3735 files, 66 groups); no new mutual pair; the same three review findings as before, see Known Risks | `IMP-23-searches-catalog-cycles.txt` | `(no match)`; `OK` |
 
-- Base merged this round: `Yes`. `origin/personal` at `23ac2b2fac` (autobyteus-204), merge commit `d938e4bb8f`; validated before it: `2fd3fea0e8`. Run again where the two sides meet:
+- Base merged in IR-003: `No`. In IR-002: `origin/personal` at `23ac2b2fac` (autobyteus-204), merge commit `d938e4bb8f`; validated before it: `2fd3fea0e8`. Run again then where the two sides met:
   - cheap whole-tree checks: server and web typecheck, test catalog, module cycles, source searches (IMP-01, 09, 10);
   - files resolved by hand, this ticket's tests, and autobyteus-204's tests that exercise this ticket's code: IMP-14 (unit, migration, boundary) and IMP-15 (E2E, with the real starts of IMP-05 and IMP-08);
   - the picked-group E2E files not run before the merge: in IMP-06;
   - the one integration file this ticket changed (IMP-04).
   What stands from before the merge: the E2E files already run that neither side changed, and IMP-02, 03, 07, 11, 12, 13, with the rest of IMP-04.
+- **What stands from IR-002 after this round's change:** IMP-05 to IMP-16 for code the change does not reach. IMP-17 to IMP-23 are this round's runs. E2E files that start on fresh data have no run for step 7 to read and were not repeated, apart from those in IMP-22; web checks (IMP-07, IMP-11) stand, no web source changed; the `v1.5.14` upgrade suite stands, its data has no application run.
 - Not run, and why:
   - Live provider suites (need the test vault or a signed-in CLI): Codex and Claude live application cases, the live router cases UL-16, UL-23 and UL-31, the live Claude turn-failure case, Codex live memory persistence, DeepSeek live, live computers.
   - Meaning search with a real embedding model: covered with fake embeddings in unit tests only.
@@ -254,6 +319,7 @@ Environment for every row: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; s
   - `RUN_GROK_VERSIONS_E2E` (installs Grok releases) and the other 72 files listed as skipped whole in IMP-06.
   - `scripts/evaluate-memory-search.mjs` (a developer script; only the way it names the asking run changed; needs a real embedding model; syntax checked). `evaluateMemorySearch` itself is covered by its unit test.
   - An isolated desktop instance (AC-008's second verification intent).
+  - IR-003: anything on Windows; a resumed moved run with a real model (the request goes to an LM Studio stand-in); received and changed files on released data (in process only, F-16 and F-17); data written before pinning by a released build (in process only, F-14).
 
 ## Frontend Rendered-Result Check (When Applicable)
 
@@ -275,6 +341,7 @@ Each one is reachable by a normal user action.
 - Update from a released build on data with application runs, then an application launches again (AC-011).
 - A phone opens a file of an application run; `applications/<folder>/db`, `logs` and `runtime` stay closed (AC-010).
 - Memory Sync between two nodes where the source has application runs, before and after the update (AC-010).
+- On data from a released build: an application's agent that was sent a picture, sent or received a file and changed a file outside its workspace, on the native runtime; after the update, open each from the conversation and go on talking about the picture (AC-008, CR-001).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 

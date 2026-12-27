@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md`, ARCH-REV-002 Pass | AR-008, AR-009 (both Low, fixed in passing) | `Initial Baseline` | `SR-005`, `ARCH-REV-002` | Implemented and self-checked; not yet handed off when IR-002 began |
 | IR-002 | Solution Designer, `solution-revision-record.md`, SR-007 | N/A | `Design Impact` | `SR-006`, `SR-007` | autobyteus-204 merged in and its steps applied; ready for code review |
+| IR-003 | Code reviewer, `code-review-report.md`, CRR-001 Fail; through `SR-008` and ARCH-REV-003 Pass | CR-001 (High), CR-002 (Medium); AR-009, AR-010, AR-011 (Low) | `Design Impact` (CR-001), `Local Fix` (CR-002) | `SR-008`, `ARCH-REV-003`, `CRR-001` | The migration corrects the stored paths; the unused argument is removed; ready for code review |
 
 ## Revision Entries
 
@@ -48,5 +49,28 @@
 - Implementation delta: merge commit `d938e4bb8f` (personal at `23ac2b2fac`). Prerequisites are `20261130_message_sender_marks` and `20261204_application_short_folders`; the predecessors file lists the registered migrations only; D-8 is removed (both history index migrations stay deleted, with `run-folder-in-application-home.ts`, the list of second runs and their tests); `AppDataCapability` has three values.
 - Changed files or areas: `app-data-migrations` (registry, types, `application-memory-folders`, `frozen/application-folders`), the migration guideline's sentence about memory homes, and the resolved tests.
 - Local validation and result: `implementation-handoff.md`, Checks Run and "Base merged this round".
+- Next recipient or routing: code review (Large, High).
+- Remaining limitations or risks: `implementation-handoff.md`, Known Risks.
+
+### IR-003 — The migration corrects the paths a moved run stores about itself
+
+- Triggering role, report path, and round: code reviewer; `code-review-report.md`; CRR-001. CR-001 went to the Solution Designer (SR-008), and architecture review round 3 passed it (`design-review-report.md`, ARCH-REV-003).
+- Triggering finding IDs: CR-001, CR-002; AR-009, AR-010, AR-011.
+- Classification: `Design Impact` for CR-001 (files were moved unchanged, so the paths stored in them named folders that no longer exist), `Local Fix` for CR-002.
+- Prior authoritative result: IR-002 (`9e58c88572`); failed code review.
+- Current authoritative result: the design as of SR-008, code and tests at `2a1320d736`; `implementation-handoff.md`.
+- Related solution revision IDs: `SR-008`.
+- Related architecture-review revision IDs: `ARCH-REV-003`.
+- Related code-review revision IDs: `CRR-001`.
+- Related API/E2E revision IDs: `N/A`.
+- Related delivery revision IDs: `N/A`.
+- Why this baseline or implementation revision is recorded: a resumed or opened moved run lost the pictures and files its conversation names.
+- Approved behavior or requirement IDs affected: REQ-007, AC-008, AC-011, UC-007, UC-009.
+- Implementation delta:
+  - Migration step 7 (D-9), new `stored-run-paths.ts`: in every run folder of every application's memory, the path fields of the design's table "Stored paths" that name a moved folder by its old place are rewritten. Words are not. The moved folders are found on disk, so a stopped attempt is finished by the next. The folder helpers the two files share are in `memory-folders.ts`.
+  - `getStandaloneLocation` takes only the run id; its four callers pass only that (CR-002).
+  - AR-009, AR-010, AR-011: design spec, requirements and release note text; the sync test expects exactly the corrected files.
+- Changed files or areas: `app-data-migrations/migrations/application-memory-folders/`, `agent-memory/services/agent-memory-location-service.ts`, the four callers, `docs/modules/agent_memory.md`, `docs/design/data_migration_guideline.md`, tests (new stored-path tests, the migration, sync and real-start suites, the context-file fixture's LM Studio stand-in).
+- Local validation and result: `implementation-handoff.md`, Checks Run, IMP-17 to IMP-23.
 - Next recipient or routing: code review (Large, High).
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks.
