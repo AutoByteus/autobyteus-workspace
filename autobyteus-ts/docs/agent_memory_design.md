@@ -143,9 +143,7 @@ acceptance does not guarantee model factual fidelity or future continuation.
 The former structured-JSON strategy, registry/resolver, category normalization,
 child-agent runner and built-in Memory Compactor synchronization are removed
 from this path. Old `AUTOBYTEUS_COMPACTION_STRATEGY` and compactor-agent selector
-values are inert; old on-disk agent configuration is not imported. The server's
-startup migration `20261118_remove_retired_built_in_agents` deletes the retired
-built-in Memory Compactor's installed definition; its runs stay.
+values are inert; old on-disk agent configuration is not imported.
 
 ## 3. Composition, Planning And Thresholds
 
@@ -520,7 +518,7 @@ the media folder. A migration that moves run folders must rewrite media strings 
 name the run's own media folder (old folder prefix to new); until then those images are
 omitted per request with the readers' existing "invalid" diagnostic.
 
-## 7. Files And Frozen Historical Migration
+## 7. Files
 
 Current native writes use `working_context_snapshot.json`, the `working_context_media/`
 folder beside it (the history's pinned media, §6), active raw traces,
@@ -529,25 +527,6 @@ The retired `episodic.jsonl` and `semantic.jsonl` and the historical
 `compaction_lineage.jsonl` are not current write/restore dependencies: nothing
 reads or writes them, and existing files stay on disk as historical data.
 There is no new migration for the direct summary/versionless-writer cutover.
-
-The already-registered server migration
-`20260731_migrate_native_working_context_snapshots_v5` remains a historical
-converter with a **frozen migration-owned** codec, independent of the relaxed
-runtime reader. Exact native location/identity classification, missing-snapshot
-no-op and nonempty-lineage byte-preservation eligibility remain unchanged.
-Absent/empty-lineage historical v1/v3/v4/strict-v5 inputs use same-location active
-raw backing; unsupported/unsourced/old-compacted/incomplete units are omitted,
-and the frozen candidate is validated before replacement and obsolete category/
-manifest cleanup. Raw evidence and lineage are not rewritten by conversion.
-
-Before that conversion, an exact current versionless successor shape with the
-correct identity is preserved **whole-location byte-for-byte**, including valid
-pending tool intents, partial result batches and raw-ahead recovery states. This
-is a frozen shape guard, not request-ready full validation; normal bootstrap owns
-repair. Invalid versionless-current data fails per item without falling through
-to historical conversion-to-empty. Migration warnings/failures remain recorded
-and retryable while startup continues. Do not reset a successful migration ledger
-or invent another historical reader to force the cutover.
 
 ## 8. LLM Request Recovery Boundary
 
@@ -767,11 +746,7 @@ working-context compaction. Provider thread/session state remains the
 continuation authority. Provider/session compaction boundaries can append
 provenance markers and rotate raw traces; they do not run native
 compression, write compaction output, resolve or inject AutoByteus compacted
-memory, or change provider session state. The server owns the
-metadata-classified, best-effort startup cleanup for pre-cutover external
-snapshot copies. A separate exact-native startup migration converts eligible
-absent/empty-lineage snapshots to strict v5 without making external snapshots or
-imported corpora native continuation state.
+memory, or change provider session state.
 
 ## 11. Runtime Settings And Provider Boundaries
 
@@ -813,6 +788,4 @@ and [frontend recovery/activity](../../autobyteus-web/docs/agent_execution_archi
 - `src/memory/presentation/unicode-safe-text.ts`
 
 The server enables compaction with the policy only
-(`createEnabledMemoryCompactionConfiguration(new CompactionPolicy())`); startup
-conversion and its ledger remain in `src/app-data-migrations/` there, including the released native
-snapshot v5 shapes and converter (`frozen/autobyteus-ts/memory/migration/`), which moved out of this library.
+(`createEnabledMemoryCompactionConfiguration(new CompactionPolicy())`).

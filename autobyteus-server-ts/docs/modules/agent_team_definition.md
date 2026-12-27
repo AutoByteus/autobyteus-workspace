@@ -138,8 +138,7 @@ Canonical saves and package transaction validation remain strict and emit the
 current complete internal shape. Normal reads never rewrite source bytes to add
 nulls or strip metadata. Neither server-owned nor external authored definitions
 are automatically converted by startup migrations; maintainers own any needed
-conversion. Ordinary explicit authoring transactions remain supported. See
-[AgentOrg runtime migration](./agent_orgs.md#migration-and-external-publication).
+conversion. Ordinary explicit authoring transactions remain supported.
 
 ## Team-Local Handoffs
 

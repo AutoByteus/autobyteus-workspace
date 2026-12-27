@@ -156,69 +156,7 @@ You can also run it manually.
 After Prisma and encrypted-vault initialization, registered app-data migrations
 run before normal provider consumers. These migrations can transform database
 rows as well as filesystem/application-data formats; Prisma schema deployment
-alone does not cover those data-shape transitions. This includes the one-time
-transition of the supported version-1
-`<app-data-dir>/llm/custom-llm-providers.json` file: a complete valid set is
-migrated atomically into encrypted vault entries plus secret-free v2 metadata.
-An invalid or colliding v1 set is deleted and requires reconfiguration through
-**Settings → Key Vault -> New Provider**. If the v1 file cannot be
-deleted safely, the server and built-in Settings still start, but custom
-provider creation remains unavailable until the filesystem issue is fixed and
-the server restarts. There is no manual v1 command, backup/quarantine copy,
-runtime v1 reader, partial migration, or automatic `.env` import.
-
-Required startup migration `20260823_repair_team_agent_memory_layout` repairs
-the released nested-Team writer regression. For each AgentRun admitted by a
-validated migration-owned V1 intermediate execution tree, it moves an affected flat nested-member
-directory as one same-filesystem directory into the canonical
-`root TeamRun -> ancestor TeamRun ids -> AgentRun` location. Current runtime
-readers and writers remain canonical-only; direct-root and already-canonical
-members are not relocated. An item-level move failure records `FAILED` without
-blocking unrelated application startup and remains available through the
-existing **Settings -> Server Migrations -> Retry** action. A real canonical
-target beside a preserved flat source records `SUCCEEDED_WITH_WARNINGS`; a
-missing or invalid canonical target is never treated as a warning. See the
-Memory Sync documentation for the approved v1 physical-retention consequence.
-
-Required startup migration `20260824_team_run_execution_tree_v2` then upgrades
-each exact V1 Team execution tree to the current V2 contract. It preserves
-concrete IDs, configured/task topology, handoffs, application binding,
-timestamps, and Agent launch snapshots; adds the canonical root address `/`;
-maps legacy runtime labels; and materializes a complete
-`defaultLaunchConfiguration` on the root and every configured nested Team from
-that Team's unique direct coordinator snapshot. Exact V2 files are skipped
-idempotently. Runtime, history, GraphQL, and stream readers are V2-only and
-admit only complete execution-tree/task/communication packages.
-
-Required startup migration `20260924_remove_external_messaging_data`
-permanently deletes the data of the removed built-in external messaging
-feature, with no backup. It removes four roots resolved from the configured
-app-data, download, and logs directories: the chat binding, receipt, and
-callback-outbox files; the installed messaging gateway runtimes with their
-provider configuration, including plaintext bot tokens; the gateway download
-cache; and the gateway logs. A missing root is skipped. A root that cannot be
-removed records `FAILED` without blocking startup, and the migration retries on
-the next start. Nothing outside those four roots is touched. The exact roots are
-defined in
-`src/app-data-migrations/migrations/remove-external-messaging-data/remove-external-messaging-data-migration.ts`
-and its registry entry. Prisma migration
-`20260924120000_remove_external_channel_tables` drops the two orphan receipt
-and delivery-event tables. Run history started from chat bindings stays
-listable, and those runs replay as ordinary user and assistant messages. The
-Docker all-in-one `gateway.log` file in the logs directory and any Docker named
-volume created for gateway memory are outside these roots and are not removed.
-
-Required startup migration `20261006_remove_built_in_project_task_manager`
-permanently deletes the installed copy of the retired built-in Project Task
-Manager, `agents/autobyteus-project-task-manager/` in app data, with no backup.
-Earlier builds rewrote that folder from a shipped template on every start, so it
-holds no user edits. A missing folder is skipped. A folder that cannot be removed
-records `FAILED` without blocking startup. The migration is startup-only: it is
-retried on the next start, not from the Server Migrations retry action, because
-the agent catalog is built once at startup. Nothing else is touched: run history
-(including conversations with the retired agent, which stay readable but can no
-longer be continued), Projects and Tasks, other agents, and every agent in
-package roots, including the agent repository's `project-task-manager`.
+alone does not cover those data-shape transitions.
 
 ### Production migration practice
 

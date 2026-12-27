@@ -275,13 +275,6 @@ connection that arrives by the node's own TLS port cannot be handed over and is 
 The refusal codes are one list next to the port (`agent-collaboration/execution/remote/remote-refusal-codes.ts`);
 the agent-facing texts are in `domain/remote-refusals.ts`.
 
-While this node's identity waits for its data migration (autobyteus-290, capability `node_identity`), nothing is sent
-or admitted: the gateway answers HTTP 503 `NODE_IDENTITY_NOT_MIGRATED` (with no `nodeId`), the client refuses with the
-same code ("This node's identity is waiting for its data migration, so nothing was sent to another node."), and
-adding a peer or resolving an address is refused with it as a settings error. A peer that answers 503 with the code is
-named as waiting for its data migration (a refusal, a probe's settings error, an address attempt `identity_pending`),
-not as unreachable or "not an AutoByteus node".
-
 ## Reference files between nodes
 
 autobyteus-587 (CM-14, contract RFC-001): files attached to a cross-node `delegate_task` or `send_message_to` are copied
