@@ -19,6 +19,8 @@
 //            `turn/completed` (failed, the same codexErrorInfo); `HOLD_LIMIT:<ms>` in a turn's text holds them that long.
 //   `HOLD_TURN:<ms>` in an ok turn's text keeps the turn running that long before it answers. A held turn that is
 //   interrupted ends as Codex ends it: the response, the thread idle, then `turn/completed` (interrupted) (autobyteus-98).
+//   With `IGNORE_INTERRUPT` in its text the held turn is a program that stopped answering: an interrupt gets no response
+//   and the turn ends only when its hold is over. Each interrupt goes to CODEX_FAKE_LOG.interrupts.jsonl ({threadId}).
 // Each turn/start is logged to CODEX_FAKE_LOG ({threadId, turnId, model, effort, text, mode}), one JSON line.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import readline from 'node:readline';
@@ -39,7 +41,8 @@ const threadModels = new Map();
 const backgroundThreads = new Set();
 // Thread id -> its turn that is being held open, so that an interrupt can end it.
 const heldTurns = new Map();
-const holdTurn = (threadId, turn, ms, end) => heldTurns.set(threadId, { turn, timer: setTimeout(() => { heldTurns.delete(threadId); end(); }, ms) });
+const holdTurn = (threadId, turn, ms, end, ignoresInterrupt = false) => heldTurns.set(threadId,
+  { turn, ignoresInterrupt, timer: setTimeout(() => { heldTurns.delete(threadId); end(); }, ms) });
 // RC-771H only. Exercise the Agent Tools descriptor handed to the test Codex thread, never a real Codex account.
 const delegatedTools = new Map();
 const callBudgetProbe = async (server) => {
@@ -94,6 +97,10 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
     result = { thread: { id: threadId }, model: params.model ?? MODEL };
   }
   if (method === 'thread/resume') result = { thread: { id: params.threadId }, model: params.model ?? MODEL };
+  if (method === 'turn/interrupt' && process.env.CODEX_FAKE_LOG) {
+    appendFileSync(`${process.env.CODEX_FAKE_LOG}.interrupts.jsonl`, `${JSON.stringify({ threadId: params.threadId })}\n`);
+  }
+  if (method === 'turn/interrupt' && heldTurns.get(params.threadId)?.ignoresInterrupt) continue;
   if (method === 'turn/interrupt' && heldTurns.has(params.threadId)) {
     const held = heldTurns.get(params.threadId);
     heldTurns.delete(params.threadId);
@@ -127,7 +134,8 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
         notify('turn/completed', { threadId: params.threadId, turn: { ...turn, status: 'completed', error: null } });
       };
       const heldMs = Number(/HOLD_TURN:(\d+)/.exec(textOf(params.input))?.[1] ?? 0);
-      if (heldMs > 0) holdTurn(params.threadId, turn, heldMs, answer); else answer();
+      if (heldMs > 0) holdTurn(params.threadId, turn, heldMs, answer, textOf(params.input).includes('IGNORE_INTERRUPT'));
+      else answer();
     } else {
       const error = mode === 'error'
         ? { message: 'Model service unavailable.', codexErrorInfo: 'internalServerError', additionalDetails: null }
