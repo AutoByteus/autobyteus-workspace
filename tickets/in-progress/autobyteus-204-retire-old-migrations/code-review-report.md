@@ -15,15 +15,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation complete (IR-001)
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-002
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `05247db94d` changes one source file (the relay outcome), two documents, 14 test files and one probe, all at the findings or as cleanup of unused names; no spine, shared interface, stored shape or import direction. What round 1 established is carried from CRR-001
+- Trigger: IR-002, the fix for CRR-001
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery re-entry fields: N/A
 
 ## Routing Classification Review
@@ -38,7 +38,8 @@
 
 - Changed implementation and behavior reviewed: `71303c6224..a7187cde8a` (code and tests final at `d34a4c6e44`): 72 migrations and their frozen layer removed, four waiting states removed, v1.5.14 documented as the oldest version that updates directly, two test repairs.
 - Files / areas reviewed: every modified or moved file outside `tickets/` (194: server source, web, scripts, documents, tests) read in the diff. Deleted files were not read one by one; they were checked by script (below).
-- Checks run by this review:
+- Round 2: the whole of `05247db94d` and the handoff's changes read; the search for the removed names, the module graph check, the test catalog check, the secret check and the merge check against `origin/personal` repeated at `ffba096f20`, all clean. IMP-19 covers the changed code at that commit.
+- Checks run in round 1:
   - the 72 retired IDs equal the order file of tag v1.5.14 exactly; the order file at HEAD is the base minus those 72, ten left, same order;
   - a search of every tracked file for the 72 IDs, 39 folder names, removed file names and removed exports;
   - identifiers used at the base and unused at HEAD, over all packages; packages imported at the base and no longer imported;
@@ -77,10 +78,10 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CG-1 | `PeerRelayOutcome` `notSent.reason` is written and never read | C-1 | Contract observation, no user journey | This change removed the only code that read it | `peer-relay-client.ts:29,50`; `provider-relay-peer-forwarder.ts:97` | Promote | This ticket | CR-001. Two lines |
-| CG-2 | `run_history.md` still describes the removed summary writer | C-1 | Contract observation | A reader looks for a class that is gone | `docs/modules/run_history.md:545-547` | Promote | This ticket | CR-002 |
-| CG-3 | Leftovers of removed gate calls in five test files | C-1 | Contract observation | Comments explain a line that is gone; one unused import | See CR-003 | Promote | This ticket | CR-003 |
-| CG-4 | A changed test's group is not in the Test Impact Plan | C-2 | Contract observation | The plan says no other group is affected | See CR-004 | Promote | This ticket | CR-004 |
+| CG-1 | `PeerRelayOutcome` `notSent.reason` is written and never read | C-1 | Contract observation, no user journey | This change removed the only code that read it | `peer-relay-client.ts:29,50`; `provider-relay-peer-forwarder.ts:97` | Promote | This ticket | CR-001. Two lines. Resolved in IR-002 |
+| CG-2 | `run_history.md` still describes the removed summary writer | C-1 | Contract observation | A reader looks for a class that is gone | `docs/modules/run_history.md:545-547` | Promote | This ticket | CR-002. Resolved in IR-002 |
+| CG-3 | Leftovers of removed gate calls in five test files | C-1 | Contract observation | Comments explain a line that is gone; one unused import | See CR-003 | Promote | This ticket | CR-003. Resolved in IR-002 |
+| CG-4 | A changed test's group is not in the Test Impact Plan | C-2 | Contract observation | The plan says no other group is affected | See CR-004 | Promote | This ticket | CR-004. Resolved in IR-002 |
 | CG-5 | `ApplicationShortFoldersPredecessorClass` is read by its test only | C-1 | — | Same on the base; the guideline's documented convention | Guideline section 4 | Reject | — | Unchanged here and documented |
 | CG-6 | `faithful-upgrade-ledger.ts` has no importer | C-1 | — | `TESTING.md` prescribes it for every test that starts on released data | `TESTING.md:718-726`, IMP-04 | Reject | — | Recorded deviation, its reason holds: the next such test needs it |
 | CG-7 | A failed `20260819_token_usage_run_records_v1` is no longer retried | UC-002 | Needs an install whose migration failed; follows from the approved cut | v1.5.21 still offers the retry | Requirements, design review | Reject | — | Approved consequence |
@@ -118,7 +119,7 @@
 | Test scenarios and assertions clear | 11 | Pass | Shape 12 proves the refusal code and close code, then the opening after the retry; it passed on the base first (IMP-00). The ten kept migrations' assertions are unchanged but for two about removed ones | |
 | Fixtures and helpers | 11 | Pass | `ContextFileProcessFixture.send` waits on the member's own stream, as the app reads it; `releasedFormat` leaves the builder's default output identical (IMP-16) | |
 | No stale or compatibility-only tests | 11 | Pass | Served-path proof of OC-14 moved to OC-02 on current data, for all three routes | |
-| Test Plan: changes outside the picked groups | 11 | Fail | `app-catalog` is missing (CR-004) | Add it |
+| Test Plan: changes outside the picked groups | 11 | Pass | `app-catalog` and its test's decision are in the plan now (CR-004 resolved) | |
 | Test Plan: placement and names | 11 | Pass | No test added or moved; two renamed suites say what they now prove | |
 | Test Plan: catalog | 11 | Pass | `3726 test files in 66 groups … OK` | |
 | API/E2E readiness | 11 | Pass | The handoff names what is left: AC-003, AC-007, parts of AC-002, AC-005, AC-006 | |
@@ -138,20 +139,17 @@ No changed source file has more than 500 non-empty lines, and none grew past a l
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | None added |
 | No legacy old-behavior retention in changed scope | Pass | Hard cut, as approved |
-| Dead code removed in the touched files and modules | Fail | CR-001, CR-003 |
+| Dead code removed in the touched files and modules | Pass | CR-001 and CR-003 resolved. The implementer also removed names already unused at the base in the touched files |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `notSent.reason`, `autobyteus-server-ts/src/remote-collaboration/channel/peer-relay-client.ts:29,50` | DeadCode | No reader in `src`, tests or web | It suggests a choice that no longer exists | CR-001 |
-| Unused `beforeEach` import, `autobyteus-server-ts/tests/unit/memory-sync/memory-sync-local-fixes.test.ts:5` | DeadCode | Its one use was the removed gate call | Leftover of this change | CR-003 |
+None left.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
-- Why: the documents are part of this change and are complete, except for one paragraph (CR-002).
-- Files or areas likely affected: `autobyteus-server-ts/docs/modules/run_history.md`
+- Why: the documents are part of this change and are complete.
+- Files or areas likely affected: none left
 
 ## Additional Material Premise Validation
 
@@ -174,45 +172,15 @@ New or reclassified: `None`
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 8 | CR-001, CR-002, CR-003 |
-| 11 | `Tests And API/E2E Readiness` | 9.5 | CR-004 |
+| 10 | `Cleanup Completeness` | 10 | |
+| 11 | `Tests And API/E2E Readiness` | 10 | |
 
-- Pass bar: `9.2` in every category. Category 10 is below it.
-- Overall: `9.8`
+- Pass bar: `9.2` in every category. All are at `10`. Categories 1 to 9 are carried from CRR-001; 10 and 11 were scored again after the fixes.
+- Overall: `10`
 
 ## Findings
 
-### CR-001: a relay outcome keeps a field that nothing reads any more
-
-- Severity: `Medium`, category 10 (dead code left in a touched file)
-- Protects: REQ-003 and Core Principle 17; CG-1
-- Problem: `PeerRelayOutcome`'s `notSent` case still carries `reason: "peerNotPaired"` (`autobyteus-server-ts/src/remote-collaboration/channel/peer-relay-client.ts:29`, written at `:50`). On the base the forwarder read it to choose between two texts. This change removed the other value and that choice, so `provider-relay-peer-forwarder.ts:97` now looks at `kind` only. No source or test reads `reason`.
-- Required action: remove the field from the type and from the returned value. If the meaning should stay visible, one comment on the `notSent` case is enough. The design's Interface Boundary Mapping (`design-spec.md:180`) says the field keeps only `peerNotPaired`; it gives no reason to keep it, and no behavior depends on it, so record this as a small deviation in the handoff. No design revision is needed.
-- Classification and owner: `Local Fix`, implementation
-
-### CR-002: `run_history.md` still describes the removed summary writer
-
-- Severity: `Low`, category 10
-- Protects: REQ-001 and Core Principle 17; CG-2
-- Problem: `autobyteus-server-ts/docs/modules/run_history.md:545-547` says the AgentOrg catalog "supplies a strict row snapshot to `AgentOrgRunHistorySummaryWriter`" and that a first write is "strictly reread before the catalog adopts it". That class was in the removed frozen layer only; this change removed its other mention (line 20 on the base). Today the catalog core writes the rows through `AgentOrgRunHistoryIndexStore.writeIndex`, which writes atomically and rereads nothing.
-- Required action: correct these two sentences to what the catalog core and the index store do. The rest of the paragraph, about `atomicWriteJsonFile`, can stay.
-- Classification and owner: `Local Fix`, implementation
-
-### CR-003: leftovers of the removed gate calls in tests
-
-- Severity: `Low`, category 10
-- Protects: REQ-003 and Core Principle 17; CG-3
-- Problem: four end-to-end tests keep the comment "Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`)." above a line that is gone, and it names a capability that is gone: `autobyteus-server-ts/tests/e2e/memory-sync/memory-sync-api.e2e.test.ts:100`, `tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts:45`, `memory-collaboration-graphql.e2e.test.ts:112`, `memory-view-graphql.e2e.test.ts:36`. `tests/unit/memory-sync/memory-sync-local-fixes.test.ts:5` still imports `beforeEach`, which only the removed call used.
-- Required action: delete the four comments and the import.
-- Classification and owner: `Local Fix`, implementation
-
-### CR-004: the Test Impact Plan misses the group `app-catalog`
-
-- Severity: `Low`, category 11
-- Protects: the project's test catalog rule; CG-4
-- Problem: the change edits `autobyteus-server-ts/tests/unit/application-packages/application-package-root-settings-store.test.ts` (removal of `getAdditionalApplicationPackageRoots`). It belongs to `app-catalog`, which is not among the picked groups, while the plan says every other group is unaffected. The test itself ran and passed in IMP-02.
-- Required action: add the group and this test's decision to the plan in `implementation-handoff.md`. No new run is needed for it.
-- Classification and owner: `Local Fix`, implementation
+None open. CR-001 to CR-004 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002.
 
 ## Follow-ups
 
@@ -220,11 +188,11 @@ New or reclassified: `None`
 
 ## Classification
 
-- `Local Fix`
+- N/A (pass)
 
 ## Recommended Recipient
 
-- `/implementation_engineer`
+- `/api_e2e_engineer`
 
 ## Residual Risks
 
@@ -233,11 +201,11 @@ New or reclassified: `None`
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.8/10`; category 10: `8` (CR-001, CR-002, CR-003); category 11: `9.5` (CR-004)
+- Score: overall `10/10`; no category below `10`
 - Failure Origin (when applicable): N/A
-- Recommended Recipient (when applicable): `/implementation_engineer`
-- Notes: behavior, structure and dependencies are right. What is left is a few lines of cleanup.
+- Recommended Recipient (when applicable): `/api_e2e_engineer`
+- Notes: no open finding. The removal of `notSent.reason` is a recorded small deviation from the design's interface table; its reason holds.
