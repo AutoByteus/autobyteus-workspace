@@ -1,0 +1,11 @@
+Check: IMP-01
+Command: node ./scripts/typecheck.mjs (autobyteus-server-ts)
+Commit: e24e4f7c5f plus the test-only edits
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 37.3s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+exit 0

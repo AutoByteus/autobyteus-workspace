@@ -1,0 +1,103 @@
+Check: IMP-06
+Command: server E2E files run with pnpm exec vitest run under env -i, temporary HOME; scripted runtimes, no live provider
+Commit: first batch: the tree later committed as b5128f9341; later runs: b5128f9341 / e24e4f7c5f plus the test-only edits (source files unchanged except comments)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+Summary over 78 E2E files (each file's latest run):
+  71 files: every case that ran passed
+   5 files: skipped whole by their own gate (live provider or timing check)
+   1 file: application-account-switch, 15 of 16 pass; 1 fails as on the base (IMP-06-account-switch-head-and-base.txt, FU-004)
+   1 file: application-short-folders-upgrade, cannot run (IMP-08, FU-003)
+
+Failures met on the way, all stale expectations of this ticket's change unless said otherwise:
+  application-configuration API-24: read an application run's memory in the node's folder
+  memory-sync-api: built the schema in process without binding the sync folders
+  usage-limit-switch UL-19: read an application run's record in the node's folder
+  application-import-codex-launch IC-03: the in-process server had application_memory off; the test now
+    switches it on and binds placement, as a started node does, and asserts the application's folders
+  application-account-switch (8): not from this ticket
+  application-short-folders-upgrade: not from this ticket
+
+Run order: run1 first batch (memory, sync, history, files, phone, restart, application areas); run2 fixed and
+gated suites; run3 and run4 the application E2E files the first batch missed; run5 fixed and helper-user suites;
+run6 UL-19 alone; run7 account switch without its failing case.
+
+  agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts  [run1: 10 passed]
+  agent-org-runs/org-container-package.e2e.test.ts  [run1: 14 passed]
+  agent-team-definitions/application-team-tools.e2e.test.ts  [run4: 4 passed]
+  agent/run-stream-early-command.e2e.test.ts  [run5: 1 passed]
+  app-data-migrations/application-memory-folders-startup.e2e.test.ts  [run4: 7 passed]
+  app-data-migrations/application-short-folders-upgrade.e2e.test.ts  [run2: setup failed, 2 not run]
+  app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts  [run1: 1 passed]
+  app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts  [run1: 2 passed]
+  app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts  [run1: 3 passed]
+  app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts  [run1: 1 passed]
+  app-data-migrations/task-agent-own-run-startup.e2e.test.ts  [run1: 3 passed]
+  app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts  [run4: 4 passed]
+  applications/app-catalog/application-listing-lifecycle.e2e.test.ts  [run4: 10 passed]
+  applications/app-catalog/application-listing.e2e.test.ts  [run4: 9 passed]
+  applications/app-config/application-configuration.e2e.test.ts  [run1: 13 passed, 1 failed; run2: 14 passed]
+  applications/app-config/application-launch-settings.e2e.test.ts  [run4: 6 passed]
+  applications/app-config/standalone-application-configuration.e2e.test.ts  [run4: 2 passed]
+  applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts  [run4: 0 passed, 1 skipped]
+  applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts  [run4: 0 passed, 1 skipped]
+  applications/app-pages/application-agent-conversation-switch.e2e.test.ts  [run4: 10 passed]
+  applications/app-pages/application-agent-conversation.e2e.test.ts  [run1: 8 passed]
+  applications/app-pages/application-agent-key-problem.e2e.test.ts  [run4: 4 passed]
+  applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts  [run4: 5 passed]
+  applications/app-pages/application-page-isolation.e2e.test.ts  [run4: 8 passed]
+  applications/app-pages/application-removed-never-started-restart.e2e.test.ts  [run4: 1 passed]
+  applications/app-pages/application-required-extensions.e2e.test.ts  [run4: 8 passed]
+  applications/app-pages/application-run-control.e2e.test.ts  [run4: 6 passed]
+  applications/app-pages/application-run-deletion.e2e.test.ts  [run1: 4 passed]
+  applications/app-pages/application-run-request.e2e.test.ts  [run4: 1 passed]
+  applications/app-pages/application-runs-outside-collaboration.e2e.test.ts  [run1: 4 passed]
+  applications/app-pages/application-update-reaches-agents.e2e.test.ts  [run1: 7 passed]
+  applications/app-pages/application-update-skill-folders.e2e.test.ts  [run4: 2 passed]
+  applications/app-pages/standalone-conversation-switch.e2e.test.ts  [run4: 1 passed]
+  applications/app-runtime/application-team-member-leaving.e2e.test.ts  [run4: 2 passed]
+  context-files/context-file-size-limits-built-server.e2e.test.ts  [run1: 8 passed, 3 skipped]
+  extensions/extension-agent-kit-application-runs.e2e.test.ts  [run4: 4 passed]
+  llm-management/on-demand-stored-models-startup.e2e.test.ts  [run5: 1 passed]
+  memory-sync/memory-sync-api.e2e.test.ts  [run1: 0 passed, 1 failed; run2: 1 passed]
+  memory-sync/memory-sync-held-back-graphql.e2e.test.ts  [run1: 1 passed]
+  memory-sync/memory-sync-large-files.e2e.test.ts  [run1: 4 passed]
+  memory-sync/memory-sync-multiprocess.e2e.test.ts  [run1: 1 passed]
+  memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts  [run1: 1 passed]
+  memory/memory/codex-live-memory-persistence.e2e.test.ts  [run1: 0 passed, 3 skipped]
+  memory/memory/episodic-catalog.e2e.test.ts  [run1: 7 passed]
+  memory/memory/imported-team-memory-graphql.e2e.test.ts  [run1: 1 passed]
+  memory/memory/memory-collaboration-graphql.e2e.test.ts  [run1: 8 passed]
+  memory/memory/memory-explorer-graphql.e2e.test.ts  [run1: 3 passed]
+  memory/memory/memory-search-graphql.e2e.test.ts  [run1: 2 passed]
+  memory/memory/memory-view-graphql.e2e.test.ts  [run1: 6 passed]
+  memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts  [run1: 5 passed]
+  node-access/phone-list-surface.e2e.test.ts  [run1: 5 passed]
+  node-access/phone-owner-boundary.e2e.test.ts  [run1: 8 passed]
+  node-files/node-files.e2e.test.ts  [run1: 6 passed]
+  projects/projects/closed-run-attachments.e2e.test.ts  [run5: 1 passed]
+  projects/projects/message-references-every-view.e2e.test.ts  [run5: 1 passed]
+  remote-collaboration/remote-delegation-two-server.e2e.test.ts  [run3: 68 passed, 2 skipped]
+  restart-resume/running-runs-built-server.e2e.test.ts  [run1: 0 passed, 4 skipped; run2: 4 passed]
+  run-events/turn-failure-continue-built-server.e2e.test.ts  [run1: 0 passed, 29 skipped; run2: 27 passed, 2 skipped]
+  run-events/usage-limit-switch-built-server.e2e.test.ts  [run2: 32 passed, 1 failed, 5 skipped; run6: 1 passed, 37 skipped]
+  run-history/history-list-read-timing.e2e.test.ts  [run1: 0 passed, 1 skipped]
+  run-history/large-run-activation-timing.e2e.test.ts  [run1: 0 passed, 1 skipped]
+  run-history/open-task-tree-upgrade-startup.e2e.test.ts  [run1: 3 passed]
+  run-history/recent-run-projection-graphql.e2e.test.ts  [run1: 10 passed]
+  run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts  [run1: 2 passed]
+  run-history/removed-skill-access-mode-history-graphql.e2e.test.ts  [run1: 1 passed]
+  run-history/run-projection-toolcalls-graphql.e2e.test.ts  [run1: 6 passed]
+  run-history/standalone-unreadable-tree-containment.e2e.test.ts  [run1: 2 passed]
+  run-history/stopped-run-model-config-graphql.e2e.test.ts  [run1: 5 passed]
+  runtime/app-config/application-import-codex-launch.e2e.test.ts  [run4: 2 passed, 1 failed; run5: 3 passed]
+  runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts  [run4: 4 passed]
+  runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts  [run4: 4 passed]
+  runtime/app-pages/application-reload-repair.e2e.test.ts  [run4: 6 passed]
+  runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts  [run5: 1 passed, 2 skipped]
+  runtime/memory/search-memory-member-runs.e2e.test.ts  [run1: 4 passed]
+  runtime/memory/search-memory-owners.e2e.test.ts  [run1: 3 passed]
+  runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts  [run4: 4 passed]
+  runtime/runtime-management/application-account-switch.e2e.test.ts  [run4: 8 passed, 8 failed; run7: 9 passed, 7 skipped]
+  workspaces/run-history/archive-run-history-graphql.e2e.test.ts  [run1: 6 passed]

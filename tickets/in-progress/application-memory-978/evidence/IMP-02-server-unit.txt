@@ -1,0 +1,20 @@
+Check: IMP-02
+Command: pnpm test:unit --maxWorkers=3 (autobyteus-server-ts)
+Commit: working tree later committed as b5128f9341. After this run: the fixes of the failing test files below (rerun: IMP-03) and comment-only source edits
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ Test Files  8 failed | 1341 passed | 5 skipped (1354)
+      Tests  27 failed | 12373 passed | 9 skipped (12409)
+   Start at  07:43:53
+   Duration  1032.22s (transform 23.41s, setup 58.47s, import 398.18s, tests 459.13s, environment 69ms)
+
+Failing files of this run (all fixed, rerun in IMP-03):
+   3   tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+   2   tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+   3   tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts
+   7   tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts
+   7   tests/unit/agent-tools/memory/search-memory-tool.test.ts
+   2   tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+   2   tests/unit/compositions/failed-turn-continuation-composition.test.ts
+   1   tests/unit/compositions/run-failure-facts.test.ts

@@ -1,0 +1,49 @@
+Check: IMP-09
+Command: pnpm check:test-catalog ; pnpm check:module-cycles --ticket
+Commit: catalog on e24e4f7c5f plus the test-only edits; module cycles on b5128f9341 (later commits change no source file)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+## check:test-catalog
+check:test-catalog: 3835 test files in 66 groups, 724 folder lines; OK
+
+## check:module-cycles --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = d6fab8c9798e919dbab0ac459642b38249d5e741
+base:      0101ce414a648883b75ca2e39e924f0999c27837
+candidate: b5128f9341741e7b15762404f025d2116d6343fd (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5061 source files in 17 scopes (base), 5076 in 17 (candidate); the working tree and the index are not read
+  autobyteus-server-ts/src: files 2531 -> 2546; depth 1 87/712/61 -> 87/714/61; depth 2 317/2087/105 -> 318/2096/105; depth 3 415/2672/125 -> 418/2687/125
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+
+## The three findings (from the same output)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 80 members; prior groups [80]; members that were in no cyclic group: none
+    new edge inside the group: app-data-migrations -> agent-memory  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:13 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: startup -> agent-memory  T/V/D 0/1/0  autobyteus-server-ts/src/startup/app-data-capability-readiness.ts:7 -> autobyteus-server-ts/src/agent-memory/application-memory-capability.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 248 members; prior groups [247]; members that were in no cyclic group: application-bundles/utils
+    new edge inside the group: agent-execution/prompt -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-composer.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: app-data-migrations -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:13 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: application-bundles/utils -> agent-team-definition/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-bundles/utils/application-of-definition.ts:1 -> autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts (V)
+    new edge inside the group: compositions -> application-bundles/utils  T/V/D 0/2/0  autobyteus-server-ts/src/compositions/application-memory-composition.ts:3 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+    new edge inside the group: memory-search -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:5 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-memory/store  T/V/D 2/1/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:5 -> autobyteus-server-ts/src/agent-memory/store/definition-folder-name.ts (V)
+    new edge inside the group: memory-search/store -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/store/memory-search-store.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 282 members; prior groups [281]; members that were in no cyclic group: application-bundles/utils
+    new edge inside the group: agent-execution/prompt -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-composer.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: app-data-migrations -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:13 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: application-bundles/utils -> agent-team-definition/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-bundles/utils/application-of-definition.ts:1 -> autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts (V)
+    new edge inside the group: compositions -> application-bundles/utils  T/V/D 0/2/0  autobyteus-server-ts/src/compositions/application-memory-composition.ts:3 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+    new edge inside the group: memory-search -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:5 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-memory/store  T/V/D 2/1/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:5 -> autobyteus-server-ts/src/agent-memory/store/definition-folder-name.ts (V)
+    new edge inside the group: memory-search/store -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/store/memory-search-store.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+
+result: no new reciprocal folder pair (exit 0)

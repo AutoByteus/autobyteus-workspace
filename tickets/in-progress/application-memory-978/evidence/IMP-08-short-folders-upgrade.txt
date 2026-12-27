@@ -1,0 +1,15 @@
+Check: IMP-08
+Command: APPLICATION_FOLDERS_UPGRADE_BASE_APP=<dist/app.js built from a git archive of v1.5.15-beta.11> pnpm exec vitest run tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts, under env -i
+Commit: b5128f9341 plus test-only edits committed afterwards
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+Result: NOT RUNNABLE. The old build refuses the probe application, in its own package import, before the upgrade starts.
+
+## Run 1: the suite as written
+Error: base GraphQL: [{"message":"Unsupported ui.frontendSdkContractVersion '7'.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+
+## Run 2: a temporary copy of the suite that declares frontend SDK contract 6 while the old build runs (not committed)
+ ❯ tests/e2e/app-data-migrations/zz-tmp-short-folders-contract6.e2e.test.ts (2 tests | 2 skipped) 3337ms
+Error: base GraphQL: [{"message":"executionResourceSlots[0].defaultExecutionResourceRef.kind must be allowed by executionResourceSlots[0].allowedExecutionResourceKinds.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+
+The release that added the short folders is v1.5.15-beta.12; the probe declares contract 7 from v1.5.16-beta.7 on, so no release has the old layout and accepts the probe as it is.

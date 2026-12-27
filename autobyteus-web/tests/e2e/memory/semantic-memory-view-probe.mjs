@@ -129,10 +129,10 @@ const writeDataRoot = async (dataRoot, outsideDir) => {
   ], handoffs: [], avatarUrl: null }, null, 2));
   await writeAgent(path.join(longTeam, 'agents', 'scribe'), 'Scribe', 'Keeps the archive notes');
   // Its semantic folder, named by the server's own rule (the built layout), never computed here.
-  const { AgentMemoryLayout } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-memory/store/agent-memory-layout.js')).href);
+  const { memoryHomesOf } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-memory/store/memory-homes.js')).href);
   const { buildTeamLocalAgentDefinitionId } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-team-definition/utils/team-local-definition-id.js')).href);
   const longId = buildTeamLocalAgentDefinitionId(LONG_TEAM_ID, 'scribe');
-  const longFolder = new AgentMemoryLayout(memoryDir).getAgentSemanticMemoryDirPath(longId);
+  const longFolder = memoryHomesOf(memoryDir).platform.agentSemanticDir(longId);
   await fs.mkdir(longFolder, { recursive: true });
   // autobyteus-576 FU-002: relative links, to a file of the folder (with a fragment), to a missing one and out of it.
   await fs.writeFile(path.join(longFolder, 'notes.md'), '# Archive notes\n\nThe long team keeps its notes here.\n\n'

@@ -1,0 +1,20 @@
+Check: IMP-05
+Command: APPLICATION_MEMORY_UPGRADE_BASE_APP=<dist/app.js built from a git archive of v1.5.21, d6fab8c979> pnpm exec vitest run tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts, under env -i
+Commit: working tree later committed as b5128f9341
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+application memory migration: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 8; migrated 8; skipped 0; failed 0.","error_message":null}
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (7 tests) 25133ms
+     ✓ moves each application's runs and its agents' knowledge into the application's memory, files unchanged, and leaves platform memory  3509ms
+     ✓ lists, browses and opens the moved runs as before (AC-008)  449ms
+     ✓ resumes the moved runs where they are now (AC-008)  896ms
+     ✓ writes a new application run to the application's memory only, and names the application's folders to it (AC-001, AC-003, AC-009)  5856ms
+     ✓ deletes moved runs, by the application and by the user (AC-008)  317ms
+     ✓ changes nothing at a second start  2875ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  08:11:03
+
+## Run again after the later test edits (commit e24e4f7c5f plus the test-only edits; same source)
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (7 tests) 24693ms
