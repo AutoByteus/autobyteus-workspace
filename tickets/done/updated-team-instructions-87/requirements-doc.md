@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-007
+- Current solution revision ID: SR-008
 - Package identifier: updated-team-instructions-87
 - Request / ticket: autobyteus-87 (Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`)
@@ -121,7 +121,7 @@ None.
 | AC-001 | REQ-001 | UC-001, UC-002, UC-009 | Application stopped, replaced by a newer version, entered; one conversation reopened, one started | Both: new team text and new agent text; the reopened one has its earlier messages | Installing the older version again gives the older texts | Built server, recorded endpoint |
 | AC-002 | REQ-002 | UC-003, UC-010, UC-014 | Replaced while running, with an open team conversation and a single agent's | The application and its runs are stopped, and it stays stopped; after Enter both conversations are continued with the new texts and their history. An application that was not running is not stopped by the install; its open conversation, a single agent's and a team's, is then continued with the new texts. In both cases, when the new version keeps a skill of the same name in another folder, two open conversations that use it both go on, and with a renamed agent a new conversation starts | — | Built server, recorded endpoint |
 | AC-003 | REQ-002, REQ-003 | UC-004, UC-012 | Replaced while an agent's turn is held open; another application runs | The turn is stopped, no old agent process is left, the conversation continues after Enter; the other application is untouched. The question names the stop, in English and Chinese, only when the application runs | — | Built server; component test |
-| AC-004 | REQ-004, REQ-005 | UC-005, UC-009 | The new version drops one member, adds one, changes a rule; the conversation goes on, running and after Stop and Enter | The application can write to the new member and it answers; a page connected to the whole team shows the new member's answers; the dropped one is refused with the existing reason; the binding lists the current members; the lead is told; a member removed or replaced while it works finishes its turn, and the file it publishes then appears in the application (Brief Studio: the draft in the brief) | The dropped member's return brings its history | Built server |
+| AC-004 | REQ-004, REQ-005 | UC-005, UC-009 | The new version drops one member, adds one, changes a rule; the conversation goes on, running and after Stop and Enter | The application can write to the new member and it answers; a page connected to the whole team shows the new member's answers; the dropped one is refused with the existing reason; the binding lists the current members; the lead is told; a member removed or replaced while it works finishes its turn, and the file it publishes then appears in the application. (Seen by a user only with a team of his own that the application works with: an application's own team, such as Brief Studio's, cannot be edited.) | The dropped member's return brings its history | Built server |
 | AC-005 | REQ-001 | UC-006, UC-007 | A team's and an agent's instructions are edited in the running server | New texts in a new run and in the stopped and continued run; also for a team member stopped alone inside its open team | The open run keeps its text until then | Built server, recorded endpoint |
 | AC-006 | REQ-006 | UC-011 | A run cannot be stopped; the new package is broken | As the requirement says | — | Integration test |
 | AC-007 | REQ-007 | UC-008 | The new version no longer has the team | As the use case says | — | Integration test |
@@ -177,6 +177,10 @@ None.
 
 ## Delivery Conditions (from the Task)
 
+- **Release: required, asked for by the user on 2026-12-27: "we need to do release for this ticket."** The ticket is not finished before it.
+  - Kind: an AutoByteus **beta**, as the Task says. He named no stable release, so none is cut.
+  - The released version contains this ticket's merge `802029f87b`, its release notes tell what changed (`release-notes.md`), and the checks of `RELEASE.md` pass.
+  - `/project_task_manager` holds releases from `origin/personal` since 2026-12-26 (they are coordinated with other work): its answer comes first.
 - AC-001 to AC-005 proved in one running built server, replacing the package while stopped and while running, and editing a team.
 - Before merging: newest `origin/personal` merged in, and the overlap with autobyteus-98 checked (it changes the same start and stop paths of application runs).
 - Merged to `origin/personal`, an AutoByteus **beta** released, worktree and branches cleaned up, `docs/design/collaboration_model.md` and the module docs changed to the new rule, follow-ups sent, `/project_task_manager` told.

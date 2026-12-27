@@ -9,6 +9,7 @@
 | SR-005 | Mixed | ARCH-REV-001 (Fail, Design Impact) | AR-001 to AR-005 | Design Ready | Design Ready | UC-005, 010, 011; REQ-006; AC-002, AC-004; DEC-006, DEC-007 | Architecture Design Complete, Medium / High |
 | SR-006 | Mixed | Finding of another ticket, by the Project Task Manager; ARCH-REV-002 | AR-007 | Design Ready | Design Ready | UC-010, UC-014; AC-002 | Architecture Design Complete, Medium / High |
 | SR-007 | Mixed | CRR-002 (Fail, Design Impact) | CR-003, CR-004 | Design Ready | Design Ready | UC-005; REQ-005; AC-004; DEC-008 | Architecture Design Complete, Medium / High |
+| SR-008 | Requirements | The user asks for the release, 2026-12-27; delivery's note on AC-004 | N/A | Merged | Merged, release open | Delivery Conditions; AC-004 (example) | Release Requested |
 
 ### SR-001 — Updated versions reach new and existing conversations
 
@@ -86,3 +87,11 @@
 - Intended behavior changed: No; REQ-005 and AC-004 say what REQ-004 already implied. Classification: unchanged, Medium / High
 - Next action: architecture review of this delta, then implementation
 - Review result: Pass, ARCH-REV-004 (commit `7ac0980873`); the reviewer sent the package to implementation. Open, Low: AR-009 (the reason given for the order in Brief Studio's catch-up is not true; the file found last is shown, as on the live path): the sentence is corrected by implementation
+
+### SR-008 — The user asks for the release
+
+- Phase and classification: Requirements, Refinement; no software change
+- Trigger: the user, 2026-12-27: "we need to do release for this ticket. Can you write into the requirements? and afterwards send a message to the delivery engineer." The ticket was already merged (`802029f87b`)
+- Changed: the release is written as a delivery condition, a beta as in the Task. AC-004's example is corrected: Brief Studio's own team cannot be edited, so no user reaches that case there (API-05)
+- Approval: the user's request
+- Next action: the Delivery Engineer releases after the Project Task Manager's answer
