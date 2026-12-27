@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Pass | CR-001, CR-002, CR-003 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail (`Design Impact`) | CR-004, CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-004 | Fail | Fail (`Local Fix`) | CR-004, CR-005, CR-006 (resolved); CR-007, CR-008 |
+| CRR-005 | `code-review-report.md` | Implementation Review, IR-005 | Fail | Pass | CR-007, CR-008 (resolved) |
 
 ## Revision Entries
 
@@ -121,3 +122,32 @@
 - Material score or classification changes: category 1 from 7 to 10; category 10 from 10 to 8; `Local Fix`
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: a real Codex command holding a switch was not run; `API-12` and `API-37` still to run
+
+### CRR-005 — the leftovers are gone
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-005
+- Relevant solution revision IDs: SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-011
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-004)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: one commit, `c48826b71c`, removes the dead branch and corrects the comment. It also removes two unused names in files this ticket touches; both removals are right and change no behavior.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 to CR-006 | Resolved | Resolved | IR-003, IR-004 | Not touched by `c48826b71c` |
+| CR-007 | Open, Medium | Resolved | IR-005 | `endRun` takes a prepared end only; both checks are gone; the handoff's row is corrected. Typecheck and the service's 102 tests pass (IMP-44) |
+| CR-008 | Open, Low | Resolved | IR-005 | The comment names `ApplicationWaitingSwitches` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 10 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informed
+- Remaining risks or uncertainty: as CRR-004
