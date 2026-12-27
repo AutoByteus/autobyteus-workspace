@@ -774,14 +774,18 @@ const main = async () => {
     await until('the command to be running', async () => commandRunning(marker), Boolean, 240_000, 500);
     await sleep(5000);
     const started = Date.now();
+    let commandEndedAfter = null; // when the old turn's command died, watched while the Save is still pending
+    const watch = until('the command to end', async () => commandRunning(marker), running => !running, 90_000, 100)
+      .then(() => { commandEndedAfter = Math.round((Date.now() - started) / 100) / 10; }, () => {});
     const busySave = await agentSave(agy2);
     const saveSeconds = Math.round((Date.now() - started) / 1000);
+    await watch;
     const gone = await goneWithin(marker, 30_000);
     await until('the notice to be recorded', async () => recorded(run.agentRunId).length, n => n >= 1, 120_000);
     await sleep(20_000);
     await atRest(run.bindingId);
     const chat = after(await read(run.bindingId), 'Q31a').map(e => ({ kind: e.kind, text: String(e.text ?? e.notice ?? e.toolName ?? '').slice(0, 160) }));
-    const seen = { busySave, saveSeconds, gone, recorded: recorded(run.agentRunId), chat, model: await modelOf(run.bindingId), lastLaunchModel: argv().at(-1)?.match(/--model \S+/)?.[0], ends: await ends() };
+    const seen = { busySave, saveSeconds, commandEndedAfter, gone, recorded: recorded(run.agentRunId), chat, model: await modelOf(run.bindingId), lastLaunchModel: argv().at(-1)?.match(/--model \S+/)?.[0], ends: await ends() };
     note('API-37', 'atWork', seen);
     check('API-37', 'a Save while AGY works: stopped, told, goes on by itself on the saved model (AC-003)', busySave.switches?.switched >= 1 && busySave.switches.notSwitched.length === 0 && busySave.switches.notStarted.length === 0 && seen.recorded.some(n => n.cut) && chat.some(e => e.kind === 'AGENT_TEXT') && seen.model.model === agyModel2 && argv().at(-1)?.includes(agyModel2) && seen.ends === 0, seen);
   });
