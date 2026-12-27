@@ -226,7 +226,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    */
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
     const hadRuntime = Boolean(this.agentRun || this.activationOperation);
-    if (this.agentRun?.isActive()) await this.agentRun.interrupt().catch(() => undefined);
+    if (this.agentRun?.isActive()) await this.manager.interruptWithLimit(this.agentRun);
     const result = await this.releaseRuntime(false);
     if (result.accepted && hadRuntime) this.publishStatus();
     return result;
@@ -236,7 +236,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     return this.activationFence.runHoldingInputs(() => this.readinessAttempt, async () => {
       const run = this.agentRun;
       if (!run?.isActive() || !isOnOutdatedAccount(run)) return { accepted: true };
-      await this.manager.interruptForAccountChange(run);
+      await this.manager.interruptWithLimit(run);
       const result = await this.releaseRuntime(false);
       if (result.accepted) this.publishStatus();
       return result;

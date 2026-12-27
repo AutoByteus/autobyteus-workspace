@@ -1,0 +1,76 @@
+Check: IMP-31
+Command: new tests first run without their fix: frontend SDK pnpm test (CR-004); server vitest, the unspoken-switch lifecycle case (CR-006); server vitest, the DS-005 continuation, waiting-switch and background-work cases (CR-005)
+Commit: c12ee2b503 plus the new tests only (failures expected)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-sdk-repro-before.log
+
+# tests 19
+# pass 17
+# fail 2
+
+not ok 11 - after a pick on a conversation that has not ended the chat connects again and shows what comes live
+not ok 13 - after a Continue that is refused behind a switch the chat connects again
+
+## ir4-lifecycle-repro-before.log
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 60 skipped (61)
+   Start at  04:19:14
+   Duration  88.21s (transform 9.19s, setup 308ms, import 12.11s, tests 46ms, environment 0ms)
+
+     × a pending switch of a run nobody has spoken in is a plain start: no marker, and its commit clears the switch (autobyteus-98) 40ms
+ FAIL  tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a pending switch of a run nobody has spoken in is a
+AssertionError: expected [ 'begin', 'prepare', …(3) ] to deeply equal [ 'prepare', 'commit', 'publish' ]
+ ❯ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (61 tests | 1 failed | 60 skipped) 46ms
+
+## ir4-ds005-repro-before.log
+
+ Test Files  2 failed (2)
+      Tests  16 failed | 70 passed (86)
+   Start at  04:31:03
+   Duration  49.21s (transform 777ms, setup 478ms, import 681ms, tests 231ms, environment 0ms)
+
+     × leaves a switch of an ending binding waiting, and does nothing for an orphaned one 13ms
+     × saves a Team member's launch and answers {"kind":"working"} as {"kind":"waiting","on":"not_quiet"} 2ms
+     × tries again every 2 s while a quiet check says no and the binding does no turn, until it switches 4ms
+     × waits while the conversation's runtime runs a command in the background, asking again though the binding does no turn 3ms
+     × asks again for a Team member's command while another member works 2ms
+     × counts a runtime that has not answered for a whole minute as running nothing 2ms
+     × starts the minute anew after an answer 2ms
+     × a command runs 11ms
+     × every command has ended 2ms
+     × no command 2ms
+     × the runtime could not be asked 1ms
+     × the runtime's answer was not complete 1ms
+     × the run is no longer active 1ms
+     × a runtime that reports its tasks itself 1ms
+     × a runtime that can't be asked 1ms
+     × answers none for a run that is not live, and asks a Team member by its own run 2ms
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService waiting switches (autobyteus-98 DS-002, DS-003) > leaves a switch of an ending b
+AssertionError: expected [ { kind: 'waiting' } ] to deeply equal [ { kind: 'waiting', …(1) } ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService waiting switches (autobyteus-98 DS-002, DS-003) > saves a Team member's launch a
+AssertionError: expected [ { kind: 'waiting' } ] to deeply equal [ Array(1) ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005) > tries again every 2 s
+AssertionError: expected "vi.fn()" to be called 3 times, but got 2 times
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005) > waits while the conve
+AssertionError: expected [ { kind: 'switched' } ] to deeply equal [ { kind: 'waiting', …(1) } ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005) > asks again for a Team
+AssertionError: expected "vi.fn()" to be called with arguments: [ { teamRunId: 'team-1', …(1) } ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005) > counts a runtime that
+AssertionError: expected [ { kind: 'switched' } ] to deeply equal [ { kind: 'waiting', …(1) } ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: when a waiting switch is applied (autobyteus-98 DS-005) > starts the minute ane
+AssertionError: expected [ 'check', 'switch-quiet', …(2) ] to deeply equal []
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > a command runs
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > every command has ended
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > no command
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > the runtime could not be asked
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > the runtime's answer was not complete
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > the run is no longer active
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > a runtime that reports its tasks itself
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > a runtime that can't be asked
+AssertionError: promise rejected "TypeError: runs.backgroundWorkOf is not a…" instead of resolving
+ FAIL  tests/unit/agent-execution/runtime/application-conversation-runs.test.ts > application conversation runs: a conversation's background work > answers none for a run that is not live, and asks a Team member by its o
+ ❯ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (77 tests | 7 failed) 208ms
+ ❯ tests/unit/agent-execution/runtime/application-conversation-runs.test.ts (9 tests | 9 failed) 24ms

@@ -2199,6 +2199,7 @@ for that evidence-free case.
   - **Skill updated**;
   - **Tools updated**;
   - **Agent runtime changed**: `system.runtime_handover`;
+  - **Agent runtime or model changed**: `system.runtime_change`, the notice to an agent a Save stopped at its work (autobyteus-98);
   - **Background tasks finished**: `system.background_task_notifier`, or `[Platform notice — background tasks finished]`;
   - **New task**: `system.task_delegation`, a delegation's work packet, the delegated run's first row (autobyteus-677). It is
     never a "You" row: the server presents the packet as a notice, live (its own stream, a Team's or an Org's, which carry

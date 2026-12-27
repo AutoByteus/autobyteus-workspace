@@ -2,6 +2,8 @@ import type {
   ApplicationAgentStreamEvent,
   ApplicationExecutionProducer,
 } from "@autobyteus/application-sdk-contracts";
+import { getAgentTeamAddressBasename } from "../../agent-collaboration/domain/agent-team-address.js";
+import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
 import { TeamRunEventSourceType } from "../../agent-team-execution/domain/team-run-event.js";
 import type { ApplicationAgentStreamSourceEvent } from "../domain/application-agent-streaming-models.js";
 import { ApplicationAgentStreamEventProjector } from "./application-agent-stream-event-projector.js";
@@ -12,6 +14,10 @@ export type MappedApplicationAgentStreamSourceEvent = {
   /** The source event's turn, for the subscription's one-end-per-turn rule only; not sent to the app. */
   turnId: string | null;
 };
+
+/** Who a Team member's events are from, by its run and its address. */
+export const teamMemberProducer = (agentRunId: string, memberAddress: string): ApplicationExecutionProducer =>
+  ApplicationExecutionProducerProjector.project({ agentRunId, displayName: getAgentTeamAddressBasename(memberAddress) });
 
 const textOf = (value: unknown): string | null => (typeof value === "string" && value.length > 0 ? value : null);
 

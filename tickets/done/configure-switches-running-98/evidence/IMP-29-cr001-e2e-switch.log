@@ -1,0 +1,25 @@
+Check: IMP-29
+Command: the whole switch end-to-end file on the new build; then SV-06 alone after its own helper was corrected (only its body changed)
+Commit: a81b33000e
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## cr001-e2e-after.log
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  23:32:09
+   Duration  296.39s (transform 285ms, setup 291ms, import 127ms, tests 256.19s, environment 0ms)
+
+       × SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012) 77257ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reache
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (18 tests | 1 failed) 256187ms
+
+## cr001-e2e-sv06.log
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+   Start at  23:37:21
+   Duration  120.57s (transform 473ms, setup 298ms, import 345ms, tests 81.81s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (18 tests | 17 skipped) 81807ms

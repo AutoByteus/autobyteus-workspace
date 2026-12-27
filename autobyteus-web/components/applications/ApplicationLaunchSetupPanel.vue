@@ -53,7 +53,7 @@
         <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
         <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
 
-        <!-- autobyteus-86: always here, once: saved settings reach new conversations; existing ones keep theirs. -->
+        <!-- autobyteus-86, autobyteus-98: always here, once: which conversations saved settings reach. -->
         <p data-testid="application-new-conversations-note" class="text-sm text-slate-500">
           {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote') }}
         </p>
@@ -102,8 +102,15 @@
                 {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.cancelChanges') }}
               </button>
             </template>
-            <p v-if="saveMessages[view.slot.slotKey]" class="text-sm text-emerald-700">
-              {{ saveMessages[view.slot.slotKey] }}
+            <!-- autobyteus-98: what happened to the conversations already there; a failed switch is not a success. -->
+            <p
+              v-if="saveMessages[view.slot.slotKey]"
+              class="text-sm"
+              :class="saveMessages[view.slot.slotKey]!.failed ? 'text-amber-700' : 'text-emerald-700'"
+              role="status"
+              :data-testid="`application-launch-setup-message-${view.slot.slotKey}`"
+            >
+              {{ saveMessages[view.slot.slotKey]!.text }}
             </p>
             <p v-else-if="saveErrors[view.slot.slotKey]" class="text-sm text-red-700">
               {{ saveErrors[view.slot.slotKey] }}
@@ -159,7 +166,7 @@ const applicationCatalog = useApplicationStore()
 /**
  * Solution Designer review, change 1: an application reads its settings each time it starts new work, so settings saved
  * while it runs apply to its new work. Shown by the Settings' Save, only then. Agents and teams have their own sentence
- * above them (autobyteus-86): a conversation that goes on is not new work.
+ * above them (autobyteus-86, autobyteus-98): their runtime and model reach conversations that go on too.
  */
 const applicationName = computed(() => applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? '')
 const nodes = useNodeStore()

@@ -98,7 +98,7 @@ const build = (
     cancel: vi.fn(), commit: () => ({ finish: localFinish }),
   }));
   const tryPrepareAgentRunTerminationIfQuiescent = vi.fn(async () => null);
-  const interruptForAccountChange = vi.fn(async () => undefined);
+  const interruptWithLimit = vi.fn(async () => undefined);
   const releaseExactRun = vi.fn(async () => { await localFinish(); return { accepted: true }; });
   const publishAgentEvent = vi.fn();
   const commitPlatformBindingChange = vi.fn();
@@ -122,7 +122,7 @@ const build = (
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreAgentRunFromPlatformState, restorePreparation: prepareRestoreAgentRun,
       getActiveRun, prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent,
-      releaseExactRun, interruptForAccountChange,
+      releaseExactRun, interruptWithLimit,
     }) as never,
     memoryLocator: {
       getMemoryDir: (placement: AgentRunMemoryPlacement, agentRunId: string) => placement.kind === "run_part"
@@ -135,7 +135,7 @@ const build = (
   return {
     activity, commitPlatformBindingChange, prepareRestoreAgentRunFromPlatformState, prepareRestoreAgentRun, handle, root,
     identity, scope, memberExecutionContext, buildMemberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
-    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptForAccountChange,
+    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptWithLimit,
     /** The runtime died: AgentRunManager discovers it inactive and stops publishing it. */
     crash: () => { fakeRun.isActive.mockReturnValue(false); },
   };
@@ -590,7 +590,9 @@ describe("ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002
     expect(() => fixture.handle.replaceSelection({ runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "bigger", llmConfig: null, platformAgentRunId: null })).toThrow(/running/);
 
     await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
-    expect(fixture.fakeRun.interrupt).toHaveBeenCalledOnce();
+    // The interrupt that waits a bounded time, so that a program that never answers holds nothing (autobyteus-98).
+    expect(fixture.interruptWithLimit).toHaveBeenCalledExactlyOnceWith(fixture.fakeRun);
+    expect(fixture.interruptWithLimit.mock.invocationCallOrder[0]).toBeLessThan(fixture.localFinish.mock.invocationCallOrder[0]!);
     expect(fixture.releaseExactRun).toHaveBeenCalledOnce();
     expect(fixture.handle.isStopped()).toBe(true);
 
@@ -702,8 +704,8 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     await f.handle.getOrCreateAgentRun();
     const id = switchAccount();
     await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
-    expect(f.interruptForAccountChange).toHaveBeenCalledExactlyOnceWith(f.fakeRun);
-    expect(f.interruptForAccountChange.mock.invocationCallOrder[0]).toBeLessThan(f.localFinish.mock.invocationCallOrder[0]!);
+    expect(f.interruptWithLimit).toHaveBeenCalledExactlyOnceWith(f.fakeRun);
+    expect(f.interruptWithLimit.mock.invocationCallOrder[0]).toBeLessThan(f.localFinish.mock.invocationCallOrder[0]!);
     expect(f.live()).toBe(false);
     expect(f.starts()).toBe(1);
     expect(f.statuses().at(-1)).toBe("offline");
@@ -720,7 +722,7 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     switchAccount();
     f.fakeRun.processAccount = null as never; // a relay run
     await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
-    expect(f.interruptForAccountChange).not.toHaveBeenCalled();
+    expect(f.interruptWithLimit).not.toHaveBeenCalled();
     expect(f.live()).toBe(true);
   });
 
@@ -731,7 +733,7 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     let release!: () => void;
     const held = () => new Promise<undefined>((resolve) => { release = () => resolve(undefined); });
     const end = f.localFinish.getMockImplementation()!;
-    if (step === "the interrupt") f.interruptForAccountChange.mockImplementationOnce(held);
+    if (step === "the interrupt") f.interruptWithLimit.mockImplementationOnce(held);
     else f.localFinish.mockImplementationOnce(async () => { await end(); await held(); return { accepted: true as const }; });
     const stopping = f.handle.stopForAccountChange();
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));

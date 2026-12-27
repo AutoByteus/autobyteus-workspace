@@ -358,6 +358,65 @@ test('empty conversation hides model; header switches Thinking only and preserve
   assert.deepEqual(changes, [{ turnId: null, from, to: { ...from, llmConfig: { service_tier: 'fast', reasoning_effort: 'high' } } }]);
 });
 
+// autobyteus-98 (DS-007): this AutoByteus keeps a switched agent's run, so the chat it closed for the pick connects again;
+// an older one ends the run, so the page reads ended and the chat waits for the next message.
+const LIVE = { ...failed, ended: false, entries: FIRST_TURN };
+const pickHigh = async () => {
+  click('model');
+  await flush();
+  level('High');
+  click('picker-submit');
+  await flush();
+};
+const switching = (agent) => {
+  agent.switchOptions = async () => ({ models: [{ ...model, settings }, option], suggested: null });
+  agent.switchModel = async () => ({ outcome: 'SWITCHED', reason: null });
+};
+
+test('after a pick on a conversation that has not ended the chat connects again and shows what comes live', async (t) => {
+  const { agent, calls } = fakeAgent([LIVE]);
+  switching(agent);
+  const handle = mount(agent, { address: ADDRESS });
+  t.after(() => handle.dispose());
+  await flush();
+  calls.connects[0].becomeReady();
+  await flush();
+  await pickHigh();
+  assert.equal(calls.connects.length, 2, 'the chat closed its connection for the pick and opened another');
+  calls.connects[1].becomeReady();
+  await flush();
+  calls.connects[1].fireEvent({ type: 'TURN_STARTED' });
+  await flush();
+  assert.equal(working(), true, 'work that comes after the pick shows');
+});
+
+test('after a pick on a node that ends the run the page reads ended and the chat does not connect', async (t) => {
+  const { agent, calls } = fakeAgent([LIVE, { ...LIVE, ended: true }]);
+  switching(agent);
+  const handle = mount(agent, { address: ADDRESS });
+  t.after(() => handle.dispose());
+  await flush();
+  // The first read is the load's; every later one finds the run ended by the pick.
+  await pickHigh();
+  assert.equal(calls.connects.length, 1);
+});
+
+test('after a Continue that is refused behind a switch the chat connects again', async (t) => {
+  const { agent, calls } = fakeAgent([{ ...failed, ended: false }]);
+  agent.switchOptions = async () => ({ models: [option], suggested });
+  const handle = mount(agent, { address: ADDRESS, continueTurn: async () => ({
+    switched: { outcome: 'SWITCHED', reason: null }, continued: { outcome: 'NOT_ACCEPTED', reason: 'No key.' } }) });
+  t.after(() => handle.dispose());
+  await flush();
+  calls.connects[0].becomeReady();
+  await flush();
+  click('switch-model');
+  await flush();
+  click('picker-submit');
+  await flush();
+  assert.equal(calls.connects.length, 2, 'the conversation has not ended, so it is connected');
+});
+
 // autobyteus-39 (app chat voice): one panel shows many conversations; each keeps its own unsent text.
 const draftPanel = async (t, conversation, voice = null) => {
   doc.body.replaceChildren();

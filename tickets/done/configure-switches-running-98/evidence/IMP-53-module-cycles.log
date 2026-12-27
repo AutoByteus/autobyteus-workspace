@@ -1,0 +1,13 @@
+Check: IMP-53
+Command: pnpm check:module-cycles --ticket
+Commit: eac3eda3cb
+Date: 2026-12-27
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 444 members; prior groups [439]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/services/busy-runs.ts, autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts, autobyteus-server-ts/src/agent-execution/services/switch-bound-run-as-owner.ts, autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts, autobyteus-server-ts/src/application-orchestration/services/application-saved-launch-switches.ts
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [247]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [281]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

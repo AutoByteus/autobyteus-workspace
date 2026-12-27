@@ -1,0 +1,27 @@
+Check: IMP-44
+Command: autobyteus-server-ts: pnpm typecheck; vitest run tests/unit/{application-orchestration,application-platform,standalone-application-host} standalone-agent-run-lifecycle-service.test.ts tests/architecture application-run-visibility.integration.test.ts; tsc --noEmit --noUnusedLocals --noUnusedParameters -p tsconfig.build.json, filtered to this ticket's files
+Commit: c48826b71c
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir5-typecheck.log
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 27.0s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 95.8s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+
+## ir5-units.log
+
+ Test Files  78 passed (78)
+      Tests  719 passed (719)
+   Start at  06:55:13
+   Duration  470.14s (transform 47.78s, setup 7.97s, import 229.55s, tests 165.97s, environment 10ms)
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests) 102ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (61 tests) 451ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (102 tests) 173ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts (5 tests) 106ms
+
+## ir5-unused.log
+
+Unused names in the server source files this ticket changes: none.

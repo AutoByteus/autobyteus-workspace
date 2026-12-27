@@ -74,8 +74,15 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': 'Agent',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': 'Team',
-  // autobyteus-86: above Configure's agents and teams, which conversations their settings reach.
-  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.',
+  // autobyteus-86, autobyteus-98: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.',
+  // autobyteus-98: after "Saved." or "Defaults restored.", what happened to the conversations already there.
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedOne': '1 conversation switched.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedMany': '{{count}} conversations switched.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedOne': '1 conversation switched, but the new runtime could not start: {{reason}}. It tries again with its next message.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedMany': '{{count}} conversations switched, but the new runtime could not start: {{reason}}. They try again with their next message.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedOne': '1 conversation could not switch: {{reason}}. Choose the model in its chat to try again.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedMany': '{{count}} conversations could not switch: {{reason}}. Choose the model in their chat to try again.',
   'applications.fullMode.running': 'Running',
   'applications.microphoneNotice.on': 'Microphone on for {{name}}',
   'applications.microphoneNotice.cancel': 'Cancel',

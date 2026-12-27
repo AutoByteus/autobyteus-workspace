@@ -1,0 +1,134 @@
+{
+ "check": "API-42: one Team member's chat in the web app: Save for the Team, pick in the chat, Save the member again, application work",
+ "command": "env -i PATH HOME=<scratch> TMPDIR=<hdd> node probes/api-e2e/browser-journey.mjs --output-dir=<new> --cases=API-42",
+ "commit": "c825dd44bc",
+ "environment": "Ubuntu 26.04, Node 22, built node, nuxt dev, Google Chrome 151; scripted Antigravity CLI and LM Studio stand-in",
+ "date": "2026-12-27 03:39",
+ "startedAt": "2026-12-27T02:35:27.014Z",
+ "steps": {
+  "API-42": {
+   "setup": 200,
+   "start": {
+    "header": "Gemini test Antigravity CLI",
+    "server": "A",
+    "saved": {
+     "team": "A",
+     "members": []
+    }
+   },
+   "savedForTeam": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 2,
+    "notices": 1
+   },
+   "picked": {
+    "header": "Retiring test model Antigravity CLI",
+    "server": "C",
+    "saved": {
+     "team": "B",
+     "members": [
+      {
+       "member": "/probe",
+       "model": "C"
+      }
+     ]
+    },
+    "openSockets": 2
+   },
+   "savedAgain": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "applicationWorkShown": true,
+    "openSockets": 2
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-42",
+   "name": "a Save for the Team: the member's open chat header names B without a reload, and its next message is answered by B (AC-001, AC-002, REQ-007)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 2,
+    "notices": 1
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "\"Agent runtime changed\" shows for the member with its next message (REQ-007)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 2,
+    "notices": 1
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "a pick in the member's chat is saved in Configure for that member (AC-012)",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "server": "C",
+    "saved": {
+     "team": "B",
+     "members": [
+      {
+       "member": "/probe",
+       "model": "C"
+      }
+     ]
+    },
+    "openSockets": 2
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "applicationWorkShown": true,
+    "openSockets": 2
+   }
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "02:38:56.590",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "02:39:05.109",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

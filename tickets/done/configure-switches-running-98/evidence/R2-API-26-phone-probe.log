@@ -1,0 +1,4 @@
+# API-26: build:mobile-web, then test:e2e:mobile-shell --cases=MSP-98-1 (probe unmodified, 120 s node health limit). commit 166ef48ef6, 2026-12-27 08:48.
+[mobile-shell] MSP-98-1 …
+[mobile-shell] MSP-98-1 Pass
+mobile-shell probe: Pass

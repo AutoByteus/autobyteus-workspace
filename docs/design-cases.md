@@ -1101,3 +1101,13 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **What happens:** AutoByteus passes the new instructions, and Claude Code shows the model the ones it recorded at the conversation's first request, until it compacts. DeepSeek Harness shows both. Only a run of the real program against a scripted model showed it.
 - **The decision:** accepted and written down per runtime, for conversations begun before the update. Turning the recording off costs the prompt cache and the model's earlier thinking; telling a change in the conversation is the better way, and belongs to every change of an agent's instructions, not to one move.
 - **Notice it by:** "the prompt is composed at each start". Ask for each runtime what the model is sent on a resumed conversation, and read that request.
+
+### Case 91: A Switch With Its Own Rules Beside The Platform's (autobyteus-98, SR-014 and SR-016)
+
+`DESIGN.md`: start simple; Principle 7 (search for an existing owner first).
+
+- **The design said:** when an application's saved model changes, a working agent finishes first and then switches; a new runtime that does not start is replaced by the old one again; a switch that could not be done is stored and tried again later.
+- **What it missed:** AutoByteus already had a way to switch an agent: stop, update, hand over. The three rules were the designer's own. Only the first had been put to the user, as a choice, without saying how the platform does it. They brought a table, timers, a new lifecycle signal, questions to Codex every 2 seconds and a second path for each failure, and round after round of review found another case in them.
+- **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
+- **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
+- **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.

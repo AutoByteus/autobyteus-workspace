@@ -329,7 +329,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   replayed) when the hand-over has no row of its own. The row shows only what was
   typed (or the notice sentence); "Show the full message" opens the preface, a
   blank line, then the row's text. Rows that can carry it: the continue row after
-  a switch, Model Routing's continue row, the account change notice, the person's
+  a switch, Model Routing's continue row, the account change and runtime change notices, the person's
   message after a Settings switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
   the reusable knowledge it learns, `semantic/<definition folder name>/` in a
@@ -533,7 +533,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Conversation** (autobyteus-789): one application binding with its run and stored history, seen as a chat; for a team
   binding, one member's. `agentCommunication.readConversation` returns `ApplicationAgentConversationPage` or
   `ApplicationAgentConversationPageV2`. On the latter, the SDK's `agent-chat` can change this conversation's model
-  for its next input or continue its latest failed turn once, without resending the question (autobyteus-844).
+  for its next input or continue its latest failed turn once, without resending the question (autobyteus-844). A model
+  picked there is saved in the application's Configure for that agent or team member, and its other conversations
+  follow (autobyteus-98).
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
   `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's
@@ -881,6 +883,11 @@ The Shared File System extension (autobyteus-834,
   of its own running) or had stopped at the usage limit, and to an agent
   that asked for the switch when its turn then failed for any reason;
   never to an application's run.
+- **Runtime change notice** (autobyteus-98): the message by which the platform
+  tells an agent to go on after it stopped the agent at its work for another
+  runtime, model or model settings that the person saved for it (sender
+  `system.runtime_change`, shown as "Agent runtime or model changed"). An agent
+  that was at rest gets none.
 - **Identity (agent runtime):** the email and any distinguishing fields
   reported by the vendor. A different identity on the same line gets a
   new opaque identity id. It is not a credential.
@@ -946,7 +953,9 @@ The Shared File System extension (autobyteus-834,
   It applies to a standalone Agent run, a Team member, an Org member (a direct Agent
   or an Agent of a mounted Team) and a delegated run (a task Agent, or a member of a
   task Team, each switched as the run of its own it is); a Team's or an Org's own default launch is not switched. It is made real
-  at the Agent's next input. The agent runtime can stay the same (a **model hand-over**,
+  at the Agent's next input. What happens to an agent that works, and when the new runtime does not start, is the same
+  everywhere ([the standard behavior](autobyteus-server-ts/docs/design/runtime_switch.md)). An application's live agent
+  is switched without its binding ending, and starts at once (autobyteus-98). The agent runtime can stay the same (a **model hand-over**,
   autobyteus-53): choosing another AutoByteus model whose context window is smaller
   or unknown than the one the run last ran on switches the same way, because there
   is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
@@ -973,7 +982,10 @@ The Shared File System extension (autobyteus-834,
   (`buildSessionRenewal` in code; a user's switch is `buildRuntimeSwitchBetween`).
   It happens at activation, for a standalone run, a Team or Org member and a
   delegated run alike, in the studio, in application-scope runs and on the
-  standalone application host; the user sees the marker, not an error.
+  standalone application host; the user sees the marker, not an error. A run
+  nobody has spoken in is not renewed, and a switch pending for it is no
+  hand-over: there is nothing to hand over, so it starts plainly on the runtime
+  and model chosen last (autobyteus-98).
 - **Continuation** (`continuation`): how a stopped record's save continues the
   run (autobyteus-53, REQ-003): `same_session` (the session the record last ran
   on goes on with the new model — an undo, a re-edit, or a plain model-only

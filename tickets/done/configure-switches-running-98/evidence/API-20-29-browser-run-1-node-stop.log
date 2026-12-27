@@ -1,0 +1,54 @@
+Check: API-20 to API-29 (first full journey): the node at its stop
+Command: env -i … node probes/api-e2e/browser-journey.mjs; the journey stops the node with SIGTERM to its process group
+Commit: 524fd50c61 plus the uncommitted journey
+Environment: as the journey; inner errors not printed (Node default depth)
+Date: 2026-12-27 01:50 (file time)
+Note: the last 47 lines of the node log, home directory written as ~
+
+Removing agent 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c'. Attempting graceful shutdown.
+Agent 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: aef2d07f-6bc5-4753-b235-58a0c363b202, AgentID: probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': Stop requested.
+AgentExternalEventNotifier (NotifierID: aef2d07f-6bc5-4753-b235-58a0c363b202, AgentID: probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c' asyncRun() loop has finished.
+AgentWorker 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': Running shutdown sequence on worker loop.
+AgentWorker 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': Shutdown resource cleanup completed successfully.
+AgentWorker 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c'.
+AgentRuntime for 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': Context unregistered.
+AgentRuntime for 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c' stop() method completed.
+AgentEventStream (ID: e744ea33-156b-4c61-9e1b-0a003330c4fe) for 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'probe_solo_001f3e4341384bdfa9e2decfe143f136'. Attempting graceful shutdown.
+Agent 'probe_solo_001f3e4341384bdfa9e2decfe143f136' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 4b80b1aa-7c17-417b-8f5c-252bec274d35, AgentID: probe_solo_001f3e4341384bdfa9e2decfe143f136) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_001f3e4341384bdfa9e2decfe143f136': Stop requested.
+AgentExternalEventNotifier (NotifierID: 4b80b1aa-7c17-417b-8f5c-252bec274d35, AgentID: probe_solo_001f3e4341384bdfa9e2decfe143f136) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_001f3e4341384bdfa9e2decfe143f136' asyncRun() loop has finished.
+AgentWorker 'probe_solo_001f3e4341384bdfa9e2decfe143f136': Running shutdown sequence on worker loop.
+AgentWorker 'probe_solo_001f3e4341384bdfa9e2decfe143f136': Shutdown resource cleanup completed successfully.
+AgentWorker 'probe_solo_001f3e4341384bdfa9e2decfe143f136': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'probe_solo_001f3e4341384bdfa9e2decfe143f136'.
+AgentRuntime for 'probe_solo_001f3e4341384bdfa9e2decfe143f136': Context unregistered.
+AgentRuntime for 'probe_solo_001f3e4341384bdfa9e2decfe143f136' stop() method completed.
+AgentEventStream (ID: 943810ee-062a-4b02-9997-9c5b70f100d1) for 'probe_solo_001f3e4341384bdfa9e2decfe143f136': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: e744ea33-156b-4c61-9e1b-0a003330c4fe) for 'probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 943810ee-062a-4b02-9997-9c5b70f100d1) for 'probe_solo_001f3e4341384bdfa9e2decfe143f136': close() called. Unsubscribing all listeners and signaling.
+Creating new workspace for rootPath: ~/hdd_drive/t98p/ab98b-AwXqpw/other-folder
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98p/ab98b-AwXqpw/other-folder.
+Reusing registered workspace ID: agent_ws_132fd8ae78cc1ae4db2a50b73e2211f31bd0985380d926121871e040b23fee9a
+Creating new workspace for rootPath: ~/hdd_drive/t98p/ab98b-AwXqpw/server-data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98p/ab98b-AwXqpw/server-data/applications/configuration-probe/workspace.
+Reusing registered workspace ID: agent_ws_b4ad1a99a19be10dd79a2fc9f28d3a2dd29b6537823acebd604c97b90dedbcbb
+AGY compaction detection off for run probe_solo_0b35ed1a6a884f3fa2cdb25b8e48da2c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+AGY compaction detection off for run probe_solo_001f3e4341384bdfa9e2decfe143f136: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Backend shutdown incomplete AggregateError: Host shutdown incomplete
+    at file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/dist/compositions/native-command-shutdown.js:28:23 {
+  [errors]: [
+    AggregateError: Application platform lifecycle cleanup failed.
+        at ApplicationPlatformLifecycle.runStop (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/dist/application-platform/runtime/application-platform-lifecycle.js:174:19)
+        at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/dist/compositions/build-studio-server.js:399:17
+        at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/dist/compositions/native-command-shutdown.js:22:17 {
+      [errors]: [Array]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
@@ -28,6 +30,9 @@ describe("the first message after a saved agent runtime switch, through the real
     f.host.crash();
     const pending: AgentRunMetadata = metadata(f.memoryDir, { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-5", platformAgentRunId: null, pendingRuntimeSwitch: PENDING });
     f.setMetadata({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-5", platformAgentRunId: null, pendingRuntimeSwitch: PENDING });
+    // The run was spoken with: only then has a switch something to hand over (autobyteus-98).
+    fs.mkdirSync(pending.memoryDir, { recursive: true });
+    fs.writeFileSync(path.join(pending.memoryDir, "raw_traces_active.jsonl"), `${JSON.stringify({ id: "rt_1", ts: 1, trace_type: "user", content: "hello" })}\n`);
 
     const order: string[] = [];
     const run = { runId: HOST };

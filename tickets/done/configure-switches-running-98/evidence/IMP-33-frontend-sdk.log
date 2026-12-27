@@ -1,0 +1,11 @@
+Check: IMP-33
+Command: autobyteus-application-frontend-sdk: pnpm test (node test runner and type tests)
+Commit: ccff8ce607
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-sdk-tests-after.log
+
+# tests 86
+# pass 86
+# fail 0

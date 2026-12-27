@@ -1,6 +1,7 @@
 import type {
   ApplicationAgentConnectionCloseReason,
   ApplicationAgentConnectionErrorCode,
+  ApplicationAgentConnectionErrorPayload,
   ApplicationAgentEventStreamClose,
   ApplicationAgentEventStreamError,
   ApplicationAgentInput,
@@ -20,6 +21,7 @@ import {
   ApplicationAgentTargetAuthorizationError,
 } from "../../application-orchestration/services/application-agent-target-authorization-service.js";
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
+import { applicationFailureText } from "../../application-orchestration/services/application-run-errors.js";
 import {
   APPLICATION_AGENT_COMMUNICATION_CLIENT_FRAME_LIMIT,
   APPLICATION_AGENT_COMMUNICATION_SOCKET_BUFFER_LIMIT,
@@ -34,6 +36,7 @@ import { parseApplicationAgentClientFrame } from "./application-agent-communicat
 type State = "ESTABLISHING" | "READY_COMMIT_PENDING" | "READY_COMMITTING" | "OPEN" | "CLOSING" | "PRE_READY_FAILED" | "CLOSED";
 
 const byteLength = (value: string): number => Buffer.byteLength(value, "utf8");
+const INPUT_REJECTION_TEXT_LIMIT = 500;
 class ApplicationAgentCommunicationWriteError extends Error {
   constructor(readonly code: "BACKPRESSURE_LIMIT" | "EVENT_SERIALIZATION_FAILED") {
     super(code);
@@ -97,6 +100,17 @@ export class ApplicationAgentCommunicationSession {
     this.finish("ABORTED", true);
   }
 
+  /**
+   * Tells this page its conversation changed, when it follows exactly that one. Nothing while an input of it is
+   * unanswered: the turn it starts will end.
+   */
+  conversationChanged(applicationId: string, address: ApplicationAgentTargetAddress): void {
+    const own = this.input.address;
+    if (applicationId !== this.input.applicationId || address.bindingId !== own.bindingId
+      || address.memberAddress !== own.memberAddress) return;
+    if (this.state === "OPEN" && this.pendingRequestIds.size === 0) this.pausedStream?.conversationChanged();
+  }
+
   private commitReady(): void {
     if (this.state !== "READY_COMMIT_PENDING" || !this.pausedStream) return;
     if (!this.pausedStream.beginReadyCommit()) {
@@ -144,23 +158,19 @@ export class ApplicationAgentCommunicationSession {
   }
 
   private async deliverInput(requestId: string, input: ApplicationAgentInput): Promise<void> {
-    let accepted = false;
+    let rejection: ApplicationAgentConnectionErrorPayload | null = null;
     try {
       await this.input.orchestration.sendRunInput(this.input.applicationId, {
         address: this.input.address,
         input,
       });
-      accepted = true;
-    } catch { /* correlated rejection below */ }
+    } catch (error) {
+      rejection = inputRejection(error);
+    }
     try {
-      if (this.state === "OPEN") this.write(accepted
-        ? { protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT_ACCEPTED", requestId }
-        : {
-            protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL,
-            type: "INPUT_REJECTED",
-            requestId,
-            error: applicationAgentConnectionError("INPUT_REJECTED"),
-          });
+      if (this.state === "OPEN") this.write(rejection
+        ? { protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT_REJECTED", requestId, error: rejection }
+        : { protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT_ACCEPTED", requestId });
     } catch (error) {
       this.failForWrite(error);
     } finally {
@@ -283,6 +293,13 @@ export class ApplicationAgentCommunicationSession {
     this.input.onFinalized();
   }
 }
+
+/** `INPUT_REJECTED` with why, as a failed reopen says it; a failure without words keeps the fixed text. */
+const inputRejection = (failure: unknown): ApplicationAgentConnectionErrorPayload => {
+  const fixed = applicationAgentConnectionError("INPUT_REJECTED");
+  const reason = applicationFailureText(failure).trim().slice(0, INPUT_REJECTION_TEXT_LIMIT);
+  return reason ? { ...fixed, message: reason } : fixed;
+};
 
 const mapEstablishmentError = (error: unknown): ApplicationAgentConnectionErrorCode => {
   if (error instanceof ApplicationAgentTargetAuthorizationError) return error.code;

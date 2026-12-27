@@ -1,0 +1,264 @@
+{
+ "startedAt": "2026-12-27T12:29:33.014Z",
+ "commit": "d1bd60bef1",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-37": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "unspoken": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "notices": [],
+    "lost": []
+   },
+   "atRest": {
+    "atRestSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AGAIN"
+      }
+     ]
+    }
+   },
+   "atWork": {
+    "busySave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 19,
+    "gone": 0,
+    "recorded": [
+     {
+      "in": "raw_traces_active.jsonl",
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_command"
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_command"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Restarted the command and waiting for it to finish.\n"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "model": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-4-carbon-low",
+     "config": null
+    },
+    "lastLaunchModel": "--model gemini-4-carbon-low",
+    "ends": 0
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 1
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-37",
+   "name": "unspoken AGY conversation: answered on the new model, no lost session (AC-016)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "lastLaunchModel": "--model gemini-4-carbon-low"
+   }
+  },
+  {
+   "case": "API-37",
+   "name": "a Save at rest switches the spoken conversation; answered on it",
+   "result": "Pass",
+   "found": {
+    "atRestSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AGAIN"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-37",
+   "name": "a Save while AGY works: stopped, told, goes on by itself on the saved model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "busySave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 19,
+    "gone": 0,
+    "recorded": [
+     {
+      "in": "raw_traces_active.jsonl",
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_command"
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_command"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Restarted the command and waiting for it to finish.\n"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "model": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-4-carbon-low",
+     "config": null
+    },
+    "lastLaunchModel": "--model gemini-4-carbon-low",
+    "ends": 0
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": []
+}

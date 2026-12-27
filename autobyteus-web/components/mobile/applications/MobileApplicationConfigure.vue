@@ -1,16 +1,16 @@
 <template>
   <!-- autobyteus-781 (UC-012, UIS-005, DEC-016..018): an application's Configure on the phone, over the desktop's setup
        (useApplicationLaunchSetup). Each agent or team once, by its own name, with New run's Runtime and Model rows (and the
-       model's settings) and Folder row, under the desktop's sentence on which conversations they reach (autobyteus-86);
-       then the app's settings. Keys show their state only (DEC-017). One Save sends every changed part; a part the node
-       refuses shows its reason there. -->
+       model's settings) and Folder row, under the desktop's sentence on which conversations they reach (autobyteus-86,
+       autobyteus-98); then the app's settings. Keys show their state only (DEC-017). One Save sends every changed part; a
+       part the node refuses shows its reason there, and one whose Save told of conversations shows that there. -->
   <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-application-configure">
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
       <button
         type="button"
         class="flex h-12 min-w-0 items-center gap-2 rounded-full pl-3 pr-4 text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="mobile-application-configure-back"
-        @click="$emit('back')"
+        @click="leave"
       >
         <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6 flex-shrink-0" aria-hidden="true" />
         <span class="truncate text-base font-medium text-slate-700">{{ appName }}</span>
@@ -90,6 +90,13 @@
           </template>
         </MobileChoiceSheet>
         <p v-if="setup.saveErrors[view.slot.slotKey]" :class="REFUSAL" class="mt-2" role="alert" :data-testid="`mobile-application-slot-error-${view.slot.slotKey}`">{{ setup.saveErrors[view.slot.slotKey] }}</p>
+        <p
+          v-if="setup.saveMessages[view.slot.slotKey]?.aboutConversations"
+          class="mt-2 rounded-xl border p-3 text-sm"
+          :class="setup.saveMessages[view.slot.slotKey]!.failed ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-800'"
+          role="status"
+          :data-testid="`mobile-application-slot-message-${view.slot.slotKey}`"
+        >{{ setup.saveMessages[view.slot.slotKey]!.text }}</p>
       </section>
 
       <section v-if="fields.length" class="mt-3" data-testid="mobile-application-settings">
@@ -235,11 +242,16 @@ const openPath = async (view: ApplicationLaunchSlotView): Promise<void> => {
 };
 
 const saving = ref(false);
+/** Saved, and still here to say what happened to the conversations (autobyteus-98): leaving then counts as the Save's. */
+const savedHere = ref(false);
+const leave = (): void => { if (savedHere.value) emit('saved'); else emit('back'); };
 async function save(): Promise<void> {
   if (saving.value) return;
   saving.value = true;
   try {
-    if (await setup.saveAll()) emit('saved');
+    if (!await setup.saveAll()) return;
+    if (editableViews.value.some((view) => setup.saveMessages[view.slot.slotKey]?.aboutConversations)) savedHere.value = true;
+    else emit('saved');
   } finally {
     saving.value = false;
   }

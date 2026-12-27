@@ -1,0 +1,129 @@
+Check: IMP-36
+Command: vitest run over application-orchestration, application-platform and the folders autobyteus-87 and this ticket meet in, on the merge state before step 8
+Commit: fa1f62646c
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## merge-app-unit.log
+
+ Test Files  53 passed (53)
+      Tests  529 passed (529)
+   Start at  05:03:16
+   Duration  103.37s (transform 8.58s, setup 4.01s, import 31.44s, tests 20.45s, environment 6ms)
+
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 16243ms
+ ✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 566ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts (7 tests) 513ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests) 419ms
+ ✓ tests/unit/application-platform/application-required-extension-service.test.ts (9 tests) 321ms
+ ✓ tests/unit/application-orchestration/application-run-control-service.test.ts (24 tests) 386ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 228ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (93 tests) 234ms
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 152ms
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests) 97ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (33 tests) 90ms
+ ✓ tests/unit/application-platform/application-platform-lifecycle.test.ts (7 tests) 83ms
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 92ms
+ ✓ tests/unit/application-orchestration/application-launch-override-store.test.ts (4 tests) 74ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (9 tests) 70ms
+ ✓ tests/unit/application-orchestration/application-reentry-service.test.ts (5 tests) 66ms
+ ✓ tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts (2 tests) 60ms
+ ✓ tests/unit/application-orchestration/application-picked-model-save.test.ts (4 tests) 93ms
+ ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests) 60ms
+ ✓ tests/unit/application-orchestration/services/application-published-artifact-delivery-service.test.ts (2 tests) 58ms
+ ✓ tests/unit/application-orchestration/application-run-at-rest.test.ts (8 tests) 47ms
+ ✓ tests/unit/application-orchestration/application-conversation-switch-store.test.ts (6 tests) 55ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 38ms
+ ✓ tests/unit/application-platform/application-launch-configuration-service.test.ts (15 tests) 28ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts (3 tests) 17ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (21 tests) 32ms
+ ✓ tests/unit/application-orchestration/application-launch-save-service.test.ts (16 tests) 17ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts (2 tests) 22ms
+ ✓ tests/unit/application-platform/application-launch-host-capability-validator.test.ts (25 tests) 22ms
+ ✓ tests/unit/application-orchestration/application-run-binding-launch-service.test.ts (14 tests) 22ms
+ ✓ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts (25 tests) 17ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (23 tests) 20ms
+ ✓ tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts (4 tests) 18ms
+ ✓ tests/unit/application-orchestration/application-run-observer-members.test.ts (3 tests) 14ms
+ ✓ tests/unit/application-orchestration/application-run-binding-terminal-transition-service.test.ts (7 tests) 13ms
+ ✓ tests/unit/application-platform/application-launch-team-scope-projection.test.ts (2 tests) 15ms
+ ✓ tests/unit/application-orchestration/running-applications-feed.test.ts (6 tests) 15ms
+ ✓ tests/unit/application-orchestration/application-agent-activity-service.test.ts (3 tests) 13ms
+ ✓ tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts (5 tests) 13ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts (7 tests) 13ms
+
+## merge-other-unit.log
+
+ Test Files  1 failed | 399 passed | 4 skipped (404)
+      Tests  11 failed | 4184 passed | 7 skipped (4202)
+   Start at  05:05:14
+   Duration  522.92s (transform 15.36s, setup 28.18s, import 229.07s, tests 174.33s, environment 46ms)
+
+     × journals nothing before the startup recovery; then COMPUTER_READY with the binding, the producer and the payload 1032ms
+     × COMPUTER_REMOVED with reason destroyed_by_agent; a team member's computer names the member 1004ms
+     × COMPUTER_REMOVED with reason idle; a team member's computer names the member 1002ms
+     × COMPUTER_REMOVED with reason removed_by_application; a team member's computer names the member 1001ms
+     × COMPUTER_REMOVED with reason application_stopped; a team member's computer names the member 1002ms
+     × COMPUTER_REMOVED with reason node_restarted; a team member's computer names the member 1002ms
+     × COMPUTER_REMOVED with reason computer_engine_stopped; a team member's computer names the member 1002ms
+     × names a member that left the team: it may still have been working when it created the computer (autobyteus-87) 1002ms
+     × no event for a user's own computer, for application_removed, run_deleted (SR-004) or start_failed 1002ms
+     × journals in the order announced, even when an earlier binding read is slower 1003ms
+     × a failure (binding gone, journal append failed) is given up and the next event is still journaled 1003ms
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > journals nothing before the startup recovery; then COMPUTER_READY with the binding, the producer and the
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason destroyed_by_agent; a team member's computer names the member
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason idle; a team member's computer names the member
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason removed_by_application; a team member's computer names the member
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason application_stopped; a team member's computer names the member
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason node_restarted; a team member's computer names the member
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > COMPUTER_REMOVED with reason computer_engine_stopped; a team member's computer names the member
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > names a member that left the team: it may still have been working when it created the computer (autobyteu
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > no event for a user's own computer, for application_removed, run_deleted (SR-004) or start_failed
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > journals in the order announced, even when an earlier binding read is slower
+AssertionError: expected [] to have a length of 2 but got +0
+ FAIL  tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > a failure (binding gone, journal append failed) is given up and the next event is still journaled
+AssertionError: expected [] to deeply equal [ 'cmp_8' ]
+ ✓ tests/unit/agent-execution/backends/codex/codex-input-terminal-release.test.ts (7 tests) 21422ms
+ ✓ tests/unit/agent-execution/compaction/agent-run-compaction-recovery.test.ts (4 tests) 19319ms
+ ✓ tests/unit/runtime-management/grok/grok-build-capability.test.ts (10 tests) 14372ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts (1 test) 14080ms
+ ✓ tests/unit/runtime-management/antigravity-cli-capability.test.ts (58 tests) 10801ms
+ ✓ tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts (2 tests) 7849ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (8 tests) 5142ms
+ ✓ tests/unit/agent-collaboration/execution/remote/outgoing-shared-files.test.ts (9 tests) 4607ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-failure-cli-routing.test.ts (19 tests) 4097ms
+ ✓ tests/unit/agent-execution/compaction/agent-run-compaction-races.test.ts (1 test) 3687ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-join-running-turn.test.ts (17 tests) 3827ms
+ ✓ tests/unit/agent-execution/compaction/native-compaction-terminal-drain.test.ts (1 test) 3653ms
+ ✓ tests/unit/runtime-management/acp/acp-discovery-handshake.test.ts (5 tests) 3754ms
+ ✓ tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts (6 tests) 3549ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (49 tests) 2721ms
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests) 2695ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (24 tests) 1362ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run.test.ts (65 tests) 1892ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-background-tasks.test.ts (5 tests) 1712ms
+ ✓ tests/unit/runtime-management/probe-time-bound.test.ts (6 tests) 1515ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1559ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts (4 tests) 1403ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (16 tests) 1300ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (9 tests) 1127ms
+ ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts (3 tests) 1577ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts (22 tests) 1196ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1109ms
+ ✓ tests/unit/runtime-management/acp/acp-client-connection.test.ts (14 tests) 1125ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts (44 tests) 990ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts (10 tests) 855ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts (7 tests) 711ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (62 tests) 690ms
+ ✓ tests/unit/agent-collaboration/execution/peer-run-state-notices.test.ts (7 tests) 648ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (31 tests) 1085ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts (21 tests) 606ms
+ ❯ tests/unit/application-computers/application-computer-event-relay.test.ts (11 tests | 11 failed) 11058ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts (7 tests) 433ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-input-terminal-release.test.ts (6 tests) 441ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts (45 tests) 494ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 489ms

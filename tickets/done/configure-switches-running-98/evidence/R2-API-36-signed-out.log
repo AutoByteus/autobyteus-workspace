@@ -1,0 +1,4 @@
+# API-36 alone, commit 166ef48ef6, 2026-12-27 08:43. live-host.mjs --codex-standin; the stand-in refuses a request without a key, as a provider does.
+[07:43:32] PASS API-36 signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006)
+[07:43:46] PASS API-36 signed in again, the next message is answered on the saved runtime and model (REQ-006: tried again)
+checks: 2 passed, 0 failed

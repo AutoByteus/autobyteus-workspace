@@ -14,8 +14,8 @@
  *           paired phone (REQ-006 deviation 1); refusals: another application's page (QR-002), an unknown binding, a
  *           wrong page token
  *   CONV-03 (run last) a turn the model fails ends with one ERROR and no TURN_COMPLETED (contract 7 "Turn ends"); a read at
- *           that ERROR already holds its TURN_FAILURE (Known Risk 6, three times); the binding FAILED (RUN_FAILED), read
- *           as ended; an idle shutdown ends it, reopen continues the run (Lead Radar's path after a failed chat turn)
+ *           that ERROR already holds its TURN_FAILURE (Known Risk 6, three times); the binding FAILED (RUN_FAILED), not
+ *           read as ended (autobyteus-98); an idle shutdown ends it, reopen continues the run (Lead Radar's path after a failed chat turn)
  *   CONV-04 the page's Stop (interrupt) ends the current turn, the binding stays ATTACHED; shutDownIfIdle while a turn
  *           runs answers shutDown false
  *   CONV-05 shutDownIfIdle when quiet: TERMINATED with RUN_TERMINATED reason "idle_shutdown"; the read says ended; sending
@@ -479,7 +479,8 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
   }, 300_000);
 
   it("CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run", async () => {
-    // Last in this file: a failed turn leaves the binding FAILED (RUN_FAILED), which the read calls ended (not ATTACHED).
+    // Last in this file: a failed turn leaves the binding FAILED (RUN_FAILED); it takes a message, so the read does not
+    // call it ended (autobyteus-98).
     // Contract 7 "Turn ends" (SR-009): every turn has exactly one end, and a failed turn's is ERROR.
     // Known Risk 6: a page settles at the live ERROR and reads the newest page at once; the turn's TURN_FAILURE must be
     // there. Three failed turns, each read the moment its ERROR reaches the application.
@@ -509,7 +510,7 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
     expect(entries.indexOf(failures[0]!)).toBeGreaterThan(asked);
     expect((await q("getProbe", { bindingId })).status).toBe("FAILED");
     expect(journal().at(-1)?.family).toBe("RUN_FAILED");
-    expect(page).toMatchObject({ working: false, ended: true });
+    expect(page).toMatchObject({ working: false, ended: false });
     // The phone sees the same.
     expect((await conversation({ credential: phoneCredential })).body).toEqual((await conversation()).body);
     // Lead Radar's turn end: a FAILED binding shuts down idle; then the next message reopens it and the run goes on.

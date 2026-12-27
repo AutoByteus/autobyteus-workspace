@@ -1,0 +1,41 @@
+Check: IMP-21
+Command: vitest run tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (built server); then -t TM-01 after the last test edit
+Commit: 360ab04319; TM-01 rerun bed77ac15d
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## step4-e2e-switch.log
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  20:07:38
+   Duration  361.79s (transform 640ms, setup 293ms, import 506ms, tests 312.05s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (17 tests) 312053ms
+
+## tm01-after.log
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 15 skipped (17)
+   Start at  20:16:44
+   Duration  144.91s (transform 309ms, setup 298ms, import 144ms, tests 109.73s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (17 tests | 15 skipped) 109734ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (17 tests) 312053ms
+       ✓ SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts  9611ms
+       ✓ SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing  708ms
+       ✓ SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again  7038ms
+       ✓ SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick  3031ms
+       ✓ SW-05: a switch while a turn runs is WORKING and changes nothing  8744ms
+       ✓ SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message  7448ms
+       ✓ SW-07: a new thinking level on the same model is a switch too, with no model change row  1662ms
+       ✓ SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace  7519ms
+       ✓ TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive  10406ms
+       ✓ TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace  4829ms
+       ✓ TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown  6674ms
+       ✓ PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn  13019ms
+       ✓ SV-01: a Save while the agent works waits, and switches it when its turn ends  17356ms
+       ✓ SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told  24574ms
+       ✓ SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again  13093ms
+       ✓ SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed  20171ms
+       ✓ SV-05: two Saves before any message: only the last model answers, with the hand-over  13684ms

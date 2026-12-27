@@ -1140,7 +1140,7 @@ describe("AgentRunManager published-run termination", () => {
     const recordTerminated = vi.spyOn(AgentRunHistoryCatalogService.prototype, "recordRunTerminated");
     const { manager, run, backend } = await publish({ runId: "run-account" });
     const fence = vi.spyOn(run, "fenceInputAndInterruptForRootShutdown");
-    await expect(manager.stopForAccountChange(run)).resolves.toBe(true);
+    await expect(manager.interruptAndRelease(run)).resolves.toBe(true);
     expect(fence.mock.invocationCallOrder[0]).toBeLessThan(backend.terminate.mock.invocationCallOrder[0]!);
     expect(manager.getActiveRun(run.runId)).toBeNull();
     expect(recordTerminated).not.toHaveBeenCalled();
@@ -1153,7 +1153,7 @@ describe("AgentRunManager published-run termination", () => {
     const release = vi.spyOn(manager, "releaseExactRun").mockImplementation(async () => { await backend.terminate(); return { accepted: true }; });
     vi.useFakeTimers();
     try {
-      const stopping = manager.stopForAccountChange(run);
+      const stopping = manager.interruptAndRelease(run);
       await vi.advanceTimersByTimeAsync(0);
       if (answer === "never answers") {
         await vi.advanceTimersByTimeAsync(9_999);

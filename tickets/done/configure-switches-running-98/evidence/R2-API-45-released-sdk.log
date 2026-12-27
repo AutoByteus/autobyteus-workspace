@@ -1,0 +1,9 @@
+# API-45: browser-journey.mjs --sdk=<published 0.7.0> --cases=API-45, commit 166ef48ef6, 2026-12-27 07:56.
+# Two earlier runs failed one control assertion of mine (it demanded no open socket at all; then raced the second pick). The four product checks passed in all three.
+--- API-45 06:55:31
+PASS API-45 control: the published 0.7.0 chat is under test, with no connection after a pick
+PASS API-45 a pick works with the released SDK: the conversation runs on it and Configure saved it
+PASS API-45 from the next message the chat shows what it missed and follows a Save again (AC-017, REQ-007 exception)
+PASS API-45 opened again, the chat shows the work and the saved model (AC-017)
+PASS API-45 no browser error, and the backend was told of no end of a run (AC-009, AC-017)
+checks: 5 passed, 0 failed

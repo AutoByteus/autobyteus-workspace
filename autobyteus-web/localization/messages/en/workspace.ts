@@ -9,6 +9,7 @@ const messages = {
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated": "Tools updated",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.applicationRestarted": "Application restarted",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.accountChange": "Account change",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeOrModelChanged": "Agent runtime or model changed",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.backgroundTasksFinished": "Background tasks finished",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.platformNotice": "Platform notice",
   "workspace.components.conversation.UserMessage.peerOwner": "Owner of node {{name}}",

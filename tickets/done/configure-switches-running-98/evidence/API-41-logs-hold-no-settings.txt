@@ -1,0 +1,79 @@
+Check: API-41: no run or override settings in logs
+Command: (1) log calls added against 9f784903c0 in server, web and sample-application sources; (2) per node log of this round: lines, lines that name a settings key, lines about a switch
+Commit: c825dd44bc
+Environment: node logs of the browser, live and unspoken-conversation runs (not committed: they are large and hold local paths)
+Date: 2026-12-27 03:38
+
+(1) added log calls
+console.warn("RUNTIME_SWITCH_STOP_NOT_RECORDED", { runId, reason: errorText(error) }));
+console.warn("RUNTIME_SWITCH_RESTART_FAILED", { runId, reason: errorText(error) }));
+console.warn("RUNTIME_SWITCH_NOT_UNDONE", { runId, reason: reverted.kind });
+console.warn("RUNTIME_SWITCH_NOT_UNDONE", { runId, reason: errorText(error) });
+const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+logger.warn(`A picked model could not be saved for binding '${conversation.bindingId}': ${applicationFailureText(error)}`);
+logger.warn(`A waiting switch of binding '${bindingId}' failed: ${applicationFailureText(error)}`);
+logger.warn(`A picked model is not saved: the saved choice of '${slot.slot.slotKey}' is invalid.`);
+logger.warn(`The waiting switches of application '${applicationId}' could not be applied: ${applicationFailureText(error)}`);
+if (outcome.kind === "refused") logger.warn(`Binding '${bindingId}' could not be switched: ${outcome.reason}`);
+logger.warn(`The waiting switches of binding '${bindingId}' could not be read: ${applicationFailureText(error)}`);
+logger.warn(`Binding '${bindingId}' could not be observed again after its switch: ${applicationFailureText(error)}`);
+.catch((error: unknown) => logger.warn(`A waiting switch of binding '${bindingId}' could not be removed: ${applicationFailureText(error)}`));
+
+(2) per node log: lines; lines naming a settings key (llmModelIdentifier|llmConfig|launchOverride|memberProfiles|runtimeKind|workspaceRootPath|reasoning_effort|reasoningEffort); lines about a switch (the repository path is replaced first: its name holds 'switch')
+browser-2/backend.log: lines=646 settings_key_lines=0 switch_lines=0
+browser-3/backend.log: lines=2554 settings_key_lines=0 switch_lines=3
+browser-4/backend.log: lines=1158 settings_key_lines=0 switch_lines=0
+live-agy/node.log: lines=266 settings_key_lines=0 switch_lines=0
+live-both/node.log: lines=899 settings_key_lines=3 switch_lines=0
+live-codex-2/node.log: lines=483 settings_key_lines=1 switch_lines=0
+live-restart/node.log: lines=556 settings_key_lines=2 switch_lines=0
+unspoken-2/server.log: lines=814 settings_key_lines=0 switch_lines=4
+unspoken/server.log: lines=739 settings_key_lines=0 switch_lines=2
+
+distinct switch lines (ids shortened):
+      3 Binding '<id>' could not be switched: AGY_STARTUP_REFUSED: the scripted program could not start in this folder
+      6 Binding '<id>' could not be switched: Codex app server RPC error -32603: stand-in: this model does not start
+
+every log object that holds a settings key, in full:
+live-both/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_<id>',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b539-2b50-7f32-8e4f-450b653be96e'
+}
+live-both/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_<id>',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'bc6d10c1-975d-40c8-9a99-0d292fe56fe3'
+}
+live-both/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_<id>',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b53a-76d9-7660-afc7-dd276ea8e73c'
+}
+live-codex-2/node.log:
+[CodexSegmentTurnAdmissionRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'probe_agent_<id>',
+  nativeEventName: 'item/completed',
+  reasonCode: 'CODEX_SEGMENT_TURN_INACTIVE',
+  itemType: 'commandExecution',
+  turnId: '01a2b52e-28b8-7961-acc4-05cad31d7975',
+  activeTurnId: null
+}
+live-restart/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_<id>',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '62e3cdfd-97a2-4f59-9359-e72afe4bb477'
+}
+live-restart/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_<id>',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b53e-3c8e-7f62-af76-b3300f3b1d1c'
+}
+
+do those three log names occur among the added lines of the diff: 0 lines

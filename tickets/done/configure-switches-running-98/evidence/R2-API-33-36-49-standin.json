@@ -1,0 +1,1164 @@
+{
+ "startedAt": "2026-12-27T07:32:20.575Z",
+ "commit": "",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-49": {
+   "Codex to Claude": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q60."
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "haiku",
+     "config": null
+    },
+    "handOver": false,
+    "ranOn": "claude-haiku-5-5",
+    "notices": [],
+    "lost": []
+   },
+   "Claude to Codex": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "handOver": false,
+    "ranOn": "gpt-6.1-terra",
+    "notices": [],
+    "lost": []
+   }
+  },
+  "API-33": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 2,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "answer": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "answered": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q9."
+      }
+     ]
+    },
+    "asked": {
+     "model": "claude-sonnet-5-6",
+     "handOver": false
+    },
+    "notices": []
+   },
+   "afterRestart": {
+    "reopened": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q11."
+      }
+     ]
+    },
+    "lost": [],
+    "handOver": false
+   }
+  },
+  "API-34": {
+   "whileRunning": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 4,
+      "waiting": 1,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "during": {
+     "model": {
+      "runtimeKind": "claude_agent_sdk",
+      "model": "haiku",
+      "config": null
+     },
+     "commandRunning": true,
+     "turn": {
+      "error": null,
+      "entries": [
+       {
+        "kind": "TOOL_CALL",
+        "text": "Bash"
+       },
+       {
+        "kind": "AGENT_TEXT",
+        "text": "Claude stand-in answer to Q13."
+       }
+      ]
+     }
+    }
+   },
+   "switched": {
+    "switched": {
+     "seconds": 60,
+     "commandRunning": false
+    },
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q14."
+      }
+     ]
+    },
+    "askedModel": "claude-sonnet-5-6"
+   },
+   "atRest": {
+    "rest1": {
+     "status": 200,
+     "switches": {
+      "switched": 5,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "again": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q15."
+      }
+     ]
+    },
+    "askedModel": "claude-haiku-5-5"
+   }
+  },
+  "API-35": {
+   "savedFirst": {
+    "agent": {
+     "status": 200,
+     "switches": {
+      "switched": 5,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "team": {
+     "status": 200,
+     "switches": {
+      "switched": 0,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    }
+   },
+   "era1": {
+    "helper1": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "HELPER"
+      }
+     ]
+    }
+   },
+   "era2": {
+    "toClaude": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 6,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 1,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "solo2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q19."
+      }
+     ]
+    },
+    "lead2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q20."
+      }
+     ]
+    },
+    "helper2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q21."
+      }
+     ]
+    },
+    "handOvers": [
+     true,
+     true,
+     true
+    ]
+   },
+   "era3": {
+    "back": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 6,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 1,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "solo3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "UNKNOWN"
+      }
+     ]
+    },
+    "lead3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "LEAD AGAIN"
+      }
+     ]
+    },
+    "helper3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "HELPER AGAIN"
+      }
+     ]
+    },
+    "records": [
+     {
+      "session": "1a2b670-b433-7651-ada2-e31b87ee8823",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     },
+     {
+      "session": "1a2b670-c922-7802-a6cd-6b40e896b25c",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     },
+     {
+      "session": "1a2b670-cef7-7712-b5ca-5e3235869945",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     }
+    ],
+    "lost": [
+     [
+      "{\"entryId\":\"raw:v1:42:rt_runtime_switch_9b5370e0cd18f2b96663b4ed\",\"turnId\":\"ungrouped:raw:v1:42:rt_runtime_switch_9b5370e0cd18f2b96663b4ed\",\"at\":\"2026-12-27T07:39:29.285Z\",\"kind\":\"NOTICE\",\"notice\":\"MODEL_CHANGED\",\"text\":\"The saved Codex App Server session of this run was no longer available, so a ne"
+     ],
+     [],
+     []
+    ]
+   },
+   "recall": {
+    "colour": [
+     "UNKNOWN"
+    ]
+   }
+  },
+  "API-35b": {
+   "toCodexNoRestart": {
+    "switched": 7,
+    "restarted": false,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": {
+     "session": "1a2b671-0bb6-77e0-bb5d-dd25d0120736",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 17
+    },
+    "claudeHandOver": null
+   },
+   "toClaudeRestart": {
+    "switched": 7,
+    "restarted": true,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": null,
+    "claudeHandOver": true
+   },
+   "toCodexRestart": {
+    "switched": 7,
+    "restarted": true,
+    "answered": true,
+    "lostSessionLines": [
+     "MODEL_CHANGED: The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal."
+    ],
+    "record": {
+     "session": "1a2b671-aad4-7f00-ba4b-3d2f984e6bec",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 17
+    },
+    "claudeHandOver": null
+   }
+  },
+  "API-36": {
+   "signedOut": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 8,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "status": "ATTACHED"
+   },
+   "signedIn": {
+    "again": {
+     "status": 200,
+     "switches": {
+      "switched": 0,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "afterSignIn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BACK"
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    }
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {}
+  }
+ },
+ "checks": [
+  {
+   "case": "API-49",
+   "name": "Codex to Claude, nobody has spoken: the first message is answered on the saved runtime (AC-016 b)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q60."
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "haiku",
+     "config": null
+    },
+    "handOver": false,
+    "ranOn": "claude-haiku-5-5",
+    "notices": [],
+    "lost": []
+   }
+  },
+  {
+   "case": "API-49",
+   "name": "Codex to Claude: no hand-over, no changed-model line, no lost-session line (AC-016 b, REQ-011)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q60."
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "haiku",
+     "config": null
+    },
+    "handOver": false,
+    "ranOn": "claude-haiku-5-5",
+    "notices": [],
+    "lost": []
+   }
+  },
+  {
+   "case": "API-49",
+   "name": "Claude to Codex, nobody has spoken: the first message is answered on the saved runtime (AC-016 b)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "handOver": false,
+    "ranOn": "gpt-6.1-terra",
+    "notices": [],
+    "lost": []
+   }
+  },
+  {
+   "case": "API-49",
+   "name": "Claude to Codex: no hand-over, no changed-model line, no lost-session line (AC-016 b, REQ-011)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "turn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "handOver": false,
+    "ranOn": "gpt-6.1-terra",
+    "notices": [],
+    "lost": []
+   }
+  },
+  {
+   "case": "API-33",
+   "name": "unspoken Claude conversation: the first message is answered on the new model (AC-016)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "answered": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q9."
+      }
+     ]
+    },
+    "asked": {
+     "at": 1798357026893,
+     "model": "claude-sonnet-5-6",
+     "marker": "Q9",
+     "handOver": false,
+     "taskNotice": false,
+     "lastText": "r's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\n- End git commit messages with:\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\n- End pull request descriptions with:\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n</system-reminder>\n\nQ9 first message"
+    }
+   }
+  },
+  {
+   "case": "API-33",
+   "name": "no changed-model line in the chat (AC-016 b)",
+   "result": "Pass",
+   "found": {
+    "notices": []
+   }
+  },
+  {
+   "case": "API-33",
+   "name": "no lost-session line and no hand-over (AC-016)",
+   "result": "Pass",
+   "found": {
+    "lost": [],
+    "handOver": false
+   }
+  },
+  {
+   "case": "API-33",
+   "name": "unspoken conversation after a restart is answered with no lost-session line (AC-016 a)",
+   "result": "Pass",
+   "found": {
+    "reopened": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q11."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-34",
+   "name": "a Save while a Claude background command runs waits (REQ-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 4,
+      "waiting": 1,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "during": {
+     "model": {
+      "runtimeKind": "claude_agent_sdk",
+      "model": "haiku",
+      "config": null
+     },
+     "commandRunning": true,
+     "turn": {
+      "error": null,
+      "entries": [
+       {
+        "kind": "TOOL_CALL",
+        "text": "Bash"
+       },
+       {
+        "kind": "AGENT_TEXT",
+        "text": "Claude stand-in answer to Q13."
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "case": "API-34",
+   "name": "then it switches by itself, after the command has ended",
+   "result": "Pass",
+   "found": {
+    "switched": {
+     "seconds": 60,
+     "commandRunning": false
+    },
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q14."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-34",
+   "name": "a Save at rest switches with no message; the next is answered on it",
+   "result": "Pass",
+   "found": {
+    "rest1": {
+     "status": 200,
+     "switches": {
+      "switched": 5,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "again": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q15."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-35",
+   "name": "Codex to Claude: agent and both members answer on Claude with the hand-over",
+   "result": "Pass",
+   "found": {
+    "toClaude": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 6,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 1,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "handOvers": [
+     true,
+     true,
+     true
+    ],
+    "solo2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q19."
+      }
+     ]
+    },
+    "lead2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q20."
+      }
+     ]
+    },
+    "helper2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q21."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-35",
+   "name": "back to Codex after a restart: agent and both members answer on Codex with the hand-over (Rule 10)",
+   "result": "Pass",
+   "found": {
+    "back": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 6,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 1,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "solo3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "UNKNOWN"
+      }
+     ]
+    },
+    "lead3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "LEAD AGAIN"
+      }
+     ]
+    },
+    "helper3": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "HELPER AGAIN"
+      }
+     ]
+    },
+    "records": [
+     {
+      "session": "1a2b670-b433-7651-ada2-e31b87ee8823",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     },
+     {
+      "session": "1a2b670-c922-7802-a6cd-6b40e896b25c",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     },
+     {
+      "session": "1a2b670-cef7-7712-b5ca-5e3235869945",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     }
+    ]
+   }
+  },
+  {
+   "case": "API-35b",
+   "name": "switched and written without a restart: answered, no lost-session line (control)",
+   "result": "Pass",
+   "found": {
+    "switched": 7,
+    "restarted": false,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": {
+     "session": "1a2b671-0bb6-77e0-bb5d-dd25d0120736",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 17
+    },
+    "claudeHandOver": null
+   }
+  },
+  {
+   "case": "API-35b",
+   "name": "with a restart between the Save and the message, each direction is answered",
+   "result": "Pass",
+   "found": {
+    "toClaude": {
+     "switched": 7,
+     "restarted": true,
+     "answered": true,
+     "lostSessionLines": [],
+     "record": null,
+     "claudeHandOver": true
+    },
+    "toCodex": {
+     "switched": 7,
+     "restarted": true,
+     "answered": true,
+     "lostSessionLines": [
+      "MODEL_CHANGED: The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal."
+     ],
+     "record": {
+      "session": "1a2b671-aad4-7f00-ba4b-3d2f984e6bec",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 17
+     },
+     "claudeHandOver": null
+    }
+   }
+  },
+  {
+   "case": "API-36",
+   "name": "signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006)",
+   "result": "Fail",
+   "found": {
+    "refused": false,
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 8,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "status": "ATTACHED"
+   }
+  },
+  {
+   "case": "API-36",
+   "name": "signed in again, the next message is answered on the saved runtime and model (REQ-006: tried again)",
+   "result": "Pass",
+   "found": {
+    "again": {
+     "status": 200,
+     "switches": {
+      "switched": 0,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "afterSignIn": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BACK"
+      }
+     ]
+    },
+    "settled": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    }
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": [
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q61",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": false
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q16",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": false
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q17",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": false
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q18",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": false
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q22",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q23",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q24",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q42",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q44",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q26",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": true
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q27",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "handOver": false
+  }
+ ]
+}

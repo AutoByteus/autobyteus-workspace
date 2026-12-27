@@ -88,3 +88,10 @@ export const DELEGATION_NOTICE_SENDER_ID = "system.delegation";
  * conversation, and the turn failure records, for which it continues a failed turn.
  */
 export const ACCOUNT_CHANGE_NOTICE_SENDER_ID = "system.account_change";
+
+/**
+ * `sender_id` of the notice that tells a run stopped at work for a change of its runtime or model to go on
+ * (autobyteus-98). Shared by the runtime change notice, which produces it, agent memory, which records it in the run's
+ * conversation, and the turn failure records, for which it continues a failed turn.
+ */
+export const RUNTIME_CHANGE_NOTICE_SENDER_ID = "system.runtime_change";

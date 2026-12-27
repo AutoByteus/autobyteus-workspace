@@ -1,0 +1,4 @@
+# API-32b (control). commit 166ef48ef6, 2026-12-27 08:43. live-host.mjs --codex-standin: real codex-cli 0.180.0 with a scripted model on this machine; real Claude Code with a stand-in.
+[07:26:43] --- API-32b
+[07:28:19] PASS API-32b with no Save the command outlives its turn and runs its 90 s (control)
+checks: 1 passed, 0 failed

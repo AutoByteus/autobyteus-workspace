@@ -1,0 +1,22 @@
+Check: IMP-48
+Command: check:test-catalog; check_licensing.py; check_repository_artifact_hygiene.py; scripts/check_secrets.sh
+Commit: eac3eda3cb
+Date: 2026-12-27
+
+check:test-catalog: 3833 test files in 66 groups, 724 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10517
+Repository artifact hygiene check passed.
+Tracked files scanned: 133872
+
+secret gate (values redacted by the gate):
+secret gate: scanning 81 commit(s) in origin/personal..HEAD
+RuleID:      env-style-secret
+File:        tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs
+Line:        131
+Commit:      092a0d8f0e0a812188f5012f20287689300f0903
+10:50AM WRN leaks found: 1
+secret gate: BLOCKED. Remove the secret from these commits before pushing (amend or rebase the unpushed commits).
+secret gate: a real key that was ever pushed must also be revoked at its provider. Add a false positive to .gitleaks.toml only after checking it.
+
+The one finding is in an API/E2E probe of an earlier commit (092a0d8f0e), not in this round's commits: the value the probe writes for a scripted model is made up (all lowercase with dashes, names itself as made up).

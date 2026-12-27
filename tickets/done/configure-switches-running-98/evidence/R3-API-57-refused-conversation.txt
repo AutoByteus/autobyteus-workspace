@@ -1,0 +1,23 @@
+API-57: a conversation whose program never answers the interrupt, after the Save said it could not be switched. 2026-12-27 14:49. Scripted Codex; seconds are from the Save.
+Temporary prints in SV-13; the restart-right-away version of the change is in R3-API-57-restart-right-away-probe.patch (not kept in the suite).
+
+== run sv13diag: restart as soon as the held turn ended (the server's last lines)
+TEMP-DIAG exit code before stop null
+TEMP-DIAG stop failed Error: TEST_SERVER_EXITED_NONZERO exit 1 null 
+Server shutdown exceeded 10s; forcing exit
+Server process-tree sweep: 0 process(es) and 1 process group(s) still running; sending SIGTERM.
+
+== run sv13b: a message before any restart, then the stop after the 120 s request timeout, then restart
+SV-13 the Save answered after 21 s: {"switched":1,"notStarted":[],"notSwitched":[{"count":1,"reason":"its run could not be stopped"}]}
+TEMP-DIAG sent before restart at 60 {"error":"AssertionError: {\"detail\":\"AGENT_RUN_RELEASED: exact runtime release has fenced input.\"}: expected 500 to be 200 // Object.is equality"}
+TEMP-DIAG codex got it at never
+TEMP-DIAG stop clean 211
+      Tests  1 passed | 23 skipped (24)
+
+== run sv13c: restart right away (forced), then the old runtime answers, then a pick switches and it answers
+TEMP-DIAG stop right away Error: TEST_SERVER_EXITED_NONZERO 70 exit 1
+       ✓ SV-13: a conversation whose program never answers the interrupt is not switched and is named; the other is (AC-006)  84776ms
+      Tests  1 passed | 23 skipped (24)
+
+== the code on this path is the base build's (no file listed = unchanged since 802029f87b):
+(end of list)

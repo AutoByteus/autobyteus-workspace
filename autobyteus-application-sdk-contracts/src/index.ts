@@ -276,8 +276,9 @@ export type ApplicationAgentExecution = {
   delete: (bindingId: string) => Promise<void>;
   /**
    * Switches the runtime and model one conversation runs on; a team conversation switches only its member. The agent must
-   * not be working. An ATTACHED agent binding is ended first, as idle shutdown does: reopen it and subscribe again before
-   * the next input, which applies the switch. Absent on an AutoByteus without switching.
+   * not be working. The agent binding stays attached and the choice is saved in Configure. An older AutoByteus instead
+   * ends an ATTACHED agent binding, and applies the switch with the next input: so reopen and subscribe again before that
+   * input, which is right on both. Absent on an AutoByteus without switching.
    */
   switchModel?: (input: ApplicationAgentSwitchModelInput) => Promise<ApplicationAgentSwitchResult>;
   /**

@@ -233,8 +233,16 @@ General lifecycle owners:
   switch memory, and a `RuntimeHandoverNoticeService` first in the run manager's input preface, so the fresh session's first
   input carries the notice. The studio (`build-studio-server.ts`) uses them for switches and renewals. The Application execution
   profile (`application-execution-profile-builder.ts`, the notice as its only platform notice) and the standalone application
-  host (`start-standalone-application-host.ts`, `runtimeSwitching` to the supervisor) use them only for renewals: an application
-  run never has a pending switch (`canSwitchRuntime`), and the host serves no run-selection surface, so no switch is saved there.
+  host (`start-standalone-application-host.ts`, `runtimeSwitching` to the supervisor) use them for renewals and for the
+  switches of the application's own conversations: a pick in a chat, or a saved runtime or model
+  ([Application orchestration](application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98)).
+  Studio's run-selection surface can't switch an application's run (`canSwitchRuntime`), and the standalone host serves none.
+- A started run nobody has spoken in has nothing to resume: AutoByteus's own runtime keeps no snapshot before the first
+  message and Codex no session (autobyteus-98). `StandaloneAgentRunLifecycleService.activateStarted` asks
+  `AgentConversationActivityInspector` ([Agent memory](agent_memory.md#conversation-activity-classification-for-restore))
+  before it restores or switches: `none` is a plain start on the runtime and model stored now, which keeps the run's first
+  start time and stores the new session, with no marker and no hand-over, and clears a switch still pending in the same
+  write; `present` and `indeterminate` make the pending switch, or restore the saved session.
 - A session renewal (autobyteus-599; GLOSSARY "Lost runtime session", "Session renewal") takes the same steps without a
   pending field. When the restore of the saved session fails with that runtime's own not-found answer
   or a [Codex provider refusal or mismatch](codex_integration.md#authentication-and-environment-boundary)

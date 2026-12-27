@@ -1,0 +1,39 @@
+Check: IMP-43
+Command: autobyteus-web: vitest run over the seven Configure specs of this ticket; applications/socratic-math-teacher: vitest run; pnpm -C autobyteus-web typecheck
+Commit: 54c90eb137
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-web-specs.log
+
+ ✓ composables/__tests__/app-config/useApplicationLaunchSetup.spec.ts (3 tests) 46ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 651ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (6 tests) 160ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.conversationSwitches.spec.ts (4 tests) 189ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 199ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 232ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (16 tests) 421ms
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  05:51:21
+   Duration  81.92s (transform 36.14s, setup 482.12s, collect 11.34s, tests 1.90s, environment 55.26s, prepare 6.47s)
+
+## ir4-sample.log
+
+ ✓ frontend-src/socratic-live-tutor-session.test.ts (9 tests) 15ms
+ ✓ frontend-src/socratic-lesson-target-projection.test.ts (3 tests) 13ms
+ ✓ frontend-src/socratic-live-tutor-renderer.test.ts (4 tests) 320ms
+ ✓ frontend-src/socratic-runtime-lifecycle.test.ts (12 tests) 1867ms
+ Test Files  4 passed (4)
+      Tests  28 passed (28)
+   Start at  05:52:51
+   Duration  26.39s (transform 5.88s, setup 0ms, import 6.01s, tests 2.22s, environment 41.51s)
+
+## ir4-web-typecheck.log
+
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 108.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.4s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 52.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

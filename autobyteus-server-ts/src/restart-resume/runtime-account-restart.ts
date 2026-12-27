@@ -2,16 +2,13 @@ import type { RootExecutionIdentity } from "../agent-collaboration/execution/dom
 import type { ActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import type { RunningAgents } from "../agent-collaboration/running/running-agents.js";
 import type { AgentRun } from "../agent-execution/domain/agent-run.js";
-import { busyStatusOf, inspectBackgroundWork } from "../agent-execution/services/busy-runs.js";
+import { runWorkOf } from "../agent-execution/services/busy-runs.js";
 import { isOnOutdatedAccount } from "../agent-execution/services/outdated-account.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import { AccountChangeNotices, type AccountChangeTarget } from "./account-change-notice.js";
 import type { LimitStoppedRuns } from "./limit-stopped-runs.js";
 import type { RunWaker, WakeOutcome } from "./run-waker.js";
-
-/** How long an idle run may take to say whether a background task of its own runs (Codex tells only when asked). */
-const BACKGROUND_WORK_BUDGET_MS = 1000;
 
 /** How long the agent that asked for a change of account may still work in its turn before it is stopped. */
 export const ASKING_AGENT_TURN_LIMIT_MS = 60_000;
@@ -104,17 +101,10 @@ export class RuntimeAccountRestart {
     try {
       // Read before the stop: a stopped run has neither a place nor a profile.
       const placed = this.dependencies.running.isOutsideCollaboration(runId) ? null : this.dependencies.roots.placeOf(runId);
-      let state = busyStatusOf(run);
-      let working = state.busy;
-      if (!working) {
-        const observed = await inspectBackgroundWork([run], BACKGROUND_WORK_BUDGET_MS);
-        state = busyStatusOf(run);
-        working = state.busy || observed.get(run) === "running";
-      }
+      const work = await runWorkOf(run);
       const stopped = await this.dependencies.stop(runId);
-      const target = working && placed ? Object.freeze({
-        root: placed.root, agentRunId: runId, place: placed.place,
-        interruptedTurn: state.status === "running" || state.status === "initializing", failure: null,
+      const target = work && placed ? Object.freeze({
+        root: placed.root, agentRunId: runId, place: placed.place, interruptedTurn: work.interruptedTurn, failure: null,
       }) : null;
       return { target, stopped };
     } catch (error) {

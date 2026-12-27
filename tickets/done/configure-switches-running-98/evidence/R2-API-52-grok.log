@@ -1,0 +1,29 @@
+Check: API-52, Configure switching one agent's conversations on the real Grok Build program and model (grok 2.0.25)
+Command: env -i PATH HOME=<scratch> TMPDIR=<hdd> node probes/api-e2e/live-host.mjs --grok --codex-standin --keep-data --cases=API-52 --real-home=<home> --output-dir=<new>
+Commit: fe93e5f5ef (code as c48826b71c)
+Date: 2026-12-27, about 09:23 to 09:27 (times inside the log are UTC)
+Grok home: throwaway, holding only a link to the user's sign-in file and auto_update = false. The sign-in file was unchanged afterwards
+What to look for: "checks: 3 passed, 0 failed"; in result.json each "ran" names the model the server set on the Grok session for that turn
+
+===== grok-52.log (21 lines) =====
+[08:23:20] node ready
+[08:23:26] setup codexModels: ["gpt-5.5","gpt-5.6-luna","gpt-5.6-sol","gpt-5.6-terra","gpt-6-astra","gpt-6-luna","gpt-6-sol","gpt-6.1-terra","gpt-6.1-sol","gpt-6.2-astra","gpt-6.2-sol","gpt-6.3-astra"]
+[08:23:27] setup claudeModels: ["fable","haiku","opus","sonnet"]
+[08:23:29] setup agyModels: ["gemini-4-carbon-high","gemini-4-carbon-low","gemini-4-carbon-medium","gemini-helium-high","gemini-helium-low","gemini-helium-medium","gemini-helium-xhigh","gemini-4-hydrogen-high","gemini-4-hydrogen-low","gemini-4-hydrogen-medium","gemini-4-hydrogen-xhigh","gemini-4-neon-high","gemini-4-neon-low","gemini-4-neon-medium"]
+[08:23:29] setup models: {"codex1":"gpt-6.1-terra","codex2":"gpt-5.6-luna","claude1":"haiku","claude2":"sonnet"}
+[08:23:32] setup grokModels: ["composer-2.5","grok-4.5","grok-4.6","grok-4.7"]
+[08:23:35] setup grokChosen: {"a":"grok-4.7","b":"grok-4.6","effortOfB":"default"}
+[08:23:35] --- API-52
+[08:23:40] API-52 savedFirst: {"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null}
+[08:24:34] API-52 unspoken: {"quietSave":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null},"first":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"READY"}]},"ran":{"session":"0c8b4ef7d455","model":"grok-4.6","effort":null,"handOver":false},"notices":[],"lost":[]}
+[08:24:40] PASS API-52 unspoken: the first message is answered by Grok on the saved model, no hand-over, no line (AC-008, AC-016)
+[08:25:48] API-52 spoken: {"before":{"session":"6fd3522216b9","model":"grok-4.7","effort":null,"handOver":false},"saved":{"status":200,"switches":{"switched":2,"waiting":0,"notSwitched":[]},"error":null},"second":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"JUNIPER"}]},"ran":{"session":"6fd3522216b9","model":"grok-4.6","effort":null,"handOver":false},"notices":[]}
+[08:25:48] PASS API-52 spoken: a Save at rest switches; the same Grok session answers on the saved model and setting and still knows the word (AC-001)
+[08:26:29] node restarted
+[08:26:39] API-52 afterRestart: {"back":{"status":200,"switches":{"switched":2,"waiting":0,"notSwitched":[]},"error":null},"third":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"JUNIPER"}]},"ran":{"session":"6fd3522216b9","model":"grok-4.7","effort":null,"handOver":false},"lost":[]}
+[08:26:42] PASS API-52 saved, restarted, then written: answered on the saved model in the same session with the word, no lost-session line
+[08:26:42] API-38 toldSinceLastStart: {}
+checks: 3 passed, 0 failed
+exit 0, 2026-12-27 09:26
+the user's Grok sign-in file: unchanged
+test home sign-in entry: still a link

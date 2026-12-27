@@ -1,0 +1,19 @@
+Check: IMP-38
+Command: autobyteus-server-ts: pnpm typecheck; pnpm build
+Commit: 0c28ee9964
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-typecheck.log
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 27.6s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 85.1s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+
+## ir4-build.log (last lines)
+
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.

@@ -1,0 +1,14 @@
+Check: IMP-07
+Command: web typecheck gate
+Commit: tree committed as 91d6daa465
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## null
+
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 119.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 15.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 77.6s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

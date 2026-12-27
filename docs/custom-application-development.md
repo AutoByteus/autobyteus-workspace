@@ -627,7 +627,7 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 - **Read it:** `client.agentCommunication.readConversation(address, { before })` returns one page of the stored
   conversation, newest last: `entries` (`USER_MESSAGE`, `AGENT_TEXT`, `TOOL_CALL` with its `arguments` and `outcome`,
   `TURN_FAILURE` with the node's reason), `earlier` (the cursor for the page before, or `null`), `working` (a turn is
-  running) and `ended` (the run is stopped). Messages that other agents sent your agent are not entries. A team binding
+  running) and `ended` (the run is stopped; a failed run is not: it still takes a message). Messages that other agents sent your agent are not entries. A team binding
   needs a `memberAddress`. A cursor the node can no longer use is refused with `ApplicationAgentConversationError` code
   `HISTORY_PAGE_EXPIRED` (the SDK exports it as `CONVERSATION_PAGE_EXPIRED`): read the newest page again.
 - **Live tool steps:** the agent stream carries `TOOL_STARTED { invocationId, toolName, arguments }` and
@@ -635,13 +635,18 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   larger than 256 KiB arrive as `null`.
 - **Turn ends:** every turn that starts (`TURN_STARTED`) ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED`
   (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
-  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
-  your backend as `RUN_FAILED` (the binding is `FAILED`).
+  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A Save in your app's Configure that changes a
+  working agent's runtime or model stops the agent (autobyteus-98): its turn can end as `TURN_INTERRUPTED`, and the work
+  goes on in a new turn that neither you nor your user started (when the new runtime does not start, see *A saved
+  runtime or model reaches your conversations*). A failure of the run itself, outside a turn, reaches
+  your backend as `RUN_FAILED` (the binding is `FAILED`). A `TURN_COMPLETED` can also come with no turn before it: the
+  conversation's runtime or model changed. Read the conversation again; do not count it as an answer.
 - **A failed run can work again:** `RUN_FAILED` means a real failure, also of a turn (besides the page stream's
   `ERROR`): a turn failed, a message could not be sent to an agent, or a turn stopped to wait for your user because
   its context could not be compacted (your user writes to try again). An error the runtime recovers from within a turn (a lost connection it retries, a tool call it answers with
   an error) is not one. `FAILED` is not the run's end: when the run works again (your user writes or continues the turn,
-  or another member of the team works on), the binding is `ATTACHED` again with no last error, and no event says so;
+  or another member of the team works on), or when its conversation is switched to another runtime or model, the binding
+  is `ATTACHED` again with no last error, and no event says so;
   `context.agentExecution.get(bindingId)` reads it. Your application's tools work all along, also while the binding
   reads `FAILED`. A later failure sends `RUN_FAILED` again.
 - **Write to a stopped run:** `client.agentCommunication.reopen(address)` from the page, or
@@ -680,11 +685,23 @@ Use the panel below for the default controls. If building your own, the methods 
   ID: the failed model is excluded. Without alternatives, offer Continue on the current model.
 - `switchModel(address, { from, to, turnId })` checks the model the user saw against the node's current choice.
   Pass `turnId: null` for a change from the header. A switch on a quiet conversation sends nothing. The new
-  choice can be edited before the next message and does not change defaults or other Team members.
+  choice is saved in the application's Configure for that agent or team member, and the application's other
+  conversations with it switch too; other Team members keep theirs.
 - `continueTurn(address, turnId)` asks the agent to continue, **not** to run a copy of the user's message.
   After a requested switch, proceed only on `SWITCHED`. Reopen and reconnect to follow the new turn.
   Only `ACCEPTED` starts it; if another device claimed it, refresh the page instead of retrying.
   A switch that succeeded stays in effect even if continuation fails.
+
+### A saved runtime or model reaches your conversations
+
+The user can save another runtime, model or model settings for your agent or team in Configure. New conversations start
+with them, and the conversations you already have switch to them at once and keep their history
+([what a switch does](../autobyteus-server-ts/docs/design/runtime_switch.md)). An agent that is working is stopped and
+goes on with the new one: a hidden notice tells it why, and its interrupted turn ends as `TURN_INTERRUPTED` before a new
+one begins. Your bindings stay as they are and no `RUN_TERMINATED` reaches your backend, with one exception: when the new
+runtime of a single agent does not start, its conversation has ended, like any whose agent stops. You are told
+`RUN_TERMINATED`, and the user's next message opens it again, or shows why it cannot start. An open page is told of a
+switch by a `TURN_COMPLETED` with no turn (above). You write no code for any of it.
 
 ### The chat panel
 

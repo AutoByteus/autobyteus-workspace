@@ -9,6 +9,23 @@ export function busyStatusOf(run: AgentRun) {
   return { status, backgroundTasks, busy: status === "initializing" || status === "running" || backgroundTasks };
 }
 
+/** How long a runtime that reports background tasks only on request is asked before a stop. */
+const WORK_INSPECTION_BUDGET_MS = 1_000;
+
+/**
+ * Whether the run works now, in a turn or in a background task; `null`: it is at rest. Asked before a stop that is to
+ * be followed by a notice to go on. `interruptedTurn`: it is in a turn, which the stop will not let finish.
+ */
+export async function runWorkOf(run: AgentRun): Promise<Readonly<{ interruptedTurn: boolean }> | null> {
+  let state = busyStatusOf(run);
+  if (!state.busy) {
+    const observed = await inspectBackgroundWork([run], WORK_INSPECTION_BUDGET_MS);
+    state = busyStatusOf(run);
+    if (!state.busy && observed.get(run) !== "running") return null;
+  }
+  return { interruptedTurn: state.status === "running" || state.status === "initializing" };
+}
+
 /** Missing observations (including timeout) are not evidence of idle. Never mutate the returned snapshot later. */
 export async function inspectBackgroundWork(runs: readonly AgentRun[], budgetMs: number): Promise<BackgroundWorkInspection> {
   const observed = new Map<AgentRun, Observation>(runs.map(run => [run, "unknown"]));

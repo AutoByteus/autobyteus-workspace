@@ -1,0 +1,9 @@
+Check: IMP-04
+Command: pnpm -C autobyteus-server-ts typecheck (server src and tests)
+Commit: 1353172609
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 31.6s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 86.1s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

@@ -12,6 +12,7 @@ import { ApplicationAgentConversationModelNames } from "../../application-agent-
 import { ConversationSwitchOptions, type ConversationSwitchSources } from "../../model-routing/services/conversation-switch-options.js";
 import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
+import { ApplicationLaunchSaveService } from "../../application-orchestration/services/application-launch-save-service.js";
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -237,11 +238,17 @@ export const createApplicationOrchestrationServices = (
     conversationRuns: input.conversationRuns,
     agentActivity: runningApplicationsFeed,
   });
+  const launchSaveService = new ApplicationLaunchSaveService({
+    configurationService,
+    bindingStore: input.bindingStore,
+    continuation: continuationService,
+  });
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
     executionResourceResolver,
     launchConfigurationService: configurationService,
+    launchSaveService,
     runBindingLaunchService: launchService,
     bindingStore: input.bindingStore,
     lookupStore: input.runLookupStore,
@@ -268,6 +275,7 @@ export const createApplicationOrchestrationServices = (
   const agentCommunicationService = new ApplicationAgentCommunicationService({
     streamingService: agentStreamingService,
     orchestrationService: orchestrationHostService,
+    conversationSwitches: continuationService,
   });
   const agentConversationService = new ApplicationAgentConversationService({
     host: orchestrationHostService,

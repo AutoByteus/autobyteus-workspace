@@ -27,9 +27,9 @@ import path from 'node:path';
 
 export const MOBILE_APPLICATIONS_789_CASE_IDS = ['MSP-789-1', 'MSP-789-2', 'MSP-86-1'];
 
-// REQ-001 and REQ-002 of autobyteus-86, as approved.
-const NEW_CONVERSATIONS_SENTENCE = 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.';
-const NEW_CONVERSATIONS_SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。';
+// REQ-005 of autobyteus-98 as approved; it replaced autobyteus-86's sentence.
+const NEW_CONVERSATIONS_SENTENCE = 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.';
+const NEW_CONVERSATIONS_SENTENCE_ZH = '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先停止，然后用新的设置继续工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。';
 
 /** Lead Radar 1.2.0's settings (lead-radar `application.json`, configurationFields). */
 export const LEAD_RADAR_FIELDS = [

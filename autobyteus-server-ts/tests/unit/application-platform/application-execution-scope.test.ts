@@ -89,6 +89,47 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     scope.abortConstruction();
   });
 
+  it("saves one member's runtime and model as a settings choice, also while it works (autobyteus-98)", async () => {
+    const { scope, runAccess } = createScope();
+    const answer = (outcome: string, message = "", interruptedAddresses: string[] = []) =>
+      ({ outcome, message, stopped: { team: false, interruptedAddresses } });
+    const updateSelections = vi.fn(async (_input: unknown) => answer("UPDATED"));
+    Object.assign(runAccess.access.teamRuns, { updateSelections });
+    const launch = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: null };
+    const save = () => scope.teamExecution.saveMemberLaunch("team-1", "/writer", launch);
+
+    await expect(save()).resolves.toEqual({ kind: "switched", interrupted: false });
+    expect(updateSelections).toHaveBeenCalledWith({
+      teamRunId: "team-1", mayStop: "all", launchSource: { origin: "settings", fallbacks: [] },
+      selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/writer", ...launch }],
+    });
+    // The stop says whether it found this member at work, not another one.
+    updateSelections.mockResolvedValueOnce(answer("UPDATED", "", ["/writer"]));
+    await expect(save()).resolves.toEqual({ kind: "switched", interrupted: true });
+    updateSelections.mockResolvedValueOnce(answer("UPDATED", "", ["/reviewer"]));
+    await expect(save()).resolves.toEqual({ kind: "switched", interrupted: false });
+    updateSelections.mockResolvedValueOnce(answer("UNCHANGED"));
+    await expect(save()).resolves.toEqual({ kind: "unchanged", interrupted: false });
+    // Every other answer is a refusal with its text, also a Team that is just starting or stopping.
+    for (const [outcome, message] of [["RUN_ACTIVE", "This team is starting or stopping."], ["INVALID_SELECTION", "opus can't run now"]]) {
+      updateSelections.mockResolvedValueOnce(answer(outcome!, message));
+      await expect(save()).resolves.toEqual({ kind: "refused", reason: message, interrupted: false });
+    }
+    updateSelections.mockResolvedValueOnce(answer("STOP_FAILED", "Could not stop a member.", ["/writer"]));
+    await expect(save()).resolves.toEqual({ kind: "refused", reason: "Could not stop a member.", interrupted: true });
+    scope.abortConstruction();
+  });
+
+  it("switches a bound agent run through the process's one owner of runtime switches (autobyteus-98)", async () => {
+    const { scope, runAccess } = createScope();
+    const switchBoundRunAsOwner = vi.fn(async () => ({ kind: "switched" }));
+    Object.assign(runAccess.access, { agentRuntimeSwitch: { switchBoundRunAsOwner } });
+    const input = { agentRunId: "run-1" } as never;
+    await expect(scope.agentExecution.switchBoundRunInPlace(input, "all")).resolves.toEqual({ kind: "switched" });
+    expect(switchBoundRunAsOwner).toHaveBeenCalledWith(input, "all");
+    scope.abortConstruction();
+  });
+
   it("UC-007: authorizes configured and dynamic application Team producers through the live root topology", async () => {
     const { scope, runAccess } = createScope();
     const authorizeIdentity = vi.fn();

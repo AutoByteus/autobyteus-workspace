@@ -1,4 +1,6 @@
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+import { SETTINGS_LAUNCH_SOURCE } from "../../agent-collaboration/domain/launch-configuration-source.js";
+import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -78,6 +80,10 @@ export class ApplicationExecutionScope {
         this.assertAcceptingRuns();
         return this.access.agentRuntimeSwitch.switchRuntimeInPlace(input);
       },
+      switchBoundRunInPlace: async (input, mayStop) => {
+        this.assertAcceptingRuns();
+        return this.access.agentRuntimeSwitch.switchBoundRunAsOwner(input, mayStop);
+      },
       continueFailedTurn: async (runId, turnId) => {
         this.assertAcceptingRuns();
         return this.access.conversationRuns.continueTurn({ agentRunId: runId }, turnId);
@@ -124,6 +130,22 @@ export class ApplicationExecutionScope {
         if (!root) return { kind: "failed", reason: "its Team run is not running" };
         return root.switchAgentRuntime(memberRunId, { ...input, notice: null });
       },
+      saveMemberLaunch: async (teamRunId, memberAddress, launch) => {
+        this.assertAcceptingRuns();
+        const result = await this.access.teamRuns.updateSelections({
+          teamRunId, mayStop: "all", launchSource: SETTINGS_LAUNCH_SOURCE,
+          selectionPatches: [{
+            scopeKind: "CONFIGURED_AGENT", scopeAddress: memberAddress, runtimeKind: launch.runtimeKind as RuntimeKind,
+            llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
+          }],
+        });
+        const interrupted = result.stopped.interruptedAddresses.includes(memberAddress);
+        switch (result.outcome) {
+          case "UPDATED": return { kind: "switched", interrupted };
+          case "UNCHANGED": return { kind: "unchanged", interrupted };
+          default: return { kind: "refused", reason: result.message, interrupted };
+        }
+      },
       continueMemberTurn: async (teamRunId, memberRunId, turnId) => {
         this.assertAcceptingRuns();
         return this.access.conversationRuns.continueTurn({ teamRunId, memberRunId }, turnId);
@@ -159,6 +181,8 @@ export class ApplicationExecutionScope {
       factsOf: (run) => this.access.conversationRuns.factsOf(run),
       failureStateOf: (run, turnId) => this.access.conversationRuns.failureStateOf(run, turnId),
       continuableTurnOf: (run) => this.access.conversationRuns.continuableTurnOf(run),
+      workOf: (run) => this.access.conversationRuns.workOf(run),
+      continueStopped: (run, work) => this.access.conversationRuns.continueStopped(run, work),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>

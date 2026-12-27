@@ -1,0 +1,50 @@
+Check: API-20 to API-29, second full journey
+Command: env -i … node probes/api-e2e/browser-journey.mjs --output-dir=<folder>
+Commit: 524fd50c61 plus the uncommitted journey
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node, nuxt dev, Google Chrome 151; scripted AGY (A, C) and a stand-in model server (B); data on the HDD
+Date: 2026-12-27 02:03 to 02:26
+Note: home directory written as ~; lines over 600 characters are cut
+
+--- API-20 01:03:05
+PASS API-20 Configure says the one conversation switched
+PASS API-20 REQ-005 sentence shown once
+PASS API-20 the open chat header names B without a reload (AC-001)
+FAIL API-20 work given by the application shows live in the open chat (AC-014) :: {"message":0,"answer":1}
+PASS API-20 same conversation, answered by B with the hand-over (AC-001)
+PASS API-20 "Agent runtime changed" is in the chat (AC-001)
+PASS API-38 the backend was told of one start and no end (AC-009) after API-20
+--- API-25 01:03:44
+PASS API-25 Reset switches the conversation back to the application model (AC-011)
+--- API-24 01:05:44
+PASS API-24 a folder alone switches nothing and restarts nothing (AC-005)
+--- API-23 01:07:09
+PASS API-23 a pick shows in Configure and the other conversation follows (AC-012)
+PASS API-23 then Save B: Configure and both conversations on B (AC-004)
+FAIL API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007) :: {"message":"Saved. 2 conversations switched.","header":"Retiring test model Antigravity CLI","configure":"second-runtime-model:lmstudio@127.0.0.1:46043 AutoByteus","saved":"B","X":"B","Y":"B","openChatFollowed":false,"notices":4,"server":{"runtimeKind":"autobyteus","llmModelIdentifier":"second-runtime-model:lmstudio@<stand-in>","llmConfig":null,"runtimeName":"AutoByteus","modelName":"second-runtime-model"},"openSockets":6}
+PASS API-23 picking C again: C again everywhere (AC-004)
+PASS API-23 a new conversation starts on the pick (AC-012)
+--- API-23c 01:09:13
+PASS API-23c two changes made in Configure both reach the open chat, and application work shows live (control)
+--- API-23b 01:11:12
+FAIL API-23b after a pick in the chat, work given by the application shows live in the open chat (REQ-007, AC-014) :: {"socketsAtStart":10,"afterPick":{"header":"Retiring test model Antigravity CLI","openSockets":9,"server":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"second-test-model","llmConfig":null,"runtimeName":"Antigravity CLI","modelName":"Retiring test model"}},"applicationWorkShown":false,"shownNow":{"occurrences":0,"openSockets":9},"afterReload":{"occurrences":2,"header":"Retiring test model Antigravity CLI"}}
+--- API-21 01:12:49
+FAIL API-21 Configure says one waits (REQ-006) :: {"message":"Saved. 3 conversations switched.","expected":"Saved. 2 conversations switched. 1 conversation switches when its agent has finished."}
+FAIL API-21 the running answer completes on the old model (AC-003) :: {"header":"Gemini test Antigravity CLI","run":{"runtimeKind":"antigravity_cli","model":"A","folder":"workspace"},"answered":1}
+PASS API-21 the switch follows by itself and the next message is on the new model (AC-003)
+--- API-29 01:14:48
+FAIL API-29 a Save taken back while the agent works switches nothing for it :: {"noticesBefore":11,"first":"Saved. 3 conversations switched.","second":"Saved. 3 conversations switched.","waitingOver":{"runtimeKind":"autobyteus","model":"B","folder":"workspace"},"after":{"header":"second-runtime-model AutoByteus","run":{"runtimeKind":"autobyteus","model":"B","folder":"workspace"},"notices":13},"handOver":true}
+--- API-28 01:16:57
+PASS API-28 Configure says one waits while a background task runs
+FAIL API-28 it is not switched while the task runs, and switches by itself after it :: {"message":"Saved. 2 conversations switched. 1 conversation switches when its agent has finished.","whileTaskRuns":{"secondsSinceSend":51,"header":"second-runtime-model AutoByteus","run":{"runtimeKind":"autobyteus","model":"B","folder":"workspace"},"headerStatic":false},"switchedSecondsSinceSend":51,"run":{"runtimeKind":"autobyteus","model":"B","folder":"workspace"}}
+--- API-27 01:18:35
+PASS API-27 chat open since before the failure: switched, header A, the next message answered (AC-015)
+PASS API-27 chat opened after the failure: switched, header A, the next message answered (AC-015)
+PASS API-38 no run end told after the failures and switches (AC-009)
+--- API-22 01:22:17
+PASS API-22 Configure names one failure with its reason, amber, and counts the others (AC-006)
+PASS API-22 the others switched and the failed one still answers on its old model (AC-006)
+PASS API-22 it is tried again with its next message and switches once it can start
+--- API-20-zh 01:24:49
+PASS API-20 Chinese: REQ-005 sentence (AC-010)
+PASS API-20 Chinese: message of a real Save (AC-010)
+checks: 23 passed, 7 failed: API-20 work given by the application shows live in the open chat (AC-014); API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007); API-23b after a pick in the chat, work given by the application shows live in the open chat (REQ-007, AC-014); API-21 Configure says one waits (REQ-006); API-21 the running answer completes on the old model (AC-003); API-29 a Save taken back while the agent works switches nothing for it; API-28 it is not switched while the task runs, and switches by itself after it

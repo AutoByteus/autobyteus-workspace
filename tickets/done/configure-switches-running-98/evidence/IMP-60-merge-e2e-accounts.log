@@ -1,0 +1,27 @@
+Check: IMP-60
+Command: vitest run of 7 built-server end-to-end files (account switch: application, by agent x3, across a restart; usage-limit switch; projects GraphQL), ANTIGRAVITY_CLI_COMMAND set; then the usage-limit file alone with its gate RUN_USAGE_LIMIT_SWITCH_E2E=1
+Commit: 435890c5bf (server build of edfc3dd529, the same server sources)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## the seven files (the usage-limit file skips without its gate)
+
+ ↓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 38 skipped)
+ ✓ tests/e2e/projects/projects/projects-graphql.e2e.test.ts (12 tests) 593ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 102626ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (14 tests) 116329ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts (3 tests) 67661ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts (4 tests) 82167ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts (3 tests | 2 skipped) 110433ms
+
+ Test Files  6 passed | 1 skipped (7)
+      Tests  36 passed | 40 skipped (76)
+   Duration  552.09s (transform 16.15s, setup 792ms, import 36.35s, tests 479.81s, environment 1ms)
+
+## the usage-limit file with its gate
+
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 401508ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed | 5 skipped (38)
+   Duration  498.68s (transform 1.19s, setup 330ms, import 1.30s, tests 401.51s, environment 0ms)

@@ -1,0 +1,139 @@
+Check: API-64: the story §5.1 with its S19 terminatedAt difference listed as known, to reach the later steps
+Command: api64.sh (vitest, -t §5.1, RUN_AGY_FAILURE_E2E=1; the temporary entry restored)
+Commit: 37e6c36c23 product code equal to c2ff0bef5d
+
+states recorded: S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S23 S24 S16 S17 S18
+states with differences: none
+
+===== vitest.log =====
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:659804) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 954200[2mms[22m[39m
+[31m     [31m×[31m §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node[39m[33m 953771[2mms[22m[39m
+     [2m[90m↓[39m[22m §5.2 U0 … U11: a team the user starts delegates
+     [2m[90m↓[39m[22m §5.3 O0 … O9: an org the user starts delegates
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts[2m > [22mThe collaboration contract's stories, run against the built server (autobyteus-461 acceptance test)[2m > [22m§5.1 S0 … S27: a standalone agent delegates on its node and to a peer node
+[31m[1mError[22m: S19: no result of send_message_to by lead_0c11; the stream answered: ["ERROR {\"code\":\"TEAM_SEND_MESSAGE_FAILED\",\"message\":\"RootTeamRun 'research_team_d6065deffb914fef8fd0415332bcf613' is not accepting materializing operations.\",\"occurred_at\":\"2026-12-27T16:43:38.009Z\",\"error_scope\":null,\"error_effect\":null,\"turn_id\":null,\"change_sequence\":null,\"agent_run_id\":\"lead_ebdad1216b"]; its conversation ends: o project_task_manager_d00095e96a844bda9a92c86a4e2f5745 on node \\\\\\\"node-a\\\\\\\".\\\",\\\"target_agent_run_id\\\":\\\"project_task_manager_d00095e96a844bda9a92c86a4e2f5745\\\"}\"}],\"structuredContent\":{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Delivered message to project_task_manager_d00095e96a844bda9a92c86a4e2f5745 on node \\\"node-a\\\".\",\"target_agent_run_id\":\"project_task_manager_d00095e96a844bda9a92c86a4e2f5745\"}}","turnId":"c52ba2a8-3722-42c0-82f2-215b0fefe8cc"}][39m
+[36m [2m❯[22m Ctx.call tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:[2m405:15[22m[39m
+    [90m403|[39m         const answered = frames.filter((f) => f.type === "ERROR" || f.…
+    [90m404|[39m           .map((f) => `${String(f.type)} ${JSON.stringify(f.payload).s…
+    [90m405|[39m         throw new Error(`${this.state.id}: no result of ${tool} by ${a…
+    [90m   |[39m               [31m^[39m
+    [90m406|[39m       }
+    [90m407|[39m       [35mconst[39m result [33m=[39m [34mtoolResult[39m(results[before][33m![39m)[33m;[39m
+[90m [2m❯[22m S19 tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:[2m761:9[22m[39m
+[90m [2m❯[22m runStory tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:[2m293:13[22m[39m
+[90m [2m❯[22m tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:[2m674:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (3)[39m
+[2m   Start at [22m 17:28:06
+[2m   Duration [22m 1021.91s[2m (transform 14.57s, setup 364ms, import 19.28s, tests 954.20s, environment 0ms)[22m
+

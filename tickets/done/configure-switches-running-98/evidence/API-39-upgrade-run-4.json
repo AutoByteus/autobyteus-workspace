@@ -1,0 +1,507 @@
+{
+ "check": "API-39 upgrade: conversations made by the base build, switched by the code head (run 4; its one FAIL was a single assertion that expected no hand-over after any model change, see the report)",
+ "command": "env -i PATH HOME=<scratch> TMPDIR=<hdd> node probes/api-e2e/upgrade.mjs --output-dir=<new> --backup=<dist backup>",
+ "commit": "c825dd44bc",
+ "environment": "Ubuntu 26.04, Node 22; base 9f784903c0 build of 25 modified files, then the code head, one data folder; scripted Codex and LM Studio stand-in",
+ "date": "2026-12-27 03:35",
+ "startedAt": "2026-12-27T02:24:04.795Z",
+ "steps": {
+  "dist apply": "dist now holds the 9f784903c0 versions of 25 files",
+  "base save A": {
+   "agent": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   }
+  },
+  "base: a Save": {
+   "agent": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   }
+  },
+  "base: conversations after that Save": {
+   "failed": {
+    "binding": "FAILED",
+    "ended": true,
+    "working": false,
+    "runtime": "codex_app_server",
+    "model": "gpt-e2e",
+    "notices": 0
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "unspoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   }
+  },
+  "base: tables": [
+   "__autobyteus_app_migrations",
+   "__autobyteus_execution_event_dispatch_cursor",
+   "__autobyteus_execution_event_journal",
+   "__autobyteus_publication_dispatch_cursor",
+   "__autobyteus_publication_journal",
+   "__autobyteus_resource_configurations",
+   "__autobyteus_run_binding_members",
+   "__autobyteus_run_bindings",
+   "__autobyteus_session_index",
+   "__autobyteus_session_projection",
+   "__autobyteus_storage_meta"
+  ],
+  "dist restore": "dist restored: 25 files, checksums equal",
+  "new: at start": {
+   "failed": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "codex_app_server",
+    "model": "gpt-e2e",
+    "notices": 0
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "unspoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   }
+  },
+  "new: the stored value saved again": {
+   "agent": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   }
+  },
+  "new: Save of another model": {
+   "agent": {
+    "status": 200,
+    "switches": {
+     "switched": 3,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": {
+     "switched": 1,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   }
+  },
+  "new: after Save": {
+   "failed": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-third",
+    "notices": 1
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-third",
+    "notices": 1
+   },
+   "unspoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-third",
+    "notices": 1
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-third",
+    "notices": 0
+   }
+  },
+  "new: tables": [
+   "__autobyteus_app_migrations",
+   "__autobyteus_conversation_switches",
+   "__autobyteus_execution_event_dispatch_cursor",
+   "__autobyteus_execution_event_journal",
+   "__autobyteus_publication_dispatch_cursor",
+   "__autobyteus_publication_journal",
+   "__autobyteus_resource_configurations",
+   "__autobyteus_run_binding_members",
+   "__autobyteus_run_bindings",
+   "__autobyteus_session_index",
+   "__autobyteus_session_projection",
+   "__autobyteus_storage_meta"
+  ],
+  "request for AFTER-failed": {
+   "messages": 2,
+   "handOverMessages": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <test-data>/memory/agents/probe_solo_6a2be35e224f4e44bf51839288595267/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <test-data>/memory/agents/probe_solo_6a2be35e224f4e44bf51839288595267/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-27 | 605 B, 6 lines\n  work_journal_active.md | 2026-12-27 | 504 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS",
+     "chars": 1259
+    }
+   ]
+  },
+  "request for AFTER-spoken": {
+   "messages": 2,
+   "handOverMessages": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <test-data>/memory/agents/probe_solo_bad19446413e4e97aa9917448c6a4a59/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <test-data>/memory/agents/probe_solo_bad19446413e4e97aa9917448c6a4a59/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-27 | 542 B, 6 lines\n  work_journal_active.md | 2026-12-27 | 494 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS",
+     "chars": 1259
+    }
+   ]
+  },
+  "request for AFTER-unspoken": {
+   "messages": 2,
+   "handOverMessages": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <test-data>/memory/agents/probe_solo_89196f1246434d4581c6454738cb4074/work_journal/:\n  work_journal_000001.md | no dated entries | 301 B, 4 lines\n  work_journal_active.md | 2026-12-27 | 494 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\nAn interrupted step in the journal was cut off before it finished; the user did not refuse it.\nBackground tasks started before this hand-over may have been stopped, and you will not be told when they finish; check any you still need.\n\nAFTER-unspoken",
+     "chars": 755
+    }
+   ]
+  },
+  "request for AFTER-team": {
+   "messages": 2,
+   "handOverMessages": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <test-data>/memory/agent_teams/probe_team_d0bbf2a401fb448bbfc7bed335e3b227/probe_agent_6226bda9b4c543d48b8f0dfb58868320/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <test-data>/memory/agent_teams/probe_team_d0bbf2a401fb448bbfc7bed335e3b227/probe_agent_6226bda9b4c543d48b8f0dfb58868320/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-27 | 541 B, 6 line",
+     "chars": 1357
+    }
+   ]
+  },
+  "new: answers": {
+   "failed": {
+    "error": null,
+    "model": "switch-third",
+    "handOver": true
+   },
+   "spoken": {
+    "error": null,
+    "model": "switch-third",
+    "handOver": true
+   },
+   "unspoken": {
+    "error": null,
+    "model": "switch-third",
+    "handOver": true
+   },
+   "team": {
+    "error": null,
+    "model": "switch-third",
+    "handOver": true
+   }
+  },
+  "new: told": [],
+  "new: log lines of interest": [
+   "Datasource \"db\": SQLite database \"test.db\" at \"file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/ab98u-1798338244840/db/test.db\"",
+   "(node:3529374) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+   "prisma:info Starting a sqlite pool with 9 connections."
+  ]
+ },
+ "checks": [
+  {
+   "name": "the base build answers a Save without switching anything (control)",
+   "result": "Pass",
+   "found": {
+    "failed": {
+     "binding": "FAILED",
+     "ended": true,
+     "working": false,
+     "runtime": "codex_app_server",
+     "model": "gpt-e2e",
+     "notices": 0
+    },
+    "spoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "unspoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "team": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    }
+   }
+  },
+  {
+   "name": "at start every conversation reads, on its old model, with no switch nobody asked for",
+   "result": "Pass",
+   "found": {
+    "failed": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "codex_app_server",
+     "model": "gpt-e2e",
+     "notices": 0
+    },
+    "spoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "unspoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "team": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    }
+   }
+  },
+  {
+   "name": "saving the value already stored changes nothing, so it switches nothing (REQ-001: a Save that changes)",
+   "result": "Pass",
+   "found": {
+    "resaved": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 0,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 0,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "afterResave": {
+     "failed": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "codex_app_server",
+      "model": "gpt-e2e",
+      "notices": 0
+     },
+     "spoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     },
+     "unspoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     },
+     "team": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "a Save switches every conversation made by the old build",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 3,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 1,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "afterSave": {
+     "failed": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-third",
+      "notices": 1
+     },
+     "spoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-third",
+      "notices": 1
+     },
+     "unspoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-third",
+      "notices": 1
+     },
+     "team": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-third",
+      "notices": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "each answers on the new model; only the runtime change carries a hand-over",
+   "result": "Fail",
+   "found": {
+    "failed": {
+     "error": null,
+     "model": "switch-third",
+     "handOver": true
+    },
+    "spoken": {
+     "error": null,
+     "model": "switch-third",
+     "handOver": true
+    },
+    "unspoken": {
+     "error": null,
+     "model": "switch-third",
+     "handOver": true
+    },
+    "team": {
+     "error": null,
+     "model": "switch-third",
+     "handOver": true
+    }
+   }
+  },
+  {
+   "name": "this build tells the application of no run end",
+   "result": "Pass",
+   "found": []
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,163 @@
+{
+  "startedAt": "2026-12-27T07:43:33.356Z",
+  "result": "Pass",
+  "node": "v22.23.2",
+  "servers": {
+    "beta": {
+      "port": 32803,
+      "nodeId": "srv_EtXUt-RtFz_zmkJnj9bswjH_py7LbW1X",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 35681,
+      "nodeId": "srv_hw169ObVF9u0br0QN-V30Gh2ZAFexKMj",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps98": {
+      "port": 32995,
+      "nodeId": "srv_CojBKM7zx154wRyU62iF9DY5WRHjOW23",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_d9525b31d95e4482a0e2540aeb4ff1b7",
+    "writerRun": "release_notes_writer_d4c8de1a214642f1934e52670afb2f35",
+    "squadRun": "docs_review_team_6f7af675c0dd495895266d6bb055620e",
+    "reviewer": "release_notes_writer_9d956a6ed717485b83cae6c51e95aeb2",
+    "memberDelegated": "fact_checker_67243027c75e473caae889f8fdff82dc",
+    "remoteAgentRun": "publisher_e45cd844b35f41b485e9466be4a2d9d9",
+    "remoteTeamRun": "studio_team_524d7f07ae314b688b31f365ffe91484",
+    "plain": [
+      "fact_checker_bb7d77ba4adb494eb73866a57faf4f42",
+      "fact_checker_7062019c0e454d978c4f859da3cf368c",
+      "fact_checker_61bf426fe31246fda936e223b94e8dcb"
+    ],
+    "org": "delivery_org_b16ac5fb79e34a73a588b546c98728bb",
+    "orgPlanner": "release_notes_writer_2f50a4131ce140779ab21cf1d1d61a4c",
+    "reviewOrg": "review_org_853f8e2b8448442db5ec92cf9cce4d3d",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_9b923d78e08e42629a4158c64d452914",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_9b56b14650914ad99c50801754e48311",
+    "deliveryLead": "fact_checker_0aa710be5946478eb7ff0976244e5742",
+    "deliveryMate": "release_notes_writer_9dce12e5925448b3b7b705e25472b7c8",
+    "leadDelegated": "changelog_helper_8baee4db5a344a9ba2de03cdbe463735",
+    "approver": "approver_3a965dc8f59e4729939ea5d8a5ad9599",
+    "taskA": "launch-3f1605-1",
+    "taskB": "launch-3f1605-2"
+  },
+  "cases": {
+    "MSP-98-1": {
+      "result": "Pass",
+      "seconds": 109.5,
+      "saved": {
+        "open": true,
+        "text": "Saved. 1 conversation switched.",
+        "visible": true,
+        "colour": "green",
+        "saveBar": false,
+        "sideways": 0
+      },
+      "narrow360": {
+        "open": true,
+        "text": "Saved. 1 conversation switched.",
+        "visible": true,
+        "colour": "green",
+        "saveBar": false,
+        "sideways": 0
+      },
+      "afterBack": "Phone Switch",
+      "afterFolder": "second-test-model",
+      "zh": {
+        "open": true,
+        "text": "已保存。1 个对话已切换。",
+        "visible": true,
+        "colour": "green",
+        "saveBar": false,
+        "sideways": 0
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    },
+    {
+      "case": "MSP-98-1",
+      "line": "apps98 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-98-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-27T07:48:05.295Z"
+}

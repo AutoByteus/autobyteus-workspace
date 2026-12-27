@@ -1,0 +1,6 @@
+# API-46: this ticket's chat on the server from before it (29 base files of 802029f87b in dist), commit 166ef48ef6, 2026-12-27 07:59. dist restored afterwards: 29 files, checksums equal.
+--- API-46 06:59:30
+PASS API-46 control: the node is the one from before this ticket (a pick ends the run and Configure is not changed)
+PASS API-46 the new chat works on it: the pick holds, the next message is answered and the chat follows again (AC-017)
+PASS API-46 no browser error (AC-017)
+checks: 3 passed, 0 failed

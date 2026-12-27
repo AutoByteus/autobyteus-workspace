@@ -1,8 +1,7 @@
 import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import { isAgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
-import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
-import { getAgentTeamAddressBasename } from "../../agent-collaboration/domain/agent-team-address.js";
+import { teamMemberProducer } from "./application-agent-stream-event-mapper.js";
 import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
 import { TeamRunEventSourceType } from "../../agent-team-execution/domain/team-run-event.js";
 import type { ApplicationAgentStreamSourceEvent } from "../domain/application-agent-streaming-models.js";
@@ -60,10 +59,7 @@ export class ApplicationAgentStreamRuntimeSource implements ApplicationExecution
         }
         // Named from the event's own member, so a member the team gained after this connection is heard too.
         const producer = event.eventSourceType === TeamRunEventSourceType.AGENT
-          ? ApplicationExecutionProducerProjector.project({
-              agentRunId: event.execution.agentRunId,
-              displayName: getAgentTeamAddressBasename(event.execution.memberAddress),
-            })
+          ? teamMemberProducer(event.execution.agentRunId, event.execution.memberAddress)
           : null;
         listener({ source: "AGENT_TEAM", event, producer });
       } catch { /* source isolation */ }

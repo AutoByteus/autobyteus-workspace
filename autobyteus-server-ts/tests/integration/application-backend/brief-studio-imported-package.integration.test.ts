@@ -820,6 +820,7 @@ describe("Brief Studio imported package integration", () => {
       computers: { removeBindingComputers: async () => [] },
       queue: new ApplicationBindingOperationQueue(),
       continuation: {} as never,
+      launchSaveService: {} as never,
       conversationRuns: {} as never,
       switchOptions: {} as never,
     });
