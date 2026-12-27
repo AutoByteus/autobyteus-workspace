@@ -9,6 +9,7 @@ The latest `code-review-report.md` is authoritative for the current result.
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail (`Local Fix`) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail | Fail (`Design Impact`) | CR-001, CR-002 resolved; CR-003, CR-004 new |
 | CRR-003 | `code-review-report.md` | Implementation Review / IR-003 | Fail | Pass | CR-003, CR-004 resolved |
+| CRR-004 | `api-e2e-test-review-report.md` | API/E2E test-code review / API-REV-001 | N/A | Pass | None; premise S-2 corrected |
 
 ## Revision Entries
 
@@ -92,3 +93,29 @@ None.
 - Material score or classification changes: 9.5 → 10; category 1: 7 → 10, category 10: 8 → 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: a replaced Brief Studio writer and a whole-team Stop are not proved on a built server yet
+
+### CRR-004 — The API/E2E test changes pass; premise S-2 corrected
+
+- Canonical review report updated: `api-e2e-test-review-report.md`; the S-2 row of `code-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; API-06, API-07, API-09, API-15
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `N/A` (first test-code review); the source review stays Pass (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: two durable test files reviewed, no finding
+- Supported product scenario / material-premise basis changes: S-2 holds for a shared team that an application works with, not for the application's own team, whose save is refused (API-05). CR-003's Brief Studio example therefore has no user sequence. CR-001, CR-002 and the public former-member list keep their basis, proven by API-06 and API-07
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Resolved | Resolved; its example is corrected, its rule stands | API-REV-001 | API-05, API-06; `file-agent-team-definition-provider.ts:59-71, 190` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-004's Brief Studio example needs its wording corrected by the Solution Designer
