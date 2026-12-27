@@ -12,3 +12,8 @@
 - SR-007 passed the architecture review (ARCH-REV-003) and stays; the user wants no further work on the failing asking agent (DEC-006)
 - Main points: the new Data Model (limits belong to the account, in the server too; two views from one reading) and who gets the accounts (DEC-004); the asking agent is stopped last (DS-004), and the accounts stay out of the shared report type
 - Route: implementation goes on; no new architecture review
+
+## Receipt Check (2026-12-27)
+
+- `Terminal`: the delivery receipt was checked against `personal` at `61d5491ce2`: merge `ac4d0a881c`, archived documents, evidence for AC-001 to AC-008, worktree and branches removed. No gap.
+- Returned to `/project_task_manager` with FU-001.
