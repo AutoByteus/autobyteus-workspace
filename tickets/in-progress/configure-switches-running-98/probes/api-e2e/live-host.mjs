@@ -4,6 +4,8 @@
 //   Codex: the real CLI with the real provider (throwaway CODEX_HOME holding only a link to the user's login file).
 //   Claude Code: the real CLI with a local stand-in for its model provider (no account on this host's test vault).
 //   Antigravity: the real CLI; only the CLI itself gets the real HOME (its login), so its history gains these turns.
+// Round 2: API-43 (a message while a switch waits for a command), API-44 (a team: one member's command ends while the other
+// still works), API-49 (an unspoken conversation moved to another runtime), and no chat line in API-30 and API-33.
 // Invented content only. No launch or override settings are printed to logs beyond runtime and model names.
 // Run (server built first): env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> --real-home=<home>
 //   [--cases=API-30,…]
@@ -251,6 +253,7 @@ const main = async () => {
     const record = codexTurn('Q1');
     note('API-30', 'answer', { answered, record, notices: await notices(run.bindingId) });
     check('API-30', 'a conversation nobody has spoken in: the first message is answered on the new model (AC-008, AC-016)', saved.status === 200 && saved.switches.notSwitched.length === 0 && answered.entries.some(e => e.kind === 'AGENT_TEXT' && /READY/.test(e.text)) && record?.model === codex2.llmModelIdentifier, { saved, answered, record });
+    check('API-30', 'no changed-model line in the chat (AC-016 b)', (await notices(run.bindingId)).length === 0, { notices: await notices(run.bindingId) });
     check('API-30', 'no lost-session line and no hand-over (AC-016)', (await lostLines(run.bindingId)).length === 0 && record?.handOverInTurn === false && !LOST.test(JSON.stringify(answered)), { lost: await lostLines(run.bindingId), record });
     evidence.steps['API-30'].bindingId = run.bindingId;
   });
@@ -274,14 +277,14 @@ const main = async () => {
     evidence.steps['API-31'].bindingId = run.bindingId;
   });
 
-  /** A real background command of 90 s on Codex, watched by its process; `saveAfterTurn` saves another model 10 s after the turn that started it. */
-  const codexBackground = async (label, markers, saveAfterTurn) => {
+  /** A real background command on Codex, watched by its process; `saveAfterTurn` saves another model 10 s after the turn that started it. */
+  const codexBackground = async (label, markers, saveAfterTurn, { length = 90, during = null } = {}) => {
     await agentSave(codex1);
     const run = await launchAgent(label, markers[0], 'Reply with exactly: HELLO');
     await until('the first answer', () => read(run.bindingId), p => !p.working && after(p, markers[0]).some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
     const marker = `ab98bg${Date.now() % 100000}`;
     const running = () => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
-    await q('sayProbe', { bindingId: run.bindingId, text: `${markers[1]} Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 90; echo ${marker}'. Start it with a short yield so that it keeps running, then reply with exactly STARTED and end your turn.` });
+    await q('sayProbe', { bindingId: run.bindingId, text: `${markers[1]} Run this shell command in the background and do not wait for it to finish: sh -c 'sleep ${length}; echo ${marker}'. Start it with a short yield so that it keeps running, then reply with exactly STARTED and end your turn.` });
     await until('the command to be running', async () => running(), Boolean, 240_000, 500);
     const startedAt = Date.now();
     const seconds = at => Math.round((at - startedAt) / 1000);
@@ -299,8 +302,14 @@ const main = async () => {
         await sleep(3000);
         seen.runningAfterSave = running();
         seen.modelAfterSave = await modelOf(run.bindingId);
+        if (during) seen.during = await during(run, running);
       }
-      await until('the command to end', async () => goneAt !== null, Boolean, 150_000, 500);
+      await until('the command to end', async () => goneAt !== null, Boolean, (length + 90) * 1000, 500);
+      if (saveAfterTurn) {
+        // Nothing is sent: the switch has to follow by itself.
+        await until('the switch', () => modelOf(run.bindingId), m => m.model === saveAfterTurn.llmModelIdentifier, 300_000, 700);
+        seen.switchedSecondsAfterEnd = seconds(Date.now()) - seconds(goneAt);
+      }
     } finally { clearInterval(watch); }
     return { run, seen, ranSeconds: seconds(goneAt) };
   };
@@ -314,12 +323,96 @@ const main = async () => {
   await step('API-32', async () => {
     const { run, seen, ranSeconds } = await codexBackground('api32', ['Q5', 'Q6'], codex2);
     note('API-32', 'whileRunning', { ...seen, ranSeconds });
-    await until('the switch', () => modelOf(run.bindingId), m => m.model === codex2.llmModelIdentifier, 300_000, 700);
     const next = await tell(run.bindingId, 'Q7', 'Reply with exactly: DONE');
     const record = codexTurn('Q7');
     note('API-32', 'next', { next, record });
     check('API-32', 'a Save while a background command runs waits and does not cut it off (REQ-003)', seen.runningBeforeSave === true && seen.save.switches?.waiting >= 1 && seen.runningAfterSave === true && ranSeconds >= 85, { ...seen, ranSeconds });
     check('API-32', 'the next message is answered on the saved model', record?.model === codex2.llmModelIdentifier && next.entries.some(e => e.kind === 'AGENT_TEXT'), { record, next });
+    check('API-32', 'the switch follows by itself once the command has ended (AC-003)', seen.switchedSecondsAfterEnd <= 30, { switchedSecondsAfterEnd: seen.switchedSecondsAfterEnd, ranSeconds });
+  });
+
+  await step('API-43', async () => {
+    const { run, seen, ranSeconds } = await codexBackground('api43', ['Q40', 'Q41'], codex2, { length: 120, during: async (open, running) => {
+      const turn = await tell(open.bindingId, 'Q42', 'While that runs, reply with exactly: MEANWHILE');
+      return { turn, record: codexTurn('Q42'), commandStillRunning: running(), model: await modelOf(open.bindingId) };
+    } });
+    note('API-43', 'whileRunning', { ...seen, ranSeconds });
+    const next = await tell(run.bindingId, 'Q43', 'Reply with exactly: DONE');
+    const record = codexTurn('Q43');
+    note('API-43', 'next', { next, record });
+    check('API-43', 'a message sent while the switch waits is answered on the old model and does not cut the command off',
+      seen.save.switches?.waiting >= 1 && seen.during.turn.entries.some(e => e.kind === 'AGENT_TEXT' && /MEANWHILE/.test(e.text))
+        && seen.during.record?.model === codex1.llmModelIdentifier && seen.during.commandStillRunning === true && ranSeconds >= 115, { ...seen, ranSeconds });
+    check('API-43', 'then the command ends, the switch follows by itself and the next message is on the saved model',
+      seen.switchedSecondsAfterEnd <= 30 && record?.model === codex2.llmModelIdentifier, { switchedSecondsAfterEnd: seen.switchedSecondsAfterEnd, record });
+  });
+
+  await step('API-44', async () => {
+    note('API-44', 'savedFirst', await teamSave(codex1));
+    const team = await q('launchProbeRun', { launchRequestId: `api44-${Date.now()}`, text: 'Q50 Reply with exactly: LEAD' });
+    const id = team.bindingId;
+    await until('the lead answers', () => read(id, '/probe'), p => !p.working && after(p, 'Q50').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
+    await tell(id, 'Q51', 'Reply with exactly: HELPER', '/helper');
+    const markerA = `ab98ta${Date.now() % 100000}`, markerB = `ab98tb${Date.now() % 100000}`;
+    const running = marker => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
+    const seen = {};
+    await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q52 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 90; echo ${markerA}'. Start it with a short yield so that it keeps running, then reply with exactly STARTED and end your turn.` });
+    await until("A's command to be running", async () => running(markerA), Boolean, 240_000, 500);
+    const startedAt = Date.now();
+    const seconds = () => Math.round((Date.now() - startedAt) / 1000);
+    let goneA = null;
+    const watch = setInterval(() => { if (goneA === null && !running(markerA)) goneA = seconds(); }, 500);
+    try {
+      await until("A's turn to be over", () => read(id, '/probe'), p => !p.working && after(p, 'Q52').some(e => e.kind === 'AGENT_TEXT'), 120_000, 500);
+      await q('sayProbe', { bindingId: id, memberAddress: '/helper', text: `Q53 Run this shell command in the foreground and wait for it to finish before you answer, however long it takes: sh -c 'sleep 150; echo ${markerB}'. Then reply with exactly FINISHED.` });
+      await until("B's command to be running", async () => running(markerB), Boolean, 180_000, 500);
+      seen.saveAt = seconds();
+      seen.save = await teamSave(codex2);
+      await sleep(3000);
+      seen.atSave = { aRunning: running(markerA), bRunning: running(markerB), a: await modelOf(id, '/probe'), b: await modelOf(id, '/helper') };
+      await until("A's command to end", async () => goneA !== null, Boolean, 180_000, 500);
+      await until('A to be switched', () => modelOf(id, '/probe'), m => m.model === codex2.llmModelIdentifier, 120_000, 700);
+      seen.aSwitched = { aRanSeconds: goneA, secondsAfterEnd: seconds() - goneA, bStillRunning: running(markerB), bWorking: (await read(id, '/helper')).working, b: await modelOf(id, '/helper') };
+      const aNext = await tell(id, 'Q54', 'Reply with exactly: A-NEXT', '/probe');
+      seen.aNext = { turn: aNext, record: codexTurn('Q54'), bStillRunning: running(markerB) };
+    } finally { clearInterval(watch); }
+    const bDone = await until("B's answer", () => read(id, '/helper'), p => !p.working && after(p, 'Q53').some(e => e.kind === 'AGENT_TEXT' && /FINISHED/.test(e.text)), 300_000, 700);
+    seen.bAnswer = after(bDone, 'Q53').filter(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE').map(e => String(e.text ?? e.message).slice(0, 200));
+    await until('B to be switched', () => modelOf(id, '/helper'), m => m.model === codex2.llmModelIdentifier, 120_000, 700);
+    const bNext = await tell(id, 'Q55', 'Reply with exactly: B-NEXT', '/helper');
+    seen.bNext = { turn: bNext, record: codexTurn('Q55') };
+    note('API-44', 'team', seen);
+    check('API-44', "a Save for a team whose members are busy waits; neither member's command is cut off (AC-003)",
+      seen.save.switches?.waiting >= 1 && seen.save.switches.notSwitched.length === 0 && seen.atSave.aRunning && seen.atSave.bRunning
+        && seen.atSave.a.model === codex1.llmModelIdentifier && seen.atSave.b.model === codex1.llmModelIdentifier, { save: seen.save, atSave: seen.atSave });
+    check('API-44', "one member's command ends and that member switches by itself while the other still works",
+      seen.aSwitched.aRanSeconds >= 85 && seen.aSwitched.secondsAfterEnd <= 30 && seen.aSwitched.bStillRunning && seen.aSwitched.b.model === codex1.llmModelIdentifier
+        && seen.aNext.record?.model === codex2.llmModelIdentifier, { aSwitched: seen.aSwitched, aNext: seen.aNext.record });
+    check('API-44', 'the other member finishes on the old model, then switches, and answers on the saved one',
+      seen.bAnswer.some(text => /FINISHED/.test(text)) && codexTurn('Q53')?.model === codex1.llmModelIdentifier && seen.bNext.record?.model === codex2.llmModelIdentifier,
+      { bAnswer: seen.bAnswer, q53: codexTurn('Q53'), q55: seen.bNext.record });
+  });
+
+  await step('API-49', async () => {
+    const move = async (from, to, label, marker) => {
+      await agentSave(from);
+      const run = await launchAgent(label);
+      await sleep(3000);
+      const saved = await agentSave(to);
+      const turn = await tell(run.bindingId, marker, 'Reply with exactly: READY');
+      const record = to.runtimeKind === 'codex_app_server' ? codexTurn(marker) : null;
+      const asked = to.runtimeKind === 'claude_agent_sdk' ? claudeAsked(marker)[0] : null;
+      return { saved, turn, model: await modelOf(run.bindingId), handOver: record ? record.handOverInTurn : asked?.handOver ?? null,
+        ranOn: record?.model ?? asked?.model ?? null, notices: await notices(run.bindingId), lost: await lostLines(run.bindingId) };
+    };
+    for (const [name, from, to, label, marker] of [['Codex to Claude', codex1, claude1, 'api49a', 'Q60'], ['Claude to Codex', claude1, codex1, 'api49b', 'Q61']]) {
+      const seen = await move(from, to, label, marker);
+      note('API-49', name, seen);
+      check('API-49', `${name}, nobody has spoken: the first message is answered on the saved runtime (AC-016 b)`,
+        seen.saved.switches?.notSwitched.length === 0 && seen.model.runtimeKind === to.runtimeKind && seen.turn.entries.some(e => e.kind === 'AGENT_TEXT'), seen);
+      check('API-49', `${name}: no hand-over, no changed-model line, no lost-session line (AC-016 b, REQ-011)`,
+        seen.handOver === false && seen.notices.length === 0 && seen.lost.length === 0, seen);
+    }
   });
 
   await step('API-33', async () => {
@@ -331,6 +424,7 @@ const main = async () => {
     const asked = claudeAsked('Q9')[0];
     note('API-33', 'answer', { saved, answered, asked: asked && { model: asked.model, handOver: asked.handOver }, notices: await notices(run.bindingId) });
     check('API-33', 'unspoken Claude conversation: the first message is answered on the new model (AC-016)', saved.status === 200 && saved.switches.notSwitched.length === 0 && answered.entries.some(e => e.kind === 'AGENT_TEXT' && /answer to Q9/.test(e.text)) && asked?.model?.includes(claude2.llmModelIdentifier.replace(/^claude-/, '').split('-')[0]), { saved, answered, asked });
+    check('API-33', 'no changed-model line in the chat (AC-016 b)', (await notices(run.bindingId)).length === 0, { notices: await notices(run.bindingId) });
     check('API-33', 'no lost-session line and no hand-over (AC-016)', asked?.handOver === false && (await lostLines(run.bindingId)).length === 0, { lost: await lostLines(run.bindingId), handOver: asked?.handOver });
     // Reopened by the application without a word, after a restart too (AC-016 a).
     const plain = await launchAgent('api33a', 'Q10');

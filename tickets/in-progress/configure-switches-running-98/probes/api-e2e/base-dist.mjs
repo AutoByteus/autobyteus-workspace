@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
-const BASE = '9f784903c0';
+const BASE = '802029f87b';
 const SERVER = path.join(REPO, 'autobyteus-server-ts');
 const ts = createRequire(path.join(SERVER, 'package.json'))('typescript');
 const git = (...args) => execFileSync('git', ['-C', REPO, ...args]).toString();

@@ -62,3 +62,10 @@
 | 2026-12-27 03:53 | API-11 | Completed | Pass | 7 of 7, unmodified, with the scripted agy; run 1 failed for a signed-out real agy (FU-006) |
 | 2026-12-27 03:55 | API-40 | Completed | Pass | catalog, contract-dist, licensing, hygiene, secret gate on 6dc5088766; server typecheck at baseline |
 | 2026-12-27 03:55 | round | Completed | Fail | F-1, F-2, F-3; 73%; API-37 and API-12 next round; scratch removed |
+| 2026-12-27 07:08 | plan (round 2) | Completed | | Round 2 plan written for 166b619beb; next: server build, then the three rechecks. |
+| 2026-12-27 07:09 | API-08 | Started | | unspoken-conversation.mjs on the rebuilt server. |
+| 2026-12-27 07:09 | API-50 | Started | | unspoken-conversation.mjs on the rebuilt server. |
+| 2026-12-27 07:17 | API-08, API-50 | Completed | Pass | 28 checks of unspoken-conversation.mjs, none failed; S9 added and to be run. |
+| 2026-12-27 07:17 | API-23, API-23b (with API-20 to 29, 42) | Started | | full browser-journey.mjs on the rebuilt server. |
+| 2026-12-27 07:24 | API-08, API-50 (S9) | Completed | Pass | unspoken-conversation.mjs again with S9a/S9b: 34 checks, 34 Pass, error null. Application-ended conversations switch at the Save and answer on the saved model with no hand-over or line. |
+| 2026-12-27 07:33 | API-51 | Started | | application-agent-conversation-switch.e2e.test.ts, whole file, with the new SV-09. |

@@ -4,6 +4,10 @@
 // with a page that mounts the SDK's ready-made chat on one conversation. Two runtimes, no account and no outside request:
 // A = the scripted Antigravity CLI (two models), B = AutoByteus over a stand-in OpenAI-compatible endpoint.
 // Adapted from the autobyteus-86 ticket probes. Invented content only.
+// Round 2, each run only when named in --cases:
+//   --sdk=<folder with node_modules of the released SDK> --cases=API-45   the page is bundled with the published package
+//   --cases=API-46                                                        run with the base server swapped into dist
+//   --update --cases=API-47,API-48                                        two package versions; the update goes through the page
 // Run (server built first), from the repository root:
 //   env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> [--cases=API-20,…] [--keep]
 import { createWriteStream, existsSync } from 'node:fs';
@@ -28,6 +32,8 @@ const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(
 const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const outputDir = path.resolve(arg('output-dir'));
 const wanted = arg('cases', '');
+const sdkDir = arg('sdk', '');
+const updateMode = process.argv.includes('--update');
 const A = 'gemini-3.8-flash-low', C = 'second-test-model';
 const evidence = { startedAt: new Date().toISOString(), commit: arg('commit', ''), steps: {}, checks: [], browserErrors: [], error: null };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -75,16 +81,18 @@ const ENTRY = `
 import base from "./one-conversation-base.mjs";
 const told = [];
 let shows = "agent";
+let shownMember = "/probe";
 const tell = (family) => async (envelope) => { told.push({ family, bindingId: envelope.event.binding?.bindingId ?? null }); };
 export default { ...base,
   eventHandlers: { runStarted: tell("RUN_STARTED"), runFailed: tell("RUN_FAILED"), runTerminated: tell("RUN_TERMINATED"), runOrphaned: tell("RUN_ORPHANED") },
   queries: { ...base.queries,
-    showTheTeam: async () => { shows = "team"; return { shows }; },
+    showTheTeam: async (input) => { shows = "team"; shownMember = input?.member ?? "/probe"; return { shows }; },
+    reopen: async (input, context) => ({ status: (await context.agentExecution.reopen(input.bindingId)).status }),
     sayProbe: async (input, context) => { await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: input.memberAddress }, input: { text: input.text } }); return { sent: true }; },
     theConversation: async (_input, context) => {
       if (shows === "team") {
         const [team] = (await context.agentExecution.list()).filter((b) => b.launchRequestId.startsWith("team-") && b.status !== "ORPHANED");
-        return { bindingId: team.bindingId, memberAddress: "/probe" };
+        return { bindingId: team.bindingId, memberAddress: shownMember };
       }
       const [own] = (await context.agentExecution.list()).filter((b) => b.launchRequestId.startsWith("only-") && b.status !== "ORPHANED");
       if (own) return { bindingId: own.bindingId };
@@ -135,7 +143,19 @@ try {
   const [bp, fp] = [await choosePort(), await choosePort()];
   const backendUrl = `http://127.0.0.1:${bp}`, frontendUrl = `http://127.0.0.1:${fp}`;
   await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
-  const pkg = buildConfigurationProbePackage({ destination: path.join(owned, 'package'), agent: true });
+  const sdkSource = sdkDir ? path.join(path.resolve(sdkDir), 'node_modules/@autobyteus/application-frontend-sdk/dist') : path.join(root, 'autobyteus-application-frontend-sdk/src');
+  const buildApp = async (destination, members) => {
+  const pkg = buildConfigurationProbePackage({ destination, agent: true });
+  const teamRoot = path.join(pkg.applicationRoot, 'agent-teams', 'probe-team');
+  const teamConfig = JSON.parse(await fs.readFile(path.join(teamRoot, 'team-config.json'), 'utf8'));
+  for (const [member, agent] of members) {
+    teamConfig.members.push({ memberName: member, ref: agent, refScope: 'team_local' });
+    const agentDir = path.join(teamRoot, 'agents', agent);
+    await fs.cp(path.join(teamRoot, 'agents', 'probe'), agentDir, { recursive: true });
+    const definition = path.join(agentDir, 'agent.md');
+    await fs.writeFile(definition, (await fs.readFile(definition, 'utf8')).replace(/^name: .*$/m, `name: ${agent} agent`));
+  }
+  if (members.length) await fs.writeFile(path.join(teamRoot, 'team-config.json'), JSON.stringify(teamConfig, null, 2));
   const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
   await fs.writeFile(pkg.manifestPath, JSON.stringify({ ...manifest, name: 'Garden Notes' }, null, 2));
   const bundlePath = path.join(pkg.applicationRoot, 'backend/bundle.json');
@@ -147,8 +167,24 @@ try {
   await fs.writeFile(path.join(distDir, 'entry.mjs'), ENTRY);
   await fs.writeFile(path.join(owned, 'page.mjs'), PAGE);
   await esbuild.build({ entryPoints: [path.join(owned, 'page.mjs')], bundle: true, format: 'esm', outfile: path.join(pkg.applicationRoot, 'ui/app.js'), tsconfigRaw: {}, logLevel: 'error',
-    nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')], alias: { '@autobyteus/application-frontend-sdk': path.join(root, 'autobyteus-application-frontend-sdk/src') } });
+    nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')], alias: { '@autobyteus/application-frontend-sdk': sdkSource } });
   await fs.writeFile(path.join(pkg.applicationRoot, 'ui/index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><main id="app"></main><script type="module" src="./app.js"></script></body></html>');
+  const built = await fs.readFile(path.join(pkg.applicationRoot, 'ui/app.js'), 'utf8');
+  evidence.sdk = { bundledFrom: sdkDir ? 'the published npm package' : 'the worktree source', version: JSON.parse(await fs.readFile(path.join(sdkSource, '..', 'package.json'), 'utf8')).version, followsAfterPick: built.includes('followSwitched') };
+  return pkg;
+  };
+  const versions = {};
+  let pkg;
+  if (updateMode) {
+    const tar = createRequire(path.join(serverDir, 'package.json'))('tar');
+    for (const [name, members] of [['before', [['helper', 'helper']]], ['after', [['helper', 'newcomer'], ['checker', 'checker']]]]) {
+      const version = await buildApp(path.join(owned, name), members);
+      versions[name] = path.join(owned, `garden-notes-${name}.tar.gz`);
+      await tar.create({ file: versions[name], gzip: true, cwd: version.packageRoot, portable: true }, ['applications']);
+    }
+  } else {
+    pkg = await buildApp(path.join(owned, 'package'), []);
+  }
 
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(bp), '--data-dir', data], serverDir,
     withNodeCredential({ ...process.env, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'temp_workspace'),
@@ -162,7 +198,9 @@ try {
     .providerModelCatalogSnapshots.flatMap(x => x.llmModels.map(m => m.modelIdentifier)).find(id => id.startsWith('second-runtime-model'));
   if (!B) throw new Error('the stand-in model is not listed');
   evidence.models = { A: `antigravity_cli ${A}`, C: `antigravity_cli ${C}`, B: `autobyteus ${B.replace(/@127\.0\.0\.1:\d+/, '@<stand-in>')}` };
-  await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: pkg.packageRoot } });
+  const install = (source, replace = false) => graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
+    { input: { sourceKind: 'LOCAL_PATH', source, ...(updateMode ? { acceptUncheckedFile: true, replace } : {}) } });
+  await install(updateMode ? versions.before : pkg.packageRoot);
   const applicationId = (await graphql('{ listApplications { id } }')).listApplications[0].id, encoded = encodeURIComponent(applicationId);
   if ((await restRaw('POST', `/applications/${encoded}/backend/ensure-ready`)).status !== 200) throw new Error('ensure-ready failed');
   const pagePath = async () => (await restRaw('GET', `/applications/${encoded}/page`)).body.pagePath;
@@ -681,6 +719,185 @@ try {
     await page.screenshot({ path: path.join(outputDir, 'API-42-member-chat-after-second-save.png') });
     await check('API-42', "after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)",
       followedAgain && r.savedAgain.server === 'B' && r.savedAgain.applicationWorkShown, r.savedAgain);
+  });
+
+
+  // --- round 2 ---
+  const extra = async (caseId, fn) => { if (wanted.split(',').includes(caseId)) await step(caseId, fn); };
+  const conversationOf = async (bindingId, member = null) => (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}?version=2${member ? `&member=${encodeURIComponent(member)}` : ''}`)).body;
+  const shows = (text, ms = 45000) => waitFor(`the chat to show ${text}`, async () => (await count(text)) >= 2, ms).then(() => true, () => false);
+
+  await extra('API-45', async r => {
+    r.sdk = evidence.sdk;
+    await fresh('A');
+    await sayA('Q70');
+    r.socketsBeforePick = openSockets();
+    await pick(); await idle(); await sleep(3000);
+    r.afterPick = { header: await header(), openSockets: openSockets(), run: (await stateOfX()).model, saved: (await saved())?.llmModelIdentifier };
+    await q('sendProbeInput', { bindingId: X, text: 'Q71 ECHO_INPUT' });
+    r.shownWithoutAMessage = await shows('Q71 ECHO_INPUT', 20000);
+    await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-after-pick.png') });
+    await sayA('Q72');
+    r.afterNextMessage = { missedWorkShown: (await count('Q71 ECHO_INPUT')) >= 2, header: await header(), openSockets: openSockets() };
+    r.saveAfter = await saveModel('B');
+    r.followedSave = await headerIs('B').then(() => true, () => false);
+    // The other way back to it: the chat opened again.
+    await fresh('A'); await pick(); await idle();
+    await q('sendProbeInput', { bindingId: X, text: 'Q73 ECHO_INPUT' });
+    r.shownBeforeReopen = await shows('Q73 ECHO_INPUT', 15000);
+    await enter();
+    r.reopened = { shown: await shows('Q73 ECHO_INPUT'), header: await header() };
+    r.told = await told();
+    await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-reopened.png') });
+    await check('API-45', 'control: the published 0.7.0 chat is under test, with no connection after a pick', !r.sdk.followsAfterPick && r.sdk.version === '0.7.0' && r.afterPick.openSockets === 0 && r.shownWithoutAMessage === false && r.shownBeforeReopen === false, r);
+    await check('API-45', 'a pick works with the released SDK: the conversation runs on it and Configure saved it', r.afterPick.run === 'C' && r.afterPick.saved === C && HEADER.C.test(r.afterPick.header), r.afterPick);
+    await check('API-45', 'from the next message the chat shows what it missed and follows a Save again (AC-017, REQ-007 exception)', r.afterNextMessage.missedWorkShown && HEADER.C.test(r.afterNextMessage.header) && r.followedSave, r);
+    await check('API-45', 'opened again, the chat shows the work and the saved model (AC-017)', r.reopened.shown && HEADER.C.test(r.reopened.header), r.reopened);
+    await check('API-45', 'no browser error, and the backend was told of no end of a run (AC-009, AC-017)', evidence.browserErrors.length === 0 && r.told.every(e => e.family === 'RUN_STARTED'), { errors: evidence.browserErrors, told: r.told });
+  });
+
+  await extra('API-46', async r => {
+    r.sdk = evidence.sdk;
+    await enter(); await headerIs('A'); await idle();
+    r.before = { run: (await stateOfX()).model, ended: (await conversationOf(X)).ended, openSockets: openSockets() };
+    await pick(); await idle(); await sleep(3000);
+    r.afterPick = { header: await header(), run: (await stateOfX()).model, ended: (await conversationOf(X)).ended, openSockets: openSockets(), saved: await saved(),
+      bindings: (await q('bindings', {})).bindings.map(b => b.status), told: (await told()).map(e => e.family) };
+    await page.screenshot({ path: path.join(outputDir, 'API-46-older-node-after-pick.png') });
+    await sayA('Q75');
+    r.afterNextMessage = { header: await header(), run: (await stateOfX()).model, openSockets: openSockets() };
+    await q('sendProbeInput', { bindingId: X, text: 'Q76 ECHO_INPUT' });
+    r.workShownAfterwards = await shows('Q76 ECHO_INPUT');
+    await check('API-46', 'control: the node is the one from before this ticket (a pick ends the run and Configure is not changed)', r.sdk.followsAfterPick && r.afterPick.ended === true && r.afterPick.saved === null && r.afterPick.told.includes('RUN_TERMINATED'), r.afterPick);
+    await check('API-46', 'the new chat works on it: the pick holds, the next message is answered and the chat follows again (AC-017)', r.afterPick.run === 'C' && r.afterNextMessage.run === 'C' && HEADER.C.test(r.afterNextMessage.header) && r.workShownAfterwards, r);
+    await check('API-46', 'no browser error (AC-017)', evidence.browserErrors.length === 0, evidence.browserErrors);
+  });
+
+  // --- the update through the application's page (API-47, API-48) ---
+  const teamRoute = `/applications/${encoded}/execution-resource-configurations`;
+  const named = id => id === B ? 'B' : id === A ? 'A' : id === C ? 'C' : id;
+  const teamSlot = () => page.locator('[data-testid="application-launch-setup-slot"]').filter({ has: page.locator('[data-testid="application-team-run-settings"]') });
+  const teamMessage = () => page.locator('[data-testid="application-launch-setup-message-probeTeam"]');
+  const saveTeamInConfigure = async (key, shot) => {
+    await openConfigure();
+    await teamSlot().locator('[data-testid="application-team-run-settings"]').locator('[data-test="chat-model-trigger"]').filter({ visible: true }).first().click();
+    await page.locator('[data-test="chat-model-menu"]').first().waitFor(); await sleep(400);
+    await page.locator(`[data-test="chat-runtime-${runtimeOf[key]}"]`).first().click({ timeout: 30000 });
+    await page.locator(`[data-test="chat-model-option-${modelId[key]}"]`).first().click({ timeout: 30000 }); await sleep(800);
+    const before = (await teamMessage().count()) ? await teamMessage().innerText() : '';
+    await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').click();
+    await waitFor('the Team Save message', async () => { const now = await teamMessage().innerText(); return now && (now !== before || !(await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').isVisible())); }, 90000);
+    await sleep(500);
+    const text = (await teamMessage().innerText()).replace(/\s+/g, ' ').trim();
+    if (shot) await page.screenshot({ path: path.join(outputDir, `${shot}.png`) });
+    await closeConfigure();
+    return text;
+  };
+  const putTeam = async key => (await restRaw('PUT', `${teamRoute}/probeTeam`, { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: runtimeOf[key], llmModelIdentifier: modelId[key], llmConfig: null }, memberProfiles: [] } })).status;
+  /** Applications > Install your own > the path of the newer file > the node's questions > Replace. */
+  const updateThroughThePage = async (file, shot) => {
+    await page.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-testid="applications-install-your-own"]').click();
+    await page.locator('[data-testid="application-path-input"]').fill(file);
+    await page.locator('[data-testid="application-path-install"]').click();
+    const asked = [];
+    for (let turn = 0; turn < 4; turn += 1) {
+      const next = await waitFor('the node\'s question, or the dialog to close', async () => {
+        if (!(await page.locator('[data-testid="application-install-dialog"]').count())) return 'closed';
+        const problem = page.locator('[data-testid="application-install-error"]');
+        if (await problem.count()) return `error: ${await problem.innerText()}`;
+        if (!asked.includes('replace') && await page.locator('[data-testid="application-file-replace-confirm"]').isEnabled().catch(() => false)) return 'replace';
+        if (!asked.includes('unchecked') && await page.locator('[data-testid="application-file-install"]').isEnabled().catch(() => false)) return 'unchecked';
+        return null;
+      }, 180000);
+      if (next === 'closed') return asked;
+      if (next.startsWith('error')) throw new Error(next);
+      asked.push(next);
+      if (next === 'replace') {
+        if (await page.locator('[data-testid="application-file-replace-stops"]').count()) asked.push('says it stops the application');
+        if (shot) await page.screenshot({ path: path.join(outputDir, `${shot}.png`) });
+        await page.locator('[data-testid="application-file-replace-confirm"]').click();
+      } else {
+        await page.locator('[data-testid="application-file-install"]').click();
+      }
+    }
+    throw new Error(`the dialog did not close: ${asked.join(', ')}`);
+  };
+  const say = (bindingId, memberAddress, text) => q('sayProbe', { bindingId, memberAddress, text });
+  const answeredB = marker => waitFor(`runtime B to be asked for ${marker}`, async () => askedB(marker).length > 0, 90000);
+  const memberSees = async (bindingId, member) => {
+    const page1 = await conversationOf(bindingId, member);
+    return { model: named(page1.model?.llmModelIdentifier), working: page1.working, ended: page1.ended, notices: (page1.entries ?? []).filter(e => e.kind === 'NOTICE').map(e => e.notice) };
+  };
+  const answeredBy = async (bindingId, member, marker) => {
+    await say(bindingId, member, `${marker} ECHO_INPUT`);
+    const after = await waitFor(`${member} to answer ${marker}`, async () => {
+      const page1 = await conversationOf(bindingId, member);
+      const at = (page1.entries ?? []).findIndex(e => e.kind === 'USER_MESSAGE' && e.text.includes(marker));
+      const reply = at < 0 ? null : page1.entries.slice(at + 1).find(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE');
+      return !page1.working && reply ? reply : null;
+    }, 120000);
+    const request = askedB(marker)[0];
+    return { ...(await memberSees(bindingId, member)), reply: String(after.text ?? after.message).slice(0, 120), askedRuntimeB: Boolean(request), handOver: request ? /runtime hand-over/.test(request.all) : null };
+  };
+  const startTeam = async (label, marker) => {
+    const bindingId = (await q('launchProbeRun', { launchRequestId: `team-${label}-${Date.now()}`, text: `${marker} go` })).bindingId;
+    await answeredB(marker);
+    await waitFor('the lead to be at rest', async () => !(await conversationOf(bindingId, '/probe')).working, 90000);
+    return bindingId;
+  };
+  const rowsOfTeam = async () => (await q('bindings', {})).bindings.filter(b => b.launchRequestId.startsWith('team-'));
+
+  await extra('API-47', async r => {
+    await putTeam('B');
+    const T = await startTeam('47', 'Q90');
+    await say(T, '/helper', 'Q91 go'); await answeredB('Q91');
+    await waitFor('the helper to be at rest', async () => !(await conversationOf(T, '/helper')).working, 90000);
+    await say(T, '/probe', 'Q92 SLOW120'); await say(T, '/helper', 'Q93 SLOW120');
+    await answeredB('Q92'); await answeredB('Q93');
+    await enter();
+    r.working = { probe: await memberSees(T, '/probe'), helper: await memberSees(T, '/helper') };
+    r.message = await saveTeamInConfigure('A', 'API-47-configure-while-the-team-works');
+    r.afterSave = { probe: await memberSees(T, '/probe'), helper: await memberSees(T, '/helper') };
+    r.asked = await updateThroughThePage(versions.after, 'API-47-replace-dialog');
+    await enter();
+    r.reopened = await q('reopen', { bindingId: T });
+    r.members = (await q('bindings', {})).bindings.find(b => b.bindingId === T)?.status;
+    r.probe = await answeredBy(T, '/probe', 'Q94');
+    r.helper = await answeredBy(T, '/helper', 'Q95');
+    await q('showTheTeam', { member: '/helper' }); await enter();
+    r.helperChat = { header: await header(), notices: await notices() };
+    await page.screenshot({ path: path.join(outputDir, 'API-47-new-member-chat.png') });
+    await check('API-47', 'the team works on the old model while the Save waits', r.working.probe.working && r.working.helper.working && /1 conversation switches when its agent has finished\./.test(r.message) && r.afterSave.probe.model === 'B' && r.afterSave.helper.model === 'B', { message: r.message, working: r.working, afterSave: r.afterSave });
+    await check('API-47', 'after the update through the page, the unchanged member answers on the saved model (AC-018)', r.probe.model === 'A' && /ECHO_INPUT/.test(r.probe.reply), r.probe);
+    await check('API-47', 'the agent that replaced a member starts normally: not on that Save, with no switch row and no hand-over (AC-018)', r.helper.model === 'B' && r.helper.askedRuntimeB && r.helper.handOver === false && r.helper.notices.length === 0 && r.helperChat.notices === 0, { helper: r.helper, chat: r.helperChat });
+    await check('API-47', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
+  });
+
+  await extra('API-48', async r => {
+    for (const row of await rowsOfTeam()) await q('deleteProbeBinding', { bindingId: row.bindingId });
+    await install(versions.before, true); // setup: back to the first version
+    await restRaw('POST', `/applications/${encoded}/backend/ensure-ready`);
+    await putTeam('B');
+    const T = await startTeam('48', 'Q96');
+    await say(T, '/helper', 'Q97 go'); await answeredB('Q97');
+    await waitFor('the helper to be at rest', async () => !(await conversationOf(T, '/helper')).working, 90000);
+    await q('stopProbeBinding', { bindingId: T });
+    r.ended = (await conversationOf(T, '/probe')).ended;
+    r.asked = await updateThroughThePage(versions.after);
+    await enter();
+    r.beforeSave = (await rowsOfTeam()).map(b => b.status);
+    r.message = await saveTeamInConfigure('A', 'API-48-configure-save-for-the-ended-team');
+    r.reopened = await q('reopen', { bindingId: T });
+    r.probe = await answeredBy(T, '/probe', 'Q98');
+    r.helper = await answeredBy(T, '/helper', 'Q99');
+    r.checker = await answeredBy(T, '/checker', 'Q100');
+    await q('showTheTeam', { member: '/helper' }); await enter();
+    r.helperChat = { header: await header() };
+    await page.screenshot({ path: path.join(outputDir, 'API-48-new-member-chat.png') });
+    await check('API-48', 'an ended conversation of the team: Configure says it switched (AC-019)', r.ended === true && r.message === 'Saved. 1 conversation switched.', { ended: r.ended, message: r.message, beforeSave: r.beforeSave });
+    await check('API-48', 'continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)', [r.probe, r.helper, r.checker].every(m => m.model === 'A' && /ECHO_INPUT/.test(m.reply) && !m.askedRuntimeB) && HEADER.A.test(r.helperChat.header), r);
+    await check('API-48', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
   });
 
   if (process.argv.includes('--keep')) {

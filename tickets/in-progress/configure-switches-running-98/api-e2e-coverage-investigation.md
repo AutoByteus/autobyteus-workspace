@@ -2,27 +2,27 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-009, Approved)
+- Requirements Doc: `requirements-doc.md` (SR-013, Approved)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-009)
+- Design Spec: `design-spec.md` (SR-013)
 - Supplemental Task Artifacts: `solution-handoff.md`, `follow-ups.md`, `probes/implementation-switch-at-save.mjs`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-007)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-011)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-003)
-- Code Review Report: `code-review-report.md` (CRR-002, Pass)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-005)
+- Code Review Report: `code-review-report.md` (CRR-005, Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first completed result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: `/code_reviewer` passed source review (CRR-002) and handed the ticket to API/E2E.
-- Prior Investigation Reviewed: `N/A`
+- Current API/E2E Revision ID: `API-REV-001` (round 1, `Fail`)
+- Current Investigation Round: 2
+- Trigger: `/code_reviewer` passed source review round 5 (CRR-005) after the fixes of `F-1` to `F-3` (CR-004 to CR-006).
+- Prior Investigation Reviewed: round 1 (this file, updated in place)
 - Latest Authoritative Investigation: this file
 
-Commit under test: `82f3f93d74` (code head `a81b33000e`). Base: `origin/personal` `9f784903c0`, fetched at the start of the round, unmoved.
+Commit under test: `166b619beb` (code head `c48826b71c`). Merge base with `origin/personal`: `802029f87b` (autobyteus-87, merged); `origin/personal` is at `0101ce414a` (version bump and records, no code). Round 1 ran on code head `a81b33000e`; the rows below without "Round 2" in their ID group are round 1's plan.
 Ticket: medium size, high architectural risk, reviewed route.
 
 ## Current Requirement And Design Basis
@@ -158,6 +158,24 @@ changed test file, so it is in):
 | `server-lifecycle` | `API/E2E only` | Startup and shutdown E2E on this build (API-10): platform stop has a new first step |
 | `remote-collaboration`, `projects`, `migrations` | `API/E2E only` | No code of theirs or server wiring of theirs changed; migration unit and release tests are in IMP-18; not run further. Every built-server case composes the application platform |
 
+### Round 2 pick (head `166b619beb`, code `c48826b71c`)
+
+Written from the catalog, SR-013's requirements and design, and the files of this round's ticket commits (`ccff8ce607`,
+the merge `fa1f62646c`, `0c28ee9964`, `54c90eb137`, `c48826b71c`), before reading the handoff's Test Impact Plan.
+
+| Group | Reason |
+| --- | --- |
+| `others` | every ticket |
+| `app-runtime` | waiting switches in their own class with a repeat timer, Codex asked before a stop, a row names its agent, switches started after a start or an update, merged with autobyteus-87 |
+| `app-pages` | the ready-made chat connects again after a pick; the page stream merged with 87's `MEMBERS` |
+| `app-sdks` | `agent-chat.ts` and a contract comment change; applications on the released SDK must keep working |
+| `background-tasks` | new this round: a Codex background command now holds a switch (missed in round 1's pick) |
+| `codex-runtime` | only real Codex proves the question about background commands |
+| `agent-runs`, `restart-resume`, `runtime-switch` | `activateOnce` now decides the plain start of an unspoken run before a switch and before a restore, for every standalone run; a spoken one still hands over |
+| `teams`, `agent-packages`, `app-catalog` | a member's own command, a member an update replaced, removed or added (AC-018, AC-019), and the update through the application's page |
+| `server-lifecycle` | recovery starts the waiting switches and the platform's stop drops the timers |
+| `phone`, `app-config`, `web-shell` | the ticket's web files did not change this round; 87 and 784 changed the install dialog and texts |
+
 ## Existing Durable Coverage Inventory
 
 Server paths are under `autobyteus-server-ts/tests/`.
@@ -225,6 +243,38 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 
 - Test progress log needed: `Yes`
 
+### Round 2 plan
+
+Round 1's three failures are rechecked first. Implementation's `IMP-41` (built-server end-to-end, on `54c90eb137`) and
+unit, integration, web and SDK runs stand: the only later code commit, `c48826b71c`, removes unused code and `IMP-44`
+covers it. My two probes that need my judgement are run by me on the final build, as the review asks ("rebuild first").
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-01 to API-07 | all | `No user sequence` | server, web, SDK suites and gates | `Reused` | IMP-33, IMP-37, IMP-39, IMP-43, IMP-44 | they ran on the merged tree; see above |
+| API-09, 09b, 14 | AC-001, 003, 007, 012, 015, 018, 019 | `No user sequence` | built-server end-to-end | `Reused` | IMP-41 (20 files, `SV-06`, `SV-07`, the gated Codex failure case) | its header, file list and totals were read |
+| API-23, 23b | AC-004, AC-017 | as round 1 | web app, Chrome, built node | `Journey` | the full `browser-journey.mjs` | recheck of `F-1` |
+| API-20 to 22, 23c to 29, 20-zh, 42 | as round 1 | as round 1 | the same | `Journey` | the same run | the orchestration they use changed |
+| API-32, 32b | AC-003 | `Passed` | real Codex | `Journey` | `live-host.mjs` | recheck of `F-2` |
+| API-08 | AC-016, REQ-011 | `UC-008, as written` | built server, scripted Codex and LM Studio | `Temporary Probe` | `unspoken-conversation.mjs`, `S1` now asserting no hand-over and no chat line, plus the direction AutoByteus to Codex | recheck of `F-3`; `AC-016 (b)` now names another runtime |
+| API-30, 31, 33, 34, 35, 35b, 36 | as round 1 | as round 1 | real Codex and Claude | `Journey` | `live-host.mjs` | the switch and restore code changed |
+| API-37 | AC-008, 016 | as round 1 | real Antigravity | `Journey` | `--cases=API-37` | no answer in round 1 (quota) |
+| API-43 | AC-003, REQ-003 | `Passed` | real Codex | `Journey` | a message sent while the background command runs and a switch waits | the next thing a user does; `beforeInput` must not stop the command |
+| API-44 | AC-003 (team) | `Passed` | real Codex, application team | `Journey` | one member's command ends while another member still works | asked for by the review; only scripted so far (`SV-08`) |
+| API-45 | AC-017, AC-009, UC-012 | `UC-009, as written` | released SDK 0.7.0 from npm, web app, Chrome | `Journey` | the journey's page bundled with the published package | replaces `API-38`: the SDK no longer equals the release |
+| API-46 | AC-017 (older AutoByteus) | `UC-012, as written` | this ticket's chat on the base server | `Temporary Probe` | base versions swapped into `dist` | only a component test so far |
+| API-47 | AC-018 | `UC-007, as written` | web app: the application updated through its own page | `Journey` | team working, Save, install the new version in the web app, continue | only the server's package route so far |
+| API-48 | AC-019 | `UC-002, as written` | the same | `Journey` | ended team conversation, update, Save, continue | the same |
+| API-49 | AC-016 (b) | `UC-008, as written` | real Codex and Claude | `Journey` | unspoken conversation moved to another runtime | the plain start was read, not run, for external runtimes |
+| API-50 | AC-016, REQ-011; UC-007 | `Passed` | built server, scripted | `Temporary Probe` | unspoken conversation, AutoByteus restarted, Save, first message (`S7`, `S8`); and one the application ended, saved, then reopened (`S9`, added after `S7`/`S8` showed the node restores the run at start) | a stopped run holds a pending switch, `CR-006`'s second path; `REQ-011` says "for any reason" |
+| API-51 | AC-008, AC-016 (b), REQ-011 | `UC-008, as written` | built server, Configure's route, a conversation nobody has spoken in | `Durable E2E` | `SV-09` in the switch end-to-end file: another model of AutoByteus's runtime, then Codex, then the first message | `F-3` had no durable test on the built server |
+| API-10 | REQ-008 | `No user sequence` | startup and shutdown end-to-end | `Existing suite` | the server-lifecycle group | recovery changed; not in `IMP-41` |
+| API-11 | AC-010 | `No user sequence` | web configuration probe | `Existing suite` | with the scripted `agy` | the save route it uses changed |
+| API-26 | AC-010 | as round 1 | phone bundle | `Journey` | `--cases=MSP-98-1` | my durable case on the merged tree |
+| API-39 | persisted data | as round 1 | data of the base build | `Temporary Probe` | `upgrade.mjs` against `802029f87b` | the base and the store changed |
+| API-12 | build inputs | `No user sequence` | fresh checkout | `Lifecycle` | the release job's install and build commands | manifests changed |
+| API-40, 41 | gates; log limit | `No user sequence` | repository | `Existing suite` | as round 1 | final commit |
+
 ### Reality Checks
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
@@ -239,6 +289,9 @@ No test of a tracked file asserts autobyteus-86's replaced sentence (text search
 | API-36 | a runtime's login has expired or was never made; the user picks it in Configure | a user choosing another runtime without noticing it is signed out | one: signed out: 1 | a `CODEX_HOME` without a login file, which is what signed out is | `Passed` | |
 | API-39 | user has application conversations, updates AutoByteus, changes the model in Configure | every user who updates | 0 | the old build is made from the same checkout by building the base files | `Passed` | |
 | API-42 | an application's page shows a Team member's chat; the user saves another model for the Team in Configure; later picks another in that chat, leaves it open, saves again and uses the application | a user of an application with a Team, changing its model | none: ordinary order | the member's work is given by the backend query, as a button of the page does; nothing is held | `Passed` | |
+| API-43 | user asks a Codex agent for a long command in the background, saves another model while it runs, then writes in the chat before it ends | a user who goes on talking while a build runs | one: the Save falls while the command runs | a 90 s command; builds take as long or longer | `Passed` | |
+| API-44 | a team application: member A has a command in the background and member B is working; the user saves another model for A; A's command ends while B still works | a user of a team whose agents work side by side | one: B is still working when A's command ends | A's command 90 s, B's turn longer; real turns run minutes | `Passed` | |
+| API-50 | the application opened a chat and nothing was written; AutoByteus is restarted; the user saves another model or runtime, then writes | a user who comes back after an update or the next day | one: the restart before the first message; for `S9`, an application that ends a conversation nobody wrote in (its own call) before the Save | none held; the restart is a real stop and start of the node, the end is the application's `stop` call | `Passed` | |
 
 ## Durable Coverage To Add
 
