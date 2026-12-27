@@ -101,3 +101,13 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - Trial merge of `9391177a94` with `802029f87b` (`git merge-tree`): conflicts in the continuation service and its test, `create-application-orchestration-services.ts`, `observed-run-lifecycle-event.ts`, `application-configuration.e2e.test.ts`, `team-run-service.test.ts`.
 - SDK: 87 changed the contracts and exports of all three `src` folders additively; its delivery published nothing.
 - After ARCH-REV-010 (`Read`): an ended conversation's binding and stored Team change their members only at the restore. `factsOf` already gives a member's `agentDefinitionId`; the effective launch's leaf has it too, and it is the ID the Team is launched with (`application-run-binding-launch-service.ts`), so 87's comparison and this one use the same ID.
+
+### A Save that stops a working agent (2026-12-27, `Read` at `342f52c95c`; nothing run)
+
+- Asked by the user, what "finishes first" means. On `origin/personal` the main app locks an active run's settings; the person presses Stop, saves, and the new runtime takes over with the next message and the hand-over. He wants that way here, in one step.
+- The platform has the step already for an account change (autobyteus-498, 959): `RuntimeAccountRestart` asks `busyStatusOf`, then `inspectBackgroundWork` for 1 s; `stopForAccountChange` interrupts for 10 s at most and releases; `AccountChangeNotices` sets the working ones going again. It leaves out an application's agent run: `stopForAccountChange` only starts it again.
+- `updateSelections` and `changeRunSelection` with `mayStop: "all"` check first, stop after, and report whom they interrupted.
+- The hand-over (`runtime-handover-notice-builder.ts`) is put in front of the next input; `buildAccountChangeNotice` already relies on it. It exists only for a new session: with another model of the same runtime the session is resumed, and nobody tells the agent that its background tasks ended.
+- A failed start of a team member answers a notice with `AGENT_RUN_ACTIVATION_FAILED` and the reason (`configured-agent-execution-handle.ts`).
+- Inputs: Codex, Claude, AutoByteus's own runtime and Grok Build take a message into the running turn, Antigravity and DeepSeek Harness do not. A stop cancels what has not started (`AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD`).
+- An application chat's `toNotice` answers `null` for a sender it does not know. The live stream was not traced to the end: named as a test.

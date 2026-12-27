@@ -1,14 +1,14 @@
 # Solution Handoff: configure-switches-running-98
 
-- Result: `Architecture Design Complete`, SR-013 (answers ARCH-REV-010, AR-012: the waiting switch names place and agent, and waits for a member that has yet to join); for architecture review round 11, on the difference to SR-012 (`2471159cfd`)
+- Result: `Architecture Design Complete`, SR-014 (the user changed DEC-001: a Save stops a working agent, switches it, and it goes on by itself with the hand-over); for architecture review round 12, on the difference to SR-013 (`c12ee2b503`)
 - Task: autobyteus-98 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, from `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
-- Requirements: `Approved` by the user, 2026-12-26 (requirements, "Approved by and reference")
+- Requirements: `Approved` by the user, 2026-12-26, and DEC-001 anew 2026-12-27 (requirements, "Approved by and reference", his words)
 - Task size `Medium`, architectural risk `High` (new stored record, live runs replaced while turns and inputs arrive, changed REST answer, changed effect of a pick on the binding)
 - Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. Implementation, reviews and API/E2E round 1 are committed (`e7e55ee211`), with `origin/personal` and autobyteus-97 in it
 - Evidence state: the premise of step 2 was run by the Implementation Engineer (`evidence/IMP-01-unspoken-conversation.md`); the rest was read. SR-006 decides what that run showed: a single agent's conversation nobody has spoken in starts plainly, in `restoreStarted`, for every standalone run (DEC-013, DS-002). SR-007: the Model Router's request counts as conversation
-- Order: autobyteus-97 and autobyteus-87 are merged. 97 is in the branch; `origin/personal` `802029f87b` with 87 is to be taken in by the implementation (design, Change Sequence 8 and Guidance)
-- Open risks: design, Risks; above all the merge with autobyteus-87 (26 files on both sides, 6 conflicts)
+- Order: autobyteus-97 and autobyteus-87 are merged and in the branch. Built and reviewed: SR-013 (`342f52c95c`)
+- Open risks: design, Risks; above all live runs stopped in the middle of work and set going again
 - Follow-ups: `follow-ups.md`; FU-004 is sent, the others are not urgent
 - Blockers: none
 
@@ -22,7 +22,7 @@
 
 ## Expected next
 
-Architecture review of SR-013's difference; then its implementation with CR-004 to CR-006 (in progress), code review again, API/E2E and delivery by the team's rules.
+Architecture review of SR-014's difference; then its implementation on the built state (design, Change Sequence 9), source review of it, API/E2E (round 2 was stopped, `api-e2e-execution-coverage-report.md` says what still counts) and delivery by the team's rules. The present state of the branch is not to be merged.
 
 ## Documents
 

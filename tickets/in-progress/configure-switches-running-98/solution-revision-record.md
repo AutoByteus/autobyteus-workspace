@@ -159,3 +159,15 @@
 - Intended behavior changed: `No`; a promise that SR-012 would have broken is kept. The user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 11, on this difference
+
+## SR-014 (2026-12-27): a Save stops a working agent (the user's change of DEC-001)
+
+- Trigger: the user, in the Solution Designer's conversation, after asking what "a busy agent finishes first" means: "I wouldn't wait for the agent to finish using the current model [...] stop it and do the switch and then do the handoff"; "let's use the standard behavior and also the platform notice message". API/E2E stopped its round 2 for it and asked four questions (API-REV-002)
+- Prior result: SR-013, passed (ARCH-REV-011), built, source review passed (CRR-005), API/E2E round 2 without a failure up to its stop
+- Requirements: Draft, then Approved again by the user's words. UC-003, UC-007, REQ-001, REQ-003 to REQ-006, REQ-008; AC-003, AC-006, AC-007, AC-013, AC-018 changed, AC-020 to AC-022 added; DEC-001 now B, DEC-016 replaced, DEC-019 and DEC-020 added
+- API/E2E's questions: (a) the agent goes on by itself: AC-003; (b) ending a background command is intended, and the agent is told: AC-021; (c) only the changed members that work are stopped: AC-020; (d) a pick in the chat of a working agent is refused as before, in the agent's other conversations it acts as a Save: AC-013, AC-022
+- Design: stop, commit, start and notice as after an account change (DS-002, *an agent that works*); the hand-over message unchanged; DS-005 without the signal at rest and the repetition; `AGENT_AT_REST`, the follow-up timers and the `waiting` count removed
+- Follow-ups: FU-012 added, FU-007 reworded
+- Intended behavior changed: `Yes`, by the user
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 12, on the difference to SR-013 (`c12ee2b503`); then implementation, source review, API/E2E
