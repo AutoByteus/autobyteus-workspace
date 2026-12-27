@@ -1,0 +1,45 @@
+Check: IMP-55
+Command: vitest run of 16 built-server files (RUN_AGY_FAILURE_E2E=1, RUN_USAGE_LIMIT_SWITCH_E2E=1, RUN_TURN_FAILURE_CONTINUE_E2E=1); the three scripted-AGY files again with ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs
+Commit: 061119df04
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir6c-e2e-reached.log
+
+ Test Files  3 failed | 13 passed (16)
+      Tests  150 passed | 7 skipped (157)
+   Start at  11:12:22
+   Duration  2347.70s (transform 18.55s, setup 1.37s, import 10.73s, tests 2266.29s, environment 2ms)
+
+ FAIL  tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts [ tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts ]
+ FAIL  tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts [ tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts ]
+ FAIL  tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts [ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts ]
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 403812ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts (29 tests | 2 skipped) 203216ms
+ ❯ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (0 test)
+ ❯ tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts (0 test)
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 388333ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 157762ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (24 tests) 288096ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 81416ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 171600ms
+ ✓ tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts (7 tests) 153615ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 90267ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 125005ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (14 tests) 118674ms
+ ✓ tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts (2 tests) 79671ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (2 tests) 4822ms
+ ❯ tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts (0 test)
+
+## ir6c-e2e-agy.log
+
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+   Start at  11:51:43
+   Duration  255.73s (transform 20.71s, setup 424ms, import 33.17s, tests 165.61s, environment 0ms)
+
+ ✓ tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts (2 tests) 5168ms
+ ✓ tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts (12 tests) 44613ms
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests) 115834ms
+
+Note: the three FAIL lines of the first run are file-level: ANTIGRAVITY_CLI_COMMAND was not set in the environment, so no case of those files ran. The second run has it and they pass.

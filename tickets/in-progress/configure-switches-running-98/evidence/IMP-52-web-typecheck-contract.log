@@ -1,0 +1,13 @@
+Check: IMP-52
+Command: pnpm -C autobyteus-web typecheck; pnpm check:contract-dist
+Commit: 061119df04
+Environment: Linux 7.0, Node 22, env -i
+Date: 2026-12-27
+
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 96.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 52.8s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

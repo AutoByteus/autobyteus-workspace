@@ -17,6 +17,10 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-009 | Round 9 / SR-011 | SR-011 | Fail | Pass | 10; 10 | AR-010, AR-011 |
 | ARCH-REV-010 | Round 10 / SR-012 (autobyteus-87 merged) | SR-012 | Pass | Fail | 9.6; 8 (categories 2, 11) | AR-012 |
 | ARCH-REV-011 | Round 11 / SR-013 | SR-013 | Fail | Pass | 10; 10 | AR-012 |
+| ARCH-REV-012 | Round 12 / SR-014 (the user's change of DEC-001) | SR-014 | Pass | Fail | 9.5; 8 (categories 3, 11) | AR-013 to AR-016 |
+| ARCH-REV-013 | Round 13 / SR-015 | SR-015 | Fail | Pass | 10; 10 | AR-013 to AR-016 |
+| ARCH-REV-014 | Round 14 / SR-016 (no way back, no stored switch) | SR-016 | Pass | Fail | 9.5; 7 (category 3) | AR-017 to AR-020 |
+| ARCH-REV-015 | Round 15 / SR-017 | SR-017 | Fail | Pass | 10; 10 | AR-017 to AR-020 |
 
 ## Revision Entries
 
@@ -267,3 +271,98 @@ The latest `design-review-report.md` is authoritative.
 - Score change and the resolved or new findings behind it: 9.6 to 10. Categories 2 and 11: 8 to 10 (AR-012)
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: read against the merged code, not run; the merge of autobyteus-87 into the branch is not made yet
+
+### ARCH-REV-012 — SR-014: a Save stops a working agent, switches it, and it goes on by itself
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 12; SR-014 (`c55ec58f6e`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-014; the user's new decision on DEC-001
+- Relevant solution revision IDs: `SR-014`
+- Prior authoritative decision: `Pass` (ARCH-REV-011)
+- Current authoritative decision: `Fail` (`Design Impact`)
+- What changed in the review result: the way of a single agent, the ways back, the page's events and the removal hold against the code. The stop of a team member is another one than the account change's: its list of interrupted members also names those with only a background task (AR-013), and it waits for the interrupt without a limit (AR-014). What the earlier rounds found on waiting for an agent (MP-8, the checks for SR-011) is withdrawn with the waiting.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | | | | |
+
+- New or remaining finding IDs: AR-013 (`Medium`), AR-014 (`Medium`), AR-015 (`Low`), AR-016 (`Low`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 10 to 9.5. Categories 3 and 11: 10 to 8 (AR-014, AR-013); 7 and 9: 10 to 9.5 (AR-016, AR-015)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: read, not run; that an interrupt can stay unanswered was run by autobyteus-498 with Claude
+
+### ARCH-REV-013 — SR-015: a team member's stop has the limit, and it is told the truth
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 13; SR-015 (`71d54a54cb`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-015; AR-013 to AR-016
+- Relevant solution revision IDs: `SR-015`, with `SR-014`
+- Prior authoritative decision: `Fail` (ARCH-REV-012)
+- Current authoritative decision: `Pass`
+- What changed in the review result: agent and member are stopped by the same two steps. The person's Stop of a member and "stop working and save" gain the limit too.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-013 (a member with only a background task was told that its turn did not finish) | Open, Medium | Resolved | SR-015 | DS-002 step 2; the walk's row; the test with the exact text |
+| AR-014 (a member's stop waited for its interrupt without a limit) | Open, Medium | Resolved | SR-015 | DS-002 step 3; Change Scope; the handle's row in the file mapping; Risks |
+| AR-015 (`turn-failure-records.ts` was not in the mapping) | Open, Low | Resolved | SR-015 | File mapping |
+| AR-016 (`already_switched` had no outcome) | Open, Low | Resolved | SR-015 | The results below the interface table |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.5 to 10. Categories 3 and 11: 8 to 10 (AR-014, AR-013); 7 and 9: 9.5 to 10 (AR-016, AR-015)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: read, not run
+
+### ARCH-REV-014 — SR-016: the platform's standard switch; a run that does not start is not ended
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 14; SR-016 (`34f1d0601a`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-016; the user's decision on DEC-011
+- Relevant solution revision IDs: `SR-016`
+- Prior authoritative decision: `Pass` (ARCH-REV-013)
+- Current authoritative decision: `Fail` (`Design Impact`)
+- What changed in the review result: the removal of the way back and of the stored switch holds, and so does reading the last choice in the queue. Without the way back a run can now stay down. For a conversation whose last answer had failed nobody ends it, so the chat can't start it again (AR-017). A team member's reason stops at the page's connection (AR-018). Checks and walks of stored switches (SR-012, SR-013) are withdrawn from the report.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-002 (the way back for the same runtime) | Resolved | No longer applies | SR-016, DEC-011 | There is no way back |
+| AR-012 (a Save after an update named the wrong agent) | Resolved | Answered otherwise | SR-016, DEC-021, FU-010 | The agent is compared, the conversation left alone and not counted |
+
+- New or remaining finding IDs: AR-017 (`High`), AR-018 (`Medium`), AR-019 (`Low`), AR-020 (`Low`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 10 to 9.5. Category 3: 10 to 7 (AR-017); 7: 10 to 8 (AR-018); 1 and 11: 10 to 9.5 (AR-019, AR-020)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: read, not run
+
+### ARCH-REV-015 — SR-017: a run that is down is ended with the switch, and the reason reaches the chat
+
+- Canonical design review report: `tickets/in-progress/configure-switches-running-98/design-review-report.md`
+- Review round and trigger: 15; SR-017 (`518979d4ad`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-017; AR-017 to AR-020
+- Relevant solution revision IDs: `SR-017`, with `SR-014` to `SR-016`
+- Prior authoritative decision: `Fail` (ARCH-REV-014)
+- Current authoritative decision: `Pass`
+- What changed in the review result: every single agent's conversation whose run a switch leaves down is ended at once, so the next message can bring it back.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-017 (nobody ended a FAILED conversation whose new runtime did not start) | Open, High | Resolved | SR-017 | DS-002, *When something fails*; `transition` read; walks; tests |
+| AR-018 (a member's failed start reached the chat without its reason) | Open, Medium | Resolved | SR-017 | *How the reason reaches the chat*; the member's result followed to `deliverInput` |
+| AR-019 (`runtime_switch.md` in three places) | Open, Low | Resolved | SR-017, FU-013 | The document's table and *When it does not work* |
+| AR-020 (a pick's effect on the other conversations was not said) | Open, Low | Resolved | SR-017 | Key Tradeoffs |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.5 to 10. Category 3: 7 to 10 (AR-017); 7: 8 to 10 (AR-018); 1 and 11: 9.5 to 10 (AR-019, AR-020)
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: read, not run

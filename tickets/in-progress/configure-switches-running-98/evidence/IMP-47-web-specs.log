@@ -1,0 +1,14 @@
+Check: IMP-47
+Command: vitest (test:nuxt) on components/applications, app-config composables, mobile applications, conversation segments, localization, utils/application
+Commit: eac3eda3cb (the run started on the same tree before the commit)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir6c-web-specs.log
+
+ Test Files  71 passed (71)
+      Tests  542 passed (542)
+   Start at  10:28:15
+   Duration  129.50s (transform 12.55s, setup 196.52s, collect 10.08s, tests 7.22s, environment 18.47s, prepare 11.07s)
+
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 425ms

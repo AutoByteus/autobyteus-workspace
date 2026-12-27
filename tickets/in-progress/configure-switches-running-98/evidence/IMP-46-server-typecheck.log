@@ -1,0 +1,10 @@
+Check: IMP-46
+Command: node scripts/typecheck.mjs (in autobyteus-server-ts)
+Commit: eac3eda3cb (the run started on the same tree before the commit)
+Environment: Linux 7.0, Node 22, env -i
+Date: 2026-12-27
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 25.6s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 80.1s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS

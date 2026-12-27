@@ -1,0 +1,22 @@
+Check: IMP-49
+Command: tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters, filtered to the ticket server files; non-empty line count and changed lines of changed source files against 802029f87b
+Commit: eac3eda3cb
+Date: 2026-12-27
+
+unused-declaration errors in the whole server: 52 (all on the base)
+of these in files this ticket changes: 0
+
+largest changed source files (non-empty lines):
+500 autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+486 autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
+480 autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+442 autobyteus-application-sdk-contracts/src/index.ts
+404 autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+401 autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts
+
+largest changed-line deltas:
+205 autobyteus-server-ts/src/application-orchestration/services/application-saved-launch-switches.ts
+196 autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts
+156 autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts
+137 autobyteus-server-ts/src/agent-execution/services/switch-bound-run-as-owner.ts
+118 autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts

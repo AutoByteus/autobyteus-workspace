@@ -5,7 +5,8 @@
 // had a turn (no rollout to resume), and a scripted OpenAI-compatible endpoint with two models for AutoByteus. No key is used.
 //   S0 control, no switch: an unspoken run is stopped and reopened by the application
 //   S1-S3 nobody has spoken: another runtime; another model of Codex; another model of AutoByteus
-//   S4, S5 nobody has spoken: another runtime, and another model of the same one, that does not start
+//   S4, S5 nobody has spoken: another runtime, and another model of the same one, that does not start; then a usable launch is
+//          saved and the conversation is reopened (SR-016: nothing goes back, the run is left down and its binding ends)
 //   S6 spoken, at rest: model and then runtime switched, then answered
 // Run (server built), from anywhere:
 //   env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" node <this> <new output folder>
@@ -216,10 +217,13 @@ export default { ...base, queries: { ...base.queries,
     seen.switches = await save('codex_app_server', CODEX_B);
     seen.after = await read(run);
     setCodex({});
-    check('S4 not switched, with the reason', seen.switches.switched === 0 && seen.switches.notSwitched[0]?.count === 1 && Boolean(seen.switches.notSwitched[0]?.reason), seen.switches);
-    check('S4 live on the old launch, which is stored', seen.after.live && !seen.after.ended && seen.after.runtimeKind === 'autobyteus' && seen.after.llmModelIdentifier === first && !seen.after.pending, seen.after);
-    seen.answered = await ask(run, 'S4 message');
-    check('S4 the old model answers', isModel(first, seen.answered.model), seen.answered);
+    check('S4 saved, not started, with the reason', seen.switches.notStarted[0]?.count === 1 && Boolean(seen.switches.notStarted[0]?.reason) && seen.switches.notSwitched.length === 0, seen.switches);
+    // Another runtime keeps its pending hand-over until a start succeeds; for a run nobody has spoken in that start is plain.
+    check('S4 ended and down on the new launch, the switch still pending', seen.after.ended && !seen.after.live && seen.after.runtimeKind === 'codex_app_server' && seen.after.llmModelIdentifier === CODEX_B && seen.after.pending && seen.after.markers.length === 0, seen.after);
+    seen.back = await save('autobyteus', first);
+    seen.reopened = await q('reopenProbe', { bindingId: run.bindingId });
+    seen.answered = await ask(run, 'S4 first message');
+    check('S4 the usable launch answers the first message, with no hand-over', seen.back.switched === 1 && isModel(first, seen.answered.model) && !seen.answered.handOver, seen);
   });
   await scenario('S5 nobody has spoken, another model of Codex that does not start', async (seen, start) => {
     await save(null);
@@ -228,10 +232,12 @@ export default { ...base, queries: { ...base.queries,
     seen.switches = await save('codex_app_server', CODEX_B);
     seen.after = await read(run);
     setCodex({});
-    check('S5 not switched, with the reason', seen.switches.switched === 0 && seen.switches.notSwitched[0]?.count === 1, seen.switches);
-    check('S5 live on the old launch, which is stored', seen.after.live && !seen.after.ended && seen.after.llmModelIdentifier === CODEX_A && !seen.after.pending, seen.after);
-    seen.answered = await ask(run, 'S5 message');
-    check('S5 the old model answers', seen.answered.model === CODEX_A, seen.answered);
+    check('S5 saved, not started, with the reason', seen.switches.notStarted[0]?.count === 1 && seen.switches.notSwitched.length === 0, seen.switches);
+    check('S5 ended and down on the new model', seen.after.ended && !seen.after.live && seen.after.llmModelIdentifier === CODEX_B && !seen.after.pending, seen.after);
+    seen.back = await save(null);
+    seen.reopened = await q('reopenProbe', { bindingId: run.bindingId });
+    seen.answered = await ask(run, 'S5 first message');
+    check('S5 the old model, saved again, answers the first message, with no hand-over', seen.back.switched === 1 && seen.answered.model === CODEX_A && !seen.answered.handOver, seen);
   });
   await scenario('S6 spoken and at rest, another model and then another runtime', async (seen, start) => {
     await save(null);

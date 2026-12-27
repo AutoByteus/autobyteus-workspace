@@ -11,6 +11,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | IR-003 | `/architecture_reviewer`, message: ARCH-REV-007 Pass on SR-009; code review CRR-001 | CR-001, CR-002, CR-003 | `Local Fix` with a revised design (CR-001) | IR-002, CRR-001, SR-009, ARCH-REV-007 | Complete: ready for code review |
 | IR-004 | `/architecture_reviewer`, messages: ARCH-REV-009 Pass on SR-011, ARCH-REV-011 Pass on SR-013; code review CRR-003 on API-REV-001 | CR-004, CR-005, CR-006 (AR-010 to AR-012 answered in the design) | Implementation of the revised design | IR-003, CRR-003, API-REV-001, SR-011, SR-013, ARCH-REV-009, ARCH-REV-011 | Complete: ready for code review |
 | IR-005 | `/code_reviewer`, message: CRR-004 Fail `Local Fix` | CR-007, CR-008 | `Local Fix` | IR-004, CRR-004 | Complete: leftovers removed; ready for code review again |
+| IR-006 | `/architecture_reviewer`, message: ARCH-REV-015 Pass on SR-017 (SR-014 to SR-017 together) | N/A (design change by the user; AR-012 to AR-020 answered in the design) | Implementation of the revised design | IR-005, SR-014 to SR-017, ARCH-REV-012 to ARCH-REV-015, CRR-005 | Complete: ready for code review |
 
 ## Revision Entries
 
@@ -123,3 +124,24 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Focused validation: `implementation-handoff.md`, Checks Run IMP-44.
 - Next recipient or routing: `/code_reviewer`.
 - Remaining limitations or risks: as IR-004.
+
+### IR-006 — A Save stops a working agent, switches it and sets it going again; nothing waits and nothing goes back
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md`, round 15, ARCH-REV-015 (Pass on SR-017).
+- Triggering finding IDs: N/A. The design changed on the user's word (SR-014: a Save stops a working agent; SR-016: the platform's standard switch and nothing beside it); AR-012 to AR-020 are answered in SR-015 and SR-017.
+- Classification: implementation of the revised design. Task size `Medium`, architectural risk `High`, unchanged.
+- Prior authoritative result: IR-005 complete; code review CRR-005 `Pass`; API/E2E round 2 stopped by the change of requirements.
+- Current authoritative result: complete, commits `eac3eda3cb` (the change) and `061119df04` (one test fixture).
+- Related solution revision IDs: SR-014, SR-015, SR-016, SR-017. Architecture review: ARCH-REV-012 to ARCH-REV-015. Code review: CRR-005. API/E2E: API-REV-001. Delivery: N/A.
+- Why recorded: rework on a changed design.
+- Behavior or requirement IDs affected: UC-001 to UC-006, UC-009; REQ-001 to REQ-003, REQ-006, REQ-007, REQ-009, REQ-010; AC-003, AC-019 (withdrawn), AC-021, AC-023.
+- Implementation delta:
+  - **Removal (design Removal Plan):** the stored switch and its table, `AGENT_AT_REST` and the rest signal, the repetition, the way back, the `waiting` count and its texts, the `beforeInput` and start triggers. The override and binding stores, the lifecycle event files and both lifecycle observers are as on `origin/personal` again.
+  - **The switch (DS-002, DS-003):** `switch-bound-run-as-owner.ts` (stop at work with the interrupt limit, commit, start; `interrupted`, `notStarted`, also when the commit fails and the old launch does not start); `application-saved-launch-switches.ts` (one conversation's switch for a Save: compare, ask what it works on, stop, notice); `runtime-change-notice.ts` and the sender `system.runtime_change`.
+  - **A run left down (AR-017):** the continuation service ends the agent's binding in the same queue operation, reading it as stored then; for Save and pick, `ATTACHED` and `FAILED`. Not ended: a run that could not be stopped, one already down before a refused switch, a Team's binding. A failure of the end is logged and changes no outcome.
+  - **A refused message (AR-018):** `INPUT_REJECTED` carries the reason, at most 500 characters.
+  - **Member stop:** `releaseRuntimeForUserStop` and `interruptAndRelease` share the interrupt limit (`interruptWithLimit`).
+  - **Deviation:** `saveMemberLaunch` has no `mayStop` argument (one caller, one value).
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-45 to IMP-57.
+- Next recipient or routing: `/code_reviewer` (Medium, High).
+- Remaining limitations or risks: the handoff's Known Risks; the secret gate is blocked by a made-up key in an API/E2E probe (not this role's commit).
