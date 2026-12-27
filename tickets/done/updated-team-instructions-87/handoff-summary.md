@@ -35,4 +35,4 @@ Evidence judged sufficient: AC-001 to AC-007 are each proven (table in `release-
 
 ## Release
 
-A beta is required by the Task and release notes are written (`release-notes.md`). The Project Task Manager's release hold stands: no beta is cut before its answer.
+Released as the beta `v1.5.21-beta.17` (2026-12-27), after the Project Task Manager ended its release hold and the user asked for the release. Tag on `ef92434347`; all four workflows succeeded; 30 files published; Docker `:beta` moved, `:latest` did not. No stable and no SDK publish. `release-notes.md` holds the published notes. Details: `release-deployment-report.md`.
