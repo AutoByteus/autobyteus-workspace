@@ -1,0 +1,17 @@
+Check: API-26, first attempt (failed; see API-26 row for the cause)
+Command: pnpm -C autobyteus-web build:mobile-web; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-98-1 --output-dir=<folder> --browser-executable=/usr/bin/google-chrome
+Commit: faa06fb4a1 plus the uncommitted MSP-98-1; for this run only, the probe's node health limit 120 s -> 300 s (reverted)
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; Chrome; data on the HDD
+Date: 2026-12-27 01:12 to 01:20
+
+phone run: build:mobile-web, then test:e2e:mobile-shell --cases=MSP-98-1, head faa06fb4a1 + uncommitted MSP-98-1, 2026-12-27 01:12:15, load 3.32 3.70 4.15
+temporary for this run: the probe's node health limit 120 s -> 300 s
+build exit 0  01:14:07
+> autobyteus@1.5.21-beta.16 test:e2e:mobile-shell ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-98-1 --output-dir=~/hdd_drive/t98-api/phone-msp98 --browser-executable=/usr/bin/google-chrome
+[mobile-shell] MSP-98-1 …
+[mobile-shell] MSP-98-1 Fail: locator.click: Timeout 30000ms exceeded.
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+probe exit 1  2026-12-27 01:20:42
+probe file restored

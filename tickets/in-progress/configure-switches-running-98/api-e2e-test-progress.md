@@ -20,3 +20,6 @@
 | 2026-12-27 00:47 | API-14 | Completed | Pass | batch B: the whole switch file 19 of 19, SV-07 and the corrected SV-06 included |
 | 2026-12-27 00:47 | API-10 | Checkpoint | | batch B (alone): the busy-run server case passed; three start-up limits still exceeded; timing start-up on this and base builds |
 | 2026-12-27 01:11 | API-10 | Completed | Pass | start-up limits exceeded on this host also on base (first start 85-120 s; FU-004); with lengthened limits 4 of 4 pass |
+| 2026-12-27 01:21 | API-26 | Started | | MSP-98-1 through test:e2e:mobile-shell (started 01:12) |
+| 2026-12-27 01:21 | API-26 | Checkpoint | | that run failed: no mobile-application-menu-button within 30 s after opening the application; cause not yet known, reproducing the case alone with a screenshot |
+| 2026-12-27 01:32 | API-26 | Completed | Pass | MSP-98-1 through test:e2e:mobile-shell; the first attempt failed on my case's static page |
