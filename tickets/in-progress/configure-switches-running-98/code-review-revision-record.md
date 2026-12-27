@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-002 | N/A | Fail (`Design Impact`) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Pass | CR-001, CR-002, CR-003 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail (`Design Impact`) | CR-004, CR-005, CR-006 |
+| CRR-004 | `code-review-report.md` | Implementation Review, IR-004 | Fail | Fail (`Local Fix`) | CR-004, CR-005, CR-006 (resolved); CR-007, CR-008 |
 
 ## Revision Entries
 
@@ -90,3 +91,33 @@
 - Material score or classification changes: category 1 from 10 to 7; `Design Impact`
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: a node stop once printed an incomplete shutdown, cause not known; `API-12` and `API-37` still to run
+
+### CRR-004 — the failures are fixed; the merge left dead code
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-004
+- Relevant solution revision IDs: SR-010 to SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009, ARCH-REV-011
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-003)
+- Current authoritative result: `Fail`, 9.8/10
+- What changed in the review result and why: the three behavior findings are resolved. The merge of autobyteus-87 brought back a branch of `endRun` that no caller reaches any more (CR-007), and one comment names the old owner (CR-008).
+- Supported product scenario / material-premise basis changes: MP-8 and MP-9 of the design review confirmed
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001, CR-002, CR-003 | Resolved | Resolved | IR-003 | Not undone by the merge |
+| CR-004 | Open, High | Resolved | SR-010, ARCH-REV-009, IR-004 | `agent-chat.ts` `followSwitched`: after a pick and after a Continue the page is read, and the chat connects unless it says ended; a refused connection is read once and not tried in a loop. `API-23` and `API-23b` pass in the real page (IMP-42). Applications on the released SDK keep the gap: stated in REQ-007 and DEC-015 |
+| CR-005 | Open, High | Resolved | SR-010, SR-011, ARCH-REV-009, IR-004 | `application-waiting-switches.ts` asks the live run after the comparison and before any stop, for an agent and a member; only a `running` row or no answer holds the switch, and an ended command reads as `completed`, `failed` or `unknown`, none of which does. SV-08 failed before and passes after (IMP-32) |
+| CR-006 | Open, High | Resolved | SR-010, ARCH-REV-009, IR-004 | `activateStarted` asks once, before the switch and the restore; the commit of the plain start removes the pending switch. `API-08` passes 17 of 17 (IMP-42) |
+
+- New or remaining finding IDs: CR-007 (`Medium`), CR-008 (`Low`); follow-up FU-011
+- Material score or classification changes: category 1 from 7 to 10; category 10 from 10 to 8; `Local Fix`
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: a real Codex command holding a switch was not run; `API-12` and `API-37` still to run
