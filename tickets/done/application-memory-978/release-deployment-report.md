@@ -147,3 +147,30 @@ See the rerun plan.
 
 Revert the merge on `personal` before a release carries it. After a release, fix forward: nodes that migrated keep
 their application runs in the applications' folders, which older code does not read.
+
+## Finalization Record
+
+- Ticket branch commit: `cad79db595`; pushed to `origin` `codex/autobyteus-978-application-memory`
+- Target advanced after verification: `No` (`origin/personal` stayed `6711554fb0`)
+- Merge into `personal`: `d55a13fa65` (`--no-ff`, parents `6711554fb0` and `cad79db595`; tree equal to the ticket's,
+  `5d008ef072`)
+- Gates before the pushes: secret gate pass (28 commits on the ticket branch, 29 on the merged state), artifact
+  hygiene pass, privacy check 0 identities outside `@localhost`
+- Push of `personal`: `Completed`
+- User's checkout (`autobyteus-workspace-superrepo`): updated to `d55a13fa65` by fast-forward; its modified and
+  untracked files were not touched
+- Repository finalization status: `Completed`
+- Cleanup: ticket worktree removed and pruned; local branches `codex/autobyteus-978-application-memory` and
+  `finalize/application-memory-978` deleted; remote ticket branch deleted (its tip is in `personal`); `ls-remote` shows
+  no branch of this ticket
+- This record is committed to `personal` after the merge above; it changes only this report and the revision record
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this record was pushed

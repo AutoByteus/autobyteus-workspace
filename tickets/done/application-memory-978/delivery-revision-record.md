@@ -14,14 +14,15 @@
 - Triggering upstream report: `api-e2e-test-review-report.md` (`CRR-005`), `api-e2e-execution-coverage-report.md`
   (`API-REV-002`)
 - Prior authoritative result: `N/A`
-- Current authoritative result: verified; see the Finalization Record in `release-deployment-report.md`
+- Current authoritative result: `Delivery Completed`: verified, merged into `personal` as `d55a13fa65`, cleaned up,
+  no release
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: `origin/personal` `6711554fb0` merged as `5677f52cec`; gates, 241 unit
   and architecture tests and 31 end-to-end tests passed
 - Verification: from the evidence, no user check; identities of nine unpushed commits rewritten first
-- Terminal return to the Solution Designer: `Not yet eligible` when written; sent after the Finalization Record
+- Terminal return to the Solution Designer: `Sent` after this record was pushed
 - Why this baseline was recorded: first delivery result of the ticket
 - Remaining rollback concerns and untested scope: Windows PC, linux/amd64, server image runtime stage, phone screens;
   FU-009
