@@ -10,7 +10,6 @@ import { assertAgentTeamAddress } from "../../../src/agent-collaboration/domain/
 import type { AgentOrgRunExecutionTreeSnapshot } from "../../../src/agent-org-execution/domain/agent-org-run-execution-tree.js";
 import { writeStoredOrgContainer } from "../../helpers/stored-org-container.js";
 import { AgentOrgContainerStore } from "../../../src/run-history/store/agent-org-container-store.js";
-import { resetCollaborationRunHistoryCatalogState } from "../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 import { RootRunPackageReadinessIndex, resetRootRunPackageReadinessIndex } from "../../../src/run-history/services/root-run-package-readiness-index.js";
 import { AgentOrgRunHistoryIndexStore } from "../../../src/run-history/store/agent-org-run-history-index-store.js";
 import { validateAgentOrgRunExecutionTreePayload } from "../../../src/run-history/store/agent-org-run-execution-tree-schema.js";
@@ -49,7 +48,6 @@ describe("AgentOrgMemoryExplorerService", () => {
   const memberDir = (teamRunId: string, agentRunId: string, ...parts: string[]) => path.join(memoryDir, "agent_teams", teamRunId, agentRunId, ...parts);
 
   const resetState = () => {
-    resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
     resetRootRunPackageReadinessIndex(memoryDir);
   };
 
@@ -152,7 +150,6 @@ describe("AgentOrgMemoryExplorerService", () => {
 
   it("falls back to the tree name and createdAt when the org has no history row", async () => {
     await fs.rm(path.join(memoryDir, "agent_org_run_history_index.json"));
-    resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
     const service = new AgentOrgMemoryExplorerService(memoryDir, { definitions: noDefinitions });
     expect((await service.listAgentOrgsWithMemory()).entries[0]).toMatchObject({ orgDefinitionName: "Tree Org Name" });
     expect((await service.listAgentOrgRunsWithMemory("org-a")).entries[0]).toMatchObject({

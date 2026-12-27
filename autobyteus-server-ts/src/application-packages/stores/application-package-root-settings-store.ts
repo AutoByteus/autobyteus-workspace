@@ -6,7 +6,6 @@ import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-
 
 type AppConfigLike = {
   getAppDataDir(): string;
-  getAdditionalApplicationPackageRoots(): string[];
   getAppRootDir?: () => string;
   get(key: string, defaultValue?: string): string | undefined;
 };

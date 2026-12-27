@@ -17,16 +17,12 @@ const scenarioDir = path.resolve(
   process.cwd(),
   "tests/fixtures/current-team-run-v2/case-001-delegated-task-team-forest",
 );
-const recordsDir = path.resolve(
-  process.cwd(),
-  "tests/fixtures/app-data-migrations/team-run-execution-tree-v1/case-003-nested-task-team",
-);
 const json = (dir: string, name: string) => JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) as unknown;
 const tree = validateTeamRunExecutionTreePayload(json(scenarioDir, "team_run_execution_tree.json"), "team-run-root");
 const messages = Object.freeze({
   schemaVersion: 1 as const,
   rootTeamRunId: "team-run-root",
-  messages: validateCollaborationCommunicationMessageArray((json(recordsDir, "team_communication_messages.json") as { messages: unknown }).messages),
+  messages: validateCollaborationCommunicationMessageArray((json(scenarioDir, "team_communication_messages.json") as { messages: unknown }).messages),
 });
 const message = messages.messages[0]!;
 const root = {

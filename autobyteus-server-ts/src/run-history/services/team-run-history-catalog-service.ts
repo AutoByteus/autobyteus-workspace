@@ -9,7 +9,7 @@ import type { TeamRunIndexRow } from "../domain/team-run-history-index-types.js"
 import type { TeamRunIndexRowRecord } from "../store/team-run-history-index-record-types.js";
 import { TeamRunExecutionTreeStore } from "../store/team-run-execution-tree-store.js";
 import { TeamRunHistoryIndexStore } from "../store/team-run-history-index-store.js";
-import { CollaborationRunHistoryCatalogCore, resetCollaborationRunHistoryCatalogState } from "./collaboration-run-history-catalog-core.js";
+import { CollaborationRunHistoryCatalogCore } from "./collaboration-run-history-catalog-core.js";
 import { projectTeamRunHistoryIndexRow } from "./team-run-history-index-row-projector.js";
 import { TeamRunPackageCatalog } from "./team-run-package-catalog.js";
 
@@ -20,10 +20,6 @@ type TeamRunHistoryManager = {
   ): Promise<{ kind: "managed" } | { kind: "completed"; value: T }>;
 };
 type CatalogMutationResult<T> = { value: T; shouldFlush: boolean };
-
-export const resetTeamRunHistoryCatalogState = (memoryDir: string): void => {
-  resetCollaborationRunHistoryCatalogState(memoryDir, "agent_team");
-};
 
 const safeRunId = (value: string): string => {
   const runId = value.trim();

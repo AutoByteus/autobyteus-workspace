@@ -20,7 +20,7 @@ vi.mock("../../../../../../src/run-history/services/root-run-package-readiness-i
 }));
 
 import { AppDataMigrationResolver } from "../../../../../../src/api/graphql/types/app-data-migrations.js";
-import { getTokenUsageCapabilityState } from "../../../../../../src/token-usage/providers/token-usage-capability.js";
+import { TokenUsageCapability } from "../../../../../../src/token-usage/providers/token-usage-capability.js";
 import { CustomLlmProviderStore } from "../../../../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
 import { applyCapabilityReadiness } from "../../../../../../src/startup/app-data-capability-readiness.js";
 
@@ -123,7 +123,7 @@ describe("AppDataMigrationResolver", () => {
     expect(runnerMock.capabilityReadiness).toHaveBeenCalledTimes(1);
     expect(rebuildTeamRunCatalog.mock.invocationCallOrder[0])
       .toBeLessThan(runnerMock.capabilityReadiness.mock.invocationCallOrder[0]!);
-    expect(getTokenUsageCapabilityState()).toEqual({ kind: "READY" });
+    expect(() => new TokenUsageCapability().assertHistoricalReadReady()).not.toThrow();
     await expect(new CustomLlmProviderStore("/tmp/app-data-migrations-resolver/no-such-data").listProviders()).resolves.toEqual([]);
   });
 
@@ -136,7 +136,7 @@ describe("AppDataMigrationResolver", () => {
 
     expect(rebuildTeamRunCatalog).not.toHaveBeenCalled();
     expect(runnerMock.capabilityReadiness).not.toHaveBeenCalled();
-    expect(getTokenUsageCapabilityState()).toEqual({ kind: "HISTORY_MIGRATION_PENDING" });
+    expect(() => new TokenUsageCapability().assertHistoricalReadReady()).toThrow("TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED");
     applyCapabilityReadiness({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
   });
 });

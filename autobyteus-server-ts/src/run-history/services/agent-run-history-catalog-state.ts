@@ -30,16 +30,6 @@ export const getState = (memoryDir: string): CatalogState => {
   return created;
 };
 
-export const resetAgentRunHistoryCatalogState = (memoryDir: string): void => {
-  const state = catalogStates.get(path.resolve(memoryDir));
-  if (!state) {
-    return;
-  }
-  state.initialized = false;
-  state.initPromise = null;
-  state.rows = new Map();
-};
-
 export const cloneRows = (
   rows: Map<string, AgentRunHistoryIndexRowRecord>,
 ): Map<string, AgentRunHistoryIndexRowRecord> =>

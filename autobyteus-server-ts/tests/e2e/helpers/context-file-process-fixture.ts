@@ -8,13 +8,9 @@ import { pathToFileURL } from "node:url";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
-import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 
 /** The `APP_ENV` the fixture's server runs with (its data folder's `.env`), which names its database (autobyteus-623). */
-export const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
-
-/** The database the fixture's server opens in `dataDir` (a copy of the root included): the server's own naming rule. */
-export const contextFileFixtureDatabasePath = (dataDir: string): string => serverDatabasePath(dataDir, CONTEXT_FILE_FIXTURE_APP_ENV);
+const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
 import { expect } from "vitest";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "./built-server-launch-credential.js";
@@ -101,7 +97,7 @@ export class ContextFileProcessFixture {
     const runId = resume.getTeamRunResumeConfig.executionTree.root_team.members[0].agent_run_id as string;
     return { runId, teamRunId, directory: path.join(this.root, "memory", "agent_teams", teamRunId, runId) };
   }
-  async start(options: { interruptAfterTraceCommit?: boolean } = {}) {
+  async start() {
     await fs.access(path.resolve("dist/app.js")); // Caller must build current sources first.
     const env = { ...process.env };
     // The server opens its data folder's own database (autobyteus-623); no location is passed.
@@ -109,21 +105,7 @@ export class ContextFileProcessFixture {
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     this.logs = "";
-    let entry = "dist/app.js";
-    if (options.interruptAfterTraceCommit) {
-      entry = path.join(this.root, "interrupt-after-rename.mjs");
-      // App-data migrations write through their own frozen copy of the writer (autobyteus-280), so patch that one.
-      const migrationWriter = "dist/app-data-migrations/frozen/server/run-history/store/atomic-run-package-file-commit-writer.js";
-      await fs.writeFile(entry, `import {AtomicRunPackageFileCommitWriter as Writer} from ${JSON.stringify(pathToFileURL(path.resolve(migrationWriter)).href)};
-        import {startServer} from ${JSON.stringify(pathToFileURL(path.resolve("dist/app.js")).href)};
-        const write = Writer.prototype.writeSerializedText;
-        Writer.prototype.writeSerializedText = async function(input) {
-          const result = await write.call(this, input);
-          if(input.file === 'context-record' && input.filePath.endsWith('raw_traces_active.jsonl') && result.outcome === 'committed') process.kill(process.pid, 'SIGKILL');
-          return result;
-        };
-        await startServer();`);
-    }
+    const entry = "dist/app.js";
     this.child = spawn(process.execPath, [entry, "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: process.cwd(), env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     const capture = (data: Buffer) => { this.logs += data.toString(); };

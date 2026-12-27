@@ -7,7 +7,6 @@ import { TeamMemoryExplorerService } from "../../../src/agent-memory/services/te
 import { TeamRootMemorySource } from "../../../src/agent-memory/services/team-root-memory-source.js";
 import { TeamRunExecutionTreeLocationService } from "../../../src/run-history/services/team-run-execution-tree-location-service.js";
 import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
-import { resetTeamRunHistoryCatalogState } from "../../../src/run-history/services/team-run-history-catalog-service.js";
 import { TeamRunExecutionTreeStore } from "../../../src/run-history/store/team-run-execution-tree-store.js";
 import { TeamRunHistoryIndexStore } from "../../../src/run-history/store/team-run-history-index-store.js";
 import { TeamCommunicationStore } from "../../../src/services/team-communication/team-communication-store.js";
@@ -75,7 +74,6 @@ describe("TeamMemoryExplorerService current V1 tree", () => {
     ]);
     await touch(path.join(memoryDir, "agent_teams", "classroom-run-1", "teacher-run-1", "raw_traces_active.jsonl"), Date.parse("2026-08-14T01:00:00.000Z"));
     await touch(path.join(memoryDir, "agent_teams", "classroom-run-2", "teacher-run-2", "raw_traces_active.jsonl"), Date.parse("2026-08-15T01:00:00.000Z"));
-    resetTeamRunHistoryCatalogState(memoryDir);
     const readiness = new RootRunPackageReadinessIndex(memoryDir);
     await readiness.rebuild();
     expect(readiness.listDiagnostics()).toEqual([]);
@@ -83,7 +81,6 @@ describe("TeamMemoryExplorerService current V1 tree", () => {
   });
 
   afterEach(async () => {
-    resetTeamRunHistoryCatalogState(memoryDir);
     resetRootRunPackageReadinessIndex(memoryDir);
     await fs.rm(memoryDir, { recursive: true, force: true });
   });
@@ -259,7 +256,6 @@ describe("TeamMemoryExplorerService lists team roots only: a Team unit of an Org
   });
 
   afterEach(async () => {
-    resetTeamRunHistoryCatalogState(memoryDir);
     resetRootRunPackageReadinessIndex(memoryDir);
     await fs.rm(memoryDir, { recursive: true, force: true });
   });

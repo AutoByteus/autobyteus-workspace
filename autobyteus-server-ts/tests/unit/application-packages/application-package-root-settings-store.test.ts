@@ -32,7 +32,6 @@ describe("ApplicationPackageRootSettingsStore", () => {
     const store = new ApplicationPackageRootSettingsStore(
       {
         getAppDataDir: () => appDataRoot,
-        getAdditionalApplicationPackageRoots: () => [extraRoot],
         getAppRootDir: () => serverRoot,
         get: (key: string, defaultValue?: string) => (
           key === "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS"
@@ -53,7 +52,6 @@ describe("ApplicationPackageRootSettingsStore", () => {
     const store = new ApplicationPackageRootSettingsStore(
       {
         getAppDataDir: () => appDataRoot,
-        getAdditionalApplicationPackageRoots: () => [],
         getAppRootDir: () => serverRoot,
         get: (_key: string, defaultValue?: string) => defaultValue,
       },
@@ -76,7 +74,6 @@ describe("ApplicationPackageRootSettingsStore", () => {
     const store = new ApplicationPackageRootSettingsStore(
       {
         getAppDataDir: () => appDataRoot,
-        getAdditionalApplicationPackageRoots: () => [],
         getAppRootDir: () => serverRoot,
         get: (_key: string, defaultValue?: string) => defaultValue,
       },
@@ -99,7 +96,6 @@ describe("ApplicationPackageRootSettingsStore", () => {
     const store = new ApplicationPackageRootSettingsStore(
       {
         getAppDataDir: () => appDataRoot,
-        getAdditionalApplicationPackageRoots: () => [],
         getAppRootDir: () => serverRoot,
         get: (key: string, defaultValue?: string) => (
           key === "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS"

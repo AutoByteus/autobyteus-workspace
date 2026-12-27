@@ -12,7 +12,6 @@ import { writeStoredOrgContainer } from "../../../helpers/stored-org-container.j
 import type { AgentOrgRunExecutionTreeSnapshot } from "../../../../src/agent-org-execution/domain/agent-org-run-execution-tree.js";
 import type { TeamRunExecutionTreeSnapshot } from "../../../../src/agent-team-execution/domain/team-run-execution-tree.js";
 import { resetRootRunPackageReadinessIndex } from "../../../../src/run-history/services/root-run-package-readiness-index.js";
-import { resetTeamRunHistoryCatalogState } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { validateAgentOrgRunExecutionTreePayload } from "../../../../src/run-history/store/agent-org-run-execution-tree-schema.js";
 import { AgentOrgRunHistoryIndexStore } from "../../../../src/run-history/store/agent-org-run-history-index-store.js";
 import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
@@ -161,7 +160,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
       path.join(memoryDir, "imports", "gql-collab-import"),
     );
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
 
     schema = await buildGraphqlSchema();
     const require = createRequire(import.meta.url);
@@ -176,7 +174,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
 
   afterAll(() => {
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
     for (const createdPath of createdPaths) fs.rmSync(createdPath, { recursive: true, force: true });
     if (usingTemp) fs.rmSync(tempRoot, { recursive: true, force: true });
   });
@@ -292,7 +289,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
     await writeTeamRoot(memoryDir, writingTeamTree("gql-team-corrupt-later", "2026-08-17T00:00:00.000Z"));
     semantic(teamDir("gql-team-corrupt-later", "gql-team-corrupt-later-writer"), "corrupt later", "2026-08-17T01:00:00.000Z");
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
     const before = await execGraphql<TeamRunsData>(teamRunsQuery, { id: "gql-writing-team", page: 1, pageSize: 10 });
     expect(before.listAgentTeamRunsWithMemory.total).toBe(3);
 
@@ -304,7 +300,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
 
     fs.rmSync(teamDir("gql-team-corrupt-later"), { recursive: true, force: true });
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
   });
 
   it("lists org definitions with member memory, using the history index name (AC-007)", async () => {

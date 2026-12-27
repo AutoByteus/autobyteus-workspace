@@ -9,8 +9,9 @@ import { AppDataMigrationRegistry } from "../../src/app-data-migrations/app-data
  * Records the app-data migration order a release ships (autobyteus-500 G-1, FU-027 option 1). `scripts/desktop-release.sh`
  * runs it before its release commit (`pnpm -C autobyteus-server-ts migrations:record-released`, which sets
  * RECORD_RELEASED_MIGRATION_ORDER=1), so the tag holds exactly the order it shipped; the order test
- * (`app-data-migration-registry-order.test.ts`) reads the file. Nobody edits it by hand. It runs through vitest, the
- * server's own TypeScript runner, so the release needs no other tool. Skipped in every other run.
+ * (`app-data-migration-registry-order.test.ts`) reads the file. Nobody edits it by hand, with one exception: raising
+ * the oldest version that updates directly removes the retired ids (data migration guideline §4). It runs through
+ * vitest, the server's own TypeScript runner, so the release needs no other tool. Skipped in every other run.
  *
  * It refuses, writing nothing, when the registry does not start with the recorded list: a release can't record a
  * reordered list, even when the order test was skipped.
