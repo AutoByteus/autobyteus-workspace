@@ -60,3 +60,5 @@
 | 2026-12-27 03:46 | API-11 | Checkpoint | | run 1 timed out waiting for Enter; rerun of a copy that records the entry reason |
 | 2026-12-27 03:51 | API-11 | Checkpoint | | cause: signed-out agy offers no model for the fixture's Team; rerun unmodified with the scripted Antigravity CLI |
 | 2026-12-27 03:53 | API-11 | Completed | Pass | 7 of 7, unmodified, with the scripted agy; run 1 failed for a signed-out real agy (FU-006) |
+| 2026-12-27 03:55 | API-40 | Completed | Pass | catalog, contract-dist, licensing, hygiene, secret gate on 6dc5088766; server typecheck at baseline |
+| 2026-12-27 03:55 | round | Completed | Fail | F-1, F-2, F-3; 73%; API-37 and API-12 next round; scratch removed |
