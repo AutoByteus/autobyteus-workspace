@@ -1,0 +1,13 @@
+#!/bin/bash
+# usage: probe.sh <label> <phases> [runtimes] [extra vitest args...]
+S=$(cat /tmp/api784.scratch); W=<home>/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes
+label=$1; phases=$2; runtimes=$3; shift 3
+cd $W/autobyteus-server-ts
+H="$(cd "$(mktemp -d "$S/home.XXXXXX")" && pwd -P)"
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" API784_PHASES="$phases" API784_RUNTIMES="$runtimes" \
+  API784_OUT="$S/out-$label" API784_BASE="${API784_BASE:-}" AGY_SANDBOX_PROFILE="$S/agy-loopback.sb" \
+  pnpm exec vitest run tests/e2e/zz-api784/stop-view.e2e.test.ts --no-watch "$@" > "$S/probe-$label.log" 2>&1
+status=$?
+rm -rf "$H"
+echo "exit $status  log $S/probe-$label.log"
+sed $'s/\x1b\\[[0-9;]*m//g' "$S/probe-$label.log" | grep -E '^ +(✓|×|↓)|Test Files|Tests  |Duration|Error:|Timed out|AssertionError' | cut -c1-300 | head -60

@@ -1,0 +1,42 @@
+# API-09: one planted fault at a time, in the CLONE only; `git checkout -- <file>` restores it.
+# usage: python3 -I plant.py <clone> <fault>
+import sys, re
+clone, fault = sys.argv[1], sys.argv[2]
+web = clone + '/autobyteus-web/'
+def edit(path, old, new, count=1):
+    s = open(web + path).read()
+    assert s.count(old) >= 1, (path, old)
+    open(web + path, 'w').write(s.replace(old, new, count)); print(path)
+MENU = 'components/chat/ChatModelMenu.vue'
+if fault == 'pointer-way':       # the side menu no longer cancels a crossed row's pending switch
+    edit(MENU, '        @mouseenter="clearHoverTimer"\n', '')
+elif fault == 'side-menu-offset':  # the side menu sits 20 px above its row
+    edit(MENU, 'flyoutBottom.value = rect.bottom - menu.clientTop - rowBottom - FLYOUT_ROW_OVERHANG_PX',
+         'flyoutBottom.value = rect.bottom - menu.clientTop - rowBottom - FLYOUT_ROW_OVERHANG_PX + 20')
+else:
+    probe, kind = fault.split(':')
+    paths = {'run-expand-motion': 'tests/e2e/run-history/run-expand-motion-probe.mjs',
+             'org-draft': 'tests/e2e/orgs/agent-org-draft-retention-probe.mjs',
+             'diagram-zoom': 'tests/e2e/user-files/diagram-zoom-viewer-probe.mjs',
+             'search-pdf': 'tests/e2e/user-files/search-pdf-preview-probe.mjs',
+             'existing-run-config': 'tests/e2e/run-settings/existing-run-model-config-probe.mjs',
+             'full-mode': 'tests/e2e/app-pages/application-full-mode-probe.mjs',
+             'header-links': 'tests/e2e/app-pages/application-header-and-links-probe.mjs'}
+    scripts = {
+      'socket': "setTimeout(() => new WebSocket(`ws://${location.host}/ws/planted-unknown`), 1500)",
+      'operation': "setTimeout(() => fetch('/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ operationName: 'PlantedOwnServerOp', query: 'query PlantedOwnServerOp { planted }' }) }).catch(() => {}), 1500)",
+      'console': "setTimeout(() => console.error('API784-PLANTED-CONSOLE-ERROR'), 1500)",
+      # every 4 s, so that it also falls after a probe's warm-up, whose errors it drops
+      'console-repeat': "setInterval(() => console.error('API784-PLANTED-CONSOLE-ERROR'), 4000)",
+    }
+    s = open(web + paths[probe]).read()
+    # after every `const <name> = await <...>.newPage()` / `newPage(...)` line, add the planted init script to that page
+    lines, out, planted = s.split('\n'), [], 0
+    for line in lines:
+        out.append(line)
+        m = re.match(r'^(\s*)(?:const |let )?([A-Za-z_]+) = await [A-Za-z_.]+\.newPage\(.*\);?\s*$', line)
+        if m:
+            out.append(f"{m.group(1)}await {m.group(2)}.addInitScript(() => {{ {scripts[kind]}; }}); // API-09 planted")
+            planted += 1
+    assert planted, 'no newPage line found in ' + paths[probe]
+    open(web + paths[probe], 'w').write('\n'.join(out)); print(paths[probe], 'pages planted:', planted)

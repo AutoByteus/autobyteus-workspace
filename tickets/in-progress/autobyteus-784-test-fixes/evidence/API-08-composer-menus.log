@@ -1,0 +1,88 @@
+Check: API-08 — composer menus probe, U01 to U05, and the pointer's way into a runtime's side menu
+Command: node tests/e2e/composer/chat-composer-menus-open-upward-probe.mjs --cases <ids> --output-dir <fresh>, in a clean clone (git clone --no-local; pnpm install --frozen-lockfile; server prebuild and build; nuxt prepare; application-frontend-sdk build), env -i, new HOME, Google Chrome, stand-in 'security' and 'open' commands first on PATH
+Commit: a4c3433326
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.23.1, Google Chrome
+Date: 2026-12-27
+
+== run1: this Mac's PATH (1 of 6 runtimes unavailable)
+U01 Pass Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+U04 Pass Very short window, page scrolled: menus still open above and stay on screen; a Thinking menu taller than its limit scrolls (REQ-003)
+U05 Pass Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)
+== run2: this Mac's PATH (1 of 6 runtimes unavailable)
+U01 Pass Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+U04 Pass Very short window, page scrolled: menus still open above and stay on screen; a Thinking menu taller than its limit scrolls (REQ-003)
+U05 Pass Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)
+
+== U03 with 4 of 6 runtimes unavailable (PATH: node, pnpm, claude only)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+1512x952 model: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 28, keyboard {'runtime': 'claude_agent_sdk', 'inside': True}
+    side menu autobyteus: top 12.6, bottom 325.6, row bottom 320.6, right, list max 303px
+    side menu claude_agent_sdk: top 116.6, bottom 357.1, row bottom 352.1, right, list max 320px
+1280x720 model: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 28, keyboard {'runtime': 'claude_agent_sdk', 'inside': True}
+    side menu autobyteus: top 12.4, bottom 193.4, row bottom 188.4, left, list max 171px
+    side menu claude_agent_sdk: top 12.9, bottom 224.9, row bottom 219.9, left, list max 202px
+1024x520 model: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 40, keyboard {'runtime': 'claude_agent_sdk', 'inside': True}
+    side menu autobyteus: top 12.4, bottom 90.4, row bottom 85.4, left, list max 68px
+    side menu claude_agent_sdk: top 12.9, bottom 121.9, row bottom 116.9, left, list max 99px
+1024x440 model: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 85, keyboard {'runtime': 'claude_agent_sdk', 'inside': True}
+    side menu autobyteus: top 12.8, bottom 118.8, row bottom 113.8, left, list max 96px
+    side menu claude_agent_sdk: top 12.3, bottom 150.3, row bottom 145.3, left, list max 128px
+
+== Pointer's way, temporary check in the clone only (api784-probe/pointer-only.patch.py.txt); 3 runtimes available (scripted Grok CLI)
+Hover the Claude row, move in a straight line to Claude's model 0 or 2 in the side menu, in 'duration' ms; 'shown' = the runtime the side menu shows 600 ms later
+-- branch
+API-08 move 1512x952 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":0,"duration":300,"took":318,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":0,"duration":500,"took":511,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":2,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-90}
+API-08 move 1512x952 {"item":2,"duration":300,"took":301,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-90}
+API-08 move 1512x952 {"item":2,"duration":500,"took":508,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-90}
+API-08 move 1280x720 {"item":0,"duration":150,"took":151,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":0,"duration":300,"took":309,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":0,"duration":500,"took":520,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":2,"duration":150,"took":153,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-90}
+API-08 move 1280x720 {"item":2,"duration":300,"took":303,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-90}
+API-08 move 1280x720 {"item":2,"duration":500,"took":526,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-90}
+API-08 move 1024x520 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":0,"duration":300,"took":305,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":0,"duration":500,"took":527,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x520 {"item":2,"duration":300,"took":311,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x520 {"item":2,"duration":500,"took":504,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":0,"duration":300,"took":306,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":0,"duration":500,"took":504,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":2,"duration":300,"took":301,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":2,"duration":500,"took":504,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+-- base ChatModelMenu.vue (0398aec419), same moves
+API-08 move 1512x952 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":0,"duration":300,"took":318,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":0,"duration":500,"took":504,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":2,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-90}
+API-08 move 1512x952 {"item":2,"duration":300,"took":304,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-90}
+API-08 move 1512x952 {"item":2,"duration":500,"took":503,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-90}
+API-08 move 1280x720 {"item":0,"duration":150,"took":151,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":0,"duration":300,"took":312,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":0,"duration":500,"took":503,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":2,"duration":150,"took":151,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-90}
+API-08 move 1280x720 {"item":2,"duration":300,"took":311,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-90}
+API-08 move 1280x720 {"item":2,"duration":500,"took":506,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-90}
+API-08 move 1024x520 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":0,"duration":300,"took":304,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":0,"duration":500,"took":507,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x520 {"item":2,"duration":300,"took":304,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x520 {"item":2,"duration":500,"took":511,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":0,"duration":300,"took":306,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":0,"duration":500,"took":506,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":2,"duration":300,"took":302,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":2,"duration":500,"took":511,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+
+branch vs base, (viewport, model, duration, shown) identical: yes (24 moves each)

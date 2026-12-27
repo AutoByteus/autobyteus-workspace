@@ -1,0 +1,80 @@
+Check: API-06 — a run's runtime program dies by itself (SIGKILL), then a message is sent
+Commands: <scratch>/probe.sh died died '' ; API784_BASE=1 probe.sh died-base died '' ; six times each probe.sh cx-fixN died codex and, with the five changed server source files checked out at 0398aec419, probe.sh cx-baseN died codex
+Commit: a4c3433326 (base runs: autobyteus-server-ts/src at 0398aec419, restored after)
+Environment: as API-03
+Date: 2026-12-27
+Read this: letGo = ms until a read reports the run inactive (-1: still active after 15 s). Claude's run stays active by design (its session outlives the process) and takes the next message. windowReads=0 in every case: no changed branch of the registry is reached. In the cx-base lines the summarizer prints 'fix'; the source under them was the base.
+
+== all runtimes, branch
+== died antigravity fix  letGo=232ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:AGY_PROCESS_ERROR@128 status:offline@128 TURN_INTERRUPTED@128 status:initializing@283 ack:accepted@697 status:initializing@699 status:running@699 TURN_STARTED@699 USER_MESSAGE@699 TURN_COMPLETED@767 status:idle@767
+== died claude      fix  letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: status:idle@191 task:stopped@191 status:initializing@15282 ack:accepted@15282 status:running@15282 TURN_STARTED@15282 USER_MESSAGE@15282 TURN_COMPLETED@15431 status:idle@15431
+== died codex       fix  letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=rejected accepted=False delivered=False activeAfter=True programsBefore=1 programsAfter=0 closed=[]
+   problem: Error: Timed out: codex: the message is answered
+   frames: ERROR:CODEX_APP_SERVER_CLOSED@283 status:error@283 ack:rejected/RUNTIME_REJECTED@15458
+== died deepseek    fix  letGo=239ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:ACP_TRANSPORT_CLOSED@138 status:error@138 status:initializing@285 ack:accepted@1988 status:initializing@1990 status:running@1990 TURN_STARTED@1990 USER_MESSAGE@1990 TURN_COMPLETED@2043 status:idle@2043
+== died grok        fix  letGo=448ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:ACP_TRANSPORT_CLOSED@342 status:error@342 status:initializing@496 ack:accepted@5032 status:initializing@5035 status:running@5035 TURN_STARTED@5035 USER_MESSAGE@5035 TURN_COMPLETED@5226 status:idle@5226
+
+== all runtimes, base behaviour switch
+== died antigravity BASE letGo=232ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:AGY_PROCESS_ERROR@128 status:offline@128 TURN_INTERRUPTED@128 status:initializing@284 ack:accepted@739 status:initializing@741 status:running@741 TURN_STARTED@741 USER_MESSAGE@741 TURN_COMPLETED@872 status:idle@872
+== died claude      BASE letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: status:idle@176 task:stopped@176 status:initializing@15285 ack:accepted@15285 status:running@15285 TURN_STARTED@15285 USER_MESSAGE@15285 TURN_COMPLETED@15435 status:idle@15435
+== died codex       BASE letGo=423ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:CODEX_APP_SERVER_CLOSED@317 status:error@317 status:initializing@473 ack:accepted@629 status:initializing@630 status:running@634 TURN_STARTED@636 USER_MESSAGE@636 TURN_COMPLETED@654 status:idle@654
+== died deepseek    BASE letGo=232ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:ACP_TRANSPORT_CLOSED@132 status:error@132 status:initializing@279 ack:accepted@1990 status:initializing@1992 status:running@1992 TURN_STARTED@1992 USER_MESSAGE@1992 TURN_COMPLETED@2046 status:idle@2046
+== died grok        BASE letGo=437ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   frames: ERROR:ACP_TRANSPORT_CLOSED@335 status:error@335 status:initializing@482 ack:accepted@5038 status:initializing@5040 status:running@5040 TURN_STARTED@5040 USER_MESSAGE@5040 TURN_COMPLETED@5224 status:idle@5224
+
+== codex, six tries, fix source
+== died codex       fix  letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=rejected accepted=False delivered=False activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   after the user stops it and sends again: {'stopped': {'success': True, 'message': 'Agent run terminated successfully.'}, 'recovered': True}
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 1
+== died codex       fix  letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=rejected accepted=False delivered=False activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   after the user stops it and sends again: {'stopped': {'success': True, 'message': 'Agent run terminated successfully.'}, 'recovered': True}
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 1
+== died codex       fix  letGo=401ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=421ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=404ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=409ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+
+== codex, six tries, base source
+== died codex       fix  letGo=403ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=403ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=410ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=416ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=401ms activeBeforeSend=False programsBeforeSend=0 windowReads=0 ack=accepted accepted=True delivered=True activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 0
+== died codex       fix  letGo=-1ms activeBeforeSend=True programsBeforeSend=0 windowReads=0 ack=rejected accepted=False delivered=False activeAfter=True programsBefore=1 programsAfter=1 closed=[]
+   after the user stops it and sends again: {'stopped': {'success': True, 'message': 'Agent run terminated successfully.'}, 'recovered': True}
+   CODEX_THREAD_RELEASE_FAILED lines in the run's log: 1
+
+== failing release, from the branch run
+CODEX_THREAD_RELEASE_FAILED AggregateError: Codex exact thread cleanup failed.
+    at <worktree>/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-manager.ts:144:32
+    at processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  [errors]: [
+    Error: kill EPERM
+        at process.kill (node:internal/process/per_thread:281:13)
+        at processGroupsInactive (<worktree>/autobyteus-server-ts/src/utils/process-tree.ts:106:19)
+        at CodexAppServerClient.get isGone [as isGone] (<worktree>/autobyteus-server-ts/src/runtime-management/codex/client/codex-app-server-client.ts:88:63)
+        at <worktree>/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-release-scope.ts:29:30
+
+== macOS answer for a process group that holds only a zombie (python3: start /usr/bin/true in its own group, do not reap, killpg(pgid,0))
+group holds only a zombie: stat Z -> EPERM; after reaping -> ESRCH
+
+== tally of the Codex kills (from each run's result file)
+branch server source: 3 stuck of 8 (the two "all runtimes" runs, fix and base-behaviour switch: 1 stuck; six more: 2 stuck)
+base server source (0398aec419): 1 stuck of 6

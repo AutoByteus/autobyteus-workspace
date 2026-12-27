@@ -1,0 +1,81 @@
+Check: API-04 — a team stopped while a member's long step runs, with the team view and the member's own stream open, and reads running
+Command: <scratch>/probe.sh team2 team ''  (stop-view.e2e.test.ts, API784_PHASES=team); views: /ws/agent-team/<team> and /ws/agent/<member>?root_kind=agent_team&root_run_id=<team>
+Commit: a4c3433326
+Environment: as API-03 (macOS 26 arm64, Node v22.23.1, the same six runtime programs, scripted model)
+Date: 2026-12-27
+Read this: M:<type> is a frame on the member's own stream. control/reads/base/held/base-held as in API-03. In control (no reads by the probe) windowReads is already 1 or 5: the product itself reads the registry while the member stops.
+
+== team antigravity busy: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    97ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    98ms reads= 2445 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    95ms reads= 2435 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   472ms reads= 2796 windowReads=  61 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   495ms reads= 2778 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team antigravity step: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    99ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   103ms reads= 2318 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    79ms reads= 2365 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   499ms reads= 2672 windowReads=  81 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   500ms reads= 2703 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team claude busy: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'AGENT_STATUS(running)': 4, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:SEGMENT_END': 1, 'M:TOKEN_USAGE_UPDATED': 1, 'M:TOOL_EXECUTION_FAILED(Bash)': 1, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1, 'TOKEN_USAGE_UPDATED': 1}
+   control   stop=ok    58ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    61ms reads= 2342 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    70ms reads= 2425 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   471ms reads= 2815 windowReads= 111 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   468ms reads= 2759 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team claude step: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok  2094ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok  2071ms reads= 3137 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok  2071ms reads= 3533 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok  2491ms reads= 3887 windowReads= 441 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok  2472ms reads= 3938 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team codex busy: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'AGENT_STATUS(running)': 3, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:TOKEN_USAGE_UPDATED': 1, 'M:TOOL_LOG(run_bash)': 1, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1, 'TOKEN_USAGE_UPDATED': 1}
+   control   stop=ok    84ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   106ms reads= 2517 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   106ms reads= 2530 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   500ms reads= 2735 windowReads=  91 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   502ms reads= 2819 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team codex step: after Stop, no reads = {'AGENT_STATUS(offline)': 1, 'M:AGENT_STATUS(offline)': 2, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    75ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    82ms reads= 2292 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    95ms reads= 2321 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   477ms reads= 2614 windowReads= 291 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   474ms reads= 2717 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team deepseek busy: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'AGENT_STATUS(running)': 2, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:SEGMENT_END': 1, 'M:TOOL_EXECUTION_FAILED(run_bash)': 1, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    68ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    70ms reads= 2395 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    72ms reads= 2457 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   474ms reads= 2770 windowReads=  81 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   472ms reads= 2795 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team deepseek step: after Stop, no reads = {'AGENT_STATUS(offline)': 1, 'M:AGENT_STATUS(offline)': 2, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    69ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    75ms reads= 2247 windowReads=  11 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    39ms reads= 2280 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   441ms reads= 2641 windowReads= 181 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   484ms reads= 2713 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team grok busy: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 1, 'AGENT_STATUS(running)': 3, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:SEGMENT_END': 1, 'M:TOKEN_USAGE_UPDATED': 1, 'M:TOOL_EXECUTION_INTERRUPTED(run_bash)': 1, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1, 'TOKEN_USAGE_UPDATED': 1}
+   control   stop=ok   136ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   143ms reads= 2534 windowReads=  11 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   152ms reads= 2510 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+   held      stop=ok   539ms reads= 2793 windowReads= 101 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   552ms reads= 2886 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team grok step: after Stop, no reads = {'AGENT_STATUS(offline)': 1, 'M:AGENT_STATUS(offline)': 2, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    87ms reads=    0 windowReads=   1 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    79ms reads= 2259 windowReads=  31 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   101ms reads= 2344 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+   held      stop=ok   504ms reads= 2599 windowReads= 191 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   491ms reads= 2648 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team native busy: after Stop, no reads = {'AGENT_STATUS(idle)': 5, 'AGENT_STATUS(offline)': 1, 'AGENT_STATUS(running)': 4, 'M:AGENT_INPUT_STATE': 1, 'M:AGENT_STATUS(idle)': 1, 'M:AGENT_STATUS(offline)': 2, 'M:TOOL_EXECUTION_INTERRUPTED(run_bash)': 1, 'M:TOOL_LOG(run_bash)': 2, 'M:TURN_INTERRUPTED': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok    89ms reads=    0 windowReads=   5 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    80ms reads= 2440 windowReads=   5 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    80ms reads= 2419 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+   held      stop=ok   475ms reads= 2715 windowReads=  65 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   480ms reads= 2736 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1}
+== team native step: after Stop, no reads = {'AGENT_STATUS(idle)': 2, 'AGENT_STATUS(offline)': 2, 'M:AGENT_STATUS(offline)': 2, 'M:BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1, 'RUN_TREE_SNAPSHOT': 1, 'TEAM_EXECUTION_VIEW_SNAPSHOT': 1, 'TEAM_RUN_LIFECYCLE': 1}
+   control   stop=ok   762ms reads=    0 windowReads=   5 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   729ms reads= 2798 windowReads= 225 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   733ms reads= 2937 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1, 'M:BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+   held      stop=ok  1127ms reads= 3150 windowReads= 355 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok  1134ms reads= 3120 windowReads=   1 active_after=False step_left=0 closed=[] missing={'M:AGENT_STATUS(offline)': 1, 'M:BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+
+== first team run, team view stream only (out-team): 60 of 60 records, every variant missing={}; it carries no member activity, so the run above replaces it

@@ -1,0 +1,89 @@
+Check: API-03 — a standalone run stopped with its view open and reads running
+Command: <scratch>/probe.sh stop stop ''  (vitest run tests/e2e/zz-api784/stop-view.e2e.test.ts, env -i, temp HOME, API784_PHASES=stop); antigravity: <scratch>/probe.sh agy stop antigravity
+Commit: a4c3433326 (code identical to reviewed 88eea59460)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.23.1; real runtime programs, model scripted on this machine (no provider account, no key)
+Programs: 2.1.358 (Claude Code);codex-cli 0.180.0;grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified];0.3.0-rc.5;1.6.4;v22.23.1;
+Date: 2026-12-26
+Read this: 'control' = no reads during Stop. 'reads'/'held' = fix, four parallel readers, natural / finish held 400 ms. 'base'/'base-held' = same, with AgentRun.isTerminating answering false (the base behaviour). windowReads = reads that landed while the run was inactive and its stop unfinished. 'missing' = frames the control view got and this view did not.
+
+== five runtimes + antigravity busy (out-stop)
+== agent antigravity busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    97ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    77ms reads= 1437 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   106ms reads= 1460 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   503ms reads= 1672 windowReads= 227 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   495ms reads= 1645 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent claude busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'SEGMENT_END': 1, 'TOKEN_USAGE_UPDATED': 1, 'TOOL_EXECUTION_FAILED(Bash)': 1, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    77ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    77ms reads= 1530 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    63ms reads= 1611 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   468ms reads= 1814 windowReads= 264 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   490ms reads= 1838 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent claude step: after Stop, no reads = {'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+   control   stop=ok  2090ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok  2063ms reads= 3068 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok  2066ms reads= 3410 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok  2459ms reads= 3707 windowReads= 337 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok  2462ms reads= 3650 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent codex busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'TOKEN_USAGE_UPDATED': 1, 'TOOL_LOG(run_bash)': 1, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    84ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    97ms reads= 1598 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    93ms reads= 1612 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   493ms reads= 1786 windowReads= 251 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   496ms reads= 1761 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent codex step: after Stop, no reads = {'AGENT_STATUS(offline)': 2}
+   control   stop=ok    69ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    71ms reads= 1945 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    70ms reads= 1932 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   470ms reads= 2192 windowReads= 310 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   475ms reads= 2184 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent deepseek busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'SEGMENT_END': 1, 'TOOL_EXECUTION_FAILED(run_bash)': 1, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    35ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    85ms reads= 1537 windowReads=  25 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    77ms reads= 1553 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+   held      stop=ok   476ms reads= 1731 windowReads= 268 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   483ms reads= 1763 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent deepseek step: after Stop, no reads = {'AGENT_STATUS(offline)': 2}
+   control   stop=ok    32ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    44ms reads= 1744 windowReads=  14 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    37ms reads= 1787 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+   held      stop=ok   475ms reads= 1985 windowReads= 302 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   475ms reads= 1944 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent grok busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'SEGMENT_END': 1, 'TOKEN_USAGE_UPDATED': 1, 'TOOL_EXECUTION_INTERRUPTED(run_bash)': 1, 'TURN_INTERRUPTED': 1}
+   control   stop=ok   132ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   144ms reads= 1615 windowReads=  38 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   156ms reads= 1602 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+   held      stop=ok   559ms reads= 1812 windowReads= 303 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   557ms reads= 1788 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent grok step: after Stop, no reads = {'AGENT_STATUS(offline)': 2}
+   control   stop=ok    74ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    87ms reads= 1733 windowReads=  30 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    86ms reads= 1869 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+   held      stop=ok   488ms reads= 2065 windowReads= 343 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   494ms reads= 2048 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent native busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'TOOL_EXECUTION_INTERRUPTED(run_bash)': 1, 'TOOL_LOG(run_bash)': 2, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    87ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    88ms reads= 1487 windowReads=   5 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    80ms reads= 1492 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+   held      stop=ok   472ms reads= 1706 windowReads= 238 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   476ms reads= 1720 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent native step: after Stop, no reads = {'AGENT_STATUS(offline)': 2, 'BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+   control   stop=ok   755ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok   732ms reads= 1994 windowReads= 433 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok   737ms reads= 2009 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1, 'BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+   held      stop=ok  1132ms reads= 2184 windowReads= 695 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok  1118ms reads= 2201 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1, 'BACKGROUND_TASK_UPDATED(stopped,run_ended)': 1}
+
+== antigravity (out-agy)
+== agent antigravity busy: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    94ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    93ms reads= 1988 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    92ms reads= 1958 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   496ms reads= 2196 windowReads= 319 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   468ms reads= 2178 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
+== agent antigravity step: after Stop, no reads = {'AGENT_INPUT_STATE': 1, 'AGENT_STATUS(idle)': 1, 'AGENT_STATUS(offline)': 2, 'TURN_INTERRUPTED': 1}
+   control   stop=ok    74ms reads=    0 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   reads     stop=ok    75ms reads= 1772 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   base      stop=ok    69ms reads= 1895 windowReads=   0 active_after=False step_left=0 closed=[] missing={}
+   held      stop=ok   471ms reads= 2150 windowReads= 290 active_after=False step_left=0 closed=[] missing={}
+   base-held stop=ok   476ms reads= 2225 windowReads=   1 active_after=False step_left=0 closed=[] missing={'AGENT_STATUS(offline)': 1}
