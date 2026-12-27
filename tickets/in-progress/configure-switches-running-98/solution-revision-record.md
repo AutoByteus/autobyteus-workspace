@@ -134,3 +134,17 @@
 - Intended behavior changed: `No`; the user informed
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 9, on this difference
+
+## SR-012 (2026-12-27): autobyteus-87 is merged
+
+- Trigger: Project Task Manager: 87 merged (`802029f87b`), run the merge checks of its `design-spec.md`, Risks
+- Prior result: SR-011, passed (ARCH-REV-009), in implementation
+- Reality check: updating an application whose team conversations are open, after a Save: ordinary use
+- Check "a member that left, an address with another agent": failed. A waiting switch named the address, and the attempt left the row of a missing member in place. Now it names the agent run (`agent_run_id`), and is removed when that run is no current member. The table is not released, so nothing is migrated
+- Check "the start only after 87's DS-004": failed. `resumeApplication` started the switches itself. Now its two callers do, the reentry after `takeUpOpenConversationsAgain`
+- Check "repeated ATTACHED after FAILED keeps the members": holds (read)
+- SDK: 87's additions are merged and not published; the ticket's SDK release carries them too
+- Requirements: UC-007, REQ-008 name the application's update; AC-018 added. Follow-up FU-010
+- Intended behavior changed: `No`
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 10, on this difference; the implementation takes `802029f87b` in meanwhile

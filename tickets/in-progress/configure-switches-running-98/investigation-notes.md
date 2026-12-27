@@ -90,3 +90,13 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 - `inspectBackgroundTasks` on Codex: `running` rows are commands whose turn has ended; a command that is gone without a known end is `unknown`, which is no running work. The busy-run recorder already asks every 2 s and counts a missing answer as no evidence of rest.
 - autobyteus-348 decided for team members that a switch without a conversation is a plain start without a marker; for single agents nobody had decided it. No earlier requirement asks for a line in an empty chat.
 - SDK: 0.7.0 is the released version; its three `src` folders are unchanged since. A release needs an AutoByteus release that carries the change first (`RELEASE.md`).
+
+### After the merge of autobyteus-87 (2026-12-27, `Read` at `802029f87b`; nothing run)
+
+- `planTeamMembershipChange` compares address **and** agent definition: another agent at an address is a new run; a returning member gets its former run ID.
+- `applyOne` (this branch, `9391177a94`) found the member by address and answered `already` for a missing one without removing its row.
+- `resumeApplication` has two callers: the start of AutoByteus and the reentry after a catalog change. Only the second is followed by `takeUpOpenConversationsAgain`. During the reentry the application is `REENTERING`, so Save, pick, input and reopen are refused; only a rest signal or a repetition can still try a switch. Such a run is alive, so the first pass either ends it afterwards or leaves it as one that works.
+- `ApplicationRunObserverService` stores `MEMBERS` on the stored binding and reads it again for `ATTACHED`.
+- A joining member's launch: its agent's default, else the run's `defaultLaunchConfiguration` (`team-membership-planner.ts` `launchOf`); Configure is not read.
+- Trial merge of `9391177a94` with `802029f87b` (`git merge-tree`): conflicts in the continuation service and its test, `create-application-orchestration-services.ts`, `observed-run-lifecycle-event.ts`, `application-configuration.e2e.test.ts`, `team-run-service.test.ts`.
+- SDK: 87 changed the contracts and exports of all three `src` folders additively; its delivery published nothing.
