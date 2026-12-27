@@ -42,9 +42,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // mention only resolves.
 // Agent and Team roots: DLC-007 a definition default edited after a copy started: the copy keeps its recorded values
 // through root stop/restore; a new copy uses the new default; DLC-008 two Team copies restored with the root keep their
-// recorded member launches and sources, and their members start on their recorded models. (The released shape without
-// member launches is converted by the startup migration, covered by
-// tests/app-data-migrations/delegated-copy-own-file-complete-v1; autobyteus-197 D-5.)
+// recorded member launches and sources, and their members start on their recorded models.
 // Every Team-copy member shows a complete launch (CR-461-089: no member says it follows its Team in the view).
 // About 30 seconds. `DELEGATED_LAUNCH_DEFAULTS_E2E_EVIDENCE_DIR` keeps a JSON receipt.
 // Run: env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \

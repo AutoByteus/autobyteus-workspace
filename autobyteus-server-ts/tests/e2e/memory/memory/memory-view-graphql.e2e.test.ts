@@ -10,7 +10,6 @@ import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-s
 import { buildGraphqlSchema } from "../../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
-import { configureMemorySyncCapability } from "../../../../src/memory-sync/shared/memory-sync-capability.js";
 
 const writeJson = (filePath: string, payload: unknown) => {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -36,7 +35,6 @@ describe("Memory view GraphQL e2e", () => {
 
     // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
 
-    configureMemorySyncCapability(true);
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-memory-view-"));
     if (!config.isInitialized()) {
       config.setCustomAppDataDir(tempRoot);

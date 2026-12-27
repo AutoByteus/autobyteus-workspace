@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatTaskKey, taskKeyPrefixOf, uniqueTaskKeyPrefix } from "../../../src/projects/domain/task-keys.js";
 import { assertDependenciesValid, normalizeDependsOn, sameDependencies } from "../../../src/projects/domain/task-dependencies.js";
-import { formatTaskKeyV1, taskKeyPrefixOfV1, uniqueTaskKeyPrefixV1 } from "../../../src/app-data-migrations/migrations/project-task-keys-v1/task-key-prefix-v1.js";
 
 const NAMES: Array<[string, string]> = [
   ["AutoByteus", "autobyteus"],
@@ -24,13 +23,6 @@ const NAMES: Array<[string, string]> = [
 describe("Task key rules (DEC-001, DEC-002; AC-005)", () => {
   it.each(NAMES)("derives the prefix of %j as %j", (name, prefix) => {
     expect(taskKeyPrefixOf(name)).toBe(prefix);
-  });
-
-  it("the migration's frozen copy derives the same prefixes, suffixes and keys", () => {
-    for (const [name] of NAMES) expect(taskKeyPrefixOfV1(name)).toBe(taskKeyPrefixOf(name));
-    const taken = new Set(["autobyteus", "autobyteus-2"]);
-    expect(uniqueTaskKeyPrefixV1("autobyteus", taken)).toBe(uniqueTaskKeyPrefix("autobyteus", taken));
-    expect(formatTaskKeyV1("autobyteus", 42)).toBe(formatTaskKey("autobyteus", 42));
   });
 
   it("gives a taken prefix the smallest free suffix, so keys stay unique (AC-004)", () => {

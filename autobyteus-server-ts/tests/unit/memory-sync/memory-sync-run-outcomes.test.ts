@@ -6,7 +6,6 @@ import { LocalFileMemorySyncStateStore } from "../../../src/memory-sync/source/l
 import { MemoryFileChangePlanner } from "../../../src/memory-sync/source/memory-file-change-planner.js";
 import { MemorySyncService } from "../../../src/memory-sync/source/memory-sync-service.js";
 import { createDefaultMemorySyncConfig } from "../../../src/memory-sync/source/memory-sync-config.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import type { LocalMemoryExportScanner } from "../../../src/memory-sync/source/local-memory-export-scanner.js";
 import type { MemorySyncBatchTransfer } from "../../../src/memory-sync/source/memory-sync-batch-transfer.js";
 import type { MemorySyncConfigService } from "../../../src/memory-sync/source/memory-sync-config-service.js";
@@ -42,7 +41,6 @@ describe("MemorySyncService run outcomes", () => {
   );
 
   beforeEach(async () => {
-    configureMemorySyncCapability(true);
     root = await fs.mkdtemp(path.join(os.tmpdir(), "memory-run-outcomes-"));
     stateStore = new LocalFileMemorySyncStateStore({ getAppDataDir: () => path.join(root, "app-data") });
     entries = [];

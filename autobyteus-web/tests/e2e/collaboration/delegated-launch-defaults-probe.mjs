@@ -30,11 +30,6 @@
 //   DLP-005 (AC-006, REQ-004) Manager chat on a model that is then retired: a delegation that needs the inherited layer
 //           fails in the conversation with today's text and adds nothing, an outside message is not found; an own usable
 //           default works.
-//   DLP-006 (AC-009, QR-002) Agent and Team runs whose Team copies' own files are given the released pre-change shape
-//           (no launch sources, no member launches, `taskAgent.origin`) while the backend is down, and whose own-file
-//           completion (20261019_delegated_copy_own_file_complete_v1) has not run, as after an upgrade: the restarted
-//           backend converts them; Settings shows "Source not recorded" and the Team values; a copy member then starts
-//           on the Team value.
 //   DLP-008 (AC-011, SR-005) The user's journey: a plain New chat from the Chat nav, text typed, the heading switcher
 //           to the Build team: its members are seeded (and the unusable default noted); the text and the root are kept.
 //   DLP-009 (AC-011, AC-012, SR-005) Carried starts seed members: New chat Team A → Team B (B's seeds only), New chat →
@@ -59,8 +54,8 @@
 //   DCR-001..DCR-003 (delegated-copy-restore-from-own-file AC-001..AC-004, AC-011(a)): copies of configured placements in
 //           Team and Org runs restore from their own files after the slot is edited; see delegated-copy-own-file-cases.mjs.
 //           Alone: pnpm -C autobyteus-web test:e2e:delegated-copy-own-file
-//   SIR-001..SIR-002 (remove-skill-improvement BEH-003, AC-003, AC-004): send_message_to by run id through real tool
-//           calls; an upgrade around real runs removes the feature's data once; see skill-improvement-removal-cases.mjs.
+//   SIR-001 (remove-skill-improvement BEH-003): send_message_to by run id through real tool calls; see
+//           skill-improvement-removal-cases.mjs.
 //           Alone: pnpm -C autobyteus-web test:e2e:skill-improvement-removal
 //   TLU-001 (live-tool-list-updates) tools edited in the app reach the open run: card, refusal, restore; see
 //           tool-list-update-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:tool-list-updates
@@ -118,8 +113,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { DatabaseSync } from 'node:sqlite'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, ownerSocketUrl, withNodeCredential } from '../fixtures/probe-node-access.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -190,7 +184,7 @@ const stopOwned = async (child) => {
   return exited ? 'SIGTERM' : 'SIGKILL'
 }
 
-let ownedRoot, dataRoot, workspace, backendUrl, frontUrl, browser, backend, backendPort, dbUrl, agyModelsFile, argvLog, agyToolLog, missingCodex
+let ownedRoot, dataRoot, workspace, backendUrl, frontUrl, browser, backend, backendPort, agyModelsFile, argvLog, agyToolLog, missingCodex
 const backendEnv = {}
 const gql = async (query, variables = {}) => {
   const res = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) })
@@ -869,107 +863,6 @@ defineCase('DLP-005', 'AC-006/REQ-004: the root model is retired mid-run; delega
   r.rows = await delegatedRows(page, { kind: 'agent', id: r.runId })
   assert(r.rows.length === 1 && r.rows[0].test === address('reviewer') && r.rows[0].source === 'agent_default' && r.rows[0].launch.includes(ALT_LABEL), 'Settings lists only the reviewer copy', r.rows)
   await shot(page, 'DLP-005-settings-880', 880)
-  return r
-})
-
-/**
- * Gives the Team copies' own files the released pre-change shape (no launch sources, no member launches, `taskAgent.origin`;
- * delegated-copy-restore-from-own-file D-5) and forgets the own-file completion, so the next start converts them as an
- * upgrade from a release before it does.
- */
-const OWN_FILE_COMPLETION_MIGRATION_ID = '20261019_delegated_copy_own_file_complete_v1'
-const stripToPreChangeShape = async (teamRunIds) => {
-  const files = []
-  const visit = async (dir) => {
-    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
-      const file = path.join(dir, entry.name)
-      if (entry.isDirectory()) { if (!['agy-project', '.agents', 'db'].includes(entry.name)) await visit(file); continue }
-      if (!entry.isFile() || !/^(collaboration_tree|team_run_execution_tree|agent_org_run_execution_tree)\.json$/.test(entry.name)) continue
-      const text = await fs.readFile(file, 'utf8')
-      if (teamRunIds.some((id) => text.includes(id))) files.push(file)
-    }
-  }
-  await visit(dataRoot)
-  let stripped = 0
-  // A pre-change copy recorded no launch sources and no launch of its own per member. Since autobyteus-461's own-run
-  // layout a copy's tree is its own team_run_execution_tree.json, where a member's launch is required (since a7bd0548d0):
-  // an upgrade gives a pre-change member its Team's launch (own-file-completion.ts: `member.launchConfiguration ??
-  // root.defaultLaunchConfiguration`), so the stripped member carries the Team's. Deleting it left the copies out of every
-  // tree (autobyteus-705 DLP-006, 697 FU-001).
-  const stripTeam = (team) => {
-    if (!team || !('defaultLaunchConfiguration' in team)) return
-    delete team.defaultLaunchSource
-    for (const member of team.members) {
-      if ('launchConfiguration' in member) member.launchConfiguration = structuredClone(team.defaultLaunchConfiguration)
-      delete member.launchSource; delete member.followsTeam
-    }
-    stripped += 1
-  }
-  for (const file of files) {
-    const saved = JSON.parse(await fs.readFile(file, 'utf8'))
-    for (const entry of objectsIn(saved)) if (teamRunIds.includes(entry.teamRunId)) { stripTeam(entry); stripTeam(entry.source) }
-    // A copy's own file (these are catalog copies) carries the released `origin`; a pre-change Team copy recorded no
-    // launch source (since the own-run layout, the Team's own launch source is `taskAgent.launchSource`).
-    if (saved.taskAgent) { const { launchSource: _source, ...taskAgent } = saved.taskAgent; saved.taskAgent = { ...taskAgent, origin: 'catalog' } }
-    await fs.writeFile(file, JSON.stringify(saved, null, 2))
-  }
-  const db = new DatabaseSync(fileURLToPath(dbUrl))
-  try { db.prepare('DELETE FROM app_data_migration_records WHERE migration_id = ?').run(OWN_FILE_COMPLETION_MIGRATION_ID) } finally { db.close() }
-  return { files: files.map((f) => path.relative(dataRoot, f)), stripped }
-}
-
-defineCase('DLP-006', 'AC-009/QR-002: runs saved before this change (stripped while the backend is down, as after an upgrade) reopen: Settings shows "Source not recorded" and Team values; a copy member starts on the Team value', async (page) => {
-  const r = {}
-  r.runId = await startManagerChat(page, MODEL, callTool('delegate_task', { recipient_address: address('squad'), description: 'Squad work.' }))
-  await waitFor('Squad copy', async () => teamCopies(await agentTree(r.runId), 'squad').length === 1, 120000, 1500)
-  r.pairCall = await callFromComposer(page, 'delegate Pair', 'delegate_task', { recipient_address: address('pair'), description: 'Pair work.' })
-  await waitFor('Pair copy', async () => teamCopies(await agentTree(r.runId), 'pair').length === 1, 120000, 1500)
-  await newChatFor(page, '/agent-teams', names.home)
-  await chooseModel(page, page.locator(sel('chat-composer')), AGY, MODEL)
-  const before = new Set(await teamRunIds(ids.home))
-  await typeAndSend(page, callTool('delegate_task', { recipient_address: address('squad'), description: 'Squad work.' }))
-  await page.waitForURL(/\/workspace/, { timeout: 180000 })
-  r.teamRunId = await waitFor('new team run', async () => (await teamRunIds(ids.home)).find((id) => !before.has(id)), 60000)
-  await waitFor('Squad copy in the team run', async () => teamCopies(await hostTeamTree(r.teamRunId), 'squad').length === 1, 120000, 1500)
-  const agentRun = await agentTree(r.runId)
-  const agentCopy = teamCopies(agentRun, 'squad')[0]
-  const pair = teamCopies(agentRun, 'pair')[0]
-  const teamCopy = teamCopies(await hostTeamTree(r.teamRunId), 'squad')[0]
-  r.copies = { agentCopy: pick(agentCopy, 'teamRunId'), pair: pick(pair, 'teamRunId'), teamCopy: pick(teamCopy, 'teamRunId') }
-  r.agentCopyMembers = membersOf(agentCopy)
-  // The app is quit, its saved runs are in the pre-change shape, and it starts again.
-  await stopOwned(backend)
-  r.stripped = await stripToPreChangeShape(Object.values(r.copies))
-  assert(r.stripped.stripped >= 3, 'pre-change shape not applied', r.stripped)
-  backend = await startBackend('backend-restarted')
-  await openAgentRun(page, r.runId)
-  await openSettings(page)
-  r.agentRows = await delegatedRows(page, { kind: 'agent', id: r.runId })
-  const notRecorded = (rows, addr, label) => { const row = rowsAt(rows, addr).find((x) => !x.member); assert(row && row.source === 'not_recorded', `${label}: ${addr} source not recorded`, { row, rows }); return row }
-  notRecorded(r.agentRows, address('squad'), 'Agent run')
-  notRecorded(r.agentRows, address('pair'), 'Agent run')
-  const agentEngineer = rowsAt(r.agentRows, `${address('squad')}/engineer`).find((x) => x.member)
-  const pairEngineer = rowsAt(r.agentRows, `${address('pair')}/engineer`).find((x) => x.member)
-  assert(agentEngineer?.source === 'not_recorded' && agentEngineer.launch.includes(MODEL_LABEL), 'Agent run: copy engineer on the Team value, source not recorded', agentEngineer)
-  assert(pairEngineer?.source === 'not_recorded' && pairEngineer.launch.includes(ALT_LABEL), 'Agent run: Pair engineer on the Team value, source not recorded', pairEngineer)
-  await shot(page, 'DLP-006-agent-run-settings-not-recorded-880', 880)
-  // The copy member starts on the Team value (AGY, root model), not on its agent default.
-  await backToConversation(page)
-  await typeAndSend(page, 'Resume. Marker DLP-006.')
-  await waitFor('manager answered after restart', async () => /DLP-006[\s\S]*OK/.test(await conversationText(page)), 90000)
-  await openSidebarAgent(page, r.agentCopyMembers.lead)
-  r.toEngineer = await callFromComposer(page, 'pre-change copy: message engineer', 'send_message_to', { recipient_address: '/engineer', content: 'Old-shape work.' })
-  assert(r.toEngineer.includes('"accepted":true'), 'message to the engineer not accepted', r.toEngineer)
-  await waitFor('engineer started on AGY', async () => (await agyLaunchesOf(r.agentCopyMembers.engineer)).length > 0, 90000, 1000)
-  r.engineerLaunches = await agyLaunchesOf(r.agentCopyMembers.engineer)
-  assert(JSON.stringify(r.engineerLaunches) === JSON.stringify([MODEL]), 'pre-change copy engineer did not start on the Team value', r.engineerLaunches)
-  await openTeamRun(page, r.teamRunId, ids.home)
-  await openSettings(page)
-  r.teamRows = await delegatedRows(page, { kind: 'team', id: r.teamRunId })
-  notRecorded(r.teamRows, address('squad'), 'Team run')
-  const teamEngineer = rowsAt(r.teamRows, `${address('squad')}/engineer`).find((x) => x.member)
-  assert(teamEngineer?.source === 'not_recorded' && teamEngineer.launch.includes(MODEL_LABEL), 'Team run: copy engineer on the Team value', teamEngineer)
-  await shot(page, 'DLP-006-team-run-settings-not-recorded-880', 880)
   return r
 })
 
@@ -1742,12 +1635,10 @@ registerDelegatedCopyOwnFileCases({ defineCase, assert, waitFor, delay, sel, set
   focusedCard, subjectCard, groupRow, cardSummary,
   agyLaunchDetailsOf, teamTree, teamRunIds, AGY, GROK, MODEL, ALT, GROK_MODEL, MODEL_LABEL, ALT_LABEL,
   env: () => ({ frontUrl, dataRoot, outDir }) })
-registerSkillImprovementRemovalCases({ defineCase, assert, waitFor, delay, sel, settle, shot, gql, callTool, objectsIn, pick,
-  newChatFor, chooseModel, typeAndSend, callFromComposer, conversationText, openAgentRun, openTeamRun,
+registerSkillImprovementRemovalCases({ defineCase, assert, waitFor, sel, settle, shot, gql, pick,
+  newChatFor, chooseModel, typeAndSend, callFromComposer, conversationText, openTeamRun,
   agyLaunchDetailsOf, teamTree, teamRunIds, AGY, MODEL, ALT,
-  /** Quits the backend, runs `between` while it is down, and starts it again on the same data root. */
-  restartBackend: async (label, between) => { await stopOwned(backend); if (between) await between(); backend = await startBackend(label) },
-  env: () => ({ frontUrl, dataRoot, outDir, dbUrl }) })
+  env: () => ({ dataRoot }) })
 registerToolListUpdateCases({ defineCase, assert, waitFor, delay, settle, shot, gql, newChatFor, chooseModel, typeAndSend, callFromComposer,
   callTool, openAgentRun, AGY, MODEL,
   /** The scripted AGY agent's tool calls (`AGY_FAKE_TOOL_LOG`): name, arguments, and the result or the error its MCP client got. */
@@ -1798,7 +1689,6 @@ try {
   const grok = path.join(toolsDir, 'grok')
   await fs.writeFile(grok, `#!/bin/sh\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/grok-acp/fake-grok-cli.mjs')}" "$@"\n`, { mode: 0o755 })
   // The server's own database for APP_ENV=development, which the probe reads too (autobyteus-623).
-  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'development.db')).href
   backendPort = await freePort(); const frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })

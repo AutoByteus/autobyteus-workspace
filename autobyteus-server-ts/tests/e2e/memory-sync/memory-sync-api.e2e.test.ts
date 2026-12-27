@@ -26,7 +26,6 @@ import { resetMemorySyncServiceForTests } from "../../../src/memory-sync/source/
 import { resetMemorySyncWorkerForTests } from "../../../src/memory-sync/source/memory-sync-worker.js";
 import { resetServerAddressCandidateServiceForTests } from "../../../src/server-addressing/server-address-candidate-service.js";
 import type { MemoryFileOperation, MemorySyncBatch } from "../../../src/memory-sync/shared/memory-sync-types.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import {
   createEpisodicCatalog,
   releaseProcessEpisodicCatalog,
@@ -100,7 +99,6 @@ describe("Memory Sync public API and imported memory e2e", () => {
 
     // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
 
-    configureMemorySyncCapability(true);
     for (const key of ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_MEMORY_DIR", "AUTOBYTEUS_LOG_DIR"]) {
       originalEnv[key] = process.env[key];
     }

@@ -8,7 +8,6 @@ import {
   MemoryStagedFileOffsetMismatchError,
   MemoryStagedFileVerificationError,
 } from "../../../src/memory-sync/hub/memory-hub-staged-file-store.js";
-import { configureMemorySyncCapability, MemorySyncNotMigratedError } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import { withFilePathLock } from "../../../src/persistence/file/store-utils.js";
 
 const sha256 = (content: string): string => createHash("sha256").update(content).digest("hex");
@@ -19,7 +18,6 @@ describe("MemoryHubStagedFileStore", () => {
   let store: MemoryHubStagedFileStore;
 
   beforeEach(async () => {
-    configureMemorySyncCapability(true);
     memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "memory-staged-store-"));
     store = new MemoryHubStagedFileStore({ getMemoryDir: () => memoryDir });
   });
@@ -123,15 +121,5 @@ describe("MemoryHubStagedFileStore", () => {
     await lockHeld;
     await sweep;
     expect(await exists(stagedPath("locked", "old"))).toBe(false);
-  });
-
-  it("refuses every path while Memory Sync is held back", async () => {
-    configureMemorySyncCapability(false);
-
-    await expect(store.receivedBytes("src", sha256("x"))).rejects.toBeInstanceOf(MemorySyncNotMigratedError);
-    await expect(store.appendPiece("src", sha256("x"), 0, Buffer.from("x"))).rejects.toBeInstanceOf(MemorySyncNotMigratedError);
-    await expect(store.verifyStagedFile("src", sha256("x"), 1)).rejects.toBeInstanceOf(MemorySyncNotMigratedError);
-    await expect(store.placeStagedFile("src", sha256("x"), [path.join(memoryDir, "t")])).rejects.toBeInstanceOf(MemorySyncNotMigratedError);
-    await expect(store.sweepStale()).rejects.toBeInstanceOf(MemorySyncNotMigratedError);
   });
 });

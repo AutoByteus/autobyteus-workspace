@@ -19,7 +19,6 @@ import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team
 import { TeamCommunicationStore } from "../../../../src/services/team-communication/team-communication-store.js";
 import { testAgentOrgExecutionTree, testOrgAgentNode, testOrgTeamNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
 import { address, testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
-import { configureMemorySyncCapability } from "../../../../src/memory-sync/shared/memory-sync-capability.js";
 
 /**
  * Team and AgentOrg memory explorer + member memory view through the built GraphQL schema
@@ -112,7 +111,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
 
     // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
 
-    configureMemorySyncCapability(true);
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-memory-collaboration-"));
     if (!config.isInitialized()) {
       config.setCustomAppDataDir(tempRoot);

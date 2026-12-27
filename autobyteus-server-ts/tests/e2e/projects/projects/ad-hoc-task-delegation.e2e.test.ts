@@ -19,7 +19,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // `@` → delegate → ad-hoc Task → DONE by task_id alone, through the real Studio HTTP/WebSocket server,
 // scoped MCP agent tools, roots, Project/Task services and the app-data disk layout. Only the external AGY CLI
 // is scripted: a message containing `CALL_TOOL:{...}` makes it call that actual agent tool and reply
-// `CALLED:<tool result>`. No provider inference. Covers mention-delegation-dismissal AC-001..AC-013 and AC-015
+// `CALLED:<tool result>`. No provider inference. Covers mention-delegation-dismissal AC-001..AC-012 and AC-015
 // at the server/wire boundary for the standalone Agent, Agent Team and Agent Org roots. The host agents have
 // select only the task tools create_task and update_task (no task tool is automatic); every call below uses them through the scoped MCP session.
 // Rendering, real runtimes and a real backend restart are covered by the cross-scope mentions live probe.
@@ -261,7 +261,6 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     };
     // A closure as the open view sees it (SR-084): tree changes removing the closed copies' rows (keys as `keyOf`).
     const removedRunKeys = (frames: Frame[]) => [...new Set(removedRowKeysPerChange(frames).flat().filter(isRunRowKey))].sort();
-    const closedFrame = (frame: Frame) => removedRunKeys([frame]).length > 0;
     const reopenView = async () => { view.socket.close(); view = await openView(); return snapshotOf(view.frames); };
     /** A closed Agent copy's saved conversation, read as the Memory page reads it: it is in no tree (autobyteus-469). */
     const memoryText = async (agentRunId: string) => JSON.stringify((await graphql(
@@ -440,31 +439,7 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     expect(taskNodes(await liveTree()).filter((node) => node.address === assistantAddress).map((node) => node.agentRunId)).toEqual([assistantRunId]);
     record.inRunCandidates = candidates;
 
-    // 7. REQ-012 / AC-013: with the Projects migration pending, delegation and DONE still work; Projects reject.
-    let pendingTaskId: string | undefined;
-    if (kind === "agent") {
-      const released = path.join(dataDir, "projects", "projects.json");
-      await fs.mkdir(path.dirname(released), { recursive: true });
-      await fs.writeFile(released, "{\"projects\":[]}\n");
-      try {
-        await expect(graphql(`query{projects{projectId}}`)).rejects.toThrow(/PROJECTS_MIGRATION_PENDING|Projects data is being upgraded/);
-        const pendingDelegation = await managerCalls(callTool("delegate_task", { recipient_address: reviewerAddress, description: "Reply OK." }));
-        pendingTaskId = AD_HOC_ID.exec(pendingDelegation)?.[0];
-        expect(pendingTaskId, pendingDelegation).toBeTruthy();
-        const pendingFrom = view.frames.length;
-        const pendingDone = await managerCalls(callTool("update_task", { task_id: pendingTaskId, status: "DONE" }));
-        expect(pendingDone).not.toContain("PROJECTS_MIGRATION_PENDING");
-        await until(() => view.frames.slice(pendingFrom).some(closedFrame), "closure while migration is pending", 60_000);
-        expect((await readAdHocTask(pendingTaskId!)).status).toBe("DONE");
-        const projectDuringPending = await managerCalls(callTool("update_task", { task_id: projectTaskId, status: "DONE" }));
-        expect(projectDuringPending).toMatch(/PROJECTS_MIGRATION_PENDING|Projects data is being upgraded/);
-      } finally {
-        await fs.rm(released, { force: true });
-      }
-      record.pendingTaskId = pendingTaskId;
-    }
-
-    // 8. Stop: stored reads keep the closure and the open assistant copy (AC-008).
+    // 7. Stop: stored reads keep the closure and the open assistant copy (AC-008).
     view.socket.close();
     inputChannel?.socket.close();
     await terminate(kind, rootId);
@@ -473,7 +448,7 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     for (const ref of adHocRefs) expect(keys(taskNodes(await liveTree()))).not.toContain(keyOf(ref));
     expect(taskNodes(await liveTree()).map((node) => node.agentRunId)).toContain(assistantRunId);
 
-    // 9. Restore by sending: the open assistant copy still answers by run ID (wake); the closed copy stays closed.
+    // 8. Restore by sending: the open assistant copy still answers by run ID (wake); the closed copy stays closed.
     // A stopped Org's view opens from its stored file; the next message to one of its agents on that view restores it
     // (autobyteus-461 SR-046 … SR-048: there is no Org restore mutation).
     if (kind === "agent") inputChannel = await connect("agent", rootId, (frames) => frames.some((f) => f.type === "CONNECTED"));
@@ -489,7 +464,7 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     inputChannel?.socket.close();
     await terminate(kind, rootId);
 
-    // 10. Permanent delete removes only this root's ad-hoc Tasks (AC-010): another root's ad-hoc Task and the Project Task stay.
+    // 9. Permanent delete removes only this root's ad-hoc Tasks (AC-010): another root's ad-hoc Task and the Project Task stay.
     const other = await startRoot("agent");
     const otherInput = await connect("agent", other.rootId, (frames) => frames.some((f) => f.type === "CONNECTED"));
     const otherBefore = await adHocTaskIds();
@@ -498,7 +473,6 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     let otherTaskId: string | undefined;
     await until(async () => { otherTaskId = (await adHocTaskIds()).find((id) => !otherBefore.includes(id)); return Boolean(otherTaskId); },
       "other root's ad-hoc Task", 60_000);
-    const ownTasks = [adHocTaskId!, ...(pendingTaskId ? [pendingTaskId] : [])];
     // autobyteus-461 REQ-007 / DS-13: the open assistant copy outlives its delegator's Stop (REQ-001) and is idle after its
     // answer, which counts as working, so deleting the root is refused naming it; its own Stop lets the delete go ahead.
     const refusedDelete = kind === "agent"
@@ -516,9 +490,8 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     record.beforeDelete = await Promise.all([...new Map(delegatedRuns.filter((node) => node.agentRunId).map((node) => [node.agentRunId, node])).values()]
       .map(async (node) => ({ address: node.address, agentRunId: node.agentRunId,
         active: (await graphql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: node.agentRunId! }).catch((e: Error) => ({ error: e.message }))) })));
-    record.pendingTaskIdAtDelete = pendingTaskId ?? null;
     await deletePermanently(kind, rootId).catch((error: Error) => { throw new Error(`${error.message}\nbeforeDelete=${JSON.stringify(record.beforeDelete)}`); });
-    await until(async () => { const left = await adHocTaskIds(); return ownTasks.every((id) => !left.includes(id)); }, "own ad-hoc Tasks deleted", 30_000);
+    await until(async () => !(await adHocTaskIds()).includes(adHocTaskId!), "own ad-hoc Task deleted", 30_000);
     expect(await exists(path.join(adHocRoot(), otherTaskId!, "task.json"))).toBe(true);
     expect((await projectTasks(projectId)).map((task) => task.taskId)).toEqual([projectTaskId]);
     otherInput.socket.close();
@@ -539,7 +512,7 @@ suite("@ delegates and every delegated copy is closable by its ad-hoc Task (real
     evidence[kind] = record;
   };
 
-  it("standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, migration pending, delete", async () => {
+  it("standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, delete", async () => {
     await rootScenario("agent");
   }, 300000);
 

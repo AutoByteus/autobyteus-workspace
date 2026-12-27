@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { NodeIdentityNotMigratedError } from "../../../src/remote-access/services/node-identity-service.js";
 import { NodeKeyPeerVerifier, type PeerVerificationKey } from "../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import { peerRequestTarget } from "../../../src/remote-collaboration/channel/peer-connector.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
@@ -74,15 +73,6 @@ describe("node-key peer request signature", () => {
   it("NAS-36 a request captured from A to B is refused by A (the receiver it names is B)", async () => {
     await expect(verifierOn(A, { peers: { [A]: { publicKey: KEY_A.publicKeyText, provider: null, machine: null } } }).verify(await signedRequest({ from: A, to: B })))
       .resolves.toMatchObject({ ok: false });
-  });
-
-  it("a node whose identity waits for its data migration answers 503 NODE_IDENTITY_NOT_MIGRATED (autobyteus-290 N-910)", async () => {
-    const verifier = new NodeKeyPeerVerifier({
-      ownNodeId: async () => { throw new NodeIdentityNotMigratedError(); },
-      peerKey: async () => ({ publicKey: KEY_A.publicKeyText, provider: null, machine: null }),
-      now: () => T,
-    });
-    await expect(verifier.verify(await signedRequest())).resolves.toMatchObject({ ok: false, refusal: { statusCode: 503, code: "NODE_IDENTITY_NOT_MIGRATED" } });
   });
 
   it("NAS-20 a peer at a gateway base path (company address) signs the node route its receiver sees, not the base path", async () => {

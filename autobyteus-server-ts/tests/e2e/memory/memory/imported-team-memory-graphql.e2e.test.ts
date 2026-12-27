@@ -16,7 +16,6 @@ import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/tea
 import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
 import { TeamCommunicationStore } from "../../../../src/services/team-communication/team-communication-store.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
-import { configureMemorySyncCapability } from "../../../../src/memory-sync/shared/memory-sync-capability.js";
 
 const hashesOf = async (root: string): Promise<Map<string, string>> => {
   const hashes = new Map<string, string>();
@@ -45,7 +44,6 @@ describe("imported Team memory GraphQL e2e", () => {
 
     // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
 
-    configureMemorySyncCapability(true);
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "imported-team-memory-graphql-"));
     appConfigProvider.resetForTests();
     const config = appConfigProvider.config;

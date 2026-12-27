@@ -17,7 +17,8 @@ import { onlyRuntimeModel, tokenUsageQueries } from "../helpers/token-usage-grap
 
 // autobyteus-687 M-1 through the real startup order of the BUILT server: the database step, the coverage record that the
 // Studio start writes, then the app-data migration (design spec, shapes 12 to 14). Every database is made as the release
-// before made it: its own `prisma migrate deploy`, and the app-data ledger of that release. Made-up records; no model.
+// before made it: its own `prisma migrate deploy`, and the app-data ledger of that release (the rows this build reads).
+// Made-up records; no model.
 // Shape 12 also holds one Team run in today's shape: while the history waits, a client opening it is told why.
 // Prerequisite: pnpm -C autobyteus-server-ts build (a stale dist is not proof).
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \

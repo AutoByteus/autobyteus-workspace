@@ -11,9 +11,6 @@ import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from '../he
 import { createTokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
 import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from '../../helpers/token-usage-run-record-fixtures.js';
 import { configureTokenUsageCapability } from '../../../src/token-usage/providers/token-usage-capability.js';
-import { TokenUsageRunRecordsV1AppDataMigration } from '../../../src/app-data-migrations/migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.js';
-import { TokenUsageEarlierUsageRowsMigration } from '../../../src/app-data-migrations/migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.js';
-import { LegacyTokenUsageConsolidationRepository } from '../../../src/app-data-migrations/migrations/token-usage-run-records-v1/legacy-token-usage-consolidation-repository.js';
 import type { TokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
 
 const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
@@ -140,12 +137,11 @@ describe('token usage ledger GraphQL provider semantics', () => {
     await shutdownPrisma();
   });
 
-  it('surfaces current provider/local semantics and a historical unknown row after real consolidation', async () => {
+  it('surfaces current provider and local semantics', async () => {
     const suffix = randomUUID();
     const anthropicRunId = `graphql-anthropic-${suffix}`;
     const customRunId = `graphql-custom-${suffix}`;
     const localRunId = `graphql-local-${suffix}`;
-    const unknownRunId = `graphql-unknown-${suffix}`;
 
     await store.recordObservation(buildEvent({
       runId: anthropicRunId,
@@ -217,103 +213,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
       runtimeKind: 'autobyteus',
       ingestionKind: 'autobyteus_llm_phase',
     }));
-    createdRunIds.add(unknownRunId);
-    await rootPrismaClient.tokenUsageLedgerEvent.create({
-      data: {
-        usageEventId: `graphql-provider-legacy-${suffix}`,
-        idempotencyKey: `graphql-provider-legacy:${suffix}`,
-        observedAt: new Date('2026-06-24T11:05:00.000Z'),
-        runId: unknownRunId,
-        runtimeKind: 'codex_app_server',
-        ingestionKind: 'codex_thread_token_usage',
-        usageScope: 'per_turn',
-        inputTokenSemantic: 'unknown',
-        modelProvider: 'OPENAI',
-        modelIdentifier: 'legacy-unknown',
-        reportedInputTokens: 1_000,
-        reportedOutputTokens: 20,
-        reportedTotalTokens: 1_020,
-        accountingInputTokens: 1_000,
-        accountingOutputTokens: 20,
-        accountingTotalTokens: 1_020,
-        standardInputTokens: 200,
-        cacheMissInputTokens: 200,
-        cacheReadInputTokens: 800,
-        cacheCreationInputTokens: 0,
-        cacheCreation5mInputTokens: 0,
-        cacheCreation1hInputTokens: 0,
-        cacheState: 'positive',
-        billableInputTokens: 1_000,
-        billableOutputTokens: 20,
-        currency: 'USD',
-        inputPricePerMillion: 10,
-        outputPricePerMillion: 20,
-        cachedInputReadPricePerMillion: 5,
-        pricingStatus: 'trusted',
-        missingPriceDimensionsJson: '[]',
-        estimatedApiInputCost: 0.01,
-        estimatedApiStandardInputCost: 0.002,
-        estimatedApiCacheReadInputCost: 0.008,
-        estimatedApiOutputCost: 0.004,
-        estimatedApiTotalCost: 0.014,
-        apiCostStatus: 'estimated',
-        latestPromptTokens: 1_000,
-        effectiveContextWindowTokens: 258_400,
-        contextWindowUsagePercent: 0.387,
-      },
-    });
-    // A ledger-era (v1.3.77–v1.4.52) Claude SDK turn: its reading is the multi-call
-    // result.usage sum (402.5 %). DEC-005 (a): consolidation must not rebuild it.
-    const claudeLedgerRunId = `graphql-claude-ledger-${suffix}`;
-    createdRunIds.add(claudeLedgerRunId);
-    await rootPrismaClient.tokenUsageLedgerEvent.create({
-      data: {
-        usageEventId: `graphql-provider-legacy-claude-${suffix}`,
-        idempotencyKey: `graphql-provider-legacy-claude:${suffix}`,
-        observedAt: new Date('2026-06-24T11:06:00.000Z'),
-        runId: claudeLedgerRunId,
-        runtimeKind: 'claude_agent_sdk',
-        ingestionKind: 'claude_sdk_result',
-        usageScope: 'per_turn',
-        inputTokenSemantic: 'base_excludes_cache',
-        modelProvider: 'ANTHROPIC',
-        modelIdentifier: 'claude-opus-5-5',
-        modelValue: 'claude-opus-5-5',
-        reportedInputTokens: 34,
-        reportedOutputTokens: 443,
-        reportedTotalTokens: 477,
-        accountingInputTokens: 25_027,
-        accountingOutputTokens: 443,
-        accountingTotalTokens: 25_470,
-        standardInputTokens: 34,
-        cacheMissInputTokens: 34,
-        cacheReadInputTokens: 13_656,
-        cacheCreationInputTokens: 11_303,
-        cacheCreation5mInputTokens: 0,
-        cacheCreation1hInputTokens: 0,
-        cacheState: 'positive',
-        billableInputTokens: 25_027,
-        billableOutputTokens: 443,
-        pricingStatus: 'missing',
-        missingPriceDimensionsJson: '[]',
-        apiCostStatus: 'price_missing',
-        latestPromptTokens: 4_025_193,
-        effectiveContextWindowTokens: 1_000_000,
-        contextWindowUsagePercent: 402.5193,
-      },
-    });
-    const migration = new TokenUsageRunRecordsV1AppDataMigration(
-      new LegacyTokenUsageConsolidationRepository(rootPrismaClient),
-    );
-    await expect(migration.execute()).resolves.toMatchObject({
-      status: 'SUCCEEDED',
-      summary: { scannedCount: 2, migratedCount: 2, failedCount: 0 },
-      errorMessage: null,
-    });
-    await expect(rootPrismaClient.tokenUsageLedgerEvent.count()).resolves.toBe(0);
-
-    await expect(new TokenUsageEarlierUsageRowsMigration(rootPrismaClient).execute())
-      .resolves.toMatchObject({ status: 'SUCCEEDED', errorMessage: null });
 
     const anthropic = await api.summaryOf(anthropicRunId);
     expect(anthropic).toMatchObject({
@@ -342,39 +241,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
       grossInputTokens: 40, billedCost: null, unpricedTokens: 0, cacheState: 'unsupported_or_local', latestModelProvider: 'OLLAMA',
     });
     expect(onlyRuntimeModel(local)).toMatchObject({ billing: 'local', priceStatus: 'local', estimatedApiTotalCost: null });
-
-    const unknown = await api.summaryOf(unknownRunId);
-    expect(unknown).toMatchObject({
-      grossInputTokens: 1_000,
-      standardInputTokens: 0,
-      cacheReadInputTokens: 0,
-      cacheState: 'unknown',
-      billedCost: null,
-      unbilledApiPriceCost: null,
-      otherCost: 0.004,
-      // A non-Claude ledger reading is consolidated unchanged.
-      latestPromptTokens: 1_000,
-      effectiveContextWindowTokens: 258_400,
-      contextWindowUsagePercent: 0.387,
-    });
-    expect(onlyRuntimeModel(unknown)).toMatchObject({
-      billing: 'unknown', priceStatus: 'partly_priced',
-      estimatedApiInputCost: null, estimatedApiOutputCost: 0.004, estimatedApiTotalCost: 0.004,
-    });
-    // DEC-005 (a) at the ledger boundary: totals and the report survive, the turn-sum reading does not.
-    expect(await api.summaryOf(claudeLedgerRunId)).toMatchObject({
-      grossInputTokens: 25_027,
-      cacheReadInputTokens: 13_656,
-      cacheCreationInputTokens: 11_303,
-      outputTokens: 443,
-      modelCallCount: 1,
-      latestRuntimeKind: 'claude_agent_sdk',
-      latestModelIdentifier: 'claude-opus-5-5',
-      latestPromptTokens: null,
-      effectiveContextWindowTokens: null,
-      contextWindowUsagePercent: null,
-      contextCompactionThresholdTokens: null,
-    });
   });
 
   it('serializes safe-integer token aggregates above the GraphQL Int range', async () => {

@@ -14,10 +14,6 @@ import type { LocalMemoryExportScanner } from "../../../src/memory-sync/source/l
 import type { MemoryHubClient } from "../../../src/memory-sync/source/memory-hub-client.js";
 import type { MemorySyncBatchTransfer } from "../../../src/memory-sync/source/memory-sync-batch-transfer.js";
 import type { MemoryFileInlineOperation, MemorySyncBatch, MemorySyncConfig } from "../../../src/memory-sync/shared/memory-sync-types.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
-
-// Memory Sync's stored names are current here; the hold-back itself is covered by memory-sync-hold-back.test.ts.
-beforeEach(() => configureMemorySyncCapability(true));
 
 const sha256 = (content: string): string => createHash("sha256").update(content).digest("hex");
 

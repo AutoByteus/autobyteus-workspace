@@ -9,7 +9,6 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { configureNodeIdentityCapability } from "../../../../src/remote-access/services/node-identity-service.js";
 import { startStudioE2eRuntimeServer, type StartedStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 
 describe("searchFiles through the node access gate", () => {
@@ -44,7 +43,6 @@ describe("searchFiles through the node access gate", () => {
     await fs.writeFile(path.join(folder, "src", "app.ts"), "export {};\n");
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    configureNodeIdentityCapability(true);
     started = await startStudioE2eRuntimeServer("127.0.0.1");
   }, 60_000);
 
