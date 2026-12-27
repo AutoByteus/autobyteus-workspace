@@ -10,12 +10,20 @@
 - Supplemental task artifacts: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/solution-handoff.md`, `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/follow-ups.md`, `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/evidence/retired-ids-v1.5.14.json`, `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/release-notes.md` (new in this round)
 - Design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/design-review-report.md`
 - Architecture review revision record: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `N/A`
+- Triggering rework report, revision record, or evidence: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/code-review-report.md`, `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/code-review-revision-record.md`
 
 Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations`, branch `codex/autobyteus-204-retire-old-migrations`, base `origin/personal` @ `d6fab8c979` (the v1.5.21 tag).
-Review the diff `71303c6224..HEAD`. The two untracked `*/dist/` folders are build output and are not committed.
+Review the diff `71303c6224..HEAD`; this round's delta is `05247db94d`. The two untracked `*/dist/` folders are build output and are not committed.
 
 ## Current Implementation Summary
+
+**This round (IR-002), after source review CRR-001 (Fail, Local Fix):** all four findings are addressed in `05247db94d`.
+CR-001 `PeerRelayOutcome` `notSent` loses `reason`. CR-002 `run_history.md` describes what the catalog core does today.
+CR-003 the four comments and the unused import are gone. CR-004 `app-catalog` is in the Test Impact Plan. Also in that
+commit, for you to look at because no finding names them: the same "strictly rereads" claim in
+`autobyteus-server-ts/docs/modules/agent_orgs.md` (no reread exists, on the base either); a comment of mine left above a
+removed line in the launch-defaults probe; and imports, constants and two helpers that were already unused on the base
+in files this change touches (the compiler's `--noUnusedLocals` over the touched files is how they were found).
 
 The 72 app-data migrations v1.5.14 shipped are removed with their frozen shapes, tests, fixtures, probes and one history
 script. Ten migrations stay, in their released order. Node identity, Memory Sync, custom providers and Projects no longer
@@ -25,8 +33,8 @@ round ran (was FU-004): the two Team cases of the context-file end-to-end test, 
 reply on the member's own stream and pass. Also added while it ran (SR-006, AC-004): the upgrade test of the kept
 short-folders migration, which could no longer start its old release, runs and passes against a real v1.5.15-beta.11.
 
-Outside `tickets/`, at `d34a4c6e44`: 627 files, +585 / -76,333. Server source 346 files (+67 / -33,557), server tests 223
-files (+294 / -40,601), web 20 files (+33 / -718). No file is added there (`release-notes.md` is in the ticket folder);
+Outside `tickets/`, at `05247db94d`: 627 files, +598 / -76,394. Server source 346 files (+69 / -33,558), server tests 223
+files (+299 / -40,654), web 20 files (+33 / -720). No file is added there (`release-notes.md` is in the ticket folder);
 two fixtures moved.
 
 | Commit | What |
@@ -42,16 +50,19 @@ two fixtures moved.
 | `2d7d8a4293` | REQ-007, on its own: the context-file test helper reads a Team member's reply on the member's own stream |
 | `17456a0c22` | Solution Designer: SR-006 documents |
 | `d34a4c6e44` | SR-006, on its own: the short-folders upgrade test runs against v1.5.15-beta.11 again |
+| `a7187cde8a` | IR-001 ticket documents and evidence |
+| `1e6cfcb51c` | Code Reviewer: CRR-001 documents, FU-005 and FU-006 |
+| `05247db94d` | IR-002: the review's cleanup findings |
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/tickets/in-progress/autobyteus-204-retire-old-migrations/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-002`, `SR-004`, `SR-005`, `SR-006`
 - Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`
 
 ## Routing Classification (Mandatory)
 
@@ -59,7 +70,7 @@ two fixtures moved.
 - Architecture risk: `High`
 - Design classification section / evidence reference: `design-spec.md`, Task Size And Architectural Risk
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale: 627 files and every install's startup path; a current reader that relied on a removed migration
+- Evidence and rationale: 627 files and every install's startup path (also CRR-001's view); a current reader that relied on a removed migration
   would break existing data.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
@@ -94,6 +105,9 @@ Server paths are relative to `autobyteus-server-ts/`.
 - Changed beyond removal (please read): two error messages that told the user to run a removed step
   (`token-usage-run-store.ts`, `agent-run-history-catalog-service.ts`) now stop after the error itself.
 - Frozen layer: 9 shared files remain, plus the `frozen/` folders inside five of the ten.
+- Small deviation from the design (CR-001): `design-spec.md`, Interface Boundary Mapping, leaves
+  `PeerRelayOutcome.notSent.reason` with `peerNotPaired` only. The field is removed, with a comment on the `notSent` case:
+  nothing reads it and no behavior depends on it. The review asked for no design revision.
 
 ## Important Assumptions
 
@@ -126,8 +140,9 @@ Server paths are relative to `autobyteus-server-ts/`.
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed: `Yes`
-- Dead code found elsewhere, added to `follow-ups.md`: FU-002, FU-003 (FU-001 is the Solution Designer's; FU-004, a stale test found here, is now part of this ticket as REQ-007)
+- Dead code in the touched files and modules removed: `Yes`, since IR-002. IR-001 said so too and was wrong: besides
+  CR-001 and CR-003 there were an orphaned comment and names already unused before this ticket.
+- Dead code found elsewhere, added to `follow-ups.md`: FU-002, FU-003; the review added FU-005, FU-006 (FU-001 is the Solution Designer's; FU-004, a stale test found here, is now part of this ticket as REQ-007)
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied: `Yes`
 - Deviations from a design principle decided during implementation: `None`
@@ -179,6 +194,7 @@ Picked groups:
 | `web-shell` | Node connection texts | 3 |
 | `build-release` | Package test and the removed history script | — |
 | `others` | Every ticket | — |
+| `app-catalog` (added in IR-002, CR-004) | The application package store's config loses a removed method | — |
 
 Unaffected areas: every other group. None of its tests imports removed code or names a removed ID, code or gate (the
 searches above cover all tracked files). Shared GraphQL types do not change (kind 5 does not apply).
@@ -202,6 +218,7 @@ Coverage decisions (server paths relative to `autobyteus-server-ts/`):
 | `app-data-migration-registry-order.test.ts` | migrations | Needs Update | AC-001 | Count check becomes "not empty"; the 461 case goes |
 | `app-data-migration-runner.test.ts` | migrations | Needs Update + Add | AC-001, AC-006 | Capability holders; new case: a ledger row of an unregistered migration is not listed and its retry is refused as unknown |
 | `server-runtime-app-data-migration-gate.test.ts`, `standalone-application-host-lifecycle.test.ts`, `-delegation.test.ts`, `app-data-capability-readiness.test.ts`, GraphQL `app-data-migrations.test.ts`, `appDataMigrationsStore.spec.ts` | server-lifecycle, app-runtime, migrations | Needs Update | AC-005 | Two capabilities; custom-provider hold cases go; example IDs become kept ones |
+| `tests/unit/application-packages/application-package-root-settings-store.test.ts` (added in IR-002, CR-004) | app-catalog | Needs Update | REQ-001 | Its config fake loses `getAdditionalApplicationPackageRoots`; assertions unchanged. Ran and passed in IMP-02 |
 | `tests/unit/config/prisma-import-lifecycle.test.ts` | server-lifecycle | Needs Update | REQ-001 | Cases on the removed Team-tree repository go |
 | `projects-graphql` API-009, `ad-hoc-task-delegation`, `ad-hoc-tasks`, `project-service`, `project-store-per-folder`, `task-cancelled-status`, `task-key-and-dependency-rules`, `project-store-task-keys` (comment) | projects | Needs Update | AC-005 | The pending-state and frozen-copy parts go |
 | `node-identity-service`, `node-key-peer-verifier`, `peer-pairing`, `memory-hub-response-parser` | remote-access, node-access, remote-collaboration, memory-sync | Needs Update | AC-005 | Cases about removed codes |
@@ -241,7 +258,7 @@ Acceptance criteria and where each is proved:
 | AC-007 | — | all (needs v1.5.21) |
 | AC-008 | documents and release notes | review |
 
-- Selected to run: IMP-02, IMP-05 to IMP-09 and IMP-15 to IMP-17 in Checks Run (the other IDs there are type, build and repository checks).
+- Selected to run: IMP-02, IMP-05 to IMP-09, IMP-15 to IMP-17 and IMP-19 in Checks Run (the other IDs there are type, build and repository checks).
 
 ## Checks Run
 
@@ -271,11 +288,19 @@ arm64), Node v22.23.1, in `env -i` with a temporary `HOME`. `AGY` means `RUN_AGY
 | IMP-16 | `APPLICATION_FOLDERS_UPGRADE_BASE_APP=<v1.5.15-beta.11 dist/app.js> vitest run …application-short-folders-upgrade.e2e.test.ts`; then `pnpm typecheck` | `d34a4c6e44` (run just before its commit) | The repaired test on the released server and on this build | AC-004 | Pass | `IMP-16-short-folders-upgrade.log`, `…-receipt.json`, `IMP-16-server-typecheck.log`, `IMP-16-builder-default-output.log`, `IMP-16-builder-compare.sh.txt` | `Tests 2 passed (2)`; type errors at the baseline; the builder's default output `identical: 21 files` |
 | IMP-17 | `pnpm test:e2e:node-vocabulary`, `pnpm test:e2e:skill-improvement-removal` (web, real browser, built server) | `d34a4c6e44`, on the server build of `b7ab937230` (no product change since) | The two edited probes' remaining cases; web app | AC-005 | Pass | `IMP-17-node-vocabulary-probe.log`, `IMP-17-skill-removal-probe.log` | `result Pass` (NVP-01, 03, 04); `Summary: 1 Pass, 0 Fail` (SIR-001) |
 | IMP-18 | `pnpm check:test-catalog`, `pnpm check:module-cycles --ticket`, `check_repository_artifact_hygiene.py`, `check_licensing.py` (IMP-10 again after the two repairs) | `d34a4c6e44` | Repository gates | REQ-001 | Pass | `IMP-18-*.log` | `3726 test files in 66 groups … OK`; `no new reciprocal folder pair` |
+| IMP-19 | `pnpm build`, then `node ./scripts/typecheck.mjs` (server) | `05247db94d` | Server `src` and `tests` after the cleanup; replaces IMP-01 and IMP-12 | REQ-001 | Pass | `IMP-19-server-build.log`, `IMP-19-server-typecheck.log` | `production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)` |
+| IMP-19 | `vitest run tests/unit/remote-collaboration tests/unit/memory-sync`, the five other edited unit test files, `memory-sync-api` and the three edited memory GraphQL E2E files | `05247db94d` | The relay, Memory Sync, the edited test files | CR-001, CR-003 | Pass | `IMP-19-server-unit-and-graphql.log` | `Test Files 56 passed (56)`, `Tests 418 passed (418)` |
+| IMP-19 | `vitest run` of `node-files`, `delegated-launch-config-defaults` and `org-container-package` E2E, with `AGY` | `05247db94d` | The edited built-server test files | — | Pass | `IMP-19-server-e2e-built.log` | `Test Files 3 passed (3)`, `Tests 21 passed (21)` |
+| IMP-19 | `pnpm test:e2e:skill-improvement-removal` (web) | `05247db94d` | The edited launch-defaults probe file | — | Pass | `IMP-19-skill-removal-probe.log` | `1 Pass, 0 Fail` (SIR-001) |
 
+
+- Rerun after CRR-001: the change reaches `peer-relay-client.ts`, two documents, the edited test files and one probe
+  file; no dependency, package or packaging file, so the fresh-start build (IMP-13) stands. IMP-19 covers the change and
+  the other IMP results stand.
 - Base merged this round: `No`
 - Not run, and why:
   - `tests/e2e/computers/computer-desktop-live.e2e.test.ts` (7 cases, skipped): needs its live gate and computer Docker
-    images. The change there removes one gate call and its import; the type check covers it.
+    images. The change there removes one gate call, its import and an unused `os` import; the type check covers it.
   - The other case groups of `delegated-launch-defaults-probe.mjs`: not run. The edit to that shared file removes one case
     (DLP-006), its helper and the database handle only they used; a search finds no remaining reference.
   - Fresh-start build: the Linux, Windows, Android and Docker image builds, signing and notarization need their runners.

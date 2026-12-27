@@ -7,6 +7,7 @@ The code and `implementation-handoff.md` are the authority. This record only loc
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer / `design-review-report.md` / round 2 (Pass) | N/A | Initial Baseline | SR-002, SR-004, SR-005, SR-006, ARCH-REV-002 | Implementation complete, ready for source review |
+| IR-002 | Code Reviewer / `code-review-report.md` / round 1 (Fail, CRR-001) | CR-001 to CR-004 | Local Fix | CRR-001, ARCH-REV-002 | Findings addressed, ready for recheck |
 
 ## Revision Entries
 
@@ -37,3 +38,24 @@ The code and `implementation-handoff.md` are the authority. This record only loc
 - Next recipient or routing: Code Reviewer (Large / High)
 - Remaining limitations or risks: AC-003, AC-006 through GraphQL, AC-007 and AC-002 on the standalone host are not proved
   here; see the handoff's Known Risks
+
+### IR-002 — cleanup after source review CRR-001
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, round 1
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`
+- Classification: `Local Fix`
+- Prior authoritative result: IR-001, implementation complete
+- Current authoritative result: the four findings are addressed; no behavior changed
+- Related solution revision IDs: `N/A` (none new)
+- Related architecture-review revision IDs: `ARCH-REV-002`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: the source review failed category 10 (cleanup)
+- Approved behavior or requirement IDs affected: REQ-001, REQ-003 (cleanup only)
+- Implementation delta: commit `05247db94d`, and the `app-catalog` rows of the Test Impact Plan
+- Changed files or areas: `peer-relay-client.ts`; `docs/modules/run_history.md` and `agent_orgs.md`; 14 server test files
+  and the launch-defaults web probe (comments and unused names only)
+- Local validation and result: `implementation-handoff.md`, Checks Run (IMP-19)
+- Next recipient or routing: Code Reviewer
+- Remaining limitations or risks: as IR-001. One small deviation from the design (the relay outcome's `reason` field)
