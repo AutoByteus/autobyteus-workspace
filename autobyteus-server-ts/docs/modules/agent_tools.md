@@ -379,7 +379,7 @@ both required, and calls the page's own switch,
 counted. Its text says it is used only when the user asked for the switch or agreed to it:
 that agreement is the agent's to keep, not checked in code. A refusal is an error text that
 ends "Nothing was changed." (unknown runtime or account, signed out, sign-in or accounts
-unreadable, runtime not installed, another change in progress); any other error says to
+unreadable, runtime not installed, another account change in progress); any other error says to
 call the list tool and see which account is in use. When the asking agent runs on the
 switched runtime, it gets the result and is stopped after its turn
 ([After an account change](restart_resume.md#after-an-account-change)); the MCP adapter

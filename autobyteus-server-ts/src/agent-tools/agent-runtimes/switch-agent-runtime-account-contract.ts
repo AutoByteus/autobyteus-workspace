@@ -46,7 +46,7 @@ const ACCOUNT_REFUSALS: Readonly<Record<AccountRefusal, string>> = {
 const RUNTIME_REFUSALS: Readonly<Partial<Record<AgentRuntimeErrorCode, string>>> = {
   AGENT_RUNTIME_UNKNOWN: "Unknown runtime. Take runtime from list_available_agent_runtimes.",
   AGENT_RUNTIME_NOT_INSTALLED: "This runtime is not installed on this node.",
-  AGENT_RUNTIME_BUSY: "Another change of this runtime is in progress: an update, a sign-in or another switch. Try again when it has ended.",
+  AGENT_RUNTIME_BUSY: "Another account change of this runtime is in progress. Try again when it has ended.",
 };
 
 /** A refusal in words the agent can pass on; `null` for any other error. */

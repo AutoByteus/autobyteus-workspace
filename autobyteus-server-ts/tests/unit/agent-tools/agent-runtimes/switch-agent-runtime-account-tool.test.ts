@@ -121,7 +121,8 @@ describe.each(Object.entries(HOSTS))("switch_agent_runtime_account on %s", (host
 
     const answer = await ask({ runtime: CLAUDE, account_id: "default" });
 
-    expect(answer).toEqual({ isError: true, text: expect.stringContaining("Another change of this runtime is in progress") });
+    expect(answer).toEqual({ isError: true, text:
+      "Another account change of this runtime is in progress. Try again when it has ended. Nothing was changed." });
     release({ state: "signedIn" });
     await first;
     expect(restartOutdatedRuns).toHaveBeenCalledOnce();
