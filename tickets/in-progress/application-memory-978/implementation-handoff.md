@@ -86,7 +86,7 @@ All under `autobyteus-server-ts/src/`:
 - **Release note, for whoever releases:** an application's memory now lies in its own folder; an older version does not see the moved application runs.
 - **Module cycle check** (`pnpm check:module-cycles --ticket`, base `23ac2b2fac` after the merge): no new mutual pair. Its three review findings record new one-way edges into the large cyclic groups, and that `application-bundles/utils` now belongs to them at depths 2 and 3 (`application-of-definition.ts` → `team-local-definition-id.ts`). Disposition: these are the placements and imports of the design's dependency table, among them the registry's and the capability readiness's imports of `agent-memory` (the live port for the migration, and the new capability), plus `parseCanonicalApplicationId` in the composition (AR-008). The findings were the same before the merge. Counting type-only imports, `src/` has the same mutual module pairs at base and head (61 by my count; the review counted 62).
 - **For delivery: author identity on this branch.** The document commits that are not mine (`53fe495df7`, `35e80d16db`, `759628aa90`, `e24e4f7c5f`, `8bc183885f`, `6698fa6b8e`, `e8e06d3bb3`, `8c2eba0524`) carry this computer's default git identity, which holds a computer and account name. The repository is public and the base history uses `@localhost` authors; consider rewriting the authors before merging.
-- **`application-account-switch` has one failing case**, the same on the base; the seven cases after it fail only because of it (FU-004; an outdated expectation, fixed in autobyteus-979, which is not yet in `personal`). Neither this ticket nor autobyteus-204 changes the suite.
+- **`application-account-switch` has one failing case**, the same on the base; the seven cases after it fail only because of it (FU-004; an outdated expectation, fixed in autobyteus-979, which reached `personal` after this branch's merge). Neither this ticket nor autobyteus-204 changes the suite.
 - **DCM-729 fails now and then** when its whole file runs, the same on the base (FU-006, IMP-13; recorded on autobyteus-827).
 - **E2E files that open a secret vault can fail in one long vitest run** with `SECRET_VAULT_LOCKED`, after `autobyteus-busy-agent-message` leaves a vault row in the shared test database; the same on the base (FU-007, IMP-16). Run them without it.
 
@@ -124,7 +124,7 @@ All under `autobyteus-server-ts/src/`:
 
 - macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2. No new dependency.
 - The released builds used by IMP-05, IMP-08, IMP-15 and the base comparisons were built from `git archive` exports of the tags in a temporary folder.
-- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204.
+- `origin/personal` moved during implementation. It is merged at `23ac2b2fac` (`d938e4bb8f`): the v1.5.21 release and autobyteus-204. It has since moved to `097c173c09` (2026-12-27 12:41 +0100: autobyteus-979 and `1.5.22-beta.1`), **not merged**: a trial merge conflicts only in `docs/design-cases.md`; apart from it, only `GLOSSARY.md` is changed by both sides; the base added no data migration and no use of a name this branch removed or changed.
 - The application restarted twice during the round; a check it cut was run again.
 
 ## Test Impact Plan
