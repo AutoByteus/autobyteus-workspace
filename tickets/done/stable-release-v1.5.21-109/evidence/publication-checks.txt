@@ -1,0 +1,76 @@
+Publication checks, v1.5.21, 2026-12-27, after all four runs finished
+
+== release
+draft=False prerelease=False assets=30 states=['uploaded'] latest=v1.5.21
+== assets (uploaded at, name, bytes)
+2026-12-27T06:54:51Z	AutoByteus_personal_android-1.5.21-release.apk	4696056
+2026-12-27T06:54:51Z	AutoByteus_personal_android-1.5.21-release.apk.sha256	113
+2026-12-27T06:57:42Z	autobyteus-server-1.5.21-linux-arm64.tar.gz	153104488
+2026-12-27T06:57:49Z	autobyteus-server-1.5.21-linux-arm64.json	4236
+2026-12-27T06:57:50Z	autobyteus-server-1.5.21-linux-arm64.json.sig	88
+2026-12-27T06:57:56Z	autobyteus-server-1.5.21-linux-x64.tar.gz	153929711
+2026-12-27T06:58:14Z	autobyteus-server-1.5.21-linux-x64.json	4232
+2026-12-27T06:58:15Z	autobyteus-server-1.5.21-linux-x64.json.sig	88
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-arm64-1.5.21.AppImage	355040048
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-arm64-1.5.21.AppImage.release.json	248
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-arm64-1.5.21.AppImage.release.json.sig	88
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-x64-1.5.21.AppImage	364352807
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-x64-1.5.21.AppImage.release.json	246
+2026-12-27T07:17:27Z	AutoByteus_personal_linux-x64-1.5.21.AppImage.release.json.sig	88
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-arm64-1.5.21.dmg	409061365
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-arm64-1.5.21.dmg.blockmap	425959
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-arm64-1.5.21.zip	407670831
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-arm64-1.5.21.zip.blockmap	416512
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-x64-1.5.21.dmg	433401849
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-x64-1.5.21.dmg.blockmap	451696
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-x64-1.5.21.zip	431436573
+2026-12-27T07:17:27Z	AutoByteus_personal_macos-x64-1.5.21.zip.blockmap	438655
+2026-12-27T07:17:27Z	AutoByteus_personal_windows-1.5.21.exe	144326851
+2026-12-27T07:17:27Z	autobyteus-wsl-1.5.21-x64.json	552
+2026-12-27T07:17:27Z	autobyteus-wsl-1.5.21-x64.tar.gz.001	1900000000
+2026-12-27T07:17:27Z	autobyteus-wsl-1.5.21-x64.tar.gz.002	909108063
+2026-12-27T07:19:25Z	latest-linux-arm64.yml	417
+2026-12-27T07:19:25Z	latest-linux.yml	413
+2026-12-27T07:19:25Z	latest-mac.yml	897
+2026-12-27T07:19:25Z	latest.yml	354
+same set of names as v1.5.20: True | missing [] | extra []
+server package files 6, updater files 4, every latest*.yml newer than all server files: True
+== server packages and APK
+autobyteus-server-1.5.21-linux-x64 signature VERIFIES | version 1.5.21 | level 4
+   archive digest in description matches GitHub: True | size matches: True
+autobyteus-server-1.5.21-linux-arm64 signature VERIFIES | version 1.5.21 | level 4
+   archive digest in description matches GitHub: True | size matches: True
+apk .sha256 file matches GitHub digest of the APK: True
+== updater manifests and Windows Linux archive
+latest-linux-arm64.yml version 1.5.21 | files all on the release: True | stated sizes match: True
+latest-linux.yml version 1.5.21 | files all on the release: True | stated sizes match: True
+latest-mac.yml version 1.5.21 | files all on the release: True | stated sizes match: True
+latest.yml version 1.5.21 | files all on the release: True | stated sizes match: True
+autobyteus-wsl-1.5.21-x64.tar.gz.001 bytes match: True | sha256 matches GitHub: True
+autobyteus-wsl-1.5.21-x64.tar.gz.002 bytes match: True | sha256 matches GitHub: True
+parts 2 add up to the total: True
+== Docker Hub index digests (autobyteus/autobyteus-server)
+1.5.21 sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:55.650975Z
+latest sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:57.076711Z
+beta sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:56:03.640101Z
+1.5.20 sha256:eb8eefc95f0df6139462e303c8dd7e4eda21f0cd0277473f4dc3eed8c496fb1f linux/amd64,linux/arm64 2026-12-23T08:05:07.649274Z
+latest-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64 2026-09-25T08:33:51.29669Z
+== autobyteus.com/rest/downloads
+AutoByteus_personal_android-1.5.21-release.apk
+AutoByteus_personal_linux-arm64-1.5.21.AppImage
+AutoByteus_personal_linux-x64-1.5.21.AppImage
+AutoByteus_personal_macos-arm64-1.5.21.dmg
+AutoByteus_personal_macos-x64-1.5.21.dmg
+AutoByteus_personal_windows-1.5.21.exe
+
+== iOS (run 52070882107, attempt 1)
+ARCHIVE SUCCEEDED; EXPORT SUCCEEDED; UPLOAD SUCCEEDED with no errors (AutoByteus_personal_ios-1.5.21.ipa).
+
+== all four runs on d6fab8c979
+Desktop Release: success (attempt 1, finished 07:19:29 UTC)
+Android APK Release: success (attempt 1, finished 06:54:55 UTC)
+Server Docker Release: success (attempt 1, finished 06:58:20 UTC)
+iOS App Store Connect Release: success (attempt 1, finished 07:32:26 UTC)
+
+== release page
+Latest, not a prerelease, not a draft, 30 files. Body equals release-notes.md in this ticket.

@@ -11,7 +11,7 @@
 ## What to release
 
 - Kind and version: stable `v1.5.21`, from the latest `origin/personal`.
-- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-109-stable-v1.5.21`, branch `release/autobyteus-109-stable-v1.5.21`, created from `origin/personal` `0101ce414a`. Finalization target: `personal`.
+- Worktree: the request's release worktree, branch `release/autobyteus-109-stable-v1.5.21`, created from `origin/personal` `0101ce414a`. Finalization target: `personal`.
 - Checked here: beta.17 (`v1.5.21-beta.17`) is `ef92434347`; `origin/personal` is two commits past it, which change only the four ticket documents of `tickets/done/updated-team-instructions-87/`.
 
 ## What the Task asks
