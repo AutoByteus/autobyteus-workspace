@@ -17,6 +17,7 @@ import path from 'node:path'
 import net from 'node:net'
 import os from 'node:os'
 import assert from 'node:assert/strict'
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs'
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const arg = (name, fallback) => {
   const inline = process.argv.find(a => a.startsWith(`--${name}=`)), i = process.argv.indexOf(`--${name}`)
@@ -52,11 +53,12 @@ const save = () => fs.writeFile(path.join(out, 'evidence.json'), JSON.stringify(
 const event = async (id, status, message) => {
   await save(); if (ledger) await fs.appendFile(ledger, `\n- ${new Date().toISOString()} ${id} ${status}: ${message}; ${path.join(out, 'evidence.json')}\n`)
 }
-let home, nuxt, browser, page, installed = false, log
+let home, nuxt, browser, page, shell, installed = false, log
 const scenario = async (id, name, fn) => {
   await event(id, 'Started', name)
   try {
-    await fn(); assert.deepEqual(evidence.browserErrors, [], 'Browser errors in asserted window')
+    await fn(); assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`)
+    assert.deepEqual(evidence.browserErrors, [], 'Browser errors in asserted window')
     evidence.cases[id] = { result: 'Pass', name }; await event(id, 'Completed Pass', name)
   } catch (e) {
     evidence.cases[id] = { result: 'Fail', name, error: e.message, stack: e.stack }
@@ -101,19 +103,24 @@ try {
   page = await context.newPage()
   page.on('pageerror', e => evidence.browserErrors.push({ type: 'pageerror', text: e.message }))
   page.on('console', m => { if (m.type() === 'error') evidence.browserErrors.push({ type: 'console', text: m.text() }) })
-  await page.routeWebSocket(/\/ws\//, ws => ws.send(JSON.stringify({ type: 'connected' })))
-  await page.route('**/rest/health', r => r.fulfill({ json: { status: 'ok' } }))
+  // The window's and the navigation's questions are the shared stub's; the ones below belong to this page's rows.
+  shell = await answerAppShell(page, { navigation: true })
+  // Run statuses of the shown rows: none change here.
+  await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined)
   await page.route('**/graphql', async r => {
     const p = r.request().postDataJSON() || {}; evidence.operations.push(p.operationName)
     const answers = {
-      GetAgentDefinitions: { agentDefinitions: [] }, GetAgentTeamDefinitions: { agentTeamDefinitions: [] },
-      GetAgentOrgDefinitions: { agentOrgDefinitions: [] }, ListWorkspaceRunHistory: { listWorkspaceRunHistory: [] },
-      ListCollaborationRootHistory: { listCollaborationRootHistory: [] }, GetWorkspaces: { workspaces: [] },
+      GetWorkspaces: { workspaces: [] },
       GetRunFileChanges: { getRunFileChanges: [] }, GetServerSettings: { getServerSettings: [], getEffectiveStreamingContentFlushIntervalMs: 100 },
       GetWorkspaceRunHistory: { workspaceRunHistory: { workspaceRootPath: '/dock-probe', workspaceName: 'Dock Probe Workspace', agentDefinitions: [], teamDefinitions: [] } },
+      // What the Team view's own rows read: its tree (no delegated runs), its messages, and the pictures.
+      GetRunTree: { runTree: { kind: p.variables?.kind, runId: p.variables?.runId, rows: [] } },
+      CollaborationParticipantMessages: { collaborationParticipantMessages: { messages: [], counterparts: [], hasMore: false } },
+      GetPersonProfile: { personProfile: { avatarUrl: null } },
+      GetAgentDefinitionAvatars: { agentDefinitions: [] }, GetAgentTeamDefinitionAvatars: { agentTeamDefinitions: [] },
     }
     const data = answers[p.operationName]
-    if (!data) { evidence.browserErrors.push({ type: 'unexpected-operation', operation: p.operationName, query: p.query }); return r.fulfill({ json: { errors: [{ message: 'Unexpected fixture operation' }] } }) }
+    if (!data) return r.fallback()
     await r.fulfill({ json: { data } })
   })
   await page.goto(url); await page.waitForFunction(() => !!window.__sidebarDockProbe)
@@ -245,6 +252,8 @@ try {
 } catch (e) {
   evidence.result = 'Fail'; evidence.error = e.message; process.exitCode = 1
 } finally {
+  evidence.unanswered = shell?.unanswered ?? []
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`)
   await browser?.close().catch(e => { evidence.cleanup.browserError = e.message; process.exitCode = 1 })
   if (nuxt && nuxt.exitCode === null && nuxt.signalCode === null) {
     process.kill(-nuxt.pid, 'SIGTERM')

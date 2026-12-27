@@ -897,7 +897,10 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   it needs Google Chrome: `chrome-headless-shell` does not send the added header on WebSockets.
 - Probes fail on browser errors. A probe whose fixture page renders product components must
   supply every boundary those components reach (GraphQL operations, WebSockets). Shared
-  fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`.
+  fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`: for a probe that stands in for
+  the node with routes, `app-shell-stub.mjs` answers what the app shell asks on every page and
+  names each request nobody answered; `full-screen.mjs` gives a probe full screen where headless
+  Google Chrome refuses it.
 - Pass a fresh `--output-dir`; existing evidence is never overwritten. `--ledger-file`
   (where supported) records each case as it finishes.
 - A cold Nuxt dev server re-optimizes dependencies and reloads pages. Warm it up before

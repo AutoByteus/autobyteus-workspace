@@ -9,7 +9,7 @@
 // pid, start time and count) and a page that starts the real frontend SDK (a counter, a text field and a scroll box that
 // live only in that page, and a new load ID on every load). A probe-owned Nuxt dev server serves the web app; headless
 // Chromium drives the user's journey:
-//   FM-01 the application page: header with Enter, the app's agent by name ("comes with the app"), the default folder
+//   FM-01 the application page: header with Enter, the app's agent by name (with no tag, autobyteus-774), the default folder
 //         `<app folder>/workspace`, no removed wording; an unsaved change disables Enter with "Save or cancel your
 //         changes first."
 //   FM-02 Enter: the app beside the navigation with nothing of AutoByteus above it (749: no bar; the page starts at the
@@ -21,7 +21,8 @@
 //   FM-04 Settings and back from the left panel and from the strip: the same page, not reloaded
 //   FM-05 Full screen from the row ⋯: the document's own full screen with no navigation; leaving it (the browser's exit,
 //         as Esc does) returns beside the navigation with focus on ⋯; the next Enter opens beside the navigation; browser
-//         Back goes to the screen used before entering; the worker is the same and its job continued
+//         Back goes to the screen used before entering; the worker is the same and its job continued.
+//         In a browser that refuses full screen this uses a stand-in (fixtures/full-screen.mjs); the result says which.
 //   FM-06 the row ⋯ Reload page: a new page load, the same worker, the job continued
 //   FM-07 a window reload on another screen: the running row is still there; it opens a new page on the same worker
 //   FM-08 a second window of the node: the running row and the card's chip with Stop and Enter
@@ -57,6 +58,7 @@ const root = path.dirname(webDir);
 const serverDir = path.join(root, 'autobyteus-server-ts');
 const esbuild = createRequire(path.join(root, 'autobyteus-application-devkit/package.json'))('esbuild');
 const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
+const { provideFullScreen } = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/full-screen.mjs')).href);
 const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const outputDir = path.resolve(arg('output-dir', path.join(webDir, 'test-results/application-full-mode', new Date().toISOString().replace(/[:.]/g, '-'))));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH) || undefined;
@@ -197,6 +199,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
+  evidence.fullScreen = await provideFullScreen(browser, context);
   // The locale preference is the AutoByteus window's. An init script runs in every frame, and the application's sandboxed
   // iframe has no storage (reading `localStorage` throws there), so it sets the preference in the top window only.
   await context.addInitScript(() => {
@@ -269,7 +272,7 @@ try {
     chooser: await visible('[data-testid="application-slot-chooser"]'), stopBeforeRunning: await visible('[data-testid="application-page-stop"]') };
   assert(removedWording.length === 0, `removed wording on the page: ${removedWording}`);
   assert(defaultFolder?.endsWith('/applications/configuration-probe/workspace'), `default folder: ${defaultFolder}`);
-  assert(/Probe Team/.test(agentsSection) && /comes with the app/i.test(agentsSection), `the app's team by name with its tag: ${agentsSection}`);
+  assert(/Probe Team/.test(agentsSection) && !/comes with the app/i.test(agentsSection), `the app's team by name, with no tag: ${agentsSection}`);
   assert(unsavedReason === 'Save or cancel your changes first.', `unsaved reason: ${unsavedReason}`);
   assert(!evidence.cases['FM-01'].chooser && !evidence.cases['FM-01'].stopBeforeRunning, 'no chooser, no Stop before the app runs');
 
@@ -549,6 +552,6 @@ try {
   if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(path.join(outputDir, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
-  process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
+  process.stdout.write(`${evidence.result} (full screen: ${evidence.fullScreen}): ${path.join(outputDir, 'result.json')}\n`);
   if (evidence.result !== 'Pass') process.exitCode = 1;
 }

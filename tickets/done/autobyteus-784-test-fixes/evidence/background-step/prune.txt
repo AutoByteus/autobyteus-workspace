@@ -1,0 +1,24 @@
+RETIRE bsv_worker_618d3e_6ed1e6e1e6d3417ba9fb86e79d3ca911 explicit_termination
+Error: 
+    at AgentRunActivationRegistry.removeIfCurrent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts:239:122)
+    at AgentRunManager.finishPublishedAgentRunTermination (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts:381:45)
+RETIRE bsv_worker_618d3e_2c9900d6ae5d48de9cb562007ec21634 inactive_discovery
+Error: 
+    at AgentRunActivationRegistry.removeIfCurrent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts:239:122)
+    at AgentRunActivationRegistry.getActiveRun (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts:195:38)
+    at AgentRunManager.getActiveRun (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts:215:36)
+    at AgentRunStatusProjectionService.getOverlayOrActiveProjection (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-status-projection-service.ts:130:39)
+    at AgentRunStatusProjectionService.getRunStatusProjection (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-status-projection-service.ts:87:33)
+    at AgentRunResumeConfigService.getAgentRunResumeConfig (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/run-history/services/agent-run-resume-config-service.ts:60:59)
+    at StudioRunModelConfigService.getAgentRunResumeConfig (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/run-history/services/studio-run-model-config-service.ts:44:23)
+    at async Promise.all (index 0)
+    at RunHistoryResolver.getAgentRunResumeConfig (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/api/graphql/types/run-history.ts:319:35)
+    at async Promise.all (index 0)
+RETIRE bsv_worker_618d3e_2c9900d6ae5d48de9cb562007ec21634 explicit_termination
+Error: 
+    at AgentRunActivationRegistry.removeIfCurrent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts:239:122)
+    at AgentRunManager.finishPublishedAgentRunTermination (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts:381:45)
+RETIRE bsv_manager_618d3e_5c6de1996b26431e96cc9ada324ebf61 explicit_termination
+Error: 
+    at AgentRunActivationRegistry.removeIfCurrent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts:239:122)
+    at AgentRunManager.finishPublishedAgentRunTermination (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-784-test-fixes/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts:381:45)

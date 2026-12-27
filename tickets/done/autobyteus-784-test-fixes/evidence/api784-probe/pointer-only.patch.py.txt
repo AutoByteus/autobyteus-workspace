@@ -1,0 +1,52 @@
+# Applied to the CLONE's copy of the composer menus probe only. U03 does nothing but this: hover the Claude row, move in a
+# straight line to one of Claude's models in the side menu in a set time, and record which runtime the side menu shows.
+# The shown runtime is read from the side menu's model list, so the same code runs against the base component.
+import sys
+p = sys.argv[1]; s = open(p).read()
+start = s.index("defineCase('U03'")
+anchor = "    const f = []; const r = {}\n"
+at = s.index(anchor, start) + len(anchor)
+block = r"""    await page.locator(sel('chat-model-trigger')).click()
+    await page.locator(sel('chat-model-menu')).waitFor()
+    const from = 'claude_agent_sdk'
+    const row = page.locator(`${sel('chat-model-menu')} [data-runtime="${from}"]`)
+    const side = page.locator(sel('chat-model-submenu'))
+    const shown = () => page.evaluate(() => document.querySelector('[data-test="chat-model-submenu"] [data-test^="chat-model-list-"]')?.getAttribute('data-test').replace('chat-model-list-', '') ?? null)
+    r.moves = []
+    for (const item of [0, 2]) for (const duration of [150, 300, 500]) {
+      // Open Claude's side menu afresh.
+      await page.mouse.move(1, 1); await delay(200)
+      await row.hover(); await delay(500)
+      await side.locator(sel(`chat-model-list-${from}`)).waitFor({ timeout: 90000 })
+      const rowBox = await row.boundingBox()
+      const option = side.locator('button[data-test^="chat-model-option-"]').nth(item)
+      const box = await option.boundingBox()
+      const start = { x: rowBox.x + rowBox.width / 2, y: rowBox.y + rowBox.height / 2 }
+      const end = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      const crossed = await page.evaluate(({ start, end, from }) => {
+        const seen = []
+        for (let i = 0; i <= 200; i += 1) {
+          const runtime = document.elementFromPoint(start.x + (end.x - start.x) * i / 200, start.y + (end.y - start.y) * i / 200)?.closest('[data-runtime]')?.getAttribute('data-runtime')
+          if (runtime && runtime !== from && !seen.includes(runtime)) seen.push(runtime)
+        }
+        return seen
+      }, { start, end, from })
+      await page.mouse.move(start.x, start.y); await delay(300)
+      const steps = Math.round(duration / 16); const began = Date.now()
+      for (let i = 1; i <= steps; i += 1) {
+        await page.mouse.move(start.x + (end.x - start.x) * i / steps, start.y + (end.y - start.y) * i / steps)
+        const rest = began + (i * duration) / steps - Date.now(); if (rest > 0) await delay(rest)
+      }
+      const took = Date.now() - began
+      await delay(600)
+      const move = { item, duration, took, crossed, shown: await shown(), dx: Math.round(end.x - start.x), dy: Math.round(end.y - start.y) }
+      r.moves.push(move)
+      console.log(`API-08 move ${label(vp)} ${JSON.stringify(move)}`)
+      if (move.shown !== from) f.push(`move to model ${item} in ${duration}ms: opened ${from}, became ${move.shown}`)
+    }
+    results[label(vp)] = r
+    if (f.length) fails.push(`${label(vp)}: ${f.join('; ')}`)
+    await context.close()
+    continue
+"""
+open(p, 'w').write(s[:at] + block + s[at:])

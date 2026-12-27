@@ -1,0 +1,38 @@
+Check: IMP-12
+Command: pnpm -C autobyteus-server-ts typecheck; build; vitest run tests/unit/agent-execution/agent-runs tests/unit/agent-execution/runtime; BSV three times (as IMP-02), cleared environment
+Commit: e88bf498b5
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 21:11
+
+== m2-typecheck.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 34.2s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+== m2-build.log
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+== m2-unit.log
+ Test Files  35 passed (35)
+      Tests  448 passed (448)
+   Start at  21:00:26
+
+== m2-bsv1.log
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21024ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:01:07
+
+== m2-bsv2.log
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21011ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:01:38
+
+== m2-bsv3.log
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21018ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:02:10

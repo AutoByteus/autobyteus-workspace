@@ -18,6 +18,7 @@ import net from 'node:net';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 import { routeTaskWorkerBoundaries } from '../fixtures/task-worker-boundaries.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +72,7 @@ const runCase = async (id, description, fn) => {
   finally { await save(); await record(id, 'Completed', current.result, current.error?.split('\n')[0] || description); }
 };
 const errors = () => evidence.events.filter(event => ['pageerror', 'error', 'http-error'].includes(event.kind));
-let browser, child, log, routeOwned = false;
+let browser, child, log, shell, routeOwned = false;
 try {
   await fs.copyFile(path.join(here, '../fixtures/team-group-icon.page.vue'), installed, 1); routeOwned = true;
   const port = await freePort(), backendPort = await freePort(); evidence.ports = { port, backendPort };
@@ -90,31 +91,28 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: executable });
   evidence.browser = browser.version();
   const page = await browser.newPage({ viewport: { width: 1440, height: 1200 }, locale: 'en-US' });
-  // app.vue opens the node's agent-package definition change feed on every page; the fixture has no backend.
-  await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
   page.on('response', response => { if (response.status() >= 400) evidence.events.push({ kind: 'http-error', status: response.status(), url: response.url() }); });
   page.on('pageerror', error => evidence.events.push({ kind: 'pageerror', text: error.message }));
   page.on('console', message => { if (['error', 'warning'].includes(message.type())) evidence.events.push({ kind: message.type(), text: message.text() }); });
-  await page.route('**/rest/health', route => route.fulfill({ contentType: 'application/json', body: '{"status":"ok"}' }));
+  // The window's own questions are the shared stub's; it also names what neither it nor this probe answers.
+  shell = await answerAppShell(page);
   await page.route('**/graphql', route => {
-    const query = route.request().postDataJSON()?.query ?? '';
+    const { query = '', operationName } = route.request().postDataJSON() ?? {};
     // autobyteus-461 SR-084: the fixture seeds its run trees in the store (as the server's rows); a read of a tree is left
     // unanswered so it neither fails nor replaces them.
     if (query.includes('runTree(')) return undefined;
+    // autobyteus-461 rule 2: opening a row opens its run. The fixture has no backend, so that read is left waiting
+    // rather than answered empty (an empty answer is an error to the client).
+    if (operationName === 'GetTeamRunResumeConfig') return undefined;
     const data = query.includes('serverSettings') ? { serverSettings: [] } : query.includes('agentDefinitions') ? { agentDefinitions: [] }
-      : query.includes('agentTeamDefinitions') ? { agentTeamDefinitions: [] } : query.includes('workspaces') ? { workspaces: [] } : null;
-    // autobyteus-461 rule 2: opening a row opens its run (its own reads); the fixture has no backend, so a read it does not
-    // know is left unanswered rather than answered empty (an empty answer is an error to the client).
-    if (data === null) return undefined;
+      : query.includes('agentTeamDefinitions') ? { agentTeamDefinitions: [] } : query.includes('agentOrgDefinitions') ? { agentOrgDefinitions: [] }
+      : query.includes('workspaces') ? { workspaces: [] } : null;
+    if (data === null) return route.fallback();
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) });
   });
   // delegated-copy-task-locator: Task-worker rows read their Task and retain the Projects feed.
   await routeTaskWorkerBoundaries(page);
-  // The definitions change feed the Workspaces shell opens; the fixture has no backend (baseline fix).
-  await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
-  // The window also opens the update-notifications stream (base) and holds the shown runs' statuses on /ws/run-status
-  // (autobyteus-461 SR-082); the fixture has no backend.
-  await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
+  // The shown runs' statuses (autobyteus-461 SR-082): none change here.
   await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
   await page.goto(url);
   await page.locator('[data-preview="team-icons"]').waitFor();
@@ -220,9 +218,12 @@ try {
     assert.match(await page.locator('[data-preview="team-icons"] > p').innerText(), /inspections=3/);
     assert.deepEqual(errors(), []); return { icons };
   });
+  assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`);
   evidence.result = 'Pass';
 } catch (error) { evidence.result = 'Fail'; evidence.error = error.stack; process.exitCode = 1; }
 finally {
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   const cleanup = async (name, fn) => {
     try { evidence.cleanup[name] = await fn(); }
     catch (error) { evidence.cleanup[name] = { error: error.message }; evidence.result = 'Fail'; process.exitCode = 1; }

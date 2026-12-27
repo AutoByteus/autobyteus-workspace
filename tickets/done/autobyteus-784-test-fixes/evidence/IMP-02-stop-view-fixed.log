@@ -1,0 +1,45 @@
+Check: IMP-02
+Command: env -i PATH HOME=<new> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts --no-watch  (five runs in a row)
+Commit: 29c2743ee0
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 19:53
+
+== bsv-merged-run1-195033.log
+ ✓ tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21420ms
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21040ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:50:33
+   Duration  31.40s (transform 7.33s, setup 194ms, import 9.37s, tests 21.42s, environment 0ms)
+
+== bsv-merged-run2-195105.log
+ ✓ tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21435ms
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21032ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:51:05
+   Duration  30.73s (transform 6.78s, setup 160ms, import 8.76s, tests 21.44s, environment 0ms)
+
+== bsv-merged-run3-195136.log
+ ✓ tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21442ms
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21066ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:51:37
+   Duration  30.79s (transform 6.80s, setup 170ms, import 8.81s, tests 21.44s, environment 0ms)
+
+== bsv-merged-run4-195207.log
+ ✓ tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21381ms
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21026ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:52:08
+   Duration  30.62s (transform 6.73s, setup 161ms, import 8.71s, tests 21.38s, environment 0ms)
+
+== bsv-merged-run5-195239.log
+ ✓ tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21410ms
+     ✓ BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop  21026ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:52:39
+   Duration  30.67s (transform 6.74s, setup 158ms, import 8.74s, tests 21.41s, environment 0ms)

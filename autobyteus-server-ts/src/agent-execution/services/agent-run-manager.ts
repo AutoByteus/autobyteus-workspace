@@ -410,8 +410,9 @@ export class AgentRunManager {
 
   /**
    * Exact-releases the run for this id that went offline and still owes its release, proving its
-   * runtime stopped before a replacement may be claimed. No-op when nothing is owed; never touches
-   * a published run. Every failure is retryable: a later call joins or repeats the same release.
+   * runtime stopped before a replacement may be claimed. No-op when nothing is owed; a published run
+   * only when its stop is under way and its runtime has ended. Every failure is retryable: a later
+   * call joins or repeats the same release.
    */
   async releaseRetiredRun(runId: string): Promise<void> {
     const retiredRun = this.activationRegistry.getRetiredRun(normalizeRequiredRunId(runId));

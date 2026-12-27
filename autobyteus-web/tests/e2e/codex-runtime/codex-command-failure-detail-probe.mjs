@@ -9,6 +9,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -151,21 +152,6 @@ const recordScenario = async (id, description, execute) => {
   }
 };
 
-const stubBackend = async (route) => {
-  const url = new URL(route.request().url());
-  const health = url.pathname.includes('/rest/health');
-  await route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify(health ? { status: 'ok' } : {
-      data: {
-        providerModelCatalogSnapshots: [], agentDefinitions: [], agentTeamDefinitions: [],
-        workspaces: [], workspaceInfos: [], workspacesWithMetadata: [],
-      },
-    }),
-  });
-};
-
 await fs.mkdir(outputDir, { recursive: true });
 const evidencePath = path.join(outputDir, 'evidence.json');
 const nuxtLogPath = path.join(outputDir, 'nuxt.log');
@@ -173,6 +159,7 @@ let nuxt;
 let nuxtLog;
 let browser;
 let context;
+let shell;
 let fixtureInstalled = false;
 let result = 'Pass';
 
@@ -205,7 +192,7 @@ try {
   browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
   evidence.browserVersion = browser.version();
   context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
-  await context.route('http://127.0.0.1:65534/**', stubBackend);
+  shell = await answerAppShell(context, { navigation: true });
   const page = await context.newPage();
   page.on('console', (message) => evidence.browserEvents.push({ type: `console:${message.type()}`, text: message.text() }));
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }));
@@ -361,6 +348,7 @@ try {
     },
   );
 
+  assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`);
   const browserErrors = evidence.browserEvents.filter((event) => event.type === 'pageerror' || event.type === 'console:error');
   assert.deepEqual(browserErrors, [], `Browser errors: ${JSON.stringify(browserErrors)}`);
 } catch (error) {
@@ -383,6 +371,8 @@ try {
     if (fixtureInstalled) await fs.rm(installedPagePath, { force: true });
     evidence.cleanup.fixture = fixtureInstalled ? 'removed' : 'not-installed';
   } catch (error) { result = 'Fail'; evidence.cleanup.fixture = `failed: ${error.message}`; }
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   evidence.result = result;
   evidence.finishedAt = new Date().toISOString();
   evidence.artifacts = { evidencePath, nuxtLogPath };

@@ -15,6 +15,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -46,6 +47,7 @@ const screenshotPath = path.join(outputDir, 'desktop-notice-row.png');
 let nuxt;
 let nuxtLog;
 let browser;
+let shell;
 let installed = false;
 let result = 'Pass';
 try {
@@ -70,9 +72,8 @@ try {
 
   browser = await chromium.launch({ headless: true, executablePath });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', timezoneId: 'Europe/Berlin', colorScheme: 'light' });
-  await context.route('**/rest/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
-  // The app's own plugins open these node streams on every page; the fixture has no node, so they are accepted quietly.
-  await context.routeWebSocket(/\/ws\/(agent-package-definitions|update-notifications)(\?|$)/, () => undefined);
+  // The page asks nothing of its own: the window's questions are the shared stub's, and any other request is named.
+  shell = await answerAppShell(context);
   const page = await context.newPage();
   page.on('console', (message) => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`); });
   page.on('pageerror', (error) => evidence.browserErrors.push(`pageerror: ${error.message}`));
@@ -128,6 +129,7 @@ try {
   await page.screenshot({ path: screenshotPath, fullPage: true });
   const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name);
   assert(failed.length === 0, `Failed checks: ${failed.join('; ')}`, rows);
+  assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
   assert(evidence.browserErrors.length === 0, 'Browser console errors were observed', evidence.browserErrors);
 } catch (error) {
   result = 'Fail';
@@ -143,6 +145,8 @@ try {
   await new Promise((resolve) => (nuxtLog ? nuxtLog.end(resolve) : resolve()));
   if (installed) await fs.rm(installedPagePath, { force: true });
   evidence.cleanup.installedFixture = installed ? 'removed' : 'not-installed';
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   evidence.result = result;
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`);
