@@ -1,14 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import {
   type MemorySyncFileKind,
   normalizeMemorySyncRelativePath,
   shouldExcludeMemorySyncLeaf,
 } from "../shared/memory-sync-path-policy.js";
 import type { MemoryFileEntry } from "../shared/memory-sync-types.js";
-
-type AppConfigLike = { getMemoryDir(): string };
+import type { MemorySyncFolders } from "./memory-sync-folders.js";
 
 type ScanRoot = { kind: MemorySyncFileKind; rootDir: string };
 
@@ -16,19 +14,14 @@ export type LocalMemoryExportScanResult = {
   files: MemoryFileEntry[];
 };
 
-/** Lists the regular files under the memory roots with their size and modification time. It reads no content. */
+/** Lists the regular files under the sync folders with their size and modification time. It reads no content. */
 export class LocalMemoryExportScanner {
-  constructor(private readonly config: AppConfigLike = appConfigProvider.config) {}
+  constructor(private readonly folders: MemorySyncFolders) {}
 
   async scan(): Promise<LocalMemoryExportScanResult> {
-    const memoryDir = this.config.getMemoryDir();
-    const roots: ScanRoot[] = [
-      { kind: "agents", rootDir: path.join(memoryDir, "agents") },
-      { kind: "agent_teams", rootDir: path.join(memoryDir, "agent_teams") },
-    ];
     const files: MemoryFileEntry[] = [];
 
-    for (const root of roots) {
+    for (const root of this.folders()) {
       await this.walkRoot(root, root.rootDir, files, true);
     }
     files.sort((a, b) => `${a.kind}/${a.relativePath}`.localeCompare(`${b.kind}/${b.relativePath}`));

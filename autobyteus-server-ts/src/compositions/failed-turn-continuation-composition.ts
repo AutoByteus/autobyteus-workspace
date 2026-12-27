@@ -14,8 +14,8 @@ import { agentInputTargetOf, type LaunchChanged } from "./live-agent-root-of.js"
  * continuation over the claims' one claim per failure, and, per stream, the binder from the root its handler restored
  * (as for a message) to the agent the continuation acts on. All three call the one per-kind translation
  * (`agentInputTargetOf`), which shares its post and switch with Model Routing's `liveAgentRootOf`; the handlers receive the
- * binders here and import nothing from `compositions`. A standalone run's and an Org agent unit's folder is the run's
- * stored one (`AgentMemoryLocationService.getStandaloneLocation`), which holds before its agent is ready.
+ * binders here and import nothing from `compositions`. A standalone run's and an Org agent unit's folder is the one the
+ * run's record is in (`AgentMemoryLocationService.getStandaloneLocation`), which holds before its agent is ready.
  */
 export const composeFailedTurnContinuation = (input: Readonly<{
   memoryDir: string;

@@ -33,7 +33,7 @@ describe("status carriers that read a run's folder", () => {
       overlayStore: { getOverlay: () => null } as never,
       commandRegistry: { getPresentedOutstandingRecord: () => null } as never,
       metadataService: { readMetadata: async (runId: string) => metadata(runId) } as never,
-      memoryDirOf: (runId, stored) => stored ?? memoryDirs[runId] ?? path.join(tempRoot(), "none"),
+      memoryDirOf: (runId) => memoryDirs[runId] ?? path.join(tempRoot(), "none"),
     });
 
     it("the synchronous catalog list reads the run's folder: offline, not active, failure open", () => {
@@ -43,10 +43,12 @@ describe("status carriers that read a run's folder", () => {
       expect(projection.getCatalogListStatusProjection("run-ok").statusPayload.last_turn_failed).toBe(false);
     });
 
-    it("a stored run reads its metadata's own memory directory; a missing or never-started run reads no failure", async () => {
-      const stored = folderWithFailure(true);
-      const projection = service({}, (runId) => runId === "run-stored" ? { memoryDir: stored, startedAt: "t" }
-        : runId === "run-prepared" ? { memoryDir: stored, preparedAt: "t" } : null);
+    it("a stored run reads the folder it is in, not a path its metadata holds; a missing or never-started run reads no failure", async () => {
+      const folder = folderWithFailure(true);
+      // A record written before its folder was moved names the old place (autobyteus-978).
+      const stale = path.join(tempRoot(), "moved-away");
+      const projection = service({ "run-stored": folder, "run-prepared": folder }, (runId) => runId === "run-stored" ? { memoryDir: stale, startedAt: "t" }
+        : runId === "run-prepared" ? { memoryDir: stale, preparedAt: "t" } : null);
       expect((await projection.getRunStatusProjection("run-stored")).statusPayload).toMatchObject({ status: "offline", last_turn_failed: true });
       expect((await projection.getRunStatusProjection("run-prepared")).statusPayload.last_turn_failed).toBe(false);
       expect((await projection.getRunStatusProjection("run-missing")).statusPayload.last_turn_failed).toBe(false);

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { WORKING_CONTEXT_MEDIA_FOLDER_NAME } from "autobyteus-ts/memory/store/memory-file-names.js";
+import { memorySyncFoldersOf } from "../../../src/compositions/application-memory-composition.js";
 import { LocalMemoryExportScanner } from "../../../src/memory-sync/source/local-memory-export-scanner.js";
 import { shouldExcludeMemorySyncLeaf } from "../../../src/memory-sync/shared/memory-sync-path-policy.js";
 
@@ -39,7 +40,7 @@ describe("LocalMemoryExportScanner: working-context media", () => {
     await write("agents/cu_1/working_context_media/a77b02.m4a");
     await write("agent_teams/team_1/lead_1/raw_traces.jsonl");
     await write("agent_teams/team_1/lead_1/working_context_media/3b8d40.png");
-    const { files } = await new LocalMemoryExportScanner({ getMemoryDir: () => memoryDir }).scan();
+    const { files } = await new LocalMemoryExportScanner(memorySyncFoldersOf(memoryDir)).scan();
     expect(files.map((file) => `${file.kind}/${file.relativePath}`)).toEqual([
       "agent_teams/team_1/lead_1/raw_traces.jsonl",
       "agents/cu_1/working_context_snapshot.json",

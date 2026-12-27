@@ -29,13 +29,19 @@ const put = async (file: string, value: unknown) => {
   await fs.writeFile(file, typeof value === "string" ? value : JSON.stringify(value));
 };
 const filename = "ctx_test__file.txt";
-const fixture = async (family: "team" | "org" | "standalone") => {
+const fixture = async (family: "team" | "org" | "standalone" | "application-agent" | "application-team") => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "targeted-context-")); roots.push(root);
   const memoryDir = path.join(root, "memory");
   let directory: string;
   let owner: ContextFileFinalOwnerDescriptor;
-  if (family === "team") {
-    const team = path.join(memoryDir, "agent_teams", "team");
+  const appMemory = path.join(root, "applications", "brief-studio", "memory");
+  if (family === "application-agent") {
+    directory = path.join(appMemory, "agents", "worker");
+    // A run moved into the application's memory: its record still names the folder it was written in (autobyteus-978).
+    await put(path.join(directory, "run_metadata.json"), {runId: "worker", agentDefinitionId: "def", workspaceRootPath: "/workspace", memoryDir: path.join(memoryDir, "agents", "worker"), llmModelIdentifier: "model", runtimeKind: "autobyteus"});
+    owner = {kind: "agent_final", runId: "worker"};
+  } else if (family === "team" || family === "application-team") {
+    const team = path.join(family === "team" ? memoryDir : appMemory, "agent_teams", "team");
     await put(path.join(team, "team_run_execution_tree.json"), testExecutionTree({rootTeamRunId: "team", children: [testAgentNode("/worker", {agentRunId: "worker"})], coordinatorAddress: "/worker"}));
     await put(path.join(team, "task_delegation_records.json"), {schemaVersion: 1, rootTeamRunId: "team", records: []});
     await fs.writeFile(path.join(team, "team_communication_messages_active.jsonl"), "");
@@ -123,3 +129,21 @@ it("reads a delegated team run's member by that team run's own ID, never the del
   expect(f.local.resolve(buildFinalContextFileLocator(wrong, filename))).toBeNull();
 });
 
+it.each(["application-agent", "application-team"] as const)("opens and hands over the file of a run in an application's memory (%s, autobyteus-978)", async family => {
+  const f = await fixture(family);
+  expect(f.file).toContain(path.join("applications", "brief-studio", "memory"));
+  expect(await f.read.getFinalFilePath(f.owner, filename)).toBe(f.file);
+  expect(f.local.resolve(f.locator)).toBe(f.file);
+});
+
+it.each(["the platform's memory", "the application's own database"])("refuses a link from an application run's file to %s", async target => {
+  const f = await fixture("application-agent");
+  const outside = target === "the platform's memory"
+    ? path.join(f.memoryDir, "agents", "other", "context_files", filename)
+    : path.join(f.root, "applications", "brief-studio", "db", "app.sqlite");
+  await put(outside, "not this execution");
+  await fs.unlink(f.file);
+  await fs.symlink(outside, f.file);
+  expect(await f.read.getFinalFilePath(f.owner, filename).catch(() => null)).toBeNull();
+  expect(f.local.resolve(f.locator)).toBeNull();
+});

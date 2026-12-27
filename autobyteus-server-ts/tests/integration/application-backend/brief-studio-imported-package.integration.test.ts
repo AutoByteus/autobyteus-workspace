@@ -295,7 +295,8 @@ const persistPublishedArtifactForRun = async (input: {
   fixtureRoot: string;
 }): Promise<ApplicationPublishedArtifactEvent> => {
   const memoryRoot = appConfigProvider.config.getMemoryDir();
-  const memoryDir = path.join(memoryRoot, "runs", input.runId);
+  // The run's own folder: its record is written there, and the node reads its memory where the record is.
+  const memoryDir = path.join(memoryRoot, "agents", input.runId);
   const metadataStore = new AgentRunMetadataStore(memoryRoot);
   const projectionStore = new PublishedArtifactProjectionStore();
   const snapshotStore = new PublishedArtifactSnapshotStore();

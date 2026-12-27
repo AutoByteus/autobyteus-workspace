@@ -44,13 +44,15 @@ export type AppDataCapability =
   | "custom_llm_providers"
   | "node_identity"
   | "memory_sync"
-  | "application_storage";
+  | "application_storage"
+  | "application_memory";
 export const APP_DATA_CAPABILITIES: readonly AppDataCapability[] = [
   "token_usage_history",
   "custom_llm_providers",
   "node_identity",
   "memory_sync",
   "application_storage",
+  "application_memory",
 ];
 export type AppDataCapabilityReadiness = Readonly<Record<AppDataCapability, boolean>>;
 

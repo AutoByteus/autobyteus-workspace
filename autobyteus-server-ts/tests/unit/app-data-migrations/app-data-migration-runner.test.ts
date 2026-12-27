@@ -695,17 +695,17 @@ describe("AppDataMigrationRunner", () => {
     );
 
     // Not run yet: held back. A capability no registered migration declares is ready.
-    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true, application_memory: true });
     record("m-history-a", "SUCCEEDED");
     record("m-history-b", "FAILED");
-    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true, application_memory: true });
     record("m-history-b", "RUNNING");
-    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true, application_memory: true });
     record("m-history-b", "SUCCEEDED_WITH_WARNINGS");
-    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    await expect(runner.capabilityReadiness()).resolves.toEqual({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true, application_memory: true });
   });
 
-  it("registers the token-usage, custom-provider, node-identity, Memory Sync and application folder migrations as the holders of their capabilities", () => {
+  it("registers the token-usage, custom-provider, node-identity, Memory Sync, application folder and application memory migrations as the holders of their capabilities", () => {
     const holders = new AppDataMigrationRegistry().listDefinitions()
       .filter((definition) => (definition.holdsBackCapabilities ?? []).length > 0)
       .map((definition) => [definition.id, definition.holdsBackCapabilities]);
@@ -716,6 +716,7 @@ describe("AppDataMigrationRunner", () => {
       ["20261024_memory_sync_source_id_names", ["memory_sync"]],
       ["20261204_application_short_folders", ["application_storage"]],
       ["20261223_token_usage_earlier_usage_rows", ["token_usage_history"]],
+      ["20261227_application_memory_folders", ["application_memory"]],
     ]);
   });
 

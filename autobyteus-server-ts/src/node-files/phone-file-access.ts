@@ -34,9 +34,12 @@ const CONTENT_FOLDERS: ReadonlySet<string> = new Set([
   "internal-workspaces",
   "computers",
 ]);
-/** An application's storage (`applications/<folder>`) is the node's own; its `workspace` holds the owner's content. */
+/**
+ * An application's storage (`applications/<folder>`) is the node's own; its `workspace` and `memory` hold the owner's
+ * content.
+ */
 const APPLICATIONS_FOLDER = "applications";
-const APPLICATION_WORKSPACE_FOLDER = "workspace";
+const APPLICATION_CONTENT_FOLDERS: ReadonlySet<string> = new Set(["workspace", "memory"]);
 /** The starter's folder in every Docker and WSL node image (`docker/starter/starter-paths.mjs`, kept equal by a test). */
 export const SERVER_PACKAGES_FOLDER = "/home/autobyteus/server-packages";
 /** The type `statfs(2)` gives for the kernel's process file system (`/proc` on Linux, wherever it is mounted). */
@@ -75,7 +78,8 @@ const serverPackagesIdentity = (): string | null => {
 const isContent = (below: readonly string[]): boolean => {
   const [first, , third] = below;
   if (first === undefined) return false;
-  return CONTENT_FOLDERS.has(first) || (first === APPLICATIONS_FOLDER && third === APPLICATION_WORKSPACE_FOLDER);
+  return CONTENT_FOLDERS.has(first)
+    || (first === APPLICATIONS_FOLDER && third !== undefined && APPLICATION_CONTENT_FOLDERS.has(third));
 };
 
 /** Whether the file or folder at this real path lies in a place of AutoByteus's own. */

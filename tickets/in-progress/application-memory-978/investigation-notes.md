@@ -40,7 +40,6 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise. Line numb
 | `app-data-migrations/app-data-migration-registry.ts` | 82 released entries; the last registered is `20261223_token_usage_earlier_usage_rows`. |
 | `migrations/team-run-history-index-v2/existing-team-row-repair.ts:82` | An index rebuild that runs late drops the row of a Team run whose folder it does not find under `memory/`. New runs must not be in an application's home before such a migration has finished. |
 | `node-files/phone-file-access.ts:78` | `applications/<folder>/` is closed to a phone except `workspace/`. |
-
 | `context-files/services/context-file-path-validation.ts`, called in `context-file-read-service.ts:41` and `context-file-local-path-resolver.ts:146` | An attachment is served, or given to the agent, only when it lies in `<data>/memory`; otherwise "not found", or silently left out. |
 | `remote-collaboration/inbound/received-files.ts:170` | A file from another node is placed only when the agent's folder lies in `<data>/memory`; otherwise it throws. |
 | `standalone-agent-run-root/services/standalone-root-collaborators.ts:31`, `team-run-collaborators.ts:26`, `collaborator-candidate-policy.ts:114` | Only a run with an application binding is refused shared agents. A user-started run of an application's agent has none, so it can delegate, also to another node. |

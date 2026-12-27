@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RunFolderDiscovery } from "../../../src/agent-memory/services/run-folder-discovery.js";
 import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
+import { memoryHomesOf } from "../../../src/agent-memory/store/memory-homes.js";
 import type { WorkJournalChangeListener } from "../../../src/agent-work-journal/domain/work-journal-models.js";
 import { EpisodicCatalog } from "../../../src/agent-episodic-catalog/services/episodic-catalog.js";
 import { writeStoredOrgContainer } from "../../helpers/stored-org-container.js";
@@ -23,13 +24,14 @@ const MEMBER_DEF = `${ORG}-lead-def`;
 let memoryDir: string;
 const catalogs: EpisodicCatalog[] = [];
 beforeEach(async () => {
-  memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "catalog-org-unit-"));
+  memoryDir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), "catalog-org-unit-")), "memory");
+  await fs.mkdir(memoryDir);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 afterEach(async () => {
   for (const catalog of catalogs.splice(0)) await catalog.stop();
   vi.restoreAllMocks();
-  await fs.rm(memoryDir, { recursive: true, force: true });
+  await fs.rm(path.dirname(memoryDir), { recursive: true, force: true });
 });
 
 const trace = async (folder: string): Promise<string> => {
@@ -56,7 +58,7 @@ describe("EpisodicCatalog: an Org unit's journal change (autobyteus-703 REQ-004)
     };
     const discovery = new RunFolderDiscovery(memoryDir);
     const refreshes = vi.spyOn(discovery, "findRunsOfRoot");
-    const catalog = new EpisodicCatalog({ layout, discovery, journals, tasks: { currentTaskOf: () => null } as never, quietMs: 20, maxWaitMs: 200 });
+    const catalog = new EpisodicCatalog({ homes: memoryHomesOf(memoryDir), discovery, journals, tasks: { currentTaskOf: () => null } as never, quietMs: 20, maxWaitMs: 200 });
     catalogs.push(catalog);
     catalog.start({ taskTitles: { taskTitleOf: async () => null } });
     await catalog.whenStartPassDone();

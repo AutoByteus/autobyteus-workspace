@@ -308,6 +308,10 @@ These rules are hard rules. A design or review that breaks one fails.
     autobyteus-461 (`delegated-runs-own-runs-v1`, SR-078 and SR-079).
   - Until the runner orders and re-runs migrations by itself, this is each new
     migration's job.
+- **A migration of run folders covers every memory home** (autobyteus-978): the
+  node's `memory/` and every `applications/<folder>/memory/`. An earlier one that
+  Settings can run again must not treat a run that moved to an application's home
+  as deleted (`runFolderInApplicationHome`).
 
 ## 5. Operating Assumptions and Reachability
 

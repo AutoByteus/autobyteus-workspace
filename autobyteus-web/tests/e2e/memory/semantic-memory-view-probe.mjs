@@ -505,7 +505,7 @@ try {
   // autobyteus-608 DC-003: no title row: the heading for screen readers, the line as the Global tab's tooltip.
   check('SMV-070', (await text('[data-test="global-memory-page"] > h1')) === 'Global memory'
     && (await page.locator('[data-test="global-memory-page"] > h1').getAttribute('class')).includes('sr-only'), 'The Global title (for screen readers)');
-  check('SMV-071', (await page.locator('[data-test="memory-browse-tab-global"]').getAttribute('title')) === 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it.', "The Global line (the tab's tooltip)");
+  check('SMV-071', (await page.locator('[data-test="memory-browse-tab-global"]').getAttribute('title')) === 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.', "The Global line (the tab's tooltip)");
   await page.locator('[data-test="semantic-memory-explorer"] .file-header', { hasText: 'product.md' }).click();
   await page.locator('text=runs agents on your own nodes').first().waitFor();
   const globalPanel = await placement('[data-test="semantic-memory-explorer"]');

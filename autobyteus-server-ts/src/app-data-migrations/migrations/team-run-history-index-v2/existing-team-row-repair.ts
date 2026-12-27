@@ -5,13 +5,15 @@ import type { DefinitionNameLookup } from "../../domain/definition-name-lookup.j
 import type { TeamRunIndexRowRecord } from "../../frozen/server/run-history/store/team-run-history-index-record-types.js";
 import { canonicalizeWorkspaceRootPath } from "../../frozen/server/run-history/utils/workspace-path-normalizer.js";
 import { compactSummary } from "../../frozen/server/run-history/services/run-history-service-helpers.js";
+import { runFolderInApplicationHome } from "../../frozen/application-folders/run-folder-in-application-home.js";
 
 /**
  * autobyteus-500 G-2 (FU-029), a same-ID repair of `20260521_team_run_history_index_v2`: an existing index row whose team
  * run has no `team_run_metadata.json` (461 moved delegated teams to their own files) was dropped as stale. When the
  * migration runs late over a pre-v2 index, its rows may be legacy-shaped, and the current reader rejects the whole index
  * for one row it cannot read. Each such row is now:
- * 1. removed when the folder `agent_teams/{teamRunId}/` is gone (stale, as before);
+ * 1. removed when the folder `agent_teams/{teamRunId}/` is gone (stale, as before), from the memory folder and from
+ *    every application's memory folder (autobyteus-978, D-8);
  * 2. kept, values unchanged, when it passes the reader's row rules;
  * 3. else rebuilt as a current row from the row and the folder's `team_run_execution_tree.json` (read tolerantly);
  * 4. omitted (`SKIPPED`, a warning) when the folder has no readable tree; the folder is left as it is.
@@ -77,8 +79,10 @@ export const repairExistingTeamRows = async (
     if (rebuiltTeamRunIds.has(teamRunId)) continue;
     const detail = (status: AppDataMigrationItemDetail["status"], message: string) =>
       input.details.push({ itemId: teamRunId, filePath: input.indexPath, status, message });
-    const teamDir = path.join(input.memoryDir, "agent_teams", teamRunId);
-    if (!SAFE_ID.test(teamRunId) || !(await exists(teamDir))) {
+    const platformDir = path.join(input.memoryDir, "agent_teams", teamRunId);
+    const teamDir = !SAFE_ID.test(teamRunId) ? null
+      : await exists(platformDir) ? platformDir : runFolderInApplicationHome(input.memoryDir, "agent_teams", teamRunId);
+    if (!teamDir) {
       detail("SKIPPED", "Removed stale existing team index row because no team folder was found.");
       continue;
     }

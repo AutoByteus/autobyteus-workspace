@@ -22,8 +22,8 @@ const EXCLUDED_BARE_OPENS: Readonly<Record<string, string>> = {
   "app-data-migrations/migrations/custom-provider-readable-id/custom-provider-readable-id-application-selector-migrator.ts":
     "one-time app-data migrator, outside CR-006",
   // autobyteus-732: the folder migration runs once at host startup; `config` refuses while folders still wait for it.
-  "app-data-migrations/migrations/application-short-folders/application-folder-records.ts":
-    "one-time app-data migration (record A), outside CR-006",
+  "app-data-migrations/frozen/application-folders/application-folder-records.ts":
+    "one-time app-data migrations (record A), outside CR-006",
   "app-data-migrations/migrations/application-short-folders/application-folder-references.ts":
     "one-time app-data migration (saved launch overrides), outside CR-006",
   "app-data-migrations/migrations/application-short-folders/frozen/released-application-identity-of-folder.ts":

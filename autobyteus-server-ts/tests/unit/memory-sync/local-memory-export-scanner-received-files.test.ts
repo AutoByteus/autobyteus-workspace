@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { memorySyncFoldersOf } from "../../../src/compositions/application-memory-composition.js";
 import { LocalMemoryExportScanner } from "../../../src/memory-sync/source/local-memory-export-scanner.js";
 
 /**
@@ -25,7 +26,7 @@ describe("LocalMemoryExportScanner: received files", () => {
     await write("agents/pm_1/received_files/publisher_r1/cut.mp4");
     await write("agent_teams/team_1/lead_1/raw_traces.jsonl");
     await write("agent_teams/team_1/lead_1/received_files/assistant_a1/brief.pdf");
-    const { files } = await new LocalMemoryExportScanner({ getMemoryDir: () => memoryDir }).scan();
+    const { files } = await new LocalMemoryExportScanner(memorySyncFoldersOf(memoryDir)).scan();
     expect(files.map((file) => `${file.kind}/${file.relativePath}`)).toEqual([
       "agent_teams/team_1/lead_1/raw_traces.jsonl",
       "agents/pm_1/communication_messages_active.jsonl",

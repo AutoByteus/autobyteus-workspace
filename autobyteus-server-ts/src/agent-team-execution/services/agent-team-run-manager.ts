@@ -5,6 +5,8 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
 import { recordRunProjectStart } from "../../agent-execution/domain/run-project-context.js";
 import { isDeepStrictEqual } from "node:util";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+import { memoryHomeRule } from "../../agent-memory/services/memory-home-rule.js";
+import { memoryHomesOf, type MemoryHomes } from "../../agent-memory/store/memory-homes.js";
 import { TeamRunExecutionTreeStore } from "../../run-history/store/team-run-execution-tree-store.js";
 import { TeamRunStatePackageLoader } from "../../run-history/services/team-run-state-package-loader.js";
 import { TeamCommunicationStore } from "../../services/team-communication/team-communication-store.js";
@@ -73,6 +75,7 @@ export type AgentTeamRunManagerOptions = Readonly<{
 export class AgentTeamRunManager {
   private static instance: AgentTeamRunManager | null = null;
   private readonly memoryLayout: AgentMemoryLayout;
+  private readonly memoryHomes: MemoryHomes;
   private readonly factory: FlatTeamExecutionFactory;
   private readonly memberExecutionContextBuilder: MemberExecutionContextBuilder;
   private readonly executionTreeStore: TeamRunExecutionTreeStore;
@@ -124,6 +127,7 @@ export class AgentTeamRunManager {
     }
     const memoryDir = required(options.memoryDir, "memoryDir");
     this.memoryLayout = new AgentMemoryLayout(memoryDir);
+    this.memoryHomes = memoryHomesOf(memoryDir);
     this.packageCatalog = new TeamRunPackageCatalog(memoryDir);
     this.factory = options.flatTeamExecutionFactory;
     this.memberExecutionContextBuilder = options.memberExecutionContextBuilder;
@@ -167,6 +171,8 @@ export class AgentTeamRunManager {
         rootTeamRunId,
         messages: Object.freeze([]),
       });
+      memoryHomeRule().placeNewRun(this.memoryHomes, { kind: "agent_team", runId: rootTeamRunId,
+        applicationId: input.config.applicationBinding?.applicationId ?? null, definitionId: input.config.rootTeam.teamDefinitionId });
       const teamMemoryDir = this.teamMemoryDir(rootTeamRunId);
       const root = await materializeTeamRoot({
         config: input.config,

@@ -7,8 +7,8 @@ import { createStoredTeamRunExecutionTreeLocationService } from "../run-history/
 /**
  * The read-only facts of a failed run for its card (autobyteus-771 AR-007), whether its agent is active or not: its memory
  * folder (where its failed turns are), its agent definition, whether an application owns it, and its workspace. A
- * standalone or application run's folder is its stored one (`getStandaloneLocation`, the continuation's rule: it holds
- * before the agent is ready); a Team or Org member's comes from its root's stored tree, with its definition and workspace
+ * standalone or application run's folder is the one its record is in (`getStandaloneLocation`, the continuation's rule:
+ * it holds before the agent is ready); a Team or Org member's comes from its root's stored tree, with its definition and workspace
  * from its node there. The listener and card share the live ownership fact; only a stopped run uses its stored
  * application binding. Null when the root does not hold the run.
  */

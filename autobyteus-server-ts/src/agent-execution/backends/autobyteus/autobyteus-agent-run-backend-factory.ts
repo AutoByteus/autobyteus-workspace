@@ -334,14 +334,14 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
       peerDiscovery: this.peerDiscovery,
       logger,
     });
-    const semanticMemory = await (this.options.semanticMemory ?? getAgentSemanticMemory()).prepareForRun(agentDefinitionId);
+    const semanticMemory = await (this.options.semanticMemory ?? getAgentSemanticMemory())
+      .prepareForRun({ agentDefinitionId, memoryDir: options.memoryDir ?? null });
     const resolvedPrompt = composeNativeAutoByteusPrompt({
       agentDefinition: agentDef,
       workspaceRootPath,
       memberExecutionContext: options.memberExecutionContext ?? null,
       project: options.project,
-      semanticMemoryPath: semanticMemory.agentFolder,
-      globalSemanticMemoryPath: semanticMemory.globalFolder,
+      semanticMemory,
     });
 
     const inputProcessors: BaseAgentUserInputMessageProcessor[] = [];

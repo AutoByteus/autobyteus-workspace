@@ -169,10 +169,12 @@ public internet.
 
 ## Sync Behavior
 
-A source scans its local memory roots:
+A source scans its local memory roots, in every [memory home](../modules/agent_memory.md#memory-homes-autobyteus-978):
 
-- `memory/agents/`
-- `memory/agent_teams/`
+- `memory/agents/` and `applications/<folder>/memory/agents/`, sent as `agents`
+- `memory/agent_teams/` and `applications/<folder>/memory/agent_teams/`, sent as `agent_teams`
+
+A file has the same kind and relative path on the hub whichever home its run is in.
 
 The scanner lists regular files with their size and modification time; it reads no content. It skips
 symlinks and temporary leaves such as `.tmp`, `.partial`, `.lock`, `.swp`, `.swx`, and `.DS_Store`. It also skips

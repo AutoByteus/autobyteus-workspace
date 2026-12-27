@@ -79,8 +79,11 @@ const appFolders = (root: string) => readdirSync(path.join(root, "applications")
 /** Files that hold a run or folder reference (the migration's list) and `workspaces.json`. */
 const REFERENCE_FILE_NAMES = new Set(["run_metadata.json", "team_run_execution_tree.json", "agent_org_run_execution_tree.json",
   "team_run_metadata.json", "run_history_index.json", "team_run_history_index.json", "agent_org_run_history_index.json"]);
+/** An application's runs are in its own `memory/` since this build's later migration (autobyteus-978). */
+const memoryFolders = (root: string) => [path.join(root, "memory"),
+  ...(existsSync(path.join(root, "applications")) ? readdirSync(path.join(root, "applications")) : []).map((folder) => path.join(root, "applications", folder, "memory"))];
 const referenceFiles = (root: string) => [
-  ...filesUnder(path.join(root, "memory")).filter((file) => REFERENCE_FILE_NAMES.has(path.basename(file))),
+  ...memoryFolders(root).flatMap(filesUnder).filter((file) => REFERENCE_FILE_NAMES.has(path.basename(file))),
   ...[path.join(root, "workspaces.json")].filter((file) => existsSync(file)),
 ];
 const folderRows = (root: string) => {

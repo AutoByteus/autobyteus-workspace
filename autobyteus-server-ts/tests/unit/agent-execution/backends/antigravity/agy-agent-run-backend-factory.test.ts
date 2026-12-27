@@ -19,6 +19,7 @@ import { describeActivationFailure } from "../../../../../src/agent-collaboratio
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
+import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
 const { start, stop, streamListeners, stderr } = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(),
   streamListeners: [] as Array<(message: unknown) => void>, stderr: { text: "" } }));
 
@@ -88,7 +89,7 @@ describe("AGY backend capability admission and preserved bindings", () => {
       new AgentSemanticMemory({ memoryDir: path.join(base, "server-memory") }),
     );
     config = new AgentRunConfig({ agentDefinitionId: "test-agent", llmModelIdentifier: "test-model",
-      autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
+      autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "server-memory", "agents", "run"),
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI });
   });
 
@@ -154,6 +155,16 @@ describe("AGY backend capability admission and preserved bindings", () => {
     // prompt, right before the capsule's Working Environment.
     expect(markdown).toMatch(/\n## Global Semantic Memory\n\n[^\n]+\n\n## Working Environment\n/);
     expect(markdown).not.toContain("Long-Running Commands");
+    await backend.terminate();
+  });
+
+  it("writes an application's semantic folders into the agent file of a run in its memory home (autobyteus-978 REQ-002, AC-004)", async () => {
+    const appMemory = path.join(base, "applications", "brief-studio", "memory");
+    const inApplication = new AgentRunConfig({ ...config, memoryDir: path.join(appMemory, "agents", "run") } as never);
+    const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: inApplication, runId: "run" }));
+    const manifest = JSON.parse(await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", "manifest.json"), "utf8"));
+    const markdown = await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", ".agents", "agents", manifest.agentName, "agent.md"), "utf8");
+    expect(markdown).toContain(applicationSemanticSections(path.join(appMemory, "semantic", "test-agent"), path.join(appMemory, "semantic-global")));
     await backend.terminate();
   });
 
@@ -528,7 +539,7 @@ describe("AGY backend capability admission and preserved bindings", () => {
     }
     expect(process.env.AUTOBYTEUS_GITHUB_API_URL).toBeUndefined();
 
-    const other = new AgentRunConfig({ ...config, agentDefinitionId: "other-agent", memoryDir: path.join(base, "memory-other") } as never);
+    const other = new AgentRunConfig({ ...config, agentDefinitionId: "other-agent", memoryDir: path.join(base, "server-memory", "agents", "run-other") } as never);
     const unallowed = await prepareAndReleaseOnFailure(withAccess.beginPreparation({ kind: "new", config: other, runId: "run-other" }));
     await unallowed.terminate();
     const otherEnvironment = start.mock.calls[2]![0].env;

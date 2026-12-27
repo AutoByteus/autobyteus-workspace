@@ -5,6 +5,7 @@ import {
 } from "autobyteus-ts/memory/store/memory-file-names.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 import { RAW_TRACES_MANIFEST_FILE_NAME } from "autobyteus-ts/memory/store/raw-trace-archive-manifest.js";
+import { AgentMemoryLayout } from "./agent-memory-layout.js";
 
 const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
@@ -24,36 +25,32 @@ export type ActiveRawTraceSnapshot = {
 
 export class MemoryFileStore {
   private baseDir: string;
-  private readonly runRootSubdir: string;
+  /** Null when the run folders lie directly under `baseDir`. */
+  private readonly layout: AgentMemoryLayout | null;
   private readonly warnOnMissingFiles: boolean;
 
+  /**
+   * `baseDir` is a memory folder, and the runs are its Agent runs, in every memory home; with `runRootSubdir: ""` it is
+   * the folder that holds the run folders themselves.
+   */
   constructor(
     baseDir: string,
-    options: { runRootSubdir?: string; warnOnMissingFiles?: boolean } = {},
+    options: { runRootSubdir?: ""; warnOnMissingFiles?: boolean } = {},
   ) {
     this.baseDir = baseDir;
-    this.runRootSubdir = options.runRootSubdir ?? "agents";
+    this.layout = options.runRootSubdir === "" ? null : new AgentMemoryLayout(baseDir);
     this.warnOnMissingFiles = options.warnOnMissingFiles ?? true;
   }
 
-  private getRunRootDir(): string {
-    if (!this.runRootSubdir) {
-      return this.baseDir;
-    }
-    return path.join(this.baseDir, this.runRootSubdir);
-  }
-
   getRunDir(runId: string): string {
-    return path.join(this.getRunRootDir(), runId);
+    return this.layout ? this.layout.getStandaloneRunDirPath(runId) : path.join(this.baseDir, runId);
   }
 
   listRunDirs(): string[] {
-    const agentsDir = this.getRunRootDir();
-    if (!fs.existsSync(agentsDir)) {
-      return [];
-    }
-    return fs
-      .readdirSync(agentsDir, { withFileTypes: true })
+    const roots = this.layout ? this.layout.runRootDirPaths("agent") : [this.baseDir];
+    return roots
+      .filter((root) => fs.existsSync(root))
+      .flatMap((root) => fs.readdirSync(root, { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();

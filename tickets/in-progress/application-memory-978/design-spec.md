@@ -114,7 +114,7 @@ Decisions:
   - *A needed owner found by a process lookup:* `MemoryHomeRule`. Its users are created in several places: the run supervisor, `AgentRunService`'s own default, and the GraphQL readers of `getAgentSemanticMemory()`. Principle 13's three conditions hold. (1) *Order:* each host binds it right after it applies the capabilities, before it builds its server, its run services and any listener (`server-runtime.ts:195`, `start-standalone-application-host.ts:158`). (2) *Missing:* `memoryHomeRule()` throws "The memory home rule is not bound"; no fallback to the platform. (3) *No hidden cycle:* the rule calls two functions it was given and calls no user of it. `bindProcessFileShares` is the same pattern. The same holds for `bindMemorySyncFolders` below.
 - Deliberate deviation: D-3 keeps writing a field that current code does not read. Reason: released migrations that are still waiting on some node read it. The type's comment says so.
 - Root cause classification: `Missing Invariant` (nothing says which owner a memory belongs to)
-- Refactor needed now: `Yes`, the three responses above
+- Refactor needed now: `Yes`, the responses to the triggers above
 - Deferrals: none
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
@@ -193,7 +193,7 @@ Decisions:
 
 1. *Need:* yes, see the rationale; a tolerant reader would mix the memories for good.
 2. *Availability:* nothing is held back but the new place. With all history unreadable the node starts, and applications run.
-3. *Source and target:* shape inventory in the notes, F-1 to F-10; each has a fixture. The target is admitted by the readiness index, as before.
+3. *Source and target:* shape inventory in the notes, F-1 to F-12; each has a fixture. The target is admitted by the readiness index, as before.
 4. *Disposition:* moved, already moved (read only for its definition IDs), platform (stays), unreadable or unassigned (stays, warning), failed (retry). The status says how the attempt went; a run is admitted by its own files.
 5. *Commit and retry:* the rename is atomic. No marker, hash or journal.
 6. *Late and repeated predecessors:* prerequisites for the first run, D-8 for a run by hand. *Current-only boundary:* current code never asks whether a run "should" have moved; it finds it where it is.
@@ -206,7 +206,7 @@ Decisions:
 
 | Spine ID | Scope | Use Cases | Start | End | Governing Owner | Why |
 | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | UC-001 to UC-003, UC-011, UC-012 | A start of an agent or team | The run folder in its home | `AgentRunProvisioningService`, `AgentTeamRunManager` | Where a run lives |
+| DS-001 | Primary End-to-End | UC-001 to UC-003, UC-011, UC-012, UC-013 | A start of an agent or team | The run folder in its home | `AgentRunProvisioningService`, `AgentTeamRunManager` | Where a run lives |
 | DS-002 | Primary End-to-End | Same | The backend prepares the run | The prompt names the home's folders | Each runtime's bootstrapper | What a run is told |
 | DS-003 | Primary End-to-End | UC-004, UC-005 | `search_memory` | Results of one home | `MemorySearch` | What a run can find |
 | DS-004 | Primary End-to-End | UC-006, UC-009, UC-010, UC-013 | A page, a sync scan, a phone, a file for a run | All homes together, or the file in its run | `MemoryHomes` | What the owner sees |

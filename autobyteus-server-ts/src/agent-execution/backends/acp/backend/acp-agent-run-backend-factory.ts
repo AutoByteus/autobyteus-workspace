@@ -156,8 +156,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
   private composeInstructions(prepared: PreparedRun, config: AgentRunConfig): string {
     return composeSharedCarpenterPrompt({
       agentDefinition: prepared.definition, memberExecutionContext: config.memberExecutionContext, project: config.project,
-      semanticMemoryPath: prepared.semanticMemory.agentFolder,
-      globalSemanticMemoryPath: prepared.semanticMemory.globalFolder,
+      semanticMemory: prepared.semanticMemory,
     });
   }
 
@@ -165,7 +164,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
     const workingDirectory = await this.deps.workspaces.resolveWorkingDirectory(config.workspaceId);
     const definition = await this.deps.definitions.getAgentDefinitionById(config.agentDefinitionId);
     if (!definition) throw new Error(`ACP_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
-    const semanticMemory = await (this.deps.semanticMemory ?? getAgentSemanticMemory()).prepareForRun(config.agentDefinitionId);
+    const semanticMemory = await (this.deps.semanticMemory ?? getAgentSemanticMemory()).prepareForRun(config);
     const bindings = this.deps.skills.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(config));
     await workspaceSkills.acquire({
       workingDirectory,

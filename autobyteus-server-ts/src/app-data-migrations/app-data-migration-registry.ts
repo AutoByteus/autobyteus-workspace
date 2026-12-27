@@ -10,9 +10,11 @@ import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime
 import { getBuiltInLlmProviderCatalog } from "../llm-management/llm-providers/builtins/built-in-llm-provider-catalog.js";
 import { resetAgentRunHistoryCatalogState } from "../run-history/services/agent-run-history-catalog-state.js";
 import { resetCollaborationRunHistoryCatalogState } from "../run-history/services/collaboration-run-history-catalog-core.js";
+import { memoryHomesChanged } from "../agent-memory/store/memory-homes.js";
 import { getAppDataMigrationRecordRepository } from "./repositories/app-data-migration-record-repository.js";
 import type { DefinitionNameLookup } from "./domain/definition-name-lookup.js";
 import type { RunHistoryCatalogInvalidation } from "./domain/run-history-catalog-invalidation.js";
+import type { MemoryHomesInvalidation } from "./domain/memory-homes-invalidation.js";
 import { CustomProviderMigrationNameSnapshotReader } from "./frozen/custom-provider-migration-name-snapshot.js";
 import type { AppDataMigrationDefinition } from "./domain/app-data-migration-types.js";
 import { RunHistoryIndexV2AppDataMigration } from "./migrations/run-history-index-v2/run-history-index-v2-migration.js";
@@ -61,6 +63,7 @@ import { PeerPrivateNetworkProviderMigration } from "./migrations/peer-private-n
 import { SandboxesToComputersMigration } from "./migrations/sandboxes-to-computers/sandboxes-to-computers-migration.js";
 import { RemoveOldModelRoutingLogsMigration } from "./migrations/remove-old-model-routing-logs/remove-old-model-routing-logs-migration.js";
 import { RemoveDockerDesktopComputersMigration } from "./migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.js";
+import { ApplicationMemoryFoldersMigration } from "./migrations/application-memory-folders/application-memory-folders-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -81,6 +84,8 @@ export const liveRunHistoryCatalogs: RunHistoryCatalogInvalidation = {
   agentRunHistoryChanged: (memoryDir) => resetAgentRunHistoryCatalogState(memoryDir),
   collaborationRunHistoryChanged: (memoryDir, family) => resetCollaborationRunHistoryCatalogState(memoryDir, family),
 };
+
+const liveMemoryHomes: MemoryHomesInvalidation = { memoryHomesChanged };
 
 /** The live vault's keyrings; ready only once startup opened the vault. */
 const liveKeyringIndexWriter = (): KeyringIndexWriter => {
@@ -252,6 +257,10 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // autobyteus-687 (M-1): each run record with usage gets the row that token usage is read from now. Every earlier
     // migration is classified in its class. Appended after every released migration.
     new TokenUsageEarlierUsageRowsMigration(),
+    // autobyteus-978: the memory of an application's agents moves into the application's folder; holds back
+    // `application_memory`. Appended last; every earlier migration is classified in its predecessors file, and those
+    // that read or write run folders are its prerequisites.
+    new ApplicationMemoryFoldersMigration(appDataDir, memoryDir, liveMemoryHomes),
   ];
 };
 

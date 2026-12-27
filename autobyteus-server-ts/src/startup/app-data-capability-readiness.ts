@@ -4,6 +4,7 @@ import { configureTokenUsageCapability } from "../token-usage/providers/token-us
 import { configureNodeIdentityCapability } from "../remote-access/services/node-identity-service.js";
 import { configureMemorySyncCapability } from "../memory-sync/shared/memory-sync-capability.js";
 import { configureApplicationStorageCapability } from "../application-storage/application-storage-capability.js";
+import { configureApplicationMemoryCapability } from "../agent-memory/application-memory-capability.js";
 
 /**
  * The one owner that applies app-data capability readiness to the features a pending migration holds back. Both startup
@@ -16,6 +17,7 @@ export const markCapabilitiesPending = (): void => {
   configureNodeIdentityCapability(false);
   configureMemorySyncCapability(false);
   configureApplicationStorageCapability(false);
+  configureApplicationMemoryCapability(false);
 };
 
 export const applyCapabilityReadiness = (readiness: AppDataCapabilityReadiness): void => {
@@ -26,4 +28,5 @@ export const applyCapabilityReadiness = (readiness: AppDataCapabilityReadiness):
   configureNodeIdentityCapability(readiness.node_identity);
   configureMemorySyncCapability(readiness.memory_sync);
   configureApplicationStorageCapability(readiness.application_storage);
+  configureApplicationMemoryCapability(readiness.application_memory);
 };

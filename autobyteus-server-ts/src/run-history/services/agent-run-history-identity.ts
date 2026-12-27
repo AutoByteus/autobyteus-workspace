@@ -20,15 +20,6 @@ const hasUnsafeRunIdShape = (value: string): boolean => {
   return value === "." || value === "..";
 };
 
-const isInsideRoot = (candidatePath: string, rootPath: string): boolean => {
-  const resolvedRoot = path.resolve(rootPath);
-  const resolvedCandidate = path.resolve(candidatePath);
-  return (
-    resolvedCandidate !== resolvedRoot &&
-    resolvedCandidate.startsWith(`${resolvedRoot}${path.sep}`)
-  );
-};
-
 export class AgentRunHistoryIdentityResolver {
   private readonly layout: AgentMemoryLayout;
 
@@ -45,17 +36,12 @@ export class AgentRunHistoryIdentityResolver {
       return null;
     }
 
-    const agentsRoot = path.resolve(this.layout.getStandaloneRootDirPath());
-    const runDirPath = path.resolve(agentsRoot, runId);
-    const metadataPath = path.resolve(runDirPath, "run_metadata.json");
-    if (!isInsideRoot(runDirPath, agentsRoot) || !isInsideRoot(metadataPath, agentsRoot)) {
-      return null;
-    }
-
+    // The run's folder in the memory home it lies in; an ID of this shape is one path segment there.
+    const runDirPath = this.layout.getStandaloneRunDirPath(runId);
     return {
       runId,
       runDirPath,
-      metadataPath,
+      metadataPath: path.join(runDirPath, "run_metadata.json"),
     };
   }
 }

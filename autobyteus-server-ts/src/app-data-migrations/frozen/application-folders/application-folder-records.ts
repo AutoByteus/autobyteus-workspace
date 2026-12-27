@@ -3,9 +3,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 /*
- * Record A as this migration writes it (autobyteus-732): `__autobyteus_application_folders` in the global application
- * database, the schema current code creates (`application-global-platform-state-store.ts`), copied here so the
- * migration owns what it writes.
+ * Record A as the migrations write it (autobyteus-732, autobyteus-978): `__autobyteus_application_folders` in the global
+ * application database, the schema current code creates (`application-global-platform-state-store.ts`), copied here so
+ * a migration owns what it writes.
  */
 
 const BUSY_TIMEOUT_MS = 5000;

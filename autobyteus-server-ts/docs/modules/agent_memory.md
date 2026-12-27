@@ -51,11 +51,39 @@ for the scoped primary-key rule used to join new saved and live presentation.
 - Runs stored before were converted once by `20261130_message_sender_marks` (a released packet's `user` trace becomes
   the notice trace; a released peer heading's gains `peer_owner_node`); the readers hold no rule for the old shapes.
 
+## Memory Homes (autobyteus-978)
+
+A **memory home** is a folder that holds memory in one structure: the run folders by family (`agents/`,
+`agent_teams/`, `agent_orgs/`), `semantic/`, `semantic-global/` and `episodic/`. The node's (the platform's) is
+`<data>/memory/`. Every application has its own, `<data>/applications/<folder>/memory/`, with `<folder>` as its storage
+has it (record A, see [Application Storage](application_storage.md)). Paths below written `memory/…` are the same in
+every home.
+
+- **A run's home** is chosen once, when it is created (`MemoryHomeRule.placeNewRun`): the application that started it,
+  else the application its Agent or Team definition belongs to (a bundled Agent or Team, or an Agent local to a
+  bundled Team), else the platform. Both creators use it (`AgentRunProvisioningService`, `AgentTeamRunManager`); an
+  Org's direct agents and mounted teams and every delegated run come through them. It is never stored: **the folder says
+  where a run is** (`MemoryHomes` lists the application homes once, at the first question). `memoryDir` in a run's
+  metadata is the folder the record was read from; the stored value is not read.
+- **What follows from the home:** the semantic folders a run is told, what `search_memory` searches for it
+  ([Memory Search](memory_search.md)), and which episodic catalog lists it. The user's pages (Memory, history) show
+  every home together. Memory Sync copies the run folders of every home under the same kind and relative path.
+- **Capability:** until the startup migration `20261227_application_memory_folders` has succeeded, the capability
+  `application_memory` is off and the rule answers "platform" for every new run.
+- **The migration** moves what was stored before: run folders of `memory/agents` and `memory/agent_teams` that their
+  record gives to an application, then those applications' folders under `semantic/` and `episodic/`. Renames only: no
+  file changes and nothing is overwritten. A run without a readable record, a target that already exists and a
+  shortened definition folder name that no run record explains stay where they are, with a warning. An older version
+  of AutoByteus does not see moved application runs.
+- **Binding:** each host gives its process the rule after it applies the capabilities and before it serves
+  (`bindApplicationMemory`; Studio also `giveMemorySyncItsFolders`,
+  `compositions/application-memory-composition.ts`). Reading an unbound rule throws.
+
 ## Storage Layout
 
 Every run keeps its memory in its own folder; a task agent (a delegated run) is an ordinary run (since autobyteus-461): see the [Collaboration Model](../design/collaboration_model.md#3-run-storage-shape) and the memory-layout contract of task-agent-own-run (L1).
 
-Memory files live under the configured memory root:
+Memory files live under a memory home; the node's is the configured memory root:
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`
@@ -167,17 +195,20 @@ The old monolithic `raw_traces_archive.jsonl` file is no longer an active read/w
 ## Semantic Memory
 
 Every agent definition has a semantic memory (autobyteus-554; there is no switch): one folder of documents with the
-reusable knowledge the agent learns, shared by every run of that definition on this node, standalone, as a team member
+reusable knowledge the agent learns, shared by every run of that definition in a memory home, standalone, as a team member
 (`refScope: shared` resolves to the same definition ID), as an org member or as a delegated run, in any Project.
-Team-local, Org-owned and application-owned agents are their own definitions with their own folders. The node also has
-one **global semantic memory**, a folder shared by every agent on the node, in every Project and team: facts that are
-true for everyone (what the product is, the words it uses, the user's standing rules).
+Team-local, Org-owned and application-owned agents are their own definitions with their own folders. Each home has
+one **global semantic memory**, a folder shared by every agent of the home: facts that are true for everyone (what the
+product is, the words it uses, the user's standing rules). The node's is shared by every agent on the node, in every
+Project and team; an application's by every agent of that application. A platform agent that an application starts has
+a folder of its own in that application's home.
 
-- **Folders:** `AgentMemoryLayout.getAgentSemanticMemoryDirPath(agentDefinitionId)` =
-  `<memory>/semantic/<definition folder name>` (absolute; an ID that would leave `semantic/` is refused), and
-  `getGlobalSemanticMemoryDirPath()` = `<memory>/semantic-global` (a sibling, so no definition ID can collide with it).
-- **Definition folder name** (autobyteus-554 DEC-016; the layout's `definitionFolderName`, the only rule, shared by
-  `semantic/`, `episodic/` and the folder view's lookup): `encodeURIComponent(agentDefinitionId)` when that is at most
+- **Folders:** `MemoryHome.agentSemanticDir(agentDefinitionId)` = `<home>/semantic/<definition folder name>`
+  (absolute; an ID that would leave `semantic/` is refused), and `MemoryHome.globalSemanticDir()` =
+  `<home>/semantic-global` (a sibling, so no definition ID can collide with it).
+- **Definition folder name** (autobyteus-554 DEC-016; `definitionFolderName` in
+  `agent-memory/store/definition-folder-name.ts`, the only rule, shared by `semantic/`, `episodic/` and the folder
+  view's lookup): `encodeURIComponent(agentDefinitionId)` when that is at most
   255 bytes, the file name limit (autobyteus-576; a team-local ID's `:` becomes `%3A`, so the name is valid on every desktop OS and distinct per
   definition); otherwise its first 120 bytes, cut between characters (never inside a `%XX` escape or between the
   escapes of one character, so the prefix decodes), then `#`, then the first 16 hex characters of the ID's SHA-256.
@@ -189,29 +220,31 @@ true for everyone (what the product is, the words it uses, the user's standing r
   the folder view's content route takes paths relative to the folder.
   Both sit next to the run roots; the memory explorer, the memory index and Memory Sync walk only the run roots, so
   they never list them, and Memory Sync does not carry them. The tool `search_memory` reads the documents of every
-  agent's folder and of the global one, and names each document's owner
+  agent's folder and of the global one in the asking run's home, and names each document's owner
   ([Memory Search](memory_search.md#semantic-memory-search)).
-- **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule and is the only
-  caller of the layout's semantic paths. `folderOf(id)` and `globalFolder()` return the paths with no file access
-  (GraphQL `AgentDefinition.semanticMemoryPath` reads the first); `prepareForRun(id)` creates both folders
-  (`mkdir -p`), each independently, and returns `{ agentFolder, globalFolder }`. `agentFolders()` lists the agents'
-  folders that exist (the direct folders under `semantic/`, sorted, links not followed) and `definitionIdOf(folder)`
+- **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule.
+  `folderOf(id)` returns the folder in the home of the definition's owner (its application's, else the platform's),
+  and `globalFolder(home?)` a home's global folder, the platform's by default; neither creates a folder
+  (GraphQL `AgentDefinition.semanticMemoryPath` reads the first). `prepareForRun({ agentDefinitionId, memoryDir })`
+  takes the home the run's own folder is in, creates both folders (`mkdir -p`), each independently, and returns
+  `{ agentFolder, globalFolder, sharedIn: "node" | "application" }`. `agentFolders(home?)` lists the agents' folders
+  that exist in a home (the direct folders under `semantic/`, sorted, links not followed) and `definitionIdOf(folder)`
   reads the definition ID back from a folder's name, null when the name does not say it (a shortened one). A folder
-  that cannot be prepared (a
-  permission, a full disk, a name the file system refuses) is `null` and logged as `SEMANTIC_MEMORY_PREPARE_FAILED
-  { definitionId, folder: "agent" | "global", reason }`: memory is auxiliary to a run, so the run still starts (DEC-015).
-  `null` means only that; the agent still has semantic memory; `folderState(id)` and `globalFolderState()` report
-  `{ folderPath, exists, isEmpty }` from one `readdir` and never create a folder (the Memory page's GraphQL
-  `agentSemanticMemoryFolder(agentDefinitionId)` and `globalSemanticMemoryFolder`, `api/graphql/types/semantic-memory-view.ts`).
-- **Runs:** each runtime backend calls `prepareForRun` with the run's definition ID when it composes a run's
-  instructions (create, and restore where the runtime composes again; Antigravity at create only) and passes both paths
-  to the carpenter composer, which adds the `## Semantic Memory` section and, right after it, the
-  `## Global Semantic Memory` section (exact texts in [prompt_engineering.md](prompt_engineering.md)); a folder that
-  could not be prepared for that run has no section. Codex adds the prepared folders to the `workspace-write`
-  sandbox's `writable_roots`; Claude gets them as additional directories (`preparedSemanticMemoryFolders`). Native
-  AutoByteus, Grok and Antigravity already write outside the workspace; the DeepSeek harness asks a sandbox escalation
-  for them while auto-execute is off. A native AutoByteus agent whose definition lists no file tool is told both
-  folders but cannot use them until a file tool is added.
+  that cannot be prepared (a permission, a full disk, a name the file system refuses, a run folder in no home) is
+  `null` and logged as `SEMANTIC_MEMORY_PREPARE_FAILED { definitionId, folder: "agent" | "global", reason }`: memory is
+  auxiliary to a run, so the run still starts (DEC-015). `null` means only that; the agent still has semantic memory;
+  `folderState(id)` and `globalFolderState()` report `{ folderPath, exists, isEmpty }` from one `readdir` and never
+  create a folder (the Memory page's GraphQL `agentSemanticMemoryFolder(agentDefinitionId)` and
+  `globalSemanticMemoryFolder`, the node's, `api/graphql/types/semantic-memory-view.ts`).
+- **Runs:** each runtime backend calls `prepareForRun` with the run's definition ID and memory folder when it composes a
+  run's instructions (create, and restore where the runtime composes again; Antigravity at create only, so an
+  Antigravity run keeps the folders of its creation) and passes the result to the carpenter composer, which adds the
+  `## Semantic Memory` section and, right after it, the `## Global Semantic Memory` section (exact texts in
+  [prompt_engineering.md](prompt_engineering.md)); a folder that could not be prepared for that run has no section.
+  Codex adds the prepared folders to the `workspace-write` sandbox's `writable_roots`; Claude gets them as additional
+  directories (`preparedSemanticMemoryFolders`). Native AutoByteus, Grok and Antigravity already write outside the
+  workspace; the DeepSeek harness asks a sandbox escalation for them while auto-execute is off. A native AutoByteus
+  agent whose definition lists no file tool is told both folders but cannot use them until a file tool is added.
 - **Lifecycle:** the system never deletes or rewrites what is in the folders: deleting or renaming the agent, or
   updating its package, leaves them. Concurrent runs writing the same document (the global folder especially) are not
   coordinated; the agents' skills decide how documents are organized.
@@ -715,7 +748,9 @@ above.
 - Memory location owner: `src/agent-memory/services/agent-memory-location-service.ts` (falls back to a task team's members)
 - Task-team source: `src/agent-memory/services/task-team-root-memory-source.ts`
 - Conversation activity guard: `src/agent-memory/services/agent-conversation-activity-inspector.ts`
-- Memory layout owner: `src/agent-memory/store/agent-memory-layout.ts`
+- Memory layout owner: `src/agent-memory/store/agent-memory-layout.ts` (run paths, in the run's home)
+- Memory homes: `src/agent-memory/store/memory-homes.ts`, the rule `src/agent-memory/services/memory-home-rule.ts`,
+  `src/agent-memory/store/definition-folder-name.ts`
 - Run-folder discovery (every run folder, attributed from its records; memory search and the episodic catalog):
   `src/agent-memory/services/run-folder-discovery.ts`, `src/agent-memory/domain/discovered-run.ts`
 - Episodic catalog: [agent_episodic_catalog.md](agent_episodic_catalog.md)

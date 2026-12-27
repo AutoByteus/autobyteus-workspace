@@ -13,6 +13,7 @@ import { compactSummary } from "../../frozen/server/run-history/services/run-his
 import type { DefinitionNameLookup } from "../../domain/definition-name-lookup.js";
 import type { RunHistoryCatalogInvalidation } from "../../domain/run-history-catalog-invalidation.js";
 import { canonicalizeWorkspaceRootPath } from "../../frozen/server/run-history/utils/workspace-path-normalizer.js";
+import { runFolderInApplicationHome } from "../../frozen/application-folders/run-folder-in-application-home.js";
 
 const MIGRATION_ID = "20260521_run_history_index_v2";
 
@@ -306,8 +307,15 @@ export class RunHistoryIndexV2AppDataMigration implements AppDataMigrationDefini
       });
     }
 
-    for (const runId of existing.rowsById.keys()) {
+    for (const [runId, existingRow] of existing.rowsById) {
       if (!indexedRunIds.has(runId)) {
+        // A run in an application's memory folder is not gone: its row stays as it is (autobyteus-978, D-8).
+        if (runFolderInApplicationHome(this.memoryDir, "agents", runId)) {
+          rowsById.set(runId, existingRow as unknown as AgentRunHistoryIndexRowRecord);
+          details.push({ itemId: runId, filePath: indexPath, status: "SKIPPED",
+            message: "Kept the existing index row of a run in an application's memory folder." });
+          continue;
+        }
         details.push({
           itemId: runId,
           filePath: indexPath,
