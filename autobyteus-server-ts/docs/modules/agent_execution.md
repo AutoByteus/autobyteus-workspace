@@ -268,6 +268,14 @@ parks that exact run as *retired*: it owes an exact release, and the registry
 refuses any claim for the same run ID until that release has proven the old
 runtime stopped. A replacement never starts beside the previous process.
 
+A run whose own stop is under way (`AgentRun.isTerminating()`) is not retired
+when it reports inactive, because retiring releases its attachments and would cut
+its viewers off before the last events. It stays published until the stop removes
+it. Once its runtime has ended, a read answers that no run is active, a claim is
+refused as above, `releaseRetiredRun` joins the stop under way, and a node
+shutdown still lists the run. If the stop fails after the runtime has ended, the
+next read retires the run.
+
 Before activating, `StandaloneAgentRunLifecycleService` calls
 `AgentRunManager.releaseRetiredRun(runId)` inside the run's transition lane and
 waits up to 30 s. The manager is the only reader of the registry's retired

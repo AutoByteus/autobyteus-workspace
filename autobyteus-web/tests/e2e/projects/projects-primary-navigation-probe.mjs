@@ -12,6 +12,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs'
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? fallback : process.argv[i + 1] }
 const out = path.resolve(web, arg('output-dir', 'test-results/projects-primary-navigation'))
@@ -25,7 +26,7 @@ const evidenceFile = path.join(out, 'evidence.json')
 assert(!existsSync(evidenceFile), 'Use a fresh evidence directory')
 for (const p of pages) assert(!existsSync(p), `Refusing existing fixture page ${p}`)
 await fs.mkdir(out, { recursive: true })
-const evidence = { startedAt: new Date().toISOString(), platform: `${process.platform}-${process.arch}`, node: process.version, cases: {}, graphql: [], pageErrors: [], cleanup: {} }
+const evidence = { startedAt: new Date().toISOString(), platform: `${process.platform}-${process.arch}`, node: process.version, cases: {}, graphql: [], pageErrors: [], consoleErrors: [], cleanup: {} }
 const save = () => fs.writeFile(evidenceFile, JSON.stringify(evidence, null, 2))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const wait = async (label, fn, timeout = 90000) => { const start = Date.now(); while (Date.now() - start < timeout) { if (await fn()) return; await sleep(100) } throw new Error(`Timeout: ${label}`) }
@@ -37,12 +38,12 @@ const record = async (id, fn) => {
   catch (error) { evidence.cases[id].result = 'Fail'; evidence.cases[id].error = error.stack; if (page) { evidence.cases[id].failureUrl = page.url(); evidence.cases[id].failureBody = await page.locator('body').innerText().catch(() => 'unavailable'); await page.screenshot({ path: path.join(out, `${id}-failure.png`) }).catch(() => {}) } throw error }
   finally { evidence.cases[id].finishedAt = new Date().toISOString(); await save(); if (ledger) await fs.appendFile(ledger, `- ${id}: ${evidence.cases[id].result}; ${evidenceFile}\n`) }
 }
-let child, browser, page, log, port
+let child, browser, page, log, port, shell
 const installed = []
 const expanded = () => page.locator('[data-test="app-left-panel-primary-nav"] li > div > button:first-child')
 // The strip's page icons. Settings sits at the bottom; Workspaces (the run tree's place in the strip) follows the page icons.
 const strip = () => page.locator('[data-test="workspace-left-navigation-strip"] button[data-nav-key]:not([data-nav-key="settings"]):not([data-nav-key="workspaces"])')
-const labels = ['Chat', 'Agents', 'Agent Teams', 'Agent Orgs', 'Projects', 'Applications', 'Skills', 'Memory', 'Nodes']
+const labels = ['Chat', 'Agents', 'Agent Teams', 'Agent Orgs', 'Projects', 'Applications', 'Skills', 'Memory', 'Nodes', 'Integrations']
 const collapse = async () => { await page.getByRole('button', { name: 'Collapse left panel', exact: true }).click(); await strip().first().waitFor() }
 const redock = async () => { await strip().filter({ has: page.locator('svg') }).first().click(); await expanded().first().waitFor() }
 const checkOrder = async (mode, expected) => {
@@ -73,6 +74,9 @@ try {
   browser = await chromium.launch({ executablePath, headless: true }); evidence.browser = browser.version()
   const context = await browser.newContext({ viewport: { width: 1512, height: 900 }, locale: 'en-US' })
   await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'))
+  // The window's own questions are the shared stub's. Registered first, so it is asked only about what
+  // the route below hands on.
+  shell = await answerAppShell(context, { navigation: true })
   // Browser has no permission to contact user's services. Only local frontend resources and
   // deterministic API reads are permitted. Unexpected GraphQL mutations are rejected.
   await context.route('**/*', async route => {
@@ -80,16 +84,25 @@ try {
     if (url.pathname === '/graphql') {
       const body = req.postDataJSON() || {}; evidence.graphql.push({ operation: body.operationName, query: body.query })
       assert(!/^\s*mutation/.test(body.query || ''), 'Navigation must not mutate project/backend data')
-      const data = { projects: [], agentDefinitions: [], agentTeamDefinitions: [], agentOrgDefinitions: [], workspaces: [], listWorkspaceRunHistory: [], listCollaborationRootHistory: [] }
+      // The strip's first icon is Chat: a compact click on it redocks the panel and opens /chat. Whether that
+      // page asks its questions before the next step leaves it is timing, so they are answered here.
+      const data = {
+        GetProjects: { projects: [] }, GetTasksWithoutProject: { tasksWithoutProject: [] },
+        GetSkills: { skills: [] }, GetRuntimeAvailabilityKinds: { runtimeAvailabilityKinds: [] },
+        GetProviderModelCatalogSnapshots: { providerModelCatalogSnapshots: [] },
+      }[body.operationName]
+      if (!data) return route.fallback()
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
     }
-    if (url.pathname.startsWith('/rest/') || url.pathname === '/health') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) })
+    if (url.pathname.startsWith('/rest/')) return route.fallback()
     if (['api.iconify.design', 'api.simplesvg.com', 'api.unisvg.com'].includes(url.hostname)) return route.continue()
     if (url.origin === `http://127.0.0.1:${port}`) return route.continue()
     return route.abort()
   })
+  await context.routeWebSocket(/\/ws\/projects(\?|$)/, ws => ws.send(JSON.stringify({ type: 'connected' })))
   page = await context.newPage(); page.setDefaultTimeout(30000)
   page.on('pageerror', error => evidence.pageErrors.push(error.stack || String(error)))
+  page.on('console', message => { if (message.type() === 'error') evidence.consoleErrors.push(message.text()) })
   const gotoFixture = async (mobile = false) => { await page.goto(`http://127.0.0.1:${port}${routes[mobile ? 1 : 0]}`); await page.getByTestId('navigation-probe-ready').waitFor(); await expanded().first().waitFor()
     // Projects is in the nav from the first paint now (no capability wait); click only after Nuxt finished its initial mount.
     await page.waitForFunction(() => window.useNuxtApp && !window.useNuxtApp().isHydrating) }
@@ -105,7 +118,8 @@ try {
       if (devReloads !== last) { last = devReloads; quietSince = Date.now(); await page.reload({ waitUntil: 'networkidle' }).catch(() => undefined) }
       return Date.now() - quietSince >= 5000
     }, 180000)
-    evidence.warmup = { reloadsDuringWarmup: devReloads - before }
+    // The warm-up visits pages no case checks (/workspace, /chat): only what the cases ask counts.
+    evidence.warmup = { reloadsDuringWarmup: devReloads - before, unanswered: shell.unanswered.splice(0), consoleErrors: evidence.consoleErrors.splice(0) }
   }
   await gotoFixture()
   await record('B-001', async () => {
@@ -142,13 +156,16 @@ try {
   })
   await record('B-005', async () => {
     await page.setViewportSize({ width: 1512, height: 900 }); await gotoFixture(true)
-    const expected = labels.filter(x => !['Projects', 'Applications', 'Nodes'].includes(x))
+    const expected = labels.filter(x => !['Projects', 'Nodes', 'Integrations'].includes(x))
     const result = { expanded: await checkOrder('expanded', expected) }; await collapse(); result.compact = await checkOrder('compact', expected); await screenshot('mobile-runtime-eligibility'); return result
   })
   assert.deepEqual(evidence.pageErrors, [], 'No uncaught browser exceptions')
+  assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`)
+  assert.deepEqual(evidence.consoleErrors, [], `Browser console errors: ${evidence.consoleErrors.join(' | ')}`)
   evidence.result = 'Pass'
 } catch (error) { evidence.result = 'Fail'; evidence.error = error.stack || String(error) }
 finally {
+  evidence.unanswered = shell?.unanswered ?? []
   try { if (browser) await browser.close(); evidence.cleanup.browserClosed = true } catch (e) { evidence.cleanup.browserError = String(e); evidence.result = 'Fail' }
   try {
     if (child?.pid) {
@@ -162,6 +179,6 @@ finally {
   evidence.cleanup.fixturePagesRemoved = installed.every(p => !existsSync(p))
   if (log) log.end()
   evidence.finishedAt = new Date().toISOString(); await save()
-  process.stdout.write(JSON.stringify({ result: evidence.result, error: evidence.error, cases: evidence.cases, cleanup: evidence.cleanup }) + '\n')
+  process.stdout.write(JSON.stringify({ result: evidence.result, error: evidence.error, unanswered: evidence.unanswered, cases: evidence.cases, cleanup: evidence.cleanup }) + '\n')
 }
 if (evidence.result !== 'Pass') process.exitCode = 1

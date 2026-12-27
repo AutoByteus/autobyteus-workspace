@@ -506,8 +506,8 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   private get manager(): AgentRunManager { return this.options.agentRunManager ?? AgentRunManager.getInstance(); }
 
   /**
-   * A run the manager no longer publishes died and was already removed (with its resources released)
-   * on inactive discovery, so it has nothing left to fence or terminate.
+   * A run the manager no longer gives out died and was removed on inactive discovery, or is ending in
+   * its own stop, which releases its resources: either way it has nothing left to fence or terminate.
    */
   private isStale(run: AgentRun): boolean {
     try {

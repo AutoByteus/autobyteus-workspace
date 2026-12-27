@@ -1,0 +1,87 @@
+Check: IMP-08
+Command: node tests/e2e/composer/chat-composer-menus-open-upward-probe.mjs --cases U01,U02,U03,U04,U05 (grok: --cases U03 with the scripted Grok CLI of server tests/fixtures/grok-acp on PATH), cleared environment, new HOME, Google Chrome
+Commit: 205e347512 plus this commit's probe (the base run: probe and menu at 86f6cdb73d; each fault run: one source file changed, restored after)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 20:13
+
+== upward-final.log
+U01 Pass Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+U04 Pass Very short window, page scrolled: menus still open above and stay on screen; a Thinking menu taller than its limit scrolls (REQ-003)
+U05 Pass Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)
+
+== upward-final-grok.log
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+
+== upward-base-menu-and-probe.log
+U03 Fail Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004) — AC-002/AC-004: 1512x952: model: rows overflow the menu; 1280x720: model: rows overflow the menu; 1024x520: model: rows overflow the men
+
+== upward-fault-menu-edge-wheel.log
+U03 Fail Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004) — AC-002/AC-004: 1512x952: model scrolled: last row cannot be scrolled into the menu; 1512x952: flyout autobyteus: flyout bottom 352.6 is
+
+== upward-fault-keyboard.log
+U03 Fail Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004) — AC-002/AC-004: 1512x952: model keyboard: the last available runtime (autobyteus) is not focused inside the list ({"runtime":"autobyteus
+
+== upward-fault-centering.log
+U01 Fail Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003) — AC-003: 1512x952: group moved 93.3px versus pt-10 pb-[6vh], not 10vh−40px (55.2); 1512x952: group is not centered: -0.0px free above it
+
+== measured, six runtimes, one available
+U01 1512x952: free above 257.8px, below 257.9px
+U01 1280x720: free above 158.1px, below 158.1px
+U01 1024x520: free above 72.1px, below 72.1px
+U01 1024x440: free above 37.7px, below 37.7px
+U03 1512x952: runtimes 6, unavailable 5, list scrolls True, wheel scrollTop 60, keyboard {'runtime': 'autobyteus', 'inside': True}
+    side menu autobyteus: bottom 353.6, row bottom 348.6, right, list max 320px
+U03 1280x720: runtimes 6, unavailable 5, list scrolls True, wheel scrollTop 60, keyboard {'runtime': 'autobyteus', 'inside': True}
+    side menu autobyteus: bottom 221.4, row bottom 216.4, left, list max 199px
+U03 1024x520: runtimes 6, unavailable 5, list scrolls True, wheel scrollTop 72, keyboard {'runtime': 'autobyteus', 'inside': True}
+    side menu autobyteus: bottom 119.4, row bottom 114.4, left, list max 97px
+U03 1024x440: runtimes 6, unavailable 5, list scrolls True, wheel scrollTop 117, keyboard {'runtime': 'autobyteus', 'inside': True}
+    side menu autobyteus: bottom 118.8, row bottom 113.8, left, list max 96px
+
+== measured, six runtimes, two available
+U03 1512x952: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 28, keyboard {'runtime': 'grok_build', 'inside': True}
+    side menu autobyteus: bottom 325.6, row bottom 320.6, right, list max 303px
+    side menu grok_build: bottom 357.1, row bottom 352.1, right, list max 320px
+U03 1280x720: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 28, keyboard {'runtime': 'grok_build', 'inside': True}
+    side menu autobyteus: bottom 193.4, row bottom 188.4, left, list max 171px
+    side menu grok_build: bottom 224.9, row bottom 219.9, left, list max 202px
+U03 1024x520: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 40, keyboard {'runtime': 'grok_build', 'inside': True}
+    side menu autobyteus: bottom 90.4, row bottom 85.4, left, list max 68px
+    side menu grok_build: bottom 121.9, row bottom 116.9, left, list max 99px
+U03 1024x440: runtimes 6, unavailable 4, list scrolls True, wheel scrollTop 85, keyboard {'runtime': 'grok_build', 'inside': True}
+    side menu autobyteus: bottom 118.8, row bottom 113.8, left, list max 96px
+    side menu grok_build: bottom 150.3, row bottom 145.3, left, list max 128px
+
+== failures named by upward-base-menu-and-probe.log
+1512x952: model: rows overflow the menu
+1280x720: model: rows overflow the menu
+1024x520: model: rows overflow the menu
+1024x440: model: rows overflow the menu
+
+== failures named by upward-fault-menu-edge-wheel.log
+1512x952: model scrolled: last row cannot be scrolled into the menu
+1512x952: flyout autobyteus: flyout bottom 352.6 is not its row bottom + 5px (353.6)
+1512x952: flyout grok_build: flyout bottom 384.1 is not its row bottom + 5px (385.1)
+1280x720: model scrolled: last row cannot be scrolled into the menu
+1280x720: flyout autobyteus: flyout bottom 220.4 is not its row bottom + 5px (221.4)
+1280x720: flyout grok_build: flyout bottom 251.9 is not its row bottom + 5px (252.9)
+1024x520: model scrolled: last row cannot be scrolled into the menu
+1024x520: flyout autobyteus: flyout bottom 118.4 is not its row bottom + 5px (119.4)
+1024x520: flyout grok_build: flyout bottom 149.9 is not its row bottom + 5px (150.9)
+1024x440: model scrolled: last row cannot be scrolled into the menu
+1024x440: flyout autobyteus: flyout bottom 117.8 is not its row bottom + 5px (118.8)
+1024x440: flyout grok_build: flyout bottom 149.3 is not its row bottom + 5px (150.3)
+
+== failures named by upward-fault-keyboard.log
+1512x952: model keyboard: the last available runtime (autobyteus) is not focused inside the list ({"runtime":"autobyteus","inside":false})
+1280x720: model keyboard: the last available runtime (autobyteus) is not focused inside the list ({"runtime":"autobyteus","inside":false})
+1024x520: model keyboard: the last available runtime (autobyteus) is not focused inside the list ({"runtime":"autobyteus","inside":false})
+1024x440: model keyboard: the last available runtime (autobyteus) is not focused inside the list ({"runtime":"autobyteus","inside":false})
+
+== failures named by upward-fault-centering.log
+1512x952: group is not centered: -0.0px free above it, 515.7px below
+1280x720: group is not centered: -0.0px free above it, 316.2px below
+1024x520: group is not centered: -0.0px free above it, 144.2px below
+1024x440: group is not centered: -0.0px free above it, 75.4px below

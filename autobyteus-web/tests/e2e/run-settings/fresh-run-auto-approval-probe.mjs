@@ -13,6 +13,7 @@ import process from 'node:process'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright-core')
@@ -244,10 +245,12 @@ const operationResponse = (name, variables) => {
     case 'GetServerSettings': return { serverSettings: [] }
     // The Projects list (always on since 0fd2656528): the fixture node has no Project.
     case 'GetProjects': return { projects: [] }
-    default: throw new Error(`Unexpected GraphQL operation ${name}`)
+    // New chat reads the node's file shares; it has none.
+    case 'GetFileShares': return { fileShares: [] }
+    default: return null
   }
 }
-let pageInstalled = false, devServer, devLogStream, browser, browserServer, context, page
+let pageInstalled = false, devServer, devLogStream, browser, browserServer, context, page, shell
 const persist = () => fs.writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`)
 const devReloadCount = async () => ((await fs.readFile(devLogPath, 'utf8').catch(() => '')).match(/optimized dependencies changed/g) ?? []).length
 const scenario = async (id, description, run) => {
@@ -342,12 +345,17 @@ try {
   browser = await chromium.connect(browserServer.wsEndpoint())
   evidence.browserVersion = browser.version(); await persist()
   context = await browser.newContext({ locale: 'en-US', timezoneId: 'Etc/UTC' })
-  await context.route('**/rest/health', route => route.fulfill({ json: { status: 'ok' }, headers: { 'access-control-allow-origin': '*' } }))
+  // The window's own questions are the shared stub's; it also names what neither it nor this probe answers.
+  shell = await answerAppShell(context)
   await context.route('**/graphql', async route => {
     if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' } }); return }
     const payload = route.request().postDataJSON()
     evidence.graphqlOperations.push({ operationName: payload.operationName, variables: payload.variables })
-    try { await route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { data: operationResponse(payload.operationName, payload.variables ?? {}) } }) }
+    try {
+      const data = operationResponse(payload.operationName, payload.variables ?? {})
+      if (!data) return await route.fallback()
+      await route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { data } })
+    }
     catch (error) { evidence.failures.push({ operationName: payload.operationName, message: error.message }); await route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { errors: [{ message: error.message }] } }) }
   })
   page = await context.newPage()
@@ -465,6 +473,7 @@ try {
     await checkApproval(true)
     return { carried, freshPageReloadTrue: true, desktopRestartClaim: false }
   })
+  assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered)
   assert(evidence.browserEvents.length === 0, 'Unexpected browser page errors', evidence.browserEvents)
   assert(evidence.failures.length === 0, 'Unexpected GraphQL requests', evidence.failures)
 } catch (error) {
@@ -472,6 +481,8 @@ try {
   process.exitCode = 1
   await persist(); console.error(error)
 } finally {
+  evidence.unanswered = shell?.unanswered ?? []
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`)
   if (browserServer) { try { await browserServer.close(); evidence.cleanup.browser = { status: 'closed', pid: evidence.browserPid } } catch(error) { evidence.cleanup.browser = cleanupFailure('cleanup-browser', 'browser', error); process.exitCode = 1 } }
   try { evidence.cleanup.devServer = await killOwnedProcess(devServer) } catch (error) { evidence.cleanup.devServer = cleanupFailure('cleanup', 'Nuxt', error); process.exitCode = 1 }
   devLogStream?.end()

@@ -1,0 +1,25 @@
+Check: IMP-11
+Command: node tests/e2e/projects/projects-primary-navigation-probe.mjs (cold Vite cache, then twice warm); node tests/e2e/composer/composer-mention-discoverability-probe.mjs (cold, warm)
+Commit: 80584b813f
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 21:11
+
+== nav-trace.txt
+Temporary logging of page addresses, removed afterwards. Milliseconds from the end of the warm-up:
+   18 page is at /api-e2e-projects-navigation
+ 1070 page is at /chat
+ 1081   asks GetSkills
+ 1086   asks GetRuntimeAvailabilityKinds
+ 1088   asks GetProviderModelCatalogSnapshots
+ 1148 page is at /chat
+ 1148 page is at /projects
+ 1299 page is at /projects/new
+result Fail unanswered ['GetSkills', 'GetRuntimeAvailabilityKinds', 'GetProviderModelCatalogSnapshots']
+
+== nav-after.txt
+before the fix (warm-up reload seen): result Fail unanswered ['GetSkills', 'GetRuntimeAvailabilityKinds', 'GetProviderModelCatalogSnapshots']
+nav-cold result Pass dev server reloads in warm-up 1 unanswered [] console errors 0
+nav-warm result Pass dev server reloads in warm-up 0 unanswered [] console errors 0
+nav-warm2 result Pass dev server reloads in warm-up 0 unanswered [] console errors 0
+mention-cold cases passed 4 of 4 unanswered [] console errors 0
+mention-warm cases passed 4 of 4 unanswered [] console errors 0

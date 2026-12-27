@@ -1,0 +1,28 @@
+Check: IMP-06
+Command: pnpm -C autobyteus-web test:nuxt <ChatModelMenu.spec.ts, then the 80 component test files of run-settings, composer and the other specs that mount the menu> --run --maxWorkers=2; the three 'mutant' runs each with one line of the menu removed
+Commit: 205e347512 (the menu commit)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 20:13
+
+== web-menu-spec-195430.log
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+
+== web-menu-spec-mutant-no-drill-guard-195505.log
+ FAIL  components/chat/__tests__/run-settings/ChatModelMenu.spec.ts > ChatModelMenu side submenu beside the scrolling list (autobyteus-784) > keeps a drilled-in runtime open when its models are scrolled
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+
+== web-menu-spec-mutant-no-enter-handler-195447.log
+ FAIL  components/chat/__tests__/run-settings/ChatModelMenu.spec.ts > ChatModelMenu side submenu beside the scrolling list (autobyteus-784) > keeps the runtime it opened when the pointer crosses another row on its way into the submenu
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+
+== web-menu-spec-mutant-no-scroll-close-195456.log
+ FAIL  components/chat/__tests__/run-settings/ChatModelMenu.spec.ts > ChatModelMenu side submenu beside the scrolling list (autobyteus-784) > closes the submenu when the runtime list is scrolled, as its row has moved
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+
+== web-nuxt-groups-195522.log
+ Test Files  80 passed (80)
+      Tests  671 passed (671)

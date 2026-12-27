@@ -833,11 +833,12 @@ export const runAccountsCases = async (probe) => {
       if (!ended) console.log(`[mobile-shell] MSP-902 teardown: ${name} did not end in 20 s`);
     };
     await teardown('release', releaseClaude);
-    if (relay) await teardown('relay', () => relay.close());
+    // The phones first: one still open when the relay closes retries, and its refused retries are browser errors.
     for (const [index, browser] of browsers.entries()) {
       for (const context of browser.contexts()) await teardown(`context ${index}`, () => context.close());
       await teardown(`browser ${index}`, () => browser.close());
     }
+    if (relay) await teardown('relay', () => relay.close());
     await teardown('node', () => golf.stop());
     for (const pid of await lines('codex-app-server.pids')) stopStandIn(Number(pid));
   }

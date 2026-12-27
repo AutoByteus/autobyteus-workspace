@@ -1,0 +1,39 @@
+Check: IMP-16
+Command: below; web checks in a clean clone of the ticket branch, server tests in the worktree
+Commit: 04824805e2 (later commits change only this ticket's records)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 23:12
+
+== pnpm -C autobyteus-web typecheck  (exit 0)
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+== web guards
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+
+== pnpm check:module-cycles --base 0398aec419  (exit 0)
+   (--ticket refuses in the worktree, which holds untracked probe output under autobyteus-web/test-results/)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== vitest, the 24 server unit, integration, architecture and agent-work-journal test files the merged base added or changed  (exit 0)
+ Test Files  24 passed (24)
+      Tests  393 passed (393)
+
+== repository gates, with the ticket's records staged
+check_licensing.py (exit 0): Tracked files scanned: 10485
+Licensing is consistent.
+check_repository_artifact_hygiene.py: exit 0
+check:test-catalog: 3820 test files in 66 groups, 724 folder lines; OK
+
+== scripts/check_secrets.sh, on the commit with the records (exit 0)
+secret gate: scanning 21 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

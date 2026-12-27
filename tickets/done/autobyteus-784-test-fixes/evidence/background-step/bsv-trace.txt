@@ -1,0 +1,34 @@
+626 bsv_worker_f CONNECTED {"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5","session_id":"aaff0a4e-99df-493b-8f55-770b2668db99"}
+626 bsv_worker_f AGENT_STATUS {"status":"idle","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5"}
+632 bsv_worker_f AGENT_STREAM_SNAPSHOT {"frames":[],"earlier":null,"input_state":{"run_instance_id":"9d3a9bef-70d5-4640-b59f-5be55cb4d6de","revision":1,"entries":[],"recoverableBlock":null},"base_seq
+639 bsv_worker_f AGENT_STATUS {"status":"initializing","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d794
+639 bsv_worker_f AGENT_INPUT_STATE {"run_instance_id":"9d3a9bef-70d5-4640-b59f-5be55cb4d6de","revision":2,"entries":[{"sequence":1,"message_id":"e2e-dc940df7-d0fb-45c8-8ead-f1ccd2b9b751","dedupe_
+639 bsv_worker_f AGENT_STATUS {"status":"running","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5
+639 bsv_worker_f TURN_STARTED {"turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","origin":"input"}
+639 bsv_worker_f USER_MESSAGE {"turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","message_id":"e2e-dc940df7-d0fb-45c8-8ead-f1ccd2b9b751","dedupe_key":"agent_run_input:e2e:e2e-dc940df7-d0fb-45
+639 bsv_worker_f AGENT_INPUT_STATE {"run_instance_id":"9d3a9bef-70d5-4640-b59f-5be55cb4d6de","revision":3,"entries":[{"sequence":1,"message_id":"e2e-dc940df7-d0fb-45c8-8ead-f1ccd2b9b751","dedupe_
+639 bsv_worker_f AGENT_INPUT_STATE {"run_instance_id":"9d3a9bef-70d5-4640-b59f-5be55cb4d6de","revision":4,"entries":[{"sequence":1,"message_id":"e2e-dc940df7-d0fb-45c8-8ead-f1ccd2b9b751","dedupe_
+646 bsv_worker_f TOOL_EXECUTION_STARTED {"turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","invocation_id":"agy-tool-fe91f6cb-b025-4e2d-a827-a25b9cf265d6-11","tool_name":"run_command","arguments":{"Com
+646 bsv_worker_f SEGMENT_START {"id":"agy-text-fe91f6cb-b025-4e2d-a827-a25b9cf265d6-12","turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","segment_type":"text","metadata":null,"occurred_at":"2
+646 bsv_worker_f SEGMENT_CONTENT_BATCH {"items":[{"id":"agy-text-fe91f6cb-b025-4e2d-a827-a25b9cf265d6-12","turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","segment_type":"text","occurred_at":"2026-12
+646 bsv_worker_f SEGMENT_END {"id":"agy-text-fe91f6cb-b025-4e2d-a827-a25b9cf265d6-12","turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","metadata":null,"interrupted":false,"reason":null,"fai
+646 bsv_worker_f AGENT_STATUS {"status":"running","background_tasks_running":1,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5
+646 bsv_worker_f TOOL_EXECUTION_SUCCEEDED {"turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","invocation_id":"agy-tool-fe91f6cb-b025-4e2d-a827-a25b9cf265d6-11","tool_name":"run_command","arguments":{"Com
+646 bsv_worker_f TURN_COMPLETED {"turn_id":"fe91f6cb-b025-4e2d-a827-a25b9cf265d6","provider_status":"SUCCESS"}
+646 bsv_worker_f AGENT_STATUS {"status":"idle","background_tasks_running":1,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5"}
+646 bsv_worker_f AGENT_INPUT_STATE {"run_instance_id":"9d3a9bef-70d5-4640-b59f-5be55cb4d6de","revision":5,"entries":[],"recoverableBlock":null}
+646 bsv_worker_f BACKGROUND_TASK_UPDATED {"task_id":"b6993277-9990-4269-97d4-837f95a553b9/task-11","kind":"shell","description":"sleep 900 # background step 11","command":"sleep 900 # background step 1
+749 bsv_worker_f AGENT_STATUS {"status":"offline","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5
+749 bsv_worker_f BACKGROUND_TASK_UPDATED {"task_id":"b6993277-9990-4269-97d4-837f95a553b9/task-11","kind":"shell","description":"sleep 900 # background step 11","command":"sleep 900 # background step 1
+750 bsv_worker_f AGENT_STATUS {"status":"offline","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_b537abf706e14d0aa3ced04d79464fb5
+10988 D delegate
+11356 D delegated
+11363 bsv_worker_f CONNECTED {"agent_id":"bsv_worker_f27a5c_3d0355a7af0d492a89cf3fe936157167","session_id":"3611c2aa-317b-442d-aef3-ba455351c36f"}
+11363 bsv_worker_f AGENT_STATUS {"status":"idle","background_tasks_running":1,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_3d0355a7af0d492a89cf3fe936157167"}
+11367 D view says running
+11368 bsv_worker_f AGENT_STREAM_SNAPSHOT {"frames":[{"type":"TURN_STARTED","payload":{"turnId":"9d3b79a6-c68c-4376-a109-d6571890ea95","turn_id":"9d3b79a6-c68c-4376-a109-d6571890ea95"}},{"type":"SYSTEM_
+16368 D delayed
+16368 D DONE asked
+16428 D DONE answered
+16433 bsv_worker_f AGENT_STATUS {"status":"offline","background_tasks_running":0,"last_turn_failed":false,"recoverableBlock":null,"agent_id":"bsv_worker_f27a5c_3d0355a7af0d492a89cf3fe936157167
+16434 D inactive

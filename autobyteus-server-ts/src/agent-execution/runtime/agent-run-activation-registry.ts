@@ -100,7 +100,7 @@ export class AgentRunActivationRegistry {
       );
     }
     // A replacement never starts before the previous runtime's exact release has proven it stopped.
-    if (this.retired.has(runId)) throw new PreviousRuntimeReleasePendingError();
+    if (this.getRetiredRun(runId)) throw new PreviousRuntimeReleasePendingError();
     const existing = this.pending.get(runId);
     if (existing) {
       throw new AgentRunActivationError(
@@ -190,6 +190,8 @@ export class AgentRunActivationRegistry {
     const run = this.activeRuns.get(runId) ?? null;
     if (!run) return null;
     if (run.isActive()) return run;
+    // Its own stop releases it, after the last events: releasing it here would cut its viewers off.
+    if (run.isTerminating()) return null;
     this.assertCleanupSucceeded(this.removeIfCurrent({
       runId,
       expectedRun: run,
@@ -198,8 +200,10 @@ export class AgentRunActivationRegistry {
     return null;
   }
 
-  /** The run that went offline and still owes its exact release, if any. */
+  /** The run whose runtime ended and still owes its exact release, if any: retired, or being stopped. */
   getRetiredRun(runId: string): AgentRun | null {
+    const published = this.activeRuns.get(runId);
+    if (published?.isTerminating() && !published.isActive()) return published;
     return this.retired.get(runId) ?? null;
   }
 
@@ -265,7 +269,7 @@ export class AgentRunActivationRegistry {
     const activeRuns: AgentRun[] = [...this.retired.values()];
     const pruningErrors: AgentRunRemovalCleanupError[] = [];
     for (const [runId, run] of Array.from(this.activeRuns.entries())) {
-      if (run.isActive()) {
+      if (run.isActive() || run.isTerminating()) {
         activeRuns.push(run);
         continue;
       }

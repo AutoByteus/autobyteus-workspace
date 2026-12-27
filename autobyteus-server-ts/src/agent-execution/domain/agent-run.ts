@@ -150,6 +150,8 @@ export class AgentRun {
   get runtimeKind() { return this.context.config.runtimeKind; }
   get config() { return this.context.config; }
   isActive(): boolean { return this.backend.isActive(); }
+  /** True while this run's own stop is ending its runtime: it can be inactive before its last events are sent. */
+  isTerminating(): boolean { return this.termination.isFinishUnderWay; }
   getPlatformAgentRunId() { return this.backend.getPlatformAgentRunId(); }
 
   /**

@@ -1,0 +1,31 @@
+import json, sys, glob, os, collections
+# Signature of a frame the view is told: type plus the state it carries (ids and times left out).
+def sig(f):
+    p = f['payload']; t = f['type']
+    if t.startswith('M:'): return 'M:' + sig({'type': t[2:], 'payload': p})
+    if t == 'AGENT_STATUS': return f"AGENT_STATUS({p.get('status')})"
+    if t == 'BACKGROUND_TASK_UPDATED': return f"BACKGROUND_TASK_UPDATED({p.get('status')},{p.get('end_reason')})"
+    if t == 'ERROR': return f"ERROR({p.get('code')})"
+    if t.startswith('TOOL_'): return f"{t}({p.get('tool_name')})"
+    # team frames wrap an agent event
+    inner = p.get('event') if isinstance(p.get('event'), dict) else None
+    if inner and inner.get('type'):
+        return t + ':' + sig({'type': inner['type'], 'payload': inner.get('payload') or {}})
+    return t
+ORDER = ['control', 'reads', 'base', 'held', 'base-held']
+def main(folder):
+    cases = collections.OrderedDict()
+    for path in sorted(glob.glob(os.path.join(folder, 'stop-*.json'))):
+        d = json.load(open(path))
+        cases.setdefault((d['kind'], d['runtime'], d['action']), {})[d['variant']] = d
+    for key, variants in cases.items():
+        control = collections.Counter(sig(f) for f in variants['control']['frames']) if 'control' in variants else collections.Counter()
+        print(f"== {key[0]} {key[1]} {key[2]}: after Stop, no reads = {dict(sorted(control.items()))}")
+        for v in ORDER:
+            if v not in variants: continue
+            d = variants[v]
+            got = collections.Counter(sig(f) for f in d['frames'])
+            missing = dict(control - got); extra = dict(got - control)
+            print(f"   {v:9} stop={'ok' if d['answer']['success'] else 'FAILED'} {d['stopMs']:5}ms reads={d['reads']:5} windowReads={d['windowReads']:4} "
+                  f"active_after={d['activeAfter']} step_left={d['stepStillRunning']} closed={[c['code'] for c in d['closed']]} missing={missing}" + (f" extra={extra}" if extra else '') + (f" readErrors={d['readErrors'][:2]}" if d['readErrors'] else ''))
+main(sys.argv[1])

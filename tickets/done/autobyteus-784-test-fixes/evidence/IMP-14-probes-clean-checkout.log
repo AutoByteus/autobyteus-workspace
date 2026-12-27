@@ -1,0 +1,84 @@
+Check: IMP-14
+Command: git clone --no-local of the ticket branch; pnpm install --frozen-lockfile; server prebuild and build; nuxt prepare; application-frontend-sdk build; build:mobile-web; then each probe in scope alone, cleared environment, new HOME per run, Google Chrome, two rounds (round 1 on a cold Vite cache)
+Commit: 21093dccaa (rounds 1 and 2); 04824805e2 (the two probes fixed after those rounds, and the phone's second run)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1, Google Chrome
+Date: 2026-12-26 22:31
+
+== clean setup
+clone at 21093dccaa on codex/autobyteus-784-test-fixes
+== exit 0 after 8s: pnpm install --frozen-lockfile --prefer-offline
+== exit 0 after 7s: pnpm -C autobyteus-server-ts prebuild
+== exit 0 after 20s: pnpm -C autobyteus-server-ts build
+== exit 0 after 3s: pnpm -C autobyteus-web exec nuxt prepare
+== exit 0 after 1s: pnpm --filter @autobyteus/application-frontend-sdk... run build
+== exit 0 after 25s: pnpm -C autobyteus-web build:mobile-web
+setup done
+
+== arguments beyond --output-dir
+composer-menus-upward: --cases U01,U02,U03,U04,U05 (U06 needs a Claude sign-in for tests; not run)
+phone-902: tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-902-1,…,MSP-902-15
+extensions-page: --skip-server-build --extensions-repo=<git archive of autobyteus-extensions d4108b0>; its second run: the same with voice-input/extension.json's version changed from 2.0.2 to 2.1.7 (AC-007)
+
+== two passing runs in a row
+probe                                  run 1                        run 2                       
+projects-primary-navigation            r1: exit 0, 30 s, 21093dccaa r2: exit 0, 30 s, 21093dccaa
+composer-mention-discoverability       r1: exit 0, 22 s, 21093dccaa r2: exit 0, 22 s, 21093dccaa
+system-instruction-activity            r3: exit 0, 13 s, 04824805e2 r3: exit 0, 10 s, 04824805e2
+task-agent-sibling-sidebar             r1: exit 0, 18 s, 21093dccaa r2: exit 0, 18 s, 21093dccaa
+workspaces-sidebar-dock                r1: exit 0, 90 s, 21093dccaa r2: exit 0, 91 s, 21093dccaa
+codex-command-failure-detail           r1: exit 0, 11 s, 21093dccaa r2: exit 0, 11 s, 21093dccaa
+agent-team-detail                      r1: exit 0, 14 s, 21093dccaa r2: exit 0, 13 s, 21093dccaa
+notice-row-presentation                r1: exit 0, 12 s, 21093dccaa r2: exit 0, 13 s, 21093dccaa
+interrupt-result-presentation          r1: exit 0, 14 s, 21093dccaa r2: exit 0, 14 s, 21093dccaa
+fresh-run-auto-approval                r1: exit 0, 33 s, 21093dccaa r2: exit 0, 33 s, 21093dccaa
+agent-org-draft-retention              r1: exit 0, 12 s, 21093dccaa r2: exit 0, 12 s, 21093dccaa
+run-expand-motion                      r1: exit 0, 18 s, 21093dccaa r2: exit 0, 18 s, 21093dccaa
+team-group-icon                        r1: exit 0, 14 s, 21093dccaa r2: exit 0, 14 s, 21093dccaa
+diagram-zoom-viewer                    r1: exit 0, 25 s, 21093dccaa r2: exit 0, 26 s, 21093dccaa
+application-header-and-links           r1: exit 0, 94 s, 21093dccaa r2: exit 0, 93 s, 21093dccaa
+application-full-mode                  r1: exit 0, 82 s, 21093dccaa r2: exit 0, 82 s, 21093dccaa
+search-pdf-preview                     r1: exit 0, 25 s, 21093dccaa r2: exit 0, 25 s, 21093dccaa
+existing-run-model-config              r1: exit 0, 14 s, 21093dccaa r2: exit 0, 14 s, 21093dccaa
+composer-menus-upward                  r1: exit 0, 91 s, 21093dccaa r2: exit 0, 91 s, 21093dccaa
+phone-902                              r1: exit 0, 240 s, 21093dccaa r3: exit 0, 235 s, 04824805e2
+extensions-page                        r3: exit 0, 301 s, 04824805e2 r4: exit 0, 314 s, 04824805e2
+
+probes with two passing runs in a row: 21 of 21
+== failures of rounds 1 and 2, fixed by 04824805e2
+r1, r2 system-instruction-activity exit 1: 'Nothing of the text may be cut off on mobile' (measured while the side panel was still open)
+r1 extensions-page exit 142: stopped by the runner's 1800 s limit in R3; the node never got the provider choice (no settings.json, nothing downloaded)
+round 2 stopped at the phone run when the application restarted; its remaining two probes are the r3 and r4 runs above
+
+== r3 extensions-page cases
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass R5 A voice surface shows the microphone button: Memory search (V5-01)
+Pass R6 View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)
+Pass R7 Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+Pass R8 Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)
+
+== r4 extensions-page cases
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass R5 A voice surface shows the microphone button: Memory search (V5-01)
+Pass R6 View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)
+Pass R7 Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+Pass R8 Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)
+
+== AC-006: full screen in both browsers
+The rounds above used Google Chrome, where the headless document full screen does not run: both application probes
+passed with "full screen: stand-in".
+The same two probes with Playwright 1.58.2's own Chromium (chromium-1208), run on the content later committed as
+41f217d21e; the two probes and their fixtures have not changed since:
+  application-header-and-links exit 0 (97 s)  Pass (full screen: browser)
+  application-full-mode        exit 0         Pass (full screen: browser)

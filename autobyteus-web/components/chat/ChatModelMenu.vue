@@ -118,8 +118,8 @@
         >
       </div>
 
-      <!-- Browsing runtimes must not clip the side submenu (so the menu root has no overflow); lists scroll. -->
-      <div class="min-h-0 p-1" :class="query.trim() || drilledRuntime ? 'max-h-[22rem] overflow-y-auto' : ''">
+      <!-- The list scrolls in every form. The side submenu sits outside it, and the menu root has no overflow, so neither clips it. -->
+      <div class="min-h-0 overflow-y-auto p-1" :class="query.trim() || drilledRuntime ? 'max-h-[22rem]' : ''" @scroll="onListScroll">
         <!-- Drill-in: one runtime's models -->
         <ChatModelList
           v-if="drilledRuntime"
@@ -189,7 +189,6 @@
           <div
             v-for="runtime in catalog.runtimes.value"
             :key="runtime.runtimeKind"
-            class="relative"
             @mouseenter="!drillIn && (runtime.enabled ? openSubmenu(runtime.runtimeKind, false) : closeSubmenu(false))"
           >
             <button
@@ -220,34 +219,37 @@
               </template>
               <span v-else class="mt-0.5 flex-shrink-0 text-xs text-gray-400" data-test="chat-runtime-unavailable">{{ $t('chat.model.unavailable') }}</span>
             </button>
-
-            <!-- Desktop side submenu -->
-            <div
-              v-if="submenuRuntime === runtime.runtimeKind && !drillIn"
-              role="menu"
-              :aria-label="$t('chat.model.runtimeModelsAria', { runtime: runtime.label })"
-              class="absolute z-50 w-[17rem] rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
-              :class="flyoutSide === 'left' ? 'right-full mr-1.5' : 'left-full ml-1.5'"
-              :style="{ bottom: `-${FLYOUT_ROW_OVERHANG_PX}px` }"
-              data-test="chat-model-submenu"
-              @keydown.left.stop.prevent="closeSubmenu(true)"
-            >
-              <div class="overflow-y-auto" :style="{ maxHeight: `${flyoutListMaxHeight}px` }">
-                <ChatModelList
-                  :runtime-kind="runtime.runtimeKind"
-                  :state="catalog.catalogState(runtime.runtimeKind)"
-                  :groups="catalog.modelGroups(runtime.runtimeKind)"
-                  :current-model-identifier="runtime.runtimeKind === runtimeKind ? llmModelIdentifier : null"
-                  :refreshing="catalog.catalogRefreshing(runtime.runtimeKind)"
-                  :refresh-failed="catalog.catalogRefreshFailed(runtime.runtimeKind)"
-                  @choose="choose"
-                  @retry="catalog.ensureCatalog(runtime.runtimeKind)"
-                  @refresh="catalog.refreshModelList(runtime.runtimeKind)"
-                />
-              </div>
-            </div>
           </div>
         </template>
+      </div>
+
+      <!-- Desktop side submenu: beside the menu, level with its runtime row. -->
+      <div
+        v-if="submenuRuntime && !drillIn && !query.trim()"
+        :key="submenuRuntime"
+        role="menu"
+        :aria-label="$t('chat.model.runtimeModelsAria', { runtime: runtimeLabelFor(submenuRuntime) })"
+        :data-submenu-runtime="submenuRuntime"
+        class="absolute z-50 w-[17rem] rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
+        :class="flyoutSide === 'left' ? 'right-full mr-0.5' : 'left-full ml-0.5'"
+        :style="{ bottom: `${flyoutBottom}px` }"
+        data-test="chat-model-submenu"
+        @mouseenter="clearHoverTimer"
+        @keydown.left.stop.prevent="closeSubmenu(true)"
+      >
+        <div class="overflow-y-auto" :style="{ maxHeight: `${flyoutListMaxHeight}px` }">
+          <ChatModelList
+            :runtime-kind="submenuRuntime"
+            :state="catalog.catalogState(submenuRuntime)"
+            :groups="catalog.modelGroups(submenuRuntime)"
+            :current-model-identifier="submenuRuntime === runtimeKind ? llmModelIdentifier : null"
+            :refreshing="catalog.catalogRefreshing(submenuRuntime)"
+            :refresh-failed="catalog.catalogRefreshFailed(submenuRuntime)"
+            @choose="choose"
+            @retry="catalog.ensureCatalog(submenuRuntime)"
+            @refresh="catalog.refreshModelList(submenuRuntime)"
+          />
+        </div>
       </div>
       </template>
     </div>
@@ -324,6 +326,8 @@ const query = ref('')
 const submenuRuntime = ref<string | null>(null)
 const flyoutSide = ref<'left' | 'right'>('right')
 const flyoutListMaxHeight = ref(FLYOUT_LIST_MAX_PX)
+/** The side submenu's `bottom`, measured from its runtime row when it opens. */
+const flyoutBottom = ref(0)
 // Drill in below 640px or when the caller requests it.
 const drillIn = computed(() => popover.narrow.value || props.drillIn)
 const drilledRuntime = computed(() => (drillIn.value ? submenuRuntime.value : null))
@@ -406,6 +410,8 @@ const openSubmenu = (runtimeKind: string, immediate: boolean) => {
       const rowBottom = row?.getBoundingClientRect().bottom ?? rect.bottom
       const spaceAbove = rowBottom + FLYOUT_ROW_OVERHANG_PX - FLYOUT_VIEWPORT_MARGIN_PX - FLYOUT_CHROME_PX
       flyoutListMaxHeight.value = Math.max(0, Math.min(FLYOUT_LIST_MAX_PX, Math.floor(spaceAbove)))
+      // An absolute box is placed from inside the menu's border.
+      flyoutBottom.value = rect.bottom - menu.clientTop - rowBottom - FLYOUT_ROW_OVERHANG_PX
     }
     submenuRuntime.value = runtimeKind
     refreshOnOpening(runtimeKind)
@@ -424,6 +430,11 @@ const closeSubmenu = (refocus: boolean) => {
   if (refocus && previous) {
     void nextTick(() => menuRef.value?.querySelector<HTMLElement>(`[data-runtime="${previous}"]`)?.focus())
   }
+}
+
+// Scrolled, the row is no longer where the side submenu is. In drill-in form the list holds the open runtime itself.
+const onListScroll = () => {
+  if (!drillIn.value) closeSubmenu(false)
 }
 
 const choose = (model: ChatModelOption) => {
