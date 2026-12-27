@@ -1,0 +1,8 @@
+fake-model messages 4 saw ['seed-agent-custom-before'] key sent
+deepseek-v4-flash-0731 messages 4 saw ['seed-agent-qwen-before'] key sent
+fake-model messages 4 saw ['seed-agent-local-before'] no key
+fake-model messages 4 saw ['seed-agent-switched-second'] no key
+fake-model messages 4 saw ['seed-agent-computer-before'] key sent
+fake-model messages 4 saw ['seed-team-lead-before'] key sent
+fake-model messages 4 saw ['seed-app-before'] key sent
+fake-model messages 2 saw [] key sent
