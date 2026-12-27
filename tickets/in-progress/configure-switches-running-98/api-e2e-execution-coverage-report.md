@@ -183,7 +183,7 @@ The post-repository column was assessed at the end of the round from the reposit
 
 ## Preliminary Classification (On `Fail`)
 
-Three product failures. Each has a control that differs in one step. No test held, delayed or scripted anything that its case's plan row does not already say; the Reality Checks stand (`API-23` follows `UC-004` and `API-08` `UC-008` as written; `API-23b` and `API-32` are `Passed` rows).
+Three product failures. Each has a control that differs in one step. No case's result depends on a held or delayed step. What was scripted: the runtimes of each environment (below) and, in every browser case, a scripted program that writes a turn's result 700 ms late so that it does not end before the page has "input accepted". The Reality Checks stand (`API-23` follows `UC-004` and `API-08` `UC-008` as written; `API-23b` and `API-32` are `Passed` rows).
 
 ### `F-1`: after a model picked in the chat, the open chat stops following the conversation
 
