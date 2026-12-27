@@ -271,6 +271,153 @@ describe("RuntimeAccountRestart: the continuing", () => {
   });
 });
 
+describe("RuntimeAccountRestart: the agent that asked for the change", () => {
+  /** A run that is in a turn and tells its events as `AgentRun` does: a snapshot soon after subscribing, then each one. */
+  const asking = (input: Parameters<typeof run>[1] = {}) => {
+    const value = run("asking", { status: "running", ...input });
+    const listeners = new Set<() => void>();
+    const subscribeToEvents = vi.fn((listener: () => void) => {
+      listeners.add(listener);
+      queueMicrotask(listener);
+      return () => { listeners.delete(listener); };
+    });
+    return Object.assign(value, {
+      subscribeToEvents, listeners,
+      /** The run reaches this status and says so. */
+      reach: (status: Status) => { value.status = status; for (const listener of [...listeners]) listener(); },
+    });
+  };
+  const pass = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+  const failedAtTheLimit: AccountChangeTarget = {
+    root: teamRoot, agentRunId: "asking", place: "member", interruptedTurn: false, failure: null,
+  };
+
+  let second: string;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    second = switched();
+  });
+
+  it("is not stopped with the others and not counted: they are stopped and continued at once (AC-004)", async () => {
+    const asker = asking();
+    const h = harness([asker, run("other", { status: "running" })]);
+
+    await expect(h.restart.restartOutdatedRuns(CODEX, "asking")).resolves.toEqual({ notStopped: 0 });
+    await pass();
+
+    expect(h.stop.mock.calls.map(([id]) => id)).toEqual(["other"]);
+    expect(h.continued()).toEqual(["other"]);
+  });
+
+  it("is stopped when its turn ends, and left stopped: its next message starts it on the new account (AC-004)", async () => {
+    const asker = asking();
+    const h = harness([asker]);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+    await pass(30_000);
+    asker.reach("running");
+    await pass();
+    expect(h.stop).not.toHaveBeenCalled();
+
+    asker.reach("idle");
+    await pass();
+
+    expect(h.stop.mock.calls).toEqual([["asking"]]);
+    expect(h.continued()).toEqual([]);
+    expect(asker.listeners.size).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("is stopped after one minute of the same turn, and continued with the notice (AC-005)", async () => {
+    const asker = asking();
+    const h = harness([asker]);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+
+    await pass(59_999);
+    expect(h.stop).not.toHaveBeenCalled();
+    await pass(1);
+
+    expect(h.stop.mock.calls).toEqual([["asking"]]);
+    expect(h.continued()).toEqual(["asking"]);
+    expect(h.woken[0]!.targets[0]).toMatchObject({ interruptedTurn: true, failure: null });
+    expect(asker.listeners.size).toBe(0);
+  });
+
+  it("is continued when a background task of its own still runs as the turn ends (AC-005)", async () => {
+    const asker = asking({ backgroundTasks: true });
+    const h = harness([asker]);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+
+    asker.reach("idle");
+    await pass();
+
+    expect(h.continued()).toEqual(["asking"]);
+    expect(h.woken[0]!.targets[0]).toMatchObject({ interruptedTurn: false });
+  });
+
+  it("is found by a second search when its turn failed at the old account's limit (AC-005)", async () => {
+    const asker = asking();
+    const h = harness([asker]);
+    // As the real finder: a run is looked at only once it is no longer live, here once it was stopped.
+    h.find.mockImplementation(async () => h.stop.mock.calls.length ? [failedAtTheLimit] : []);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+    await pass();
+    expect(h.continued()).toEqual([]);
+
+    asker.reach("error");
+    await pass();
+
+    expect(h.stop.mock.calls).toEqual([["asking"]]);
+    expect(h.find).toHaveBeenCalledTimes(2);
+    expect(h.continued()).toEqual(["asking"]);
+  });
+
+  it("is left alone when the account was switched back, or it is no longer live, by the time its turn ends", async () => {
+    const asker = asking();
+    const h = harness([asker]);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+    own.accounts.use(CODEX, "default");
+    asker.reach("idle");
+    await pass();
+    expect(h.stop).not.toHaveBeenCalled();
+
+    own.accounts.use(CODEX, second);
+    const gone = asking();
+    const live = [gone];
+    const after = harness(live);
+    await after.restart.restartOutdatedRuns(CODEX, "asking");
+    live.length = 0;
+    gone.reach("offline" as Status);
+    await pass();
+    expect(after.stop).not.toHaveBeenCalled();
+    expect(after.find).toHaveBeenCalledOnce();
+  });
+
+  it("says so when it cannot be stopped, and continues nothing for it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const asker = asking({ backgroundTasks: true });
+    const h = harness([asker]);
+    h.stop.mockResolvedValue(false);
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+
+    asker.reach("idle");
+    await pass();
+
+    expect(h.continued()).toEqual([]);
+    expect(warn).toHaveBeenCalledWith("RUNTIME_ACCOUNT_ASKING_AGENT_NOT_STOPPED", { runId: "asking" });
+  });
+
+  it("changes nothing when the asking agent is not on the switched account: all are stopped together", async () => {
+    const asker = asking({ runtimeKind: GROK });
+    const h = harness([asker, run("other")]);
+
+    await h.restart.restartOutdatedRuns(CODEX, "asking");
+    await pass();
+
+    expect(h.stop.mock.calls).toEqual([["other"]]);
+    expect(asker.subscribeToEvents).not.toHaveBeenCalled();
+  });
+});
+
 describe("composeRuntimeAccountRestart", () => {
   it("stops what a reading made outdated, over the process's live runs", async () => {
     const live = new Map([["agent", run("agent", { status: "running" })]]);

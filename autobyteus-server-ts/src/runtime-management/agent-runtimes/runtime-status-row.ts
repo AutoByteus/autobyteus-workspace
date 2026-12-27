@@ -14,9 +14,10 @@ export type AgentRuntimeStatusServiceDependencies = Readonly<{
   accounts: RuntimeAccounts;
   /**
    * Stops the runtime's live runs that are not on the present sign-in of the account in use, through their owners, then
-   * continues the ones that were working or had stopped at the usage limit. Settles after the stops.
+   * continues the ones that were working or had stopped at the usage limit. Settles after the stops. `askedBy`: the run
+   * whose agent asked for the change; it is stopped after its turn, which this does not wait for.
    */
-  restartOutdatedRuns(kind: string): Promise<StoppedRuns>;
+  restartOutdatedRuns(kind: string, askedBy?: string): Promise<StoppedRuns>;
   strategies: readonly AgentRuntimeStrategy[];
   signInReader: Pick<AgentRuntimeSignInReader, "read" | "readKey">;
   /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
