@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 3). The source review of round 2 (CRR-002) stands below, except where CR-003 and CR-004 change it
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -16,14 +16,24 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-003 (round 1: IR-002)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-002
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: CRR-003
+- Current Review Round: 3
+- Review Scope: `N/A` (failure-origin round). Round 2 was a `Targeted Delta Review`
 - Review Scope Evidence (round >1): `git diff 9e58c88572 2a1320d736` holds the correction of stored paths inside the migration's own folder (CR-001), the removed argument and its four callers (CR-002), their tests and documents. No spine, shared interface or stored shape changes. Other checks are carried from CRR-001.
-- Trigger: Implementation Engineer, IR-003 ready
-- Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 2
-- Failure-origin and delivery fields: `N/A`
+- Trigger: API/E2E Engineer, API-REV-001 Fail
+- Prior Review Round Reviewed: 2 (CRR-002)
+- Latest Authoritative Round: 3
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API-REV-001
+- Delivery fields: `N/A`
+- Failing Case IDs: API-07 (AC-003, REQ-003; UC-006), API-13 (AC-013, REQ-008). API-08 passed and is to be decided with API-07
+- Exact Failing Commands / Execution Mode: in the headers of `evidence/API-07-real-clis-across-update.txt` and `evidence/API-07-claude-resume-prompt.txt`; API-13 is a reading check
+- Failure Evidence Paths: `evidence/API-07-*.txt`, `evidence/API-08-deepseek-resume.txt`, `evidence/API-13-texts.txt`, `evidence/probes/`
+- Reality check of each failing case:
+  - **API-07: real.** A user has a long conversation with an application's agent on Claude Code, updates, and goes on. That is ordinary use, with no coincidence. Nothing is held or delayed; only the model's replies are scripted, and the case looks at what the model is sent.
+  - **API-13: no check needed**, it is a sentence in a document.
 
 ## Routing Classification Review
 
@@ -46,14 +56,14 @@
 - Design spec's use cases and production paths verified against the implementation: yes, all of them. UC-006, UC-007 and UC-013 now reach the approved outcome for runs with media and files.
 - Design review report and round confirmed: ARCH-REV-003 Pass
 - Behavior-basis status: `Confirmed`. SR-008 corrected the design's wrong premise (MP-CR-001).
-- Changed or newly discovered behavior, if any: none
+- Changed or newly discovered behavior, if any: a resumed Claude Code conversation keeps the instructions of its first request (MP-CR-002, round 3)
 - Remaining material ambiguity, if any: none
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
 | UC-001, 002, 003, 012 | `Confirmed` | `agent-run-provisioning-service.ts` and `agent-team-run-manager.ts` are the only creators; both call `placeNewRun` before the path is used. Both hosts bind the rule before they serve | - |
 | UC-004, 005 | `Confirmed` | The run's folder gives the home; the scope is in the SQL and before the embedding cut | - |
-| UC-006 | `Confirmed` | History, open, delete and containment follow the layout by run ID | - (round 1: CR-001, resolved) |
+| UC-006 | `Confirmed` | History, open, delete and containment follow the layout by run ID | Resume on Claude Code: the model is still told the platform's knowledge folders (CR-003). Round 1: CR-001, resolved |
 | UC-007 | `Confirmed` | Moves, then `correctStoredRunPaths` over every run of every application's home; an attempt stopped after the renames is finished by the next | - (round 1: CR-001, resolved) |
 | UC-008, 009, 010, 011 | `Confirmed` | Record A keeps the folder; sync folders per home; phone path policy; platform prompt unchanged | - |
 | UC-013 | `Confirmed` | `received-files.ts` `planFor` uses the run's home | - (`referenceFiles` corrected) |
@@ -77,6 +87,9 @@
 | C-5 | Until the start-up index pass, moved runs keep old keys in the search index | UC-004 | - | Rebuilt by the existing pass | design-spec Migration Plan | `Reject` | - | Accepted in the design |
 | C-6 | A rewritten trace or log no longer matches a size, offset or hash stored elsewhere | S-1 | Same as C-1 | None: the archive manifest and the journal manifest hold record counts only; the message log keeps no offset; the search index reads changed journals; the prefix digest covers instructions and tools only | `raw-trace-archive-manager.ts`; `work-journal-service.ts:237-276`; `llm-request-prefix-digest.ts` | `Reject` | - | Nothing depends on the bytes. Memory Sync uploads a corrected file once more, as UC-009 now says |
 | C-7 | An old conversation's text still names old paths, and an old Antigravity or Grok Build conversation keeps the old knowledge folder | S-1 | - | Limits stated in the requirements and release note text | requirements, "Accepted"; AR-010 | `Reject` | - | Decided upstream |
+| C-8 | A resumed Claude Code conversation is told the old folders | S-1 | See the review meta, API-07 | What it learns from then on lies in the platform's folders, the platform's global one included, until Claude Code compacts the conversation | `evidence/API-07-*.txt`; the SDK probe run again by the reviewer, same result | `Promote` | This ticket | CR-003 |
+| C-9 | Two documents still say that search and the global folder cover every agent | REQ-008, AC-013 | Not needed | A reader is told the wrong thing about application agents | `agent_tools.md:115-118`, `collaboration_model.md:173` | `Promote` | This ticket | CR-004 |
+| C-10 | A changed agent or team instruction does not reach any resumed Claude Code conversation | - | A user edits an agent and goes on in an old conversation: ordinary | The edit has no effect, although the documents promise it | `prompt_engineering.md:55-61`, `custom-application-development.md:610`; the same probe | `Promote` | Follow-up | FU-008: exists without this ticket |
 
 ## Structural / Design Checks
 
@@ -142,9 +155,9 @@ None. `storedMemoryDir` (CR-002) is gone from source, tests and documents.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, done in this round
-- Why: `agent_memory.md` describes the correction, lists the stored paths and no longer offers persisted run metadata as a source of a run's path; `data_migration_guideline.md` has the rule for moving folders; `docs/design-cases.md` case 37 has the lesson.
-- Files or areas likely affected: none left
+- Docs impact: `Yes`
+- Why: CR-004. CRR-002 said that nothing was left; that was wrong. CR-003 also touches `agent_memory.md` (lines 219-221, which runtimes keep the folders of a conversation's start) and, if Claude's behavior stays, `prompt_engineering.md:60-61` and `docs/custom-application-development.md:611`.
+- Files or areas likely affected: `autobyteus-server-ts/docs/modules/agent_tools.md`, `autobyteus-server-ts/docs/design/collaboration_model.md`, and those named above
 
 ## Additional Material Premise Validation (When Required)
 
@@ -170,7 +183,18 @@ None. `storedMemoryDir` (CR-002) is gone from source, tests and documents.
 - Reachability: `Reachable`
 - Review consequence: CR-001, resolved
 
+### `MP-CR-002`: a resumed Claude Code conversation gets the instructions passed at resume
+
+- Origin: `New`. The design's walk (UC-006, "resume a moved run on each runtime") and ARCH-REV-003 ("the instructions are composed again at each start") assumed it
+- Related requirement: REQ-003; UC-006
+- Scenario validity: `Supported Normal Scenario`; initiating basis `User`: goes on in a conversation begun before the update
+- Finding: **false.** AutoByteus composes and passes the new instructions (`claude-session-query-options.ts:59`, `claude-sdk-client.ts:305`), but Claude Code uses the ones it recorded at the first request until it compacts the conversation
+- Reachability: `Reachable`
+- Review consequence: CR-003
+
 ## Review Scorecard (Mandatory)
+
+This is the scorecard of round 2 (CRR-002). A failure-origin round does not score again; CR-003 (category 1) and CR-004 (category 10) are open against it.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
@@ -190,34 +214,57 @@ Overall: 10. Categories 1, 2, 5, 10 and 11 were scored again; the others are car
 
 ## Findings
 
-None open. CR-001 and CR-002 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002.
+CR-001 and CR-002 are resolved (CRR-002).
+
+### CR-003: a Claude Code conversation begun before the update keeps the platform's knowledge folders (High, category 1)
+
+- Protects: REQ-003, AC-003; UC-006. Gate: C-8, MP-CR-002. Case API-07.
+- **Problem.** After the update the resumed run is still told `<data>/memory/semantic/<definition>`, which has moved away, and `<data>/memory/semantic-global`. The application's new runs do not read what it writes there, and the platform's agents do.
+- **Origin.** Not in the code of this ticket: AutoByteus passes the right folders on resume, and the ticket does not change the Claude session code. Claude Code records the instructions of a conversation's first request and reuses them until compaction. The reviewer ran the SDK probe again: begun with A, resumed with B, the model received A; with `snapshot: false` it received B; resumed again without it, A.
+- **Design premise wrong:** the design accepted this limit for Antigravity and Grok Build and passed Claude as right.
+- **Not seen in source review, and why:** the repository's code and documents say the instructions are read at each start. Only the running program, or Anthropic's page, shows otherwise. The review took over the design's statement without asking for proof with the real program.
+- **Severity:** `High` by the scorecard's definition, because an approved outcome is missed on a supported path. Its weight in use is smaller: nothing old is lost, new conversations are right, and the same limit is already accepted for two runtimes.
+- **Required: a decision, then the documents and a test that follow it.**
+  - *Accept it as a limit*, as for Antigravity and Grok Build: name Claude in the requirements, the design's Risks, the release note and the documents. No code.
+  - *Pass `snapshot: false`.* From the probe: it holds for one launch only, so every launch of such a conversation needs it. To check first: what it does to the prompt cache when the instructions did not change, and to signed thinking that belongs to the old instructions.
+  - *Tell the agent the new folders in the conversation.* Not tried.
+- **DeepSeek Harness (API-08), to decide together:** a resumed run gets the old instructions and then the current ones. The two copies are sent in v1.5.21 too; since the move they name different folders. Not a separate finding.
+- Classification and owner: `Design Impact`, Solution Designer.
+
+### CR-004: two documents still describe search and global memory as they were (Low, category 10)
+
+- Protects: REQ-008, AC-013. Gate: C-9. Case API-13.
+- **Problem.** `autobyteus-server-ts/docs/modules/agent_tools.md:115-118` says `search_memory` "searches every agent's semantic memory, the global one and the past work of every run". Found in this round, same kind: `autobyteus-server-ts/docs/design/collaboration_model.md:173`, "the node's global semantic memory, shared by every agent". Neither holds for an application's agents.
+- **Review gap.** Both could have been seen in source review with a search for the old wording over all documents. CRR-002 looked only at the files in the diff.
+- **Required.** Say that a run searches its own memory home, and that the node's global folder is not the applications'. The reviewer searched the tracked documents and source texts for the same statement and found no third place.
+- Classification and owner: `Local Fix`, Implementation Engineer, in the round that follows the decision on CR-003.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: FU-008 (a changed instruction does not reach a resumed Claude Code conversation). It exists without this ticket. If CR-003 is solved with `snapshot: false` for every launch, FU-008 is solved with it.
 
 ## Classification
 
-`N/A` (Pass)
+`Design Impact` (CR-003), with one `Local Fix` (CR-004) for the implementation round that follows.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`; then a note to `/implementation_engineer`
+- `/solution_designer`
 
 ## Residual Risks
 
-- Received and changed files (F-16, F-17) are proven in process only, not on data a released build wrote.
+- Received and changed files are now proven on data a released build wrote (API-03, API-04).
 - The Windows path forms are checked on the pure function only.
 - The branch needs `personal` at `097c173c09` or later before delivery; the only conflict today is in `docs/design-cases.md`.
 - Eight document commits carry a personal git identity (handoff, Known Risks); delivery decides on rewriting them.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail`
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: 10; no category below 10
-- Failure Origin: `N/A`
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: round 2, CRR-002. No `Low` findings are passed along.
+- Material-Premise Gate: `Fail` (MP-CR-002 contradicts a design premise)
+- Score: not scored in this round; CR-003 and CR-004 are open against the scorecard of CRR-002
+- Failure Origin: API-07: runtime-only behavior of Claude Code that the design did not know (design impact). API-13: review gap, a stale document sentence
+- Recommended Recipient: `/solution_designer`
+- Notes: round 3, CRR-003. Everything else in API-REV-001 passed.

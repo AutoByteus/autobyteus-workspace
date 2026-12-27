@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1; IR-002 | N/A | Fail, Design Impact | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2; IR-003 | Fail (CRR-001) | Pass | CR-001, CR-002 |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3; API-REV-001 | Pass (CRR-002) | Fail, Design Impact | CR-003, CR-004 |
 
 ## Revision Entries
 
@@ -61,3 +62,31 @@ None
 - Material score or classification changes: category 1 from 7 to 10, category 10 from 8 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: received and changed files not shown on released data; nothing run on Windows
+
+### CRR-003 — `Claude Code keeps the instructions a conversation began with`
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; API-07, API-13 (API-08 with API-07)
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail (`Design Impact`)
+- What changed in the review result and why: the real Claude Code program shows the model the instructions of the conversation's first request, so a conversation begun before the update still names the platform's folders. Two document sentences were missed.
+- Supported product scenario / material-premise basis changes: MP-CR-002, a design premise about resuming on Claude Code, is false.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved | Resolved | API-REV-001 | API-03, API-04 on released data |
+| CR-002 | Resolved | Resolved | - | Not touched |
+
+- New or remaining finding IDs: CR-003 (High, Design Impact), CR-004 (Low, Local Fix); follow-up FU-008
+- Material score or classification changes: not scored in this round
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the effect of `snapshot: false` on the prompt cache and on signed thinking is not measured; a real model writing to the old folder was not observed
