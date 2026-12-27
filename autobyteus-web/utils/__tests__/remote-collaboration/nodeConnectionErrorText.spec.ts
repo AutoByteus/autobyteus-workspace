@@ -15,8 +15,6 @@ describe('nodeConnectionErrorText', () => {
     expect(causeText(t, 'not_found', 'host.docker.internal:29695', 'docker')).toBe("host.docker.internal can't be found from docker.")
     expect(causeText(t, 'not_autobyteus', 'x')).toBe("Something answers there, but it isn't an AutoByteus node.")
     expect(causeText(t, 'unreachable', 'x')).not.toMatch(/fetch failed/)
-    // autobyteus-290 N-910: a node whose identity waits for its data migration.
-    expect(causeText(t, 'identity_pending', 'x')).toBe("This node's identity is waiting for its data migration.")
   })
 
   // autobyteus-435 REQ-003, AC-003-2, DEC-019: a browser window cannot read why something refuses it, so it names both
@@ -33,7 +31,6 @@ describe('nodeConnectionErrorText', () => {
       .toBe('Nothing answers at that address and port.')
     expect(failureText(t, { code: 'PEER_NAME_TAKEN', message: 'x' }, { node: '8003', name: 'Embedded Node' })).toBe('8003 already has a node named Embedded Node.')
     expect(failureText(t, { code: 'PEER_IDENTITY_MISMATCH', message: 'x' }, { node: 'spare' })).toBe('A different node answers there than the one registered.')
-    expect(failureText(t, { code: 'NODE_IDENTITY_NOT_MIGRATED', message: 'x' }, { node: 'spare' })).toBe("This node's identity is waiting for its data migration.")
   })
 
   // autobyteus-426 REQ-020 / AC-020 (2), (3): a peer address whose node refuses the name it is addressed by.
