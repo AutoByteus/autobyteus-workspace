@@ -7,7 +7,9 @@
 // Round 2, each run only when named in --cases:
 //   --sdk=<folder with node_modules of the released SDK> --cases=API-45   the page is bundled with the published package
 //   --cases=API-46                                                        run with the base server swapped into dist
-//   --update --cases=API-47,API-48                                        two package versions; the update goes through the page
+// Round 3 (SR-016: a Save stops a working agent, switches it and tells it to go on; nothing waits): API-21, 22, 28 and 29
+// rewritten, API-61 (a pick stops the other conversation) and API-58 (what a Save leaves alone, two applications) added;
+// the update cases API-47/48 are gone with their criteria.
 // Run (server built first), from the repository root:
 //   env -i PATH=… HOME=<temp> TMPDIR=<dir> node <this> --output-dir=<folder> [--cases=API-20,…] [--keep]
 import { createWriteStream, existsSync } from 'node:fs';
@@ -33,7 +35,6 @@ const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${n
 const outputDir = path.resolve(arg('output-dir'));
 const wanted = arg('cases', '');
 const sdkDir = arg('sdk', '');
-const updateMode = process.argv.includes('--update');
 const A = 'gemini-3.8-flash-low', C = 'second-test-model';
 const evidence = { startedAt: new Date().toISOString(), commit: arg('commit', ''), steps: {}, checks: [], browserErrors: [], error: null };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -59,6 +60,8 @@ const standInServer = http.createServer(async (req, res) => {
   const lastUser = textOf(messages.filter(m => m.role === 'user').at(-1)?.content ?? '');
   const marker = [...lastUser.matchAll(/\bQ\d+[a-z]?\b/g)].at(-1)?.[0] ?? '?';
   standIn.requests.push({ at: Date.now(), model: body.model, marker, lastUser, all: messages.map(m => textOf(m.content)).join('\n') });
+  // The turn an agent goes on with after a Save can be made long, to look at the page while it runs.
+  if (standIn.slowNotice && lastUser.includes('You were stopped because')) await sleep(standIn.slowNotice * 1000);
   if (lastUser.includes('FAIL_TURN')) { res.writeHead(400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'The stand-in refuses this turn.', type: 'invalid_request_error' } })); return; }
   const slow = /SLOW(\d+)/.exec(lastUser);
   await sleep(slow ? Number(slow[1]) * 1000 : 700);
@@ -106,7 +109,10 @@ export default { ...base,
 const cliScript = fake => `#!/usr/bin/env node
 import fs from 'node:fs';
 const flag = process.env.PROBE_NO_START_FILE;
-if (flag && fs.existsSync(flag) && !['models', '--version', 'login', '-p'].includes(process.argv[2]) && process.argv.join(' ').includes('no-start')) {
+const needle = flag && fs.existsSync(flag) ? fs.readFileSync(flag, 'utf8').trim() : '';
+const emitIn = process.stdin.emit.bind(process.stdin);
+process.stdin.emit = (name, chunk, ...rest) => { if (name === 'data' && process.env.PROBE_INPUT_LOG) fs.appendFileSync(process.env.PROBE_INPUT_LOG, JSON.stringify({ args: process.argv.slice(2), chunk: String(chunk) }) + '\\n'); return emitIn(name, chunk, ...rest); };
+if (needle && !['models', '--version', 'login', '-p'].includes(process.argv[2]) && (needle === '*' || process.argv.join(' ').includes('no-start'))) {
   process.stdout.write(JSON.stringify({ event: 'result', result: { status: 'ERROR', error: 'the scripted program could not start in this folder' } }) + '\\n');
   process.exit(1);
 }
@@ -144,8 +150,8 @@ try {
   const backendUrl = `http://127.0.0.1:${bp}`, frontendUrl = `http://127.0.0.1:${fp}`;
   await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
   const sdkSource = sdkDir ? path.join(path.resolve(sdkDir), 'node_modules/@autobyteus/application-frontend-sdk/dist') : path.join(root, 'autobyteus-application-frontend-sdk/src');
-  const buildApp = async (destination, members) => {
-  const pkg = buildConfigurationProbePackage({ destination, agent: true });
+  const buildApp = async (destination, members, id, title = 'Garden Notes') => {
+  const pkg = buildConfigurationProbePackage({ destination, agent: true, ...(id ? { applicationId: id } : {}) });
   const teamRoot = path.join(pkg.applicationRoot, 'agent-teams', 'probe-team');
   const teamConfig = JSON.parse(await fs.readFile(path.join(teamRoot, 'team-config.json'), 'utf8'));
   for (const [member, agent] of members) {
@@ -163,7 +169,7 @@ try {
   }
   if (members.length) await fs.writeFile(path.join(teamRoot, 'team-config.json'), JSON.stringify(teamConfig, null, 2));
   const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
-  await fs.writeFile(pkg.manifestPath, JSON.stringify({ ...manifest, name: 'Garden Notes' }, null, 2));
+  await fs.writeFile(pkg.manifestPath, JSON.stringify({ ...manifest, name: title }, null, 2));
   const bundlePath = path.join(pkg.applicationRoot, 'backend/bundle.json');
   const bundle = JSON.parse(await fs.readFile(bundlePath, 'utf8'));
   bundle.supportedExposures.eventHandlers = true;
@@ -179,22 +185,12 @@ try {
   evidence.sdk = { bundledFrom: sdkDir ? 'the published npm package' : 'the worktree source', version: JSON.parse(await fs.readFile(path.join(sdkSource, '..', 'package.json'), 'utf8')).version, followsAfterPick: built.includes('followSwitched') };
   return pkg;
   };
-  const versions = {};
-  let pkg;
-  if (updateMode) {
-    const tar = createRequire(path.join(serverDir, 'package.json'))('tar');
-    for (const [name, members] of [['before', [['helper', 'helper']]], ['after', [['helper', 'newcomer'], ['checker', 'checker']]]]) {
-      const version = await buildApp(path.join(owned, name), members);
-      versions[name] = path.join(owned, `garden-notes-${name}.tar.gz`);
-      await tar.create({ file: versions[name], gzip: true, cwd: version.packageRoot, portable: true }, ['applications']);
-    }
-  } else {
-    pkg = await buildApp(path.join(owned, 'package'), []);
-  }
+  const pkg = await buildApp(path.join(owned, 'package'), []);
+  const inputLog = path.join(owned, 'agy-input.jsonl');
 
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(bp), '--data-dir', data], serverDir,
     withNodeCredential({ ...process.env, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'temp_workspace'),
-      ANTIGRAVITY_CLI_COMMAND: cli, RUN_AGY_FAILURE_E2E: '1', AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: C, PROBE_NO_START_FILE: noStartFlag,
+      ANTIGRAVITY_CLI_COMMAND: cli, RUN_AGY_FAILURE_E2E: '1', AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: C, PROBE_NO_START_FILE: noStartFlag, PROBE_INPUT_LOG: inputLog,
       OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: standInOrigin, AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true', NODE_OPTIONS: `--import ${pathToFileURL(depth).href}` }), path.join(outputDir, 'backend.log'));
   await waitFor('backend', async () => { if (exited(backend)) throw new Error('backend exited'); return (await fetch(`${backendUrl}/rest/health`)).ok; }, 420000);
   const graphql = async (query, variables) => { const b = await (await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json(); if (b.errors?.length) throw new Error(JSON.stringify(b.errors)); return b.data; };
@@ -204,9 +200,9 @@ try {
     .providerModelCatalogSnapshots.flatMap(x => x.llmModels.map(m => m.modelIdentifier)).find(id => id.startsWith('second-runtime-model'));
   if (!B) throw new Error('the stand-in model is not listed');
   evidence.models = { A: `antigravity_cli ${A}`, C: `antigravity_cli ${C}`, B: `autobyteus ${B.replace(/@127\.0\.0\.1:\d+/, '@<stand-in>')}` };
-  const install = (source, replace = false) => graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
-    { input: { sourceKind: 'LOCAL_PATH', source, ...(updateMode ? { acceptUncheckedFile: true, replace } : {}) } });
-  await install(updateMode ? versions.before : pkg.packageRoot);
+  const install = source => graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
+    { input: { sourceKind: 'LOCAL_PATH', source } });
+  await install(pkg.packageRoot);
   const applicationId = (await graphql('{ listApplications { id } }')).listApplications[0].id, encoded = encodeURIComponent(applicationId);
   if ((await restRaw('POST', `/applications/${encoded}/backend/ensure-ready`)).status !== 200) throw new Error('ensure-ready failed');
   const pagePath = async () => (await restRaw('GET', `/applications/${encoded}/page`)).body.pagePath;
@@ -250,6 +246,19 @@ try {
   const told = async () => (await q('told', {})).told;
   const askedB = marker => standIn.requests.filter(r => r.marker === marker);
   const saved = async () => (await restRaw('GET', `/applications/${encoded}/execution-resource-configurations`)).body.slots.find(s => s.slot.slotKey === 'probeAgent')?.savedOverride?.launchOverride ?? null;
+
+  const GO_ON = 'You were stopped because your agent runtime or model was being changed';
+  const CUT = 'Your previous turn did not finish', TASKS = 'If you started any background tasks, they were stopped';
+  /** What the scripted program (A and C) was sent, with the model its process was started with. */
+  const agyGiven = async () => (await fs.readFile(inputLog, 'utf8').catch(() => '')).split('\n').filter(Boolean).map(line => { const { args, chunk } = JSON.parse(line); const model = args[args.indexOf('--model') + 1];
+    return { model: model === A ? 'A' : model === C ? 'C' : model, folder: path.basename(args[args.indexOf('--add-dir') + 1] ?? ''), goOn: chunk.includes(GO_ON), cut: chunk.includes(CUT), tasks: chunk.includes(TASKS), handOver: chunk.includes('runtime hand-over'), text: chunk }; });
+  const toldOnA = async () => (await agyGiven()).filter(entry => entry.goOn);
+  /** The requests to B in which a stopped agent is told to go on. */
+  const toldOnB = () => standIn.requests.filter(r => r.lastUser.includes(GO_ON)).map(r => ({ cut: r.lastUser.includes(CUT), tasks: r.lastUser.includes(TASKS), handOver: r.all.includes('runtime hand-over') }));
+  const ends = async () => (await told()).filter(e => e.family === 'RUN_TERMINATED').length;
+  const running = async () => (await chat('agent-chat-model').getAttribute('class')).includes('static');
+  const working = async bindingId => (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}?version=2`)).body.working;
+  const changedRows = async () => (await chat('agent-chat-notice').allInnerTexts()).filter(t => /Agent runtime changed/.test(t)).length;
 
   // --- the page ---
   let frame; const chat = id => frame.locator(`[data-testid="${id}"]`);
@@ -370,7 +379,7 @@ try {
     r.noticesAfterSave = await notices();
     await page.screenshot({ path: path.join(outputDir, 'API-20-header-after-save.png') });
     await check('API-20', 'Configure says the one conversation switched', r.message === 'Saved. 1 conversation switched.' && r.colour === 'green', { message: r.message, colour: r.colour });
-    await check('API-20', 'REQ-005 sentence shown once', r.sentence.length === 1 && r.sentence[0] === 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder.', r.sentence);
+    await check('API-20', 'REQ-005 sentence shown once', r.sentence.length === 1 && r.sentence[0] === 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.', r.sentence);
     await check('API-20', 'the open chat header names B without a reload (AC-001)', HEADER.B.test(r.headerAfterSave), { header: r.headerAfterSave, before: r.before.header });
     // AC-014: nothing typed in the chat; the application's backend gives the agent work.
     await q('sendProbeInput', { bindingId: X, text: 'Q2 work from the application' });
@@ -499,66 +508,88 @@ try {
   });
 
   await step('API-21', async r => {
-    await fresh('B');
-    r.conversations = Object.keys(await runs()).length;
-    await type('Q8 SLOW45');
-    await waitFor('the slow turn at the model', () => askedB('Q8').length === 1, 60000);
-    await openConfigure(); await choose('A'); r.message = await pressSave(); r.colour = await messageColour();
-    r.savedSecondsIntoTheTurn = Math.round((Date.now() - askedB('Q8')[0].at) / 1000);
-    await page.screenshot({ path: path.join(outputDir, 'API-21-configure-while-working.png') });
+    // (a) another runtime: the agent is in a turn that would not end by itself.
+    await fresh('A');
+    r.before = { run: await stateOfX(), rows: await changedRows(), ends: await ends(), toldB: toldOnB().length };
+    await type('Q8 HOLD_TURN');
+    await waitFor('the agent to be working', async () => (await running()) && (await working(X)), 30000);
+    await sleep(3000);
+    standIn.slowNotice = 20;
+    await openConfigure(); await choose('B'); const pressed = Date.now(); r.message = await pressSave(); r.colour = await messageColour(); r.answeredSeconds = Math.round((Date.now() - pressed) / 1000);
+    await page.screenshot({ path: path.join(outputDir, 'API-21-configure-after-save.png') });
     await closeConfigure();
-    r.whileWorking = { header: await header(), run: await stateOfX(), answered: await count('Answer from runtime B to Q8.') };
-    await waitFor('the running answer', async () => (await count('Answer from runtime B to Q8.')) >= 1, 60000);
-    const answeredAt = Date.now();
-    await headerIs('A', 60000);
-    r.switchedSecondsAfterAnswer = Math.round((Date.now() - answeredAt) / 1000);
-    await page.screenshot({ path: path.join(outputDir, 'API-21-after-the-answer.png') });
+    await headerIs('B', 30000);
+    await waitFor('the notice at the new model', () => toldOnB().length > r.before.toldB, 30000);
+    await sleep(2000);
+    r.whileGoingOn = { header: await header(), running: await running(), working: await working(X), rows: await changedRows(), text: (await transcript()).slice(-500) };
+    await page.screenshot({ path: path.join(outputDir, 'API-21-goes-on-by-itself.png') });
+    await waitFor('the answer of the continued turn', async () => (await count('Answer from runtime B to ?.')) >= 1, 60000);
+    standIn.slowNotice = 0;
     await idle();
-    await sayA('Q9');
-    r.after = { header: await header(), run: await stateOfX() };
-    const others = r.conversations - 1;
-    const expected = `Saved.${others ? ` ${others === 1 ? '1 conversation switched.' : `${others} conversations switched.`}` : ''} 1 conversation switches when its agent has finished.`;
-    await check('API-21', 'Configure says one waits (REQ-006)', r.message === expected, { message: r.message, expected });
-    await check('API-21', 'the running answer completes on the old model (AC-003)', HEADER.B.test(r.whileWorking.header) && r.whileWorking.run.model === 'B' && r.whileWorking.answered === 0 && askedB('Q8').length === 1, r.whileWorking);
-    await check('API-21', 'the switch follows by itself and the next message is on the new model (AC-003)', r.after.run.model === 'A' && HEADER.A.test(r.after.header), r);
+    r.after = { run: await stateOfX(), toldB: toldOnB().slice(r.before.toldB), noticeInChat: (await transcript()).includes('You were stopped because'), ends: await ends() };
+    await page.screenshot({ path: path.join(outputDir, 'API-21-after.png') });
+    await sayB('Q9');
+    await check('API-21', 'Configure says the conversations switched, with nothing waiting (REQ-006)', /^Saved\. \d+ conversations? switched\.$/.test(r.message) && r.colour === 'green', { message: r.message, colour: r.colour });
+    await check('API-21', 'another runtime: the agent is stopped and goes on by itself on the new model, with the hand-over and told its turn did not finish (AC-003)', r.after.run.model === 'B' && r.after.toldB.length === 1 && r.after.toldB[0].cut && r.after.toldB[0].handOver, r.after);
+    await check('API-21', 'the open chat names the new model while the continued turn runs, shows the changed row and no notice text (AC-003, REQ-007)', HEADER.B.test(r.whileGoingOn.header) && r.whileGoingOn.working && r.whileGoingOn.rows === r.before.rows + 1 && !r.after.noticeInChat, { whileGoingOn: r.whileGoingOn, noticeInChat: r.after.noticeInChat });
+    await check('API-21', 'the application is told no end of the run (REQ-009)', r.after.ends === r.before.ends, { before: r.before.ends, after: r.after.ends });
+    // (b) another model of the same runtime: the session goes on.
+    await fresh('A');
+    r.same = { rows: await changedRows(), given: (await toldOnA()).length, ends: await ends() };
+    await type('Q10 HOLD_TURN');
+    await waitFor('the agent to be working', async () => (await running()) && (await working(X)), 30000);
+    await sleep(3000);
+    r.same.message = await saveModel('C', 'API-21-same-runtime-configure');
+    await headerIs('C', 30000);
+    await waitFor('the notice at the other model', async () => (await toldOnA()).length > r.same.given, 30000);
+    await waitFor('the agent to be at rest', async () => !(await working(X)), 30000);
+    await idle();
+    Object.assign(r.same, { run: await stateOfX(), told: (await toldOnA()).slice(r.same.given).map(({ text, ...rest }) => rest), rowsAfter: await changedRows(), endsAfter: await ends(), header: await header() });
+    await page.screenshot({ path: path.join(outputDir, 'API-21-same-runtime-after.png') });
+    await sayA('Q11');
+    await check('API-21', 'another model of the same runtime: stopped, goes on on it, told its turn did not finish, no hand-over and no changed row (AC-003)', r.same.run.model === 'C' && r.same.told.length === 1 && r.same.told[0].model === 'C' && r.same.told[0].cut && !r.same.told[0].handOver && r.same.rowsAfter === r.same.rows && r.same.endsAfter === r.same.ends, r.same);
   });
 
   await step('API-29', async r => {
-    await fresh('B');
-    r.noticesBefore = await notices();
-    await type('Q10 SLOW45');
-    await waitFor('the slow turn at the model', () => askedB('Q10').length === 1, 60000);
-    r.first = await saveModel('A');
-    r.second = await saveModel('B', 'API-29-saved-back');
-    r.savedBackSecondsIntoTheTurn = Math.round((Date.now() - askedB('Q10')[0].at) / 1000);
-    r.waitingOver = await stateOfX();
-    await waitFor('the running answer', async () => (await count('Answer from runtime B to Q10.')) >= 1, 60000);
-    await idle(); await sleep(8000);
-    r.after = { header: await header(), run: await stateOfX(), notices: await notices() };
-    await sayB('Q11');
-    r.handOver = /runtime hand-over/.test(askedB('Q11')[0]?.lastUser ?? '');
-    await check('API-29', 'a Save taken back while the agent works switches nothing for it', /switches when its agent has finished/.test(r.first) && !/switches when|switch when/.test(r.second) && r.after.run.model === 'B' && HEADER.B.test(r.after.header) && r.after.notices === r.noticesBefore && !r.handOver, r);
+    // A mistake corrected: Save B while the agent works, and Save A again while it goes on.
+    await fresh('A');
+    r.before = { rows: await changedRows(), toldB: toldOnB().length, toldA: (await toldOnA()).length, ends: await ends() };
+    await type('Q12 HOLD_TURN');
+    await waitFor('the agent to be working', async () => (await running()) && (await working(X)), 30000);
+    await sleep(3000);
+    standIn.slowNotice = 40;
+    r.first = await saveModel('B');
+    await waitFor('the agent to go on on B', () => toldOnB().length > r.before.toldB, 30000);
+    await sleep(2000);
+    r.workingOnB = await working(X);
+    r.second = await saveModel('A', 'API-29-saved-back');
+    standIn.slowNotice = 0;
+    await headerIs('A', 30000);
+    await waitFor('the agent to go on on A', async () => (await toldOnA()).length > r.before.toldA, 30000);
+    await waitFor('the agent to be at rest', async () => !(await working(X)), 30000);
+    await idle();
+    Object.assign(r, { run: await stateOfX(), toldB: toldOnB().slice(r.before.toldB), toldA: (await toldOnA()).slice(r.before.toldA).map(({ text, ...rest }) => rest), rows: await changedRows(), ends: await ends() });
+    await page.screenshot({ path: path.join(outputDir, 'API-29-after.png') });
+    await sayA('Q13');
+    await check('API-29', 'each Save stops it and sets it on: it ends on the model saved last, told both times, with the hand-over (AC-003, REQ-004)', r.workingOnB && r.run.model === 'A' && r.toldB.length === 1 && r.toldA.length === 1 && r.toldA[0].cut && r.toldA[0].handOver && r.rows === r.before.rows + 2 && r.ends === r.before.ends, r);
   });
 
   await step('API-28', async r => {
     await fresh('A');
-    const seconds = 40;
-    await type(`Q12 BACKGROUND_STEP:{"seconds":${seconds},"exitCode":0,"label":"sync"}`);
-    const startedAt = Date.now();
-    await sleep(6000);
-    await openConfigure(); await choose('B'); r.message = await pressSave();
-    r.savedSecondsSinceSend = Math.round((Date.now() - startedAt) / 1000);
-    await page.screenshot({ path: path.join(outputDir, 'API-28-configure-background.png') });
-    await closeConfigure();
+    r.before = { toldB: toldOnB().length, ends: await ends() };
+    await type('Q14 BACKGROUND_STEP:{"seconds":600,"exitCode":0,"label":"sync"}');
+    await waitFor('the turn to be over', async () => (await count('Q14')) >= 1 && !(await working(X)), 60000).catch(() => undefined);
     await sleep(8000);
-    r.whileTaskRuns = { secondsSinceSend: Math.round((Date.now() - startedAt) / 1000), header: await header(), run: await stateOfX(), headerStatic: (await chat('agent-chat-model').getAttribute('class')).includes('static') };
-    await headerIs('B', 120000);
-    r.switchedSecondsSinceSend = Math.round((Date.now() - startedAt) / 1000);
-    r.run = await stateOfX();
-    await sayB('Q13');
+    r.background = { working: await working(X), headerStatic: await running() };
+    r.message = await saveModel('B', 'API-28-configure-background');
+    await headerIs('B', 30000);
+    await waitFor('the notice at the new model', () => toldOnB().length > r.before.toldB, 30000);
+    await waitFor('the answer of the continued turn', async () => (await count('Answer from runtime B to ?.')) >= 1, 60000);
+    await idle();
+    Object.assign(r, { run: await stateOfX(), toldB: toldOnB().slice(r.before.toldB), ends: await ends() });
     await page.screenshot({ path: path.join(outputDir, 'API-28-after.png') });
-    await check('API-28', 'Configure says one waits while a background task runs', /1 conversation switches when its agent has finished\./.test(r.message), r.message);
-    await check('API-28', 'it is not switched while the task runs, and switches by itself after it', r.whileTaskRuns.run.model === 'A' && HEADER.A.test(r.whileTaskRuns.header) && r.switchedSecondsSinceSend >= seconds && r.run.model === 'B', r);
+    await sayB('Q15b');
+    await check('API-28', 'a Save with only a command in the background: switched at once, the agent goes on by itself and is told its background tasks were stopped, not that a turn was cut (AC-021)', /^Saved\. \d+ conversations? switched\.$/.test(r.message) && r.run.model === 'B' && r.toldB.length === 1 && r.toldB[0].tasks && !r.toldB[0].cut && r.toldB[0].handOver && r.ends === r.before.ends, r);
   });
 
   await step('API-27', async r => {
@@ -591,37 +622,74 @@ try {
   });
 
   await step('API-22', async r => {
-    // A conversation whose folder cannot get a new scripted run, started on B; the chat's own conversation is on B too.
-    const bad = await folderDir('no-start');
-    await fresh('A');
-    await openConfigure(); await choose('B');
-    await slot().locator('[data-testid="application-folder-custom-tab"]').click();
-    await slot().locator('[data-testid="application-folder-custom-path"]').fill(bad); await sleep(600);
-    r.setup = await pressSave(); await closeConfigure();
-    await headerIs('B'); await idle();
-    const { agentRunId: Z, bindingId: zBindingId } = await q('launchProbeAgentRun', { launchRequestId: `bad-${Date.now()}`, text: 'Q18' });
-    await waitFor('the conversation in the folder', () => askedB('Q18').length === 1, 90000);
-    await sleep(3000);
-    await fs.writeFile(noStartFlag, '1');
-    await openConfigure(); await choose('A'); r.message = await pressSave(); r.colour = await messageColour();
-    await page.screenshot({ path: path.join(outputDir, 'API-22-configure-one-refused.png') });
+    // (a) Another runtime that cannot start (no scripted run can be started), the agent at rest.
+    await fresh('B');
+    await sayB('Q40a');
+    const mine = async () => (await q('bindings', {})).bindings.find(b => b.bindingId === X)?.status;
+    r.rest = { ends: await ends() };
+    await fs.writeFile(noStartFlag, '*');
+    await openConfigure(); await choose('A'); r.rest.message = await pressSave(); r.rest.colour = await messageColour();
+    await page.screenshot({ path: path.join(outputDir, 'API-22-rest-configure.png') });
     await closeConfigure();
-    await headerIs('A');
-    const all = await runs();
-    r.stored = { X: all[oldRun].model, Z: all[Z].model, others: Object.entries(all).filter(([id]) => id !== oldRun && id !== Z).map(([, v]) => v.model) };
-    await q('sendProbeInput', { bindingId: zBindingId, text: 'Q19 to the one that could not switch' });
-    await waitFor('the answer on the old model', () => askedB('Q19').length === 1, 90000);
-    await sleep(3000);
-    r.afterMessage = { Z: (await runs())[Z].model, status: (await q('bindings', {})).bindings.find(b => b.bindingId === zBindingId)?.status };
-    await sayA('Q20');
-    const n = r.stored.others.length + 1;
-    await check('API-22', 'Configure names one failure with its reason, amber, and counts the others (AC-006)', r.colour === 'amber' && r.message.includes(`${n} conversation${n === 1 ? '' : 's'} switched.`) && /1 conversation could not switch: .+\. It is tried again with its next message\./.test(r.message), { message: r.message, colour: r.colour, expectedSwitched: n });
-    await check('API-22', 'the others switched and the failed one still answers on its old model (AC-006)', r.stored.X === 'A' && r.stored.Z === 'B' && r.stored.others.every(m => m === 'A') && r.afterMessage.Z === 'B', { stored: r.stored, after: r.afterMessage });
+    await sleep(4000);
+    Object.assign(r.rest, { run: await stateOfX(), status: await mine(), header: await header(), endsAfter: await ends() });
+    await type('Q41 ECHO_INPUT');
+    await waitFor('the reason in the chat', async () => /could not start/i.test(await transcript()), 60000).catch(() => undefined);
+    await sleep(2000);
+    Object.assign(r.rest, { chatAfterMessage: (await transcript()).slice(-600), inputKeeps: await chat('agent-chat-input').inputValue(), answered: (await count('Q41 ECHO_INPUT')) >= 2 });
+    await page.screenshot({ path: path.join(outputDir, 'API-22-rest-chat-message.png') });
+    await check('API-22', 'at rest: Configure says it switched but could not start, with the reason, amber (AC-023, REQ-006)', r.rest.colour === 'amber' && /switched, but the new runtime could not start: .*could not start.*\. They try again with their next message\./.test(r.rest.message), { message: r.rest.message, colour: r.rest.colour });
+    await check('API-22', 'nothing goes back: the conversation stays on the saved model, stopped, and the application is told one end (AC-023)', r.rest.run.model === 'A' && r.rest.status === 'TERMINATED' && r.rest.endsAfter === r.rest.ends + 1, r.rest);
+    await check('API-22', 'the next message shows the reason in the chat (AC-023)', /could not start/i.test(r.rest.chatAfterMessage) && !r.rest.answered, r.rest);
+    // A usable model saved: the next message is answered by it, in the same conversation.
+    await chat('agent-chat-input').fill('');
+    r.back = { message: await saveModel('B', 'API-22-usable-saved') };
+    await enter(); await headerIs('B');
+    await sayB('Q42');
+    Object.assign(r.back, { run: await stateOfX(), status: await mine(), asked: askedB('Q42').length, knows: askedB('Q42')[0]?.all.includes('Q40a') });
+    await check('API-22', 'after a usable model is saved the next message is answered by it in the same conversation (AC-023)', r.back.run.model === 'B' && r.back.status === 'ATTACHED' && r.back.asked === 1, r.back);
+    // (b) Another model of the same runtime that does not start, the agent at work.
     await fs.rm(noStartFlag);
-    await q('sendProbeInput', { bindingId: zBindingId, text: 'Q21 ECHO_INPUT' });
-    await sleep(12000);
-    r.triedAgain = (await runs())[Z].model;
-    await check('API-22', 'it is tried again with its next message and switches once it can start', r.triedAgain === 'A', r.triedAgain);
+    await fresh('A');
+    await type('Q43 HOLD_TURN');
+    await waitFor('the agent to be working', async () => (await running()) && (await working(X)), 30000);
+    await sleep(3000);
+    r.work = { ends: await ends(), told: (await toldOnA()).length };
+    await fs.writeFile(noStartFlag, '*');
+    await openConfigure(); await choose('C'); r.work.message = await pressSave(); r.work.colour = await messageColour();
+    await page.screenshot({ path: path.join(outputDir, 'API-22-work-configure.png') });
+    await closeConfigure();
+    await sleep(5000);
+    Object.assign(r.work, { run: await stateOfX(), status: await mine(), header: await header(), working: await working(X), endsAfter: await ends(), toldAfter: (await toldOnA()).length });
+    await type('Q44 ECHO_INPUT');
+    await waitFor('the reason in the chat', async () => (await count('could not start')) >= 1, 60000).catch(() => undefined);
+    await sleep(2000);
+    r.work.chatAfterMessage = (await transcript()).slice(-600);
+    await page.screenshot({ path: path.join(outputDir, 'API-22-work-chat-message.png') });
+    await check('API-22', 'at work, another model of the same runtime: stopped, on the saved model, stays stopped, named in Configure, no notice (AC-023)', r.work.colour === 'amber' && /could not start/.test(r.work.message) && r.work.run.model === 'C' && r.work.status === 'TERMINATED' && !r.work.working && r.work.endsAfter === r.work.ends + 1 && r.work.toldAfter === r.work.told, r.work);
+    await check('API-22', 'at work: the next message shows the reason (AC-023)', /could not start/i.test(r.work.chatAfterMessage), r.work.chatAfterMessage);
+    await fs.rm(noStartFlag);
+    await chat('agent-chat-input').fill('');
+    r.pickOld = { message: await saveModel('A') };
+    await enter(); await headerIs('A');
+    await sayA('Q45');
+    await check('API-22', 'saving the old model again brings it back, in the same conversation (AC-023)', (await stateOfX()).model === 'A' && (await mine()) === 'ATTACHED', { run: await stateOfX(), status: await mine() });
+  });
+
+  await step('API-61', async r => {
+    // A pick in one chat while the same agent works in another conversation (AC-022).
+    await fresh('A');
+    const other = await q('launchProbeAgentRun', { launchRequestId: `busy-${Date.now()}`, text: 'Q46 HOLD_TURN' });
+    await waitFor('the other conversation to be working', async () => (await working(other.bindingId)) === true, 90000);
+    await sleep(3000);
+    r.before = { told: (await toldOnA()).length, ends: await ends() };
+    await pick();
+    await waitFor('the other conversation to follow', async () => (await runs())[other.agentRunId].model === 'C', 60000);
+    await waitFor('the notice to the other', async () => (await toldOnA()).length > r.before.told, 30000);
+    await waitFor('the other to be at rest', async () => !(await working(other.bindingId)), 30000);
+    Object.assign(r, { told: (await toldOnA()).slice(r.before.told).map(({ text, ...rest }) => rest), mine: await stateOfX(), theirs: (await runs())[other.agentRunId], saved: (await saved())?.llmModelIdentifier, endsAfter: await ends(), header: await header() });
+    await sayA('Q47');
+    await check('API-61', 'a pick in one chat stops the same agent\'s working conversation, switches it and tells it to go on (AC-022)', r.mine.model === 'C' && r.theirs.model === 'C' && r.saved === C && r.told.length === 1 && r.told[0].cut && r.told[0].model === 'C' && r.endsAfter === r.before.ends && HEADER.C.test(r.header), r);
     await reset();
   });
 
@@ -651,7 +719,7 @@ try {
     r.message = (await zh.locator('[data-testid="application-launch-setup-message-probeAgent"]').innerText()).trim();
     r.conversations = Object.keys(await runs()).length;
     await zh.screenshot({ path: path.join(outputDir, 'API-20-zh-configure.png') });
-    await check('API-20', 'Chinese: REQ-005 sentence (AC-010)', r.sentence.length === 1 && r.sentence[0] === '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。', r.sentence);
+    await check('API-20', 'Chinese: REQ-005 sentence (AC-010)', r.sentence.length === 1 && r.sentence[0] === '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先停止，然后用新的设置继续工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。', r.sentence);
     await check('API-20', 'Chinese: message of a real Save (AC-010)', r.message === `已保存。${r.conversations} 个对话已切换。`, { message: r.message, conversations: r.conversations });
     await zh.context().close(); currentPage = page;
   });
@@ -728,6 +796,42 @@ try {
   });
 
 
+  await step('API-58', async r => {
+    // Everything a Save must leave alone, all at work at once: the application's Team, and another installed
+    // application's agent (AC-020, scope: only the saved slot of the saved application).
+    await fresh('A');
+    const second = await buildApp(path.join(owned, 'package-two'), [], 'garden-two', 'Seed Notes');
+    await install(second.packageRoot);
+    const other = (await graphql('{ listApplications { id localApplicationId } }')).listApplications.find(a => a.localApplicationId === 'garden-two').id;
+    const otherRoute = `/applications/${encodeURIComponent(other)}`;
+    if ((await restRaw('POST', `${otherRoute}/backend/ensure-ready`)).status !== 200) throw new Error('the second application is not ready');
+    const otherPage = async () => (await restRaw('GET', `${otherRoute}/page`)).body.pagePath;
+    const otherQ = async (name, input) => { const a = await restRaw('POST', `${await otherPage()}/backend/queries/${name}`, { input }); if (a.status !== 200) throw new Error(`${name}: ${a.status} ${JSON.stringify(a.body)}`); return a.body.result; };
+    const theirs = await otherQ('launchProbeAgentRun', { launchRequestId: `other-app-${Date.now()}`, text: 'Q60 HOLD_TURN' });
+    const otherWorking = async () => (await restRaw('GET', `${await otherPage()}/agent-conversations/${encodeURIComponent(theirs.bindingId)}?version=2`)).body.working;
+    // The application's own Team, one member at work.
+    const teamRoute = `/applications/${encoded}/execution-resource-configurations/probeTeam`;
+    r.teamSetup = (await restRaw('PUT', teamRoute, { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: 'antigravity_cli', llmModelIdentifier: A, llmConfig: null }, memberProfiles: [] } })).status;
+    const T = (await q('launchProbeRun', { launchRequestId: `team-held-${Date.now()}`, text: 'Q61 HOLD_TURN' })).bindingId;
+    const member = async () => (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(T)}?version=2&member=${encodeURIComponent('/probe')}`)).body;
+    await type('Q62 HOLD_TURN');
+    await waitFor('all three at work', async () => (await working(X)) && (await otherWorking()) && (await member()).working, 90000);
+    await sleep(3000);
+    r.before = { team: (await member()).model, toldA: (await toldOnA()).length, toldB: toldOnB().length, runs: await runs() };
+    r.message = await saveModel('B', 'API-58-configure');
+    await headerIs('B', 30000);
+    await waitFor('the notice to the saved agent', () => toldOnB().length > r.before.toldB, 30000);
+    await sleep(8000);
+    const view = await member();
+    Object.assign(r, { toldB: toldOnB().slice(r.before.toldB), toldA: (await toldOnA()).length - r.before.toldA, mine: await stateOfX(), runsAfter: await runs(), team: view.model, teamWorking: view.working, otherWorking: await otherWorking(), theirs: (await runs())[theirs.agentRunId] });
+    await page.screenshot({ path: path.join(outputDir, 'API-58-after.png') });
+    const changed = Object.entries(r.runsAfter).filter(([id, v]) => r.before.runs[id] && r.before.runs[id].model !== v.model).map(([id]) => id);
+    r.changedRuns = changed.length;
+    await check('API-58', 'only the saved application agent is stopped and switched: one notice in all', r.mine.model === 'B' && r.toldB.length === 1 && r.toldA === 0, { toldB: r.toldB, toldA: r.toldA, mine: r.mine });
+    await check('API-58', 'the application\'s Team member goes on working on its model (AC-020)', r.teamWorking === true && JSON.stringify(r.team) === JSON.stringify(r.before.team), { team: r.team, before: r.before.team, working: r.teamWorking });
+    await check('API-58', 'the other application\'s working agent is left alone', r.otherWorking === true && r.theirs.model === 'A', { working: r.otherWorking, theirs: r.theirs });
+  });
+
   // --- round 2 ---
   const extra = async (caseId, fn) => { if (wanted.split(',').includes(caseId)) await step(caseId, fn); };
   const conversationOf = async (bindingId, member = null) => (await restRaw('GET', `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}?version=2${member ? `&member=${encodeURIComponent(member)}` : ''}`)).body;
@@ -765,6 +869,32 @@ try {
     await check('API-45', 'from the next message the chat shows what it missed and follows a Save again (AC-017, REQ-007 exception)', r.afterNextMessage.missedWorkShown && HEADER.C.test(r.afterNextMessage.header) && r.followedSave, r);
     await check('API-45', 'opened again, the chat shows the work and the saved model (AC-017)', r.reopened.shown && HEADER.C.test(r.reopened.header), r.reopened);
     await check('API-45', 'no browser error, and the backend was told of no end of a run (AC-009, AC-017)', evidence.browserErrors.length === 0 && r.told.every(e => e.family === 'RUN_STARTED'), { errors: evidence.browserErrors, told: r.told });
+
+    // A Save while the agent works, the released chat open (REQ-007: it goes on showing the conversation live).
+    await fresh('A');
+    await sayA('Q77');
+    const at = { answers: await count('Answer from runtime B to'), rows: await changedRows(), told: toldOnB().length, ends: await ends(), sockets: evidence.sockets.length };
+    await type('Q74 HOLD_TURN');
+    await waitFor('the agent to be working', async () => (await running()) && (await working(X)), 30000);
+    await sleep(3000);
+    standIn.slowNotice = 20;
+    const message = await saveModel('B');
+    await headerIs('B', 30000);
+    await waitFor('the agent to go on on B', () => toldOnB().length > at.told, 30000);
+    await sleep(2000);
+    r.atWork = { message, header: await header(), working: await working(X), running: await running(), rows: await changedRows(), noticeShown: (await transcript()).includes('You were stopped because') };
+    await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-goes-on.png') });
+    r.atWork.answeredLive = await waitFor('the continued answer in the open chat', async () => (await count('Answer from runtime B to')) > at.answers, 60000).then(() => true, () => false);
+    standIn.slowNotice = 0;
+    await idle();
+    Object.assign(r.atWork, { run: (await stateOfX()).model, told: toldOnB().slice(at.told), newSockets: evidence.sockets.length - at.sockets, ends: (await ends()) - at.ends });
+    await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-after-save-at-work.png') });
+    await enter();
+    r.atWork.reloaded = { header: await header(), answerShown: (await count('Answer from runtime B to')) > at.answers, noticeShown: (await transcript()).includes('You were stopped because'), rows: await changedRows() };
+    await page.screenshot({ path: path.join(outputDir, 'API-45-released-chat-after-save-reloaded.png') });
+    await sayB('Q78');
+    await check('API-45', 'released SDK, a Save while the agent works: the open chat names the new model while the continued turn runs and shows its answer live, with the changed row and no notice text (REQ-007, AC-003)', r.atWork.run === 'B' && HEADER.B.test(r.atWork.header) && r.atWork.working && r.atWork.answeredLive && r.atWork.rows === at.rows + 1 && !r.atWork.noticeShown && r.atWork.told.length === 1 && r.atWork.ends === 0, r.atWork);
+    await check('API-45', 'released SDK, the same chat opened again: the same, and it takes the next message (AC-009)', HEADER.B.test(r.atWork.reloaded.header) && r.atWork.reloaded.answerShown && !r.atWork.reloaded.noticeShown && evidence.browserErrors.length === 0, { reloaded: r.atWork.reloaded, errors: evidence.browserErrors });
   });
 
   await extra('API-46', async r => {
@@ -784,132 +914,6 @@ try {
     await check('API-46', 'no browser error (AC-017)', evidence.browserErrors.length === 0, evidence.browserErrors);
   });
 
-  // --- the update through the application's page (API-47, API-48) ---
-  const teamRoute = `/applications/${encoded}/execution-resource-configurations`;
-  const named = id => id === B ? 'B' : id === A ? 'A' : id === C ? 'C' : id;
-  const teamSlot = () => page.locator('[data-testid="application-launch-setup-slot"]').filter({ has: page.locator('[data-testid="application-team-run-settings"]') });
-  const teamMessage = () => page.locator('[data-testid="application-launch-setup-message-probeTeam"]');
-  const saveTeamInConfigure = async (key, shot) => {
-    await openConfigure();
-    await teamSlot().locator('[data-testid="application-team-run-settings"]').locator('[data-test="chat-model-trigger"]').filter({ visible: true }).first().click();
-    await page.locator('[data-test="chat-model-menu"]').first().waitFor(); await sleep(400);
-    await page.locator(`[data-test="chat-runtime-${runtimeOf[key]}"]`).first().click({ timeout: 30000 });
-    await page.locator(`[data-test="chat-model-option-${modelId[key]}"]`).first().click({ timeout: 30000 }); await sleep(800);
-    const before = (await teamMessage().count()) ? await teamMessage().innerText() : '';
-    await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').click();
-    await waitFor('the Team Save message', async () => { const now = await teamMessage().innerText(); return now && (now !== before || !(await page.locator('[data-testid="application-launch-setup-save-probeTeam"]').isVisible())); }, 90000);
-    await sleep(500);
-    const text = (await teamMessage().innerText()).replace(/\s+/g, ' ').trim();
-    if (shot) await page.screenshot({ path: path.join(outputDir, `${shot}.png`) });
-    await closeConfigure();
-    return text;
-  };
-  const putTeam = async key => (await restRaw('PUT', `${teamRoute}/probeTeam`, { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: runtimeOf[key], llmModelIdentifier: modelId[key], llmConfig: null }, memberProfiles: [] } })).status;
-  /** Applications > Install your own > the path of the newer file > the node's questions > Replace. */
-  const updateThroughThePage = async (file, shot) => {
-    await page.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-testid="applications-install-your-own"]').click();
-    await page.locator('[data-testid="application-path-input"]').fill(file);
-    await page.locator('[data-testid="application-path-install"]').click();
-    const asked = [];
-    for (let turn = 0; turn < 4; turn += 1) {
-      const next = await waitFor('the node\'s question, or the dialog to close', async () => {
-        if (!(await page.locator('[data-testid="application-install-dialog"]').count())) return 'closed';
-        const problem = page.locator('[data-testid="application-install-error"]');
-        if (await problem.count()) return `error: ${await problem.innerText()}`;
-        if (!asked.includes('replace') && await page.locator('[data-testid="application-file-replace-confirm"]').isEnabled().catch(() => false)) return 'replace';
-        if (!asked.includes('unchecked') && await page.locator('[data-testid="application-file-install"]').isEnabled().catch(() => false)) return 'unchecked';
-        return null;
-      }, 180000);
-      if (next === 'closed') return asked;
-      if (next.startsWith('error')) throw new Error(next);
-      asked.push(next);
-      if (next === 'replace') {
-        if (await page.locator('[data-testid="application-file-replace-stops"]').count()) asked.push('says it stops the application');
-        if (shot) await page.screenshot({ path: path.join(outputDir, `${shot}.png`) });
-        await page.locator('[data-testid="application-file-replace-confirm"]').click();
-      } else {
-        await page.locator('[data-testid="application-file-install"]').click();
-      }
-    }
-    throw new Error(`the dialog did not close: ${asked.join(', ')}`);
-  };
-  const say = (bindingId, memberAddress, text) => q('sayProbe', { bindingId, memberAddress, text });
-  const answeredB = marker => waitFor(`runtime B to be asked for ${marker}`, async () => askedB(marker).length > 0, 90000);
-  const memberSees = async (bindingId, member) => {
-    const page1 = await conversationOf(bindingId, member);
-    return { model: named(page1.model?.llmModelIdentifier), working: page1.working, ended: page1.ended, notices: (page1.entries ?? []).filter(e => e.kind === 'NOTICE').map(e => e.notice) };
-  };
-  const answeredBy = async (bindingId, member, marker) => {
-    await say(bindingId, member, `${marker} ECHO_INPUT`);
-    const after = await waitFor(`${member} to answer ${marker}`, async () => {
-      const page1 = await conversationOf(bindingId, member);
-      const at = (page1.entries ?? []).findIndex(e => e.kind === 'USER_MESSAGE' && e.text.includes(marker));
-      const reply = at < 0 ? null : page1.entries.slice(at + 1).find(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE');
-      return !page1.working && reply ? reply : null;
-    }, 120000);
-    const request = askedB(marker)[0];
-    return { ...(await memberSees(bindingId, member)), reply: String(after.text ?? after.message).slice(0, 120), askedRuntimeB: Boolean(request), handOver: request ? /runtime hand-over/.test(request.all) : null };
-  };
-  const startTeam = async (label, marker) => {
-    const bindingId = (await q('launchProbeRun', { launchRequestId: `team-${label}-${Date.now()}`, text: `${marker} go` })).bindingId;
-    await answeredB(marker);
-    await waitFor('the lead to be at rest', async () => !(await conversationOf(bindingId, '/probe')).working, 90000);
-    return bindingId;
-  };
-  const rowsOfTeam = async () => (await q('bindings', {})).bindings.filter(b => b.launchRequestId.startsWith('team-'));
-
-  await extra('API-47', async r => {
-    await putTeam('B');
-    const T = await startTeam('47', 'Q90');
-    await say(T, '/helper', 'Q91 go'); await answeredB('Q91');
-    await waitFor('the helper to be at rest', async () => !(await conversationOf(T, '/helper')).working, 90000);
-    await say(T, '/probe', 'Q92 SLOW120'); await say(T, '/helper', 'Q93 SLOW120');
-    await answeredB('Q92'); await answeredB('Q93');
-    await enter();
-    r.working = { probe: await memberSees(T, '/probe'), helper: await memberSees(T, '/helper') };
-    r.message = await saveTeamInConfigure('A', 'API-47-configure-while-the-team-works');
-    r.afterSave = { probe: await memberSees(T, '/probe'), helper: await memberSees(T, '/helper') };
-    r.asked = await updateThroughThePage(versions.after, 'API-47-replace-dialog');
-    await enter();
-    r.reopened = await q('reopen', { bindingId: T });
-    r.members = (await q('bindings', {})).bindings.find(b => b.bindingId === T)?.status;
-    r.probe = await answeredBy(T, '/probe', 'Q94');
-    r.helper = await answeredBy(T, '/helper', 'Q95');
-    await q('showTheTeam', { member: '/helper' }); await enter();
-    r.helperChat = { header: await header(), notices: await notices() };
-    await page.screenshot({ path: path.join(outputDir, 'API-47-new-member-chat.png') });
-    await check('API-47', 'the team works on the old model while the Save waits', r.working.probe.working && r.working.helper.working && /1 conversation switches when its agent has finished\./.test(r.message) && r.afterSave.probe.model === 'B' && r.afterSave.helper.model === 'B', { message: r.message, working: r.working, afterSave: r.afterSave });
-    await check('API-47', 'after the update through the page, the unchanged member answers on the saved model (AC-018)', r.probe.model === 'A' && r.probe.reply.startsWith('ECHO:'), r.probe);
-    await check('API-47', 'the agent that replaced a member starts as any member that joins, on its own default: not on that Save, with no switch row and no hand-over (AC-018)', r.helper.model === 'C' && !/runtime hand-over/.test(r.helper.reply) && r.helper.notices.length === 0 && r.helperChat.notices === 0, { helper: r.helper, chat: r.helperChat });
-    await check('API-47', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
-  });
-
-  await extra('API-48', async r => {
-    for (const row of await rowsOfTeam()) await q('deleteProbeBinding', { bindingId: row.bindingId });
-    await install(versions.before, true); // setup: back to the first version
-    await restRaw('POST', `/applications/${encoded}/backend/ensure-ready`);
-    await putTeam('B');
-    const T = await startTeam('48', 'Q96');
-    await say(T, '/helper', 'Q97 go'); await answeredB('Q97');
-    await waitFor('the helper to be at rest', async () => !(await conversationOf(T, '/helper')).working, 90000);
-    await q('stopProbeBinding', { bindingId: T });
-    r.ended = (await conversationOf(T, '/probe')).ended;
-    r.asked = await updateThroughThePage(versions.after);
-    await enter();
-    r.beforeSave = (await rowsOfTeam()).map(b => b.status);
-    r.message = await saveTeamInConfigure('A', 'API-48-configure-save-for-the-ended-team');
-    r.reopened = await q('reopen', { bindingId: T });
-    r.probe = await answeredBy(T, '/probe', 'Q98');
-    r.helper = await answeredBy(T, '/helper', 'Q99');
-    r.checker = await answeredBy(T, '/checker', 'Q100');
-    await q('showTheTeam', { member: '/helper' }); await enter();
-    r.helperChat = { header: await header() };
-    await page.screenshot({ path: path.join(outputDir, 'API-48-new-member-chat.png') });
-    await check('API-48', 'an ended conversation of the team: Configure says it switched (AC-019)', r.ended === true && r.message === 'Saved. 1 conversation switched.', { ended: r.ended, message: r.message, beforeSave: r.beforeSave });
-    await check('API-48', 'continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)', [r.probe, r.helper, r.checker].every(m => m.model === 'A' && m.reply.startsWith('ECHO:') && !m.askedRuntimeB) && HEADER.A.test(r.helperChat.header), r);
-    await check('API-48', 'no browser error', evidence.browserErrors.length === 0, evidence.browserErrors);
-  });
 
   if (process.argv.includes('--keep')) {
     console.log(`KEEPING: node ${backendUrl} web ${frontendUrl} application ${encoded}; create ${path.join(owned, 'stop')} to end`);

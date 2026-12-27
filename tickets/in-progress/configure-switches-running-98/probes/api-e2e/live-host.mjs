@@ -7,6 +7,8 @@
 // Round 2: API-43 (a message while a switch waits for a command), API-44 (a team: one member's command ends while the other
 // still works), API-49 (an unspoken conversation moved to another runtime), and no chat line in API-30 and API-33.
 // Invented content only. No launch or override settings are printed to logs beyond runtime and model names.
+// Round 3 (SR-016: a Save stops a working agent, switches it and tells it to go on): API-32, 34, 36, 43, 44, 53, 55
+// rewritten; API-59 (a real agent in a long turn, alone and in a team) added; API-37 also saves while AGY works.
 //   Grok Build (--grok; API-52 to API-55): the real CLI with the real provider. A throwaway GROK_HOME holds a link to the
 //   user's sign-in file and `auto_update = false`; a pass-through recorder in front of the CLI shows which model and effort
 //   the server set for each turn.
@@ -57,6 +59,8 @@ const until = async (label, read, accept = Boolean, ms = 120_000, every = 300) =
   }
 };
 const HAND_OVER = /\[System: runtime hand-over\]/;
+const GO_ON = 'You were stopped because your agent runtime or model was being changed';
+const CUT = 'Your previous turn did not finish', TASKS = 'If you started any background tasks, they were stopped';
 const LOST = /no longer available|could not be resumed|lost session/i;
 
 // --- the stand-in for Claude Code's model provider (Messages API). `BG<n>#id` runs a real background command of n s. ---
@@ -82,11 +86,12 @@ const claudeServer = createServer(async (req, res) => {
   });
   const toolResults = at < 0 ? [] : body.messages.slice(at).flatMap(m => blocksOf(m.content)).filter(b => b.type === 'tool_result');
   const lastText = texts.at(-1) ?? '';
-  const background = /BG(\d+)#(Q\d+)/.exec(lastText);
-  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), lastText: lastText.slice(-400) });
+  const background = /BG(\d+)#(Q\d+)/.exec(lastText) ?? /FG(\d+)#(Q\d+)/.exec(lastText);
+  const foreground = Boolean(background && lastText.includes(`FG${background[1]}#`));
+  if (bash) claude.requests.push({ at: Date.now(), model: body.model, marker, handOver: HAND_OVER.test(all), taskNotice: /task-notification|background (command|task).*(completed|finished|exited)/i.test(lastText), goOn: lastText.includes(GO_ON), cut: lastText.includes(CUT), tasks: lastText.includes(TASKS), lastText: lastText.slice(-400) });
   const call = bash && background && toolResults.length === 0;
   const block = call ? { type: 'tool_use', id: `toolu_${claude.requests.length}_${Date.now()}`, name: 'Bash', input: {} } : { type: 'text', text: '' };
-  const input = call ? { command: `sleep ${background[1]} && echo BG-DONE-${background[2]}`, description: 'Invented long task', run_in_background: true } : null;
+  const input = call ? { command: `sleep ${background[1]} && echo ${foreground ? 'FG' : 'BG'}-DONE-${background[2]}`, description: 'Invented long task', ...(foreground ? { timeout: 600000 } : { run_in_background: true }) } : null;
   const answer = bash ? `Claude stand-in answer to ${marker ?? '?'}.` : 'ok';
   const delta = call ? { type: 'input_json_delta', partial_json: JSON.stringify(input) } : { type: 'text_delta', text: answer };
   const message = { id: `msg_${Date.now()}`, type: 'message', role: 'assistant', model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } };
@@ -137,6 +142,9 @@ const main = async () => {
   const which = name => fs.realpathSync(execFileSync('/bin/sh', ['-c', `command -v ${name}`]).toString().trim());
   const [codexCli, claudeCli, agyCli] = [which('codex'), which('claude'), which('agy')];
   for (const [name, cli] of [['codex', codexCli], ['claude', claudeCli], ['agy', agyCli]]) evidence.versions[name] = execFileSync(cli, ['--version']).toString().trim();
+  const claudeBroken = path.join(folder, 'claude-no-start');
+  const claudeWrapper = path.join(folder, 'claude-program.sh');
+  fs.writeFileSync(claudeWrapper, `#!/bin/sh\nif [ -f "${claudeBroken}" ]; then case "$*" in *"$(cat "${claudeBroken}")"*) echo "the program could not start" >&2; exit 1;; esac; fi\nexec "${claudeCli}" "$@"\n`, { mode: 0o755 });
   const agyLog = path.join(folder, 'agy-argv.log');
   const agyWrapper = path.join(folder, 'agy-host-login.sh');
   fs.writeFileSync(agyWrapper, `#!/bin/sh\nprintf '%s\\n' "$*" >> "${agyLog}"\nHOME="${realHome}" exec "${agyCli}" "$@"\n`, { mode: 0o755 });
@@ -193,7 +201,7 @@ const main = async () => {
   const environment = { ...(grok ? { GROK_HOME: grokHome, GROK_BUILD_COMMAND: grokRecorder } : {}),
     HOME: home, OLLAMA_HOSTS: 'http://127.0.0.1:9', AUTOBYTEUS_SHOW_APPLICATION_RUNS: 'true',
     CODEX_HOME: codexHome, CODEX_APP_SERVER_COMMAND: codexCli,
-    CLAUDE_CONFIG_DIR: claudeConfig, ANTHROPIC_BASE_URL: claudeOrigin, ANTHROPIC_AUTH_TOKEN: 'ab98-placeholder-pass', CLAUDE_CODE_EXECUTABLE_PATH: claudeCli,
+    CLAUDE_CONFIG_DIR: claudeConfig, ANTHROPIC_BASE_URL: claudeOrigin, ANTHROPIC_AUTH_TOKEN: 'ab98-placeholder-pass', CLAUDE_CODE_EXECUTABLE_PATH: claudeWrapper,
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_AUTOUPDATER: '1', DISABLE_ERROR_REPORTING: '1',
     ANTIGRAVITY_CLI_COMMAND: agyWrapper };
   const startNode = async () => { server = await startBuiltTestServer({ runtimeRoot, port: await reserveLoopbackPort(), timeoutMs: 420_000, environment }); };
@@ -271,6 +279,40 @@ const main = async () => {
     return null;
   };
   const claudeAsked = marker => claude.requests.filter(r => r.marker === marker);
+  const claudeTold = () => claude.requests.filter(r => r.goOn);
+  /** Codex's own session records: each message that told an agent it was stopped, with the model that turn ran on. */
+  const codexTold = () => {
+    const found = [];
+    for (const file of fs.readdirSync(path.join(codexHome, 'sessions'), { recursive: true }).map(String).filter(f => f.endsWith('.jsonl'))) {
+      const lines = fs.readFileSync(path.join(codexHome, 'sessions', file), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+      lines.forEach((line, at) => {
+        if (line.type !== 'response_item' || line.payload?.role !== 'user') return;
+        const text = (line.payload.content ?? []).map(c => c.text ?? '').join('\n');
+        if (!text.includes(GO_ON)) return;
+        const context = lines.slice(0, at + 1).reverse().find(l => l.type === 'turn_context') ?? lines.slice(at).find(l => l.type === 'turn_context');
+        found.push({ session: file.slice(-41, -6), at: line.timestamp, model: context?.payload?.model, handOver: HAND_OVER.test(text), cut: text.includes(CUT), tasks: text.includes(TASKS) });
+      });
+    }
+    return found.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  };
+  /** The platform's own record under a run's folder: the stored inputs that told the agent it was stopped. */
+  const recorded = id => {
+    const found = [];
+    for (const file of fs.readdirSync(ownRuntimeRoot, { recursive: true }).map(String).filter(f => f.endsWith('.jsonl') && f.includes(id))) {
+      for (const line of fs.readFileSync(path.join(ownRuntimeRoot, file), 'utf8').split('\n')) if (line.includes(GO_ON)) found.push({ in: file.slice(file.indexOf(id) + id.length + 1), cut: line.includes(CUT), tasks: line.includes(TASKS) });
+    }
+    return found;
+  };
+  const ends = async () => (await q('told', {})).told.filter(e => e.family === 'RUN_TERMINATED').length;
+  const commandRunning = marker => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
+  const goneWithin = async (marker, ms = 45_000) => { const at = Date.now(); try { await until('the command to end', async () => commandRunning(marker), running => !running, ms, 300); } catch { return null; } return Math.round((Date.now() - at) / 1000); };
+  /** What the chat shows after the message with `marker`, once the agent is at rest and has said something. */
+  const goneOn = async (bindingId, marker, member = null, wanted = /./) => {
+    const page = await until(`the agent to go on after ${marker}`, () => read(bindingId, member), p => !p.working && after(p, marker).some(e => e.kind === 'AGENT_TEXT' && wanted.test(e.text)), 300_000, 700);
+    return after(page, marker).map(e => ({ kind: e.kind, text: String(e.text ?? e.message ?? e.toolName ?? e.notice ?? '').slice(0, 120) }));
+  };
+  const teamLeaf = async memberAddress => (await rest('GET', `${base}/execution-resource-configurations`)).body.slots.find(entry => entry.slot.slotKey === 'probeTeam').effectiveConfiguration.leaves.find(entry => entry.memberAddress === memberAddress);
+  const memberProfile = async (memberAddress, model) => { const leaf = await teamLeaf(memberAddress); return { memberAddress, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId, ...model }; };
   const step = async (caseId, fn) => {
     if (wanted && !wanted.split(',').includes(caseId)) return;
     console.log(`[${now()}] --- ${caseId}`);
@@ -361,76 +403,150 @@ const main = async () => {
   });
 
   await step('API-32', async () => {
+    const told0 = codexTold().length;
     const { run, seen, ranSeconds } = await codexBackground('api32', ['Q5', 'Q6'], codex2);
-    note('API-32', 'whileRunning', { ...seen, ranSeconds });
-    const next = await tell(run.bindingId, 'Q7', 'Reply with exactly: DONE');
-    const record = codexTurn('Q7');
-    note('API-32', 'next', { next, record });
-    check('API-32', 'a Save while a background command runs waits and does not cut it off (REQ-003)', seen.runningBeforeSave === true && seen.save.switches?.waiting >= 1 && seen.runningAfterSave === true && ranSeconds >= 85, { ...seen, ranSeconds });
-    check('API-32', 'the next message is answered on the saved model', record?.model === codex2.llmModelIdentifier && next.entries.some(e => e.kind === 'AGENT_TEXT'), { record, next });
-    check('API-32', 'the switch follows by itself once the command has ended (AC-003)', seen.switchedSecondsAfterEnd <= 30, { switchedSecondsAfterEnd: seen.switchedSecondsAfterEnd, ranSeconds });
+    const chat = await goneOn(run.bindingId, 'Q6', null, /RESUMED/);
+    const told = codexTold().slice(told0);
+    note('API-32', 'save', { ...seen, ranSeconds, told, chat, recorded: recorded(run.agentRunId), ends: await ends() });
+    check('API-32', 'a Save while a background command runs ends the command within seconds (AC-021)', seen.runningBeforeSave === true && ranSeconds < 85 && ranSeconds - seen.saveAt <= 20, { ...seen, ranSeconds });
+    check('API-32', 'Codex goes on by itself on the saved model, told that its background tasks were stopped, not that a turn was cut (AC-021, AC-003)', told.length === 1 && told[0].model === codex2.llmModelIdentifier && told[0].tasks && !told[0].cut && !told[0].handOver && seen.save.switches?.switched >= 1 && seen.save.switches.notSwitched.length === 0 && seen.save.switches.notStarted.length === 0 && (await ends()) === 0, { told, save: seen.save });
   });
 
   await step('API-43', async () => {
-    const { run, seen, ranSeconds } = await codexBackground('api43', ['Q40', 'Q41'], codex2, { length: 120, during: async (open, running) => {
-      const turn = await tell(open.bindingId, 'Q42', 'While that runs, reply with exactly: MEANWHILE');
-      return { turn, record: codexTurn('Q42'), commandStillRunning: running(), model: await modelOf(open.bindingId) };
-    } });
-    note('API-43', 'whileRunning', { ...seen, ranSeconds });
-    const next = await tell(run.bindingId, 'Q43', 'Reply with exactly: DONE');
-    const record = codexTurn('Q43');
-    note('API-43', 'next', { next, record });
-    check('API-43', 'a message sent while the switch waits is answered on the old model and does not cut the command off',
-      seen.save.switches?.waiting >= 1 && seen.during.turn.entries.some(e => e.kind === 'AGENT_TEXT' && /MEANWHILE/.test(e.text))
-        && seen.during.record?.model === codex1.llmModelIdentifier && seen.during.commandStillRunning === true && ranSeconds >= 115, { ...seen, ranSeconds });
-    check('API-43', 'then the command ends, the switch follows by itself and the next message is on the saved model',
-      seen.switchedSecondsAfterEnd <= 30 && record?.model === codex2.llmModelIdentifier, { switchedSecondsAfterEnd: seen.switchedSecondsAfterEnd, record });
+    // A message written while the Save is still being applied to a working agent.
+    await agentSave(codex1);
+    const run = await launchAgent('api43', 'Q40', 'Reply with exactly: HELLO');
+    await until('the first answer', () => read(run.bindingId), p => !p.working && after(p, 'Q40').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
+    const marker = `ab98wm${Date.now() % 100000}`;
+    await q('sayProbe', { bindingId: run.bindingId, text: `Q41 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 150; echo ${marker}'. Then reply with exactly FINISHED.` });
+    await until('the command to be running', async () => commandRunning(marker), Boolean, 240_000, 500);
+    const told0 = codexTold().length;
+    const startedAt = Date.now();
+    const saving = agentSave(codex2);
+    await sleep(400);
+    const sent = await q('sayProbe', { bindingId: run.bindingId, text: 'Q42 Reply with exactly: DURING' });
+    const sentAfter = Date.now() - startedAt;
+    const saved = await saving;
+    const savedAfter = Date.now() - startedAt;
+    await goneOn(run.bindingId, 'Q42');
+    await atRest(run.bindingId);
+    const page = await read(run.bindingId);
+    const answered = after(page, 'Q42').filter(e => e.kind === 'AGENT_TEXT').map(e => e.text);
+    const told = codexTold().slice(told0);
+    const record = codexTurn('Q42');
+    const userItems = page.entries.filter(e => e.kind === 'USER_MESSAGE').map(e => String(e.text).slice(0, 24));
+    note('API-43', 'during', { saved, sent, sentAfter, savedAfter, answered, told, record, userItems, recorded: recorded(run.agentRunId) });
+    check('API-43', 'a message written while the Save is applied is not lost: the notice comes first, then the message, on the saved model (AC-003)', sent.error === null && saved.switches?.notSwitched.length === 0 && told.length === 1 && told[0].cut && record?.model === codex2.llmModelIdentifier && answered.length >= 1 && told[0].session === record.session, { sent, saved, told, record, answered });
   });
 
   await step('API-44', async () => {
+    // AC-020 with real Codex: A has a command in the background, B works; the Save changes A only.
     note('API-44', 'savedFirst', await teamSave(codex1));
     const team = await q('launchProbeRun', { launchRequestId: `api44-${Date.now()}`, text: 'Q50 Reply with exactly: LEAD' });
     const id = team.bindingId;
     await until('the lead answers', () => read(id, '/probe'), p => !p.working && after(p, 'Q50').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
     await tell(id, 'Q51', 'Reply with exactly: HELPER', '/helper');
     const markerA = `ab98ta${Date.now() % 100000}`, markerB = `ab98tb${Date.now() % 100000}`;
-    const running = marker => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
-    const seen = {};
-    await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q52 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 90; echo ${markerA}'. Start it with a short yield so that it keeps running, then reply with exactly STARTED and end your turn.` });
-    await until("A's command to be running", async () => running(markerA), Boolean, 240_000, 500);
-    const startedAt = Date.now();
-    const seconds = () => Math.round((Date.now() - startedAt) / 1000);
-    let goneA = null;
-    const watch = setInterval(() => { if (goneA === null && !running(markerA)) goneA = seconds(); }, 500);
-    try {
-      await until("A's turn to be over", () => read(id, '/probe'), p => !p.working && after(p, 'Q52').some(e => e.kind === 'AGENT_TEXT'), 120_000, 500);
-      await q('sayProbe', { bindingId: id, memberAddress: '/helper', text: `Q53 Run this shell command in the foreground and wait for it to finish before you answer, however long it takes: sh -c 'sleep 150; echo ${markerB}'. Then reply with exactly FINISHED.` });
-      await until("B's command to be running", async () => running(markerB), Boolean, 180_000, 500);
-      seen.saveAt = seconds();
-      seen.save = await teamSave(codex2);
-      await sleep(3000);
-      seen.atSave = { aRunning: running(markerA), bRunning: running(markerB), a: await modelOf(id, '/probe'), b: await modelOf(id, '/helper') };
-      await until("A's command to end", async () => goneA !== null, Boolean, 180_000, 500);
-      await until('A to be switched', () => modelOf(id, '/probe'), m => m.model === codex2.llmModelIdentifier, 120_000, 700);
-      seen.aSwitched = { aRanSeconds: goneA, secondsAfterEnd: seconds() - goneA, bStillRunning: running(markerB), bWorking: (await read(id, '/helper')).working, b: await modelOf(id, '/helper') };
-      const aNext = await tell(id, 'Q54', 'Reply with exactly: A-NEXT', '/probe');
-      seen.aNext = { turn: aNext, record: codexTurn('Q54'), bStillRunning: running(markerB) };
-    } finally { clearInterval(watch); }
-    const bDone = await until("B's answer", () => read(id, '/helper'), p => !p.working && after(p, 'Q53').some(e => e.kind === 'AGENT_TEXT' && /FINISHED/.test(e.text)), 300_000, 700);
-    seen.bAnswer = after(bDone, 'Q53').filter(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE').map(e => String(e.text ?? e.message).slice(0, 200));
-    await until('B to be switched', () => modelOf(id, '/helper'), m => m.model === codex2.llmModelIdentifier, 120_000, 700);
-    const bNext = await tell(id, 'Q55', 'Reply with exactly: B-NEXT', '/helper');
-    seen.bNext = { turn: bNext, record: codexTurn('Q55') };
+    await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q52 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 200; echo ${markerA}'. Start it with a short yield so that it keeps running, then reply with exactly STARTED and end your turn.` });
+    await until("A's command to be running", async () => commandRunning(markerA), Boolean, 240_000, 500);
+    await until("A's turn to be over", () => read(id, '/probe'), p => !p.working && after(p, 'Q52').some(e => e.kind === 'AGENT_TEXT'), 120_000, 500);
+    await q('sayProbe', { bindingId: id, memberAddress: '/helper', text: `Q53 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 75; echo ${markerB}'. Then reply with exactly FINISHED.` });
+    await until("B's command to be running", async () => commandRunning(markerB), Boolean, 180_000, 500);
+    const told0 = codexTold().length;
+    const save = await configure('probeTeam', { kind: 'AGENT_TEAM', defaults: codex1, memberProfiles: [await memberProfile('/probe', codex2)] });
+    const aGone = await goneWithin(markerA, 30_000);
+    const bRunning = commandRunning(markerB);
+    const aChat = await goneOn(id, 'Q52', '/probe', /RESUMED/);
+    const bPage = await until("B's own answer", () => read(id, '/helper'), p => !p.working && after(p, 'Q53').some(e => e.kind === 'AGENT_TEXT' && /FINISHED/.test(e.text)), 300_000, 700);
+    const told = codexTold().slice(told0);
+    const seen = { save, aGone, bRunningAfterTheSave: bRunning, aChat, bAnswer: after(bPage, 'Q53').filter(e => e.kind === 'AGENT_TEXT').map(e => e.text), told, q53: codexTurn('Q53'), a: await modelOf(id, '/probe'), b: await modelOf(id, '/helper'), recorded: recorded(team.teamRunId ?? id), ends: await ends() };
     note('API-44', 'team', seen);
-    check('API-44', "a Save for a team whose members are busy waits; neither member's command is cut off (AC-003)",
-      seen.save.switches?.waiting >= 1 && seen.save.switches.notSwitched.length === 0 && seen.atSave.aRunning && seen.atSave.bRunning
-        && seen.atSave.a.model === codex1.llmModelIdentifier && seen.atSave.b.model === codex1.llmModelIdentifier, { save: seen.save, atSave: seen.atSave });
-    check('API-44', "one member's command ends and that member switches by itself while the other still works",
-      seen.aSwitched.aRanSeconds >= 85 && seen.aSwitched.secondsAfterEnd <= 30 && seen.aSwitched.bStillRunning && seen.aSwitched.b.model === codex1.llmModelIdentifier
-        && seen.aNext.record?.model === codex2.llmModelIdentifier, { aSwitched: seen.aSwitched, aNext: seen.aNext.record });
-    check('API-44', 'the other member finishes on the old model, then switches, and answers on the saved one',
-      seen.bAnswer.some(text => /FINISHED/.test(text)) && codexTurn('Q53')?.model === codex1.llmModelIdentifier && seen.bNext.record?.model === codex2.llmModelIdentifier,
-      { bAnswer: seen.bAnswer, q53: codexTurn('Q53'), q55: seen.bNext.record });
+    check('API-44', "the saved member's background command ends, it is told and goes on on the saved model (AC-021)", save.switches?.switched >= 1 && save.switches.notSwitched.length === 0 && aGone !== null && told.length === 1 && told[0].tasks && !told[0].cut && told[0].model === codex2.llmModelIdentifier && seen.a.model === codex2.llmModelIdentifier, seen);
+    check('API-44', 'the other member, which the Save did not change, finishes its own turn on its model and gets no message (AC-020)', bRunning && seen.bAnswer.some(t => /FINISHED/.test(t)) && seen.q53?.model === codex1.llmModelIdentifier && seen.b.model === codex1.llmModelIdentifier && told.length === 1, seen);
+  });
+
+  await step('API-59', async () => {
+    // A real agent in a long turn (a command in the foreground): one agent on Codex, then on Claude; then a member.
+    const fg = (marker, seconds, tag) => `${marker} Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep ${seconds}; echo ${tag}'. Then reply with exactly FINISHED.`;
+    const atWork = async (bindingId, text, tag, member = null) => {
+      await q('sayProbe', { bindingId, memberAddress: member, text });
+      await until('the command to be running', async () => commandRunning(tag), Boolean, 240_000, 500);
+      await sleep(4000);
+    };
+    const saveWhileAtWork = async (tag, save) => {
+      const started = Date.now();
+      const saved = await save();
+      return { saved, saveSeconds: Math.round((Date.now() - started) / 1000), commandGoneAfter: await goneWithin(tag) };
+    };
+    const tag = name => `ab98${name}${Date.now() % 100000}`;
+
+    // (a) Codex, another model of the same runtime.
+    await agentSave(codex1);
+    const run = await launchAgent('api59', 'Q100', 'The secret word is QUARTZ. Reply with exactly: NOTED');
+    await until('the first answer', () => read(run.bindingId), p => !p.working && after(p, 'Q100').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
+    let marker = tag('a'), told0 = codexTold().length, ends0 = await ends();
+    await atWork(run.bindingId, fg('Q101', 150, marker), marker);
+    const a = await saveWhileAtWork(marker, () => agentSave(codex2));
+    a.chat = await goneOn(run.bindingId, 'Q101', null, /RESUMED/);
+    a.told = codexTold().slice(told0); a.first = codexTurn('Q101'); a.ends = (await ends()) - ends0;
+    note('API-59', 'codexSameRuntime', a);
+    check('API-59', 'Codex, another model: the turn is stopped within seconds and the agent goes on by itself on it, told the turn did not finish, same session, no hand-over (AC-003)', a.commandGoneAfter !== null && a.told.length === 1 && a.told[0].cut && !a.told[0].handOver && a.told[0].model === codex2.llmModelIdentifier && a.told[0].session === a.first.session && a.saved.switches?.switched >= 1 && a.saved.switches.notSwitched.length === 0 && a.saved.switches.notStarted.length === 0 && a.ends === 0, a);
+
+    // (b) Codex at work, another runtime (Claude).
+    marker = tag('b'); ends0 = await ends(); let asked0 = claudeTold().length;
+    await atWork(run.bindingId, fg('Q102', 150, marker), marker);
+    const b = await saveWhileAtWork(marker, () => agentSave(claude1));
+    b.chat = await goneOn(run.bindingId, 'Q102', null, /stand-in answer/);
+    b.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut, tasks: r.tasks })); b.model = await modelOf(run.bindingId); b.ends = (await ends()) - ends0;
+    note('API-59', 'codexToClaude', b);
+    check('API-59', 'Codex to Claude while at work: stopped, goes on by itself on Claude with the hand-over (AC-003)', b.commandGoneAfter !== null && b.told.length >= 1 && b.told[0].cut && b.told[0].handOver && b.model.model === claude1.llmModelIdentifier && b.saved.switches?.notSwitched.length === 0 && b.ends === 0, b);
+
+    // (c) Claude at work, another model of the same runtime.
+    marker = `FG-DONE-Q103`; ends0 = await ends(); asked0 = claudeTold().length;
+    await atWork(run.bindingId, 'Q103 please FG100#Q103', marker);
+    const c = await saveWhileAtWork(marker, () => agentSave(claude2));
+    await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
+    await atRest(run.bindingId);
+    c.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut })); c.chat = after(await read(run.bindingId), 'Q103').map(e => ({ kind: e.kind, text: String(e.text ?? e.notice ?? '').slice(0, 80) })); c.ends = (await ends()) - ends0;
+    note('API-59', 'claudeSameRuntime', c);
+    check('API-59', 'Claude, another model: stopped, goes on by itself on it, told the turn did not finish, no hand-over (AC-003)', c.commandGoneAfter !== null && c.told.length >= 1 && c.told[0].cut && !c.told[0].handOver && c.told[0].model.includes(claude2.llmModelIdentifier.split('-')[1] ?? claude2.llmModelIdentifier) && c.chat.some(e => e.kind === 'AGENT_TEXT') && c.ends === 0, c);
+
+    // (d) Claude at work, another runtime (Codex).
+    marker = `FG-DONE-Q104`; ends0 = await ends(); told0 = codexTold().length;
+    await atWork(run.bindingId, 'Q104 please FG100#Q104', marker);
+    const d = await saveWhileAtWork(marker, () => agentSave(codex1));
+    d.chat = await goneOn(run.bindingId, 'Q104', null, /RESUMED/);
+    d.told = codexTold().slice(told0); d.ends = (await ends()) - ends0;
+    note('API-59', 'claudeToCodex', d);
+    check('API-59', 'Claude to Codex while at work: stopped, goes on by itself on Codex with the hand-over (AC-003)', d.commandGoneAfter !== null && d.told.length === 1 && d.told[0].cut && d.told[0].handOver && d.told[0].model === codex1.llmModelIdentifier && d.ends === 0, d);
+
+    // (e) A Team: the lead works, the helper rests (Codex, another model).
+    await teamSave(codex1);
+    const team = await q('launchProbeRun', { launchRequestId: `api59-team-${Date.now()}`, text: 'Q105 Reply with exactly: LEAD' });
+    const id = team.bindingId;
+    await until('the lead answers', () => read(id, '/probe'), p => !p.working && after(p, 'Q105').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
+    await tell(id, 'Q106', 'Reply with exactly: HELPER', '/helper');
+    marker = tag('e'); told0 = codexTold().length; ends0 = await ends();
+    await atWork(id, fg('Q107', 150, marker), marker, '/probe');
+    const e = await saveWhileAtWork(marker, () => teamSave(codex2));
+    e.chat = await goneOn(id, 'Q107', '/probe', /RESUMED/);
+    await sleep(5000);
+    e.told = codexTold().slice(told0); e.lead = await modelOf(id, '/probe'); e.helper = await modelOf(id, '/helper'); e.helperEntries = after(await read(id, '/helper'), 'Q106').map(x => x.kind); e.ends = (await ends()) - ends0;
+    note('API-59', 'codexTeam', e);
+    check('API-59', 'Codex Team: the working member is stopped and goes on; the resting one is switched and gets no message (AC-020)', e.commandGoneAfter !== null && e.told.length === 1 && e.told[0].cut && e.told[0].model === codex2.llmModelIdentifier && e.lead.model === codex2.llmModelIdentifier && e.helper.model === codex2.llmModelIdentifier && e.helperEntries.filter(k => k === 'AGENT_TEXT').length === 1 && e.saved.switches?.switched >= 1 && e.saved.switches.notSwitched.length === 0 && e.ends === 0, e);
+
+    // (f) The same Team on Claude: move it there at rest, set the lead to work, save another Claude model.
+    await teamSave(claude1);
+    await tell(id, 'Q108', 'Reply with exactly: LEAD AGAIN', '/probe');
+    await tell(id, 'Q109', 'Reply with exactly: HELPER AGAIN', '/helper');
+    marker = `FG-DONE-Q110`; asked0 = claudeTold().length; ends0 = await ends();
+    await atWork(id, 'Q110 please FG100#Q110', marker, '/probe');
+    const f = await saveWhileAtWork(marker, () => teamSave(claude2));
+    await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
+    await atRest(id, '/probe'); await sleep(5000);
+    f.told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut })); f.lead = await modelOf(id, '/probe'); f.helper = await modelOf(id, '/helper'); f.chat = after(await read(id, '/probe'), 'Q110').map(x => x.kind); f.ends = (await ends()) - ends0;
+    note('API-59', 'claudeTeam', f);
+    check('API-59', 'Claude Team: the working member is stopped and goes on by itself, the resting one gets nothing (AC-003, AC-020)', f.commandGoneAfter !== null && f.told.length >= 1 && f.told.every(t => t.cut && !t.handOver) && f.chat.includes('AGENT_TEXT') && f.lead.model === claude2.llmModelIdentifier && f.helper.model === claude2.llmModelIdentifier && f.ends === 0, f);
   });
 
   await step('API-49', async () => {
@@ -480,25 +596,22 @@ const main = async () => {
     const run = await launchAgent('api34', 'Q12', 'hello');
     await until('the first answer', () => read(run.bindingId), p => !p.working && after(p, 'Q12').some(e => e.kind === 'AGENT_TEXT'), 120_000, 700);
     const marker = 'BG-DONE-Q13';
-    const running = () => { try { return execFileSync('pgrep', ['-f', `echo ${marker}`]).toString().trim().length > 0; } catch { return false; } };
-    const turn = await tell(run.bindingId, 'Q13', 'please BG60#Q13');
-    const startedAt = Date.now();
+    await tell(run.bindingId, 'Q13', 'please BG200#Q13');
+    await sleep(3000);
+    const running = commandRunning(marker), asked0 = claudeTold().length;
     const saved = await agentSave(claude2);
-    await sleep(8_000);
-    const during = { model: await modelOf(run.bindingId), commandRunning: running(), turn };
-    note('API-34', 'whileRunning', { saved, during });
-    await until('the switch', () => modelOf(run.bindingId), m => m.model === claude2.llmModelIdentifier, 240_000, 700);
-    const switched = { seconds: Math.round((Date.now() - startedAt) / 1000), commandRunning: running() };
-    const next = await tell(run.bindingId, 'Q14', 'next');
-    note('API-34', 'switched', { switched, next, askedModel: claudeAsked('Q14')[0]?.model });
-    check('API-34', 'a Save while a Claude background command runs waits (REQ-003)', saved.switches?.waiting >= 1 && during.commandRunning && during.model.model === claude1.llmModelIdentifier, { saved, during });
-    check('API-34', 'then it switches by itself, after the command has ended', !switched.commandRunning && switched.seconds >= 45 && next.entries.some(e => e.kind === 'AGENT_TEXT'), { switched, next });
-    // At rest: switches at once, with no input; the next message is on it.
+    const gone = await goneWithin(marker, 30_000);
+    await until('Claude to be told', async () => claudeTold().length, n => n > asked0, 120_000);
+    await atRest(run.bindingId);
+    const told = claudeTold().slice(asked0).map(r => ({ model: r.model, handOver: r.handOver, cut: r.cut, tasks: r.tasks }));
+    note('API-34', 'save', { saved, running, gone, told, ends: await ends() });
+    check('API-34', 'a Save while a Claude background command runs ends it, and the agent is told and goes on on the saved model (AC-021)', running && gone !== null && saved.switches?.switched >= 1 && saved.switches.notSwitched.length === 0 && told.length >= 1 && told[0].tasks && !told[0].cut && !told[0].handOver && (await modelOf(run.bindingId)).model === claude2.llmModelIdentifier && (await ends()) === 0, { saved, running, gone, told });
+    const asked1 = claudeTold().length;
     const rest1 = await agentSave(claude1);
     await until('the switch at rest', () => modelOf(run.bindingId), m => m.model === claude1.llmModelIdentifier, 30_000);
     const again = await tell(run.bindingId, 'Q15', 'and again');
     note('API-34', 'atRest', { rest1, again, askedModel: claudeAsked('Q15')[0]?.model });
-    check('API-34', 'a Save at rest switches with no message; the next is answered on it', rest1.switches?.switched >= 1 && rest1.switches.waiting === 0 && again.entries.some(e => e.kind === 'AGENT_TEXT'), { rest1, again });
+    check('API-34', 'a Save at rest switches with no message to the agent; the next one is answered on it', rest1.switches?.switched >= 1 && claudeTold().length === asked1 && again.entries.some(e => e.kind === 'AGENT_TEXT'), { rest1, again, told: claudeTold().length - asked1 });
   });
 
   await step('API-35', async () => {
@@ -563,20 +676,35 @@ const main = async () => {
     const next = saved.status === 200 ? await tell(run.bindingId, 'Q26', 'still there?', null, 90_000).catch(error => ({ error: error.message.slice(0, 400), entries: [] })) : null;
     const status = (await q('getProbe', { bindingId: run.bindingId })).status;
     note('API-36', 'signedOut', { saved, model, next, status });
-    // REQ-006: either Save says it could not switch it, with the reason, and it goes on answering on its old runtime; or the
-    // runtime accepted the start and the failed turn says why. Never a silent success and never a dead conversation.
-    const refused = saved.switches?.notSwitched?.length >= 1;
-    check('API-36', 'signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006)', saved.status === 200 && (refused
-      ? saved.switches.notSwitched.every(entry => entry.reason.length > 0) && model.runtimeKind === 'claude_agent_sdk' && next.entries.some(e => e.kind === 'AGENT_TEXT' && /answer to Q26/.test(e.text))
-      : next.entries.some(e => e.kind === 'TURN_FAILURE' && /sign|log ?in|auth|401|unauthori/i.test(e.text))), { refused, saved, model, next, status });
+    // Round 3: nothing goes back and nothing is retried by itself. Configure (it could not start) or the chat (the failed
+    // turn) says why, and the conversation stays usable.
+    const named = [...(saved.switches?.notStarted ?? []), ...(saved.switches?.notSwitched ?? [])];
+    check('API-36', 'signed-out Codex: Configure or the chat says why (AC-023)', saved.status === 200 && (named.length > 0 || /sign|log ?in|auth|401|unauthori|bearer/i.test(JSON.stringify(next))), { saved, model, next, status });
     signIn();
     await restart();
-    const again = await agentSave(codex1); // the stored value: not a change, so only the next message can retry it
+    const again = await agentSave(codex1); // the stored value: not a change, so only the next message can try it
     await sleep(5_000);
     const afterSignIn = await tell(run.bindingId, 'Q27', 'Reply with exactly: BACK');
     const settled = await modelOf(run.bindingId);
     note('API-36', 'signedIn', { again, afterSignIn, model: settled });
-    check('API-36', 'signed in again, the next message is answered on the saved runtime and model (REQ-006: tried again)', settled.runtimeKind === 'codex_app_server' && settled.model === codex1.llmModelIdentifier && afterSignIn.entries.some(e => e.kind === 'AGENT_TEXT' && /BACK/.test(e.text)), { again, afterSignIn, settled });
+    check('API-36', 'signed in again, the next message is answered on the saved runtime and model, in the same conversation (AC-023)', settled.runtimeKind === 'codex_app_server' && settled.model === codex1.llmModelIdentifier && afterSignIn.entries.some(e => e.kind === 'AGENT_TEXT' && /BACK/.test(e.text)), { again, afterSignIn, settled });
+
+    // A program that does not start: the Claude program fails for the saved model.
+    const work = await launchAgent('api36b', 'Q27b', 'Reply with exactly: HELLO');
+    await until('the first answer', () => read(work.bindingId), p => !p.working && after(p, 'Q27b').some(e => e.kind === 'AGENT_TEXT'), 240_000, 700);
+    fs.writeFileSync(claudeBroken, claude2.llmModelIdentifier);
+    const broken = await agentSave(claude2);
+    await sleep(5000);
+    const atBroken = { model: await modelOf(work.bindingId), status: (await q('getProbe', { bindingId: work.bindingId })).status };
+    const failed = await tell(work.bindingId, 'Q28b', 'are you there?', null, 60_000).catch(error => ({ error: error.message.slice(0, 500), entries: [] }));
+    note('API-36', 'brokenProgram', { broken, atBroken, failed, ends: await ends(), notices: await notices(work.bindingId) });
+    check('API-36', 'a Claude program that does not start: nothing goes back, and Configure or the chat says why (AC-023)', broken.status === 200 && broken.switches.notSwitched.length === 0 && atBroken.model.model === claude2.llmModelIdentifier && (broken.switches.notStarted.length >= 1 || /could not start|exit|fail|error/i.test(JSON.stringify(failed))), { broken, atBroken, failed });
+    fs.rmSync(claudeBroken);
+    const fixed = await agentSave(claude1);
+    await sleep(3000);
+    const answered = await tell(work.bindingId, 'Q29b', 'Reply with exactly: BACK', null, 120_000).catch(error => ({ error: error.message.slice(0, 500), entries: [] }));
+    note('API-36', 'usableAgain', { fixed, answered, model: await modelOf(work.bindingId) });
+    check('API-36', 'a usable model saved: the next message is answered by it, in the same conversation (AC-023)', fixed.switches?.notSwitched.length === 0 && answered.entries.some(e => e.kind === 'AGENT_TEXT') && (await modelOf(work.bindingId)).model === claude1.llmModelIdentifier, { fixed, answered });
   });
 
   await step('API-37', async () => {
@@ -597,6 +725,22 @@ const main = async () => {
     const second = await tell(run.bindingId, 'Q30', 'Reply with exactly: AGAIN', null, 300_000);
     note('API-37', 'atRest', { atRestSave, second });
     check('API-37', 'a Save at rest switches the spoken conversation; answered on it', atRestSave.switches?.switched >= 1 && atRestSave.switches.notSwitched.length === 0 && second.entries.some(e => e.kind === 'AGENT_TEXT' && /AGAIN/.test(e.text)) && argv().at(-1)?.includes(agyModel), { atRestSave, second });
+
+    const marker = `ab98ag${Date.now() % 100000}`;
+    await q('sayProbe', { bindingId: run.bindingId, text: `Q31a Run this shell command and wait for it to finish before you answer: sh -c 'sleep 100; echo ${marker}'. Then reply with exactly FINISHED.` });
+    await until('the command to be running', async () => commandRunning(marker), Boolean, 240_000, 500);
+    await sleep(5000);
+    const started = Date.now();
+    const busySave = await agentSave(agy2);
+    const saveSeconds = Math.round((Date.now() - started) / 1000);
+    const gone = await goneWithin(marker, 30_000);
+    await until('the notice to be recorded', async () => recorded(run.agentRunId).length, n => n >= 1, 120_000);
+    await sleep(20_000);
+    await atRest(run.bindingId);
+    const chat = after(await read(run.bindingId), 'Q31a').map(e => ({ kind: e.kind, text: String(e.text ?? e.notice ?? e.toolName ?? '').slice(0, 160) }));
+    const seen = { busySave, saveSeconds, gone, recorded: recorded(run.agentRunId), chat, model: await modelOf(run.bindingId), lastLaunchModel: argv().at(-1)?.match(/--model \S+/)?.[0], ends: await ends() };
+    note('API-37', 'atWork', seen);
+    check('API-37', 'a Save while AGY works: stopped, told, goes on by itself on the saved model (AC-003)', busySave.switches?.switched >= 1 && busySave.switches.notSwitched.length === 0 && busySave.switches.notStarted.length === 0 && seen.recorded.some(n => n.cut) && chat.some(e => e.kind === 'AGENT_TEXT') && seen.model.model === agyModel2 && argv().at(-1)?.includes(agyModel2) && seen.ends === 0, seen);
   });
 
   // --- Grok Build with a real model (--grok). ---
@@ -654,7 +798,7 @@ const main = async () => {
       const ran2 = grokTurn('Q72');
       note('API-52', 'spoken', { before, saved, second, ran: ran2, notices: await notices(run.bindingId) });
       check('API-52', 'spoken: a Save at rest switches; the same Grok session answers on the saved model and setting and still knows the word (AC-001)',
-        before?.model === grokA && saved.switches?.switched >= 1 && saved.switches.waiting === 0 && saved.switches.notSwitched.length === 0
+        before?.model === grokA && saved.switches?.switched >= 1 && saved.switches.notStarted.length === 0 && saved.switches.notSwitched.length === 0
           && /JUNIPER/i.test(words(second)) && ran2?.model === grokB && (!offersLow || ran2.effort === 'low') && ran2.session === before.session, { before, saved, second, ran2 });
       const back = await agentSave(g1);
       await restart();
@@ -665,6 +809,20 @@ const main = async () => {
         back.status === 200 && /JUNIPER/i.test(words(third)) && ran3?.model === grokA && ran3.session === before.session && (await lostLines(run.bindingId)).length === 0, { back, third, ran3 });
     });
 
+    /** The prompts that told a Grok session it was stopped, with the model the server had set for it. */
+    const grokTold = () => {
+      const set = new Map(), found = [];
+      for (const { message, pid, dir } of wire()) {
+        if (dir !== 'in' || !message?.method) continue;
+        const session = message.params?.sessionId;
+        if (message.method === 'session/set_config_option') set.set(`${pid}:${session}`, { ...set.get(`${pid}:${session}`), [message.params.configId]: message.params.value });
+        if (message.method !== 'session/prompt') continue;
+        const text = (message.params.prompt ?? []).map(part => part.text ?? '').join('\n');
+        if (text.includes(GO_ON)) found.push({ session: String(session).slice(-12), model: set.get(`${pid}:${session}`)?.model ?? null, cut: text.includes(CUT), tasks: text.includes(TASKS), handOver: HAND_OVER.test(text) });
+      }
+      return found;
+    };
+
     await step('API-53', async () => {
       note('API-53', 'savedFirst', await teamSave(g1));
       const team = await q('launchProbeRun', { launchRequestId: `api53-${Date.now()}`, text: 'Q74 Reply with exactly: LEAD' });
@@ -672,23 +830,20 @@ const main = async () => {
       await answered(id, 'Q74', '/probe');
       await tell(id, 'Q75', 'The colour of the day is AMBER. Reply with exactly: NOTED', '/helper', 300_000);
       const marker = `ab98gk${Date.now() % 100000}`;
-      await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q76 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 75; echo ${marker}'. Then reply with exactly FINISHED.` });
+      await q('sayProbe', { bindingId: id, memberAddress: '/probe', text: `Q76 Run this shell command in the foreground and wait for it to finish before you answer: sh -c 'sleep 150; echo ${marker}'. Then reply with exactly FINISHED.` });
       await until('the command to be running', async () => processRunning(marker), Boolean, 240_000, 500);
+      await sleep(4000);
+      const told0 = grokTold().length, ends0 = await ends(), started = Date.now();
       const saved = await teamSave(g2);
-      await sleep(3000);
-      const atSave = { commandRunning: processRunning(marker), lead: await modelOf(id, '/probe'), helper: await modelOf(id, '/helper') };
+      const saveSeconds = Math.round((Date.now() - started) / 1000);
+      const gone = await goneWithin(marker, 30_000);
+      const chat = await goneOn(id, 'Q76', '/probe');
+      const told = grokTold().slice(told0);
       const helper = await tell(id, 'Q77', 'What is the colour of the day? Reply with only the colour.', '/helper', 300_000);
-      const meanwhile = { helper, ran: grokTurn('Q77'), leadStillWorking: (await read(id, '/probe')).working };
-      const lead = await answered(id, 'Q76', '/probe');
-      const leadAnswer = after(lead, 'Q76').filter(e => e.kind === 'AGENT_TEXT' || e.kind === 'TURN_FAILURE').map(e => String(e.text ?? e.message).slice(0, 200));
-      await until('the lead to be switched, with nothing sent', () => modelOf(id, '/probe'), m => m.model === grokB, 120_000, 700);
-      const next = await tell(id, 'Q78', 'Reply with exactly: DONE', '/probe', 300_000);
-      note('API-53', 'team', { saved, atSave, meanwhile, leadAnswer, q76: grokTurn('Q76'), next, q78: grokTurn('Q78') });
-      check('API-53', 'a Save while one member works: the resting member switches at Save and answers on the new model; the working one is left (AC-003)',
-        saved.switches?.waiting >= 1 && saved.switches.switched >= 1 && saved.switches.notSwitched.length === 0 && atSave.commandRunning && atSave.lead.model === grokA
-          && atSave.helper.model === grokB && /AMBER/i.test(words(helper)) && meanwhile.ran?.model === grokB, { saved, atSave, meanwhile });
-      check('API-53', 'the working member finishes on the old model, switches by itself and answers the next message on the saved one (REQ-003)',
-        leadAnswer.some(t => /FINISHED/.test(t)) && grokTurn('Q76')?.model === grokA && grokTurn('Q78')?.model === grokB && /DONE/.test(words(next)), { leadAnswer, q76: grokTurn('Q76'), q78: grokTurn('Q78'), next });
+      const seen = { saved, saveSeconds, gone, told, chat, lead: await modelOf(id, '/probe'), helperModel: await modelOf(id, '/helper'), helper, q76: grokTurn('Q76'), q77: grokTurn('Q77'), ends: (await ends()) - ends0 };
+      note('API-53', 'team', seen);
+      check('API-53', 'Grok Team: the working member is stopped, switched and goes on by itself on the saved model (AC-003)', gone !== null && told.length === 1 && told[0].cut && told[0].model === grokB && !told[0].handOver && told[0].session === seen.q76.session && chat.some(e => e.kind === 'AGENT_TEXT') && seen.lead.model === grokB && saved.switches?.switched >= 1 && saved.switches.notSwitched.length === 0 && saved.switches.notStarted.length === 0 && seen.ends === 0, seen);
+      check('API-53', 'the resting member is switched without a message and answers on the saved model (AC-020)', seen.helperModel.model === grokB && seen.q77?.model === grokB && /AMBER/i.test(words(helper)) && told.length === 1, seen);
     });
 
     await step('API-54', async () => {
@@ -719,33 +874,19 @@ const main = async () => {
       const run = await launchAgent('api55', 'Q83', 'Reply with exactly: HELLO');
       await answered(run.bindingId, 'Q83');
       const marker = `ab98gb${Date.now() % 100000}`;
-      await q('sayProbe', { bindingId: run.bindingId, text: `Q84 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 90; echo ${marker}'. Then reply with exactly STARTED and end your turn.` });
+      await q('sayProbe', { bindingId: run.bindingId, text: `Q84 Run this shell command in the background and do not wait for it to finish: sh -c 'sleep 120; echo ${marker}'. Then reply with exactly STARTED and end your turn.` });
       await until('the command to be running', async () => processRunning(marker), Boolean, 240_000, 500);
-      const startedAt = Date.now();
-      const seconds = () => Math.round((Date.now() - startedAt) / 1000);
-      let goneAt = null;
-      const watch = setInterval(() => { if (goneAt === null && !processRunning(marker)) goneAt = seconds(); }, 500);
-      const seen = {};
-      try {
-        await until('the turn to be over', () => read(run.bindingId), p => !p.working && after(p, 'Q84').some(e => e.kind === 'AGENT_TEXT'), 75_000, 500);
-        seen.turnOverAt = seconds();
-        await sleep(5000);
-        seen.runningBeforeSave = processRunning(marker);
-        seen.saveAt = seconds();
-        seen.save = await agentSave(g2);
-        await sleep(5000);
-        seen.runningAfterSave = processRunning(marker);
-        seen.modelAfterSave = (await modelOf(run.bindingId)).model;
-        await until('the switch, with nothing sent', () => modelOf(run.bindingId), m => m.model === grokB, 240_000, 700);
-        seen.switchedAt = seconds();
-      } finally { clearInterval(watch); }
-      seen.commandEndedAt = goneAt;
+      await until('the turn to be over', () => read(run.bindingId), p => !p.working && after(p, 'Q84').some(e => e.kind === 'AGENT_TEXT'), 100_000, 500);
+      await sleep(5000);
+      const runningBefore = processRunning(marker), told0 = grokTold().length;
+      const saved = await agentSave(g2);
+      await sleep(8000);
+      const seen = { runningBefore, runningAfter: processRunning(marker), saved, model: (await modelOf(run.bindingId)).model, told: grokTold().slice(told0), background: (await read(run.bindingId)).working };
       const next = await tell(run.bindingId, 'Q85', 'Reply with exactly: DONE', null, 300_000);
-      note('API-55', 'background', { ...seen, next, ran: grokTurn('Q85') });
-      // REQ-003 asks to wait "as far as its runtime can say so"; DEC-016 names Grok Build as one that cannot. Either outcome
-      // for the command is recorded; what must hold is that the switch follows and the conversation answers on the saved model.
-      check('API-55', 'the switch follows without anything sent and the next message is answered on the saved model (REQ-003, DEC-016)',
-        seen.runningBeforeSave === true && seen.save.switches?.notSwitched.length === 0 && grokTurn('Q85')?.model === grokB && /DONE/.test(words(next)), { seen, next });
+      Object.assign(seen, { next, ran: grokTurn('Q85'), commandAtEnd: processRunning(marker) });
+      note('API-55', 'background', seen);
+      // DEC-016: Grok Build cannot be asked about background commands, so it counts as at rest: switched, not told then.
+      check('API-55', 'a Grok agent with a command in the background is switched and answers on the saved model (REQ-003, DEC-016)', runningBefore && saved.switches?.notSwitched.length === 0 && saved.switches.notStarted.length === 0 && seen.ran?.model === grokB && /DONE/.test(words(next)), seen);
     });
   }
 

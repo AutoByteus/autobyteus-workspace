@@ -1,0 +1,33 @@
+R3-API-56/57: tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts, built server of f836fba024 code, 2026-12-27
+Look for: SV-12 and SV-13 lines; "SV-13 the Save answered after"; 24 tests passed.
+
+SV-13 the Save answered after 21 s: {"switched":9,"notStarted":[],"notSwitched":[{"count":1,"reason":"its run could not be stopped"}]}
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (24 tests) 350774ms
+       ✓ SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts  4420ms
+       ✓ SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing  681ms
+       ✓ SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again  5292ms
+       ✓ SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick  937ms
+       ✓ SW-05: a switch while a turn runs is WORKING and changes nothing  8546ms
+       ✓ SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message  8387ms
+       ✓ SW-07: a new thinking level on the same model is a switch too, with no model change row  2572ms
+       ✓ SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace  5993ms
+       ✓ TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive  7556ms
+       ✓ TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace  2894ms
+       ✓ TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown  4114ms
+       ✓ PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn  7921ms
+       ✓ SV-01: a Save while the agent works stops it, switches it and tells it to go on (AC-001, AC-002)  5983ms
+       ✓ SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told  10448ms
+       ✓ SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again  6071ms
+       ✓ SV-05: two Saves before any message: only the last model answers, with the hand-over  8655ms
+       ✓ SV-07: a Save for one Team member switches only that member, and a Reset switches both back (AC-002, 005, 011)  9530ms
+       ✓ SV-08: a Save stops a member with only a command in the background, and one in a turn, and tells each (AC-003)  6405ms
+       ✓ SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016)  15836ms
+       ✓ SV-10: a Save onto a runtime that does not start ends the failed conversation, which says why and answers again (AC-023)  16506ms
+       ✓ SV-11: a Team member saved onto a runtime that does not start refuses a message with the reason (AC-023)  6014ms
+       ✓ SV-12: a Save for one Team member leaves another member's turn running (AC-020)  48638ms
+       ✓ SV-13: a conversation whose program never answers the interrupt is not switched and is named; the other is (AC-006)  71016ms
+       ✓ SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)  15789ms
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  12:32:31
+   Duration  403.07s (transform 841ms, setup 786ms, import 333ms, tests 350.77s, environment 0ms)

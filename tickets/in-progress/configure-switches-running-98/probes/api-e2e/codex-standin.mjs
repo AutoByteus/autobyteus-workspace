@@ -7,6 +7,7 @@
 //   "... in the foreground ... sh -c 'sleep N; echo M' ..."  run the command, wait for it to end, answer
 //   "secret word" / "colour of the day" questions            answer only from what the request itself carries
 //   "Reply with exactly: X"                                  answer X
+// Round 3: the platform's notice to a stopped agent ("You were stopped because ...") is a turn of its own, answered RESUMED.
 // Never a real key, never an outside request: it listens on 127.0.0.1 only.
 import { createServer } from 'node:http';
 
@@ -14,6 +15,7 @@ const textOf = (content) => typeof content === 'string' ? content
   : Array.isArray(content) ? content.map((part) => part?.text ?? '').join('') : '';
 const MARKER = /(?:^|\n)(Q\d+)\b/g;
 const COMMAND = /sh -c '(sleep \d+; echo [A-Za-z0-9_-]+)'/;
+const STOPPED = 'You were stopped because your agent runtime or model was being changed';
 
 /** The turn's message (the newest user item with a marker) and the tool outputs that came after it. */
 const turnOf = (input) => {
@@ -22,9 +24,9 @@ const turnOf = (input) => {
   input.forEach((item, index) => {
     if (item.role !== 'user') return;
     const value = textOf(item.content);
-    if ([...value.matchAll(MARKER)].length) { at = index; text = value; }
+    if ([...value.matchAll(MARKER)].length || value.includes(STOPPED)) { at = index; text = value; }
   });
-  const marker = [...text.matchAll(MARKER)].at(-1)?.[1] ?? null;
+  const marker = text.includes(STOPPED) ? null : [...text.matchAll(MARKER)].at(-1)?.[1] ?? null;
   const own = marker ? text.slice(text.lastIndexOf(`${marker} `)) : text;
   const outputs = at < 0 ? [] : input.slice(at + 1).filter((item) => item.type === 'function_call_output' || item.type === 'custom_tool_call_output')
     .map((item) => typeof item.output === 'string' ? item.output : textOf(item.output) || JSON.stringify(item.output));
@@ -33,6 +35,7 @@ const turnOf = (input) => {
 
 const answerFor = (own, everything) => {
   const found = (pattern) => [...everything.matchAll(pattern)].at(-1)?.[1] ?? 'UNKNOWN';
+  if (own.includes(STOPPED)) return 'RESUMED';
   if (/secret word/i.test(own) && !/secret word is/i.test(own)) return found(/secret word is ([A-Z]+)/gi);
   if (/colour of the day\?/i.test(own)) return found(/colour of the day is ([A-Z]+)/gi);
   const exact = own.match(/[Rr]eply with exactly:? ([A-Z][A-Z -]*[A-Z])(?![a-z])/);
@@ -61,7 +64,7 @@ export const startCodexStandin = async () => {
     const authorized = /^Bearer sk-ab98-made-up/.test(req.headers.authorization ?? '');
     requests.push({ at: Date.now(), authorized, model: body.model, effort: body.reasoning?.effort ?? null, marker: turn.marker, codeMode,
       functionTools: functionTools.slice(0, 12), command: command ? (background ? 'background' : 'foreground') : null,
-      outputs: turn.outputs.map((value) => value.slice(0, 300)), handOver: /\[System: runtime hand-over\]/.test(turn.text) });
+      outputs: turn.outputs.map((value) => value.slice(0, 300)), goOn: turn.text.includes(STOPPED), handOver: /\[System: runtime hand-over\]/.test(turn.text) });
 
     if (!authorized) {
       res.writeHead(401, { 'content-type': 'application/json' });

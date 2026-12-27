@@ -2,38 +2,41 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-013, Approved)
+- Requirements Doc: `requirements-doc.md` (SR-016, Approved; SR-017 changes the design only)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-013)
+- Design Spec: `design-spec.md` (SR-017)
 - Supplemental Task Artifacts: `solution-handoff.md`, `follow-ups.md`, `probes/implementation-switch-at-save.mjs`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-011)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-015)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-005)
-- Code Review Report: `code-review-report.md` (CRR-005, Pass)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-006)
+- Code Review Report: `code-review-report.md` (CRR-006, Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first completed result)
-- Current API/E2E Revision ID: `API-REV-001` (round 1, `Fail`)
-- Current Investigation Round: 2
-- Trigger: `/code_reviewer` passed source review round 5 (CRR-005) after the fixes of `F-1` to `F-3` (CR-004 to CR-006).
-- Prior Investigation Reviewed: round 1 (this file, updated in place)
+- Current API/E2E Revision ID: `API-REV-002` (round 2, stopped without a result); this round becomes `API-REV-003`
+- Current Investigation Round: 3
+- Trigger: `/code_reviewer` passed source review round 6 (CRR-006) of IR-006, built on the changed requirements (a Save stops a working agent).
+- Prior Investigation Reviewed: rounds 1 and 2 (this file, updated in place)
 - Latest Authoritative Investigation: this file
 
 Commit under test: `166b619beb` (code head `c48826b71c`). Merge base with `origin/personal`: `802029f87b` (autobyteus-87, merged); `origin/personal` is at `0101ce414a` (version bump and records, no code). Round 1 ran on code head `a81b33000e`; the rows below without "Round 2" in their ID group are round 1's plan.
 Ticket: medium size, high architectural risk, reviewed route.
 
+**Round 3:** commit under test `f836fba024` (code head `061119df04`). `origin/personal` has moved and now holds autobyteus-979 (server code); a trial merge conflicts, which is implementation work with its own review. This round validates the branch as it is.
+
 ## Current Requirement And Design Basis
 
-Saving or resetting an agent's or Team's runtime, model or model settings in an application's Configure switches the
-conversations that already exist (REQ-001, 002). An agent that is working, a background task included, finishes first
-(REQ-003). A conversation switched by hand switches again (REQ-004). Configure's sentence and its three result messages
-change (REQ-005, 006). The open chat follows without a reload (REQ-007). A waiting switch survives a restart (REQ-008).
-An installed application keeps working and is told no run end (REQ-009). A model picked in a chat is saved in Configure
-and the other conversations follow (REQ-010). A conversation nobody has spoken in starts plainly (REQ-011).
-Persisted data: `Directly Usable — No Migration`; the new table `__autobyteus_conversation_switches` is made on first write.
+Round 3, SR-016 / SR-017. Saving or resetting an agent's or Team's runtime, model or model settings in an application's
+Configure switches the conversations that already exist (REQ-001, 002). An agent that is working is stopped at once,
+switched, told what happened, and goes on by itself (REQ-003); a background command ends with the stop. Configure says how
+many switched, how many switched but could not start, and how many could not switch (REQ-006); nothing waits, nothing is
+retried, nothing goes back (DEC-011, DEC-021). The rest is as in rounds 1 and 2: hand-picked conversations switch too
+(REQ-004), the open chat follows (REQ-007), installed applications keep working (REQ-009), a pick is saved in Configure
+(REQ-010), a conversation nobody has spoken in starts plainly (REQ-011). `UC-007`, `REQ-008`, `AC-007`, `AC-018` and
+`AC-019` are withdrawn. Persisted data: `Directly Usable — No Migration`, no new record.
 
 ## Supported Scenarios And Real Usage
 
@@ -176,6 +179,30 @@ the merge `fa1f62646c`, `0c28ee9964`, `54c90eb137`, `c48826b71c`), before readin
 | `server-lifecycle` | recovery starts the waiting switches and the platform's stop drops the timers |
 | `phone`, `app-config`, `web-shell` | the ticket's web files did not change this round; 87 and 784 changed the install dialog and texts |
 
+### Round 3 pick (head `f836fba024`, code `eac3eda3cb` + `061119df04`)
+
+Written from the catalog and its "Changes that reach other features" list, SR-016's requirements, SR-017's design, the
+ticket's changed source files since `802029f87b`, and a search of the tests for removed and new names, before reading
+the handoff's Test Impact Plan.
+
+| Group | Reason |
+| --- | --- |
+| `others` | every ticket |
+| `app-runtime` | the Save service, one conversation's switch, the continuation service, the page session and stream |
+| `app-pages` | the switch end-to-end file, the ready-made chat, Configure's page |
+| `app-config` | `useApplicationLaunchSetup`, the Save message, the Configure web probe |
+| `app-sdks` | `agent-chat.ts`, a contract comment, the sample `socratic-tutor-session.ts` |
+| `agent-runs` | the lane operation `switch-bound-run-as-owner`, the lifecycle service, `interruptAndRelease`, turn-failure records |
+| `teams`, `orgs`, `collaboration` | a member's stop now has a time limit; it is also the person's Stop of a member and "stop working and save" |
+| `restart-resume` | the account change shares the stop and the notice's lines |
+| `runtime-switch` | the new notice, the hand-over in front of it |
+| `background-tasks`, `codex-runtime` | a background command counts as work; Codex is asked for one second |
+| `memory` | the new sender is recorded; the router's request counts as conversation |
+| `streaming`, `conversation-view`, `run-history` | a turn end without a turn; the notice's label in the main app; status after a stop (catalog kind 4) |
+| `phone`, `web-shell`, `stream-contracts` | the phone's Configure message, texts in both languages, the new contract type |
+| `server-lifecycle` | the server composition changed (kind 9); recovery is back as on `origin/personal` |
+| not picked: `claude-runtime`, `antigravity-runtime`, `grok-runtime`, `deepseek-runtime` suites | no backend source of theirs changed; their behaviour under a Save's stop is proven live |
+
 ## Existing Durable Coverage Inventory
 
 Server paths are under `autobyteus-server-ts/tests/`.
@@ -283,6 +310,47 @@ covers it. My two probes that need my judgement are run by me on the final build
 | API-54 | REQ-007, REQ-011; AC-005 | `Passed` | real Grok as the target and the source of a runtime change; Codex and Claude with their scripted models | `Temporary Probe` | Codex to Grok to Claude to Grok, asking the secret word | whether a real model takes the hand-over |
 | API-55 | AC-003; REQ-003, DEC-016 | `Passed` | a background command on Grok | `Temporary Probe` | Save while it runs; record whether the switch waits and whether the command lives on | DEC-016 says Grok cannot be asked; observe what a user gets |
 
+### Round 3 plan (SR-016 requirements, SR-017 design; current)
+
+A Save now stops a working agent, switches it and tells it to go on. Implementation's `IMP-45` to `IMP-57` ran on the
+code under test (`eac3eda3cb`, `061119df04`; later commits are documents), so their results are reused. Every case below
+that runs my own probes is rewritten where round 2 expected a waiting switch. `API-47` and `API-48` are **dropped**:
+`AC-018` and `AC-019` are withdrawn.
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-01 to API-07 | all | `No user sequence` | server, web suites, typechecks, module cycles | `Reused` | IMP-45 to IMP-47, IMP-49, IMP-52, IMP-53 | ran on the code under test |
+| API-08, 50, 51 | AC-016, REQ-011 | as before | built server, unspoken conversations | `Reused` | IMP-54 (16 of 16), IMP-50 (`SV-09`) | the same |
+| API-09, 14 | AC-001, 002, 003, 005, 008, 011, 012, 016, 023; UC-009 | `No user sequence` | built-server end-to-end | `Reused` | IMP-50, IMP-55 | the same |
+| API-46 | AC-017 (older AutoByteus) | `UC-012, as written` | this ticket's chat on the base server | `Reused` | round 2's run | neither the ready-made chat (`agent-chat.ts`) nor the base server changed since |
+| API-32b | control | `No user sequence` | real Codex, a background command with no Save | `Reused` | round 2's run | Codex and the command are the same |
+| API-09b | AC-015 | `UC-001, as written` | real Codex, provider refuses a synthetic key | `Existing Test` | `RUN_CODEX_E2E=1 vitest run …codex-failure…` | not in IMP; the lifecycle it runs through changed |
+| API-56 | UC-002, 003; AC-020 | `Passed` | built server, Configure's route, Team of two | `Durable` | new case `SV-12` in the switch end-to-end file: both members work, save for one | no built-server case has a member at work that the Save must leave alone |
+| API-57 | UC-006; AC-006; design AR-014 | `Passed` | built server, two Codex conversations, one program thread that ignores the interrupt | `Durable` | new case `SV-13`; the scripted Codex app server learns to ignore an interrupt | no built-server case for a one-of-two failure, nor for a stop that gets no answer |
+| API-20, 23, 23b, 23c, 24, 25, 27, 42, 20-zh | AC-001, 004, 005, 010, 011, 012, 014, 015, 017 | as round 1 | web app, Chrome, built node | `Journey` | `browser-journey.mjs`, texts updated to `REQ-005` | the Save path and texts changed |
+| API-21 | UC-003; AC-003 | `UC-003, as written` | same | `Journey` | chat open, a long answer is running, Save another runtime; then the same with another model of one runtime | the new behaviour, on the screen |
+| API-22 | UC-006; AC-023 | `Passed` | same | `Journey` | Save a runtime that cannot start for the conversation, at rest and at work; read Configure and the chat; save a usable one; write | the person's view of "no way back" |
+| API-28 | UC-003; AC-021 | `UC-003, as written` | same, a runtime that reports background tasks | `Journey` | a command runs in the background after the turn; Save | the command ends and the agent is told |
+| API-29 | UC-003, 004 | `Passed` | same | `Journey` | while the agent works, Save B; when it goes on, Save A again | a corrected mistake now stops twice |
+| API-61 | UC-009; AC-022 | `UC-009, as written` | same, two conversations of one agent | `Journey` | the second works; pick another model in the first one's chat | a pick stops the other conversation |
+| API-58 | UC-002, 010, 011; AC-020, scope guardrail | `Passed` | same, two installed applications | `Journey` | at work at once: the application's agent, its team, a second application's agent; Save for the first agent only | only the saved application's agent may be stopped |
+| API-45 | AC-009, AC-017 | `UC-012, as written` | released SDK 0.7.0 from npm, web app, Chrome | `Journey` | the journey's page on the published package; a Save while it works, live and after a reload | the released chat now sees an interrupted turn and a new one |
+| API-30, 31 | UC-008, UC-001; AC-001, 008, 016 | as round 1 | real Codex, scripted model | `Journey` | `live-host.mjs --codex-standin` | switch and restore code changed |
+| API-32 | UC-003; AC-021 | `Passed` | real Codex | `Journey` | a background command runs; Save | now: it ends and the agent is told |
+| API-43 | UC-003; AC-003 | `Passed` | real Codex | `Journey` | a message written while the Save is still being applied to a working agent | notice first, then the message; nothing lost |
+| API-44 | UC-002, 003; AC-020, 021 | `Passed` | real Codex, application team | `Journey` | one member has a command in the background, the other works; save for the first only | |
+| API-59 | UC-003; AC-003, 020 | `UC-003, as written` | real Codex and real Claude, one agent and one team member each | `Journey` | a long turn (a command in the foreground); Save another runtime; then another model of the same runtime | the reviewer's main open point |
+| API-33, 34, 35, 35b, 49 | AC-001, 003, 008, 016, 021 | as round 1 | real Codex and Claude | `Journey` | `live-host.mjs`; `API-34` now expects the command to end | the same |
+| API-36 | UC-006; AC-023 | `Passed` | real Codex that is signed out | `Journey` | save it; read Configure and the next message; sign in; write | the outcome changed |
+| API-37 | AC-003, 008, 016 | `UC-003, as written` | real Antigravity, real Gemini model | `Journey` | unspoken, at rest, and while a command runs | |
+| API-52, 53, 54, 55 | AC-001, 003, 008, 016, 020; DEC-016 | as round 2 | real Grok Build and models | `Temporary Probe` | `live-host.mjs --grok`; `API-53` now expects stop and go on; `API-55` records what a background command gets | a real model takes the notice and the hand-over |
+| API-39 | persisted data | `Passed` | base build's data on this build | `Temporary Probe` | `upgrade.mjs` | recovery and stores are back to the base's |
+| API-10 | server composition | `No user sequence` | start-up and shutdown | `Existing Test` | the server-lifecycle group | composition changed |
+| API-11 | AC-010 | `No user sequence` | web configuration probe | `Existing Test` | unmodified | Configure's message code changed |
+| API-26 | AC-010 | `UC-001, as written` | phone bundle | `Journey` | `--cases=MSP-98-1` | the same |
+| API-12 | build inputs (a contract package changed) | `No user sequence` | fresh clone | `Temporary Probe` | the release jobs' install and build commands | guideline |
+| API-40, 41 | gates; no settings in logs | `No user sequence` | repository, node logs | `Existing Test` | gates incl. the secret gate; search every node log | |
+
 ### Reality Checks
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
@@ -302,6 +370,14 @@ covers it. My two probes that need my judgement are run by me on the final build
 | API-50 | the application opened a chat and nothing was written; AutoByteus is restarted; the user saves another model or runtime, then writes | a user who comes back after an update or the next day | one: the restart before the first message; for `S9`, an application that ends a conversation nobody wrote in (its own call) before the Save | none held; the restart is a real stop and start of the node, the end is the application's `stop` call | `Passed` | |
 | API-54 | a conversation spoken on Codex is moved to Grok in Configure and asked about what was said; later to Claude, then back | a user trying another runtime and returning | none: ordinary order | Codex's and Claude's model answers are scripted; Grok's are real; nothing is held | `Passed` | |
 | API-55 | the user asks a Grok agent for a long command in the background, then changes the model in Configure while it runs | a user running builds or a server with a Grok agent | one: the Save falls while the command runs, which is UC-003 | a 90 s command; builds take as long or longer | `Passed` | |
+| API-56 | a team application with two members at work side by side; the user saves another model for one of them | a user who wants only one member on a stronger or cheaper model | none: a team's members work at the same time as a matter of course | the other member's turn is held 45 s; real turns run minutes | `Passed` | |
+| API-57 | two conversations of an application's agent; the program of one stops answering; the user saves another model to get things going | a user whose agent hangs, which is a reason to change the model | one: the hang is in one conversation only | a scripted Codex turn that ignores the interrupt and ends after 60 s; a real hang lasts as long or longer | `Passed` | |
+| API-22 (round 3) | the user saves a runtime whose program cannot start (missing or signed out) while a conversation rests, and again while one works; reads Configure, writes, then saves a usable one | a user trying a runtime he has not set up | one: it is not set up | a wrapper makes the scripted program exit at start in one folder; a real start failure ends in seconds | `Passed` | |
+| API-29 (round 3) | agent working; user saves B, sees it was the wrong one, saves A while the agent goes on | a user correcting a mistake | none | the turn is held a few seconds; real turns run longer | `Passed` | |
+| API-32, 43 (round 3) | a Codex agent runs a command in the background, or works; the user saves another model; for `API-43` he writes in the chat before Configure has answered | ordinary use; a person types while "Saving…" shows | one: the message falls inside the Save, which takes seconds to 20 s | a 90 s command; nothing else held | `Passed` | |
+| API-44 (round 3) | a team application: member A has a command in the background, member B is working; the user saves another model for A | a user of a team whose members work side by side | none | A's command 90 s, B's turn longer | `Passed` | |
+| API-58 | the person has two applications installed; agents of both are working, and a team of the first; he saves another model for one agent of the first | a person who uses more than one application | none: agents work side by side | turns held some tens of seconds; real turns run minutes | `Passed` | |
+| API-36 (round 3) | a runtime's login has expired or was never made; the user picks it in Configure | a user choosing another runtime without noticing it is signed out | one: signed out | a `CODEX_HOME` without a login file | `Passed` | |
 
 Round 2 addition (the user's word, 2026-12-27: fix what is easy to fix): `autobyteus-web/tests/e2e/app-config/application-configuration-probe.mjs`
 is `Needs Update` (its start script raised a page error in the sandboxed application frame; it needed an Antigravity
