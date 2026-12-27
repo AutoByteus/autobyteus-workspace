@@ -12,6 +12,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | IR-004 | `/architecture_reviewer`, messages: ARCH-REV-009 Pass on SR-011, ARCH-REV-011 Pass on SR-013; code review CRR-003 on API-REV-001 | CR-004, CR-005, CR-006 (AR-010 to AR-012 answered in the design) | Implementation of the revised design | IR-003, CRR-003, API-REV-001, SR-011, SR-013, ARCH-REV-009, ARCH-REV-011 | Complete: ready for code review |
 | IR-005 | `/code_reviewer`, message: CRR-004 Fail `Local Fix` | CR-007, CR-008 | `Local Fix` | IR-004, CRR-004 | Complete: leftovers removed; ready for code review again |
 | IR-006 | `/architecture_reviewer`, message: ARCH-REV-015 Pass on SR-017 (SR-014 to SR-017 together) | N/A (design change by the user; AR-012 to AR-020 answered in the design) | Implementation of the revised design | IR-005, SR-014 to SR-017, ARCH-REV-012 to ARCH-REV-015, CRR-005 | Complete: ready for code review |
+| IR-007 | `/solution_designer`, message: take in the newest `origin/personal`; `/api_e2e_engineer`: round 3 ended; code review CRR-006 | CR-009, CR-010 | Merge of the base and `Local Fix` | IR-006, CRR-006, API-REV-003 | Complete: ready for code review of the merge |
 
 ## Revision Entries
 
@@ -145,3 +146,21 @@ Found by the switch e2e (SW-04, SW-06). Evidence: `evidence/IMP-02-pick-taken-ba
 - Focused validation: `implementation-handoff.md`, Checks Run IMP-45 to IMP-57.
 - Next recipient or routing: `/code_reviewer` (Medium, High).
 - Remaining limitations or risks: the handoff's Known Risks; the secret gate is blocked by a made-up key in an API/E2E probe (not this role's commit).
+
+### IR-007 — The newest `origin/personal` is in; the two Low review findings are closed
+
+- Triggering role, report path, and round: `/solution_designer`, message of 2026-12-27 (take in `origin/personal`, `v1.5.22-beta.1` or later, after API/E2E round 3); `/api_e2e_engineer`, message: round 3 ended, pass on the branch to the normal route; `code-review-report.md`, round 6 (CRR-006).
+- Triggering finding IDs: CR-009, CR-010 (both `Low`).
+- Classification: merge of the base, and a `Local Fix` of texts. Task size `Medium`, architectural risk `High`, unchanged.
+- Prior authoritative result: IR-006; CRR-006 `Pass`; API-REV-003 `Pass` (94%) on `0352a63aeb`.
+- Current authoritative result: complete: `c9536fad06` (merge of `2aeb7975b7`: autobyteus-979, -978, -204, and records of -109, -87, -988), `edfc3dd529` (CR-009), `435890c5bf` (one test fixture).
+- Related solution revision IDs: SR-017. Architecture review: ARCH-REV-015. Code review: CRR-006. API/E2E: API-REV-003. Delivery: N/A.
+- Why recorded: integration with the base before the merge window opens.
+- Behavior or requirement IDs affected: none changes.
+- Implementation delta:
+  - **Conflicts (4):** `restart-resume/runtime-account-restart.ts` keeps 979's asking agent beside our `runWorkOf`; the old background-work budget is gone. `application-account-switch.e2e.test.ts` is 979's version, which asserts what ours did. `GLOSSARY.md` keeps both texts. `docs/design-cases.md`: this ticket's case is **91** (978 took 89 and 90 after the merge instruction was written).
+  - **Meeting point the merge did not flag:** 978's `claude-moved-application-run-resume.integration.test.ts` resumes a started run that had no conversation record. A run nobody spoke with starts plain (this ticket), so the fixture now records one message.
+  - **CR-009:** the four texts. **CR-010:** the six test files have their rows in the Test Impact Plan.
+- Focused validation: `implementation-handoff.md`, Checks Run IMP-58 to IMP-63, with the merge rerun plan.
+- Next recipient or routing: `/code_reviewer` (Medium, High).
+- Remaining limitations or risks: the handoff's Known Risks; `design-spec.md` and `solution-revision-record.md` still call the design case 89.
