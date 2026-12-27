@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Requested by: `/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`
 - Requirements owner: Solution Designer
 - Date: 2026-12-27
@@ -61,7 +61,7 @@
 | AC-001 | REQ-001 | UC-001 | Registry, folders, frozen layer, recorded order | Exactly the 10 later migrations (and any released since) remain, in their released order; nothing unused is left in the frozen layer | Order, boundary and unit tests; search for the 72 IDs in source |
 | AC-002 | REQ-002 | UC-001 | New data folder, server and standalone application host | All migrations `SUCCEEDED`; creating a run and a Project works; a second start changes nothing | E2E on the built server |
 | AC-003 | REQ-002 | UC-002 | A test data folder written by the released v1.5.14 server: an agent run, a Team, an Org, a delegated run, a Project with a Task, a custom provider, token usage, a paired peer, a Memory Sync source | After the update all are listed and open; the node ID is unchanged; every remaining migration `SUCCEEDED` | E2E on the built server |
-| AC-004 | REQ-002 | UC-002 | The existing upgrade tests of the 10 remaining migrations | Pass with their assertions unchanged, except those about removed migrations | Test run |
+| AC-004 | REQ-002 | UC-002 | The existing upgrade tests of the 10 remaining migrations, `application-short-folders-upgrade.e2e.test.ts` with a real v1.5.15-beta.11 included (Task, 2026-12-27) | Pass with their assertions unchanged, except those about removed migrations | Test run; the short-folders one gated, on both built servers |
 | AC-005 | REQ-003 | UC-001, UC-002 | Node identity, Memory Sync, custom providers, Projects, on the server, between peers and in the web app | Work as before from the first request; the four waiting states and their texts are gone | Unit and E2E; search |
 | AC-006 | REQ-004 | UC-003 | A ledger holding `20260814_team_run_execution_tree_v1` with warnings and another removed one as FAILED | Neither is listed; a retry request is refused as unknown; the Team history is unchanged | E2E through GraphQL |
 | AC-007 | REQ-005 | UC-004 | Test data in the shape before v1.5.13, opened with the released v1.5.21, then with this version | The old runs, Teams and Org are listed and open | E2E, with v1.5.21 built from its tag |

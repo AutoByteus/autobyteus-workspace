@@ -103,6 +103,15 @@ Paths are relative to `autobyteus-server-ts/` unless they start with a package n
   - *As built it cannot be merged after this ticket:* its predecessors, tests and prerequisites name removed migrations, and its ID `20261222` was planned before `20261223` was released.
   - *Conclusion for the delivery report:* the interrupted-upgrade fix is no longer needed for the retired migrations. Whether to repair the links already broken is a product decision, and would need Round 2 reworked to only that repair.
 
+## Short-folders upgrade test and autobyteus-978 (2026-12-27)
+
+- **The test cannot run at the base either:** v1.5.15-beta.11, the last release with the old folders, refuses today's probe application: first contract version "7", then the slot without its old keys (978's evidence `IMP-08-short-folders-upgrade.txt`). The fixture at that tag has both in the old form. Today's `application-manifest.ts` accepts only contract "7" and ignores the old slot keys. So one package cannot serve both builds, but the difference is one version number in two files. Not run yet.
+- **Merge order with autobyteus-978:** its migration `20261227_application_memory_folders` names most of the 72 as prerequisites, and the registry refuses an unregistered one. Agreed: this ticket merges first, then 978 follows its design's table "Together with autobyteus-204" (read at `e24e4f7c5f`). Checked against its code:
+  - its two remaining prerequisites, `20261130_message_sender_marks` and `20261204_application_short_folders`, are both registered here;
+  - its D-8 guards the two index migrations against a run by hand; with them gone nothing can run them;
+  - an install where a retired migration had failed keeps those runs in an old shape; 978 leaves what it cannot read in place with a warning.
+  - Both branches change 18 files. Where 978 changed a file this ticket deletes (the two index migrations), the deletion stands. `AppDataCapability` ends with three values: `token_usage_history`, `application_storage`, `application_memory`. 978 also edits the short-folders test (`memoryFoldersUnder`); keep both changes.
+
 ## Supplements
 | Artifact | Purpose | Status |
 |---|---|---|

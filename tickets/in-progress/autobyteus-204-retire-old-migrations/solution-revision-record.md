@@ -7,6 +7,7 @@
 | SR-003 | Design | Architecture investigation | N/A | Ready | All REQ | Design complete; Large / High |
 | SR-004 | Design | Architecture review round 1 (ARCH-REV-001) | Ready | Ready | REQ-001, REQ-002, REQ-003, REQ-005 | AR-001 to AR-003 resolved; Large / High unchanged |
 | SR-005 | Mixed | The PM put FU-004 into this Task, 2026-12-27 | Approved / Ready | Approved / Ready | REQ-007, AC-009 | Test repair added; Large / High unchanged; no new architecture review |
+| SR-006 | Mixed | The PM: the short-folders test, and the order with autobyteus-978, 2026-12-27 | Approved / Ready | Approved / Ready | AC-004 | Second test repair added; this ticket merges before 978 |
 
 ## SR-001 — first requirements baseline
 
@@ -52,3 +53,13 @@
 - Approval: the Solution Designer, within the Task's direction; the user informed in the conversation.
 - Review: ARCH-REV-002 still covers the design. This adds one test repair and no product code, so it goes straight to implementation.
 - For delivery: the report says what this ticket means for autobyteus-708 Round 2 (investigation notes). The worktrees `context-file-cases-708` and `context-file-cases-708-delivery` are not ours and are not deleted.
+
+## SR-006 — the short-folders upgrade test, and the order with autobyteus-978
+
+- Classification: Refinement (scope added by the Task). Product behavior changed: No.
+- Trigger: two messages of `/project_task_manager`, 2026-12-27.
+- The migration `20261204_application_short_folders` stays, so its test is repaired, not removed: AC-004 names it, and the design's test table says how.
+- Order: this ticket merges first; autobyteus-978 adapts afterwards on its own branch. Nothing here changes for it.
+- Approval: the Solution Designer, within the Task's direction; the user informed in the conversation.
+- Review: ARCH-REV-002 still covers the design; test files only.
+- For delivery: tell the Solution Designer as soon as this is in `personal`; 978 waits for it.

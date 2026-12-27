@@ -9,6 +9,8 @@
 - Merge hold: lifted by the PM on 2026-12-27; v1.5.21 is tagged and ships all 82 migrations (ASM-001 confirmed). AC-007 can run.
 - Changed since round 1: see SR-004 in `solution-revision-record.md`. AR-001: shape 12 takes over the restore refusal, the web probe goes. AR-002: both history resets go. AR-003: inventory completed.
 - Added in SR-005: REQ-007 / AC-009, the two failing Team cases of `context-file-storage-runtime.e2e.test.ts` (was FU-004), in their own commit. If they still fail on the member's own stream: stop and report a product fault to the Solution Designer.
+- Added in SR-006: `application-short-folders-upgrade.e2e.test.ts` runs again against a real v1.5.15-beta.11 (AC-004; the design's test table says how), in its own commit.
+- autobyteus-978 waits for this merge: tell the Solution Designer as soon as it is in `personal`.
 - Delivery report: answers whether this ticket makes autobyteus-708 Round 2 unnecessary (investigation notes, last section before Supplements). Do not delete its two worktrees.
 - Open: nothing.
 - Follow-up: FU-001, not sent yet.
