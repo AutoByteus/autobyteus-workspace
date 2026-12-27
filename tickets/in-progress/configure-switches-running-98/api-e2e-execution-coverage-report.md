@@ -9,11 +9,16 @@ switch it at once. Requirements and design are being revised; architecture revie
 the next API/E2E round. **This round has no `Pass` or `Fail` and no score, and nothing goes to delivery.** No case that ran failed.
 
 - **Do not involve a working agent** (usable next round as far as the changed files allow; the switch code will change, so
-  expect to rerun the switching cases): `API-08`, `API-10`, `API-11`, `API-20`, `API-20-zh`, `API-22` to `API-27`, `API-30`,
-  `API-31`, `API-33`, `API-35`, `API-35b`, `API-36`, `API-37`, `API-39`, `API-41`, `API-42`, `API-45`, `API-46`, `API-48` to
+  expect to rerun the switching cases): `API-08`, `API-10`, `API-11`, `API-20`, `API-20-zh`, `API-23` to `API-27`, `API-30`,
+  `API-31`, `API-33`, `API-35`, `API-35b`, `API-37`, `API-39`, `API-41`, `API-42`, `API-45`, `API-46`, `API-49` to
   `API-52`, and the gates of `API-40` (to rerun on the new commit).
 - **Expect a waiting switch** (not to be reused): `API-21`, `API-28`, `API-29`, `API-32`, `API-32b`, `API-34` (first part),
   `API-43`, `API-44`, `API-47` (the Save while the Team works).
+- **Added 2026-12-27 10:08, after `SR-016`** (the Solution Designer's message; `requirements-doc.md`): `AC-007`, `AC-018` and
+  `AC-019` are withdrawn (nothing is stored or tried again), and `AC-023` is new (a runtime that does not start is not
+  undone: the conversation stays on the saved model, stopped). So these are not to be reused either: `API-22`, `API-36` and
+  the scenarios `S4` and `S5` of `API-08` (they expected the old model to go on answering), and `API-47`, `API-48` (their
+  criteria are withdrawn). `AC-020` to `AC-023` have no case yet.
 - **Not run:** `API-12`, `API-53` (stopped at its start), `API-54`, `API-55`.
 - **Durable tests that the new behaviour will make untrue** (this ticket's work): `SV-01`, `SV-04`, `SV-07` (the step with a
   working lead) and `SV-08` in `application-agent-conversation-switch.e2e.test.ts`; `SW-05` there too if a pick in a chat also
