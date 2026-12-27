@@ -63,7 +63,7 @@
 
 - The Computer Engine update from 1.0.0 to 2.0.0 is checked on Linux x86_64.
 - A continued conversation on Grok Build or Antigravity keeps the instructions it began with. New conversations use the new ones.
-- Usage from before this version is kept unchanged. A run that had used several models shows it in one "Earlier usage" row, and who paid for earlier usage is shown as unknown.
+- Usage from before this version is kept unchanged. A run that had used several models shows it in one "Earlier usage" row, and who paid for earlier usage is shown as unknown, except for local models.
 - Desktop Control: an agent sees everything on the screen you share, and the pictures go to its AI model provider.
 - Shared File System: writing many small files on a connected Mac is slower, and when two computers save the same file at the same moment the last save wins. If the sharing computer loses power, the last second of saved work can be lost.
 - AutoByteus on Windows can join an AutoByteus VPN but cannot run one yet. All traffic between your devices goes through the computer that runs the VPN, so it must be on.

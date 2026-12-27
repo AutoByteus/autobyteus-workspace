@@ -1,0 +1,11 @@
+applications/configuration-probe/db/platform.sqlite __autobyteus_storage_meta: rows 2 -> 2; unchanged 1; changed-or-gone 1; new 1
+applications/_global/db/orchestration.sqlite __autobyteus_application_run_lookup: rows 1 -> 1; unchanged 0; changed-or-gone 1; new 1
+db/production.db _prisma_migrations: rows 27 -> 28; unchanged 27; changed-or-gone 0; new 1
+db/production.db app_data_migration_records: rows 81 -> 82; unchanged 81; changed-or-gone 0; new 1
+db/production.db sqlite_sequence: rows 3 -> 5; unchanged 2; changed-or-gone 1; new 3
+db/production.db token_usage_analytics_coverage: rows 1 -> 1; unchanged 1; changed-or-gone 0; new 0; columns added ['billing_recorded_from']
+db/production.db token_usage_analytics_daily_facets: rows 3 -> 3; unchanged 3; changed-or-gone 0; new 0; columns added ['billing', 'key_id']
+db/production.db token_usage_run_days: NEW TABLE with 7 rows
+db/production.db token_usage_run_runtime_models: NEW TABLE with 7 rows
+files 91 -> 93 | removed [] | added ['memory-search/memory-search.sqlite-shm', 'memory-search/memory-search.sqlite-wal']
+changed files ['agent-runtimes/bin/agy', 'agent-runtimes/bin/claude', 'agent-runtimes/bin/dsh', 'agent-runtimes/state.json', 'applications/_global/db/orchestration.sqlite', 'applications/configuration-probe/db/platform.sqlite', 'applications/configuration-probe/runtime/engine-status.json', 'db/production.db', 'memory/agents/upgrade_helper_e9a76a0a1983469dbee0c80182637597/raw_traces_active.jsonl']
