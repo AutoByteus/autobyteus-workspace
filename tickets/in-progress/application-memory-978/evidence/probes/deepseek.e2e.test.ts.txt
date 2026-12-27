@@ -1,0 +1,183 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-08). Removed after the run; a copy is kept in the ticket's evidence.
+// The real `dsh` program, only its model scripted (the server runs in the test process because DeepSeek's provider
+// address is fixed in the relay table): an application's agent run is told the application's knowledge folders, and a
+// resumed conversation gets the instructions composed now (which is how an old application run gets its new folders).
+import "reflect-metadata";
+import fs from "node:fs/promises";
+import { existsSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { appConfigProvider } from "../../src/config/app-config-provider.js";
+import { configureApplicationMemoryCapability } from "../../src/agent-memory/application-memory-capability.js";
+import { bindApplicationMemory } from "../../src/compositions/application-memory-composition.js";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import { addKey } from "../e2e/helpers/key-vault.js";
+import { openFixtureKeyrings } from "../e2e/helpers/test-keyrings.js";
+import { startStudioE2eRuntimeServer } from "../e2e/helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../e2e/helpers/websocket-command-helpers.js";
+import { startScriptedTeamModel, type ModelRequestRecord } from "../e2e/helpers/scripted-team-model.js";
+import { historyEntriesOfFrames } from "../helpers/history-entries.js";
+
+const scripted = vi.hoisted(() => ({ origin: "" }));
+vi.mock("../../src/credential-proxy/provider-relays/provider-relays.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/credential-proxy/provider-relays/provider-relays.js")>();
+  class ScriptedProviderRelays extends actual.ProviderRelays {
+    constructor(relays?: ConstructorParameters<typeof actual.ProviderRelays>[0]) {
+      super(relays ?? actual.createProviderRelayTable((origin) => (origin === "https://api.deepseek.com" ? scripted.origin : origin)));
+    }
+  }
+  return { ...actual, ProviderRelays: ScriptedProviderRelays };
+});
+
+type Rec = Record<string, any>;
+const OUT = process.env.PROBE_OUT ?? "";
+const FIXTURE = fileURLToPath(new URL("../../../autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs", import.meta.url));
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 120_000) => {
+  const deadline = Date.now() + ms;
+  let last: unknown;
+  while (Date.now() < deadline) { try { if (await check()) return; } catch (error) { last = error; } await wait(200); }
+  throw new Error(`Timed out: ${label}${last ? ` (${String(last)})` : ""}`);
+};
+
+describe("DeepSeek Harness, real program (autobyteus-978 API-08)", () => {
+  let base = "", dataDir = "", workspace = "", app: FastifyInstance | null = null, url: URL;
+  let model: Awaited<ReturnType<typeof startScriptedTeamModel>>;
+  let closeVault: (() => Promise<void>) | undefined;
+  let seq = 0;
+  const evidence: Rec = {};
+
+  const graphql = async <T = any>(query: string, variables?: Rec): Promise<T> => {
+    const response = await fetch(new URL("/graphql", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await response.json() as { data?: T; errors?: unknown[] };
+    if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+    return body.data;
+  };
+  const short = (value: string) => value.replaceAll(dataDir, "<data>");
+  const instructionsOf = (request: ModelRequestRecord): string => {
+    const system = request.body.system;
+    const messages = (request.body.messages ?? []) as Rec[];
+    const textOf = (value: unknown): string => typeof value === "string" ? value : Array.isArray(value) ? value.map((part: Rec) => part?.text ?? "").join("\n") : "";
+    return [textOf(system), ...messages.filter((m) => m.role === "system").map((m) => textOf(m.content))].join("\n");
+  };
+  const foldersIn = (request: ModelRequestRecord) => [...new Set([...instructionsOf(request).matchAll(
+    new RegExp(`${dataDir}[^\\s\`'"()\\]\\[,;<>]*?/semantic(-global)?(/[A-Za-z0-9_.%#-]*[A-Za-z0-9_%#-])?`, "g"))].map((match) => short(match[0])))].sort();
+  const storedText = async (runId: string) => JSON.stringify(historyEntriesOfFrames((await graphql(
+    "query($a:String!){agentRunHistoryPage(agentRunId:$a){frames}}", { a: runId })).agentRunHistoryPage?.frames ?? []));
+  const turn = async (runId: string): Promise<{ first: ModelRequestRecord; last: ModelRequestRecord; number: number }> => {
+    const number = ++seq;
+    const socket = new WebSocket(`${url.origin.replace(/^http/, "ws")}/ws/agent/${runId}`);
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    await wait(500);
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `SCRIPT-deepseek-echo-${number}` });
+    const mine = () => model.requests.filter((request) => request.turn?.member === "deepseek" && request.turn.seq === number && request.tools.length > 1);
+    await until(async () => mine().length > 0 && (await storedText(runId)).includes(`REPLY-deepseek-${number}`), `deepseek turn ${number}`, 150_000);
+    socket.close();
+    return { first: mine()[0]!, last: mine().at(-1)!, number };
+  };
+
+  beforeAll(async () => {
+    base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "app-memory-dsh-")));
+    dataDir = path.join(base, "server-data");
+    workspace = path.join(base, "workspace");
+    const home = path.join(base, "home");
+    for (const dir of [dataDir, workspace, home]) await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    const command = spawnSync("/bin/sh", ["-c", "command -v dsh"], { encoding: "utf8" }).stdout.trim();
+    evidence.version = spawnSync(command, ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } }).stdout.trim().split("\n")[0];
+    model = await startScriptedTeamModel({ echoTool: "cmr_echo", findQuery: "cmr_echo", geminiModels: [], openAiModels: [] });
+    scripted.origin = model.origin;
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", command);
+    appConfigProvider.config.setCustomAppDataDir(dataDir);
+    closeVault = await openFixtureKeyrings();
+    const started = await startStudioE2eRuntimeServer();
+    app = started.fastify; url = started.mainUrl;
+    // What `server-runtime` does and this in-process server does not: bind the real application folders, and switch
+    // application memory on as a migrated node has it.
+    bindApplicationMemory(appConfigProvider.config);
+    configureApplicationMemoryCapability(true);
+    await addKey(url.origin, "provider.deepseek.api-key", "sk-scripted-application-memory", "application-memory");
+    await graphql("mutation($input: McpServerInput!) { configureMcpServer(input: $input) { savedConfig { __typename } } }",
+      { input: { serverId: "cmr", transportType: "STDIO", enabled: true, toolNamePrefix: "cmr", stdioConfig: { command: process.execPath, args: [FIXTURE], cwd: base, env: [] } } });
+    const discovered = (await graphql("mutation($id: String!) { discoverAndRegisterMcpServerTools(serverId: $id) { success message } }", { id: "cmr" })).discoverAndRegisterMcpServerTools;
+    expect(discovered.success, discovered.message).toBe(true);
+  }, 600_000);
+
+  afterAll(async () => {
+    if (OUT) writeFileSync(OUT, `${JSON.stringify(evidence, null, 2)}\n`);
+    console.log(JSON.stringify(evidence, null, 2));
+    if (model?.unhandled.length) console.log(`unhandled by the scripted model: ${[...new Set(model.unhandled)].join(", ")}`);
+    await app?.close().catch(() => undefined);
+    await closeVault?.().catch(() => undefined);
+    await model?.close();
+    vi.unstubAllEnvs();
+    if (base) await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
+  }, 60_000);
+
+  const runtimeConfig = async () => {
+    let offered: string[] = [];
+    await until(async () => {
+      const snapshots = (await graphql("query($kind:String){providerModelCatalogSnapshots(runtimeKind:$kind){llmModels{modelIdentifier}}}", { kind: "deepseek_harness" }))
+        .providerModelCatalogSnapshots as Rec[];
+      offered = snapshots.flatMap((snapshot) => snapshot.llmModels.map((entry: Rec) => String(entry.modelIdentifier)));
+      return offered.some((identifier) => /deepseek-v4-flash/i.test(identifier));
+    }, `a DeepSeek model (offered: ${offered.join(", ")})`, 90_000);
+    return { workspaceRootPath: workspace, llmModelIdentifier: offered.find((identifier) => /deepseek-v4-flash/i.test(identifier))!,
+      llmConfig: null, autoExecuteTools: true, runtimeKind: "deepseek_harness" };
+  };
+  const newRun = async (agentDefinitionId: string) => {
+    const created = (await graphql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+      { input: { agentDefinitionId, ...await runtimeConfig() } })).createAgentRun as Rec;
+    expect(created.success, String(created.message)).toBe(true);
+    return String(created.runId);
+  };
+
+  it("tells an application's run the application's knowledge folders, and the tool runs", async () => {
+    const built = buildConfigurationProbePackage({ destination: path.join(base, "package"), agent: true });
+    const config = path.join(built.applicationRoot, "agents", "probe-solo", "agent-config.json");
+    const agentConfig = JSON.parse(await fs.readFile(config, "utf8")) as Rec;
+    agentConfig.toolNames = ["cmr_echo"];
+    await fs.writeFile(config, JSON.stringify(agentConfig, null, 2));
+    await graphql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+      { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    const definition = ((await graphql("{agentDefinitions{id name}}")).agentDefinitions as Rec[]).find((d) => d.name === "Probe Solo")!.id as string;
+    const runId = await newRun(definition);
+    const answered = await turn(runId);
+    const folders = foldersIn(answered.first);
+    evidence.application = { instructionsName: folders, toolRanAndItsResultCameBack: answered.last.afterTool && JSON.stringify(answered.last.body).includes(`echo-deepseek-${answered.number}`),
+      runFolderInApplication: existsSync(path.join(dataDir, "applications", "configuration-probe", "memory", "agents", runId)) };
+    expect.soft(folders).toHaveLength(2);
+    for (const folder of folders) expect.soft(folder).toContain("<data>/applications/configuration-probe/memory/");
+    expect.soft(evidence.application.toolRanAndItsResultCameBack).toBe(true);
+    expect.soft(evidence.application.runFolderInApplication).toBe(true);
+  }, 600_000);
+
+  it("gives a resumed conversation the instructions composed now", async () => {
+    const created = (await graphql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+      { input: { name: "Resumed Helper", role: "assistant", description: "resume probe", instructions: "Marker BEFORE-THE-UPDATE.", toolNames: ["cmr_echo"] } }))
+      .createAgentDefinition.id as string;
+    const runId = await newRun(created);
+    const first = await turn(runId);
+    expect(instructionsOf(first.first)).toContain("BEFORE-THE-UPDATE");
+    await graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId });
+    await graphql("mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}",
+      { input: { id: created, instructions: "Marker AFTER-THE-UPDATE." } });
+    const resumed = await turn(runId);
+    const text = instructionsOf(resumed.first);
+    const conversationKept = JSON.stringify(resumed.first.body).includes(`SCRIPT-deepseek-echo-${first.number}`);
+    const parts: Array<[string, unknown]> = [["system field", resumed.first.body.system],
+      ...((resumed.first.body.messages ?? []) as Rec[]).map((m, i): [string, unknown] => [`message ${i} (${m.role})`, m.content])];
+    evidence.resumedParts = parts.map(([where, value]) => ({ where, marks: ["BEFORE-THE-UPDATE", "AFTER-THE-UPDATE"].filter((mark) => JSON.stringify(value ?? "").includes(mark)),
+      start: short(JSON.stringify(value ?? "").slice(0, 110)) }));
+    writeFileSync("/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/am978-release.Udkcu1/deepseek-resumed-system.txt", typeof resumed.first.body.system === "string" ? resumed.first.body.system
+      : (resumed.first.body.system as Rec[]).map((part, i) => `<<<system block ${i}>>>\n${part.text}`).join("\n"));
+    evidence.resumed = { instructionsNow: text.includes("AFTER-THE-UPDATE"), oldInstructionsStillThere: text.includes("BEFORE-THE-UPDATE"), conversationKept };
+    expect.soft(evidence.resumed).toEqual({ instructionsNow: true, oldInstructionsStillThere: false, conversationKept: true });
+  }, 600_000);
+});

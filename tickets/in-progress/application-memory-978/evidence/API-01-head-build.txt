@@ -1,0 +1,17 @@
+Case: API-01 (current build of HEAD, needed by the dist/app.js suites)
+Command: env -i PATH HOME=<temp> pnpm -C autobyteus-server-ts build
+Commit: 53f1f3539870e489fcf3a614948fba20d77e27b4
+Environment: macOS 25.6.0, Node v22.23.1, pnpm 10.28.2; load at start: 17.47 15.62 13.34
+Date: 2026-12-27 14:36:40
+
+Last lines of the build log:
+
+
+> autobyteus-server-ts@0.1.1 build:full <worktree>/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Exit status: 0
+Finished: 2026-12-27 14:37:00

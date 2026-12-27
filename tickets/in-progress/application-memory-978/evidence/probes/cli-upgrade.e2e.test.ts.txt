@@ -1,0 +1,224 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-07). Removed after the run; a copy is kept in the ticket's evidence.
+// Real `claude`, `codex`, `grok`, `agy` and the native runtime, only their model scripted. An application's agent is
+// started by the user on a RELEASED build (platform memory), the node is updated to this build, and the same
+// conversation goes on; then a new run. Each model request is read for the knowledge folders it names.
+import fs from "node:fs/promises";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import type { Rec } from "../e2e/helpers/collaboration-root-harness.js";
+import { killBuiltStudios, managerOf, startBuiltStudio, until, type BuiltStudio } from "../e2e/helpers/built-studio-roots.js";
+import { restoreAgentRunByMessage } from "../e2e/helpers/restore-agent-run.js";
+import { startScriptedTeamModel, type ModelRequestRecord } from "../e2e/helpers/scripted-team-model.js";
+import { builtFileSetting } from "../e2e/helpers/released-build-gate.js";
+
+const BASE_APP = builtFileSetting(process.env.APPLICATION_MEMORY_UPGRADE_BASE_APP);
+const OUT = process.env.PROBE_OUT ?? "";
+const PROBE = "configuration-probe";
+const FIXTURE = fileURLToPath(new URL("../../../autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs", import.meta.url));
+const AGY_STAND_IN = path.resolve("tests/fixtures/agy-failure-cli.mjs");
+const RUNTIMES = {
+  claude: { kind: "claude_agent_sdk", command: "claude", model: /haiku/i },
+  codex: { kind: "codex_app_server", command: "codex", model: /gpt-/i },
+  grok: { kind: "grok_build", command: "grok", model: /grok-4\.5/i },
+  antigravity: { kind: "antigravity_cli", command: "agy", model: /flash/i },
+  native: { kind: "autobyteus", command: null, model: /team-tools-local/i },
+} as const;
+type Runtime = keyof typeof RUNTIMES;
+const selected = (process.env.PROBE_RUNTIMES?.split(",") ?? Object.keys(RUNTIMES)) as Runtime[];
+const GROK_MODELS = ["grok-4.5", "grok-4.7"].map((id) => ({ id, object: "model", name: id, context_window: 256_000,
+  supports_reasoning_effort: true, reasoning_effort: "high",
+  reasoning_efforts: ["low", "high"].map((effort) => ({ id: effort, value: effort, label: effort, default: effort === "high" })) }));
+const commandPath = (command: string) => spawnSync("/bin/sh", ["-c", `command -v ${command}`], { encoding: "utf8" }).stdout.trim();
+const quoted = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
+
+/** The instructions of a request as each protocol carries them: not the conversation. */
+const instructionsOf = (request: ModelRequestRecord): string => {
+  const body = request.body;
+  const textOf = (value: unknown): string => typeof value === "string" ? value : Array.isArray(value)
+    ? value.map((part: Rec) => part?.text ?? textOf(part?.content)).join("\n") : "";
+  if (request.protocol === "gemini") return textOf(body.systemInstruction?.parts);
+  if (request.protocol === "anthropic") return textOf(body.system);
+  const items = (request.protocol === "responses" ? body.input : body.messages) as Rec[] ?? [];
+  return [textOf(body.instructions), ...items.filter((item) => item.role === "system" || item.role === "developer").map((item) => textOf(item.content))].join("\n");
+};
+
+describe.skipIf(!BASE_APP)("real runtime programs across the update (autobyteus-978 API-07)", () => {
+  let base = "", root = "", workspace = "";
+  let server: BuiltStudio | null = null;
+  let model: Awaited<ReturnType<typeof startScriptedTeamModel>>;
+  let definition = "";
+  let seq = 0;
+  let testEnv: Record<string, string> = {};
+  const oldRuns = {} as Record<Runtime, { runId: string; released: Rec }>;
+  const models = {} as Record<Runtime, string>;
+  const evidence: Rec = { versions: {}, released: {}, resumed: {}, fresh: {} };
+
+  const memory = (...parts: string[]) => path.join(root, "memory", ...parts);
+  const applicationMemory = (...parts: string[]) => path.join(root, "applications", PROBE, "memory", ...parts);
+  const short = (file: string) => file.replace(root, "<data>");
+  const foldersIn = (request: ModelRequestRecord) => {
+    const text = instructionsOf(request);
+    const all = [...text.matchAll(new RegExp(`${root}[^\\s\`'"()\\]\\[,;<>]*?/semantic(-global)?(/[A-Za-z0-9_.%#-]*[A-Za-z0-9_%#-])?`, "g"))].map((match) => short(match[0]));
+    return [...new Set(all)].sort();
+  };
+  const write = async (file: string, content: string, mode?: number) => {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content, mode === undefined ? undefined : { mode });
+    return file;
+  };
+  const pointProgramsAtModel = async (home: string) => {
+    const bin = path.join(base, "bin");
+    const env: Record<string, string> = { HOME: home, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9" };
+    env.CLAUDE_CONFIG_DIR = path.join(home, ".claude");
+    env.CLAUDE_CODE_EXECUTABLE_PATH = await write(path.join(bin, "claude"), ["#!/bin/sh", "export ANTHROPIC_API_KEY=fixture-pass",
+      `export ANTHROPIC_BASE_URL=${quoted(model.origin)}`, "export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+      `exec ${quoted(commandPath("claude"))} "$@"`, ""].join("\n"), 0o755);
+    const codex = path.join(home, ".codex");
+    await write(path.join(codex, "auth.json"), JSON.stringify({ auth_mode: "apikey", OPENAI_API_KEY: "sk-synthetic" }), 0o600);
+    await write(path.join(codex, "config.toml"), ['model_provider = "team_tools"', "[model_providers.team_tools]", 'name = "Team tools"',
+      `base_url = "${model.origin}/v1"`, 'experimental_bearer_token = "fixture-pass"', 'wire_api = "responses"', ""].join("\n"));
+    env.CODEX_HOME = codex;
+    env.GROK_BUILD_COMMAND = commandPath("grok");
+    env.XAI_API_KEY = "synthetic-grok-key";
+    env.GROK_XAI_API_BASE_URL = `${model.origin}/v1`;
+    const real = quoted(commandPath("agy"));
+    env.ANTIGRAVITY_CLI_COMMAND = await write(path.join(bin, "agy-wrapper.sh"), ["#!/bin/sh",
+      'case "$*" in',
+      '  *"--input-format stream-json"*)',
+      "    export GEMINI_API_KEY=synthetic-gemini-key", `    export GOOGLE_GEMINI_BASE_URL=${quoted(model.origin)}`, "    unset GOOGLE_API_KEY",
+      `    exec ${real} --settings '{"modelProvider":"gemini"}' "$@" ;;`,
+      `  --version|--help) exec ${real} "$@" ;;`,
+      "esac",
+      `exec ${quoted(process.execPath)} ${quoted(AGY_STAND_IN)} "$@"`, ""].join("\n"), 0o755);
+    return env;
+  };
+  const modelFor = async (runtime: Runtime) => {
+    let offered: string[] = [];
+    await until(async () => {
+      const snapshots = (await server!.gql("query($kind:String){providerModelCatalogSnapshots(runtimeKind:$kind){llmModels{modelIdentifier}}}",
+        { kind: RUNTIMES[runtime].kind })).providerModelCatalogSnapshots as Rec[];
+      offered = snapshots.flatMap((snapshot) => snapshot.llmModels.map((entry: Rec) => String(entry.modelIdentifier)));
+      return offered.some((identifier) => RUNTIMES[runtime].model.test(identifier));
+    }, `a ${runtime} model (offered: ${offered.join(", ")})`, 90_000);
+    return offered.find((identifier) => RUNTIMES[runtime].model.test(identifier))!;
+  };
+  const replied = (runDir: string, marker: string) => () => readdirSync(runDir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && entry.name === "raw_traces_active.jsonl")
+    .some((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8").split("\n").filter(Boolean)
+      .map((line) => JSON.parse(line) as Rec).some((trace) => trace.trace_type === "assistant" && String(trace.content).includes(marker)));
+  /** The requests the program sent the model for one scripted turn: the first, and the one carrying the tool's result. */
+  const requestsOf = (runtime: Runtime, number: number) => {
+    const mine = model.requests.filter((request) => request.turn?.member === runtime && request.turn.seq === number && request.tools.length > 1);
+    return { first: mine[0]!, last: mine.at(-1)!, count: mine.length };
+  };
+  const observed = (runtime: Runtime, number: number) => {
+    const { first, last, count } = requestsOf(runtime, number);
+    return { instructionsName: foldersIn(first), requests: count, toolRanAndItsResultCameBack: last.afterTool && JSON.stringify(last.body).includes(`echo-${runtime}-${number}`) };
+  };
+  const newRun = async (runtime: Runtime, runDirOf: (runId: string) => string) => {
+    const number = ++seq;
+    const created = (await server!.gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+      { input: { agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: models[runtime], llmConfig: null,
+        autoExecuteTools: true, runtimeKind: RUNTIMES[runtime].kind } })).createAgentRun as Rec;
+    expect(created.success, String(created.message)).toBe(true);
+    const runId = String(created.runId);
+    const channel = await managerOf(server!, { kind: "agent", rootId: runId, managerRunId: runId });
+    channel.send(`SCRIPT-${runtime}-echo-${number}`);
+    await until(() => existsSync(runDirOf(runId)) && replied(runDirOf(runId), `REPLY-${runtime}-${number}`)(), `${runtime} reply ${number}`, 150_000);
+    channel.close();
+    return { runId, number };
+  };
+  const releaseInfo = async () => {
+    await server!.gql("mutation($input: McpServerInput!) { configureMcpServer(input: $input) { savedConfig { __typename } } }",
+      { input: { serverId: "cmr", transportType: "STDIO", enabled: true, toolNamePrefix: "cmr", stdioConfig: { command: process.execPath, args: [FIXTURE], cwd: base, env: [] } } });
+    const discovered = (await server!.gql("mutation($id: String!) { discoverAndRegisterMcpServerTools(serverId: $id) { success message } }", { id: "cmr" }))
+      .discoverAndRegisterMcpServerTools;
+    expect(discovered.success, discovered.message).toBe(true);
+  };
+
+  beforeAll(async () => {
+    const tmpRoot = path.resolve("tests/.tmp");
+    await fs.mkdir(tmpRoot, { recursive: true });
+    base = await fs.realpath(await fs.mkdtemp(path.join(tmpRoot, "app-memory-cli-")));
+    root = path.join(base, "data");
+    workspace = path.join(base, "workspace");
+    const home = path.join(base, "home");
+    for (const dir of [root, workspace, home]) await fs.mkdir(dir, { recursive: true });
+    await write(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:9\n");
+    for (const runtime of selected) {
+      const command = RUNTIMES[runtime].command;
+      if (command) evidence.versions[runtime] = spawnSync(commandPath(command), ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } }).stdout.trim().split("\n")[0];
+    }
+    model = await startScriptedTeamModel({ echoTool: "cmr_echo", findQuery: "cmr_echo", geminiModels: ["gemini-3.8-flash-low"],
+      openAiModels: [...GROK_MODELS, { id: "team-tools-local", object: "model", name: "team-tools-local", context_window: 128_000 }] });
+    testEnv = await pointProgramsAtModel(home);
+    server = await startBuiltStudio(root, testEnv, BASE_APP);
+    await server.gql("mutation($input:CustomProviderInputObject!){createCustomProvider(input:$input){provider{id}}}",
+      { input: { name: "Team tools local", baseUrl: `${model.origin}/v1`, apiKey: "synthetic-native-key" } });
+    await releaseInfo();
+    const built = buildConfigurationProbePackage({ destination: path.join(base, "package"), agent: true });
+    const config = path.join(built.applicationRoot, "agents", "probe-solo", "agent-config.json");
+    const agentConfig = JSON.parse(await fs.readFile(config, "utf8")) as Rec;
+    agentConfig.toolNames = ["cmr_echo"];
+    await fs.writeFile(config, JSON.stringify(agentConfig, null, 2));
+    await server.gql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+      { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    definition = ((await server.gql("{agentDefinitions{id name}}")).agentDefinitions as Rec[]).find((d) => d.name === "Probe Solo")!.id as string;
+    for (const runtime of selected) {
+      models[runtime] = await modelFor(runtime);
+      const run = await newRun(runtime, (runId) => memory("agents", runId));
+      oldRuns[runtime] = { runId: run.runId, released: observed(runtime, run.number) };
+      evidence.released[runtime] = { model: models[runtime], ...oldRuns[runtime].released };
+    }
+    await server.stop();
+    server = null;
+    server = await startBuiltStudio(root, testEnv);
+  }, 900_000);
+
+  afterAll(async () => {
+    if (OUT) writeFileSync(OUT, `${JSON.stringify(evidence, null, 2)}\n`);
+    console.log(JSON.stringify(evidence, null, 2));
+    if (model?.unhandled.length) console.log(`unhandled by the scripted model: ${[...new Set(model.unhandled)].join(", ")}`);
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    await model?.close();
+    if (base && process.env.APPLICATION_MEMORY_UPGRADE_KEEP !== "1") await fs.rm(base, { recursive: true, force: true });
+  }, 60_000);
+
+  it.each(selected)("%s: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders", async (runtime) => {
+    const old = oldRuns[runtime];
+    expect(existsSync(memory("agents", old.runId)), "the old run moved").toBe(false);
+    const runDir = applicationMemory("agents", old.runId);
+    const number = ++seq;
+    const restored = await restoreAgentRunByMessage({ url: server!.url, runId: old.runId, content: `SCRIPT-${runtime}-echo-${number}`, timeoutMs: 150_000 });
+    expect(restored.accepted, JSON.stringify(restored)).toBe(true);
+    await until(replied(runDir, `REPLY-${runtime}-${number}`), `${runtime} reply ${number} after the update`, 150_000);
+    const resumed = observed(runtime, number);
+    evidence.resumed[runtime] = resumed;
+    expect.soft(resumed.toolRanAndItsResultCameBack, "resumed: the AutoByteus tool").toBe(true);
+    if (runtime !== "antigravity" && runtime !== "grok") {
+      expect.soft(resumed.instructionsName.length, "resumed: two folders").toBe(2);
+      for (const folder of resumed.instructionsName) expect.soft(folder, "resumed").toContain(`<data>/applications/${PROBE}/memory/`);
+    }
+    expect.soft(existsSync(memory("agents", old.runId)), "nothing returns to platform memory").toBe(false);
+
+    const fresh = await newRun(runtime, (runId) => applicationMemory("agents", runId));
+    const after = observed(runtime, fresh.number);
+    evidence.fresh[runtime] = after;
+    expect.soft(after.toolRanAndItsResultCameBack, "new: the AutoByteus tool").toBe(true);
+    expect.soft(after.instructionsName.length, "new: two folders").toBe(2);
+    for (const folder of after.instructionsName) expect.soft(folder, "new").toContain(`<data>/applications/${PROBE}/memory/`);
+    for (const folder of after.instructionsName) expect.soft(existsSync(folder.replace("<data>", root)), `new: ${folder} exists`).toBe(true);
+    expect.soft(existsSync(memory("agents", fresh.runId))).toBe(false);
+    if (runtime === "codex") {
+      const body = JSON.stringify(requestsOf(runtime, fresh.number).first.body);
+      const roots = /writable roots?[^"\\]{0,600}/i.exec(body.replace(/\\n/g, " "))?.[0] ?? "(no writable-roots text in the request)";
+      evidence.fresh[runtime].codexSaysWritable = short(roots);
+      evidence.fresh[runtime].sandbox = /sandbox_mode[^"\\]{0,80}/i.exec(body)?.[0] ?? "";
+    }
+  }, 600_000);
+});

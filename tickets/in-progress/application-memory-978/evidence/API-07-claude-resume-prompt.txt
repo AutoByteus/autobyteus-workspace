@@ -1,0 +1,22 @@
+Case: API-07 — Claude Code keeps the system prompt a conversation was created with (no AutoByteus involved)
+Command: env -i PATH=... HOME=<empty> node evidence/probes/claude-resume-probe.mjs.txt <worktree>/autobyteus-server-ts "$(command -v claude)" (copied to .mjs to run)
+Commit: 53f1f35398 (product source); the test files named were uncommitted at run time and are committed with this evidence
+Environment: macOS, Node 22.23.1, claude 2.1.358, @anthropic-ai/claude-agent-sdk 0.3.280, model scripted by a local stand-in, throwaway HOME and CLAUDE_CONFIG_DIR
+Date: 2026-12-27
+Case ID: API-07
+
+=== which system prompt the model received, per turn
+claude 2.1.358 (Claude Code)
+begun with PROMPT-A: the model received ["PROMPT-A"] (messages in the request: 2)
+resumed with PROMPT-B: the model received ["PROMPT-A"] (messages in the request: 5)
+resumed with PROMPT-B and forkSession: the model received ["PROMPT-A"] (messages in the request: 8)
+a new conversation with PROMPT-B: the model received ["PROMPT-B"] (messages in the request: 2)
+resumed with PROMPT-B and snapshot false: the model received ["PROMPT-B"] (messages in the request: 8)
+resumed again as a plain string: the model received ["PROMPT-A"] (messages in the request: 11)
+
+
+=== Anthropic's documentation, https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts, section 'Change the prompt of an existing session' (read 2026-12-27)
+"By default, if you pass a different append or custom prompt when you return to a session with resume or continue, Claude doesn't see it
+on the next turn. Claude Code records the system prompt on a session's first request and reuses that record until the session is compacted."
+To rebuild it: snapshot: false on the object form of systemPrompt (@anthropic-ai/claude-agent-sdk 0.3.257 or later; this repository pins 0.3.280).
+Recording by default requires Claude Code 2.1.265 or later.

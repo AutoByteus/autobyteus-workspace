@@ -1,0 +1,27 @@
+Case: API-04 — received file, Memory Sync and paired phone across one node's update (also API-05, API-06)
+Command: cd autobyteus-server-ts && pnpm exec vitest run tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts --fileParallelism --maxWorkers=2 --reporter=verbose
+Commit: 53f1f35398 (product source); the test files named were uncommitted at run time and are committed with this evidence
+Environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; `env -i` with an empty HOME; released build = v1.5.21 (d6fab8c979) built from `git archive`, `APPLICATION_MEMORY_UPGRADE_BASE_APP=<release-root>/src/autobyteus-server-ts/dist/app.js`
+Date: 2026-12-27
+Case ID: API-04
+
+=== every test of the two-node suite
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > the released node received the file into the run in the platform's memory, and synced it 1ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > opens the received file from the old conversation after the update (UC-013, AC-008) 2306ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > uploads each moved run under the same path, and only its corrected files again (UC-009, AC-010) 3054ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > receives a new file into the application's run folder; the other node's agent keeps platform memory (UC-013) 496ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > puts a shared agent it delegates to on the same node in the platform's memory (UC-013, REQ-002) 947ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts > an application's run on two paired nodes, across one node's update (autobyteus-978 UC-013) > lets a paired phone read the moved files, and not the application's own (UC-010, AC-010) 74ms
+
+=== what the two-node suite printed
+sync on the released node: {"scannedFiles":11,"changedFiles":11,"unchangedFiles":0,"failedFiles":0,"deferredFiles":0}
+reference files after the update: applications/configuration-probe/memory/agents/probe_solo_50876f924e7947f183918382c5c665cc/received_files/publisher_fce91eef2e0943299cb5550c57ae3b88/report.md
+sync after the update: {"scannedFiles":11,"changedFiles":5,"unchangedFiles":6,"failedFiles":0,"deferredFiles":0}; corrected in the run: agy-project/.agents/mcp_config.json, communication_messages_active.jsonl, run_metadata.json; written by the released node while stopping: nothing; changed at the hub: agents/probe_solo_50876f924e7947f183918382c5c665cc/agy-project/.agents/mcp_config.json, agents/probe_solo_50876f924e7947f183918382c5c665cc/communication_messages_active.jsonl, agents/probe_solo_50876f924e7947f183918382c5c665cc/run_metadata.json, memory-sync-source.json, sync-manifest.json; added:
+phone: 3 moved files opened; 4 files of the application's own refused (applications/configuration-probe/db, applications/configuration-probe/logs, applications/configuration-probe/runtime, applications/_global/db)
+
+=== diagnostic run (temporary copy of the released node's memory): what changed in the two files that are not of 9.1
+run_metadata.json
+  memoryDir: <alpha-data>/memory/agents/<run> -> <alpha-data>/applications/configuration-probe/memory/agents/<run>
+agy-project/.agents/mcp_config.json
+  serverUrl: the same address with the restarted run's new tool port (49342 -> 49391)
+written by the released node while stopping: nothing

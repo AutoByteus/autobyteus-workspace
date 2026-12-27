@@ -47,14 +47,15 @@ export const killBuiltStudios = (): void => {
 /**
  * Starts `dist/app.js` on `root` (its `.env`, `home/` and `db/` live there) with the given test-owned environment.
  * `builtApp` is another build's `dist/app.js`, such as a released one; this checkout's by default.
+ * `port` is for a node another node must reach at the same address after a restart; any free port by default.
  */
-export const startBuiltStudio = async (root: string, testEnv: Record<string, string>, builtApp?: string) => {
+export const startBuiltStudio = async (root: string, testEnv: Record<string, string>, builtApp?: string, port = 0) => {
   const app = builtApp ?? path.resolve(__dirname, "../../..", "dist", "app.js");
   const serverDir = path.dirname(path.dirname(app));
   await fs.access(app);
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
   Object.assign(env, { HOME: path.join(root, "home"), ...testEnv, ...builtServerLaunchEnvironment(testEnv.NODE_OPTIONS) });
-  const child = spawn(process.execPath, [app, "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
+  const child = spawn(process.execPath, [app, "--data-dir", root, "--host", "127.0.0.1", "--port", String(port)],
     { cwd: serverDir, env, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child);
   let output = "";
@@ -62,7 +63,7 @@ export const startBuiltStudio = async (root: string, testEnv: Record<string, str
   child.stderr!.on("data", (chunk) => { output += String(chunk); });
   await until(() => {
     if (child.exitCode !== null || child.signalCode !== null) throw new Error(`server exited: ${output.slice(-2000)}`);
-    return output.includes("Server listening on 127.0.0.1:0");
+    return output.includes(`Server listening on 127.0.0.1:${port}`);
   }, "server readiness", 180_000).catch((error) => { throw new Error(`${error}\n${output.slice(-2000)}`); });
   // The Studio app is the listener that serves GraphQL (the agent-tools MCP host logs its own listening line first).
   let url = "";

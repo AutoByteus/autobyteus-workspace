@@ -1,5 +1,7 @@
 /**
  * Standalone app conversation (autobyteus-844 AC-012). Scripted Codex limit, AGY echo; no login or provider.
+ * The run and its knowledge folders lie in the application's own memory in the host's data folder
+ * (autobyteus-978 UC-012, AC-001).
  * After pnpm -C autobyteus-server-ts build, under env -i with PATH, scratch HOME and TMPDIR:
  * pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts --no-watch
  */
@@ -100,6 +102,17 @@ it.skipIf(process.platform === "win32" || !fs.existsSync(entry))(
             { kind: "AGENT_TEXT", text: expect.stringMatching(/runtime hand-over[\s\S]*Continue the task where it was left off\./) },
           ],
         });
+        const applications = path.join(appDataDir, "applications");
+        const folders = fs.readdirSync(applications).filter((folder) => fs.existsSync(path.join(applications, folder, "memory")));
+        expect(folders, "one application keeps memory").toHaveLength(1);
+        const applicationMemory = path.join(applications, folders[0]!, "memory");
+        expect(fs.readdirSync(path.join(applicationMemory, "agents"))).toEqual([result.agentRunId]);
+        expect(fs.readdirSync(path.join(applicationMemory, "semantic"))).toHaveLength(1);
+        expect(fs.existsSync(path.join(applicationMemory, "semantic-global"))).toBe(true);
+        for (const family of ["agents", "semantic"]) {
+          const platform = path.join(appDataDir, "memory", family);
+          expect(fs.existsSync(platform) ? fs.readdirSync(platform) : [], "nothing of it in platform " + family).toEqual([]);
+        }
         const written = fs.readdirSync(appDataDir, { recursive: true, encoding: "utf8" })
           .filter(file => /(?:^|[/\\])(?:switches|proposals)_.*[.]jsonl$/.test(file));
         expect(written, "standalone records neither proposals nor switches").toEqual([]);
