@@ -326,7 +326,7 @@ that runs my own probes is rewritten where round 2 expected a waiting switch. `A
 | API-32b | control | `No user sequence` | real Codex, a background command with no Save | `Reused` | round 2's run | Codex and the command are the same |
 | API-09b | AC-015 | `UC-001, as written` | real Codex, provider refuses a synthetic key | `Existing Test` | `RUN_CODEX_E2E=1 vitest run …codex-failure…` | not in IMP; the lifecycle it runs through changed |
 | API-56 | UC-002, 003; AC-020 | `Passed` | built server, Configure's route, Team of two | `Durable` | new case `SV-12` in the switch end-to-end file: both members work, save for one | no built-server case has a member at work that the Save must leave alone |
-| API-57 | UC-006; AC-006; design AR-014 | `Passed` | built server, two Codex conversations, one program thread that ignores the interrupt | `Durable` | new case `SV-13`; the scripted Codex app server learns to ignore an interrupt. Added during the round: the node is then restarted, and the refused conversation must still answer on its old runtime (`AC-006` "also after a restart"; the user restarts AutoByteus after the failure message) | no built-server case for a one-of-two failure, nor for a stop that gets no answer |
+| API-57 | UC-006; AC-006; design AR-014 | `Passed` | built server, two Codex conversations, one program thread that ignores the interrupt | `Durable` | new case `SV-13`; the scripted Codex app server learns to ignore an interrupt. Added during the round: the node is then restarted, and the refused conversation must still answer on its old runtime (`AC-006` "also after a restart"; the user restarts AutoByteus after the failure message). Found: until a Save, a pick or a restart it takes no message, as the design's risk list says; the restart is tried right after the turn ends, as a user would, with a temporary change (not kept in the suite) | no built-server case for a one-of-two failure, nor for a stop that gets no answer |
 | API-62 | REQ-003 (a member's stop now has a time limit; delegation and streaming use it) | `No user sequence` | built and test servers, the scripted AGY program | `Existing Test` | the collaboration and streaming end-to-end files a scripted program can run (`RUN_AGY_FAILURE_E2E=1`), plus `task-delegation-api-surface` | groups in my pick only (`orgs`, `collaboration`, `background-tasks`, `streaming`, `server-lifecycle`): their unit and reached integration tests ran in `IMP-45`, `IMP-51`; their end-to-end files did not. Background-task and org files need LM Studio or real runtimes: not run |
 | API-20, 23, 23b, 23c, 24, 25, 27, 42, 20-zh | AC-001, 004, 005, 010, 011, 012, 014, 015, 017 | as round 1 | web app, Chrome, built node | `Journey` | `browser-journey.mjs`, texts updated to `REQ-005` | the Save path and texts changed |
 | API-21 | UC-003; AC-003 | `UC-003, as written` | same | `Journey` | chat open, a long answer is running, Save another runtime; then the same with another model of one runtime | the new behaviour, on the screen |
@@ -351,6 +351,8 @@ that runs my own probes is rewritten where round 2 expected a waiting switch. `A
 | API-26 | AC-010 | `UC-001, as written` | phone bundle | `Journey` | `--cases=MSP-98-1` | the same |
 | API-12 | build inputs (a contract package changed) | `No user sequence` | fresh clone | `Temporary Probe` | the release jobs' install and build commands | guideline |
 | API-40, 41 | gates; no settings in logs | `No user sequence` | repository, node logs | `Existing Test` | gates incl. the secret gate; search every node log | |
+| API-63 | REQ-003 (API-62's failed story) | `No user sequence` | server build of the base `802029f87b` | `Temporary Probe` | control: the collaboration story §5.1 alone on the built server with the ticket's modified source files swapped back to the base (`base-dist.mjs apply`, restored afterwards) | tells whether S19's difference and the story's 15 minutes come from this ticket |
+| API-64 | REQ-003 (API-62's failed story) | `No user sequence` | built server of the ticket, both nodes' `AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS` raised for this run by a temporary change to the story's node environment | `Temporary Probe` | the story §5.1 alone with the idle limit raised; run last | shows whether the 10-minute idle limit is why S19 differs, and runs S20 to S27, which no run of this round has reached |
 
 ### Reality Checks
 
@@ -391,6 +393,8 @@ ticket's feature, committed on its own so that the test-code review can weigh it
 | --- | --- | --- |
 | API-14 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (SV-07) | AC-002, AC-005 and AC-011 have unit tests only; the route from Configure to the running members is what a regression would break |
 | API-26 | `autobyteus-web/tests/e2e/phone/mobile-applications-98-cases.mjs` (MSP-98-1), registered in `mobile-shell-probe.mjs` | the phone stays on Configure after a Save only when there is something to say about conversations: no phone probe case covers that with a real conversation |
+| API-56 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (SV-12) | AC-020: a Save for one member must leave a second member at work alone; no built-server case had a member at work that the Save must not touch |
+| API-57 | `autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (SV-13) with the fixture `autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs` (it can ignore an interrupt) | AC-006: one of two conversations cannot be switched, its count and reason are shown, the other switches, and a pick in the refused chat then switches it. The restart was tried as a probe, not kept in the suite (`R3-API-57-refused-conversation.txt`) |
 
 ## Durable Coverage To Update
 
@@ -421,6 +425,7 @@ None.
 None.
 
 - Round 3, `AC-023` with Claude Code (seen in `API-36`): Claude Code's program starts with the agent's next message, so a Save says "switched" and the chat names a failed start then. Read as the platform's own start (`REQ-006`: "counts as switched when its new runtime has started"), not as a failure of this ticket; recorded as `FU-015` for the Solution Designer.
+- Round 3, `DEC-016` with Grok Build (seen in `API-55`): within one runtime there is no hand-over, so a Grok agent whose background command a Save ended is never told, although `DEC-016` says the hand-over tells it with the next message. No acceptance criterion covers it (`AC-021`: runtimes that report the command, and Codex); recorded as `FU-016` for the Solution Designer.
 
 ## Investigation Decision
 

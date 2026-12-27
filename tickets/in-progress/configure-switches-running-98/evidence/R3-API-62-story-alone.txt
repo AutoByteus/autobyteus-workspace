@@ -1,0 +1,8 @@
+API-62, the failed story alone on the ticket's build (0cb9b0abe0), 2026-12-27 15:35 (written after the run).
+     × §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node 882637ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:18:37
+   Duration  957.01s (transform 13.11s, setup 326ms, import 17.42s, tests 883.06s, environment 0ms)
+states compared up to the failing one: 22
+S19 ['T-1', 'R-8', 'R-10'] ['B:memory/team_run_history_index.json[research_team_77aa].terminatedAt: expected null, got "2026-12-27T14:34:03.858Z"']

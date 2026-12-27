@@ -1,0 +1,15 @@
+API-53 Grok Save times, 2026-12-27 14:03. Log times are UTC.
+== live-grok: team Save with no conversation to switch = time from the case start to savedFirst (API-52 is a single agent)
+[12:40:41] --- API-52
+[12:40:46] API-52 savedFirst: {"status":200,"switches":{"switched":0,"notStarted":[],"notSwitched":[]},"error":null}
+[12:43:47] --- API-53
+[12:44:02] API-53 savedFirst: {"status":200,"switches":{"switched":0,"notStarted":[],"notSwitched":[]},"error":null}
+== live-grok2: team Save with no conversation to switch = time from the case start to savedFirst (API-52 is a single agent)
+[12:55:57] --- API-53
+[12:56:12] API-53 savedFirst: {"status":200,"switches":{"switched":0,"notStarted":[],"notSwitched":[]},"error":null}
+== timed run, seconds after Save was pressed, one member at work
+{'commandEndedAfter': 19.3, 'toldAfter': 28.1, 'saveSeconds': 28}
+== the build before this ticket (802029f87b) ran the same model check in Configure's Save:
+802029f87b:autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configuration-service.ts:172:    if (evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
+802029f87b:autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configuration-service.ts-173-      this.dependencies.currentModelSelectionPolicy, evaluation.effectiveConfiguration,
+802029f87b:autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configuration-service.ts-174-    );

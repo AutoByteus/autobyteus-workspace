@@ -1,0 +1,332 @@
+{
+ "startedAt": "2026-12-27T12:53:51.694Z",
+ "commit": "0cb9b0abe0",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4",
+  "grok": "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   },
+   "grokModels": [
+    "composer-2.5",
+    "grok-4.5",
+    "grok-4.6",
+    "grok-4.7"
+   ],
+   "grokChosen": {
+    "a": "grok-4.7",
+    "b": "grok-4.6",
+    "effortOfB": "default"
+   }
+  },
+  "API-53": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 28,
+    "commandEndedAfter": 19.3,
+    "toldAfter": 28.1,
+    "gone": 0,
+    "told": [
+     {
+      "session": "de6372c4f897",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "AGENT_TEXT",
+      "text": "I'll run the command in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous command was aborted. I'll run it again in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "de6372c4f897",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "843800d3c969",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 1
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-53",
+   "name": "Grok Team: the working member is stopped, switched and goes on by itself on the saved model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 28,
+    "commandEndedAfter": 19.3,
+    "toldAfter": 28.1,
+    "gone": 0,
+    "told": [
+     {
+      "session": "de6372c4f897",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "AGENT_TEXT",
+      "text": "I'll run the command in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous command was aborted. I'll run it again in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "de6372c4f897",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "843800d3c969",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-53",
+   "name": "the resting member is switched without a message and answers on the saved model (AC-020)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 28,
+    "commandEndedAfter": 19.3,
+    "toldAfter": 28.1,
+    "gone": 0,
+    "told": [
+     {
+      "session": "de6372c4f897",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "AGENT_TEXT",
+      "text": "I'll run the command in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous command was aborted. I'll run it again in the foreground and wait until it finishes."
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "de6372c4f897",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "843800d3c969",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": []
+}

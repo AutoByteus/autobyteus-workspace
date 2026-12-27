@@ -1,0 +1,24 @@
+diff --git a/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts b/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
+index eda33888c8..a9a74d2334 100644
+--- a/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
+@@ -927,8 +927,18 @@ describeIf("An app chat switches runtime and model and continues its failed turn
+       expect(storedLaunch(other.agentRunId)).toMatchObject(autobyteus(first));
+       expect(first.startsWith((await answer(other.bindingId, "SV13 the other after the Save")).model)).toBe(true);
+ 
+-      // The program answers in the end; the person then chooses the model in that chat.
++      // The program answers in the end. After a restart of the node the refused one still answers on its old runtime.
+       await atRest(stuck.bindingId);
++      console.log('TEMP-DIAG stop right away', await server.stop().then(() => 'clean', (error: unknown) => String(error)), Math.round((Date.now() - at) / 1000), 'exit', server.child.exitCode);
++      server = await startServer();
++      await ensureReady();
++      expect(storedLaunch(stuck.agentRunId).runtimeKind).toBe(CODEX.runtimeKind);
++      await q("sendProbeInput", { bindingId: stuck.bindingId, text: "SV13 the stuck one after the restart" });
++      await waitUntil("the old runtime to answer", () => codexTurns().some((turn) => String(turn.text).includes("SV13 the stuck one after the restart")), Boolean, 90_000);
++      await atRest(stuck.bindingId);
++      expect(storedLaunch(stuck.agentRunId).runtimeKind).toBe(CODEX.runtimeKind);
++
++      // The person then chooses the model in that chat.
+       await expect(q("switchProbe", { address: { bindingId: stuck.bindingId, memberAddress: null }, from: CODEX, to: to(first), turnId: null }))
+         .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+       expect(storedLaunch(stuck.agentRunId)).toMatchObject(autobyteus(first));

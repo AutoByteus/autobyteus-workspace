@@ -144,3 +144,31 @@
 | 2026-12-27 13:29 | API-35b | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
 | 2026-12-27 13:29 | API-36 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
 | 2026-12-27 13:29 | API-49 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-37 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:35 | API-37 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:38 | API-37 | Completed | Pass | twice 3/3, real AGY and Gemini; at work the command ended 8.7 s after Save, the Save answered at 16 to 19 s |
+| 2026-12-27 13:38 | API-52,API-53,API-54,API-55 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:53 | API-52 to API-55 | Completed | Pass | 9/9 real Grok; the user's sign-in file unchanged; API-53's Save answered after 30 s: measured again with times |
+| 2026-12-27 13:53 | API-53 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 14:03 | API-53 | Completed | Pass | timed: old command ended 19.3 s after Save, Save answered at 28 s; a team Save with nothing to stop takes 15 s with Grok (the model check, present before this ticket): FU-017 |
+| 2026-12-27 14:03 | API-57 | Started |  | SV-13 with the restart step, then SV-06 |
+| 2026-12-27 14:07 | API-09b | Started |  | real Codex program, a made-up key that the provider refuses |
+| 2026-12-27 14:10 | API-62 | Started |  | collaboration and streaming files on the scripted AGY program |
+| 2026-12-27 14:32 | API-09b | Completed | Pass | real Codex program with a made-up key: 1 file passed (run at 14:07, before the application restart) |
+| 2026-12-27 14:32 | API-57, API-62 | Checkpoint | | the application restarted (an update) and stopped the run: API-62 did not finish; SV-13 had failed when the node was stopped for the restart step; rerunning SV-13 with the node's output printed |
+| 2026-12-27 14:38 | API-57 | Checkpoint | | the forced exit is the node's 10 s shutdown limit: the unanswered interrupt stays pending up to 120 s (files unchanged by the ticket); now checking that the refused conversation answers before and after the restart |
+| 2026-12-27 14:49 | API-57 | Completed | Pass | durable case unchanged (the restart step stays a probe): after a failed stop a message is refused until a Save, a pick or a restart, as the design's risk list says; restart right away and later both work: FU-018 |
+| 2026-12-27 14:49 | API-62 | Started |  | collaboration and streaming files on the scripted AGY program |
+| 2026-12-27 15:18 | API-62 | Checkpoint | | 37 of 38 passed; §5.1 failed at S19: node B's team run has a terminatedAt the story does not expect; possibly the 10-minute idle shutdown (the story ran about 15 min): rerunning that story alone with node logs |
+| 2026-12-27 15:35 | API-63 | Started | | control on the base build; dist is swapped: if interrupted, run base-dist.mjs restore /home/ryan-ai/hdd_drive/t98r2/tmp/api63-backup-WDGRFO |
+| 2026-12-27 15:52 | API-63 | Completed | Fail on base too | base build: S19 throws, node B's research team 'is not accepting materializing operations', about 15 min in; dist restored (25 files, checksums equal) |
+| 2026-12-27 15:52 | API-10 | Started |  | startup and shutdown end-to-end, one file at a time, then the two cases in copies with longer limits |
+| 2026-12-27 16:08 | API-39 | Started | | upgrade from the base build 802029f87b on one data folder |
+| 2026-12-27 16:10 | API-11 | Started | | unmodified web configuration probe, scripted Antigravity CLI |
+| 2026-12-27 16:13 | API-26 | Started |  | build:mobile-web, then the phone probe case MSP-98-1 |
+| 2026-12-27 16:17 | API-10 | Checkpoint | | as written: embedded IPC 2/2 passed; four cases stopped at their start limits; two passed in copies with longer limits (16:04-16:08), the other two now in further copies; then API-26 again |
+| 2026-12-27 16:17 | API-39 | Completed | Pass | 8 of 8; base 802029f87b; dist restored, checksums equal |
+| 2026-12-27 16:17 | API-11 | Completed | Pass | unmodified web configuration probe, 7 of 7, no page error |
+| 2026-12-27 16:21 | API-26 | Started | | rerun with the probe node start limit at 300 s (FU-004) |
+| 2026-12-27 16:26 | API-10 | Completed | Pass | embedded IPC 2/2 as written; the four other cases exceed their start limits here (FU-004) and pass in copies with only time limits lengthened |
+| 2026-12-27 16:26 | API-26 | Completed | Pass | MSP-98-1 Pass with the probe node start limit at 300 s for this run (120 s exceeded at 16:13); probe restored |
