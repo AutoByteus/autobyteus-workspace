@@ -21,7 +21,10 @@
 //   codex-track-accounts         yes records synthetic turns, keeps thread ids on resume and supports
 //                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
-//                                with no output, as a real turn ends)                               (default inProgress)
+//                                with no output, as a real turn ends) | held (it ends as complete once
+//                                release-turn=complete)                                             (default inProgress)
+//   <account file>-used          Codex and Claude: an account's own used percent of its first limit, in place of the
+//                                recorded one (`<account file>`: <runtime>-account, or -account-<added id>)
 //   grok-turn / agy-turn         as codex-turn; agy also background (the turn ends, its background command goes on)
 //   claude-turn                  complete; command (it runs a command until it is stopped, and then says what Claude Code
 //                                2.1.354 says of a stopped call: the user doesn't want to proceed); default: a turn runs until it is stopped
@@ -89,6 +92,8 @@ const hang = (step) => { append("hung-pids.log", `${name} ${step} ${process.pid}
 // Every call: `<epoch ms> <pid> <runtime> <args>` (cli-calls.log), so a test can see what ran and when.
 append("cli-calls.log", `${Date.now()} ${process.pid} ${name} ${joined}`);
 const usageFixture = (file) => fs.readFileSync(path.join(path.dirname(fs.realpathSync(process.argv[1])), "usage-limits", file), "utf8");
+/** An account's own used percent, so two accounts can have different limits; null: the recorded answer as it is. */
+const ownUsedPercent = () => (state(`${accountFile}-used`, "") ? Number(state(`${accountFile}-used`, "")) : null);
 
 const DEFAULT_VERSIONS = { codex: "0.150.0", claude: "2.1.200", agy: "1.4.3", grok: "1.0.62" };
 const version = () => state(`${name}-version`, DEFAULT_VERSIONS[name]);
@@ -149,6 +154,13 @@ const codexAppServer = () => {
           for (const entry of [answer.rateLimits, ...Object.values(answer.rateLimitsByLimitId)]) entry.credits = { hasCredits: true, unlimited: false, balance: "12" };
           answer.ordinaryUsageAllowed = true;
         }
+        if (ownUsedPercent() !== null) {
+          for (const entry of [answer.rateLimits, ...Object.values(answer.rateLimitsByLimitId)]) {
+            entry.primary.usedPercent = ownUsedPercent();
+            entry.rateLimitReachedType = null;
+          }
+          answer.ordinaryUsageAllowed = true;
+        }
         result = answer;
         break;
       }
@@ -206,9 +218,15 @@ const codexAppServer = () => {
             });
           }
         }
-        if (state("codex-turn", "inProgress") === "complete") {
-          send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
-          send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: result.turn.id, status: "completed", error: null } } });
+        {
+          const threadId = message.params?.threadId;
+          const turnId = result.turn.id;
+          const complete = () => {
+            send({ method: "thread/status/changed", params: { threadId, status: { type: "idle" } } });
+            send({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed", error: null } } });
+          };
+          if (state("codex-turn", "inProgress") === "complete") complete();
+          if (state("codex-turn", "") === "held") void waitFor("release-turn").then(complete);
         }
         return;
       case "turn/interrupt":
@@ -390,8 +408,13 @@ const main = async () => {
         if (frame.type !== "control_request") return;
         if (frame.request?.subtype === "get_usage") {
           if (state("claude-usage", "recorded") === "hang") { append("hung-pids.log", `claude get_usage ${process.pid}`); return; }
+          const usage = JSON.parse(usageFixture("claude-get-usage.json"));
+          if (ownUsedPercent() !== null) {
+            usage.rate_limits.five_hour.utilization = ownUsedPercent();
+            usage.rate_limits.limits[0].percent = ownUsedPercent();
+          }
           out(`${JSON.stringify({ type: "control_response", response: { subtype: "success", request_id: frame.request_id,
-            response: JSON.parse(usageFixture("claude-get-usage.json")) } })}\n`);
+            response: usage } })}\n`);
           return;
         }
         // The interrupted turn's result, after the interrupt's response; told to ignore, the turn just goes on.

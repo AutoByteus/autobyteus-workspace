@@ -204,7 +204,7 @@ describe("list_available_agent_runtimes for an agent that can switch accounts (a
       const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
       return async (args: Record<string, unknown>) => {
         const answer = await adapter!.execute({ session: { enabledTools: toolNames } as never, rawArguments: args });
-        const { content, isError } = (answer as { result: { content: { text: string }[]; isError?: boolean } }).result;
+        const { content, isError } = (answer as unknown as { result: { content: { text: string }[]; isError?: boolean } }).result;
         if (isError) throw new Error(content[0]!.text);
         return content[0]!.text;
       };

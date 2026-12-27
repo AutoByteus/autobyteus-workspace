@@ -12,21 +12,17 @@
  */
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { removeOwnedTestRuntime, startBuiltTestServer, testRuntimeRoot } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
-import { createGraphqlClient, fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { waitConnected } from "../../helpers/agent-stream-frames.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
-import { runtimeAccountsClient } from "../../helpers/runtime-accounts-e2e-node.js";
+import { builtRuntimeAccountsNode, NEWEST_VENDOR_VERSION } from "../../helpers/runtime-accounts-built-node.js";
+import type { runtimeAccountsClient } from "../../helpers/runtime-accounts-e2e-node.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 
 const fake = prepareFakeRuntimes({ label: "account-switch-restart", grokInstalled: true });
 const states = fakeRuntimeState(fake.stateDir);
-const runtimeRoot = path.join(testRuntimeRoot, `account-switch-restart-${process.pid}-${Date.now()}`);
 // Antigravity keeps several accounts on macOS only (ASM-003).
 const runtimes = [
   { cli: "codex", kind: "codex_app_server", model: "gpt-5.6-luna", turns: "turns.jsonl" },
@@ -34,29 +30,11 @@ const runtimes = [
   { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
   ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
 ];
-const vendorSources = pathToFileURL(path.resolve(import.meta.dirname, "../../../../../autobyteus-web/tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs"));
-const vendorAnswers = path.join(fake.root, "vendor-sources.json");
-const newestVersion = "99.0.0";
 type Turn = { account: string; threadId: string; text: unknown };
-let server: Awaited<ReturnType<typeof startBuiltTestServer>> | undefined;
+const built = builtRuntimeAccountsNode(fake, "account-switch-restart", runtimes.map(({ kind }) => kind));
 let node: ReturnType<typeof runtimeAccountsClient>;
 
-const start = async () => {
-  server = await startBuiltTestServer({ runtimeRoot, environment: {
-    HOME: fake.root, PATH: fake.binDir + ":" + process.env.PATH, DISPLAY: ":42", CODEX_HOME: fake.root + "/codex",
-    CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR, FAKE_RUNTIME_STATE_DIR: fake.stateDir,
-    CODEX_APP_SERVER_COMMAND: process.env.CODEX_APP_SERVER_COMMAND, CLAUDE_CODE_EXECUTABLE_PATH: process.env.CLAUDE_CODE_EXECUTABLE_PATH,
-    ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
-    DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
-    NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
-    AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
-  } });
-  const credential = server.ownerCredential;
-  const url = new URL(server.serverUrl);
-  node = runtimeAccountsClient(fake, url, createGraphqlClient(url, (input, init) =>
-    fetch(input, { ...init, headers: { ...init?.headers as Record<string, string>, authorization: "Bearer " + credential } })), runtimes.map(({ kind }) => kind));
-};
-const restart = async () => { await server!.stop(); server = undefined; await start(); };
+const restart = async () => { node = await built.restart(); };
 
 beforeAll(async () => {
   for (const { cli } of runtimes) {
@@ -64,22 +42,13 @@ beforeAll(async () => {
     states.set(cli + "-turn", "complete");
   }
   states.set("codex-track-accounts", "yes");
-  states.set("interactive", "yes");
-  states.set("grok-latest", newestVersion); // Grok's own program answers it
-  fs.writeFileSync(vendorAnswers, JSON.stringify({
-    codex: { status: 200, body: "rust-v" + newestVersion }, claude: { status: 200, body: newestVersion },
-    grok: { status: 200, body: newestVersion }, antigravity: { status: 200, body: JSON.stringify({ version: newestVersion }) },
-  }));
-  fs.mkdirSync(runtimeRoot, { recursive: true });
-  fs.writeFileSync(path.join(runtimeRoot, ".env"), "ENABLE_UPDATE_CHECKS=false\n");
-  await start();
+  node = await built.start();
 }, 180_000);
 afterAll(async () => {
-  try { await server?.stop(); }
+  try { await built.dispose(); }
   finally {
     vi.unstubAllEnvs();
     await fake.dispose();
-    await removeOwnedTestRuntime(runtimeRoot);
   }
 }, 60_000);
 
@@ -112,7 +81,7 @@ it("each runtime's agent goes on after a restart: handed over once when the acco
   const everyRuntimeUses = async (account: "own" | "added") => {
     await node.recheck(); // as opening the page does
     for (const { kind, added } of agents) {
-      expect((await node.row(kind)).updates.latestVersion, kind + " read from the stand-in").toBe(newestVersion);
+      expect((await node.row(kind)).updates.latestVersion, kind + " read from the stand-in").toBe(NEWEST_VENDOR_VERSION);
       expect(await node.actionsFor(kind)("use", account === "own" ? "default" : added)).toMatchObject({ code: null, agentsNotStopped: 0 });
     }
   };
@@ -260,7 +229,7 @@ it("after a restart, a Switch still continues each run that had stopped at the u
   const delegated = await planner.delegate("limit delegated");
   await until(() => turns().some((turn) => JSON.stringify(turn.text).includes("limit delegated")), "the delegated run is in its turn", 30_000);
   states.set("release-limit", "complete");
-  await until(() => server!.output().includes(`Usage limit reached by agent run '${delegated}'`), "the delegated run fails at the limit", 30_000);
+  await until(() => built.output().includes(`Usage limit reached by agent run '${delegated}'`), "the delegated run fails at the limit", 30_000);
   await atLimit("limit solo", () => solo.send("limit solo"), () => solo.frames.some((frame) => frame.type === "TURN_FAILED"));
   await atLimit("limit member", () => toMember(team.idOf("/helper"), "limit member"),
     statusIn(teamWindow.frames, team.idOf("/helper")));
@@ -286,7 +255,7 @@ it("after a restart, a Switch still continues each run that had stopped at the u
 
   await restart();
   // The runs a person had running are brought back, idle; then the person's app shows them again.
-  await until(() => server!.output().includes("Running runs after the restart:"), "the running runs are brought back", 30_000);
+  await until(() => built.output().includes("Running runs after the restart:"), "the running runs are brought back", 30_000);
   const reopened = [await node.agentWindow(solo.runId), await node.open("/ws/agent-team/" + team.teamRunId), await node.open("/ws/agent-org/" + org.orgRunId)];
   await node.recheck();
   expect(await node.actionsFor(codex!.kind)("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
@@ -299,7 +268,7 @@ it("after a restart, a Switch still continues each run that had stopped at the u
   reopened.forEach(({ socket }) => socket.terminate());
   /** A run's own notice names its own work journal; a Team member's also names the runs its Team delegated. */
   const continued = (agentRunId: string) => notices().filter((turn) => JSON.stringify(turn.text).includes(`/${agentRunId}/work_journal/`)).length;
-  const serverSaid = server!.output().split("\n").filter((line) => /Running runs? |Account change/.test(line)).join("\n");
+  const serverSaid = built.output().split("\n").filter((line) => /Running runs? |Account change/.test(line)).join("\n");
   expect({
     "single agent": continued(solo.runId),
     "Team member": continued(team.idOf("/helper")),

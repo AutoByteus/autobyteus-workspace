@@ -25,9 +25,8 @@ import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/
 import { testMemberExecutionContext } from "../../../fixtures/current-team-run-fixtures.js";
 import { ownRuntimeAccounts } from "../../../helpers/runtime-account-fixtures.js";
 import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
-import { strategy } from "../../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
+import { CLAUDE, strategy } from "../../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
 
-const CLAUDE = "claude_agent_sdk";
 const CHANGED_NOTHING = " Nothing was changed.";
 
 let own: ReturnType<typeof ownRuntimeAccounts>;
@@ -74,7 +73,7 @@ const HOSTS = {
   "Agent Tools MCP": async (args: Record<string, unknown>) => {
     const [adapter] = new SwitchAgentRuntimeAccountMcpAdapterProvider().getAdapters();
     const answer = await adapter!.execute({ session: { sender: { senderRunId: "asking-run" } } as never, rawArguments: args });
-    const { content, isError } = (answer as { result: { content: { text: string }[]; isError?: boolean } }).result;
+    const { content, isError } = (answer as unknown as { result: { content: { text: string }[]; isError?: boolean } }).result;
     return { text: content[0]!.text, isError: !!isError };
   },
 };
