@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline from the Task's user words | N/A | N/A | Approved | REQ-001 to REQ-008, AC-001 to AC-013, DEC-001 to DEC-004 | Baseline |
 | SR-002 | Requirements | Design walk | N/A | Approved | Approved | REQ-004, AC-005, AC-012 | Wording made exact |
 | SR-003 | Design | First complete design | N/A | N/A | Ready | All | Design spec, investigation notes, prototype |
+| SR-004 | Design | The user, 2026-12-27: show in the data contract where each thing is stored and its structure | N/A | Ready | Ready | None | `data-contract.md` |
 
 ## Revision Entries
 
@@ -33,3 +34,11 @@
 - Handoff: Architecture Design Complete, to `/architecture_reviewer`
 - Remaining gaps: none
 - Next action: independent architecture review
+
+### SR-004: the data contract as its own document
+
+- Classification: `Refinement` of the design's documents
+- Trigger: the user asked that the data contract show where each thing is stored and its structure
+- Changed: new `data-contract.md`; the design spec's Data Contract section links to it. No decision changed.
+- Intended behavior changed: `No`
+- Downstream: the architecture reviewer gets the addition

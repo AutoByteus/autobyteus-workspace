@@ -4,7 +4,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the direction, user informed (result message of this round)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -95,6 +95,7 @@ Decisions:
 
 | Path | Purpose | Status |
 | --- | --- | --- |
+| `data-contract.md` | The stored structures | Part of this design |
 | `prototype/memory-homes-prototype.patch` | Evidence, and a start for the implementation; not reviewed code | Evidence only |
 
 ## Task Design Health Assessment (Mandatory)
@@ -112,38 +113,9 @@ Decisions:
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
-- Location: this section
-- Shown to the user: in the result message of this round (folder layout and the prompt text); no answer needed
-
-| Record | Stored Where | Field | Meaning | Written By | Read By |
-| --- | --- | --- | --- | --- | --- |
-| Run folder | `<home>/agents/<runId>/`, `<home>/agent_teams/<runId>/`, `<home>/agent_orgs/<runId>/` | its place | The run belongs to this home | The run's creator; the migration | `MemoryHomes` |
-| `run_metadata.json` | The run folder | `memoryDir` | Kept for released migrations; not read by current code | `AgentRunMetadataStore` | Frozen migration code only |
-| Semantic memory | `<home>/semantic/<definition folder name>/` | - | The agent's knowledge in this home | The agent | The agent, search, Memory page |
-| Global semantic memory | `<home>/semantic-global/` | - | Knowledge of every agent of this home | Its agents | Its agents, search; Memory page for the platform's |
-| Episodic catalogs | `<home>/episodic/<definition folder name>/catalog.md`, `<home>/episodic/index.md` | - | The runs in this home | `EpisodicCatalog` | Agents |
-| Search index | `<data>/memory-search/memory-search.sqlite` | `run_key` | `agents/<id>…` or `applications/<folder>/agents/<id>…` | Index pipeline | Search |
-| Record A | `applications/_global/db/orchestration.sqlite` | `application_id`, `folder_name` | Unchanged; now also written for a removed application whose memory moves | `ApplicationFolderStore`, migration | `MemoryHomeRule` |
-
-- Identities: a run ID is in exactly one home. An application has at most one home. A definition can have a semantic folder in several homes (a platform agent that applications also start).
-- Invariants: a run's home never changes after creation, except by the migration. An application's run is never placed in the platform's home while `application_memory` is ready. No home is ever deleted.
-
-Examples:
-
-```text
-<data>/memory/                                     the platform's home
-  agents/…  agent_teams/…  agent_orgs/…  semantic/…  semantic-global/  episodic/…
-<data>/applications/lead-radar/memory/             an application's home
-  agents/lead_researcher_1a2b/run_metadata.json, work_journal/, …
-  agent_teams/lead_team_3c4d/team_run_execution_tree.json, …
-  semantic/team-local-agent%3Abundle-team__…%3Alead-researcher/lessons.md
-  semantic/writer/notes.md                         a platform agent the application started
-  semantic-global/
-  episodic/index.md, episodic/<definition folder name>/catalog.md
-```
-
-- Before an application's first run it has no `memory/`; it is not listed as a home until that folder exists.
-- While the migration has not succeeded: no new run is placed under `applications/*/memory/`.
+- Location: [data-contract.md](data-contract.md): where everything is stored, the structure of each file and table with an example, the rules, and before and after the move
+- Shown to the user: 2026-12-27; he asked to see where each thing is stored and its structure, which is why it is a document of its own
+- In short: the files keep their structure; an application's lie in `applications/<folder>/memory/`. Changed are the reading of `memoryDir` (D-3), the search index's `run_key` for application runs, and one episodic catalog per home. New is an application's `semantic-global/`.
 
 ### Data Contract Validation
 
