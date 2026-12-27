@@ -9,6 +9,7 @@
 | SR-003 | Design | First complete design | N/A | N/A | Ready | All | Design spec, investigation notes, prototype |
 | SR-004 | Design | The user, 2026-12-27: show in the data contract where each thing is stored and its structure | N/A | Ready | Ready | None | `data-contract.md` |
 | SR-005 | Requirements, Design | ARCH-REV-001 (`Fail`, Design Impact) | AR-001 to AR-007 | Ready | Ready | UC-013 (added, preserved), REQ-005; D-7, D-8 | All seven resolved |
+| SR-006 | Design | autobyteus-204 removes migrations this design names (found while handling FU-003) | N/A | Ready | Ready | D-8, prerequisites | Steps for the ticket that merges second |
 
 ## Revision Entries
 
@@ -62,3 +63,9 @@
 
 - Task size and risk: unchanged, `Large`, `High`
 - Next action: architecture review, round 2
+
+### SR-006: together with autobyteus-204
+
+- Classification: `Refinement`. Intended behavior changed: `No`. Task size and risk unchanged.
+- Trigger: FU-003 was given to autobyteus-204, which removes the 72 migrations v1.5.14 shipped; this design names most of them as prerequisites.
+- Changed: design spec, "Together with autobyteus-204". Nothing changes on this branch until autobyteus-204 is in `personal`; then the listed parts are removed, which only takes code away.

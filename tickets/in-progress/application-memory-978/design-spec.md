@@ -4,7 +4,7 @@ Paths are under `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (answers ARCH-REV-001, AR-001 to AR-007)
+- Current solution revision ID: `SR-006` (SR-005 answers ARCH-REV-001; SR-006 adds what a merge with autobyteus-204 needs)
 - Approved requirements baseline: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, user informed (result message of this round)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -188,6 +188,19 @@ Decisions:
 
 - `runFolderInApplicationHome(memoryDir, family, runId)` lives in `app-data-migrations/frozen/application-folders/`: it looks for `applications/*/memory/<family>/<runId>` beside the memory folder. On a data folder without application homes both migrations do exactly what they do now.
 - The correction changes no ledger record: a migration that succeeded is not run again because of it.
+
+**Together with autobyteus-204 (SR-006).** That ticket removes the 72 migrations that v1.5.14 shipped, on its own branch. The registry refuses to load when a prerequisite is not registered, so the server would not start with both changes merged as they are. Merging them needs these steps, whichever comes second:
+
+| Part of this design | With the 72 removed |
+| --- | --- |
+| Prerequisites | Only `20261130_message_sender_marks` and `20261204_application_short_folders` |
+| Predecessors file | Only the registered migrations; its test keeps checking that none is missing |
+| D-8: the two index migrations, `run-folder-in-application-home.ts`, the list of second runs and their tests | Gone. No remaining `run-folders` migration can be run again from Settings (both are `STARTUP_ONLY`), and none writes a history list |
+| D-7, the capability, the move itself, `frozen/application-folders/` | Unchanged |
+| AC-012 (an earlier migration failed or waits) | Holds, tested with one of the two that remain |
+| Test data | Shapes v1.5.14 or later wrote; the real start on v1.5.21 data stays |
+
+Safe for supported data: a migration that is not registered can neither run late nor be run again, so it cannot meet a moved run. Data older than v1.5.14 is no longer supported by autobyteus-204, by the user's decision there. The second ticket to merge does the steps on its own branch and runs the migration tests, the boundary tests and one real start again.
 
 **Checklist of the guideline, section 2:**
 
