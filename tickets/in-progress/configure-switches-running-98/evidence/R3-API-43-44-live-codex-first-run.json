@@ -1,0 +1,606 @@
+{
+ "startedAt": "2026-12-27T12:09:48.205Z",
+ "commit": "989597685a",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-32": {
+   "error": "Error: ENOENT: no such file or directory, scandir '<test-data>/codex-home/sessions'\n    at read (node:fs:1495:35)\n    at readdirSyncRecursive (node:fs:1513:5)\n    at Object.readdirSync (node:fs:1587:12)\n    at codexTold (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs:286:27)\n    at file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs:406:19\n    at step (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs:319:17)\n    at main (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs:405:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/live-host.mjs:898:7",
+   "nodeLog": [
+    "(node:370012) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+    "(Use `node --trace-warnings ...` to show where the warning was created)",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: \u001b[2m2026-12-27T12:11:29.289448Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mstatsig_client::adapters::evaluations::http_evaluations_adapter\u001b[0m\u001b[2m:\u001b[0m Statsig network request failed \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mStatsig network request failed: error sending request",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: \u001b[2m2026-12-27T12:11:29.446459Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mstatsig_client::adapters::evaluations::http_evaluations_adapter\u001b[0m\u001b[2m:\u001b[0m Statsig network request failed \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mStatsig network request failed: error sending request",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.",
+    "[CodexAppServerClient] stderr: \u001b[2m2026-12-27T12:11:29.734132Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mstatsig_client::adapters::evaluations::http_evaluations_adapter\u001b[0m\u001b[2m:\u001b[0m Statsig network request failed \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mStatsig network request failed: error sending request",
+    "[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<test-data>/codex-home\" under the system temporary directory \"~/hdd_drive/t98r2/tmp\". Set CODEX_HOME to an existing writable directory outside the system temporary directory."
+   ]
+  },
+  "API-43": {
+   "during": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "sent": {
+     "error": null
+    },
+    "sentAfter": 815,
+    "savedAfter": 2203,
+    "answered": [
+     "DURING",
+     "RESUMED"
+    ],
+    "told": [
+     {
+      "session": "1a2b769-dda2-7630-9d91-e37e995b11cb",
+      "at": "2026-12-27T12:11:46.328Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b769-dda2-7630-9d91-e37e995b11cb",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 53
+    },
+    "userItems": [
+     "Q40 Reply with exactly: ",
+     "Q41 Run this shell comma",
+     "Q42 Reply with exactly: "
+    ],
+    "recorded": [
+     {
+      "in": "raw_traces_active.jsonl",
+      "cut": true,
+      "tasks": true
+     }
+    ]
+   }
+  },
+  "API-44": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "save": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "aGone": 0,
+    "bRunningAfterTheSave": true,
+    "aChat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "STARTED"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "bAnswer": [
+     "FINISHED"
+    ],
+    "told": [
+     {
+      "session": "1a2b76a-11a0-7e11-9f04-df1297f24be3",
+      "at": "2026-12-27T12:11:58.694Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "q53": {
+     "session": "1a2b76a-15f0-74f2-8758-434b3bad8292",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 48
+    },
+    "a": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "b": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "recorded": [
+     {
+      "in": "probe_agent_f4194795c00c46c5aeccf3da435bddb7/raw_traces_active.jsonl",
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "ends": 0
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 2
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-32",
+   "name": "the case ran to its end",
+   "result": "Fail",
+   "found": "ENOENT: no such file or directory, scandir '<test-data>/codex-home/sessions'"
+  },
+  {
+   "case": "API-43",
+   "name": "a message written while the Save is applied is not lost: the notice comes first, then the message, on the saved model (AC-003)",
+   "result": "Fail",
+   "found": {
+    "sent": {
+     "error": null
+    },
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "told": [
+     {
+      "session": "1a2b769-dda2-7630-9d91-e37e995b11cb",
+      "at": "2026-12-27T12:11:46.328Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b769-dda2-7630-9d91-e37e995b11cb",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 53
+    },
+    "answered": [
+     "DURING",
+     "RESUMED"
+    ]
+   }
+  },
+  {
+   "case": "API-44",
+   "name": "the saved member's background command ends, it is told and goes on on the saved model (AC-021)",
+   "result": "Pass",
+   "found": {
+    "save": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "aGone": 0,
+    "bRunningAfterTheSave": true,
+    "aChat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "STARTED"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "bAnswer": [
+     "FINISHED"
+    ],
+    "told": [
+     {
+      "session": "1a2b76a-11a0-7e11-9f04-df1297f24be3",
+      "at": "2026-12-27T12:11:58.694Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "q53": {
+     "session": "1a2b76a-15f0-74f2-8758-434b3bad8292",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 48
+    },
+    "a": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "b": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "recorded": [
+     {
+      "in": "probe_agent_f4194795c00c46c5aeccf3da435bddb7/raw_traces_active.jsonl",
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-44",
+   "name": "the other member, which the Save did not change, finishes its own turn on its model and gets no message (AC-020)",
+   "result": "Pass",
+   "found": {
+    "save": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "aGone": 0,
+    "bRunningAfterTheSave": true,
+    "aChat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "STARTED"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "bAnswer": [
+     "FINISHED"
+    ],
+    "told": [
+     {
+      "session": "1a2b76a-11a0-7e11-9f04-df1297f24be3",
+      "at": "2026-12-27T12:11:58.694Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "q53": {
+     "session": "1a2b76a-15f0-74f2-8758-434b3bad8292",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 48
+    },
+    "a": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "b": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-6.1-terra",
+     "config": {
+      "reasoning_effort": "medium"
+     }
+    },
+    "recorded": [
+     {
+      "in": "probe_agent_f4194795c00c46c5aeccf3da435bddb7/raw_traces_active.jsonl",
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "ends": 0
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": [
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q40",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q41",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q41",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.2 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q42",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q50",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q51",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q52",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "background",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q52",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "background",
+   "outputs": [
+    "Script completed\nWall time 1.2 seconds\nOutput:\n{\"chunk_id\":\"14f51c\",\"wall_time_seconds\":1.002095278,\"session_id\":97755,\"original_token_count\":0,\"output\":\"\"}"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q53",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q53",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID g2:1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q53",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID g2:1\nWall time 1.0 seconds\nOutput:\n",
+    "Script running with cell ID g2:1\nWall time 31.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q53",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID g2:1\nWall time 1.0 seconds\nOutput:\n",
+    "Script running with cell ID g2:1\nWall time 31.0 seconds\nOutput:\n",
+    "Script running with cell ID g2:1\nWall time 31.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q53",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID g2:1\nWall time 1.0 seconds\nOutput:\n",
+    "Script running with cell ID g2:1\nWall time 31.0 seconds\nOutput:\n",
+    "Script running with cell ID g2:1\nWall time 31.0 seconds\nOutput:\n",
+    "Script completed\nWall time 12.0 seconds\nOutput:\n{\"chunk_id\":\"26be1f\",\"wall_time_seconds\":14.85232487,\"exit_code\":0,\"original_token_count\":3,\"output\":\"ab98tb13498\\n\"}"
+   ],
+   "goOn": false,
+   "handOver": false
+  }
+ ]
+}

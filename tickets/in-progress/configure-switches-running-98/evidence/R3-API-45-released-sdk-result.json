@@ -1,0 +1,354 @@
+{
+ "startedAt": "2026-12-27T11:43:43.810Z",
+ "commit": "becb9ea8c6",
+ "steps": {
+  "API-45": {
+   "sdk": {
+    "bundledFrom": "the published npm package",
+    "version": "0.7.0",
+    "followsAfterPick": false
+   },
+   "socketsBeforePick": 3,
+   "afterPick": {
+    "header": "Retiring test model Antigravity CLI",
+    "chatConnectionClosed": true,
+    "newConnections": 0,
+    "run": "C",
+    "saved": "second-test-model"
+   },
+   "shownWithoutAMessage": false,
+   "afterNextMessage": {
+    "missedWorkShown": true,
+    "header": "Retiring test model Antigravity CLI",
+    "newConnections": 1
+   },
+   "saveAfter": "Saved. 1 conversation switched.",
+   "followedSave": true,
+   "secondPick": {
+    "chatConnectionClosed": true,
+    "newConnections": 0
+   },
+   "shownBeforeReopen": false,
+   "reopened": {
+    "shown": true,
+    "header": "Retiring test model Antigravity CLI"
+   },
+   "told": [
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "27d8d013-5ad7-4eb5-ab4a-3b89e03e584c"
+    }
+   ],
+   "atWork": {
+    "message": "Saved. 1 conversation switched.",
+    "header": "second-runtime-model AutoByteus",
+    "working": true,
+    "running": true,
+    "rows": 3,
+    "noticeShown": false,
+    "answeredLive": true,
+    "run": "B",
+    "told": [
+     {
+      "cut": true,
+      "tasks": true,
+      "handOver": true
+     }
+    ],
+    "newSockets": 0,
+    "ends": 0,
+    "reloaded": {
+     "header": "second-runtime-model AutoByteus",
+     "answerShown": true,
+     "noticeShown": false,
+     "rows": 3
+    }
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-45",
+   "name": "control: the published 0.7.0 chat is under test, with no connection after a pick",
+   "result": "Pass",
+   "found": {
+    "sdk": {
+     "bundledFrom": "the published npm package",
+     "version": "0.7.0",
+     "followsAfterPick": false
+    },
+    "socketsBeforePick": 3,
+    "afterPick": {
+     "header": "Retiring test model Antigravity CLI",
+     "chatConnectionClosed": true,
+     "newConnections": 0,
+     "run": "C",
+     "saved": "second-test-model"
+    },
+    "shownWithoutAMessage": false,
+    "afterNextMessage": {
+     "missedWorkShown": true,
+     "header": "Retiring test model Antigravity CLI",
+     "newConnections": 1
+    },
+    "saveAfter": "Saved. 1 conversation switched.",
+    "followedSave": true,
+    "secondPick": {
+     "chatConnectionClosed": true,
+     "newConnections": 0
+    },
+    "shownBeforeReopen": false,
+    "reopened": {
+     "shown": true,
+     "header": "Retiring test model Antigravity CLI"
+    },
+    "told": [
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "27d8d013-5ad7-4eb5-ab4a-3b89e03e584c"
+     }
+    ],
+    "atWork": {
+     "message": "Saved. 1 conversation switched.",
+     "header": "second-runtime-model AutoByteus",
+     "working": true,
+     "running": true,
+     "rows": 3,
+     "noticeShown": false,
+     "answeredLive": true,
+     "run": "B",
+     "told": [
+      {
+       "cut": true,
+       "tasks": true,
+       "handOver": true
+      }
+     ],
+     "newSockets": 0,
+     "ends": 0,
+     "reloaded": {
+      "header": "second-runtime-model AutoByteus",
+      "answerShown": true,
+      "noticeShown": false,
+      "rows": 3
+     }
+    }
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "a pick works with the released SDK: the conversation runs on it and Configure saved it",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "chatConnectionClosed": true,
+    "newConnections": 0,
+    "run": "C",
+    "saved": "second-test-model"
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "from the next message the chat shows what it missed and follows a Save again (AC-017, REQ-007 exception)",
+   "result": "Pass",
+   "found": {
+    "sdk": {
+     "bundledFrom": "the published npm package",
+     "version": "0.7.0",
+     "followsAfterPick": false
+    },
+    "socketsBeforePick": 3,
+    "afterPick": {
+     "header": "Retiring test model Antigravity CLI",
+     "chatConnectionClosed": true,
+     "newConnections": 0,
+     "run": "C",
+     "saved": "second-test-model"
+    },
+    "shownWithoutAMessage": false,
+    "afterNextMessage": {
+     "missedWorkShown": true,
+     "header": "Retiring test model Antigravity CLI",
+     "newConnections": 1
+    },
+    "saveAfter": "Saved. 1 conversation switched.",
+    "followedSave": true,
+    "secondPick": {
+     "chatConnectionClosed": true,
+     "newConnections": 0
+    },
+    "shownBeforeReopen": false,
+    "reopened": {
+     "shown": true,
+     "header": "Retiring test model Antigravity CLI"
+    },
+    "told": [
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "27d8d013-5ad7-4eb5-ab4a-3b89e03e584c"
+     }
+    ],
+    "atWork": {
+     "message": "Saved. 1 conversation switched.",
+     "header": "second-runtime-model AutoByteus",
+     "working": true,
+     "running": true,
+     "rows": 3,
+     "noticeShown": false,
+     "answeredLive": true,
+     "run": "B",
+     "told": [
+      {
+       "cut": true,
+       "tasks": true,
+       "handOver": true
+      }
+     ],
+     "newSockets": 0,
+     "ends": 0,
+     "reloaded": {
+      "header": "second-runtime-model AutoByteus",
+      "answerShown": true,
+      "noticeShown": false,
+      "rows": 3
+     }
+    }
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "opened again, the chat shows the work and the saved model (AC-017)",
+   "result": "Pass",
+   "found": {
+    "shown": true,
+    "header": "Retiring test model Antigravity CLI"
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "no browser error, and the backend was told of no end of a run (AC-009, AC-017)",
+   "result": "Pass",
+   "found": {
+    "errors": [],
+    "told": [
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "27d8d013-5ad7-4eb5-ab4a-3b89e03e584c"
+     }
+    ]
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "released SDK, a Save while the agent works: the open chat names the new model while the continued turn runs and shows its answer live, with the changed row and no notice text (REQ-007, AC-003)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "header": "second-runtime-model AutoByteus",
+    "working": true,
+    "running": true,
+    "rows": 3,
+    "noticeShown": false,
+    "answeredLive": true,
+    "run": "B",
+    "told": [
+     {
+      "cut": true,
+      "tasks": true,
+      "handOver": true
+     }
+    ],
+    "newSockets": 0,
+    "ends": 0,
+    "reloaded": {
+     "header": "second-runtime-model AutoByteus",
+     "answerShown": true,
+     "noticeShown": false,
+     "rows": 3
+    }
+   }
+  },
+  {
+   "case": "API-45",
+   "name": "released SDK, the same chat opened again: the same, and it takes the next message (AC-009)",
+   "result": "Pass",
+   "found": {
+    "reloaded": {
+     "header": "second-runtime-model AutoByteus",
+     "answerShown": true,
+     "noticeShown": false,
+     "rows": 3
+    },
+    "errors": []
+   }
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "sdk": {
+  "bundledFrom": "the published npm package",
+  "version": "0.7.0",
+  "followsAfterPick": false
+ },
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "11:45:21.338",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "11:45:25.252",
+   "closed": null
+  },
+  {
+   "socket": 3,
+   "opened": "11:45:28.870",
+   "closed": "11:45:33.950"
+  },
+  {
+   "socket": 4,
+   "opened": "11:45:56.507",
+   "closed": null
+  },
+  {
+   "socket": 5,
+   "opened": "11:46:06.445",
+   "closed": null
+  },
+  {
+   "socket": 6,
+   "opened": "11:46:15.063",
+   "closed": "11:46:18.293"
+  },
+  {
+   "socket": 7,
+   "opened": "11:46:37.894",
+   "closed": null
+  },
+  {
+   "socket": 8,
+   "opened": "11:46:41.254",
+   "closed": null
+  },
+  {
+   "socket": 9,
+   "opened": "11:46:49.817",
+   "closed": null
+  },
+  {
+   "socket": 10,
+   "opened": "11:47:24.057",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

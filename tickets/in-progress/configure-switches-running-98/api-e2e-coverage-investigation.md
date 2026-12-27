@@ -420,6 +420,8 @@ None.
 
 None.
 
+- Round 3, `AC-023` with Claude Code (seen in `API-36`): Claude Code's program starts with the agent's next message, so a Save says "switched" and the chat names a failed start then. Read as the platform's own start (`REQ-006`: "counts as switched when its new runtime has started"), not as a failure of this ticket; recorded as `FU-015` for the Solution Designer.
+
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`

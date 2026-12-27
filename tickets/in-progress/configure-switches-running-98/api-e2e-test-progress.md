@@ -115,3 +115,32 @@
 | 2026-12-27 12:31 | plan | Completed | | Round 3 (API-REV-003) plan written from SR-016/SR-017 and CRR-006; HEAD f836fba024. Next: secret gate, server build, SV-12/SV-13, then probes. |
 | 2026-12-27 12:32 | API-56, API-57 | Started | | application-agent-conversation-switch.e2e.test.ts, whole file with SV-12 and SV-13, on a build of f836fba024 code. |
 | 2026-12-27 12:42 | API-56, API-57 | Completed | Pass | the file passed 24/24 in 403 s (SV-12 49 s, SV-13 71 s; the Save for the agent that ignores the interrupt answered after 21 s); no process left. Log t98r2/out/sv/vitest.log |
+| 2026-12-27 12:43 | route | Note | | Solution Designer (run solution_designer_f1d07b32c50f4aee8521dde1253b2a94): finish round 3 on the present code. If it passes: commit, then message /implementation_engineer that the worktree is free (no other handoff); after its merge of origin/personal rerun only where the sides meet (application-account-switch e2e, 979's account-switch tests, one Save on a working agent). If it fails: the normal route. |
+| 2026-12-27 12:43 | API-45 | Started | | released SDK 0.7.0, journey run alone |
+| 2026-12-27 12:48 | API-45 | Completed | Pass | 7/7, released SDK 0.7.0: pick, and a Save while it works (live and after reload). Seen: the live 'Stopped. What the agent found so far is kept.' line is gone after reload; it is the chat's handling of any stop since before this ticket |
+| 2026-12-27 12:48 | journey | Started | | browser journey, all default cases, run alone |
+| 2026-12-27 13:00 | journey | Completed | 33 checks passed, 2 cases did not finish | API-22 and API-58 failed on faults of the probe (scripted program also failed 'agy --help'; the page was left on a Team member's chat). Both fixed; rerun next |
+| 2026-12-27 13:00 | API-22, API-58 | Started | | rerun after the probe fixes, run alone |
+| 2026-12-27 13:05 | API-58 | Completed | Pass | 3/3 |
+| 2026-12-27 13:05 | API-22 | Completed | 7 of 8 | the one failed check asked for the plural wording; the app's singular text for one conversation is right. Assertion fixed, rerun next |
+| 2026-12-27 13:09 | API-22 | Completed | Pass | 8/8 on the rerun |
+| 2026-12-27 13:09 | API-32,API-43,API-44 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:09 | API-22 | Note | | correction: it has 7 checks, all passed (not 8 as written above) |
+| 2026-12-27 13:15 | API-44 | Completed | Pass | 2/2, real Codex, scripted model |
+| 2026-12-27 13:15 | API-32 | Stopped | Not Tested | probe fault: it read Codex's session folder before one existed. Fixed; rerun next |
+| 2026-12-27 13:15 | API-43 | Completed | 1 of 1 failed | the message sent right after Save was taken into the turn still running on the old model, as DEC-020 decides; my assertion asked for the new model. Rewritten with a second moment; rerun next |
+| 2026-12-27 13:15 | API-32,API-43 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:18 | API-32 | Completed | Pass | 2/2: the background command ended 2 s after the Save; Codex went on on the saved model |
+| 2026-12-27 13:18 | API-43 | Completed | 1 of 2 failed | second moment passed (notice first, then the message). First moment: the old turn had ended on the message before the stop, so no 'did not finish' is right; assertion corrected, rerun with API-59 |
+| 2026-12-27 13:18 | API-43,API-59 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:21 | API-43 | Completed | Pass | 2/2, both moments |
+| 2026-12-27 13:21 | API-59 | Completed | Pass | 6/6: real Codex and Claude in a foreground command, same and other runtime, one agent and a Team member |
+| 2026-12-27 13:21 | API-30,API-31,API-33,API-34,API-35,API-35b,API-36,API-49 | Started | | real runtime programs, built node, run alone |
+| 2026-12-27 13:29 | API-30 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-31 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-33 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-34 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-35 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-35b | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-36 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
+| 2026-12-27 13:29 | API-49 | Completed | Pass | real Codex/Claude batch of 8 cases, 23/23 checks |
