@@ -480,6 +480,9 @@ export const configureAgentRuntimeStatusService = (
   });
 };
 
+/** The bound service; null on a server that does not compose it. */
+export const findAgentRuntimeStatusService = (): AgentRuntimeStatusService | null => configuredService;
+
 export const getAgentRuntimeStatusService = (): AgentRuntimeStatusService => {
   if (!configuredService) throw new Error("The agent runtime status service is not configured.");
   return configuredService;

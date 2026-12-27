@@ -853,7 +853,9 @@ The Shared File System extension (autobyteus-834,
   own sign-in comes first; added accounts use separate folders. One is in
   use per runtime. Switching it stops that runtime's agents and continues
   those that were working or had stopped at the usage limit; it does not
-  switch the model or the runtime.
+  switch the model or the runtime. The account in use changes only on the
+  user's word, by his own action or by an agent he asked; an asking agent on
+  that runtime is stopped last, after its turn.
 - **Account change notice:** the message by which the platform continues a
   run after the account of its runtime changed, whether by a switch or by a
   new sign-in (sender `system.account_change`, shown as "Account change").

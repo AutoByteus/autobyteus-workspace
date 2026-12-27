@@ -58,7 +58,7 @@ background task as such (part 2 of autobyteus-448).
   Task, its history). `root-history.ts` — `RootHistory`: the runs as the history lists have them (a root's state, and the
   Agent and Team runs that are present, loaded or not, with the units of each present Org).
 - `src/restart-resume/runtime-account-restart.ts` — `RuntimeAccountRestart`: after an account change, stops the outdated
-  runs and continues the working ones. `limit-stopped-runs.ts` — `LimitStoppedRuns`: the stopped runs whose last turn
+  runs (an asking agent last) and continues the working ones. `limit-stopped-runs.ts` — `LimitStoppedRuns`: the stopped runs whose last turn
   failed at the usage limit of the account that was left. `account-change-notice.ts` — the notice and its claim.
 - `src/restart-resume/restart-reminder-record.ts` — `<appDataDir>/restart-resume/restart-reminders.json` =
   `{ reminders: [{ root, agentRunId, place, cause, version, restartedAt, interruptedTurn }] }` (facts; the text is built at
@@ -198,14 +198,23 @@ If you started any background tasks, some may still be running: the application 
 
 ## After an account change
 
-`RuntimeAccountRestart.restartOutdatedRuns(kind)` (autobyteus-498, autobyteus-959) runs after a Switch, after a sign-in on
-a listed line, before a Remove, and when a reading found another person after a sign-in
-([Runtime accounts](agent_runtimes.md#runtime-accounts)).
+`RuntimeAccountRestart.restartOutdatedRuns(kind, askedBy?)` (autobyteus-498, autobyteus-959) runs after a Switch (the
+page's or an agent's), after a sign-in on a listed line, before a Remove, and when a reading found another person after a
+sign-in ([Runtime accounts](agent_runtimes.md#runtime-accounts)).
 
 **The stop.** Every live run of the runtime that is outdated is stopped through its owner. Whether it was *working* is
 read before the stop: `initializing` or `running`, or a background task of its own runs. An idle run is asked for its
 background tasks first (Codex tells only when asked), at most 1 s; no answer counts as not working. The call answers
 when the stops ended, with how many runs could not be stopped; continuing goes on afterwards and is never awaited.
+
+**The asking agent goes last** (autobyteus-979). `askedBy` is the run whose agent called
+`switch_agent_runtime_account`. When it is among the outdated runs, its stop is neither awaited nor counted: all the
+others are stopped and continued at once, and the call returns, so the agent gets its tool result. Its run is stopped
+when its turn has ended (read from its own events), at the latest after one minute (`ASKING_AGENT_TURN_LIMIT_MS`). A run
+that is by then no longer live, or no longer outdated (switched back), is left alone. It is continued with the notice when
+it was still working (the same turn, or a background task of its own); the usage-limit search then runs once more, so it
+is also continued when its turn failed at the old account's limit. Otherwise it stays stopped, and its next message starts
+it on the account in use.
 
 **Who is continued.** Runs that were working when stopped, and runs that had stopped at the usage limit
 (`LimitStoppedRuns`). The second are found among all the runs the history has as present (`RootHistory.present()`):
