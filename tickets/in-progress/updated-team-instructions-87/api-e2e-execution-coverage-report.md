@@ -3,7 +3,7 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `N/A` (first round in progress)
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
 - Test progress log: `api-e2e-test-progress.md`
 - Round and trigger: 1; `/code_reviewer` CRR-003 Pass
 - Prior round reviewed: `None`
@@ -44,8 +44,8 @@
 | API-11 | UC-006, AC-005 | a team inside an Org, built server | `node probes/api11-org-and-api14-process.mjs <worktree> <server checkout> --case=org` | ENV-1, ENV-2 | Pass | `API-11-org-team-edit.log` | this build: `API11 failures 0`; base control: `FAIL a member stopped alone … {"team":"ORGTEAM-ONE"` | the base control shows the probe can fail |
 | API-14 | UC-004, AC-003 | process runtime (scripted AGY CLI), built server | `node probes/api11-org-and-api14-process.mjs <worktree> <worktree> --case=agy` | ENV-1 | Pass | `API-14-process-runtime-replacement.log` | `after the replacement no agent process of the old version is left \| {"launched":1,"alive":0}` | AC-003's "no old agent process is left" for a runtime that has a process |
 | API-09 | picked groups (passing-through behavior) | built server | `vitest run <29 application, team and org built-server files> --no-watch` under `env -i` with the scripted AGY CLI gate; then `application-configuration.e2e.test.ts` alone, before and after its limit fix | ENV-1 | Pass | `API-09-built-server-reach-first-run.log`, `API-09-configuration-reruns.log` | first run: `Test Files  1 failed \| 28 passed (29)`, `Tests  7 failed \| 180 passed (187)`, all seven in that one file; each rerun: `Tests  14 passed (14)` | a limit in the test, not this change: API-20c and API-20d had Vitest's 5 s default and timed out in the busy run, API-21, API-22, API-25 and API-24 failed on what they left, and API-26's server start passed its 240 s limit; fixed in `a910f0bb0f` (FU-004) |
-| API-12 | changed build inputs (the SDK packages; the typecheck baseline) | fresh clones of `a92157442e`, the release jobs' own steps | `probes/api12-sdk-verify-job.sh`; `probes/api12-desktop-linux-x64-job.sh` (`container`, then `host`); `docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo` as the image job passes it | ENV-4 | Pass | `API-12-fresh-start-sdk-verify.log`, `API-12-fresh-start-desktop-linux-x64.log`, `…-host.log`, `…-earlier-attempts.log`, `API-12-fresh-start-server-image.log`, `…-first-run.log`, `probes/api12-runner-image.Dockerfile` | `### DONE`; `# pass 84` / `# fail 0`; `Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so`; `Packaged server startup validation passed`; `#56 [runtime 17/17]` then `exit 0` | three reruns, none for the code: a Go unit's socket path under my long `TMPDIR`, the startup check's migrations on the slow disk under it, and an npm `ETIMEDOUT` in the image's third-party runtime step. Not run: macOS, Windows and Linux ARM64 jobs (their runners) |
-| API-13 | gates | repository | server and web typecheck, licensing, artifact hygiene, test catalog, contract dist, module cycles, secrets | ENV-1 | Pass | `API-13-gates.log` | `[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)`; web `84 in 34 files (baseline 84 in 34 files)`; `check:test-catalog: … OK`; every `### EXIT 0` | |
+| API-12 | changed build inputs (the SDK packages; the typecheck baseline) | fresh clones of `a92157442e`, the release jobs' own steps | `probes/api12-sdk-verify-job.sh`; `probes/api12-desktop-linux-x64-job.sh` (`container`, then `host`); `docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo` as the image job passes it | ENV-4 | Pass | `API-12-fresh-start-sdk-verify.log`, `API-12-fresh-start-desktop-linux-x64.log`, `API-12-fresh-start-desktop-linux-x64-host.log`, `API-12-fresh-start-desktop-earlier-attempts.log`, `API-12-fresh-start-server-image.log`, `API-12-fresh-start-server-image-first-run.log`, `probes/api12-runner-image.Dockerfile` | `### DONE`; `# pass 84` / `# fail 0`; `Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so`; `Packaged server startup validation passed`; `#56 [runtime 17/17]` then `exit 0` | three reruns, none for the code: a Go unit's socket path under my long `TMPDIR`, the startup check's migrations on the slow disk under it, and an npm `ETIMEDOUT` in the image's third-party runtime step. Not run: macOS, Windows and Linux ARM64 jobs (their runners) |
+| API-13 | gates | repository | server and web typecheck, licensing, artifact hygiene, test catalog, contract dist, module cycles, secrets | ENV-1 | Pass | `API-13-gates.log` | `[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)`; web `84 in 34 files (baseline 84 in 34 files)`; `check:test-catalog: … OK`; `result: no new reciprocal folder pair (exit 0)`; `secret gate: PASS (no secrets found)`; every `### EXIT 0` | the module-cycle review lines are the three IMP-12 recorded and CRR-003 accepted |
 
 ## Acceptance-Criteria Proof
 
@@ -128,3 +128,32 @@ Delivery Condition "AC-001 to AC-005 proved in one running built server": API-08
 | Model provider | stand-in OpenAI-compatible server on loopback (`LMSTUDIO_HOSTS`), in the suites and probes | no provider call or prompt composer changed; what the model is given is what is asserted | real model behavior is not exercised |
 | Antigravity CLI | scripted CLI `tests/fixtures/agy-failure-cli.mjs` | the case is about processes, not the provider; no account needed | the real CLI's shutdown is Stop's, unchanged, and not exercised here |
 | Applications | invented fixture packages, and Brief Studio as built from the repository (API-05) | the cases need versions that differ in team, members and texts | — |
+
+## Temporary Methods And Cleanup
+
+The probes and job scripts are kept in `evidence/api-e2e/probes/`.
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| Servers, test data folders and stand-ins started by suites and probes | Yes | stopped and removed by the suites and probes | no process of this run left; `tests/.tmp/server-data` (there before this run) left |
+| Local clone for the base and pre-fix builds | Yes | removed | gone |
+| Fresh clones, Go download, job home folders | Yes | removed | gone |
+| Scratch folders `/tmp/abt87-api-e2e`, `/tmp/abt87h-*` | Yes | removed after the evidence files were checked | gone |
+| Docker: runner image, BuildKit image, throwaway builder and its cache, run containers | Yes | removed by name or ID | image and volume lists as before; the default builder keeps the layer cache of the small runner image (not pruned) |
+| Build output in the worktree | Yes | removed `applications/brief-studio/dist` and the devkit and frontend SDK `dist/` made by this run; kept the two that were there before | `git status` shows those two only |
+| The user's AutoByteus, its data and his two server containers | No | not touched | containers still up; port 29695 untouched |
+
+## Notes For The Next Roles
+
+- AC-004's example "Brief Studio: the draft in the brief" has no user sequence today (API-05): saving an application's own team is refused. Code review premise S-2 (the team editor saves an application-owned team) does not hold for the same reason. No behavior change is asked; the outcome is proven with a team of the user's own.
+- Follow-ups: FU-004 is fixed in this branch; FU-005 (added by API/E2E, not urgent) is for the Solution Designer to send with the others.
+- For delivery: the four application SDK packages still say 0.7.0, which `application-sdk-v0.7.0` already released, so application authors get `applicationMemberOfRun` and `formerMembers` only with a later SDK release. Releasing is the release owner's decision (RELEASE.md).
+
+## Latest Authoritative Result
+
+- Result: `Pass`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
+- Evidence decisions requested: `None`
+- Preliminary classification and recommended owner (on `Fail`): `N/A`
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)
+- Notes: confidence 96%; 14 cases, all `Pass`

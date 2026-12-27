@@ -16,7 +16,7 @@
 - Delivery Revision Record (delivery re-entry only): `N/A — not applicable`
 - Relevant Delivery Revision IDs: `N/A — not applicable`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` (first round)
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: `/code_reviewer`, CRR-003 Pass, Medium size, High architectural risk
 - Prior Investigation Reviewed: `None`
