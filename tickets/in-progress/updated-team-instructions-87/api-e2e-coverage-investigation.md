@@ -157,6 +157,7 @@ Union, after reading the Test Impact Plan:
 | `tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts` | replacement and team edits reach agents on one built server | AC-001 to AC-005, DS-001 to DS-005 | Still Valid | read in full | rerun (API-08) |
 | `.../app-pages/application-update-skill-folders.e2e.test.ts` | open conversations go on when a skill moves; renamed agent | AC-002, UC-014 | Still Valid | ticket test | rerun (API-08) |
 | `.../app-catalog/application-listing-lifecycle.e2e.test.ts`, `.../app-config/application-configuration.e2e.test.ts`, `tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts` | updated by the ticket for stop before replacement | REQ-002 | Still Valid | ticket diff | rerun (API-09) |
+| `.../app-config/application-configuration.e2e.test.ts` API-20c, API-20d | the required fields and the secret's states | passing-through behavior | Needs Update (time limit only) | API-09 first run: both hit Vitest's 5 s default in a busy 29-file run and three later cases failed on what they left; 2.7 to 2.8 s alone (FU-004) | baseline fix, TESTING.md rule 9: 60 s limit, own commit |
 | other application, team and org built-server suites | run control, conversations, team follows definition | passing-through behavior | Still Valid | catalog groups | rerun (API-09) |
 | `tests/integration/application-orchestration/application-team-member-leaving.integration.test.ts`, `application-replacement-stop.integration.test.ts` | leaving member keeps tools, Stop, late file; stop before replace | AC-004, AC-006 | Still Valid | IMP-19 | reuse |
 | `tests/integration/application-backend/brief-studio-imported-package.integration.test.ts` | Brief Studio takes a replaced writer's draft, live and by catch-up | AC-004 | Still Valid as a check of the application's code; see Ambiguities: no user sequence reaches it in Brief Studio | IMP-18 | reuse |
@@ -201,7 +202,9 @@ Union, after reading the Test Impact Plan:
 
 ## Durable Coverage To Update
 
-None
+| Case ID | Test Path | Change | Why |
+| --- | --- | --- | --- |
+| API-09 | `autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts` | API-20c and API-20d get a 60 s limit | a test limit, not this change; TESTING.md rule 9 has it fixed in the branch |
 
 ## Durable Coverage To Remove
 
@@ -223,7 +226,7 @@ None
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (added)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (added; updated after API-09)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: API-04 is not used (IMP-18 is reused under the inventory; it is the implementation's check).
