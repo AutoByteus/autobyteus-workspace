@@ -3,27 +3,27 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-013, Approved)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-016, Approved)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (not read again)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (by ID)
-- Design Spec Reviewed As Context: `design-spec.md` (SR-013)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-017), with `autobyteus-server-ts/docs/design/runtime_switch.md`
 - Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`
-- Relevant Solution Revision IDs: SR-010, SR-011, SR-012, SR-013
-- Design Review Report Reviewed As Context: `design-review-report.md`
+- Relevant Solution Revision IDs: SR-014, SR-015, SR-016, SR-017
+- Design Review Report Reviewed As Context: `design-review-report.md` (verdicts and Residual Risks)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (by ID)
-- Relevant Architecture Review Revision IDs: ARCH-REV-009, ARCH-REV-011
+- Relevant Architecture Review Revision IDs: ARCH-REV-012 to ARCH-REV-015
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
-- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (by ID)
-- Relevant Implementation Revision IDs: IR-004, IR-005
+- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-006)
+- Relevant Implementation Revision IDs: IR-006
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the code change since round 4 is one commit, `c48826b71c`, which only removes unused code and corrects a comment. Everything else is carried from CRR-004, a `Full Re-Audit`
-- Trigger: `/implementation_engineer`, IR-005 on CRR-004
-- Prior Review Round Reviewed: 4 (`CRR-004`, Fail)
-- Latest Authoritative Round: 5
-- Coverage, API/E2E and delivery inputs, failing cases: `N/A` this round; the failure context of API-REV-001 is in this file at commit `e7e55ee211`
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Review Scope: `Full Re-Audit`
+- Review Scope Evidence (round >1): the design changed. DS-001 to DS-003 run differently, DS-005 and its table are gone, the REST answer has other fields, and a switch can now end a binding
+- Trigger: `/implementation_engineer`, IR-006 on ARCH-REV-015
+- Prior Review Round Reviewed: 5 (`CRR-005`, Pass, on the replaced design)
+- Latest Authoritative Round: 6
+- Coverage, API/E2E and delivery inputs, failing cases: `N/A` this round
 
 Paths are under `autobyteus-server-ts/src/` unless they start with a package name. `orch/` = `application-orchestration/`.
 
@@ -37,32 +37,31 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `origin/personal` `9f784903c0` against `84639b0a2e` (code head `25249ada28`), 102 files without the ticket folder.
-- Files / areas reviewed: every changed server, contract, web and sample source file; the documents; the changed end-to-end tests and the tests of the new services; the two baseline test commits.
-- Round 2: `git diff 84639b0a2e a81b33000e` without the ticket folder; every changed line read, and the changed sections of the requirements, design, design review and handoff.
-- Round 4: `ccff8ce607`, the merge `fa1f62646c` (with `--remerge-diff`), `0c28ee9964` and `54c90eb137`; every changed source line and every changed unit, integration and end-to-end test read. Also read, unchanged but relied on: how a live and a stopped Team follow their definition, what restores a run at the start, Codex's list of background commands, the Team's `updateSelections`, and autobyteus-87's version of the continuation service.
-- Round 5: `git show c48826b71c`, every line, and the ticket documents changed since `6f53e1a651`.
+- Changed implementation and behavior reviewed: `eac3eda3cb` and `061119df04` on `518979d4ad` (102 files), and the ticket documents of `acc9fb09e4`. Earlier rounds read the rest of the ticket's change against `802029f87b`; the scopes of rounds 1 to 5 are in this file at commit `166b619beb`.
+- Files / areas reviewed: every changed source line of server, web and contract; the documents; every changed test.
+- Read, unchanged but relied on: the Team's `updateSelections` and its save under the fences, the fence and release of a run (`agent-run-termination.ts`, `releaseExactRun`), the lifecycle service's activation, the run observer and both lifecycle observers, the terminal transition, the page's stream subscription and its source.
+- Compared with `802029f87b`: the files the design restores (both stores, recovery, reentry, observer service, `runtime-management`, both lifecycle observers, all of `agent-team-execution`) have no difference left.
 - Explicit exclusions: live runtimes; the untracked `dist/` folders.
-- Run by me: one probe with a control (`evidence/code-review/CRR-001-pick-not-saved*`), `check:module-cycles` on the head, and a comparison of every import of base and branch. In round 2: `check:module-cycles` again on `dc6e051fd3`. In rounds 4 and 5: nothing; IMP-31 to IMP-43 ran on the code as it is now and were read, not repeated; so was IMP-44, on the code of round 5.
+- Run by me: nothing. IMP-45 to IMP-57 ran on this code and were read, not repeated.
 
 ## Use Cases And Behavior Basis
 
-- Approved requirements basis understood: one runtime and model per agent or team member, changed in Configure or in a chat; all its conversations follow; working agents finish first; one that cannot switch goes on with its old model.
+- Approved requirements basis understood: a Save switches every conversation at once; an agent at work is stopped, switched and told to go on; nothing waits, nothing is tried again later, nothing goes back; a new runtime that does not start leaves the conversation on the saved launch, and Configure says so.
 - Design spec's use cases and production paths verified against the implementation: yes.
-- Design review report and round confirmed: ARCH-REV-011 (Pass on SR-013).
+- Design review report and round confirmed: ARCH-REV-015 (Pass on SR-017).
 - Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
-- Remaining material ambiguity, if any: none. REQ-010 says what must happen.
+- Remaining material ambiguity, if any: none
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
-| UC-001, 002, 004, 005, 010, 011 | Confirmed | Host service → `application-launch-save-service.ts` `write`: one row for each changed leaf of the entry, naming its agent → `applyWaitingSwitches` per binding, at most four → `application-waiting-switches.ts` → `switchQuietRunInPlace` or `saveMemberLaunch`. An agent that an ended Team does not have yet: the row is kept (`joins`), and applied after the restore, before a message or a Continue | — |
-| UC-003 | Confirmed | Row stays. Codex is asked before anything is stopped (`backgroundWorkOf`); tried again at `AGENT_AT_REST`, every 2 s where no rest is told, before an input, a reopen and a Continue | — |
-| UC-006 | Confirmed | `switch-quiet-run-as-owner.ts`: the old launch is stored and started again; the reason is counted; tried again before the next input, which is taken either way | — |
-| UC-007 | Confirmed | At the start after the bindings are observed; after an update after `takeUpOpenConversationsAgain`. In an open Team a row for an agent that left is removed | — |
-| UC-008, UC-013 | Confirmed | `activateStarted` asks the activity inspector before the switch and before the restore: `none` is a plain start whose commit clears the pending switch | — |
-| UC-009 | Confirmed | As before; the chat of the new SDK reads its page after a pick or a Continue and connects unless the page says ended | — |
-| UC-012 | Confirmed | The binding stays attached; pages are told by a `TURN_COMPLETED` without a turn | — |
+| UC-001, 002, 004, 005, 010, 011 | Confirmed | Host service → `ApplicationLaunchSaveService.save` → `upsertOverride` / `removeOverride` answer the launch before and after → each reached binding's `switchToSaved` in its queue, at most four at once → `ApplicationSavedLaunchSwitches.switchOne` reads what Configure gives then, compares, and switches. A member only if the entry's agent is at that address | — |
+| UC-003 | Confirmed | Checks first; `workOf` just before the stop (status, reported tasks, Codex asked for 1 s); `switchBoundRunAsOwner(…, "all")` in one lane turn, or `updateSelections` for the one member; pages told; then the notice through the run's own input, still in the queue. The person's message waits in that queue, so it comes after the notice | — |
+| UC-006 | Confirmed | Refused: nothing stopped. Commit failed: the old launch started again, notice. Not started: launch stays, `notStarted` in the answer; an agent's binding, ATTACHED or FAILED, is ended in the same queue operation, observer detached first, so the end is told once; a member's Team stays open, and its refused message carries the reason | — |
+| UC-007 | Withdrawn | Table, store, triggers and timer are gone from source and tests | — |
+| UC-008, UC-013 | Confirmed | `activateStarted` unchanged since round 4 | — |
+| UC-009 | Confirmed | As before with `"idle"`: a pick stops no agent at work in its own chat. `savePick` reaches all conversations, the picked one too, which answers `already` | — |
+| UC-012 | Confirmed | Binding stays attached except when the run is left down, as REQ-009 now says | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -90,92 +89,112 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | C-14 | `endRun` still handles a run that was not prepared (`null`), which no caller passes | Cleanup (Principle 17) | Structural | A reader looks for the case of an ended run that nobody has any more | `orch/services/application-run-binding-continuation-service.ts:317, 323, 327`; callers at 238 and 310 | `Promote` | This ticket | CR-007, resolved in round 5 |
 | C-15 | The store's comment names an owner that no longer reads and removes the rows | Cleanup (Principle 17) | Structural | — | `orch/stores/application-conversation-switch-store.ts:63` | `Promote` | This ticket | CR-008, resolved in round 5 |
 | C-16 | After an update replaced a member's agent, the first model picked at that member in an ended conversation is refused | UC-009 | He updates, opens an old conversation and picks a model before he writes. One coincidence: the update replaced exactly this member | `switchMember` names the old agent's run, the reopen puts the new agent there, and the switch answers "it is not a configured member of this Team". The second pick works | Read: the same service `switchMember`, `team-member-runtime-switch.ts:33`; the same code is on `802029f87b` | `Promote` | Follow-up | FU-011: it comes with autobyteus-87 and is there without this ticket |
-| C-17 | While a switch waits for a Codex command, Codex is asked every 2 s, without an end | REQ-003 | A development server that keeps running; ordinary | One request and one read of the row every 2 s; nothing is stopped or started | `application-waiting-switch-follow-up.ts` | `Reject` | — | Decided in DEC-016 and reviewed (ARCH-REV-009) |
+| C-17 | While a switch waits for a Codex command, Codex is asked every 2 s, without an end | REQ-003 | A development server that keeps running; ordinary | One request and one read of the row every 2 s; nothing is stopped or started | `application-waiting-switch-follow-up.ts` | `Reject` | — | Decided then; the repetition is gone since SR-016 |
+| C-18 | Four texts still describe the replaced design | Cleanup (Principle 17), design Removal Plan | Structural | A reader of the module document looks for a step that does not exist; the notice's comment promises a way back that the user refused | see CR-009 | `Promote` | This ticket | CR-009 |
+| C-19 | Six changed test files have no row in the Test Impact Plan | TESTING.md, test catalog | Structural | The next role can't see from the plan that they changed, or why | see CR-010 | `Promote` | This ticket | CR-010 |
+| C-20 | A Codex team member with only a command in the background is not told to go on when its save fails after its stop (the implementer's known gap) | REQ-003, AC-006 | Someone saves while a Codex command outlives its turn, and the write of the team's record fails at that moment. Two things that have nothing to do with each other | The command ends; the refusal is shown in Configure; the next message reaches the member | `orch/services/application-saved-launch-switches.ts:182`, `agent-team-execution/services/team-launch-save.ts` `saveFenced` | `Reject` | — | Needs a coincidence; nothing is lost for good |
+| C-21 | `saveMemberLaunch` has no `mayStop` argument, unlike the design's table | Design, Interface Boundary Mapping | Structural | One caller, one value; a pick uses `switchMemberRuntime` | `application-platform/execution/application-execution-scope.ts:133` | `Reject` | — | The simpler form is right |
+| C-22 | A program that never ends its interrupted turn leaves that turn open on the page's stream, so the page is not told of the switch at once | REQ-007 | A hung program at the moment of a Save | The turn that goes on ends, and the page reads then; a conversation whose run is down closes its stream | `application-agent-streaming/services/application-agent-stream-subscription.ts` `conversationChanged` | `Reject` | — | It mends itself |
+| C-23 | AutoByteus ends in the seconds in which a Save starts a runtime: the start is refused and the binding ends | REQ-009 | He saves and quits at once: possible, one coincidence | The next message opens the conversation again on the saved model | `switch-bound-run-as-owner.ts`, `endWithoutRun` | `Reject` | — | Harmless |
+| C-24 | The SDK's comment on `switchModel` says the binding stays attached, without the exception of a runtime that does not start | REQ-009 | Structural | Its advice (reopen, subscribe again) is right in that case too; the guide for application authors names the exception | `autobyteus-application-sdk-contracts/src/index.ts:277-281`, `docs/custom-application-development.md` | `Reject` | — | No reader is misled into something wrong |
+| C-25 | The person's Stop of a team member now closes the member's input before the interrupt, so a member whose release fails takes no message until it is stopped again | Preserved behavior | A Codex member whose turn does not end within the limit | Before, that Stop could wait without an end | `configured-agent-execution-handle.ts:227`, design Risks | `Reject` | — | Decided and reviewed (AR-014) |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | `Pass` | The paths above, traced again in the code. `API-23`, `API-23b` and `API-08` pass on this code (IMP-42), a scripted Codex command holds its switch (IMP-32), AC-018 and AC-019 pass on a built server (IMP-41) | — |
+| Runtime correctness of each use case's changed path | 1 | `Pass` | The paths above, traced in the code. On a built server: SV-01, SV-07, SV-08 (stopped, switched, told), SV-10, SV-11 (runtime does not start) in IMP-50; AC-016 in IMP-54 | — |
 | Approved behavior-defining supplemental artifacts | 1 | `N/A` | None exist | — |
-| Data contract followed | 2 | `Pass` | One row per conversation, with the agent it is for; written with the override, removed by `saved_at` or with its binding | — |
-| Approved persisted-data transition decision followed | 2 | `Pass` | New table, no migration; its new column was never shipped without | — |
-| Reusable owned structures | 2 | `Pass` | `isSameConversationLaunch`, `isSameExecutionResource` have one place | — |
-| Shared-structure/data-model tightness | 2 | `Pass` | One launch type, the SDK's `ApplicationAgentModelChoice` | — |
-| Data-flow spine preserved | 3 | `Pass` | DS-001 to DS-007 run through the designed owners in order; Codex is asked after the comparison and before any stop | — |
-| Off-spine concern clarity | 3 | `Pass` | At rest and "conversation switched" are told, not called into the main line | — |
-| Task design health assessment preserved | 4 | `Pass` | The live case of `switchAgent` no longer ends the binding | — |
-| Ownership boundary preservation and clarity | 4 | `Pass` | One queue, one apply operation. The rows, and when to try again, now have one owner each; the continuation service keeps the queue and the binding | — |
-| Existing capability/subsystem reuse | 4 | `Pass` | `updateSelections`, the activity inspector, 97's observed lifecycle | — |
-| Repeated coordination ownership | 4 | `Pass` | Every trigger calls one operation; one timer per binding | — |
-| No unjustified duplication | 4 | `Pass` | After the merge there is one copy of restore, end and idle end; a member's producer is built in one place | — |
-| Empty indirection | 4 | `Pass` | `saveMemberLaunch` maps the Team's results | — |
-| Authoritative Boundary Rule | 4 | `Pass` | The host service reaches rows and switches only through the two services | — |
-| Dependency graph | 5 | `Pass` | IMP-40, `check:module-cycles` against `802029f87b`: no new reciprocal folder pair. Three findings, all inside groups that were cyclic before; the new edges are imports of types, in the design's directions. The code has not changed since | — |
-| Visible dependencies | 5 | `Pass` | By constructor; the two listeners are connected in the composition before use and dropped at disposal | — |
-| Interface boundary clarity | 6 | `Pass` | — | — |
+| Data contract followed | 2 | `Pass` | `switched`, `notStarted[]`, `notSwitched[]`; a binding counts once, in the designed order | — |
+| Approved persisted-data transition decision followed | 2 | `Pass` | No new record; nothing reads the withdrawn table, which was never released | — |
+| Reusable owned structures | 2 | `Pass` | `runWorkOf` and `stoppedWorkLines` serve the account change too; its text and rule are unchanged | — |
+| Shared-structure/data-model tightness | 2 | `Pass` | `interrupted` and `notStarted` stand once in the switch's answer | — |
+| Data-flow spine preserved | 3 | `Pass` | DS-001 to DS-004, DS-006 run through the designed owners in order | — |
+| Off-spine concern clarity | 3 | `Pass` | "Conversation switched" is told, not called into the main line | — |
+| Task design health assessment preserved | 4 | `Pass` | One way to switch a live run, for pick and Save | — |
+| Ownership boundary preservation and clarity | 4 | `Pass` | The run says whether it works, the lifecycle stops and starts it, the continuation service ends the binding | — |
+| Existing capability/subsystem reuse | 4 | `Pass` | The account change's stop, the Team's "stop working and save", the input as notice | — |
+| Repeated coordination ownership | 4 | `Pass` | One operation, no timer, no second trigger | — |
+| No unjustified duplication | 4 | `Pass` | — | — |
+| Empty indirection | 4 | `Pass` | `saveMemberLaunch` maps the Team's results and picks this member's interruption | — |
+| Authoritative Boundary Rule | 4 | `Pass` | The host reaches both writes and switches only through the two services | — |
+| Dependency graph | 5 | `Pass` | IMP-53: no new reciprocal folder pair. Three findings inside a group that was cyclic before, by type imports; the disposition in the handoff is right | — |
+| Visible dependencies | 5 | `Pass` | By constructor; the shutdown step of the removed triggers is gone with them | — |
+| Interface boundary clarity | 6 | `Pass` | `mayStop` and `modelCheck` must be given by every caller | — |
 | Separation of concerns and file responsibility | 7 | `Pass` | See the size audit | — |
 | File placement | 7 | `Pass` | — | — |
 | Flat-vs-over-split layout | 7 | `Pass` | — | — |
-| Naming quality | 8 | `Pass` | "waiting" (a Save's switch) and "pending" (a stopped run's launch) stay apart | — |
-| Patch-on-patch complexity control | 9 | `Pass` | — | — |
-| Relevant test scenarios and assertions | 11 | `Pass` | The new cases failed before their fix (IMP-31, IMP-32, IMP-35). SV-08 has one member's command end while the other works. The across-update file installs real packages on a built server | — |
-| Test fixtures/helpers | 11 | `Pass` | — | — |
-| No stale, duplicated or compatibility-only tests | 11 | `Pass` | — | — |
-| Test Plan And Placement: outside the picked groups | 11 | `Pass` | Every test changed in IR-004 has its row; `codex-runtime` was added for the scripted Codex, with the reason | — |
-| Test Plan And Placement: folder and name of added tests | 11 | `Pass` | Two added files this round, each in its group's folder | — |
-| Test Plan And Placement: catalog | 11 | `Pass` | IMP-40: `3836 test files in 66 groups … OK` | — |
+| Naming quality | 8 | `Pass` | `interruptAndRelease`, `interruptWithLimit`, `switchBoundRunAsOwner` say what they do for both callers | — |
+| Patch-on-patch complexity control | 9 | `Pass` | The change removes more than it adds (1849 against 2362 lines) | — |
+| Relevant test scenarios and assertions | 11 | `Pass` | Order of pages, notice and end is asserted; the exact text for an agent and a member; the limit for both | — |
+| Test fixtures/helpers | 11 | `Pass` | `061119df04` makes the scripted Codex end an interrupted turn, as Codex does; no assertion was weakened | — |
+| No stale, duplicated or compatibility-only tests | 11 | `Pass` | The tests of the stored switch, the rest signal and the update are removed with them | — |
+| Test Plan And Placement: outside the picked groups | 11 | `Fail` | All in the picked groups; six changed files have no decision | CR-010 |
+| Test Plan And Placement: folder and name of added tests | 11 | `Pass` | `switch-bound-run-as-owner.test.ts` in `runtime-switch` | — |
+| Test Plan And Placement: catalog | 11 | `Pass` | IMP-48: `3833 test files in 66 groups … OK` | — |
 | API/E2E readiness | 11 | `Pass` | — | — |
-
-The two baseline fixes (the implementer's point 4) are right: `689f0209dc` gives two cases that take 3 to 5 s their own time limit; `734a69223f` follows the rule of autobyteus-97 that a failed binding which works again is `ATTACHED`. Neither weakens an assertion.
 
 ## Source File Size And Structure Audit (If Applicable)
 
-Files with a signal; every other changed source file is under 420 lines with a small delta.
+Files with a signal, against `802029f87b`; every other changed source file is under 410 lines with a small delta.
 
 | Source File | Non-Empty Lines Before (base branch) | After | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `orch/services/application-run-binding-continuation-service.ts` | 321 | 404 | `Pass` | `Pass` (130 added, 35 removed) | The waiting switches moved out; what is left is the binding between its turns | `Pass` | — | None |
-| `orch/services/application-orchestration-host-service.ts` | 488 | 487 | `Pass` | `Pass` | Thin entries only | `Pass` | — | None; the next addition needs a split |
+| `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` | 500 | 500 | `Pass` | `Pass` (2 lines changed) | — | `Pass` | — | None |
+| `orch/services/application-orchestration-host-service.ts` | 488 | 486 | `Pass` | `Pass` | Thin entries only | `Pass` | — | None; the next addition needs a split |
 | `agent-execution/services/standalone-agent-run-lifecycle-service.ts` | 498 | 480 | `Pass` | `Pass` | — | `Pass` | — | None |
-| `orch/services/application-launch-save-service.ts` | 0 | 194 | `Pass` | `Pass` | — | `Pass` | — | None |
-| `orch/services/application-waiting-switches.ts` | 0 | 177 | `Pass` | `Pass` | One owner: a binding's waiting switches, inside the queue of its caller | `Pass` | — | None |
+| `orch/services/application-run-binding-continuation-service.ts` | 321 | 401 | `Pass` | `Pass` (156) | The binding between its turns, and its end when a run is left down | `Pass` | — | None |
+| `orch/services/application-saved-launch-switches.ts` | new | 205 | `Pass` | `Pass` (205) | One conversation's switch for a Save | `Pass` | — | None |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Check | Result | Notes |
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | — |
-| No legacy old-behavior retention in changed scope | `Pass` | The pick no longer ends a live binding |
-| Dead code removed in the touched files and modules | `Pass` | `endRun`'s `null` case, the recovery service's unused `ingressService`, an unused import; a scan of the ticket's server source for unused names finds none (IMP-44) |
+| No legacy old-behavior retention in changed scope | `Pass` | No waiting, retry or way back is left |
+| Dead code removed in the touched files and modules | `Pass` | Every name of the Removal Plan searched in source, tests and docs; unused-name scan clean (IMP-49). Four texts are left: CR-009 |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-`None`
+| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
+| --- | --- | --- | --- | --- |
+| The four texts of CR-009 | Document, comments, test text | CR-009 | They describe what no longer exists | Correct them |
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, done
-- Why: background commands, whose switch it is, when switches start after an update, the chat after a pick
-- Files or areas likely affected: `GLOSSARY.md`, `docs/custom-application-development.md`, server `application_orchestration.md`, `run_history.md`, `codex_raw_event_mapping.md`, the SDK's comment on `switchModel`; all say so now
+- Docs impact: `Yes`; done but for CR-009, first item
+- Why: what a Save does to a working agent, when a binding ends, the refused message's reason
+- Files or areas likely affected: `runtime_switch.md`, `GLOSSARY.md`, `docs/custom-application-development.md`, `autobyteus-web/docs/{applications,agent_execution_architecture}.md`, server `application_orchestration.md`, `application_communication_model.md`, `run_events.md`, `codex_raw_event_mapping.md`
 
 ## Additional Material Premise Validation (When Required)
 
-### Upstream Design-Review Material-Premise Decisions
-
-| Premise ID | Current Status | Changed Evidence / Reason |
-| --- | --- | --- |
-| MP-2, MP-5, MP-6, MP-7, MP-8, MP-9 | `Confirmed` | MP-8 and MP-9 read in the code: a member's own command decides whether it is asked again; an ended Team follows its definition only at its restore |
-
-`None` new.
+`None` new. The withdrawn mechanisms' premises (MP-2, MP-5 to MP-9) no longer carry anything in the code.
 
 ## Findings
 
-`None` open. CR-001 to CR-008 are resolved; the evidence is in `code-review-revision-record.md`. The text of CR-007 and CR-008 is in this file at commit `6f53e1a651`, that of CR-004 to CR-006 at `e7e55ee211`.
+### CR-009 — Low: four texts still describe the replaced design
+
+- Category: 10 (`Cleanup Completeness`). Classification: `Local Fix`, implementation.
+- Protects: the design's Removal Plan ("their tests … and docs"), Principle 17.
+- Evidence:
+  1. `autobyteus-server-ts/docs/modules/application_orchestration.md:334-335`: a reentry "starts the switches that wait for its conversations (without waiting for them)". `recoverParticipants` does nothing of the kind any more.
+  2. `agent-execution/input/runtime-change-notice.ts:18-19`: the notice is true too when the agent goes on with the launch it had, "because the new one did not start". That is the way back the user refused (DEC-011). An agent goes on with its old launch only when the new one was **not saved**; when the new one does not start it gets no notice.
+  3. `agent-execution/services/agent-run-manager.ts:31`: the limit is described as an account change's only; a Save, a person's Stop of a member and "stop working and save" use it now.
+  4. `autobyteus-web/components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts:223`: the sample message has the removed sentence "It is tried again with its next message."
+- Response: correct the four texts. No behavior is concerned.
+
+### CR-010 — Low: six changed test files have no decision in the Test Impact Plan
+
+- Category: 11 (`Tests And API/E2E Readiness`). Classification: `Local Fix`, implementation (the handoff).
+- Protects: the test catalog's rule that each test a change touches has its decision; the same as CR-003.
+- Evidence: `architecture/others/application-framework-boundaries.test.ts`, `application-key-problem.test.ts`, `application-team-input-root-dispatch.test.ts`, `application-run-failure-reporting.test.ts` (all `unit/application-orchestration/` but the first), `unit/application-agent-streaming/application-agent-account-move.test.ts`, `unit/application-platform/application-launch-configuration-service.test.ts`. The changes themselves are right: removed ports and phases, and the new answer of the configuration service.
+- Response: name them in the rows they belong to.
+
+Resolved: CR-001 to CR-008, see `code-review-revision-record.md`.
 
 ## Follow-ups
 
-- Follow-ups this review added: FU-003 (done in this ticket since SR-010), FU-011
+- Follow-ups this review added: none this round; earlier FU-003 (done in this ticket), FU-011. FU-014 (the implementer's) is rightly a follow-up: the line is on the base.
 
 ## Review Scorecard (Mandatory)
 
@@ -190,15 +209,15 @@ Files with a signal; every other changed source file is under 420 lines with a s
 | 7 | `Separation Of Concerns And File Placement` | 10 | — |
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
-| 10 | `Cleanup Completeness` | 10 | — |
-| 11 | `Tests And API/E2E Readiness` | 10 | — |
+| 10 | `Cleanup Completeness` | 9.5 | CR-009 (`Low`) |
+| 11 | `Tests And API/E2E Readiness` | 9.5 | CR-010 (`Low`) |
 
-- Pass bar `9.2` in every category: met. Only category 10 was scored again in round 5; the others are carried from CRR-004.
-- Overall: `10/10`
+- Pass bar `9.2` in every category: met.
+- Overall: `9.9/10`
 
 ## Classification
 
-`N/A` (Pass). Size `Medium` and risk `High` stay right.
+`N/A` (Pass). CR-009 and CR-010 are `Local Fix`; they change no behavior, hold nothing up, and go in with the next implementation change on this branch, at the latest with the merge below. Size `Medium` and risk `High` stay right.
 
 ## Recommended Recipient
 
@@ -206,12 +225,12 @@ Files with a signal; every other changed source file is under 420 lines with a s
 
 ## Residual Risks
 
-- `CONV-03` failed once in a run that a restart of AutoByteus cut off; its error text is lost and its cause is not known (it passed twice after). TESTING.md Rule 9 asks for the cause: when API/E2E sees it again, keep the text.
-- After such a pick, a new conversation still starts only when every member's model can be used, as today (AC-012 says so).
-- Stopping a test node once printed `Backend shutdown incomplete … Application platform lifecycle cleanup failed` (`evidence/API-20-29-browser-run-1-node-stop.log`). Seen once, cause not known. If it comes back, keep the inner errors, which that log cuts off.
-- `API-12` and `API-37` are left for the next API/E2E round.
-- A real Codex command that holds a switch, and one that never ends, were not run; the scripted Codex answers as the code expects (IMP-32).
-- AC-017 with an application built on the released SDK, and the new chat on an older AutoByteus, were not run together; the second has a component test.
+- **The target branch has moved with server code.** `origin/personal` now holds autobyteus-979 (an agent switches an account; the handoff's "no server change" is out of date). A trial merge conflicts in `restart-resume/runtime-account-restart.ts`, where this ticket put the question "does it work?" into `runWorkOf`, and in `application-account-switch.e2e.test.ts`, `GLOSSARY.md` and `docs/design-cases.md`. The source conflict is implementation work, and its result needs a look by this role.
+- **The secret gate stops a push** at `probes/api-e2e/live-host.mjs:131` (commit `092a0d8f0e`, API/E2E's). I read the line: a made-up key for a scripted model. The ticket's documents name that commit and later ones, so an exact entry in `.gitleaks.toml` (this commit, this path, this value, as the one for autobyteus-792) does less harm than a rewrite. To be settled before the push.
+- Not run anywhere yet: a stop at work on a real Codex, Claude or Antigravity program; a program on a built server that never answers the interrupt (unit-tested for agent and member).
+- A Codex member with only a background command, whose save fails after its stop, is not told at once (C-20).
+- `CONV-03` failed once in a run that a restart of AutoByteus cut off; cause not known. When it comes back, keep the text.
+- Stopping a test node once printed `Application platform lifecycle cleanup failed`; cause not known. The shutdown step this ticket had added there is gone. If it comes back, keep the inner errors.
 
 ## Latest Authoritative Result
 
@@ -219,7 +238,7 @@ Files with a signal; every other changed source file is under 420 lines with a s
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `10/10`; no category below `10`
+- Score: overall `9.9/10`; category 10: 9.5 (CR-009); category 11: 9.5 (CR-010)
 - Failure Origin: `N/A`
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: no open finding. FU-011 is a follow-up.
+- Notes: two `Low` findings, texts only.

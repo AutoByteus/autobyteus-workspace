@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail (`Design Impact`) | CR-004, CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-004 | Fail | Fail (`Local Fix`) | CR-004, CR-005, CR-006 (resolved); CR-007, CR-008 |
 | CRR-005 | `code-review-report.md` | Implementation Review, IR-005 | Fail | Pass | CR-007, CR-008 (resolved) |
+| CRR-006 | `code-review-report.md` | Implementation Review, IR-006 | Pass | Pass | CR-009, CR-010 |
 
 ## Revision Entries
 
@@ -151,3 +152,34 @@
 - Material score or classification changes: category 10 from 8 to 10
 - Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informed
 - Remaining risks or uncertainty: as CRR-004
+
+### CRR-006 — sixth source review, on the changed design
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-006
+- Relevant solution revision IDs: SR-014 to SR-017
+- Relevant architecture-review revision IDs: ARCH-REV-012 to ARCH-REV-015
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-001 (its round 2 was stopped by the change of requirements)
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-005), for the replaced design
+- Current authoritative result: `Pass`, 9.9/10
+- What changed in the review result and why: a Save stops a working agent, switches it and tells it to go on; the stored switch, the waiting and the way back are gone. Every use case was traced again. The removal is complete but for four texts
+- Supported product scenario / material-premise basis changes: UC-007 withdrawn; UC-003 and UC-006 as changed by the user (DEC-001, DEC-011)
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved | Resolved | IR-006 | `savePick` still saves without the model check; `application-picked-model-save.test.ts` runs the real configuration service |
+| CR-002, CR-003 | Resolved | Resolved | IR-006 | One launch type; CR-003's kind came back with other files as CR-010 |
+| CR-004, CR-006 | Resolved | Resolved | IR-006 | `agent-chat.ts` and `activateStarted` not touched |
+| CR-005 | Resolved | Resolved, by another rule | SR-014, IR-006 | A Codex command counts as work (`runWorkOf`); it ends with the stop and the agent is told (SV-08) |
+| CR-007, CR-008 | Resolved | Resolved | IR-006 | `endRun` unchanged; the store of CR-008 is removed |
+
+- New or remaining finding IDs: CR-009 (`Low`), CR-010 (`Low`)
+- Material score or classification changes: categories 10 and 11 from 10 to 9.5
+- Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informed
+- Remaining risks or uncertainty: the report's Residual Risks; first the merge with autobyteus-979 and the secret gate
