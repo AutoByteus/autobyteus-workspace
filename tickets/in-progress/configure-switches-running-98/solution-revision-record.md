@@ -171,3 +171,15 @@
 - Intended behavior changed: `Yes`, by the user
 - Classification: `Architecture Design Complete`, unchanged Medium, High risk
 - Next action: architecture review round 12, on the difference to SR-013 (`c12ee2b503`); then implementation, source review, API/E2E
+
+## SR-015 (2026-12-27): answers to ARCH-REV-012
+
+- Trigger: architecture review round 12, Fail on SR-014: AR-013, AR-014 (Medium), AR-015, AR-016 (Low), `Design Impact`
+- Prior result: SR-014; the way of a single agent, both ways back, the page events and the removal hold
+- Reality check: a team member at work or with a background command when he saves: ordinary use; a program that does not answer an interrupt was run in autobyteus-498
+- AR-013: the stop's own word counts only when `workOf` answered `null`
+- AR-014: `releaseRuntimeForUserStop` gets the account change's limit, the reviewer's way; it reaches the person's Stop of a member and "stop working and save" too, named in Change Scope and tested. Codex's further 10 s named
+- AR-015: the sender joins `turn-failure-records.ts`. AR-016: outcome of `already_switched` defined
+- Requirements: unchanged. Intended behavior changed: `No`
+- Classification: `Architecture Design Complete`, unchanged Medium, High risk
+- Next action: architecture review round 13, on the difference to SR-014 (`c55ec58f6e`)

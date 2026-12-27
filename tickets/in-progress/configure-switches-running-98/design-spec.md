@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-014` (the user's change of DEC-001: a Save stops a working agent; builds on autobyteus-87 and autobyteus-97)
+- Current solution revision ID: `SR-015` (answers ARCH-REV-012; SR-014: the user's change of DEC-001, a Save stops a working agent; builds on autobyteus-87 and autobyteus-97)
 - Approved requirements baseline: `requirements-doc.md`, SR-014; the user, 2026-12-26 (DEC-002, DEC-003 and the pick saved in Configure) and 2026-12-27 (DEC-001, DEC-016); DEC-004 to DEC-020 otherwise by the Solution Designer within that direction
 - Behavior-defining supplements: `None`
 - User approval of the design: `Not required`
@@ -78,7 +78,7 @@ Saving a launch for an application's agent or team, in Configure or by a pick in
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-009, UC-013. Areas: the ready-made chat's connection after a pick (`@autobyteus/application-frontend-sdk`) and one comment in `@autobyteus/application-sdk-contracts`, released together as SDK 0.7.1; the application's launch configuration and orchestration, the standalone run lifecycle's owner operations and how it starts a run nobody has spoken in (**every** standalone run, not only applications'), the application page's event stream and conversation read, Configure on computer and phone, one sample application's page.
+- In scope: UC-001 to UC-009, UC-013. Areas: the ready-made chat's connection after a pick (`@autobyteus/application-frontend-sdk`) and one comment in `@autobyteus/application-sdk-contracts`, released together as SDK 0.7.1; the application's launch configuration and orchestration, the standalone run lifecycle's owner operations and how it starts a run nobody has spoken in (**every** standalone run, not only applications'), the stop of one team member (`releaseRuntimeForUserStop`, which gets the time limit; it is also the person's Stop of a member and "stop working and save" in the main app: they no longer hang on a program that does not answer, and are otherwise as before), the application page's event stream and conversation read, Configure on computer and phone, one sample application's page.
 - Derived consumers: of a turn end without a turn (DS-006): the ready-made chat (nothing to change), `socratic-tutor-session.ts` (corrected). Of the PUT/DELETE answer: `useApplicationLaunchSetup.ts` only. The new notice: agent memory records it; the main app's notice row labels it; the application chat's mapper leaves it out.
 - Deliberately left alone: everything else of the `@autobyteus/application-*` packages; the shared quiet check `tryPrepareIfQuiescent` (FU-007); the hand-over message; `observed-run-lifecycle*.ts` and both lifecycle observers (as on `origin/personal` again); a pick in the chat of a working agent (`WORKING`); `updateSelection` and its rule that Studio's Settings cannot switch an application's run (`canSwitchRuntime`); Model Routing's automatic switches; `switchMemberRuntime`, the pick's switch of a team member; folders.
 - Follow-ups: FU-001, FU-007 to FU-010, FU-012 (`follow-ups.md`); FU-003 is done here
@@ -235,8 +235,8 @@ The way back, when the start fails: before its commit the helper reads the launc
 
 **DS-002 and DS-003, an agent that works (UC-003).** Only a Save, or a pick's save for the other conversations, passes `mayStop: "all"`. It is the platform's way after an account change:
 1. *Checks first,* as built (`checkRuntimeSwitch`, `planTeamLaunchSave`): a switch that would be refused stops nothing.
-2. *Did it work?* `conversationRuns.workOf(run)` → `null | {interruptedTurn}` just before the stop, for an agent and a member alike, by the live run's ID: `busyStatusOf(run)`; not busy → `inspectBackgroundWork([run], 1 s)`, `running` counts, no answer does not. `interruptedTurn`: the status was `initializing` or `running`. The stop itself also says whether it interrupted the run (`interrupted`; a member: `stopped.interruptedAddresses`), which covers a turn that began in between: then `interruptedTurn` is true.
-3. *Stop, commit, start.* An agent: `AgentRunManager`'s stop for an account change, under a neutral name (`interruptAndRelease`) that both callers use. A member: `updateSelections` with "all", which stops this member only.
+2. *Did it work?* `conversationRuns.workOf(run)` → `null | {interruptedTurn}` just before the stop, for an agent and a member alike, by the live run's ID: `busyStatusOf(run)`; not busy → `inspectBackgroundWork([run], 1 s)`, `running` counts, no answer does not. `interruptedTurn`: the status was `initializing` or `running`. The stop itself also says whether it interrupted the run (`interrupted`; an agent: its status was `initializing` or `running` when the stop began; a member: it is in `stopped.interruptedAddresses`). That word counts **only when `workOf` answered `null`**: a turn began in between, so `interruptedTurn` is true. When `workOf` answered, its `interruptedTurn` stands, because the Team's list also names a member that has only a background task (AR-013).
+3. *Stop, commit, start.* An agent: `AgentRunManager`'s stop for an account change, under a neutral name (`interruptAndRelease`) that both callers use. A member: `updateSelections` with "all", which stops this member only, through `releaseRuntimeForUserStop`. That one waited for the interrupt without a limit, so a program that does not answer would have held the Save, the conversation's queue and the Team for good (AR-014). It now takes the two steps its handle already has in `stopForAccountChange`: the manager's interrupt with its limit, then its own release. *How long a stop takes:* 10 s at most for the interrupt; Claude, Grok Build and Antigravity are then ended. Codex's program serves other runs and is not ended: its release waits up to 10 s more, then the run counts as not stopped (autobyteus-498).
 4. *Go on.* For one that worked, `conversationRuns.continueStopped(run, {interruptedTurn})` posts the notice through the existing `postNoticeTo`, inside the binding's queue operation, so before any person's message. One at rest gets none.
 
 The notice (`agent-execution/input/runtime-change-notice.ts`), its last two sentences shared with the account change's text, one copy:
@@ -426,6 +426,8 @@ All collaborators come by constructor from `create-application-orchestration-ser
 
 `updateSelections` results: `UPDATED` → switched; `UNCHANGED` → already; `MEMBERS_RUNNING`, `RUN_ACTIVE` → `busy` for a retry, `refused` with `message` for a Save (with "all" only a Team that is just starting or stopping answers so); all others → refused with `message`.
 
+`switchBoundRunInPlace` `already_switched` (something else, such as Model Routing, changed the stored launch between the reading and the commit): the row is kept; `refused` for a Save, with "its model was changed at the same moment"; `busy` for a retry; and the notice if the run was stopped at work. `not_quiet` → `busy`.
+
 ## Target Subsystem / Folder / File Mapping
 
 | Path | Change | What Changes |
@@ -441,8 +443,10 @@ All collaborators come by constructor from `create-application-orchestration-ser
 | `agent-execution/runtime/application-conversation-runs.ts`, `application-run-access.ts`, `application-platform/execution/application-execution-scope{,-contracts}.ts` | Modify | `workOf` instead of `backgroundWorkOf`; `continueStopped`; its input `getActiveRun`, passed on by the scope |
 | `agent-execution/input/runtime-change-notice.ts` | Add | The notice; `stoppedWorkLines({interruptedTurn})`, which `restart-resume/account-change-notice.ts` uses too, its text unchanged |
 | `agent-execution/domain/system-task-notification-senders.ts`, `agent-memory/services/runtime-memory-event-accumulator.ts` | Modify | The sender, recorded |
-| `autobyteus-web/components/conversation/segments/SystemTaskNotificationSegment.vue`, its catalog keys and test; `GLOSSARY.md`, `docs/modules/run_events.md` | Modify | The sender beside the account change's, wherever that one is named; label "Agent runtime or model changed" ("智能体运行时或模型已更改") |
-| `agent-execution/services/agent-run-manager.ts` | Modify | `interruptAndRelease`, the body of `stopForAccountChange`, which goes; its callers use the new name |
+| `autobyteus-web/components/conversation/segments/SystemTaskNotificationSegment.vue`, its catalog keys and test; `GLOSSARY.md` | Modify | The sender beside the account change's, wherever that one is named; label "Agent runtime or model changed" ("智能体运行时或模型已更改") |
+| `agent-execution/services/agent-run-manager.ts` | Modify | `interruptAndRelease`, the body of `stopForAccountChange`, which goes; its callers use the new name; likewise `interruptForAccountChange` → `interruptWithLimit` |
+| `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` and its test | Modify | `releaseRuntimeForUserStop`: the interrupt with the limit |
+| `agent-execution/turn-failures/turn-failure-records.ts` and its test | Modify | The new sender among those whose notice continues a failed turn, beside the account change's: an agent whose turn failed while its background task runs goes on by this notice, so that failure reads "continued". `docs/modules/run_events.md` names it in the same list |
 | `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts` and its test; `autobyteus-application-sdk-contracts/src/index.ts` (comment) | Modify | DS-007 |
 | `orch/services/application-orchestration-host-service.ts` | Modify | Delegates save and reset; saves a `SWITCHED` pick; applies before input |
 | `orch/services/application-run-observer-service.ts` | Restore | Without `onAgentAtRest` |
@@ -511,7 +515,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 
 ## Key Tradeoffs
 
-- A Save and a pick answer when the new runtimes have started: some seconds, for many live conversations longer (four at once), so that Configure and the chat say truly what happened. Configure shows "Saving…" meanwhile. A working agent adds its stop, 10 s at most. As long as a refusal's reason stands, each message to a conversation that could not switch tries it first and waits that long.
+- A Save and a pick answer when the new runtimes have started: some seconds, for many live conversations longer (four at once), so that Configure and the chat say truly what happened. Configure shows "Saving…" meanwhile. A working agent adds its stop: normally moments, 10 s when its program does not answer, 20 s for Codex. As long as a refusal's reason stands, each message to a conversation that could not switch tries it first and waits that long.
 - Each live agent at rest gets a new runtime process at the Save, not at its next message: its binding must stay live.
 - A turn end without a turn stretches a public event. It is the only one that makes the released chat read again and stay connected. A page that listens itself and takes every turn end for its own answer's can be confused; of the known applications only the sample does so, and it is corrected. FU-001 replaces it with an event of its own.
 - A live agent's switch leaves nothing pending, so autobyteus-844's re-edit of a pending pick no longer applies to it: two switches that each start a new session give two rows without a message between, and one taken back does not return to the old session: the next message carries the hand-over. A change within the same session writes no row, as today (DEC-014, `evidence/IMP-02-pick-taken-back.md`). A stopped conversation and a team member keep the re-edit.
@@ -527,7 +531,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 - **A new member of an application's team starts on its agent's own default or the run's first launch, not on what Configure shows** (87's rule for members that join). That holds for a Save made before it joined; one made after the update reaches it (DS-005, `joins`). FU-010.
 - **A live team changes its members in the milliseconds before the binding is told:** an attempt in that moment could name an address that has just got another agent. Accepted: it needs an edit of a shared team at the instant a switch is applied, and the member's model can be saved again.
 - **959 (merged, in this branch)** changed the hand-over notice, the wake after a restart and `conversation-account.ts`. API/E2E repeats AC-001, AC-007 and the A → B → C hand-over.
-- **A provider that does not answer the interrupt:** released after 10 s. If the release fails too, the run stays, takes no message, and the Save says so; as after an account change.
+- **A provider that does not answer the interrupt:** released after 10 s. If the release fails too (Codex, after 10 s more), the run stays, takes no message, and the Save says so; as after an account change. The next attempt repeats the release.
 - **Two slots with the same agent:** no known application has this. A Save on either reaches all its conversations; a pick is saved in both. The last one counts.
 - **Two Saves of one slot at the same moment** (two windows): the last write wins; the difference of the earlier may name a leaf too many, which costs one check.
 
@@ -543,6 +547,9 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 | UC-003 the open chat during the continued turn | `Fixed` | It would have named the old model until that turn's end: told before the notice |
 | UC-003 stopped, then the new runtime does not start: agent, member | `Pass` | Way back, notice, refused with the reason |
 | UC-003 a turn begins between the question and the stop | `Pass` | The stop itself says that it interrupted |
+| UC-003 a member with a background task only | `Fixed` | The Team's list names it too, so it was told that its turn did not finish (AR-013): `workOf`'s answer stands |
+| UC-003 a member whose program does not answer the interrupt | `Fixed` | The Save never ended (AR-014): the stop has the limit |
+| UC-003 Model Routing changes the launch at the same moment | `Fixed` | The answer had no outcome (AR-016): row kept, refused, told to go on |
 | UC-003 the turn ends by itself between them | `Pass` | A notice too much: the agent looks and stops |
 | UC-003 an agent whose last turn failed, at rest | `Pass` | It does not work: switched, no notice; its Continue stays |
 | UC-006 saved back to the old model while a refused switch is stored | `Fixed` | It was stopped and started for nothing (AR-003): compared first |
@@ -582,7 +589,7 @@ Take `origin/personal` with autobyteus-97 in it as the base when it is merged. S
 ## Guidance For Implementation
 
 - Reproduction to start from: `tickets/done/app-agent-model-change-86/probes/configure-existing-conversation.mjs` (agent) and `api-e2e-team-conversation.mjs` (team): real node, web and Chrome, invented application, scripted runtimes, no account. Their "existing conversation keeps its model" must turn into "switches".
-- Tests of the stop, for an agent and for a member of a team: a turn held open (scripted), another runtime and another model of the same; a background task of a reporting runtime; a scripted Codex terminal; at rest (no notice); the new runtime does not start (goes on on the old one, told once, refused); the commit fails after the stop; a retry ("idle") on a working agent: not stopped, row kept. The other member's turn is never interrupted.
+- Tests of the stop, for an agent and for a member of a team: a turn held open (scripted), another runtime and another model of the same; a background task of a reporting runtime, with the exact text (no sentence on the turn), for the member too; a scripted Codex terminal; a program that never answers the interrupt (agent, member; also the person's Stop of a member and "stop working and save" in a Team); at rest (no notice); the new runtime does not start (goes on on the old one, told once, refused); the commit fails after the stop; a retry ("idle") on a working agent: not stopped, row kept. The other member's turn is never interrupted.
 - On the built server also: the backend is told no `RUN_TERMINATED`; the released SDK's chat takes the interrupted turn, the new one and the hidden notice, live and after a reload; the header names the new model while the continued turn still runs; a page whose own message was being answered at the Save.
 - Durable tests that become untrue: SV-01, SV-04, SV-07 (its working-lead step), SV-08 in `application-agent-conversation-switch.e2e.test.ts`. SW-05 stays (a pick while the agent works).
 - `activatePrepared` must drop the pending field from its target; the comparison after the commit fails otherwise.
