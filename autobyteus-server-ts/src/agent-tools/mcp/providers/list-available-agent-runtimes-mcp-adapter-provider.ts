@@ -26,8 +26,8 @@ export class ListAvailableAgentRuntimesMcpAdapterProvider implements AgentToolMc
       },
       configuredMcpCollisionPolicy: "protect_static_adapter" as const,
       isAvailable: () => true,
-      execute: async ({ rawArguments }) => {
-        const report = await listAvailableAgentRuntimesFor(rawArguments, this.peerDiscovery());
+      execute: async ({ session, rawArguments }) => {
+        const report = await listAvailableAgentRuntimesFor(rawArguments, this.peerDiscovery(), session.enabledTools);
         if (typeof report === "string") return toAgentToolMcpToolResult({ content: [{ type: "text", text: report }], isError: true });
         return report
           ? toAgentToolMcpToolResult(toAgentToolsMcpStructuredJsonResult(report))

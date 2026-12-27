@@ -1,0 +1,87 @@
+==== excerpt of IMP-10-e2e-account-switch.log
+# check: IMP-10
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.MeDqBetFiK COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account tests/e2e/runtime/runtime-management/application-account-switch --no-file-parallelism --no-watch)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:41 CET, load 23.90 27.60 32.50
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (24 tests) 264757ms
+     ✓ stops an idle and a working agent; the working one continues by itself, from the work journal, and the chat stays whole  4437ms
+     ✓ a Team stays live while its members stop; the working member continues by itself, the idle one at its next message  2994ms
+     ✓ Claude: a working agent continues by itself, told of the work journal once  1330ms
+     ✓ an agent and a Team member that stopped at the usage limit of the account that was left continue; one the person stopped does not  2833ms
+     ✓ a Team member the person stopped, alone or with a Team he used again, is not continued; his message and his Continue still start it  5185ms
+     ✓ a stopped member sent on with Continue, into the limit again, is continued by the next Switch: the Stop held one turn  2864ms
+     ✓ the account switched to is at its limit too: no second try; the next Switch continues the agent once more  4574ms
+     ✓ a continued agent whose program cannot start stays stopped, is not tried again, and goes on at the next message  3931ms
+     ✓ the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start  2600ms
+     ✓ a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet  1511ms
+     ✓ two Switches during one message's start: it arrives once, on the account in use at the end  2695ms
+     ✓ a Team member: the same, new and restored, while another member works  3766ms
+     ✓ a Task's first packet is taken once  2268ms
+     ✓ waits for the stop and arrives once: a single agent  2919ms
+     ✓ waits for the stop and arrives once: a Team member  2963ms
+     ✓ a message before anybody read who signed in; Check again then finds another person  2989ms
+     ✓ a message before anybody read who signed in; Check again then finds the same person  3230ms
+     ✓ by the same person: it goes on in its old conversation, told so by the notice, without a hand-over  1997ms
+     ✓ Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use  11346ms
+     ✓ Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next message is handed over  42048ms
+     ✓ a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers  22126ms
+     ✓ a delegator and its working delegated run both continue, and so does a delegated run that stopped at the limit and was unloaded  62475ms
+     ✓ an idle delegator is not woken, only its working delegated run is; a run whose Task was cancelled is not continued  3865ms
+     ✓ a delegated Team whose member stopped at the limit and went quiet: the unloaded member continues, its idle delegator does not  63495ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (16 tests) 80820ms
+   ✓ keeps the original stream across repeated switches, re-login and removal (Team: false)  3185ms
+   ✓ keeps the original stream across repeated switches, re-login and removal (Team: true)  3400ms
+   ✓ continues on Default after the added account hits a limit; subsequent events still arrive  2272ms
+   ✓ stop waits for the replacement that a Switch is still starting  2335ms
+   ✓ subscribe waits for the replacement that a Switch is still starting  2426ms
+   ✓ send waits for the replacement that a Switch is still starting  2434ms
+   ✓ a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened  2441ms
+   ✓ Switch stops a working agent; its next message is handed over (Team: false)  1604ms
+   ✓ Switch stops a working agent; its next message is handed over (Team: true)  1712ms
+   ✓ a Switch while an agent is being launched: its first message arrives once, on the account in use at the end  1544ms
+   ✓ 'claude' chosen in the application's setup: there, and back while it works (Team: false)  2687ms
+   ✓ 'claude' chosen in the application's setup: there, and back while it works (Team: true)  2499ms
+   ✓ 'grok' chosen in the application's setup: there, and back while it works (Team: false)  15156ms
+   ✓ 'grok' chosen in the application's setup: there, and back while it works (Team: true)  24481ms
+   ✓ 'agy' chosen in the application's setup: there, and back while it works (Team: false)  3396ms
+   ✓ 'agy' chosen in the application's setup: there, and back while it works (Team: true)  3576ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (6 tests) 47770ms
+   ✓ 'codex': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back  2996ms
+   ✓ 'claude': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back  3187ms
+   ✓ 'grok': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back  27834ms
+   ✓ 'agy': an Org stays open while its Agent and its Team's Agent are stopped; the working one continues by itself, the idle one at its next message, there and back  4312ms
+   ✓ an Org's Agent and its Team's Agent that stopped at the usage limit of the account that was left continue, once  2878ms
+   ✓ an Org the person stopped and uses again keeps its stopped agent stopped; an Org that stays stopped is not opened (autobyteus-959)  4596ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 44122ms
+   ✓ each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not  25189ms
+   ✓ after a restart, a Switch still continues each run that had stopped at the usage limit, and none that the person had stopped  13730ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts (3 tests) 26729ms
+   ✓ an agent on another runtime lists every account and switches one on a node whose page was never opened  11969ms
+   ✓ an agent on the switched runtime gets the result and ends its turn with its answer; its next message starts it on the new account  5820ms
+   ✓ an agent whose turn fails at the old account's limit after it asked is stopped and continues on the new one  3630ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 23060ms
+   ✓ 'codex': a conversation goes on through Switch, Switch back while it works, and Remove  2461ms
+   ✓ 'claude': a conversation goes on through Switch, Switch back while it works, and Remove  2028ms
+   ✓ 'grok': a conversation goes on through Switch, Switch back while it works, and Remove  11481ms
+   ✓ 'agy': a conversation goes on through Switch, Switch back while it works, and Remove  2709ms
+   ✓ agy: an agent that only a background command keeps busy counts as working, and the command ends with it  1617ms
+   ✓ claude: a command that a Switch stopped is handed over as interrupted, not as refused by the person  1203ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13805ms
+   ✓ isolates 'codex' PTY sign-in, Use, its own conversations and logout  1674ms
+   ✓ isolates 'claude' PTY sign-in, Use, its own conversations and logout  1214ms
+   ✓ isolates 'grok' PTY sign-in, Use, its own conversations and logout  1501ms
+   ✓ isolates 'agy' PTY sign-in, Use, its own conversations and logout  1433ms
+   ✓ a limit card keeps the account it ran on through the Switch that continues the run; an expired sign-in never switches  2659ms
+   ✓ a refused window gets no login output; a cancelled or failed Add leaves no account  733ms
+   ✓ distinguishes a new organization from a duplicate and retires the old identity  2066ms
+   ✓ refuses a corrupt account list without changing the selection or signing out  435ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts (4 tests) 7418ms
+   ✓ 'codex': the first sign-in is in use at once; after it ended, the line says who signed in  1507ms
+   ✓ 'claude': the first sign-in is in use at once; after it ended, the line says who signed in  1309ms
+   ✓ 'grok': the first sign-in is in use at once; after it ended, the line says who signed in  1479ms
+   ✓ 'agy': the first sign-in is in use at once; after it ended, the line says who signed in  1478ms
+ Test Files  8 passed (8)
+      Tests  69 passed (69)
+   Duration  538.85s (transform 8.53s, setup 518ms, import 28.63s, tests 508.48s, environment 0ms)
+exit 0

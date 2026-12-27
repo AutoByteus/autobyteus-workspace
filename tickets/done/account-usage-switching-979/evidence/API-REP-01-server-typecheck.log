@@ -1,0 +1,10 @@
+# case: REP-01b
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979; pnpm -C autobyteus-server-ts typecheck)
+# commit: 832d608a54 ; uncommitted:  M autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/ ?? autobyteus-server-ts/tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 36.8s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+[typecheck] PASS
+exit 0

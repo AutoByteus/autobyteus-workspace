@@ -1,0 +1,19 @@
+# check: CRR-002 (code review), resolution of CR-001
+# commit: 832d608a54; built with pnpm -C autobyteus-server-ts build, then vitest run of one throwaway e2e file (removed again)
+# environment: Darwin 25.6.0 arm64, node v22.23.1, env -i with PATH HOME TMPDIR (temporary HOME), COREPACK_HOME; stand-in programs, no real account
+# date: 2026-12-27 09:53 CET
+
+The same set-up and the same two cases, word for word, as in CRR-001-claude-asking-agent-at-limit.txt. There the subject was continued 0 times.
+
+==== excerpt of the run's log
+CRR control continued 1 idle
+CRR subject {"runtime":"claude_agent_sdk","accountInUse":{"accountId":"06e82ebc-4551-4f3f-92c5-d1dd9b5415e0","email":"claude-added@example.invalid","organization":"North"},"agentsFailedToStop":0} continued 1 idle
+CRR log Usage limit reached by agent run 'agent_ffdbd7db_f4dd0de5b6aa49a2813623fd71b2b6cd'; Model Routing is off, so it stays in Error.
+Account change resumed host run 'agent_ffdbd7db_f4dd0de5b6aa49a2813623fd71b2b6cd' of agent 'agent_ffdbd7db_f4dd0de5b6aa49a2813623fd71b2b6cd'
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change resumed host run 'agent_e2579234_df6e9d1b3a1d464ab328144e5308b0d9' of agent 'agent_e2579234_df6e9d1b3a1d464ab328144e5308b0d9'
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+ ✓ tests/e2e/runtime/runtime-management/zz-crr002-throwaway.e2e.test.ts (2 tests) 54362ms
+   ✓ control: a Claude agent that failed at the limit some seconds ago is continued by a Switch  23746ms
+   ✓ subject: a Claude agent that asked, then failed at the old limit  25455ms
+      Tests  2 passed (2)

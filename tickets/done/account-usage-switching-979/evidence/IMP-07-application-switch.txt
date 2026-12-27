@@ -1,0 +1,24 @@
+==== excerpt of /tmp/979-checks/IMP-07-application-switch.log
+# check: IMP-07
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cOWkZbGaB7 COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts --no-watch)
+# commit: ba051d7d96
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:12 CET, load 51.79 40.50 38.66
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (16 tests) 84149ms
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Duration  98.79s (transform 10.77s, setup 202ms, import 13.90s, tests 84.15s, environment 0ms)
+exit 0
+
+==== excerpt of /tmp/979-checks/IMP-07-one-case-made-to-fail.log
+# check: IMP-07
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cOWkZbGaB7 COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/e2e/runtime/runtime-management/zz-negative-control.e2e.test.ts --no-watch)
+# commit: ba051d7d96
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:14 CET, load 28.32 36.17 37.23
+   × continues on Default after the added account hits a limit; subsequent events still arrive 12161ms
+ FAIL  tests/e2e/runtime/runtime-management/zz-negative-control.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Duration  106.49s (transform 9.76s, setup 231ms, import 12.99s, tests 92.73s, environment 0ms)
+exit 1

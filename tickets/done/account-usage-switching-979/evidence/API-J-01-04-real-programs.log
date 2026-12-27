@@ -1,0 +1,80 @@
+# J-01 to J-04: the real Codex, Claude Code, Grok and Antigravity programs as the agent that lists and switches.
+# Probes: probes/J-01-03-real-program.probe.ts.txt (fence J-01-03-fence.sb), probes/J-04-real-agy.probe.ts.txt (fence J-04-agy-fence.sb).
+# Each program ran behind sandbox-exec (no outside network, the person's sign-ins unreadable) on a scripted local model;
+# the accounts are invented ones of the stand-in. Only the P979 lines and results are kept; long lines cut at 700 characters.
+
+===== J-codex =====
+# case: J-01
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; env PROBE_BIN_CODEX=<home>/.local/bin/codex PROBE_FENCE=/tmp/979-api/J-fence.sb node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+P979 codex program codex-cli 0.180.0
+P979 codex fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P979 codex fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+P979 codex tools offered to the model
+P979 codex the list the model got (cut) "agentRuntimes":[{"runtime":"codex_app_server","name":"Codex App Server","models":[{"id":"gpt-5.6-luna","name":"GPT-5.6-LUNA (default reasoning: medium)","blocked":{"until":"2026-10-30T19:57:53.000Z","by":"Weekly"}}],"accountInUse":{"accountId":"default","email":"codex-own@example.invalid","limits":[{"name":"Weekly","remainingPercent":0,"resetsAt":"2026-10-30T19:57:53.000Z"}]},"otherAccounts":[{"accountId":"3745b016-4016-4520-98f7-1b9c87c78072","email":"codex-added@example.invalid","limits":[{"name":"Weekly","remainingPercent":0,"resetsAt":"2026-10-30T19:57:53.000Z"}]}]},{"runtime":"autobyteus","name":"AutoByteus","providers":[{"provider":"LM Studio","
+P979 codex the switch result the model got (cut) tent":[{"type":"text","text":"{"runtime":"codex_app_server","accountInUse":{"accountId":"3745b016-4016-4520-98f7-1b9c87c78072","email":"codex-added@example.invalid"},"agentsFailedToStop":0}"}],"str
+P979 codex requests so far list switch answer text+mid
+P979 codex program starts so far own
+P979 codex frames AGENT_STATUS,AGENT_STATUS,AGENT_COMMAND_ACK,AGENT_STATUS,TURN_STARTED,AGENT_COMMAND_ACK,TURN_COMPLETED,AGENT_STATUS,AGENT_STATUS
+P979 codex program starts for the next message added added
+P979 codex chat holds the account email true
+ ✓ tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts > real codex: the agent lists both accounts, switches, answers, and its next message is heard on the new account 8617ms
+      Tests  1 passed (1)
+exit 0
+
+===== J-claude =====
+# case: J-02
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; env PROBE_BIN_CLAUDE=<home>/.local/bin/claude PROBE_FENCE=/tmp/979-api/J-fence.sb node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/zz-probe-979-real-claude.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-claude.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+P979 claude program 2.1.358 (Claude Code)
+P979 claude fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P979 claude fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+P979 claude tools offered to the model list_available_agent_runtimes mcp__autobyteus_agent_tools__list_available_agent_runtimes mcp__autobyteus_agent_tools__switch_agent_runtime_account
+P979 claude the list the model got (cut) "agentRuntimes":[{"runtime":"claude_agent_sdk","name":"Claude Agent SDK","models":[{"id":"claude-fake-sonnet","name":"Claude Fake Sonnet"}],"accountInUse":{"accountId":"default","email":"claude-own@example.invalid","organization":"North","limits":[{"name":"5-hour","remainingPercent":13,"resetsAt":"2026-10-24T21:10:00.354Z"},{"name":"Weekly","remainingPercent":78,"resetsAt":"2026-10-31T16:00:00.354Z"},{"name":"Weekly · Fable","remainingPercent":100,"resetsAt":"2026-10-31T16:00:00.000Z"}]},"otherAccounts":[{"accountId":"46217ca6-b5e3-439f-aedc-d4d22111b81a","email":"claude-added@example.invalid","organization":"North","limits":[{"name":"5-hour","remain
+P979 claude the switch result the model got (cut) ype":"tool_result","content":"{"runtime":"claude_agent_sdk","accountInUse":{"accountId":"46217ca6-b5e3-439f-aedc-d4d22111b81a","email":"claude-added@example.invalid","organization":"North"},"agentsFailedToStop":0}","cache
+P979 claude requests so far list switch answer text+mid
+P979 claude program starts so far own
+P979 claude frames AGENT_STATUS,AGENT_STATUS,AGENT_COMMAND_ACK,AGENT_STATUS,TURN_STARTED,AGENT_COMMAND_ACK,TURN_COMPLETED,AGENT_STATUS,AGENT_STATUS
+P979 claude program starts for the next message added
+P979 claude chat holds the account email true
+ ✓ tests/e2e/runtime/runtime-management/zz-probe-979-real-claude.e2e.test.ts > real claude: the agent lists both accounts, switches, answers, and its next message is heard on the new account 8588ms
+      Tests  1 passed (1)
+exit 0
+
+===== J-grok =====
+# case: J-03
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; env PROBE_BIN_GROK=<home>/.grok/bin/grok PROBE_FENCE=/tmp/979-api/J-fence.sb node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/zz-probe-979-real-grok.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-claude.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-grok.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+P979 grok program grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+P979 grok fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P979 grok fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+P979 grok tools offered to the model Await CallMcpTool CreateGoal Delete EditNotebook FetchMcpResource GetMcpTools Glob Grep ListMcpResources Read SendFeedback Shell StrReplace SwitchMode TodoWrite UpdateGoal WebSearch Write
+P979 grok the list the model got (cut) "agentRuntimes":[{"runtime":"grok_build","name":"Grok Build","models":[{"id":"grok-4.7","name":"Grok 4.7","contextTokens":256000}],"accountInUse":{"accountId":"default","email":"grok-own@example.invalid","limits":[{"name":"Billing period","resetsAt":"2026-10-29T00:00:00.000Z"}],"limitsNote":"Grok does not report how much of the period is used."},"otherAccounts":[{"accountId":"47de3b18-eed1-4969-b89d-4ff6787d93ef","email":"grok-added@example.invalid","limits":[{"name":"Billing period","resetsAt":"2026-10-29T00:00:00.000Z"}],"limitsNote":"Grok does not report how much of the period is used."}]},{"runtime":"autobyteus","name":"AutoByteus","providers":[{"pr
+P979 grok the switch result the model got (cut) utput","call_id":"call_3","output":"{"runtime":"grok_build","accountInUse":{"accountId":"47de3b18-eed1-4969-b89d-4ff6787d93ef","email":"grok-added@example.invalid"},"agentsFailedToStop":0}"}
+P979 grok requests so far list switch answer
+P979 grok program starts so far own
+P979 grok frames AGENT_STATUS,AGENT_STATUS,AGENT_COMMAND_ACK,AGENT_STATUS,TURN_STARTED,TURN_COMPLETED,AGENT_STATUS,AGENT_STATUS
+P979 grok program starts for the next message added
+P979 grok chat holds the account email true
+ ✓ tests/e2e/runtime/runtime-management/zz-probe-979-real-grok.e2e.test.ts > real grok: the agent lists both accounts, switches, answers, and its next message is heard on the new account 18751ms
+      Tests  1 passed (1)
+exit 0
+
+===== J-agy =====
+# case: J-04
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; env PROBE_AGY=<home>/.local/bin/agy PROBE_FENCE=/tmp/979-api/J-agy-fence.sb PROBE_REAL_HOME=<home> node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/zz-probe-979-real-agy.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-agy.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-claude.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-codex.e2e.test.ts ?? tests/e2e/runtime/runtime-management/zz-probe-979-real-grok.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+P979 agy program 1.6.4
+P979 agy fence, outside address: EPERM | the person's Antigravity folder: ls: <home>/.gemini: Operation not permitted
+P979 agy how the tools are declared call_mcp_tool of 9
+P979 agy the list the model got (cut) "agentRuntimes":[{"runtime":"antigravity_cli","name":"Antigravity CLI","models":[{"id":"gemini-3.8-flash-low","name":"Gemini test"}],"accountInUse":{"accountId":"default","email":"agy-own@example.invalid","limits":[{"name":"Gemini Models · weekly","remainingPercent":99,"resetsAt":"2026-10-31T04:59:08.000Z"},{"name":"Gemini Models · 5-hour","remainingPercent":98,"resetsAt":"2026-10-24T21:45:12.000Z"},{"name":"Claude and GPT models · weekly","remainingPercent":0,"resetsAt":"2026-10-26T10:22:39.000Z"},{"name":"Gemini 4 Argon · weekly","remainingPercent":40,"resetsAt":"2026-10-26T12:35:29.000Z"}]},"otherAccounts":[{"accountId":"0ebe0629-2582-466a-ab5b-73
+P979 agy the switch result (cut) {"output":"{"runtime":"antigravity_cli","accountInUse":{"accountId":"0ebe0629-2582-466a-ab5b-7324c7c0d7d4","email":"agy-added@example.invalid"},"agentsFailedToStop":0}"}}}],"r
+P979 agy requests own:list own:switch own:answer added:text
+P979 agy program starts own added | for the next message added
+ ✓ tests/e2e/runtime/runtime-management/zz-probe-979-real-agy.e2e.test.ts > real agy: the agent lists both accounts, switches, answers, and its next message is heard on the new account 7443ms
+      Tests  1 passed (1)
+exit 0

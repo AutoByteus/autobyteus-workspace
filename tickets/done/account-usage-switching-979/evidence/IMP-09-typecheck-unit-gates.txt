@@ -1,0 +1,100 @@
+==== excerpt of IMP-09-typecheck.log
+# check: IMP-09
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.wdstjpGDQV COREPACK_HOME=<home>/.cache/node/corepack node ./scripts/typecheck.mjs)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:39 CET, load 31.30 30.14 33.87
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 35.9s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of IMP-09-unit.log
+# check: IMP-09
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.VBaWUmZiRn COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/unit/restart-resume tests/unit/agent-tools/agent-runtimes --maxWorkers=2 --no-watch)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 22.28 28.13 32.93
+ ✓ tests/unit/restart-resume/running-run-recorder.test.ts (8 tests) 869ms
+ ✓ tests/unit/restart-resume/restart-resumer.test.ts (15 tests) 805ms
+ ✓ tests/unit/restart-resume/busy-run-recorder.test.ts (8 tests) 758ms
+ ✓ tests/unit/restart-resume/running-run-restorer.test.ts (9 tests) 310ms
+ ✓ tests/unit/restart-resume/runtime-account-restart.test.ts (24 tests) 239ms
+ ✓ tests/unit/restart-resume/restart-reminder-service.test.ts (9 tests) 227ms
+ ✓ tests/unit/restart-resume/runs-back-after-restart.test.ts (4 tests) 192ms
+ ✓ tests/unit/agent-tools/agent-runtimes/switch-agent-runtime-account-tool.test.ts (22 tests) 172ms
+ ✓ tests/unit/restart-resume/run-waker.test.ts (13 tests) 111ms
+ ✓ tests/unit/restart-resume/running-run-record.test.ts (7 tests) 39ms
+ ✓ tests/unit/restart-resume/limit-stopped-runs.test.ts (8 tests) 33ms
+ ✓ tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts (15 tests) 11ms
+ ✓ tests/unit/restart-resume/account-change-notice.test.ts (7 tests) 10ms
+ ✓ tests/unit/restart-resume/restart-notice.test.ts (7 tests) 6ms
+ ✓ tests/unit/restart-resume/release-identity.test.ts (3 tests) 6ms
+ ✓ tests/unit/restart-resume/collaboration-root-resolver.test.ts (5 tests) 5ms
+ ✓ tests/unit/restart-resume/active-root-place-of.test.ts (3 tests) 5ms
+ ✓ tests/unit/restart-resume/root-history.test.ts (3 tests) 4ms
+ Test Files  18 passed (18)
+      Tests  170 passed (170)
+   Duration  13.90s (transform 3.64s, setup 853ms, import 7.35s, tests 3.80s, environment 1ms)
+exit 0
+
+==== excerpt of IMP-09-licensing.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt python3 scripts/check_licensing.py)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 20.04 27.37 32.57
+Licensing is consistent.
+Tracked files scanned: 10508
+exit 0
+
+==== excerpt of IMP-09-hygiene.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt python3 scripts/check_repository_artifact_hygiene.py)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 19.08 27.04 32.43
+Repository artifact hygiene check passed.
+Tracked files scanned: 133695
+exit 0
+
+==== excerpt of IMP-09-test-catalog.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt COREPACK_HOME=<home>/.cache/node/corepack pnpm check:test-catalog)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 19.08 27.04 32.43
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3830 test files in 66 groups, 724 folder lines; OK
+exit 0
+
+==== excerpt of IMP-09-diff-check.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt git diff --check origin/personal...HEAD)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 20.43 27.19 32.45
+exit 0
+
+==== excerpt of IMP-09-module-cycles.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt COREPACK_HOME=<home>/.cache/node/corepack pnpm check:module-cycles --ticket)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 20.43 27.19 32.45
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+
+==== excerpt of IMP-09-secrets.log
+# check: IMP-09
+# command: (cd <repository root>; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.NaN6n9ciUt scripts/check_secrets.sh origin/personal..HEAD)
+# commit: 7f33774440
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-27 09:40 CET, load 20.08 27.01 32.35
+secret gate: scanning 20 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

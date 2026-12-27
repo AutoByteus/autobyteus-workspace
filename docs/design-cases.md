@@ -1063,7 +1063,27 @@ Principle 19 (walk every use case); Principle 10 (one owner per fact).
 - **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
 - **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.
 
-### Case 87: The Order Held For The First Run, And The Button Runs It Again (autobyteus-978, ARCH-REV-001 AR-003)
+### Case 87: A Tool's Answer Grew, And The Built-In Agent That Calls It Was Not A Reader (autobyteus-979, AR-002, AR-004)
+
+Principle 19 (walk every use case); the data contract's readers.
+
+- **The design said:** nobody but the asking agent sees the new account fields, because the report's other readers get another type.
+- **What it missed:** the readers were searched in code. The built-in Model Router calls the same tool because its skill's text tells it to, and the work journal prints every tool's answer. Each automatic launch would have read all accounts and got their emails.
+- **How it was found:** the architecture review searched the tool's name in texts and templates too.
+- **The fix adopted:** only an agent that also has the switch tool gets the accounts; the journal is named as a reader and has its line.
+- **How to notice it:** when a tool's answer changes, search its name in skills, prompts and built-in agents, not only the function in code. Every platform tool's answer is also read by the work journal.
+
+### Case 88: The Kind Of A Failure Was Asked Before Anybody Knew It (autobyteus-979, CR-001)
+
+Principle 19 (walk every use case, on every kind).
+
+- **The design said:** an agent that asked for an account switch and then reaches the old account's limit is stopped, and the existing search finds its failed turn by its kind, "usage limit".
+- **What it missed:** only one of four runtimes names the kind with the error. For the others the platform reads the limits afterwards, up to 18 seconds, and gives the answer to a live run only. The stop came first, so the kind was never known and the agent stayed stopped. The walk and the test used the runtime that names it at once.
+- **How it was found:** the code review ran the same case on a stand-in Claude, with a control that switched eight seconds later.
+- **The fix adopted:** the rule asks what is known at that moment and what matters: this agent's turn failed. No wait and no new signal.
+- **How to notice it:** when a step reads a classification, ask for each runtime who writes it and when. If one of them writes it later, either the step can do without it, or it needs the writer's signal.
+
+### Case 89: The Order Held For The First Run, And The Button Runs It Again (autobyteus-978, ARCH-REV-001 AR-003)
 
 Principle 19 (walk every use case); Principle 1 (list the entry forms).
 
@@ -1073,7 +1093,7 @@ Principle 19 (walk every use case); Principle 1 (list the entry forms).
 - **The fix adopted:** the two old migrations also look in the new place before they drop a row. Every earlier migration that can be run again is listed with what its second run does. Before the merge, autobyteus-204 removed those migrations, and this repair went with them.
 - **How to notice it:** "cannot happen, because it runs before". Ask who can start it again: a Retry button, a restart after a failure, a support command. An old migration that writes a whole list from what it recognizes is the dangerous kind.
 
-### Case 88: Composed Again At Each Start Was Not Received At Each Start (autobyteus-978, CRR-003 CR-003)
+### Case 90: Composed Again At Each Start Was Not Received At Each Start (autobyteus-978, CRR-003 CR-003)
 
 Principle 1 (walk each supported scenario to its end), applied to **what a model is told** when a conversation goes on.
 

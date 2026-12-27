@@ -1,0 +1,95 @@
+// 979 probe (AC-001, AC-003): a REAL model on the AutoByteus runtime (OpenAI through the test vault, read only), asked in a
+// person's words about the accounts and then to switch. The accounts are invented ones of the stand-in vendor programs.
+import "reflect-metadata";
+import fs from "node:fs";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { prepareLiveHome } from "../../helpers/live-test-home.js";
+import { agentSwitchKit, CLAUDE, CODEX, LIST, pause, SWITCH } from "../../helpers/runtime-account-switch-by-agent.js";
+import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
+import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
+
+const sourceHome = process.env.PROBE_SOURCE_HOME!;
+const fake = await vi.hoisted(async () => {
+  const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
+  const runtime = prepareFakeRuntimes({ label: "account-switch-live-model" });
+  vi.stubEnv("DISPLAY", ":42");
+  vi.stubEnv("HOME", runtime.root);
+  vi.stubEnv("CODEX_HOME", runtime.root + "/codex");
+  vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", runtime.root + "/missing/dsh");
+  vi.stubEnv("PATH", runtime.binDir + ":" + process.env.PATH);
+  return runtime;
+});
+const states = fakeRuntimeState(fake.stateDir);
+let node: RuntimeAccountsNode;
+let removeAccess: (() => void) | undefined;
+
+beforeAll(async () => {
+  for (const cli of ["codex", "claude"]) states.set(cli + "-account", "signedIn");
+  node = await startRuntimeAccountsNode(fake, [CODEX, CLAUDE]);
+  removeAccess = prepareLiveHome(fake.root, sourceHome) ?? undefined;
+  await initializeLiveServerVault();
+}, 180_000);
+
+afterAll(async () => {
+  try { await node?.close(); }
+  finally {
+    await closeLiveServerVault();
+    removeAccess?.();
+    vi.unstubAllEnvs();
+    await fake.dispose();
+  }
+}, 60_000);
+
+it("a real model names every account with its limits, changes nothing when only asked, and switches when asked", async () => {
+  const say = (...line: unknown[]) => console.log("P979 live", ...line);
+  const kit = agentSwitchKit(states, () => node);
+  const codex = await node.login(CODEX), claude = await node.login(CLAUDE);
+  states.set("codex-account-used", "96");
+  states.set(`codex-account-${codex}-used`, "12");
+  states.set("claude-account-used", "40");
+  states.set(`claude-account-${claude}-used`, "73");
+
+  const catalog = (await node.client.post(
+    'mutation{ensureProviderModelCatalog(providerId:"OPENAI",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}', {}))
+    .data.ensureProviderModelCatalog.llmModels.map((model: { modelIdentifier: string }) => model.modelIdentifier) as string[];
+  const model = catalog.find((id) => /^gpt-5\.5($|[^-.\d])/.test(id)) ?? catalog.find((id) => /^gpt-5\.4-mini/.test(id)) ?? catalog.find((id) => /^gpt-5/.test(id));
+  say("model", model, "of", catalog.length);
+  expect(model).toBeTruthy();
+
+  const agent = await kit.agentWith("autobyteus", model!, [LIST, SWITCH]);
+  const calls = () => agent.frames.filter((f) => f.type === "TOOL_EXECUTION_STARTED").map((f) => ({ tool: f.payload.tool_name, args: f.payload.arguments }));
+  const textSince = (from: number) => agent.frames.slice(from).filter((f) => f.type === "SEGMENT_CONTENT").map((f) => String(f.payload.delta ?? "")).join("");
+  const ask = async (words: string) => {
+    const from = agent.frames.length;
+    const made = calls().length;
+    agent.send(words);
+    await until(() => agent.frames.slice(from).some((f) => f.type === "TURN_COMPLETED") && agent.status() === "idle", "answered: " + words, 180_000);
+    await pause(1_000);
+    say("asked", JSON.stringify(words));
+    say("tool calls", JSON.stringify(calls().slice(made)));
+    say("answer", JSON.stringify(textSince(from)));
+    return { calls: calls().slice(made), text: textSince(from) };
+  };
+  try {
+    const first = await ask("Which accounts do I have on Codex and on Claude, and how much of each limit is left on each one? Don't change anything, only tell me.");
+    expect(first.calls.map((call) => call.tool)).toContain(LIST);
+    expect(first.calls.map((call) => call.tool)).not.toContain(SWITCH);
+    for (const email of ["codex-own", "codex-added", "claude-own", "claude-added"]) expect(first.text).toContain(email + "@example.invalid");
+    for (const left of ["4", "88", "60", "27"]) expect(first.text, left + "% left").toMatch(new RegExp(`(^|\\D)${left}\\s?%`));
+    expect(await kit.accountInUse(CODEX)).toEqual(["default"]);
+    expect(await kit.accountInUse(CLAUDE)).toEqual(["default"]);
+
+    const second = await ask("Switch Codex to the account that has the most left.");
+    const switched = second.calls.filter((call) => call.tool === SWITCH);
+    expect(switched).toHaveLength(1);
+    expect(switched[0]!.args).toMatchObject({ runtime: CODEX, account_id: codex });
+    expect(await kit.accountInUse(CODEX)).toEqual([codex]);
+    expect(await kit.accountInUse(CLAUDE)).toEqual(["default"]);
+    expect(second.text).toContain("codex-added@example.invalid");
+  } finally {
+    agent.socket.terminate();
+    await kit.terminate(agent.runId);
+  }
+}, 480_000);

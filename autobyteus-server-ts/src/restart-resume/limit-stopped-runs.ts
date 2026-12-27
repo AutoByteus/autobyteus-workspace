@@ -15,9 +15,11 @@ import type { RootHistory } from "./root-history.js";
  * those of each Agent and Team run the history has as present and of each unit of a present Org, loaded or not, so it
  * answers the same after a restart. A run is one when it is not live, its conversation is of this runtime and of another
  * account than the one in use, its open failure is that runtime's usage limit, and nobody stopped it while that failure
- * was open. The small account file is read first, the traces only when it matches. An application's run is left out, by
- * its stored owner: a stopped run no longer shows one. A root that cannot be read is logged and left out. Reads only; whether a failure may still be continued is
- * `TurnFailureClaims`'.
+ * was open. For the run whose agent asked for the change (autobyteus-979) any open failure of this runtime counts: not
+ * every runtime says at once that a failure was its usage limit, and a stopped run is no longer told. The small account
+ * file is read first, the traces only when it matches. An application's run is left out, by its stored owner: a stopped
+ * run no longer shows one. A root that cannot be read is logged and left out. Reads only; whether a failure may still be
+ * continued is `TurnFailureClaims`'.
  */
 export class LimitStoppedRuns {
   constructor(private readonly dependencies: Readonly<{
@@ -30,13 +32,16 @@ export class LimitStoppedRuns {
     accountInUse: (kind: RuntimeKind) => ProcessAccount;
   }>) {}
 
-  /** `besides`: the runs the caller continues already. */
-  async find(kind: RuntimeKind, besides: ReadonlySet<string>): Promise<readonly AccountChangeTarget[]> {
+  /**
+   * `besides`: the runs the caller continues already. `askedBy`: the run whose agent asked for the change, named once it
+   * was stopped.
+   */
+  async find(kind: RuntimeKind, besides: ReadonlySet<string>, askedBy?: string): Promise<readonly AccountChangeTarget[]> {
     const account = this.dependencies.accountInUse(kind);
     const found: AccountChangeTarget[] = [];
     for (const root of await this.dependencies.history.present()) {
       try {
-        found.push(...await this.findIn(root, kind, account, besides));
+        found.push(...await this.findIn(root, kind, account, besides, askedBy));
       } catch (error) {
         console.warn(`Account change: the usage-limit runs of ${root.rootSubjectKind} '${root.rootRunId}' could not be read: ${String(error)}`);
       }
@@ -44,14 +49,17 @@ export class LimitStoppedRuns {
     return found;
   }
 
-  private async findIn(root: RootExecutionIdentity, kind: RuntimeKind, account: ProcessAccount, besides: ReadonlySet<string>): Promise<AccountChangeTarget[]> {
+  private async findIn(
+    root: RootExecutionIdentity, kind: RuntimeKind, account: ProcessAccount, besides: ReadonlySet<string>, askedBy?: string,
+  ): Promise<AccountChangeTarget[]> {
     const ref: RunRootRef = { kind: root.rootSubjectKind, runId: root.rootRunId };
     const found: AccountChangeTarget[] = [];
     for (const [agentRunId, folder] of await this.dependencies.agentFoldersOf(ref)) {
       if (besides.has(agentRunId) || this.dependencies.liveRuns.getActiveRun(agentRunId)) continue;
       if (!isConversationOnAnotherAccount(kind, folder, account)) continue;
       const failure = openTurnFailureOf(folder);
-      if (failure?.errorKind !== USAGE_LIMIT_ERROR_KIND || failure.runtimeKind !== kind) continue;
+      if (!failure || failure.runtimeKind !== kind) continue;
+      if (failure.errorKind !== USAGE_LIMIT_ERROR_KIND && agentRunId !== askedBy) continue;
       if (isTurnFailureStopped(folder, failure.turnId)) continue;
       const facts = await this.dependencies.failureFactsOf(ref, agentRunId);
       if (!facts || facts.applicationOwned) continue;

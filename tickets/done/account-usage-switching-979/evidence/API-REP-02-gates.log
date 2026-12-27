@@ -1,0 +1,47 @@
+# case: REP-02 gates on the committed package
+# commit: 1bdf2edc11   at: 2026-12-27T10:20:18Z   environment: env -i, temporary HOME
+== pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3832 test files in 66 groups, 724 folder lines; OK
+exit 0
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+# date: 2026-12-27 11:20:03 CET, load 10.73 9.25 10.51
+Repository artifact hygiene check passed.
+Tracked files scanned: 133723
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+exit 0
+== python3 scripts/check_licensing.py
+# commit: 1bdf2edc11 ; uncommitted: ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/
+# date: 2026-12-27 11:20:07 CET, load 15.31 10.22 10.84
+Licensing is consistent.
+Tracked files scanned: 10511
+exit 0
+exit 0
+== pnpm check:module-cycles --ticket
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [281]; members that were in no cyclic group: none
+    new edge inside the group: agent-tools/agent-runtimes -> runtime-management/agent-runtimes  T/V/D 1/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.ts:4 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+exit 0
+== git diff --check origin/personal...HEAD
+# commit: 1bdf2edc11 ; uncommitted: ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/
+# date: 2026-12-27 11:20:16 CET, load 20.66 11.53 11.30
+exit 0
+exit 0
+== scripts/check_secrets.sh origin/personal..HEAD
+# commit: 1bdf2edc11 ; uncommitted: ?? applications/brief-studio/dist/ ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-devkit/dist/ ?? autobyteus-application-frontend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/
+# date: 2026-12-27 11:20:17 CET, load 20.66 11.53 11.30
+secret gate: scanning 22 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+exit 0
+
+# The five untracked dist folders made by this round's prepare and build were removed after the gates.
