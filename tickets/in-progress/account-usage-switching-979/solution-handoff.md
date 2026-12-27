@@ -1,4 +1,4 @@
-# Solution Handoff: account-usage-switching-979 (autobyteus-979, SR-005)
+# Solution Handoff: account-usage-switching-979 (autobyteus-979, SR-007)
 
 - Result: `Architecture Design Complete`; task_size `Medium`, architectural_risk `High`
 - Request: the user wants his Project Task Manager to see every account's usage limits and to switch accounts when he asks; "basically just two tools"
@@ -8,5 +8,6 @@
 - Limits: the merge hold is lifted, v1.5.21 is tagged (`d6fab8c979`); no release without the user's word; his accounts are only read, never switched or signed in or out; no email address in committed files
 - Open risks: provider terms (`evidence/terms-2026-12-27.md`); real second accounts of Codex, Grok and Antigravity never read
 - Review: ARCH-REV-001 failed with AR-001 to AR-005; all accepted and answered in SR-005
-- Look at first: the new Data Model (limits belong to the account, in the server too; two views from one reading) and who gets the accounts (DEC-004); the asking agent is stopped last (DS-004), and the accounts stay out of the shared report type
+- Code review CRR-001 failed: CR-001 (High) is answered by SR-007 (DS-004, DEC-006); CR-002 (Low) is the implementer's, in the same round
+- Look at first: DS-004 and DEC-006 for the third architecture round. Earlier: the new Data Model (limits belong to the account, in the server too; two views from one reading) and who gets the accounts (DEC-004); the asking agent is stopped last (DS-004), and the accounts stay out of the shared report type
 - Route: `/architecture_reviewer`
