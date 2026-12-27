@@ -1,0 +1,67 @@
+check: DEL rerun plan, cheap gates (merge 451c891b3c of origin/personal 6da057ab33 into e7542efcce)
+date: 2026-12-26, macOS 26.7.5
+
+== exit codes
+licensing exit=0
+hygiene exit=0
+test-catalog exit=0
+module-cycles exit=0
+ios-contract exit=0
+secret-gate exit=0
+typecheck-web exit=0
+typecheck-server exit=0
+codegen-check exit=0
+demo-build exit=0
+ui-smoke exit=0
+
+== licensing
+command: python3 scripts/check_licensing.py
+Licensing is consistent.
+
+== hygiene
+command: python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+
+== test-catalog
+command: pnpm check:test-catalog
+check:test-catalog: 3820 test files in 66 groups, 724 folder lines; OK
+
+== module-cycles
+command: pnpm check:module-cycles
+target:    origin/personal = 6da057ab33cc5d67c92ca542dcd3bb6c2ef424f2
+base:      6da057ab33cc5d67c92ca542dcd3bb6c2ef424f2
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== ios-contract
+command: python3 autobyteus-ios/scripts/ios-release-contract-check.py
+iOS release contract checks passed.
+
+== secret-gate
+command: scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 9 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+== typecheck-web
+command: pnpm -C autobyteus-web typecheck
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+== typecheck-server
+command: pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 35.1s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+== codegen-check
+command: pnpm -C autobyteus-web codegen:check
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 99ms
+autobyteus-web/generated/graphql.ts is current.
+
+== demo-build
+command: autobyteus-ios/scripts/prepare-demo-web.sh --build
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public

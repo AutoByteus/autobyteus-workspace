@@ -1,0 +1,26 @@
+check: IMP-04
+command: xcodebuild test AddedNodeUITests, fake node with --added-phone-delay-seconds 5
+commit: base 402992cdf6; fix ffc3dbf596
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+== base   (full log ui-base-delay-184825.log, not committed)
+Test Suite 'AutoByteusMobileUITests.xctest' failed at 2026-12-26 18:49:45.487.
+	 Executed 1 test, with 5 failures (0 unexpected) in 66.450 (66.452) seconds
+test runner restarts: 0
+tests with an error: 1 AddedNodeUITests; 
+base/autobyteus-ios/AutoByteusMobileUITests/AddedNodeUITests.swift:16: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+base/autobyteus-ios/AutoByteusMobileUITests/AddedNodeUITests.swift:17: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+base/autobyteus-ios/AutoByteusMobileUITests/AddedNodeUITests.swift:18: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertTrue failed
+base/autobyteus-ios/AutoByteusMobileUITests/AddedNodeUITests.swift:19: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : XCTAssertFalse failed
+<unknown>:0: error: -[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes] : Failed to tap "start.connectAdded" Button: No matches found for Elements matching predicate '"start.connectAdded" IN identifiers' from input {(
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' failed (66.450 seconds).
+** TEST FAILED **
+
+== fix   (full log ui-head-delay-185000.log, not committed)
+Test Suite 'AutoByteusMobileUITests.xctest' passed at 2026-12-26 18:50:33.999.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.209 (22.210) seconds
+test runner restarts: 0
+tests with an error: 
+** TEST SUCCEEDED **
+

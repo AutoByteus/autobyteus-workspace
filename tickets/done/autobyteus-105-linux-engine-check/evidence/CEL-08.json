@@ -1,0 +1,21 @@
+{
+  "left": {
+    "extension": false,
+    "machine": false,
+    "machineProcesses": []
+  },
+  "refused": {
+    "status": 409,
+    "code": "COMPUTER_ENGINE_UNAVAILABLE",
+    "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+  },
+  "agent": {
+    "ok": false,
+    "message": "Unknown MCP tool"
+  },
+  "nodeHomeLima": [
+    false,
+    false
+  ],
+  "hostDockerCalls": []
+}

@@ -26,7 +26,7 @@ final class VoiceReplySizeTests: XCTestCase, WKNavigationDelegate {
             }));
             </script>
             """, baseURL: nil)
-        await fulfillment(of: [loaded], timeout: 20)
+        await fulfillment(of: [loaded], timeout: TestLimits.mustHappenSeconds)
         let base64 = (Data("RIFF".utf8) + Data(count: 19_200_040)).base64EncodedString()
         bridge.send(["type": "recordingFinished", "id": "d-test", "limitReached": true, "wavBase64": base64])
         let received = expectation(description: "B-1 received")
@@ -34,7 +34,7 @@ final class VoiceReplySizeTests: XCTestCase, WKNavigationDelegate {
             XCTAssertEqual((try? result.get()) as? String, "d-test:true:RIFF:19200044")
             received.fulfill()
         }
-        await fulfillment(of: [received], timeout: 45)
+        await fulfillment(of: [received], timeout: TestLimits.mustHappenSeconds)
     }
 
     func testCommandsNeedARecordingID() {

@@ -1,0 +1,48 @@
+155060050287 [(7, 268, 'TheDemoOpensATeamA', 18.9), (8, 340, 'TheDemoWebViewBloc', 15.1), (9, 382, 'TryDemoThenLeaveDe', 11.1)]
+156277533581 []
+156533293550 [(3, 95, 'AKeptShareIsUsedOn', 11.5), (6, 172, 'TheDemoLinkOpensTh', 22.0), (7, 223, 'TheDemoOpensATeamA', 19.3), (8, 285, 'TheDemoWebViewBloc', 21.3)]
+156696746901 []
+156824522964 [(6, 197, 'TheDemoLinkOpensTh', 11.5)]
+157483003457 [(4, 192, 'FirstScreen', 53.1), (6, 298, 'TheDemoLinkOpensTh', 17.6)]
+157585334862 []
+157796229743 []
+158037080072 [(8, 338, 'TheDemoWebViewBloc', 11.6)]
+158325218789 [(8, 301, 'TheDemoWebViewBloc', 180.1)]
+158343904735 [(6, 183, 'TheDemoLinkOpensTh', 22.9)]
+158429825107 [(9, 379, 'TryDemoThenLeaveDe', 11.0)]
+158738899364 [(7, 253, 'TheDemoOpensATeamA', 15.2), (8, 309, 'TheDemoWebViewBloc', 51.1)]
+159044687875 [(8, 249, 'TheDemoWebViewBloc', 11.4)]
+159368608611 [(6, 202, 'TheDemoLinkOpensTh', 43.3)]
+159558812400 [(5, 202, 'ScanningTheDemoCod', 178.9), (6, 394, 'TheDemoLinkOpensTh', 10.1)]
+159583695164 [(6, 183, 'TheDemoLinkOpensTh', 119.4)]
+159772031208 [(2, 120, 'UnreachableNodeSho', 11.1)]
+159811538993 [(8, 267, 'TheDemoOpensATeamA', 71.7)]
+159831473436 []
+159923433688 [(2, 57, 'FakeNodeOpensAndRe', 12.9)]
+160077257536 []
+160092496074 []
+160312122791 [(10, 464, 'TryDemoThenLeaveDe', 14.0)]
+160324761828 []
+160352849836 [(10, 318, 'TryDemoThenLeaveDe', 11.0)]
+160392990971 []
+160434716531 []
+160624896520 [(5, 246, 'FirstScreen', 67.9), (7, 363, 'TheDemoLinkOpensTh', 11.8)]
+29
+(1, 'FakeNodeOpensAndRestoresWi') 18 med 1.0 >10: 0 max 2.0
+(2, 'FakeNodeOpensAndRestoresWi') 22 med 1.6 >10: 1 max 12.9
+(2, 'UnreachableNodeShowsNative') 18 med 1.5 >10: 1 max 11.1
+(3, 'AKeptShareIsUsedOnce') 36 med 1.4 >10: 1 max 11.5
+(3, 'UnreachableNodeShowsNative') 11 med 1.6 >10: 0 max 2.8
+(4, 'AKeptShareIsUsedOnce') 22 med 1.8 >10: 0 max 8.6
+(4, 'FirstScreen') 18 med 1.6 >10: 1 max 53.1
+(5, 'FirstScreen') 11 med 1.6 >10: 1 max 67.9
+(5, 'ScanningTheDemoCodeOpensTh') 18 med 1.4 >10: 1 max 178.9
+(6, 'ScanningTheDemoCodeOpensTh') 10 med 1.4 >10: 0 max 2.0
+(6, 'TheDemoLinkOpensTheDemo') 18 med 1.8 >10: 7 max 119.4
+(7, 'TheDemoLinkOpensTheDemo') 11 med 2.6 >10: 1 max 11.8
+(7, 'TheDemoOpensATeamAMemberAn') 18 med 2.6 >10: 3 max 19.3
+(8, 'TheDemoOpensATeamAMemberAn') 11 med 1.5 >10: 1 max 71.7
+(8, 'TheDemoWebViewBlocksTheNet') 18 med 2.9 >10: 6 max 180.1
+(9, 'TheDemoWebViewBlocksTheNet') 10 med 1.5 >10: 0 max 9.1
+(9, 'TryDemoThenLeaveDemoThenCo') 36 med 1.3 >10: 2 max 11.1
+(10, 'TryDemoThenLeaveDemoThenCo') 22 med 1.5 >10: 2 max 14.0

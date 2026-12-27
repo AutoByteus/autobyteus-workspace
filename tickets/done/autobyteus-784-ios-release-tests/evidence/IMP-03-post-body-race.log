@@ -1,0 +1,29 @@
+check: IMP-03 (F-2 reproduction)
+command: IMP-03-race-natural.py <worktree> <dir> 4800 64, then IMP-03-race-forced.py <worktree> <that dir> <dir>; macOS build, no simulator
+commit: old server 402992cdf6, new server aaa60e1db1 (TinyHTTPListener unchanged since)
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator, Python 3.9.6
+date: 2026-12-26 19:02 +0100
+
+== the design's reproduction (s_main), 4800 requests, 64 at a time
+18:03  up 23:47, 8 users, load averages: 71.00 163.21 138.74
+old server -> rounds 4800 nil 0 answeredBeforeBody 4800 nilAndAnsweredBeforeBody 0  (exit 0)
+new server -> rounds 4800 nil 0 answeredBeforeBody 0 nilAndAnsweredBeforeBody 0  (exit 0)
+
+== forced: the body still arriving when the old server closes (200 requests each)
+18:04  up 23:48, 8 users, load averages: 56.69 149.39 134.69
+old server, body-64KB  -> rounds 200 nil 0 answeredBeforeBody 200 nilAndAnsweredBeforeBody 0  (exit 0)
+new server, body-64KB  -> rounds 200 nil 0 answeredBeforeBody 0 nilAndAnsweredBeforeBody 0  (exit 0)
+old server, body-4MB   -> rounds 200 nil 200 answeredBeforeBody 200 nilAndAnsweredBeforeBody 200  (exit 0)
+new server, body-4MB   -> rounds 200 nil 0 answeredBeforeBody 0 nilAndAnsweredBeforeBody 0  (exit 0)
+old server, held-1ms   -> rounds 200 nil 0 answeredBeforeBody 200 nilAndAnsweredBeforeBody 0  (exit 0)
+new server, held-1ms   -> rounds 200 nil 0 answeredBeforeBody 0 nilAndAnsweredBeforeBody 0  (exit 0)
+old server, held-20ms  -> rounds 200 nil 0 answeredBeforeBody 200 nilAndAnsweredBeforeBody 0  (exit 0)
+new server, held-20ms  -> rounds 200 nil 0 answeredBeforeBody 0 nilAndAnsweredBeforeBody 0  (exit 0)
+
+== also tried: a 2-byte body held back 1 s, and a server reading one byte at a time (no failure on either server)
+old server, plain  -> nil: 0/20
+old server, held   -> nil: 0/20
+old server, unread -> nil: 0/20
+new server, plain  -> nil: 0/20
+new server, held   -> nil: 0/20
+new server, unread -> nil: 0/20

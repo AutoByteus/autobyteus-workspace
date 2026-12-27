@@ -1,0 +1,16 @@
+check: IMP-05
+command: debug app launched with AUTOBYTEUS_UI_TEST_VPN_NODE, without and with AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS=60; fake node answers after 5 s; screenshot 20 s after launch
+commit: ffc3dbf596
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-impl (iPhone 17)
+date: 2026-12-26
+
+launched without the switch 18:50:36, with it 18:50:57. Fake node log:
+Fake AutoByteus node listening on http://127.0.0.1:29877
+127.0.0.1 - - [26/Dec/2026 18:50:42] "GET /rest/remote-access/added-phone HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:51:02] "GET /rest/remote-access/added-phone HTTP/1.1" 200 -
+
+IMP-05-debug-without-switch.png: the plain start screen (Scan, Try demo), no offer.
+IMP-05-debug-with-switch.png: 'Home Mac is on your VPN', Connect to Home Mac.
+
+AddedNodeOfferTests (IMP-02 run):
+Test Case '-[AutoByteusMobileCoreTests.AddedNodeOfferTests testALaterAnswerThanThreeSecondsCountsAsNotFound]' passed (0.056 seconds).
