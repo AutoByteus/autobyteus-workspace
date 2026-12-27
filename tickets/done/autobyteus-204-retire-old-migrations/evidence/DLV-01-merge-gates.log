@@ -1,0 +1,35 @@
+# check: DLV-01
+# command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog
+# commit: c43771de95 (ticket branch with origin/personal 9b4e5689df merged in)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1; date: 2026-12-27; first line below is uptime before the run
+# look for: two '[typecheck] PASS', 'Licensing is consistent', 'hygiene check passed', 'OK'
+
+10:54  up 1 day, 16:38, 8 users, load averages: 11.06 20.20 17.58
+=== server typecheck
+exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.2s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 32.6s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+=== web typecheck
+exit 0
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 47.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+=== licensing
+Licensing is consistent.
+Tracked files scanned: 10066
+exit 0
+=== hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 133335
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+=== catalog
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3727 test files in 66 groups, 720 folder lines; OK

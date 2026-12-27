@@ -487,7 +487,7 @@ export class AgentRunHistoryCatalogService {
         })
         .catch((error) => {
           logger.warn(
-            `Failed to initialize run history catalog from index. Run the migration/repair script if history is missing: ${String(error)}`,
+            `Failed to initialize run history catalog from index: ${String(error)}`,
           );
           this.state.rows = new Map();
           this.state.initialized = true;

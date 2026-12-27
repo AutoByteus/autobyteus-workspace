@@ -24,7 +24,7 @@ export class TokenUsageRunStore {
         }
       }
     } catch (error) {
-      throw new Error(`AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY: Org '${input.orgRunId}': ${String(error)} Restart after installing a corrected version to retry the family migration; inspect its failure log.`, { cause: error });
+      throw new Error(`AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY: Org '${input.orgRunId}': ${String(error)}`, { cause: error });
     }
   }
 

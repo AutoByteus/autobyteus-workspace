@@ -1,0 +1,25 @@
+# check: IMP-09
+# command: (cd autobyteus-server-ts; env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run --reporter=verbose tests/e2e/zz-impl-scratch/new-install-smoke.e2e.test.ts)
+# commit: b7ab937230 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:05 CET, load 31.58 31.70 36.38
+# excerpt: of 136 lines, those matching /LEDGER|^  2026|SETTINGS|^RUN |SECOND|^ +(✓|×) |Test Files|^ +Tests / and the exit line
+LEDGER after first start:
+  20261130_message_sender_marks SUCCEEDED attempts=1
+  20261201_peers_to_node_keys SUCCEEDED attempts=1
+  20261204_application_short_folders SUCCEEDED attempts=1
+  20261206_extension_private_network_tailscale_id SUCCEEDED attempts=1
+  20261206_peer_private_network_provider SUCCEEDED attempts=1
+  20261207_sandboxes_to_computers SUCCEEDED attempts=1
+  20261211_remove_docker_desktop_computers SUCCEEDED attempts=1
+  20261216_remove_old_model_routing_logs SUCCEEDED attempts=1
+  20261220_label_saved_keys SUCCEEDED attempts=1
+  20261223_token_usage_earlier_usage_rows SUCCEEDED attempts=1
+SETTINGS lists 10: 20261130_message_sender_marks, 20261201_peers_to_node_keys, 20261204_application_short_folders, 20261206_extension_private_network_tailscale_id, 20261206_peer_private_network_provider, 20261207_sandboxes_to_computers, 20261211_remove_docker_desktop_computers, 20261216_remove_old_model_routing_logs, 20261220_label_saved_keys, 20261223_token_usage_earlier_usage_rows
+RUN fresh_manager_b4e9959e13eb4c699eb4410ace1575cb list_project_tasks -> {"projectId":"project_10a2ef36-a65e-4965-937f-38df24ea5d78","tasks":[{"taskId":"fresh-project-1","title":"Fresh task","status":"TODO"}],"isError":false}
+LEDGER after second start: unchanged (every column of all 10 rows)
+SECOND start: run fresh_manager_b4e9959e13eb4c699eb4410ace1575cb and project project_10a2ef36-a65e-4965-937f-38df24ea5d78 are there
+ ✓ tests/e2e/zz-impl-scratch/new-install-smoke.e2e.test.ts > new install (built server, scripted AGY) > migrates an empty data folder, takes a Project and a run, and a second start changes nothing 7065ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0

@@ -128,7 +128,7 @@ export class FileAgentTeamDefinitionProvider {
   }
 
   /**
-   * Exact disk read used for write results, application-owned Teams and startup data migrations.
+   * Exact disk read used for write results and application-owned Teams.
    * Runtime readers of registered agent packages go through the agent package definitions.
    */
   async getById(id: string): Promise<AgentTeamDefinition | null> {

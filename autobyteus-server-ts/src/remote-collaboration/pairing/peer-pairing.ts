@@ -41,7 +41,7 @@ const FAILURE_REASONS: Readonly<Record<NonNullable<PairAddressFailure["reason"]>
 const ERROR_CODES: Readonly<Record<RemoteCollaborationSettingsErrorCode, true>> = Object.freeze({
   PEER_URL_INVALID: true, PEER_UNREACHABLE: true, PEER_NOT_AUTOBYTEUS: true, PEER_IS_THIS_NODE: true,
   PEER_IDENTITY_MISMATCH: true, PEER_NAME_INVALID: true, PEER_NAME_TAKEN: true, PEER_NOT_FOUND: true,
-  PEER_ADDRESS_FIXED: true, PEER_HOST_REFUSED: true, NODE_IDENTITY_NOT_MIGRATED: true, PEER_PAIRING_REFUSED: true,
+  PEER_ADDRESS_FIXED: true, PEER_HOST_REFUSED: true, PEER_PAIRING_REFUSED: true,
   PEER_KEY_CONFLICT: true, PAIR_REQUEST_NOT_FOUND: true, PRIVATE_NETWORK_NOT_JOINED: true,
 });
 
@@ -510,7 +510,7 @@ export class PeerPairing {
     return new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", message, { address, ...refusalDetails(answer.body) });
   }
 
-  /** A settings refusal while answering (this node itself, identity held back) becomes a 409 with its code. */
+  /** A settings refusal while answering becomes a 409 with its code. */
   private async answering(operation: () => Promise<PairingResponse>): Promise<PairingResponse> {
     try {
       return await operation();

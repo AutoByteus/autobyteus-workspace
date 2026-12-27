@@ -1,4 +1,4 @@
-const ATTACHMENT_MIGRATION_ID = "20260926_team_context_file_execution_locators_v1";
+const MARKS_MIGRATION_ID = "20261130_message_sender_marks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OutgoingFiles } from "../../../src/agent-collaboration/execution/remote/outgoing-files.js";
 import { RuntimeSwitchRecorder } from "../../../src/agent-memory/services/runtime-switch-recorder.js";
@@ -6,7 +6,7 @@ import { RuntimeHandoverNoticeService } from "../../../src/runtime-handover-noti
 
 const TOKEN_MIGRATION_ID = "token-usage-v1";
 const TEAM_MIGRATION_ID = "team-run-v1";
-const READABLE_MIGRATION_ID = "readable-provider-v1";
+const OPTIONAL_MIGRATION_ID = "optional-v1";
 
 const mocks = vi.hoisted(() => {
   // The platform's answers the host's late application host binds to (autobyteus-80 AR-013).
@@ -245,7 +245,6 @@ vi.mock("autobyteus-ts/tools/file/workspace-path-utils.js", () => ({
 }));
 
 import { startStandaloneApplicationHost } from "../../../src/standalone-application-host/start-standalone-application-host.js";
-import { CustomLlmProviderStore } from "../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
 import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
 import { TurnFailureClaims } from "../../../src/agent-execution/turn-failures/turn-failure-claims.js";
 
@@ -256,10 +255,10 @@ const status = (
 ) => ({ migrationId, status: migrationStatus, ...extra });
 
 const successfulStatuses = () => [
-  status(ATTACHMENT_MIGRATION_ID, "SUCCEEDED"),
+  status(MARKS_MIGRATION_ID, "SUCCEEDED"),
   status(TOKEN_MIGRATION_ID, "SUCCEEDED"),
   status(TEAM_MIGRATION_ID, "SUCCEEDED"),
-  status(READABLE_MIGRATION_ID, "SUCCEEDED_WITH_WARNINGS"),
+  status(OPTIONAL_MIGRATION_ID, "SUCCEEDED_WITH_WARNINGS"),
 ];
 
 const input = {
@@ -274,7 +273,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.runPending.mockResolvedValue(successfulStatuses());
-    mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, application_storage: true });
   });
 
   it("opens the data dir in the host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data", async () => {
@@ -499,12 +498,12 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
 
   it("keeps token history held back and strict TeamRun admission without blocking a current-schema run", async () => {
     mocks.runPending.mockResolvedValueOnce([
-      status(ATTACHMENT_MIGRATION_ID, "SUCCEEDED"),
+      status(MARKS_MIGRATION_ID, "SUCCEEDED"),
       status(TOKEN_MIGRATION_ID, "FAILED", { logPath: "/tmp/token.log", errorMessage: "history failed" }),
       status(TEAM_MIGRATION_ID, "FAILED", { logPath: "/tmp/team.log", errorMessage: "legacy package" }),
-      status(READABLE_MIGRATION_ID, "SUCCEEDED"),
+      status(OPTIONAL_MIGRATION_ID, "SUCCEEDED"),
     ]);
-    mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
+    mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: false, application_storage: true });
 
     const handle = await startStandaloneApplicationHost(input);
 
@@ -517,27 +516,6 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
 
     await handle.close();
   });
-
-  it.each([
-    ["missing", []],
-    ["running", [status(READABLE_MIGRATION_ID, "RUNNING", { logPath: "/tmp/readable-running.log" })]],
-    ["failed", [status(READABLE_MIGRATION_ID, "FAILED", { logPath: "/tmp/readable-failed.log" })]],
-  ] as const)(
-    "starts with only custom providers held back while readable-provider identity is %s (AC-004)",
-    async (_label, statuses) => {
-      mocks.runPending.mockResolvedValueOnce([status(ATTACHMENT_MIGRATION_ID, "SUCCEEDED"), ...statuses]);
-      mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: true, custom_llm_providers: false, node_identity: true, memory_sync: true, application_storage: true });
-
-      const handle = await startStandaloneApplicationHost(input);
-
-      expect(mocks.rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
-      expect(mocks.buildApplicationPlatformRuntime).toHaveBeenCalledTimes(1);
-      expect(mocks.app.listen).toHaveBeenCalledTimes(1);
-      await expect(new CustomLlmProviderStore("/tmp/standalone-data/no-such-data").listProviders())
-        .rejects.toMatchObject({ code: "CUSTOM_PROVIDERS_MIGRATION_PENDING" });
-      await handle.close();
-    },
-  );
 
   it("treats catalog rebuild failure as fatal and still unwinds repository resources", async () => {
     mocks.rebuildTeamRunCatalog.mockRejectedValueOnce(new Error("catalog unavailable"));
@@ -607,9 +585,9 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     expect(mocks.closeSecretVault).toHaveBeenCalledTimes(1);
     expect(mocks.shutdownPrisma).toHaveBeenCalledTimes(1);
   });
-  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for attachment status %s", async (value) => {
-    mocks.runPending.mockResolvedValueOnce([...successfulStatuses().filter((entry) => entry.migrationId !== ATTACHMENT_MIGRATION_ID),
-      ...(value === "MISSING" ? [] : [{ migrationId: ATTACHMENT_MIGRATION_ID, status: value }])]);
+  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for a migration status %s", async (value) => {
+    mocks.runPending.mockResolvedValueOnce([...successfulStatuses().filter((entry) => entry.migrationId !== MARKS_MIGRATION_ID),
+      ...(value === "MISSING" ? [] : [{ migrationId: MARKS_MIGRATION_ID, status: value }])]);
     const host = await startStandaloneApplicationHost(input);
     expect(mocks.rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
     expect(mocks.rebuildTeamRunCatalog.mock.invocationCallOrder[0]).toBeLessThan(mocks.buildApplicationPlatformRuntime.mock.invocationCallOrder[0]!);

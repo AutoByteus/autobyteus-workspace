@@ -1,0 +1,51 @@
+# Pre-tag checks for v1.5.21 (release commit d6fab8c979 = df2f250db9 + version number and curated notes)
+
+## Release smoke check, run on df2f250db9 (exit 0)
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    df2f250db911b9e07a46aca76c74c27aa9c2b8b9
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 158s, antigravity 86s, autobyteus 80s, grok-versions 565s
+result    PASS
+
+## First run of the same script on d37df3fb4c (exit 1, not counted)
+worktree    left unchanged                                FAIL    git status changed: ?? tickets/done/stable-release-v1.5.21-109/evidence/
+result    FAIL
+All 15 runtime rows passed. The failing row was caused by delivery copying the upgrade evidence into the worktree while the script ran.
+
+## Signed-in Grok 2.x check (exit 0)
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+
+## Grok plan headroom
+Before and after: status ok, at most 80% used, reset time present, no partial failure; on-demand use did not increase.
+
+## Gates on d6fab8c979
+scripts/check_licensing.py: exit 0
+scripts/check_repository_artifact_hygiene.py: exit 0
+scripts/check_secrets.sh v1.5.20..HEAD: PASS (924 commits, no secrets found)
+
+## Desktop signing readiness (exit 0)
+node scripts/desktop-package/check-release-trust.mjs, witness v1.5.21-beta.17 (run 52052813059, attempt 1); the release helper ran it again. gh login has admin.
+
+## Extensions catalog
+Built-in public key equals the extensions repository's catalog-public-key.pem. Release 'catalog' holds extensions-catalog.json and .sig; it lists voice-input 2.0.2 and computer-engine 2.0.0.
+
+## Applications listing (built node of d37df3fb4c; only ticket files changed after it)
+status: verified entries: 2
+PASS: a built node verifies the released listing

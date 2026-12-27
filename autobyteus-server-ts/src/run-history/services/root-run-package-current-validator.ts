@@ -208,8 +208,8 @@ export class RootRunPackageCurrentValidator {
       }
       return;
     }
-    // A released Org tree that its conversion has not converted (a preserved skip or a failed conversion): not a current
-    // package (the migration's diagnostics name why), never loaded by today's Org (org-teams-follow-definition).
+    // A released Org tree that was never converted: not a current package, never loaded by today's Org
+    // (org-teams-follow-definition).
     this.record(target, "agent_org", rootRunId, entry.packagePath, "ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED",
       "AgentOrg package is not a container: a released Org tree that was not converted.");
   }

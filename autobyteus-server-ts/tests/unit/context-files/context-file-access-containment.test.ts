@@ -1,7 +1,4 @@
-import { noDelegations } from "../../helpers/no-delegations.js";
 import { createStoredCollaborationExecutionLocationService } from "../../../src/agent-collaboration/execution/services/collaboration-execution-location-service.js";
-import { TeamRunExecutionTreeStore } from "../../../src/run-history/store/team-run-execution-tree-store.js";
-import { validateTeamRunExecutionTreePayload } from "../../../src/run-history/store/team-run-execution-tree-schema.js";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import os from "node:os";
@@ -15,7 +12,6 @@ import { ContextFileLocalPathResolver } from "../../../src/context-files/service
 import { ContextFileDraftCleanupService } from "../../../src/context-files/services/context-file-draft-cleanup-service.js";
 import { ContextFileLayout } from "../../../src/context-files/store/context-file-layout.js";
 import { buildFinalContextFileLocator, type ContextFileFinalOwnerDescriptor } from "../../../src/context-files/domain/context-file-owner-types.js";
-import * as records from "../../../src/app-data-migrations/frozen/server/context-files/services/context-file-record-locators.js";
 import { assertContainedContextFile, assertContainedContextFileSync } from "../../../src/context-files/services/context-file-path-validation.js";
 import { RootRunPackageReadinessIndex } from "../../../src/run-history/services/root-run-package-readiness-index.js";
 
@@ -70,14 +66,11 @@ const fixture = async (family: "team" | "org" | "standalone" | "application-agen
 
 it.each(["team", "org", "standalone"] as const)("checks only the requested %s file on async and sync reads, including after admission", async family => {
   const f = await fixture(family);
-  const enumerate = vi.spyOn(records, "listContextFileRecordSources");
-  const transform = vi.spyOn(records, "transformContextFileRecordLocators");
   const read = vi.spyOn(fs, "readFile"); const readSync = vi.spyOn(fsSync, "readFileSync");
   expect(await f.read.getFinalFilePath(f.owner, filename)).toBe(f.file);
   expect(f.local.resolve(f.locator)).toBe(f.file);
   await new RootRunPackageReadinessIndex(f.memoryDir).admitCurrent(family === "team" ? "agent_team" : family === "org" ? "agent_org" : "agent", family === "standalone" ? "worker" : family);
   expect(f.local.resolve(f.locator)).toBe(f.file);
-  expect(enumerate).not.toHaveBeenCalled(); expect(transform).not.toHaveBeenCalled();
   expect([...read.mock.calls, ...readSync.mock.calls].some(([file]) => String(file).includes("raw_traces"))).toBe(false);
   await fs.unlink(f.file);
   expect(await f.read.getFinalFilePath(f.owner, filename)).toBeNull();

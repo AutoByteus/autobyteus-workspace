@@ -19,7 +19,6 @@ import {
 import {
   APPLICATION_MEMORY_FOLDERS_PREDECESSORS,
   APPLICATION_MEMORY_FOLDERS_PREREQUISITES,
-  APPLICATION_MEMORY_FOLDERS_RUN_AGAIN,
 } from "../../../src/app-data-migrations/migrations/application-memory-folders/application-memory-folders-predecessors.js";
 import {
   buildCanonicalApplicationId,
@@ -359,13 +358,13 @@ describe("its place in the registry", () => {
     expect(APPLICATION_MEMORY_FOLDERS_PREREQUISITES).toContain("20261204_application_short_folders");
   });
 
-  it("says what a second run of each earlier migration that Settings can run again does after the move (D-8)", () => {
-    const runnableAgain = registry()
-      .filter((definition) => (definition.executionPolicy ?? "ANYTIME") === "ANYTIME"
-        && APPLICATION_MEMORY_FOLDERS_PREDECESSORS[definition.id] === "run-folders")
-      .map((definition) => definition.id);
+  it("waits for two migrations, neither of which can be run again after it succeeded", () => {
+    const definitions = registry();
 
-    expect(Object.keys(APPLICATION_MEMORY_FOLDERS_RUN_AGAIN).sort()).toEqual(runnableAgain.sort());
+    expect(APPLICATION_MEMORY_FOLDERS_PREREQUISITES).toEqual(["20261130_message_sender_marks", "20261204_application_short_folders"]);
+    for (const id of APPLICATION_MEMORY_FOLDERS_PREREQUISITES) {
+      expect(definitions.find((each) => each.id === id)?.executionPolicy).toBe("STARTUP_ONLY");
+    }
   });
 
   it("moves nothing while a prerequisite has not succeeded, and the capability stays off (AC-012)", async () => {

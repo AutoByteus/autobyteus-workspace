@@ -9,10 +9,7 @@ import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-
 import { getTeamRunExecutionTreePath } from "../../../src/run-history/store/team-run-execution-tree-path.js";
 import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
 
-const historicalScenarioRoot = path.resolve(
-  process.cwd(),
-  "tests/fixtures/app-data-migrations/team-run-execution-tree-v1",
-);
+const releasedTreePath = path.resolve(process.cwd(), "tests/fixtures/released-team-run-tree-with-retired-runtime-kinds.json");
 
 const readJson = async (filePath: string): Promise<unknown> =>
   JSON.parse(await fs.readFile(filePath, "utf-8")) as unknown;
@@ -70,10 +67,7 @@ describe("TeamRun current (tree + messages) state package", () => {
   });
 
   it("still rejects a preserved released V1 tree without any version check (retired runtime kinds)", async () => {
-    const payload = await readJson(path.join(
-      historicalScenarioRoot,
-      "case-001-persistent-only/team_run_execution_tree.json",
-    ));
+    const payload = await readJson(releasedTreePath);
     // Structural recognition: the V1 root lacks current required fields…
     expect(() => validateTeamRunExecutionTreePayload(payload)).toThrow("rootTeam is missing required field(s)");
     // …and every V1 launch configuration carries a retired runtime kind the current enum rejects.

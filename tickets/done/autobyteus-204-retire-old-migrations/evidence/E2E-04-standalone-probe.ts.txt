@@ -1,0 +1,105 @@
+// E2E-04 (AC-002, standalone application host): temporary probe, removed after the run.
+import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../fixtures/application-configuration/build-package.mjs";
+
+const serverRoot = path.resolve(import.meta.dirname, "../../..");
+const AGY_CLI = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
+
+describe("standalone application host on a new data folder (autobyteus-204)", () => {
+  let root = ""; let host: ChildProcess | undefined; let url = ""; let logs = ""; let dataRoot = ""; let entry = "";
+  const receipt: Record<string, unknown> = {};
+
+  const start = async () => {
+    logs = "";
+    host = spawn(process.execPath, [entry], {
+      cwd: serverRoot,
+      env: { PATH: process.env.PATH, HOME: path.join(root, "home"), TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+        ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "interrupt_resend" },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    });
+    host.stdout!.on("data", (chunk) => { logs += chunk; });
+    host.stderr!.on("data", (chunk) => { logs += chunk; });
+    url = await new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`standalone host did not start\n${logs}`)), 240_000);
+      host!.on("message", (message: { kind: string; url: string }) => { if (message.kind === "ready") { clearTimeout(timer); resolve(message.url); } });
+      host!.once("exit", (code) => { clearTimeout(timer); reject(new Error(`standalone host exited ${code}\n${logs}`)); });
+    });
+  };
+  const close = async () => {
+    if (!host || host.exitCode !== null) return;
+    const exited = new Promise((resolve) => { const timer = setTimeout(() => { host!.kill("SIGKILL"); resolve(undefined); }, 15_000); host!.once("exit", () => { clearTimeout(timer); resolve(undefined); }); });
+    host.send?.("close");
+    await exited;
+  };
+  const ledger = () => {
+    const database = new DatabaseSync(serverDatabasePath(dataRoot, "test"));
+    try {
+      return database.prepare("SELECT * FROM app_data_migration_records ORDER BY migration_id").all() as Array<Record<string, unknown>>;
+    } finally { database.close(); }
+  };
+  const query = async (name: string, input: unknown) => {
+    const response = await fetch(`${url}/_autobyteus/backend/queries/${name}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input }) });
+    return { status: response.status, body: await response.json() as any };
+  };
+  const conversation = async (bindingId: string) => (await (await fetch(`${url}/_autobyteus/agent-conversations/${encodeURIComponent(bindingId)}`)).json()) as any;
+  const runOnce = async (launchRequestId: string) => {
+    const launched = await query("launchProbeAgentRun", { launchRequestId, text: "hello" });
+    expect(launched.status, JSON.stringify(launched.body)).toBe(200);
+    const { bindingId } = launched.body.result;
+    await expect.poll(() => conversation(bindingId), { timeout: 60_000, interval: 250 }).toMatchObject({
+      working: false, ended: false, entries: [{ kind: "USER_MESSAGE", text: "hello" }, { kind: "AGENT_TEXT", text: "REPLY:hello" }],
+    });
+    return bindingId as string;
+  };
+  const troubles = () => logs.split("\n").filter((line) => /\b(WARN|ERROR)\b|app.data.migration|migration/i.test(line)).slice(0, 30);
+
+  beforeAll(async () => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "api204-standalone-")));
+    dataRoot = path.join(root, "data");
+    fs.mkdirSync(dataRoot); fs.mkdirSync(path.join(root, "home"));
+    fs.writeFileSync(path.join(dataRoot, ".env"), "APP_ENV=test\n");
+    const { packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, "package"), agent: true });
+    entry = path.join(root, "host.mjs");
+    fs.writeFileSync(entry, `import { startStandaloneApplicationHost } from ${JSON.stringify(pathToFileURL(path.join(serverRoot, "dist", "index.js")).href)};
+let host;
+try {
+  host = await startStandaloneApplicationHost(${JSON.stringify({ packageRoot, localApplicationId: CONFIGURATION_PROBE_APPLICATION_ID, appDataDir: dataRoot, host: "127.0.0.1", port: 0 })});
+  process.send({ kind: "ready", url: host.url });
+  process.on("message", async (message) => { if (message === "close") { await host.close(); process.exit(0); } });
+} catch (error) { console.error(error); process.exit(92); }
+`);
+  }, 60_000);
+
+  afterAll(async () => {
+    await close();
+    fs.writeFileSync(process.env.API204_EVIDENCE!, `${JSON.stringify(receipt, null, 2).split(root).join("<data-root>")}\n`);
+    fs.rmSync(root, { recursive: true, force: true });
+  }, 60_000);
+
+  it("starts with the ten migrations SUCCEEDED, runs an application agent, and a second start changes nothing", async () => {
+    await start();
+    const first = ledger();
+    receipt.firstStart = { ledger: first.map((row) => `${row.migration_id} ${row.status} ${row.attempts}`), logLines: troubles() };
+    expect(first).toHaveLength(10);
+    expect(first.filter((row) => row.status !== "SUCCEEDED")).toEqual([]);
+    const bindingId = await runOnce("api204-first");
+    receipt.firstRun = await conversation(bindingId);
+    await close();
+
+    await start();
+    const second = ledger();
+    receipt.secondStart = { ledgerUnchanged: JSON.stringify(second) === JSON.stringify(first), logLines: troubles() };
+    expect(second).toEqual(first);
+    receipt.firstRunAfterRestart = await conversation(bindingId);
+    expect((receipt.firstRunAfterRestart as any).entries).toEqual((receipt.firstRun as any).entries);
+    receipt.secondRun = await conversation(await runOnce("api204-second"));
+    expect(ledger()).toEqual(first);
+  }, 600_000);
+});

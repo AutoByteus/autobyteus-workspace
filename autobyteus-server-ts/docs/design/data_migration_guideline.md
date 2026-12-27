@@ -138,9 +138,10 @@ that ordinary evolution is absorbed by the reader.
 - Inspect predecessor skips, warnings and retained data, not just the happy-path
   schema.
 - Leave unsupported source data intact and give it a truthful disposition.
-- **Supported upgrade range:** every released source shape stays supported until
-  a release explicitly declares a minimum upgrade-from version. Only then may
-  migrations for older shapes be retired.
+- **Supported upgrade range:** every released source shape from the minimum
+  upgrade-from version on stays supported. `RELEASE.md`, "Oldest Version That
+  Updates Directly", declares that version. Only raising it allows migrations
+  for older shapes to be retired.
 
 ### Current-only runtime
 
@@ -224,17 +225,28 @@ retiring it means untangling it first.
   one startup owner applies the answer. Application code names the capability.
   It never names the migration, and it gates only that feature, never the
   whole startup (section 1).
-- **Retiring a migration** (once a release declares the minimum upgrade-from
-  version, see "Supported upgrade range"):
-  1. Retire oldest first: each migration expects its predecessor's output.
-  2. Delete its folder, its test folder and its registry line, and remove its
-     id from the remaining migrations' `prerequisiteMigrationIds`.
-  3. Delete the `frozen/` files the boundary test reports as used by no
-     remaining migration.
-  4. Users whose data has not run it take the start-fresh-with-backup path of
-     the release that moves the minimum.
+- **Retiring migrations** (only below the minimum upgrade-from version, see
+  "Supported upgrade range"):
+  1. Retire exactly the IDs that the new minimum's tag records in
+     `released-migration-order.json`
+     (`git show vX.Y.Z:autobyteus-server-ts/src/app-data-migrations/released-migration-order.json`).
+     Never derive the list from the dates in the IDs: each migration expects its
+     predecessors' output, and the registry order is dependency order.
+  2. Delete each one's folder, test folder and registry line, and remove its ID
+     from `released-migration-order.json` and from the remaining migrations'
+     `prerequisiteMigrationIds` and predecessor files. The remaining IDs keep
+     their order.
+  3. Delete the tests, fixtures and `domain/` ports only they used, then the
+     `frozen/` files the boundary test reports as used by no remaining
+     migration, and run `node scripts/prune-frozen-layer.mjs`.
+  4. Remove each capability that no remaining migration declares, with its gate
+     and its refusal code and text. A new migration that holds a feature back
+     adds its own value and gate.
+  5. Data older than the minimum is not converted: no start-fresh path, no
+     detection and no reader for it. It is opened once with a release that
+     still has the migrations, and `RELEASE.md` names that release.
 
-  No application code changes.
+  Application code changes only where a removed capability had a gate.
 - **New migrations follow the same rules from the start.** A design or review
   that adds an import across the boundary, or a check of a migration's status
   in application code, fails.
@@ -303,15 +315,16 @@ These rules are hard rules. A design or review that breaks one fails.
     them afterwards.
   - Check each classification against the code, not against names: a migration
     that looks like a rebuilder may drop rows it does not recognize.
-  - A registry test fails on an unclassified earlier migration. One
-    parameterized definition serves every follow-up. Reference implementation:
-    autobyteus-461 (`delegated-runs-own-runs-v1`, SR-078 and SR-079).
+  - The new migration's test fails on an unclassified earlier migration
+    (`application-short-folders` shows the shape). One parameterized definition
+    serves every follow-up. Reference implementation: autobyteus-461
+    (`delegated-runs-own-runs-v1`, SR-078 and SR-079), at the v1.5.21 tag.
   - Until the runner orders and re-runs migrations by itself, this is each new
     migration's job.
 - **A migration of run folders covers every memory home** (autobyteus-978): the
-  node's `memory/` and every `applications/<folder>/memory/`. An earlier one that
-  Settings can run again must not treat a run that moved to an application's home
-  as deleted (`runFolderInApplicationHome`).
+  node's `memory/` and every `applications/<folder>/memory/`. A run in an
+  application's home is not a deleted run: a migration that rebuilds a run
+  history index keeps its row.
 
 ## 5. Operating Assumptions and Reachability
 
@@ -549,6 +562,8 @@ Keep real current-platform controls so that "availability" cannot turn into
 Before designing, read the closest existing migration. The examples below are
 lessons, not templates. Reuse only the mechanisms your actual data needs. Paths
 are relative to `src/app-data-migrations/migrations/` unless prefixed `tickets/`.
+The code in the first table has been retired: read it at the v1.5.21 tag
+(`git show v1.5.21:autobyteus-server-ts/<path>`).
 For those, read the final ticket decisions; rejected drafts are evidence of
 mistakes, not approved designs.
 

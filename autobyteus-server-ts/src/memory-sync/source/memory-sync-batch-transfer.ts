@@ -35,7 +35,7 @@ const createBatchId = (): string => `batch-${new Date().toISOString().replace(/[
 
 /**
  * The hub refused this batch, piece or file's content (bad request, offset conflict that did not resolve, too large,
- * unprocessable): a problem of the file(s) sent. Any other answer (token, gate, hub disabled or held back, server
+ * unprocessable): a problem of the file(s) sent. Any other answer (token, gate, hub disabled, server
  * error) and any network error is a problem of the run and is thrown.
  */
 const isFileLevelHubError = (error: unknown): error is MemoryHubRequestError =>

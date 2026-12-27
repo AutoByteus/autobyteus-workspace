@@ -125,8 +125,24 @@ const AGENT_SLOT = {
   defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "probe-solo" },
 };
 
+// The team slot keys v1.5.15-beta.11 required of a package, with its frontend SDK contract "6". Today's server ignores
+// the keys and refuses that contract, so one package cannot serve both builds (autobyteus-204).
+const BETA11_TEAM_SLOT_KEYS = {
+  name: "Probe Team",
+  description: "Team the probe application starts to call its app tool.",
+  allowedExecutionResourceKinds: ["AGENT_TEAM"],
+  allowedExecutionResourceSources: ["bundle"],
+  required: false,
+  supportedLaunchConfig: {
+    AGENT_TEAM: {
+      runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true,
+      memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true },
+    },
+  },
+};
+
 /**
- * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string, job?: boolean, agent?: boolean }} options
+ * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string, job?: boolean, agent?: boolean, releasedFormat?: "v1.5.15-beta.11" }} options
  * @returns {{ packageRoot: string, applicationRoot: string, manifestPath: string }}
  */
 export const buildConfigurationProbePackage = (options) => {
@@ -134,9 +150,12 @@ export const buildConfigurationProbePackage = (options) => {
   const packageRoot = path.resolve(options.destination);
   const applicationRoot = path.join(packageRoot, "applications", applicationId);
   const fixtureManifest = JSON.parse(fs.readFileSync(path.join(fixtureDirectory, "application.json"), "utf8"));
+  const beta11 = options.releasedFormat === "v1.5.15-beta.11";
+  const frontendSdkContractVersion = beta11 ? "6" : "7";
   const manifest = {
     ...fixtureManifest,
     id: applicationId,
+    ui: { ...fixtureManifest.ui, frontendSdkContractVersion },
     agentTools: [{
       name: CONFIGURATION_PROBE_TOOL,
       description: "Searches with the configured key.",
@@ -144,6 +163,7 @@ export const buildConfigurationProbePackage = (options) => {
     }],
     executionResourceSlots: [{
       slotKey: CONFIGURATION_PROBE_TEAM_SLOT,
+      ...(beta11 ? BETA11_TEAM_SLOT_KEYS : {}),
       defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "probe-team" },
     }, ...(options.agent ? [AGENT_SLOT] : [])],
     ...(options.fields ? { configurationFields: options.fields } : {}),
@@ -159,7 +179,7 @@ export const buildConfigurationProbePackage = (options) => {
     moduleFormat: "esm",
     distribution: "self-contained",
     targetRuntime: { engine: "node", semver: ">=22 <23" },
-    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
+    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion },
     supportedExposures: {
       queries: true, commands: false, routes: false, graphql: false,
       notifications: true, eventHandlers: false, webSockets: true,

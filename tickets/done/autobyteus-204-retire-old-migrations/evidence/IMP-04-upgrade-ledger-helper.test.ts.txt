@@ -1,0 +1,27 @@
+// check: IMP-04 (temporary test, run once from tests/zz-scratch-ab204/, then deleted)
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { expect, it } from "vitest";
+import { faithfulUpgradeLedger, migrationsFrom } from "../e2e/app-data-migrations/helpers/faithful-upgrade-ledger.js";
+
+it("scratch: the ledger helper writes retired rows", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ledger-scratch-"));
+  const file = path.join(dir, "x.db");
+  const db = new DatabaseSync(file);
+  db.exec(`CREATE TABLE app_data_migration_records (id INTEGER PRIMARY KEY AUTOINCREMENT, migration_id TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL,
+    status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, started_at DATETIME, completed_at DATETIME, summary TEXT, error_message TEXT,
+    log_path TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME NOT NULL)`);
+  for (const id of ["a", "b"]) db.prepare("INSERT INTO app_data_migration_records (migration_id, display_name, status, attempts, updated_at) VALUES (?, ?, 'SUCCEEDED', 1, 1)").run(id, id);
+  db.close();
+  const ledger = await faithfulUpgradeLedger({ databaseFile: file, firstStart: async () => ["a", "b"], neverRan: migrationsFrom("b"), recordedRetired: ["r1", "r2"] });
+  expect(ledger.neverRan).toEqual(["b"]);
+  const check = new DatabaseSync(file);
+  const rows = check.prepare("SELECT migration_id, display_name, status, attempts FROM app_data_migration_records ORDER BY migration_id").all();
+  check.close();
+  console.log(JSON.stringify(rows));
+  expect(rows).toHaveLength(3);
+  await expect(faithfulUpgradeLedger({ databaseFile: file, firstStart: async () => ["a"], neverRan: () => [], recordedRetired: ["a"] })).rejects.toThrow("not registered");
+  fs.rmSync(dir, { recursive: true, force: true });
+});

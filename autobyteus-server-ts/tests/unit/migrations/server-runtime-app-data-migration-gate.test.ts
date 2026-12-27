@@ -1,10 +1,10 @@
-const ATTACHMENT_MIGRATION_ID = "20260926_team_context_file_execution_locators_v1";
+const MARKS_MIGRATION_ID = "20261130_message_sender_marks";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const READABLE_MIGRATION_ID = "20260803_custom_provider_readable_identity";
-const ALL_READY = { token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true };
+const ROWS_MIGRATION_ID = "20261223_token_usage_earlier_usage_rows";
+const ALL_READY = { token_usage_history: true, application_storage: true };
 
 const mocks = vi.hoisted(() => {
   const app = {
@@ -170,12 +170,11 @@ vi.mock("../../../src/logging/server-app-logger.js", () => ({
 }));
 
 import { startConfiguredServer } from "../../../src/server-runtime.js";
-import { CustomLlmProviderStore } from "../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
 
-const terminalReadableStatus = (status: "SUCCEEDED" | "SUCCEEDED_WITH_WARNINGS") => ({
-  migrationId: READABLE_MIGRATION_ID,
+const terminalRowsStatus = (status: "SUCCEEDED" | "SUCCEEDED_WITH_WARNINGS") => ({
+  migrationId: ROWS_MIGRATION_ID,
   status,
-  logPath: "/tmp/server-runtime-gate/readable.log",
+  logPath: "/tmp/server-runtime-gate/rows.log",
 });
 
 describe("Studio app-data migration startup", () => {
@@ -185,7 +184,7 @@ describe("Studio app-data migration startup", () => {
     vi.spyOn(process, "exit").mockImplementation(((code: number) => {
       throw new Error(`process.exit:${code}`);
     }) as never);
-    mocks.runPending.mockResolvedValue([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, terminalReadableStatus("SUCCEEDED")]);
+    mocks.runPending.mockResolvedValue([{ migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" }, terminalRowsStatus("SUCCEEDED")]);
     mocks.capabilityReadiness.mockResolvedValue(ALL_READY);
   });
 
@@ -194,9 +193,9 @@ describe("Studio app-data migration startup", () => {
   });
 
   it.each(["SUCCEEDED", "SUCCEEDED_WITH_WARNINGS"] as const)(
-    "builds and listens only after readable identity status %s",
+    "builds and listens after the runner answers with status %s",
     async (status) => {
-      mocks.runPending.mockResolvedValueOnce([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, terminalReadableStatus(status)]);
+      mocks.runPending.mockResolvedValueOnce([{ migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" }, terminalRowsStatus(status)]);
 
       await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
         .resolves.toBeUndefined();
@@ -272,13 +271,13 @@ describe("Studio app-data migration startup", () => {
 
   it("retains the warning-only policy for an unrelated ordinary migration failure", async () => {
     mocks.runPending.mockResolvedValueOnce([
-      { migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" },
+      { migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" },
       {
         migrationId: "ordinary_optional_migration",
         status: "FAILED",
         errorMessage: "identity mismatch",
       },
-      terminalReadableStatus("SUCCEEDED_WITH_WARNINGS"),
+      terminalRowsStatus("SUCCEEDED_WITH_WARNINGS"),
     ]);
 
     await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
@@ -303,30 +302,7 @@ describe("Studio app-data migration startup", () => {
     expect(pending).toBeLessThan(mocks.runPending.mock.invocationCallOrder[0]!);
     expect(mocks.runPending.mock.invocationCallOrder[0]).toBeLessThan(mocks.capabilityReadiness.mock.invocationCallOrder[0]!);
     expect(ready).toBeLessThan(mocks.rebuildTeamRunCatalog.mock.invocationCallOrder[0]!);
-    await expect(new CustomLlmProviderStore("/tmp/server-runtime-gate/no-such-data").listProviders()).resolves.toEqual([]);
   });
-
-  it.each([
-    ["missing", []],
-    ["running", [{ migrationId: READABLE_MIGRATION_ID, status: "RUNNING", logPath: "/tmp/running.log" }]],
-    ["failed", [{ migrationId: READABLE_MIGRATION_ID, status: "FAILED", logPath: "/tmp/failed.log" }]],
-  ] as const)(
-    "starts with only custom providers held back while the readable identity migration is %s (AC-004)",
-    async (_label, statuses) => {
-      mocks.runPending.mockResolvedValueOnce([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, ...statuses]);
-      mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: true, custom_llm_providers: false, node_identity: true, memory_sync: true, application_storage: true });
-
-      await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
-        .resolves.toBeUndefined();
-
-      expect(mocks.buildStudioServer).toHaveBeenCalledTimes(1);
-      expect(mocks.app.listen).toHaveBeenCalledTimes(1);
-      expect(mocks.closeSecretVault).not.toHaveBeenCalled();
-      expect(mocks.configureTokenUsageCapability).toHaveBeenLastCalledWith({ kind: "READY" });
-      await expect(new CustomLlmProviderStore("/tmp/server-runtime-gate/no-such-data").listProviders())
-        .rejects.toMatchObject({ code: "CUSTOM_PROVIDERS_MIGRATION_PENDING" });
-    },
-  );
 
   it("blocks a migration runner exception before composition construction and unwinds process resources", async () => {
     const runnerFailure = new Error("migration state store unavailable");
@@ -343,8 +319,8 @@ describe("Studio app-data migration startup", () => {
       runnerFailure.message,
     ));
   });
-  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for attachment status %s", async (status) => {
-    mocks.runPending.mockResolvedValueOnce([terminalReadableStatus("SUCCEEDED"), ...(status === "MISSING" ? [] : [{ migrationId: ATTACHMENT_MIGRATION_ID, status }])]);
+  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for a migration status %s", async (status) => {
+    mocks.runPending.mockResolvedValueOnce([terminalRowsStatus("SUCCEEDED"), ...(status === "MISSING" ? [] : [{ migrationId: MARKS_MIGRATION_ID, status }])]);
     await startConfiguredServer({ host: "127.0.0.1", port: 0 });
     expect(mocks.rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
     expect(mocks.rebuildTeamRunCatalog.mock.invocationCallOrder[0]).toBeLessThan(mocks.buildStudioServer.mock.invocationCallOrder[0]!);

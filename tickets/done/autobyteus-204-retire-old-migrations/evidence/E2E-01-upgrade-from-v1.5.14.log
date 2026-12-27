@@ -1,0 +1,23 @@
+# check: E2E-01, E2E-02
+# command: (cd autobyteus-server-ts; env -i PATH HOME=<temp> TMPDIR OLDEST_SUPPORTED_BASE_APP=/private/tmp/api204/v1.5.14/autobyteus-server-ts/dist/app.js OLDEST_SUPPORTED_KEEP=1 pnpm exec vitest run tests/e2e/app-data-migrations/oldest-supported-version-upgrade.e2e.test.ts --no-watch)
+# commit: ce1723a3e4 plus the new test file; code final at 05247db94d; server rebuilt 10:04
+# base build: tag v1.5.14 (4b73fccae2), exported with git archive, pnpm install --frozen-lockfile, pnpm -C autobyteus-server-ts build
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-27 10:08 CET
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts
+data folders kept at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/oldest-supported-upgrade-qrIJ9R (alpha port 64504, beta port 64533)
+ ✓ tests/e2e/app-data-migrations/oldest-supported-version-upgrade.e2e.test.ts (5 tests) 31968ms
+     ✓ UP-002 work goes on in the old runs, with the old conversation given back to the model  5307ms
+     ✓ UP-003 the updated nodes pair again, delegate and sync both ways  1137ms
+     ✓ UP-005 a second start changes nothing  2578ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:06:55
+   Duration  32.75s (transform 223ms, setup 176ms, import 158ms, tests 31.97s, environment 0ms)
+
+# second run from nothing (same test, same builds), 2026-12-27 10:46, without OLDEST_SUPPORTED_KEEP:
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:45:59
+   Duration  31.83s (transform 230ms, setup 173ms, import 175ms, tests 31.03s, environment 0ms)

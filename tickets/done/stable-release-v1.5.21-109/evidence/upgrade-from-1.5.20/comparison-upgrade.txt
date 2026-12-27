@@ -1,0 +1,26 @@
+getAppDataMigrations: same
+getServerSettings: same
+getSearchConfig: same
+getGeminiSetupConfig: same
+qwenSetupStatus: same
+getSecretVaultStatus: same
+agentDefinitions: same
+agentTeamDefinitions: same
+workspaces: same
+projects: same
+listApplications: same
+applicationPackages: same
+providerCredentialSettings: same
+listWorkspaceRunHistory: 6 differences
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].agentDefinitions[upgrade-computer-user].runs[8bed706a4b3d8a9d1e3c86ba961a].lastActivityAt | "2026-12-27T06:19:51.434Z" => "2026-12-27T06:20:58.050Z"
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].agentDefinitions[upgrade-helper].runs[6a0a1983469dbee0c80182637597].lastActivityAt | "2026-12-27T06:20:08.332Z" => "2026-12-27T06:20:58.106Z"
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].agentDefinitions[upgrade-helper].runs[4bb8c2e7426a8f808a6b5b460d6c].lastActivityAt | "2026-12-27T06:19:40.600Z" => "2026-12-27T06:20:58.033Z"
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].agentDefinitions[upgrade-helper].runs[3b62bef648d0afa626bc8479c014].lastActivityAt | "2026-12-27T06:19:35.163Z" => "2026-12-27T06:20:58.085Z"
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].agentDefinitions[upgrade-helper].runs[94a0f0d5470db290cd1517548fcf].lastActivityAt | "2026-12-27T06:19:29.729Z" => "2026-12-27T06:20:58.057Z"
+     listWorkspaceRunHistory[autobyteus/workspace/upgrade].teamDefinitions[upgrade-crew].runs[29425406485eb031f073faebd00e].lastActivityAt | "2026-12-27T06:20:20.325Z" => "2026-12-27T06:20:58.153Z"
+projectTasks: same
+runs: 3 differences
+     runs.agent-switched[13].type | "TURN_COMPLETED" => "SYSTEM_INSTRUCTIONS_SUPPLIED"
+     runs.agent-switched[13].payload.turnId | "turn_0002" => "<absent>"
+     runs.agent-switched[13].payload.turn_id | "turn_0002" => "<absent>"
+application: same

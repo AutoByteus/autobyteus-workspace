@@ -14,7 +14,7 @@ import { PrivateNetworkListener } from "../../../src/private-network/private-net
 import { ADDED_PHONE_WINDOW_MS, PrivateNetworkPhones } from "../../../src/private-network/private-network-phones.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
 import {
-  configureNodeIdentityCapability, resetNodeIdentityServiceForTests,
+  resetNodeIdentityServiceForTests,
 } from "../../../src/remote-access/services/node-identity-service.js";
 import { getPairedDeviceService, resetPairedDeviceServiceForTests } from "../../../src/remote-access/services/paired-device-service.js";
 import { PhoneCredentialVerifier } from "../../../src/remote-access/services/phone-credential-verifier.js";
@@ -63,7 +63,6 @@ describe.skipIf(process.platform === "win32")("the phone just added to this comp
     resetSingletons();
     appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir });
-    configureNodeIdentityCapability(true);
     await getRemoteAccessSettingsService().setPhoneAccessEnabled(true);
     now = Date.now();
     provider.current = PROVIDER;

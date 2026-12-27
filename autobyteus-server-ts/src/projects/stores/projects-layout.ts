@@ -30,8 +30,6 @@ const DRAFT_ID = /^[a-f0-9-]{36}$/;
 export class ProjectsLayout {
   constructor(readonly root = path.join(appConfigProvider.config.getAppDataDir(), "projects")) {}
 
-  /** The released single-file source; current code only tests that it exists (migration gate). */
-  releasedProjectsFile(): string { return path.join(this.root, "projects.json"); }
   /** The Task key prefixes of deleted Projects, kept reserved so an old key never reaches another Task. */
   retiredTaskKeyPrefixesFile(): string { return path.join(this.root, "retired-task-key-prefixes.json"); }
 

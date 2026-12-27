@@ -19,8 +19,6 @@ const APPLICATION_STORAGE_ROOTS = ["application-storage", "application-orchestra
  */
 const EXCLUDED_BARE_OPENS: Readonly<Record<string, string>> = {
   // Migration-owned code that runs once at host startup, before the command can open the data dir (SR-006 "Not changed").
-  "app-data-migrations/migrations/custom-provider-readable-id/custom-provider-readable-id-application-selector-migrator.ts":
-    "one-time app-data migrator, outside CR-006",
   // autobyteus-732: the folder migration runs once at host startup; `config` refuses while folders still wait for it.
   "app-data-migrations/frozen/application-folders/application-folder-records.ts":
     "one-time app-data migrations (record A), outside CR-006",

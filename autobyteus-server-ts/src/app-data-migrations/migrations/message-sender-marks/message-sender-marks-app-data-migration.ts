@@ -10,18 +10,6 @@ import { listSenderTraceFiles } from "./message-sender-trace-files.js";
 
 export const MESSAGE_SENDER_MARKS_MIGRATION_ID = "20261130_message_sender_marks";
 
-/**
- * The earlier migrations that read a run's first `user` trace (its history summary): they must have run before this one
- * converts a delegated run's packet out of `user` (guideline §4, readers). The rest are classified in
- * `message-sender-marks-predecessors.ts`.
- */
-export const MESSAGE_SENDER_MARKS_PREREQUISITES: readonly string[] = [
-  "20260521_run_history_index_v2",
-  "20260521_team_run_history_index_v2",
-  "20260814_team_run_execution_tree_v1",
-  "20260905_agent_org_history_first_message_summary_v1",
-];
-
 /** At most this many example files in a warning (the counts are complete). */
 const WARNING_EXAMPLES = 20;
 
@@ -61,7 +49,6 @@ export class MessageSenderMarksMigration implements AppDataMigrationDefinition {
   readonly description = "Shows stored delegation work packets as New task notices and stored peer owner messages as that owner's.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
-  readonly prerequisiteMigrationIds = MESSAGE_SENDER_MARKS_PREREQUISITES;
 
   constructor(private readonly appDataDir: string, private readonly memoryDir: string) {}
 

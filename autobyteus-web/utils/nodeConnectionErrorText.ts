@@ -28,7 +28,6 @@ export const causeText = (t: Translate, cause: NodeProbeCause | undefined, host:
     case 'timeout': return t(k('cause.timeout'))
     case 'not_found': return fromNode ? t(k('cause.dnsFrom'), { host: hostName(host), node: fromNode }) : t(k('cause.dns'), { host: hostName(host) })
     case 'not_autobyteus': return t(k('cause.notAutobyteus'))
-    case 'identity_pending': return t(k('cause.identityPending'))
     // autobyteus-437 M-8b: the node refuses this network (it is not this computer, its Tailscale or an allowed network).
     case 'network_refused': return t(k('cause.networkRefused'))
     // autobyteus-435 REQ-003: something answers but refuses this page, which cannot read why (a browser window).
@@ -78,7 +77,6 @@ export const failureText = (
     case 'PEER_IDENTITY_MISMATCH': return t(k('address.different'))
     case 'PEER_NOT_AUTOBYTEUS': return t(k('cause.notAutobyteus'))
     case 'PEER_HOST_REFUSED': return t(k('cause.hostRefused'), { host: failure.host ?? hostName(hostOf(failure.address)) })
-    case 'NODE_IDENTITY_NOT_MIGRATED': return t(k('cause.identityPending'))
     case 'PEER_IS_THIS_NODE': return t(k('cause.thisNode'))
     case 'PEER_NOT_REGISTERED': return t(k('line.notRegisteredThere'), { name: node })
     case 'PEER_NAME_INVALID': return t(k('rename.errorName'))

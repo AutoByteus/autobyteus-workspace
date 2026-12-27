@@ -1,0 +1,38 @@
+# check: IMP-11
+# command: python3 IMP-11-removed-names-search.py.txt   (lists tracked files outside tickets/ that still name something removed, with a hit count)
+# commit: b7ab937230 against base d6fab8c979
+# environment: Darwin 25.6.0 arm64, Python 3.9.6
+# date: 2026-12-27 08:58 CET
+ 14 autobyteus-server-ts/docs/design/data_migration_guideline.md
+  2 autobyteus-server-ts/docs/modules/agent_execution.md
+  1 autobyteus-server-ts/docs/modules/token_usage.md
+  2 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
+  1 autobyteus-server-ts/src/api/graphql/types/app-data-migrations.ts
+  1 autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+  1 autobyteus-server-ts/src/app-data-migrations/migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.ts
+  1 autobyteus-server-ts/src/app-data-migrations/migrations/peer-private-network-provider/peer-private-network-provider-migration.ts
+  1 autobyteus-server-ts/src/application-storage/application-storage-capability.ts
+  1 autobyteus-server-ts/src/run-history/services/run-view-messages.ts
+  1 autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+  1 autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts
+  1 autobyteus-server-ts/tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts
+  1 autobyteus-server-ts/tests/e2e/helpers/agent-runtimes-e2e-harness.ts
+  1 autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+  1 autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+  1 autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts
+  1 autobyteus-server-ts/tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts
+  1 autobyteus-server-ts/tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+  1 autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+  1 autobyteus-ts/src/tools/foreground-command-control.ts
+  1 autobyteus-ts/src/tools/terminal/running-command-notes.ts
+  1 autobyteus-ts/src/tools/terminal/types.ts
+  1 autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs
+  5 docs/design-cases.md
+  2 scripts/tests/test_server_package_release.py
+26 files
+# how the 26 were read (every hit is one of these; none is a live use of something removed):
+#  - a kept migration or capability naming itself (message-sender-marks, "no capability is held back");
+#  - the unrelated sense of "held back" (a command, a notice or an application folder that is waiting);
+#  - history pinned to a released tag or commit (data_migration_guideline.md examples, docs/design-cases.md,
+#    the comment in run-view-messages.ts).
+exit 0

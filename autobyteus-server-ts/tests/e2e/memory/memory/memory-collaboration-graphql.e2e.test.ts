@@ -9,18 +9,13 @@ import { buildGraphqlSchema } from "../../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { AgentMemoryLayout } from "../../../../src/agent-memory/store/agent-memory-layout.js";
 import { writeStoredOrgContainer } from "../../../helpers/stored-org-container.js";
-import type { AgentOrgRunExecutionTreeSnapshot } from "../../../../src/agent-org-execution/domain/agent-org-run-execution-tree.js";
 import type { TeamRunExecutionTreeSnapshot } from "../../../../src/agent-team-execution/domain/team-run-execution-tree.js";
 import { resetRootRunPackageReadinessIndex } from "../../../../src/run-history/services/root-run-package-readiness-index.js";
-import { resetTeamRunHistoryCatalogState } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
-import { validateAgentOrgRunExecutionTreePayload } from "../../../../src/run-history/store/agent-org-run-execution-tree-schema.js";
 import { AgentOrgRunHistoryIndexStore } from "../../../../src/run-history/store/agent-org-run-history-index-store.js";
 import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
 import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
 import { TeamCommunicationStore } from "../../../../src/services/team-communication/team-communication-store.js";
-import { testAgentOrgExecutionTree, testOrgAgentNode, testOrgTeamNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
-import { address, testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
-import { configureMemorySyncCapability } from "../../../../src/memory-sync/shared/memory-sync-capability.js";
+import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 
 /**
  * Team and AgentOrg memory explorer + member memory view through the built GraphQL schema
@@ -70,22 +65,6 @@ const writingTeamTree = (rootTeamRunId: string, createdAt: string): TeamRunExecu
   return base;
 };
 
-/** Org root: `/ceo` and `/engineering/solution_designer` inside the configured team `/engineering`. */
-const orgTree = (orgRunId: string, orgDefinitionId: string): AgentOrgRunExecutionTreeSnapshot => {
-  const designer = testOrgAgentNode("/engineering/solution_designer", `${orgRunId}-designer`);
-  const ceo = testOrgAgentNode("/ceo", `${orgRunId}-ceo`);
-  const engineering = testOrgTeamNode({ address: "/engineering", teamRunId: `${orgRunId}-engineering`, coordinatorAddress: designer.address, members: [designer] });
-  const base = testAgentOrgExecutionTree({
-    orgRunId,
-    orgDefinitionId,
-    orgDefinitionName: "Tree Org Name",
-    members: [ceo, engineering],
-  });
-  // autobyteus-461: an org's file holds its own units only. The runs it delegated to are runs of their own (their memory is
-  // at `agents/<id>/` or `agent_teams/<team>/<id>/`), shown under it only in its view, never in its memory entry.
-  return validateAgentOrgRunExecutionTreePayload(base, orgRunId);
-};
-
 const MEMBER_FIELDS = "memberAddress displayName agentRunId agentDefinitionId executionKind startedAt groupPath { teamRunId address displayName kind startedAt } lastUpdatedAt memory { hasRawTraces }";
 
 type Group = { teamRunId: string; address: string; displayName: string; kind: string; startedAt: string | null };
@@ -110,10 +89,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
   const orgDir = (...parts: string[]) => path.join(memoryDir, "agent_orgs", ...parts);
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
-    configureMemorySyncCapability(true);
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-memory-collaboration-"));
     if (!config.isInitialized()) {
       config.setCustomAppDataDir(tempRoot);
@@ -161,7 +136,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
       path.join(memoryDir, "imports", "gql-collab-import"),
     );
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
 
     schema = await buildGraphqlSchema();
     const require = createRequire(import.meta.url);
@@ -176,7 +150,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
 
   afterAll(() => {
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
     for (const createdPath of createdPaths) fs.rmSync(createdPath, { recursive: true, force: true });
     if (usingTemp) fs.rmSync(tempRoot, { recursive: true, force: true });
   });
@@ -292,7 +265,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
     await writeTeamRoot(memoryDir, writingTeamTree("gql-team-corrupt-later", "2026-08-17T00:00:00.000Z"));
     semantic(teamDir("gql-team-corrupt-later", "gql-team-corrupt-later-writer"), "corrupt later", "2026-08-17T01:00:00.000Z");
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
     const before = await execGraphql<TeamRunsData>(teamRunsQuery, { id: "gql-writing-team", page: 1, pageSize: 10 });
     expect(before.listAgentTeamRunsWithMemory.total).toBe(3);
 
@@ -304,7 +276,6 @@ describe("Memory collaboration (team + org) GraphQL e2e", () => {
 
     fs.rmSync(teamDir("gql-team-corrupt-later"), { recursive: true, force: true });
     resetRootRunPackageReadinessIndex(memoryDir);
-    resetTeamRunHistoryCatalogState(memoryDir);
   });
 
   it("lists org definitions with member memory, using the history index name (AC-007)", async () => {

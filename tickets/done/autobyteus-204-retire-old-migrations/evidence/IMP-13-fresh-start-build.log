@@ -1,0 +1,43 @@
+# check: IMP-13
+# command: bash fresh-start.sh (see IMP-13-fresh-start.sh.txt)
+# commit: b7ab937230, shallow clone of the ticket branch
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2; build under env -i with a temporary HOME
+# date: 2026-12-27 09:11 CET, load 42.96 36.38 37.18
+# excerpt: of 1091 lines, those matching /^## |^FRESH|\[typecheck\]|Licensing|hygiene check|^Done in |Built-in agents bootstrap|Sanitized built-module/ and the exit line
+## clone
+## exit 0
+## commit under test
+## exit 0
+## hygiene
+Repository artifact hygiene check passed.
+## exit 0
+## licensing
+Licensing is consistent.
+## exit 0
+## pnpm install --frozen-lockfile
+Done in 10.2s using pnpm v10.28.2
+## exit 0
+## pnpm build:electron:mac -- --arm64
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 51.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.9s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.4s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+Done in 1.3s using pnpm v10.28.1
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+## exit 0
+## verify bundled Prisma ARM64 engines
+## exit 0
+## verify packaged terminal runtime (resources)
+## exit 0
+## verify packaged terminal runtime (app)
+## exit 0
+## server type check
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 37.2s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+## exit 0
+FRESH_OK

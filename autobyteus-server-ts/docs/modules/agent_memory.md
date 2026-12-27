@@ -87,7 +87,7 @@ Memory files live under a memory home; the node's is the configured memory root:
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`
-- Agent org members (since org-teams-follow-definition): an organization's direct agent is an agent run of its own (`memory/agents/<agentRunId>/...`) and each mounted team a team run of its own (`memory/agent_teams/<teamRunId>/<memberRunId>/...`), each with `containedIn { orgRunId, address }`; `memory/agent_orgs/<orgRunId>/` holds only the container file. The startup migration `20261122_agent_org_units_own_runs_v1` renames each released member folder (`memory/agent_orgs/<orgRunId>/<...ancestorTeamRunIds>/<agentRunId>/`) there, bytes unchanged. An org member's memory is located through its unit run (`AgentOrgExecutionTreeLocationService`); the Memory page lists units under their organization, not as top-level runs.
+- Agent org members (since org-teams-follow-definition): an organization's direct agent is an agent run of its own (`memory/agents/<agentRunId>/...`) and each mounted team a team run of its own (`memory/agent_teams/<teamRunId>/<memberRunId>/...`), each with `containedIn { orgRunId, address }`; `memory/agent_orgs/<orgRunId>/` holds only the container file. An org member's memory is located through its unit run (`AgentOrgExecutionTreeLocationService`); the Memory page lists units under their organization, not as top-level runs.
 - Task agents and task agent teams are standalone runs and team runs like the above, with `delegatedFrom` in their own `run_metadata.json` or `team_run_execution_tree.json`.
 - An agent run's message log, user-started or delegated, is in its own folder: `memory/agents/<runId>/communication_messages_active.jsonl` plus sealed `communication_messages_<6 digits>.jsonl` files (see [Run History](./run_history.md), Message logs); a team run's is `team_communication_messages_*.jsonl` in its folder.
 - Imported Memory Sync sources: `memory/imports/<memorySyncSourceId>/agents/...` and
@@ -145,50 +145,9 @@ current known fields with zero/one compacted region independently of historical
 category/lineage presence. It performs ordinary active-raw unmatched-tool repair
 before full validation and normal save; it does not generate a new summary.
 
-Startup app-data migration `20261030_raw_trace_manifest_runtime_names` (`raw-trace-manifest-runtime-names`) converts the `runtime_kind` of every manifest segment of this node's own runs (`agents/<run>`, `agent_teams/<team>/<member>`, `agent_orgs/<org>/<team>/<member>`) from the older short labels (`CODEX`, `CLAUDE`, `ANTIGRAVITY`, `GROK_BUILD`, `AUTOBYTEUS`) to the `RuntimeKind` values, through a validated temporary file `raw_traces_manifest.json.tmp` and an atomic rename. A manifest it cannot use is kept as it is and reported (`SUCCEEDED_WITH_WARNINGS`). Memory Sync imports, the label copies inside old trace records, and the archived `raw_traces_archive_manifest.json` backups keep the old spelling and are never read; code reads a segment's runtime with `runtimeKindFromString`, with no mapping. An older build does not read the field, so a rollback works; entries an older build writes after a rollback keep the old spelling after a later re-upgrade, because the migration does not run again.
+A manifest segment's `runtime_kind` holds a `RuntimeKind` value, read with `runtimeKindFromString`, with no mapping. The older short labels (`CODEX`, `CLAUDE`, `ANTIGRAVITY`, `GROK_BUILD`, `AUTOBYTEUS`) that remain in Memory Sync imports, in old trace records and in `raw_traces_archive_manifest.json` backups are not read.
 
-Startup app-data migration `20260707_raw_trace_active_file_name` renames existing active `raw_traces.jsonl` files to `raw_traces_active.jsonl` for local and imported memory corpora. Runtime steady state reads and writes only `raw_traces_active.jsonl`; the old active filename is not a compatibility alias.
-
-Required startup app-data migration
-`20260731_remove_external_runtime_working_context_snapshots` discards duplicate
-Codex/Claude snapshots only at exact standalone and recursive team-member
-locations classified by current run/team metadata. It preserves native
-AutoByteus snapshots, imported memory, unclassified or invalid-metadata
-locations, task-like locations without authoritative runtime metadata, raw
-traces/archives, metadata, provider resume ids, and artifacts. Cleanup is
-idempotent and retryable. Classification or unlink failures are recorded as
-warnings/failures without blocking later startup migrations; a failed unlink
-retains the stale file for retry, so the runtime-agnostic inspector may still
-show that old copy while current external raw recording and provider
-continuation remain healthy.
-
-After external cleanup, the registry runs the existing raw-trace rotation-layout
-and active-filename migrations before
-`20260731_migrate_native_working_context_snapshots_v5`. One shared classifier
-selects exact AutoByteus standalone/team-member locations and derives the strict
-snapshot identity from `runId` or `memberRunId`; imported, external,
-unclassified, and conflicting locations remain untouched.
-
-The native migration skips a missing snapshot and skips every nonempty-lineage
-location byte-for-byte before content inspection or cleanup. Absent or zero-byte
-lineage permits the pure core converter to decode historical v1/v3/v4 or strict-v5
-content. It retains only logical units with exact same-location active-raw
-backing, omits unsupported/invalid/unsourced/old-compacted/incomplete Tool units,
-and may publish a valid `messages: []` snapshot when nothing survives. A
-parseable identity conflict rejects without mutation. The complete strict-v5
-candidate is validated before replacement; only afterward are obsolete
-`episodic.jsonl`, `semantic.jsonl`, and `compacted_memory_manifest.json` removed.
-Raw traces, manifests, archives, and lineage are never mutated. Warning/failure
-results are recorded and retryable while ordinary server startup continues.
-
-The registered native converter is frozen historical code, not the normal
-versionless reader. Its migration-owned shape guard first preserves an exact
-current versionless successor and the entire location byte-for-byte, including
-valid pending tool intents, partial tool batches and raw-ahead recovery states.
-Invalid versionless-current data fails the item unchanged rather than being
-converted to empty historical data. The guard does not run full request-ready
-validation; ordinary bootstrap owns repair. No new migration or successful-ledger
-reset is required for the direct-summary cutover.
+Runtime steady state reads and writes only `raw_traces_active.jsonl`; the older `raw_traces.jsonl` name is not a compatibility alias.
 
 The old monolithic `raw_traces_archive.jsonl` file is no longer an active read/write target. Historical monolithic archive files are intentionally not read by the approved no-compatibility policy.
 
@@ -672,8 +631,7 @@ Current archive/rotation behavior:
 - Codex/Claude/Antigravity/Grok Build/DeepSeek Harness provider-boundary rotation moves settled active raw traces before an eligible boundary marker into `provider_compaction_boundary` segments.
 - New rotated segment files live directly beside `raw_traces_active.jsonl` as `raw_traces_<zero-padded-index>.jsonl`, for example `raw_traces_000001.jsonl`; boundary identity remains in the manifest `boundary_key`, not in the filename.
 - New writes use `raw_traces_manifest.json` and never create `raw_traces_archive_manifest.json` or `raw_traces_archive/`.
-- Readers prefer `raw_traces_manifest.json`; old `raw_traces_archive_manifest.json` plus `raw_traces_archive/` are data-read/migration fallback only when no new manifest exists.
-- Startup app-data migration `20260617_raw_trace_rotation_layout` converts old complete archive segments to direct rotated files, excludes pending entries from the new manifest, and decommissions old authoritative manifest/archive files after verification.
+- Readers prefer `raw_traces_manifest.json`; old `raw_traces_archive_manifest.json` plus `raw_traces_archive/` are read only when no new manifest exists.
 - Complete-corpus reads include complete rotated segments plus active records, ordered by timestamp, turn id, sequence, then id.
 - Complete-corpus tool projection groups physical rows by compound
   `(turn_id, tool_call_id)` identity, so a call and result may reside in
@@ -732,10 +690,7 @@ integrity. Existing historical name-less results and result rows containing
 duplicated or late/effective name/arguments remain readable through the normal
 logical read-only projection; that historical overlay is never fed back into
 recorder/writer decisions. Existing raw files are directly usable: this contract
-requires no raw-file rewrite, schema branch, or Memory Sync change. The separate
-startup transitions remove metadata-classified duplicate external snapshots and
-convert only eligible exact-native absent/empty-lineage snapshots as described
-above.
+requires no raw-file rewrite, schema branch, or Memory Sync change.
 
 ## Key Source Files
 

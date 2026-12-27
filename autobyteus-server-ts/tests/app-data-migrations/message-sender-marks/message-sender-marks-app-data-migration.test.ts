@@ -5,10 +5,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MESSAGE_SENDER_MARKS_MIGRATION_ID,
-  MESSAGE_SENDER_MARKS_PREREQUISITES,
   MessageSenderMarksMigration,
 } from "../../../src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
-import { MESSAGE_SENDER_MARKS_PREDECESSORS } from "../../../src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-predecessors.js";
 import { AppDataMigrationRegistry } from "../../../src/app-data-migrations/app-data-migration-registry.js";
 
 /**
@@ -164,17 +162,10 @@ describe("20261130_message_sender_marks", () => {
     expect(read(PLACES.orgMember)).toBe(CONTENT.orgMember);
   });
 
-  it("is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified", () => {
-    const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
-    // Released in v1.5.15-beta.5; later migrations are appended after it (guideline §4) and are not its predecessors.
-    const at = ids.indexOf(MESSAGE_SENDER_MARKS_MIGRATION_ID);
-    expect(at).toBeGreaterThan(0);
-    const earlier = ids.slice(0, at);
-    expect(Object.keys(MESSAGE_SENDER_MARKS_PREDECESSORS).sort()).toEqual([...earlier].sort());
-    expect(Object.entries(MESSAGE_SENDER_MARKS_PREDECESSORS).filter(([, kind]) => kind === "reader").map(([id]) => id).sort())
-      .toEqual([...MESSAGE_SENDER_MARKS_PREREQUISITES].sort());
+  it("is registered with no earlier migration to wait for and holds back nothing", () => {
     const definition = new AppDataMigrationRegistry().getDefinition(MESSAGE_SENDER_MARKS_MIGRATION_ID)!;
     expect(definition).toMatchObject({ requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
+    expect(definition.prerequisiteMigrationIds ?? []).toEqual([]);
     expect(definition.holdsBackCapabilities ?? []).toEqual([]);
   });
 });

@@ -297,14 +297,8 @@ Storage is server-owned and identity-opaque:
   `memory/imports/<memorySyncSourceId>/agent_teams/...`, plus hub-managed
   `memory-sync-source.json` and `sync-manifest.json`.
 
-Required server startup migration `20260823_repair_team_agent_memory_layout`
-relocates affected flat nested-member directories into this canonical hierarchy
-using the validated migration-owned V1 intermediate execution tree. It runs
-after predecessor package conversion and before the V1-to-V2 transition; normal
-runtime/history readers see only V2. Normal local and imported
-readers remain canonical-only; there is no flat-path compatibility lookup. A
-failed required move is reported by Server Migrations and is manually retryable
-without making unrelated application startup unavailable.
+Local and imported readers are canonical-only; there is no flat-path
+compatibility lookup.
 
 Native AutoByteus runs are written by the native memory manager, including the
 WorkingContext snapshot used for native continuation. Codex and Claude runs use

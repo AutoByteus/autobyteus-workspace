@@ -1,0 +1,13 @@
+# check: IMP-08
+# command: (cd autobyteus-web; bash -c pnpm test:nuxt utils/__tests__/remote-collaboration/nodeConnectionErrorText.spec.ts utils/__tests__/remote-collaboration/nodeIdentityProbe.spec.ts stores/__tests__/migrations/appDataMigrationsStore.spec.ts --run --maxWorkers=2; echo "## nuxt specs exit $?"; pnpm test:electron electron/nodeAccess/__tests__/nodeConnectService.spec.ts --run --maxWorkers=2; echo "## electron spec exit $?")
+# commit: b7ab937230 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 08:59 CET, load 30.57 34.97 39.58
+# excerpt: of 67 lines, those matching /^## |Test Files|^ +Tests / and the exit line
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+## nuxt specs exit 0
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+## electron spec exit 0
+exit 0

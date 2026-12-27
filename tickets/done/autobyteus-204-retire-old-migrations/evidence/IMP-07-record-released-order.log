@@ -1,0 +1,12 @@
+# check: IMP-07
+# command: (cd autobyteus-server-ts; env RECORD_RELEASED_MIGRATION_ORDER=1 pnpm exec vitest run --reporter=verbose tests/release/record-released-migration-order.test.ts)
+# commit: b7ab937230 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:06 CET, load 38.95 33.52 36.83
+# excerpt: of 114 lines, those matching /^ +(✓|×|↓) |Test Files|^ +Tests / and the exit line
+ ✓ tests/release/record-released-migration-order.test.ts > the released app-data migration order > is written from the registry, which must start with the order already recorded 4ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0
+
+# afterwards: git diff --stat -- autobyteus-server-ts/src/app-data-migrations/released-migration-order.json printed nothing (10 entries)

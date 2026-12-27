@@ -31,7 +31,7 @@ const parseEntry = (value: unknown, index: number): TaskExecutionResource => {
     || !text(from.delegatorAgentRunId) || Object.keys(from).length !== 2 || Object.keys(delegating).length !== 2) invalid(`${at}.delegatedFrom is invalid`);
   const peer = v!.nodeId !== undefined;
   if (peer && !text(v!.nodeId)) invalid(`${at}.nodeId is invalid`);
-  // The run's name under its delegating run, on every entry (contract §3.1; the migration fills older entries, E5).
+  // The run's name under its delegating run, on every entry (contract §3.1).
   if (!text(v!.recipientAddress) || !v!.recipientAddress.trim()) invalid(`${at}.recipientAddress must be a nonblank address`);
   const run = v!.agentRun as Record<string, unknown> | null;
   let execution: TaskExecutionResource["execution"], teamCoordinatorAgentRunId: string | undefined;
