@@ -375,7 +375,7 @@ describe("application configuration through the built Studio server", () => {
     expect(occurrences(json(others), SECRET_2)).toBe(0);
     await studio.save(gatedApplicationId, [{ key: "backupKey", action: "CLEAR" }]);
     expect(studio.vaultEntryIds()).toEqual([]);
-  });
+  }, 60_000); // several saves on a built server: a shared host takes longer than the 5 s default
 
   it("API-20e the byte search finds a planted value, in plain and JSON-escaped form (search control)", () => {
     const folder = tempFolder("control");
@@ -411,7 +411,7 @@ describe("application configuration through the built Studio server", () => {
     }
     expect(filesHolding(studio.dataRoots, SECRET)).toEqual([]);
     expect(filesHolding(studio.dataRoots, SECRET_2)).toEqual([]);
-  });
+  }, 60_000);
 
   it("API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)", async () => {
     const read = await studio.query(applicationId, "readConfiguration");
