@@ -1,0 +1,49 @@
+Check: IMP-15
+Command: in a throwaway clone of the ticket branch, one fault planted at a time, the probe run as in IMP-14, the file restored after
+Commit: 04824805e2 (the composer menu plants are in IMP-08; that probe and the menu have not changed since)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1, Google Chrome
+Date: 2026-12-26 23:02
+
+== one fault for each changed assertion (AC-005): every one fails the probe at the assertion that should catch it
+planted fault                                      probe / case                          result            failure
+"Integrations" removed from the navigation         projects-primary-navigation B-001     exit 1, 118 s     B-001: Timeout: expanded exact order
+"Applications" hidden on the phone width           projects-primary-navigation B-005     exit 1, 116 s     B-005: Timeout: expanded exact order
+a send with a mention is queued twice              composer-mention-discoverability B03  exit 1, 21 s      B03: Accepted send is not queued once with its mention
+the system instruction text is a tab stop          system-instruction SI-001A            exit 1, 10 s      BE2E-SI-001A: The text must not be a tab stop
+the expanded text has a maximum height             system-instruction SI-001A            exit 1, 10 s      BE2E-SI-001A: Expanded text must be shown whole
+the text has a minimum width of 28rem              system-instruction SI-001B            exit 1, 10 s      BE2E-SI-001B: Nothing of the text may be cut off on mobile
+the app's team carries a tag again                 application-full-mode FM-01           exit 1, 38 s      FM-01: the app's team by name, with no tag
+"full screen" does nothing (Chrome, stand-in)      application-full-mode                 exit 1, 194 s     Timed out waiting for the document full screen
+the older-SDK run uses an SDK that sends the event application-header-and-links HL-13    exit 1, 81 s      an SDK from before autobyteus-749 sends no event
+  (--released-sdk-ref=application-sdk-v0.7.0)
+the other link is one the sandbox does not block   application-header-and-links          exit 1, 93 s      the sandbox blocked the older-SDK link
+focus is not returned when the viewer closes       diagram-zoom-viewer                   exit 1, 131 s     Timed out waiting for focus return to the opener; last=false
+  (--timeout-ms=15000)
+the built-in "Download" button does nothing        extensions-page R3                    exit 1, 421 s     Timed out waiting for the node takes "Built-in"
+
+== an unknown request and a console error, planted in the shell helper (13 probes use it)
+unknown: on each page load the window fetches /rest/planted-unknown and posts a GraphQL "PlantedOperation"
+console: on each page load the window writes one console.error
+late:    the window writes a console.error every 200 ms, for the four probes that discard the errors of the first
+         load as warm-up (agent-org-draft-retention, run-expand-motion, workspaces-sidebar-dock,
+         notice-row-presentation; all four did so at the base too)
+"named" = the planted text is in the probe's log or its evidence files.
+
+probe                              unknown request    console error
+codex-command-failure-detail       exit 1             exit 1
+projects-primary-navigation        exit 1             exit 1
+composer-mention-discoverability   exit 1             exit 1
+system-instruction-activity        exit 1             exit 1
+task-agent-sibling-sidebar         exit 1             exit 1
+agent-team-detail                  exit 1             exit 1
+notice-row-presentation            exit 1             exit 0 on load (warm-up), late: exit 1
+interrupt-result-presentation      exit 1             exit 1
+workspaces-sidebar-dock            exit 1             exit 0 on load (warm-up), late: exit 1
+fresh-run-auto-approval            exit 1             exit 0: does not watch the console (FU-005)
+agent-org-draft-retention          exit 1             exit 0 on load (warm-up), late: exit 1
+run-expand-motion                  exit 1             exit 0 on load (warm-up), late: exit 1
+team-group-icon                    exit 1             exit 1
+
+Every unknown-request run fails and names the request. Every console run fails and names the error, late for the four
+warm-up probes, except fresh-run-auto-approval, which fails only on an uncaught page error, as before this ticket.
+The four late runs fail on their browser-error check itself.

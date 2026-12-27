@@ -117,7 +117,7 @@ try {
   owned = await fs.mkdtemp(path.join(os.tmpdir(), 'search-pdf-preview-'));
   const root = path.join(owned, 'workspace'), data = path.join(owned, 'data'), home = path.join(owned, 'home');
   await fs.mkdir(path.join(root, 'applications/nested'), { recursive: true });
-  await fs.mkdir(path.join(owned, 'workspace-sibling')); await fs.mkdir(home);
+  await fs.mkdir(path.join(owned, 'workspace-sibling')); await fs.mkdir(home); await fs.mkdir(data);
   const pdf = await fs.readFile(fixturePdf);
   await fs.writeFile(path.join(root, pdfPath), pdf); await fs.writeFile(path.join(root, textPath), text);
   await fs.writeFile(path.join(owned, 'outside.txt'), sentinel); await fs.writeFile(path.join(owned, 'workspace-sibling/leak.txt'), sentinel);

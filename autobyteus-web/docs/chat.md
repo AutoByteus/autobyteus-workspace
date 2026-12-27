@@ -301,12 +301,11 @@ Thinking menus always open upward and never flip down. Each menu passes
   when it is positioned, otherwise its offset parent (the composer card for `@`
   and `/`).
 - **Scrolling.** The menu's list scrolls while header, search and footer rows
-  stay visible. The Model menu's runtime-row list has no scroll region, because
-  the menu root must not clip the side flyout; in a window shorter than about
-  330px those rows can exceed the height limit.
-- **Model runtime flyout.** It is bottom-aligned with its runtime row and grows
+  stay visible, including the Model menu's runtime-row list.
+- **Model runtime flyout.** It sits beside the Model menu, outside the scrolling
+  list, so neither clips it. It is bottom-aligned with its runtime row and grows
   upward. Its list is limited to 320px or the space above that row, whichever is
-  smaller.
+  smaller. Scrolling the runtime list closes it.
 - **Narrow windows.** Below 640px all five menus stay a bottom sheet.
 - **Default policy.** Without the option the composable uses `auto`: below when
   the preferred height fits, otherwise the side with more room, with a 220px

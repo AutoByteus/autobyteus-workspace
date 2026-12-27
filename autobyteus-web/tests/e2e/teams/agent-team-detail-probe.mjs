@@ -4,18 +4,18 @@
 // Options: --browser-executable <path>, --ledger-file <path>. No opt-in gate/provider credentials.
 // B01: six-member long-content geometry/order at 1440/600. B02: real input/disclosure/dialog/emits.
 // B03: second Team/ownership/empty tools and rules/missing state. Parent routing is covered by org-definition-navigation.spec.ts.
-// Owns a clean-environment Nuxt, loopback health boundary, private HOME, fixture route and headless browser.
+// Owns a clean-environment Nuxt, private HOME, fixture route and headless browser; the shared app-shell stub answers it.
 // Does not prove backend or Electron shell; unexpected API calls and browser errors fail; finally cleans owned resources.
 import fs from 'node:fs/promises'
 import { createWriteStream, existsSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import http from 'node:http'
 import net from 'node:net'
 import path from 'node:path'
 import os from 'node:os'
 import assert from 'node:assert/strict'
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs'
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const arg = (name, fallback) => {
   const inline = process.argv.find(value => value.startsWith(`--${name}=`))
@@ -71,16 +71,16 @@ const stopNuxt = async child => {
 await fs.mkdir(output, { recursive: true })
 assert.equal((await fs.readdir(output)).length, 0, 'Use a fresh output directory; never overwrite evidence')
 const evidencePath = path.join(output, 'evidence.json')
-const evidence = { startedAt: new Date().toISOString(), platform: `${process.platform}-${process.arch}`, node: process.version, scenarios: {}, browserEvents: [], requests: [], iconRequests: [], cleanup: {} }
-let home, stub, nuxt, browser, page, log, fixtureInstalled = false
+const evidence = { startedAt: new Date().toISOString(), platform: `${process.platform}-${process.arch}`, node: process.version, scenarios: {}, browserEvents: [], iconRequests: [], cleanup: {} }
+let home, nuxt, browser, page, shell, log, fixtureInstalled = false
 const record = () => fs.writeFile(evidencePath, JSON.stringify(evidence, null, 2) + '\n')
 const checkpoint = async (id, status, description) => {
   await record()
   if (ledger) await fs.appendFile(ledger, `\n${new Date().toISOString()} ${id} ${status} — ${description}. Evidence: ${evidencePath}.\n`)
 }
 const noBoundaryErrors = () => {
+  assert.deepEqual(shell.unanswered, [], `Requests nobody answered: ${shell.unanswered.join(', ')}`)
   assert.deepEqual(evidence.browserEvents.filter(e => ['error', 'pageerror', 'requestfailed'].includes(e.type)), [], 'Browser errors')
-  assert(evidence.requests.every(r => r.path === '/rest/health' || r.method === 'OPTIONS'), 'Unexpected backend operation')
 }
 const scenario = async (id, description, run) => {
   await checkpoint(id, 'Started', description)
@@ -105,22 +105,13 @@ try {
   // EXCL prevents another process's route being overwritten/deleted.
   await fs.copyFile(fixture, installed, (await import('node:fs')).constants.COPYFILE_EXCL)
   fixtureInstalled = true
-  stub = http.createServer((req, res) => {
-    evidence.requests.push({ method: req.method, path: req.url })
-    res.statusCode = req.method === 'OPTIONS' || req.url === '/rest/health' ? 200 : 404
-    res.setHeader('access-control-allow-origin', '*')
-    res.setHeader('access-control-allow-headers', 'content-type')
-    res.setHeader('content-type', 'application/json')
-    res.end(JSON.stringify(res.statusCode === 200 ? { status: 'ok' } : { error: 'Unexpected probe boundary' }))
-  })
-  const backendPort = await listen(stub)
   const reserve = net.createServer()
   const port = await listen(reserve); await close(reserve)
-  evidence.ports = { renderer: port, backend: backendPort }
+  evidence.ports = { renderer: port }
   log = createWriteStream(path.join(output, 'nuxt.log'))
   nuxt = spawn(path.join(web, 'node_modules/.bin/nuxi'), ['dev', '--host', '127.0.0.1', '--port', String(port)], {
     cwd: web, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'],
-    env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR || os.tmpdir(), NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: `http://127.0.0.1:${backendPort}` },
+    env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR || os.tmpdir(), NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: 'http://127.0.0.1:1' },
   })
   evidence.nuxtPid = nuxt.pid
   nuxt.stdout.pipe(log); nuxt.stderr.pipe(log)
@@ -133,7 +124,8 @@ try {
   browser = await chromium.launch({ headless: true, executablePath })
   evidence.browserVersion = browser.version()
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', colorScheme: 'light' })
-  await context.routeWebSocket(/\/ws\/agent-package-definitions/, ws => ws.send(JSON.stringify({ type: 'connected' })))
+  // The page asks nothing of its own: the window's questions are the shared stub's, and any other request is named.
+  shell = await answerAppShell(context)
   page = await context.newPage(); page.setDefaultTimeout(60000)
   page.on('pageerror', e => evidence.browserEvents.push({ type: 'pageerror', text: e.message }))
   page.on('console', e => { if (['warning', 'error'].includes(e.type())) evidence.browserEvents.push({ type: e.type(), text: e.text() }) })
@@ -222,6 +214,8 @@ try {
 } catch (error) {
   evidence.result = 'Fail'; evidence.failure = { message: error.message, stack: error.stack }; process.exitCode = 1
 } finally {
+  evidence.unanswered = shell?.unanswered ?? []
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`)
   // Attempt every cleanup even when one fails; a cleanup failure makes the whole probe fail.
   const cleanup = async (name, run) => {
     try { evidence.cleanup[name] = await run() } catch (e) { evidence.cleanup[name] = { error: e.message }; evidence.result = 'Fail'; process.exitCode = 1 }
@@ -229,9 +223,8 @@ try {
   await cleanup('browser', async () => { await browser?.close(); return { closed: true } })
   await cleanup('nuxt', async () => { await stopNuxt(nuxt); return { pid: nuxt?.pid, groupAbsent: !groupAlive(nuxt?.pid) } })
   await cleanup('fixture', async () => { if (fixtureInstalled) await fs.rm(installed); return { removed: fixtureInstalled ? !existsSync(installed) : 'not-owned' } })
-  await cleanup('boundary', async () => { await close(stub); return { closed: !stub?.listening } })
   await cleanup('home', async () => { if (home) await fs.rm(home, { recursive: true, force: true }); return { removed: home ? !existsSync(home) : 'not-created' } })
-  await cleanup('ports', async () => { const renderer = await portFree(evidence.ports?.renderer), backend = await portFree(evidence.ports?.backend); assert(renderer && backend, 'Owned port still listening'); return { rendererFree: renderer, backendFree: backend } })
+  await cleanup('ports', async () => { const renderer = await portFree(evidence.ports?.renderer); assert(renderer, 'Owned port still listening'); return { rendererFree: renderer } })
   log?.end(); evidence.completedAt = new Date().toISOString(); await record()
   console.log(JSON.stringify({ result: evidence.result, failure: evidence.failure, cleanup: evidence.cleanup, evidencePath }))
 }

@@ -1,0 +1,39 @@
+Check: API-11 — repository gates
+Commit: 9e00c9c30d (the API/E2E records on top of a4c3433326; no source or test file differs)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.23.1; module cycles in a clean clone, the rest in the worktree
+Date: 2026-12-27
+Typechecks: reused from IMP-16 (no source or test file changed since)
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10485
+exit 0
+
+== pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3820 test files in 66 groups, 724 folder lines; OK
+exit 0
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 133446
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+== pnpm check:module-cycles --ticket
+target:    origin/personal = 9f784903c0f303980875f8117cf40e3bac88b435
+base:      0398aec419d75d649617a7a30542fb0c6fe870fe
+candidate: 9e00c9c30d7375c64ea9c58d7906cd8a5a3db06e (HEAD)
+inputs:    5061 source files in 17 scopes (base), 5061 in 17 (candidate); the working tree and the index are not read
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+
+== scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 24 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

@@ -1,0 +1,134 @@
+Check: API-07 — Stop clicked in the web app while a background step runs, with a second window watching and another client reading the run every 20 ms
+Command: node journey.mjs <clone> <out> fix|base (api784-probe/journey.mjs.txt): built server, nuxt dev, Google Chrome, native runtime with a scripted model on this machine, run_bash 'sleep 777' in the background
+Commit: a4c3433326; 'base' = the same clone with the five changed server source files at 0398aec419, server rebuilt
+Environment: as API-08
+Date: 2026-12-27
+Screenshots: API-07-fix-watcher-after-stop.png, API-07-base-watcher-after-stop.png
+
+== fix
+{
+ "label": "fix",
+ "steps": [],
+ "before": {
+  "rows": [
+   {
+    "status": "running",
+    "text": "sleep 777 Running Shell"
+   }
+  ],
+  "sleepers": 1
+ },
+ "watcherBefore": {
+  "rows": [
+   {
+    "status": "running",
+    "text": "sleep 777 Running Shell"
+   }
+  ]
+ },
+ "stopButton": "terminate-agent-run",
+ "after": {
+  "rows": [
+   {
+    "status": "stopped",
+    "text": "sleep 777 Stopped Shell Stopped: the run ended signal SIGTERM"
+   }
+  ],
+  "sleepers": 0,
+  "reads": 150,
+  "inactiveReads": 136,
+  "frames": [
+   "ROOT_LIFECYCLE@45",
+   "AGENT_STATUS(offline)@139",
+   "BACKGROUND_TASK_UPDATED(stopped)@140",
+   "AGENT_STATUS(offline)@748",
+   "CONNECTED@766",
+   "ROOT_EXECUTION_VIEW_SNAPSHOT@767",
+   "RUN_TREE_SNAPSHOT@768",
+   "ROOT_LIFECYCLE@768"
+  ],
+  "stopButtonShown": 0
+ },
+ "watcherAfter": {
+  "rows": [
+   {
+    "status": "stopped",
+    "text": "sleep 777 Stopped Shell Stopped: the run ended signal SIGTERM"
+   }
+  ],
+  "frames": [
+   "ROOT_LIFECYCLE@38",
+   "AGENT_STATUS(offline)@139",
+   "BACKGROUND_TASK_UPDATED(stopped)@139",
+   "AGENT_STATUS(offline)@748",
+   "CONNECTED@1044",
+   "ROOT_EXECUTION_VIEW_SNAPSHOT@1046",
+   "RUN_TREE_SNAPSHOT@1047",
+   "ROOT_LIFECYCLE@1047"
+  ]
+ },
+ "browserErrors": [],
+ "outcome": "ran"
+}
+
+== base
+{
+ "label": "base",
+ "steps": [],
+ "before": {
+  "rows": [
+   {
+    "status": "running",
+    "text": "sleep 777 Running Shell"
+   }
+  ],
+  "sleepers": 1
+ },
+ "watcherBefore": {
+  "rows": [
+   {
+    "status": "running",
+    "text": "sleep 777 Running Shell"
+   }
+  ]
+ },
+ "stopButton": "terminate-agent-run",
+ "after": {
+  "rows": [
+   {
+    "status": "stopped",
+    "text": "sleep 777 Stopped Shell Stopped: the run ended"
+   }
+  ],
+  "sleepers": 0,
+  "reads": 151,
+  "inactiveReads": 137,
+  "frames": [
+   "ROOT_LIFECYCLE@55",
+   "AGENT_STATUS(offline)@62",
+   "CONNECTED@802",
+   "ROOT_EXECUTION_VIEW_SNAPSHOT@803",
+   "RUN_TREE_SNAPSHOT@803",
+   "ROOT_LIFECYCLE@803"
+  ],
+  "stopButtonShown": 0
+ },
+ "watcherAfter": {
+  "rows": [
+   {
+    "status": "stopped",
+    "text": "sleep 777 Stopped Shell Stopped: the run ended"
+   }
+  ],
+  "frames": [
+   "ROOT_LIFECYCLE@50",
+   "AGENT_STATUS(offline)@61",
+   "CONNECTED@1060",
+   "ROOT_EXECUTION_VIEW_SNAPSHOT@1062",
+   "RUN_TREE_SNAPSHOT@1063",
+   "ROOT_LIFECYCLE@1063"
+  ]
+ },
+ "browserErrors": [],
+ "outcome": "ran"
+}

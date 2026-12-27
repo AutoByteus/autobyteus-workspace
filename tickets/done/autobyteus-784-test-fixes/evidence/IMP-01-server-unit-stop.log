@@ -1,0 +1,23 @@
+Check: IMP-01
+Command: pnpm exec vitest run tests/unit/agent-execution/runtime/agent-run-activation-registry.test.ts tests/unit/agent-execution/agent-runs/agent-run.test.ts tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts --no-watch --maxWorkers=2
+Commit: 205e347512 (first run: the three changed source files at their origin/personal contents, restored after)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 20:07
+
+== server-unit-without-fix-200650.log
+ FAIL  tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts > AgentRunManager published-run termination > releaseRetiredRun > leaves a run being stopped to its stop: a read takes nothing, and a send waits for that same stop (autobyteus-784)
+AssertionError: expected null to be AgentRun{ …(21) } // Object.is equality
+ FAIL  tests/unit/agent-execution/agent-runs/agent-run.test.ts > AgentRun knows that its own stop is under way (autobyteus-784) > is terminating from the start of the provider stop until its last events are sent
+TypeError: harness.run.isTerminating is not a function
+ FAIL  tests/unit/agent-execution/agent-runs/agent-run.test.ts > AgentRun knows that its own stop is under way (autobyteus-784) > is not terminating after a refused or a failed provider stop
+TypeError: harness.run.isTerminating is not a function
+ FAIL  tests/unit/agent-execution/runtime/agent-run-activation-registry.test.ts > AgentRunActivationRegistry > takes nothing from a run whose stop is under way after its runtime ended, and still owes its release
+AssertionError: expected null to be { runId: 'run-stopping', …(4) } // Object.is equality
+ FAIL  tests/unit/agent-execution/runtime/agent-run-activation-registry.test.ts > AgentRunActivationRegistry > lets go of an ended run at the next read once its stop is over without having removed it
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ Test Files  3 failed (3)
+      Tests  5 failed | 124 passed (129)
+
+== server-unit-with-fix-200658.log
+ Test Files  3 passed (3)
+      Tests  129 passed (129)

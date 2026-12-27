@@ -3,7 +3,7 @@ import {
   AgentRunActivationRegistry,
   AgentRunRemovalCleanupError,
 } from "../../../../src/agent-execution/runtime/agent-run-activation-registry.js";
-import { isAgentRunActivationQuarantineError } from "../../../../src/agent-execution/errors.js";
+import { isAgentRunActivationQuarantineError, PreviousRuntimeReleasePendingError } from "../../../../src/agent-execution/errors.js";
 import { testExecutionProfile } from "../../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const profile = testExecutionProfile();
@@ -22,6 +22,10 @@ const createRun = (runId: string, isActive = true) => ({
   isActive: vi.fn(function (this: { active: boolean }) {
     return this.active;
   }),
+  terminating: false,
+  isTerminating: vi.fn(function (this: { terminating: boolean }) {
+    return this.terminating;
+  }),
 });
 
 const createRegistry = (errorsByRunId: Record<string, Error[]> = {}) => {
@@ -33,6 +37,12 @@ const createRegistry = (errorsByRunId: Record<string, Error[]> = {}) => {
     registry: new AgentRunActivationRegistry(resourceManager as never),
     resourceManager,
   };
+};
+
+const publishRun = (registry: AgentRunActivationRegistry, run: ReturnType<typeof createRun>) => {
+  const claim = registry.claim(run.runId);
+  registry.markPrepared(claim, run as never, profile);
+  registry.publish(claim, run as never);
 };
 
 describe("AgentRunActivationRegistry", () => {
@@ -164,6 +174,53 @@ describe("AgentRunActivationRegistry", () => {
 
     expect(registry.getRetiredRun(run.runId)).toBeNull();
     expect(registry.getRetiredRun("unknown")).toBeNull();
+  });
+
+  it("takes nothing from a run whose stop is under way after its runtime ended, and still owes its release", () => {
+    const { registry, resourceManager } = createRegistry();
+    const run = createRun("run-stopping");
+    publishRun(registry, run);
+    run.terminating = true;
+    run.active = false;
+
+    expect(registry.getActiveRun(run.runId)).toBeNull();
+    expect(registry.getRetiredRun(run.runId)).toBe(run);
+    expect(() => registry.claim(run.runId)).toThrow(PreviousRuntimeReleasePendingError);
+    expect(registry.listActiveRunIds()).toEqual([run.runId]);
+    expect(registry.snapshotForStop().activeRuns).toEqual([run]);
+    expect(registry.peekPublishedRun(run.runId)).toBe(run);
+    expect(resourceManager.release).not.toHaveBeenCalled();
+  });
+
+  it("keeps giving out a run that is still active while its stop is under way", () => {
+    const { registry, resourceManager } = createRegistry();
+    const run = createRun("run-stopping-active");
+    publishRun(registry, run);
+    run.terminating = true;
+
+    expect(registry.getActiveRun(run.runId)).toBe(run);
+    expect(registry.getRetiredRun(run.runId)).toBeNull();
+    expect(() => registry.claim(run.runId)).toThrow(/already active/);
+    expect(registry.listActiveRunIds()).toEqual([run.runId]);
+    expect(resourceManager.release).not.toHaveBeenCalled();
+  });
+
+  it("lets go of an ended run at the next read once its stop is over without having removed it", () => {
+    const { registry, resourceManager } = createRegistry();
+    const run = createRun("run-stop-failed");
+    publishRun(registry, run);
+    run.terminating = true;
+    run.active = false;
+    expect(registry.getActiveRun(run.runId)).toBeNull();
+    expect(resourceManager.release).not.toHaveBeenCalled();
+
+    run.terminating = false;
+
+    expect(registry.getActiveRun(run.runId)).toBeNull();
+    expect(resourceManager.release).toHaveBeenCalledOnce();
+    expect(registry.peekPublishedRun(run.runId)).toBeNull();
+    expect(registry.getRetiredRun(run.runId)).toBe(run);
+    expect(registry.listActiveRunIds()).toEqual([run.runId]);
   });
 
   it("blocks new claims without discarding already prepared private ownership", () => {

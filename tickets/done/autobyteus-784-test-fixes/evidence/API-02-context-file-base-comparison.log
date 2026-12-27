@@ -1,0 +1,122 @@
+Check: API-02 — the one server E2E file that failed when run alone, compared with the base server source
+Command: RUN_CONTEXT_FILE_PROCESS_E2E=1 vitest run tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts (server built first), env -i, temporary HOME
+Commit: a4c3433326; base = the five changed server source files at 0398aec419 in the clone, server rebuilt, restored after
+Date: 2026-12-27
+
+== branch
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:76:20
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:127:20
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:135:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+  [
+-   "/rest/team-runs/attachment_fixture_team_bffa7b89df9f43ac8e5821b8e373518b/agent-runs/attachment_fixture_worker_fdd4479db91b48709948f4ac0dec21ad/context-files/ctx_ee01e8df23cf__image.png",
++   "/rest/team-runs/attachment_fixture_team_bffa7b89df9f43ac8e5821b8e373518b/members/%2Fworker/context-files/ctx_ee01e8df23cf__image.png",
+  ]
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:235:84
+    233|     finally { await clockDb.$disconnect(); }
+    234|     await f.start(); await verifyBytes(files);
+    235|     expect(JSON.parse((await fs.readFile(remaining, "utf8")).trim()).m…
+       |                                                                                    ^
+    236|     expect(await fs.readFile(tracePath,"utf8")).toContain(later);
+    237|     await expect(fs.access(backup)).rejects.toMatchObject({code:"ENOEN…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  02:34:11
+   Duration  110.72s (transform 152ms, setup 172ms, import 47ms, tests 110.14s, environment 0ms)
+
+== base server source
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:76:20
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:127:20
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart
+Error: Timed out: provider response
+ ❯ until tests/e2e/helpers/context-file-process-fixture.ts:31:9
+     29|     await new Promise(resolve => setTimeout(resolve, 50));
+     30|   }
+     31|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     32| };
+     33|
+ ❯ ContextFileProcessFixture.send tests/e2e/helpers/context-file-process-fixture.ts:203:7
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:135:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+ FAIL  tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+  [
+-   "/rest/team-runs/attachment_fixture_team_22ea458c32e74189b466cfd5d7afe575/agent-runs/attachment_fixture_worker_ac4707361d434fa5b5a94f8bf5d06067/context-files/ctx_e379b84f5f3f__image.png",
++   "/rest/team-runs/attachment_fixture_team_22ea458c32e74189b466cfd5d7afe575/members/%2Fworker/context-files/ctx_e379b84f5f3f__image.png",
+  ]
+ ❯ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts:235:84
+    233|     finally { await clockDb.$disconnect(); }
+    234|     await f.start(); await verifyBytes(files);
+    235|     expect(JSON.parse((await fs.readFile(remaining, "utf8")).trim()).m…
+       |                                                                                    ^
+    236|     expect(await fs.readFile(tracePath,"utf8")).toContain(later);
+    237|     await expect(fs.access(backup)).rejects.toMatchObject({code:"ENOEN…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  02:36:35
+   Duration  110.84s (transform 138ms, setup 156ms, import 48ms, tests 110.23s, environment 0ms)
